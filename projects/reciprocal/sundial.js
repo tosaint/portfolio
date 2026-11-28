@@ -63,7 +63,30 @@ const SD = (() => {
     6: ['00110', '01000', '10000', '11110', '10001', '10001', '01110'], 7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'], 8: ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
     9: ['01110', '10001', '10001', '01111', '00001', '00010', '01100'], ':': ['0', '0', '1', '0', '1', '0', '0'] };
   // 8:00–16:00 每半小時一組
-  const SLOTS = []; for (let t = 480; t <= 960; t += 30) SLOTS.push({ t, text: hhmm(t) });
+  const SLOTS = []; for (let t = 480; t <= 960; t += 30) SLOTS.push({ t, text: t % 60 ? hhmm(t) : String(t / 60) });   // 整點只寫「10」，半點寫「10:30」
+  // 由赤緯與時角（度）算太陽方向（底板座標）
+  function sunDH(decDeg, haDeg, north) {
+    const d = decDeg * rad, H = haDeg * rad, f = LAT * rad, a = (north || 0) * rad;
+    const E = -Math.cos(d) * Math.sin(H), No = Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.sin(f) * Math.cos(H), U = Math.sin(d) * Math.sin(f) + Math.cos(d) * Math.cos(f) * Math.cos(H);
+    const n = [Math.sin(a), 0, -Math.cos(a)], e = [Math.cos(a), 0, Math.sin(a)];
+    return [E * e[0] + No * n[0], U, E * e[2] + No * n[2]];
+  }
+  // 季節組：依太陽赤緯等分成 n 組（每組一年用兩段，例如立春前後與立冬前後），每組的時角用兩段日期的均時差平均
+  function bands(n) {
+    const dec = [], eq = []; for (let N = 1; N <= 365; N++) { const e = enu(N, 720); dec.push(e.dec); eq.push(e.eq); }
+    const lo = Math.min(...dec), hi = Math.max(...dec), w = (hi - lo) / n, out = [];
+    for (let b = 0; b < n; b++) {
+      const a = lo + b * w, z = a + w, c = (a + z) / 2, days = [];
+      for (let N = 1; N <= 365; N++) if (dec[N - 1] >= a - 1e-9 && dec[N - 1] < z + (b === n - 1 ? 1e-6 : 0)) days.push(N);
+      const names = TERMS.filter(([, d]) => dec[d - 1] >= a - 1e-9 && dec[d - 1] < z + (b === n - 1 ? 1e-6 : 0)).map(t => t[0]);
+      // 兩段日期各取最接近中心赤緯的一天
+      let best1 = null, best2 = null; days.forEach(N => { const rising = N > 355 || N < 172, dd = Math.abs(dec[N - 1] - c); if (rising) { if (!best1 || dd < best1[1]) best1 = [N, dd]; } else if (!best2 || dd < best2[1]) best2 = [N, dd]; });
+      const ds = [best1, best2].filter(Boolean).map(x => x[0]), eqm = ds.reduce((s2, N) => s2 + eq[N - 1], 0) / ds.length;
+      out.push({ b, dec: c, half: w / 2, eq: eqm, dates: ds, names, eqSpread: ds.length > 1 ? Math.abs(eq[ds[0] - 1] - eq[ds[1] - 1]) / 2 : 0 });
+    }
+    return out;
+  }
+  const haOf = (t, eq) => (t + eq + 4 * LON - 60 * TZ) / 4 - 180;
   // 字的亮點（以字的中心為原點，u 向右＝+x、v 向下＝+z），單位：點距
   function pixels(text) {
     const cols = []; [...text].forEach((ch, i) => { const g = FONT[ch]; if (!g) return; if (i) cols.push(null); for (let c = 0; c < g[0].length; c++) cols.push(g.map(r => r[c] === '1')); });
@@ -80,5 +103,5 @@ const SD = (() => {
     const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]], v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) * inv; if (v < 0 || u + v > 1) return -1;
     const t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * inv; return t > 1e-6 ? t : -1;
   }
-  return { FONT, SLOTS, pixels, ha, rayTri, LAT, LON, TERMS, DATE_LINES, dateOf, doy, termOf, hhmm, enu, sun, alt, spot, trace, dial, span, score, SAMPLES: SAMPLE_DAYS.length * 9 };
+  return { FONT, SLOTS, sunDH, bands, haOf, pixels, ha, rayTri, LAT, LON, TERMS, DATE_LINES, dateOf, doy, termOf, hhmm, enu, sun, alt, spot, trace, dial, span, score, SAMPLES: SAMPLE_DAYS.length * 9 };
 })();
