@@ -819,6 +819,8 @@ function sdLayout() {
         // 點要在加厚區內（以內三角形的重心座標判斷）
         const c0 = V.sub(it[1], it[0]), c1 = V.sub(it[2], it[0]), c2 = V.sub(h, it[0]), d00 = V.dot(c0, c0), d01 = V.dot(c0, c1), d11 = V.dot(c1, c1), d20 = V.dot(c2, c0), d21 = V.dot(c2, c1), den = d00 * d11 - d01 * d01, bv = (d11 * d20 - d01 * d21) / den, bw = (d00 * d21 - d01 * d20) / den; if (bv < 0 || bw < 0 || bv + bw > 1) return null;
         const L = T / Math.max(0.25, nz[pi]), top = V.add(h, V.mul(v, L));
+        // 光道的上端也要留在加厚區內（不然斜縫會從側面穿出去，等於變短、擋不住別的時刻）
+        { const tp = V.sub(top, V.mul(frames[pi].n, V.dot(V.sub(top, it[0]), frames[pi].n))), e0 = V.sub(tp, it[0]), e20 = V.dot(e0, c0), e21 = V.dot(e0, c1), tv = (d11 * e20 - d01 * e21) / den, tw = (d00 * e21 - d01 * e20) / den; if (tv < 0 || tw < 0 || tv + tw > 1 || Math.min(segDist(tp, it[0], it[1]), segDist(tp, it[1], it[2]), segDist(tp, it[2], it[0])) < mg) return null; }
         // 光道互撞：上下兩面的開口不能重疊；方向相近（< 12°）的兩條在板內也不能靠太近。方向差很多的兩條斜著交叉，只在交叉處共用一小段，不會讓第三個方向的光穿過
         const cl = Math.max(w, slotS) + 0.6;
         for (const q of placed[pi]) { if (V.len(V.sub(h, q.h)) < cl || V.len(V.sub(top, q.top)) < cl) return null; if (V.dot(v, q.v) > 0.978 && seg2(h, top, q.h, q.top) < cl) return null; }
