@@ -44,7 +44,7 @@ select,input[type=number]{font:inherit;font-size:16px;padding:6px 8px;border:1px
 .stage{padding:0 0 24px}
 .fig{position:relative;height:min(62vh,620px);min-height:360px;background:light-dark(#eceee8,#181b18);border-bottom:1px solid var(--rule)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.views{position:absolute;top:12px;left:12px;display:flex;gap:6px}
+.views{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}.views .bdsep{width:1px;background:var(--rule);margin:0 2px}
 .views button{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .legend{position:absolute;right:12px;top:12px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.7}
@@ -82,6 +82,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <main>
 <aside id="panel">
   <fieldset>
+    <legend>底板</legend>
+    <div class="seg" id="bdSeg" role="group" aria-label="底板尺寸"><button data-bd="A3">A3</button><button data-bd="A4">A4</button><button data-bd="A5">A5</button></div>
+    <p class="note">換底板時，落柱與滑動軌跟著等比例縮放，橫木數減少；交點間距與桿徑不變（拱的曲度由接頭決定，間距一縮拱就會彎成一圈）。</p>
+  </fieldset>
+  <fieldset>
     <legend>桿件</legend>
     <div class="row"><label for="preset">材料</label>
       <select id="preset" style="grid-column:span 2">
@@ -118,6 +123,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="fig" id="fig">
     <div class="views" role="group" aria-label="視角">
       <button data-v="persp" aria-pressed="true">透視</button><button data-v="front">立面</button><button data-v="top">平面</button>
+      <span class="bdsep"></span><span class="bdg" role="group" aria-label="底板尺寸"><button data-bd="A3">A3</button><button data-bd="A4">A4</button><button data-bd="A5">A5</button></span>
     </div>
     <div class="legend" id="legend"></div>
   </div>
@@ -153,13 +159,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $ = id => document.getElementById(id);
 const FAM = ['A', 'B', 'C'], FAMCOL = [0x2f5d8a, 0x5f8f3e, 0xc4862c], FAMCSS = ['var(--A)', 'var(--B)', 'var(--C)'];
 const KIND = { M: 'M 下穿', E2: 'E2 上搭轉折', E1: 'E1 端部單搭' };
+const KS = { A3: 1, A4: 297 / 420, A5: 0.5 }, K = () => KS[P.board] || 1;
 
 // ---------- 狀態 ----------
 const P = {
   N: 9, s: 40, d: 3, k: 2, lanes: 6, laneGap: 14, overhang: 8, tol: 0.3, wall: 1.6, deltaMax: 6,
   lines: [{ delta: 0, locked: true }, { delta: 0, locked: true }, { delta: 0, locked: true }],
   left: { x0: 40, len: 100, y: 30, t: 0.5, locked: true },
-  right: { x0: 240, len: 160, y: 30, t: 0.5, locked: false }
+  right: { x0: 240, len: 160, y: 30, t: 0.5, locked: false }, board: 'A3'
 };
 try { const saved = JSON.parse(localStorage.getItem('rf-params') || 'null'); if (saved && saved.left) Object.assign(P, saved); } catch (e) {}
 
@@ -183,9 +190,9 @@ function linesHTML() {
     $('ln' + i).addEventListener('input', ev => { l.delta = +ev.target.value; update(); });
     $('ln' + i + '_lock').addEventListener('click', () => { l.locked = !l.locked; update(); });
   });
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === P.k));
+  document.querySelectorAll('.seg button[data-k]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === P.k));
 }
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { P.k = +b.dataset.k; linesHTML(); update(); }));
+document.querySelectorAll('.seg button[data-k]').forEach(b => b.addEventListener('click', () => { P.k = +b.dataset.k; linesHTML(); update(); }));
 
 const simple = ['N', 's', 'lanes', 'laneGap', 'tol', 'wall'];
 simple.forEach(id => { $(id).value = P[id]; $(id).addEventListener('input', e => { P[id] = +e.target.value; update(); }); });
@@ -242,17 +249,28 @@ function clear(g) { g.traverse(o => { if (o.geometry && !o.userData.keep) o.geom
 let view = 'persp';
 function setView(v) {
   view = v;
-  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
-  const t = new THREE.Vector3(0, 60, 0);
-  if (v === 'persp') camera.position.set(260, 300, 520);
-  if (v === 'front') camera.position.set(0, 70, 640);
-  if (v === 'top') camera.position.set(0, 760, 0.01);
-  if (v === 'front') t.set(0, 70, 0);
+  document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  const c = 0.3 + 0.7 * K(), t = new THREE.Vector3(0, 60 * K(), 0);
+  if (v === 'persp') camera.position.set(260 * c, 300 * c, 520 * c);
+  if (v === 'front') camera.position.set(0, 70 * c, 640 * c);
+  if (v === 'top') camera.position.set(0, 760 * c, 0.01);
+  if (v === 'front') t.set(0, 70 * K(), 0);
   if (v === 'top') t.set(0, 0, 0);
   controls.target.copy(t); controls.update();
 }
-document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
-setView('persp');
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+// ---------- 底板 A3／A4／A5（左欄與模擬器上方的按鈕同步）----------
+function applyBoard() { base.scale.set(K(), 1, K()); world.position.x = -210 * K(); document.querySelectorAll('[data-bd]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bd === P.board)); }
+function setBoard(name) {
+  if (name === P.board) return; const r = KS[name] / K(); P.board = name;
+  // 拱的曲度由接頭（桿徑、偏心）決定，交點間距一縮，拱就變得很彎；所以縮小時改成減少橫木數，間距不變
+  P.N = Math.max(5, Math.min(15, Math.round((P.N - 1) * r) + 1)); if (P.lanes * P.laneGap > 297 * KS[name] - 10) P.lanes = Math.max(2, Math.floor((297 * KS[name] - 10) / P.laneGap));
+  for (const k of ['left', 'right']) for (const f of ['x0', 'len', 'y']) P[k][f] = Math.round(P[k][f] * r);
+  ['N', 'lanes'].forEach(id => $(id).value = P[id]); [['L', 'left'], ['R', 'right']].forEach(([sd, k]) => ['x0', 'len', 'y'].forEach(f => $(`${sd}_${f}`).value = P[k][f]));
+  applyBoard(); setView(view); update();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (b) setBoard(b.dataset.bd); });
+applyBoard(); setView('persp');
 
 const ro = new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
 ro.observe(fig);
@@ -329,13 +347,13 @@ function syncUI(S, A) {
   const span = Math.abs(S.pts[P.N - 1][0] - S.pts[0][0]);
   const rise = Math.max(...ys) - Math.max(S.pts[0][1], S.pts[P.N - 1][1]);
   const W = A.barLen;
-  const inA3 = Math.min(...xs) - P.overhang >= 0 && Math.max(...xs) + P.overhang <= 420 && W <= 297;
+  const inA3 = Math.min(...xs) - P.overhang >= 0 && Math.max(...xs) + P.overhang <= 420 * K() && W <= 297 * K();
   const tL = A.tan(0), tR = A.tan(P.N - 1);
   const angL = Math.atan2(tL[1], tL[0]) * 180 / Math.PI, angR = -Math.atan2(tR[1], tR[0]) * 180 / Math.PI;
   const nClips = A.clips.length;
   $('kpis').innerHTML = [
     ['跨距', fmt(span)], ['拱高', fmt(rise)], ['橫木長 × 寬', fmt(W)], ['兩端切線角', `${angL.toFixed(0)}° / ${angR.toFixed(0)}°`],
-    ['接頭種類', A.types.length + ' 種'], ['接頭總數', nClips + ' 個'], ['A3 範圍', inA3 ? '在範圍內' : '超出 A3', !inA3]
+    ['接頭種類', A.types.length + ' 種'], ['接頭總數', nClips + ' 個'], [P.board + ' 範圍', inA3 ? '在範圍內' : '超出 ' + P.board, !inA3]
   ].map(([k, v, w]) => `<div class="kpi${w ? ' warn' : ''}"><small>${k}</small><b>${v}</b></div>`).join('');
 
   $('jt').innerHTML = A.types.map((t, n) => `<tr><td><i class="dot" style="background:${FAMCSS[t.fam]}"></i>J${String(n + 1).padStart(2, '0')} · ${FAM[t.fam]}</td><td>${KIND[t.kind]}</td><td>${t.e.toFixed(2)} mm</td><td>${t.kind === 'E2' ? t.kink.toFixed(1) + '°' : '—'}</td><td class="n">${t.count}</td></tr>`).join('');
