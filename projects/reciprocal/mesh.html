@@ -239,6 +239,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <button data-tool="view" aria-pressed="false">檢視</button><button data-tool="edit" aria-pressed="true">調形</button><button id="undo">復原</button><button id="dots" aria-pressed="true" title="顯示或隱藏接點的小球">接點</button>
       <span class="sep"></span>
       <button data-v="persp" aria-pressed="true">透視</button><button data-v="front">立面</button><button data-v="top">平面</button>
+      <span class="sep"></span><span class="bdg" role="group" aria-label="底板尺寸"><button data-bd="A3">A3</button><button data-bd="A4">A4</button><button data-bd="A5">A5</button></span>
     </div>
     <div class="legend"><div><i class="dot" style="background:var(--good)"></i>接點接得上（&lt; 0.3 mm）</div><div><i class="dot" style="background:var(--mid)"></i>0.3–1 mm（靠公差或微彎）</div><div><i class="dot" style="background:var(--bad)"></i>&gt; 1 mm（幾何上有衝突）</div><div><i class="dot" style="background:#8a4fd0"></i>夾子互頂，或角度超出間隙</div><div><i class="dot" style="background:#2f6fd0"></i>調形把手</div></div>
     <div class="hint" id="hint"></div>
@@ -336,7 +337,8 @@ function syncInputs() {
   document.querySelectorAll('#gmode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === P.gmode));
   document.querySelectorAll('#gstyle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === P.gstyle));
   $('emaxRow').style.display = P.custom ? '' : 'none';
-  for (const [id, key, dk] of [['bdSeg', 'board', 'bd'], ['jtSeg', 'jtype', 'jt'], ['nsSeg', 'nshape', 'ns'], ['ngSeg', 'ngrad', 'ng']]) document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset[dk] === P[key]));
+  document.querySelectorAll('[data-bd]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bd === P.board));
+  for (const [id, key, dk] of [['jtSeg', 'jtype', 'jt'], ['nsSeg', 'nshape', 'ns'], ['ngSeg', 'ngrad', 'ng']]) document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset[dk] === P[key]));
   $('nodeBox').style.display = P.jtype === 'node' ? '' : 'none'; $('nflip').checked = P.nflip; $('cap').checked = P.cap;
   document.querySelectorAll('#tmSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tm === P.tmode)); $('ntRow').style.display = P.tmode === 'limit' ? '' : 'none';
   const wall = P.support === 'wall';
@@ -388,7 +390,7 @@ function setBoard(bdName) {
   P.feet.forEach(f => { f[0] *= r; f[1] *= r; f[2] *= r; }); for (const q of ['Rr', 'crown', 'liftL', 'liftS', 'gatherH', 'ringR', 'pwl']) P[q] *= r;
   P.ringR = Math.max(4 * K(), P.ringR); P.ov = {};
 }
-$('bdSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.bd === P.board) return; snap(); setBoard(b.dataset.bd); syncInputs(); applyBoard(); setView(curView); rebuild(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (!b || b.dataset.bd === P.board) return; snap(); setBoard(b.dataset.bd); syncInputs(); applyBoard(); setView(curView); rebuild(); });
 
 segH('pyrSeg', 'pyr', () => { assignFaces(); refreshLook(); }); segH('pfSeg', 'pf', () => { assignFaces(); refreshLook(); });
 segH('pdSeg', 'pd', () => { assignFaces(); refreshLook(); }); segH('psSeg', 'ps', () => { assignFaces(); refreshLook(); });

@@ -45,13 +45,13 @@
 (function () {
   var css = document.createElement('style');
   css.textContent =
-    '.rftabs{display:none}' +
+    '.rftabs{display:none}.bdg{display:flex;gap:inherit;flex:none}' +
     // 直拿：模擬器黏在上半部，分頁列黏在它下面，參數在下面捲
     'html.rf-m main{display:flex!important;flex-direction:column;align-items:stretch!important;padding-bottom:40svh}html.rf-m .stage{display:contents}' +
     'html.rf-m .stage>*{order:5}html.rf-m .stage>.fig{order:1;position:sticky;top:0;z-index:20;height:45vh!important;height:max(240px,45svh)!important;min-height:0!important;box-shadow:0 1px 0 var(--rule)}' +
     'html.rf-m aside{position:static!important;max-height:none!important;overflow:visible!important;border-right:0!important;padding-top:0!important}' +
     'html.rf-m .stage>.pbar{order:4}html.rf-m main>.rftabs{order:2;position:sticky;top:45vh;top:max(240px,45svh);z-index:19}html.rf-m aside{order:3}' +
-    'html.rf-m .fig .tools,html.rf-m .fig .views,html.rf-l .fig .tools,html.rf-l .fig .views{flex-wrap:nowrap!important;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}html.rf-m .fig .tools button,html.rf-m .fig .views button,html.rf-l .fig .tools button,html.rf-l .fig .views button{flex:none;min-height:34px;padding:0 9px;font-size:13px}' +
+    'html.rf-m .fig .tools,html.rf-m .fig .views,html.rf-l .fig .tools,html.rf-l .fig .views{flex-wrap:wrap!important;max-width:calc(100% - 16px);gap:4px!important}html.rf-m .fig .tools button,html.rf-m .fig .views button,html.rf-l .fig .tools button,html.rf-l .fig .views button{flex:none;min-height:32px;padding:0 8px;font-size:13px}' +
     // 橫拿：左邊模擬器（整個高度），右邊參數自己捲
     'html.rf-l main{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(260px,40%)!important}html.rf-l .stage{order:1}' +
     'html.rf-l .stage>.fig{position:sticky;top:0;height:100vh!important;height:100svh!important;min-height:0!important}' +

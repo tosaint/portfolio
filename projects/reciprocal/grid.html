@@ -45,7 +45,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .stage{padding:0 0 24px}
 .fig{position:relative;height:min(64vh,640px);min-height:360px;background:light-dark(#eceee8,#181b18);border-bottom:1px solid var(--rule);touch-action:none}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.views{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
+.views{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}.views .bdsep{width:1px;background:var(--rule);margin:0 2px}
 .views button{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .legend{position:absolute;right:12px;top:12px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.7;max-width:240px}
@@ -83,6 +83,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </header>
 <main>
 <aside>
+  <fieldset>
+    <legend>底板</legend>
+    <div class="seg" id="bdSeg" role="group" aria-label="底板尺寸"><button data-bd="A3">A3</button><button data-bd="A4">A4</button><button data-bd="A5">A5</button></div>
+    <p class="note">換底板時，範圍、落柱與滑動軌跟著等比例縮放；格距與桿徑不縮（縮小時格子少一點，節點才不會擠在一起）。</p>
+  </fieldset>
   <fieldset>
     <legend>格型</legend>
     <div class="seg" id="types" role="group" aria-label="格型">
@@ -123,6 +128,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="views" role="group" aria-label="視角與著色">
       <button data-v="persp" aria-pressed="true">透視</button><button data-v="front">立面</button><button data-v="top">平面</button>
       <button data-c="err" aria-pressed="true">依誤差著色</button><button data-c="type" aria-pressed="false">依接頭類型</button>
+      <span class="bdsep"></span><span class="bdg" role="group" aria-label="底板尺寸"><button data-bd="A3">A3</button><button data-bd="A4">A4</button><button data-bd="A5">A5</button></span>
     </div>
     <div class="legend" id="legend"></div>
     <div class="hint">拖曳黑色落柱，沿著滑動軌移動</div>
@@ -157,7 +163,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 {
 const $ = id => document.getElementById(id);
 const TYPE_NOTE = { tri: '每個頂點 6 根桿件圍成六角小扇，接點最密、最剛。', square: '每個頂點 4 根桿件圍成四方小扇。', cairo: '開羅鑲嵌：五角形格子，頂點混合 3 桿扇與 4 桿扇。', hex: '每個頂點 3 根桿件圍成三角小扇，最接近經典互承屋頂。' };
-const DEF = { type: 'cairo', cell: 28, W: 300, H: 220, phi: 26, d: 3, delta: 0, bin: 5, grav: 0.01, tol: 0.3, wall: 1.6, n: 4,
+const DEF = { board: 'A3', type: 'cairo', cell: 28, W: 300, H: 220, phi: 26, d: 3, delta: 0, bin: 5, grav: 0.01, tol: 0.3, wall: 1.6, n: 4,
   sups: [0, 1, 2, 3, 4, 5].map(i => ({ alpha: 45 + 90 * i, trackAng: 0, len: 80, h: 0, t: 0, locked: false })) };
 let P = JSON.parse(JSON.stringify(DEF));
 try { const s = JSON.parse(localStorage.getItem('rf-grid') || 'null'); if (s && s.sups) P = Object.assign(P, s); } catch (e) {}
@@ -221,11 +227,12 @@ const controls = new OrbitControls(camera, renderer.domElement); controls.enable
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8370, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(200, 500, 300); scene.add(sun);
 const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);   // 求解座標 z 向上
-world.add(new THREE.Mesh(new THREE.BoxGeometry(420, 297, 2), new THREE.MeshStandardMaterial({ color: 0xfafaf6, roughness: 1 })).translateZ(-1));
+const bd = new THREE.Group(); world.add(bd);
+bd.add(new THREE.Mesh(new THREE.BoxGeometry(420, 297, 2), new THREE.MeshStandardMaterial({ color: 0xfafaf6, roughness: 1 })).translateZ(-1));
 {
   const g = []; for (let x = -210; x <= 210; x += 20) g.push(x, -148.5, 0.05, x, 148.5, 0.05); for (let y = -140; y <= 148.5; y += 20) g.push(-210, y, 0.05, 210, y, 0.05);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(g, 3));
-  world.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xc9cbc2 })));
+  bd.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xc9cbc2 })));
 }
 const regionLine = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x8b8f84, dashSize: 4, gapSize: 3 })); world.add(regionLine);
 const supGroup = new THREE.Group(); world.add(supGroup);
@@ -239,11 +246,24 @@ let view = 'persp', colorBy = 'err';
 function setView(v) {
   view = v;
   document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
-  if (v === 'persp') camera.position.set(300, 340, 480);
-  if (v === 'front') camera.position.set(0, 60, 700);
-  if (v === 'top') camera.position.set(0, 720, 0.01);
-  controls.target.set(0, v === 'front' ? 50 : 20, 0); controls.update();
+  const c = 0.3 + 0.7 * K();
+  if (v === 'persp') camera.position.set(300 * c, 340 * c, 480 * c);
+  if (v === 'front') camera.position.set(0, 60 * c, 700 * c);
+  if (v === 'top') camera.position.set(0, 720 * c, 0.01);
+  controls.target.set(0, (v === 'front' ? 50 : 20) * K(), 0); controls.update();
 }
+// ---------- 底板 A3／A4／A5（左欄與模擬器上方的按鈕同步）----------
+const KS = { A3: 1, A4: 297 / 420, A5: 0.5 }, K = () => KS[P.board] || 1;
+function applyBoard() {
+  bd.scale.set(K(), K(), 1); document.querySelectorAll('[data-bd]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bd === P.board));
+  [['W', 120, 400], ['H', 100, 280]].forEach(([id, a, b]) => { $(id).min = Math.round(a * K() / 5) * 5; $(id).max = Math.round(b * K() / 5) * 5; $(id).value = P[id]; $(id + '_o').textContent = P[id] + ' mm'; });
+}
+function setBoard(name) {
+  if (name === P.board) return; const r = KS[name] / K(); P.board = name;
+  P.W = Math.round(P.W * r / 5) * 5; P.H = Math.round(P.H * r / 5) * 5; P.sups.forEach(sp => { sp.len = Math.round(sp.len * r / 5) * 5; sp.h = Math.round(sp.h * r); });
+  applyBoard(); supUI(); setView(view); rebuild();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (b) setBoard(b.dataset.bd); });
 document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
 document.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { colorBy = b.dataset.c; document.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); paintClips(); }));
 setView('persp');
@@ -256,7 +276,7 @@ const opt = () => ({ e: P.d + P.delta, iters: 24, gravity: P.grav, floor: P.d / 
 function rebuild() {
   const Lr = Math.max(7, 2.2 * P.d + 3);
   net = G.reciprocal(G.tiling(P.type, P.cell, P.W, P.H), P.phi, Lr);
-  sim = G.makeSim(net, { W: P.W, H: P.H, dome: 40 });
+  sim = G.makeSim(net, { W: P.W, H: P.H, dome: 40 * K() });
   rebuildSupports();
   // 幾何
   if (rodMesh) { world.remove(rodMesh); rodMesh.geometry.dispose(); }
@@ -424,7 +444,7 @@ $('dl').addEventListener('click', async () => {
   finally { $('dl').disabled = false; }
 });
 
-rebuild();
+applyBoard(); rebuild();
 }
 </script>
 <script src="core.js"></script>
