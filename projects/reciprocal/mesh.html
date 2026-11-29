@@ -188,6 +188,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <div id="sdDigitBox">
         <div class="row"><label for="sdPitch">點距</label><input type="range" id="sdPitch" min="6" max="20" step="1"><output id="sdPitch_o"></output></div>
         <div class="row"><label for="sdW">孔寬</label><input type="range" id="sdW" min="0.8" max="3" step="0.1"><output id="sdW_o"></output></div>
+        <div class="row"><label for="sdBar">光點長度</label><input type="range" id="sdBar" min="1" max="8" step="0.5"><output id="sdBar_o"></output></div>
         <div class="row"><label for="sdTube">板厚</label><input type="range" id="sdTube" min="2" max="40" step="1"><output id="sdTube_o"></output></div>
         <label class="chk"><input type="checkbox" id="sdHalf"> 也排半點（「10:30」點數多一倍，屋頂放不下全部，只排得進一部分）</label>
         <div class="seg" style="margin-top:6px"><button id="sdLook">看字（藏起屋頂，鏡頭移到字的正上方）</button></div>
@@ -268,7 +269,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </div>
   <div class="notes">
     <p><b>手機</b>：模擬器固定在上半部，參數分頁放在下面，一邊調一邊看；橫拿時左右並排。日晷開啟後，模擬器下緣多一列時刻、日期、北方；可以直接拖光點改時刻，點節氣線跳到那一天。</p>
-    <p><b>v0.12 光點時鐘：8 組季節板同時安裝</b>。日晷分頁選「光點拼字」：陽光穿過屋面，在地上拼出 5×7 點陣的整點時間（8 到 16 點，點距 8 mm，字約 9 公分寬）。光要穿過的板改成 3D 列印的<b>光格板</b>：裙邊和三角錐一樣插進原來的夾子，中間加厚，每個字點一條斜縫。斜縫在時間方向窄，所以字只在整點前後幾分鐘出現；在季節方向的長度剛好涵蓋一個季節組。依二十四節氣把太陽赤緯分成 8 組，8 組光格板<b>同時裝在屋頂上</b>：哪一組對到當天的太陽，就由那一組投出字，字出現的位置也跟著季節移動；光格板的顏色代表季節。每一組字自己在底板上找開得了最多光道的位置（不一定在中央）。「看字」會把屋頂藏起來（影子照算），鏡頭移到字的正上方；現在沒有字時，先跳到最近一次出現的時刻。限制：同一組季節板一年用兩段（例如立春與立冬），兩段的均時差不同，字出現的時刻最多差約 ±15 分鐘；太靠板邊、落在板縫或被擋住的點開不了，字會缺點；半點的字點數多一倍，屋頂放不下全部，勾選「也排半點」只排得進一部分。都還沒試印。</p>
+    <p><b>v0.12 光點時鐘：8 組季節板同時安裝</b>。日晷分頁選「光點拼字」：陽光穿過屋面，在地上拼出 5×7 點陣的整點時間（8 到 16 點，點距 8 mm，字約 9 公分寬）。光要穿過的板改成 3D 列印的<b>光格板</b>：裙邊和三角錐一樣插進原來的夾子，中間加厚，每個字點一條斜縫。斜縫在時間方向窄，所以字只在整點前後幾分鐘出現；在季節方向的長度剛好涵蓋一個季節組。依二十四節氣把太陽赤緯分成 8 組，8 組光格板<b>同時裝在屋頂上</b>：哪一組對到當天的太陽，就由那一組投出字，字出現的位置也跟著季節移動；光格板的顏色代表季節。每一組字自己在底板上找開得了最多光道的位置（不一定在中央）。「看字」會把屋頂藏起來（影子照算），鏡頭移到字的正上方；現在沒有字時，先跳到最近一次出現的時刻。限制：同一組季節板一年用兩段（例如立春與立冬），兩段的均時差不同，字出現的時刻最多差約 ±15 分鐘；太靠板邊、落在板縫或被擋住的點開不了，字會缺點；半點的字點數多一倍，屋頂放不下全部，勾選「也排半點」只排得進一部分。字的大小用「點距」調（預設 11 mm）；「光點長度」把斜縫在季節方向拉長，地上的點變成短條比較顯眼，但屋頂放得下的光道會變少，相鄰季節組也可能同時亮。都還沒試印。</p>
     <p><b>v0.10 新增：日晷</b>。在屋面的一片實心板（或三角錐的尖端）開一個約 3 mm 的光孔，陽光穿過去在底板上投出光點。光源換成中壢（24.96°N、121.22°E）當時的太陽：選日期與時刻，或按「現在」「播放一天」。底板上畫出這座屋頂專屬的刻度：藍線是節氣（同一條線一年經過兩次，例如立春與立冬），棕色 8 字線是整點，已含均時差與經度修正，可以直接對手錶；橘線是今天光點走的路。屋頂一變形，光孔的高度與位置改變，整張刻度跟著重算。光孔預設自動選「一年中最多時段落在底板內」的那片板，也可以自己點選。做實體模型時，製作包多一張 1:1 的日晷底板，柱子對準圓圈、箭頭指向真北、底板放水平即可。<b>之後</b>：多孔報時、數字鏤空，以及會直接顯示數字的數位日晷光孔件。</p>
     <p><b>v0.9 新增</b>：底板可選 A3／A4／A5。接頭方式多了<b>節點件</b>：每個節點印一個小塊，照解出來的位置開斜孔，竹籤沿軸向插進去，解決同一根竹籤上夾子互頂的問題；可選鏤空環、實心盤、斗形，並調大小、厚度與漸變。<b>柱頂件</b>把落在柱頂的桿端收在一起。兩種接頭方式共用同一個求解結果，可以隨時切換比較。</p>
     <p><b>v0.8 改了什麼</b>：竹籤、板、三角錐現在都是求解裡的實際構件。接頭有三種，全部 3D 列印，共用同一個 2 mm 板槽：<b>X</b> 桿–桿（兩條槽，夾角＋偏心＋左右手）、<b>H</b> 板–板折角夾（兩個板槽背對背，折角就是兩板的夾角）、<b>C</b> 桿–板扣（C 形環扣竹籤，另一側板槽）。板是單純的三角形，照清單的三邊長裁切即可。</p>
@@ -293,7 +294,7 @@ const rect = (W, L, h) => [[-W / 2, -L / 2, h], [W / 2, -L / 2, h], [-W / 2, L /
 const DEF = { support: 'ground', pyr: 'pyr', pf: 'grad', pd: 'A', ps: 'out', ph: 10, plv: 4, pwl: 140, pwd: 30, pflip: false, laz: 135, lel: 32, shadow: true, layout: 'rows', nf: 4, sym: 'xz', Rr: 130, feet: MC.layoutFeet('rows', 4, 300, 230, 130, 0), crown: 130, liftL: 75, liftS: 60, edgeShape: 0.8, pinch: 0.6, gatherH: 50, ringR: 14,
   mat: 0, edge: 42, jitter: 0.3, phi: 10, custom: 0, emax: 4, tmode: 'auto', ntypes: 12, clipL: 8, board: 'A3', slen: 64, jtype: 'clip', nshape: 'ring', ngrow: 0, nthick: 0, ngrad: 'none', nflip: false, cap: true, tol: 0.2, wall: 1.2, overhang: 5, seed: 7, pull: 0.02,
   gmode: 'A', gstyle: 'hole', gc: 0.6, gw: 0.6, gflip: false, ov: {},
-  sd: false, sdN: SD.doy(new Date()), sdT: 720, sdNorth: 0, sdFace: -1, sdLines: true, sdSee: true, sdMode: 'spot', sdPitch: 11, sdW: 0.8, sdTube: 12, sdHalf: false };
+  sd: false, sdN: SD.doy(new Date()), sdT: 720, sdNorth: 0, sdFace: -1, sdLines: true, sdSee: true, sdMode: 'spot', sdPitch: 11, sdW: 0.8, sdTube: 12, sdHalf: false, sdBar: 2 };
 let P = JSON.parse(JSON.stringify(DEF));
 try { const s = JSON.parse(localStorage.getItem('rf-pav9') || 'null'); if (s && s.feet && s.layout) P = Object.assign(P, s); } catch (e) {}
 const SDHELP = $('sdHelp').textContent, sdOn = () => P.sd && P.support !== 'wall';
@@ -319,7 +320,7 @@ addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLower
 const mm = (f = 0) => v => `${(+v).toFixed(f)} mm`, num = f => v => (+v).toFixed(f);
 const FIELDS = { R: [mm(), 1], W: [mm(), 1], L: [mm(), 1], crown: [mm(), 1], liftL: [mm(), 1], liftS: [mm(), 1], footH: [mm(), 1], pinch: [num(2), 1], gatherH: [mm(), 1], ringR: [mm(), 1], edgeShape: [num(2), 1],
   ph: [mm(1), 0], plv: [v => v + ' 級', 0], pwl: [mm(), 0], pwd: [v => v + '°', 0], laz: [v => v + '°', 2], lel: [v => v + '°', 2],
-  edge: [mm(), 1], jitter: [num(2), 1], phi: [v => v + '°', 1], emax: [mm(1), 1], ntypes: [v => v + ' 種', 0], gc: [num(2), 3], gw: [num(2), 3], tol: [mm(2), 0], wall: [mm(1), 0], clipL: [mm(1), 0], slen: [mm(), 1], sdN: [v => { const [m, d] = SD.dateOf(v), t = SD.termOf(+v); return `${m}/${d}` + (t ? ' ' + t : ''); }, 4], sdT: [v => SD.hhmm(v), 4], sdNorth: [v => v + '°', 4], sdPitch: [mm(1), 4], sdW: [mm(1), 4], sdTube: [mm(), 4], ngrow: [v => '+' + (+v).toFixed(1) + ' mm', 0], nthick: [v => '+' + (+v).toFixed(1) + ' mm', 0] };
+  edge: [mm(), 1], jitter: [num(2), 1], phi: [v => v + '°', 1], emax: [mm(1), 1], ntypes: [v => v + ' 種', 0], gc: [num(2), 3], gw: [num(2), 3], tol: [mm(2), 0], wall: [mm(1), 0], clipL: [mm(1), 0], slen: [mm(), 1], sdN: [v => { const [m, d] = SD.dateOf(v), t = SD.termOf(+v); return `${m}/${d}` + (t ? ' ' + t : ''); }, 4], sdT: [v => SD.hhmm(v), 4], sdNorth: [v => v + '°', 4], sdPitch: [mm(1), 4], sdW: [mm(1), 4], sdBar: [mm(1), 4], sdTube: [mm(), 4], ngrow: [v => '+' + (+v).toFixed(1) + ' mm', 0], nthick: [v => '+' + (+v).toFixed(1) + ' mm', 0] };
 const getF = k => k === 'R' ? P.Rr : k === 'W' ? W() : k === 'L' ? Ld() : k === 'footH' ? P.feet[0][2] : P[k];
 const setF = (k, v) => {
   if (k === 'R') { P.Rr = v; const hs = P.feet.map(f => f[2]); P.feet = MC.layoutFeet('ring', P.nf, 0, 0, v, 0).map((f, i) => [f[0], f[1], hs[i] || 0]); }
@@ -798,9 +799,10 @@ function sdLayout() {
   const isPyr = PC.map((pl, pi) => !!pyrApex(pl, pi)), inner = PC.map((t, pi) => isPyr[pi] ? null : tileInner(t)), frames = PC.map(t => plateFrame(t));
   const tg = [rodMesh, nodeGroup, posts].filter(Boolean), dirV = new THREE.Vector3(), org = new THREE.Vector3();
   const placed = PC.map(() => []), holes = [], groups = []; let nPix = 0, nLost = 0;
-  const slotS = 2 * T * Math.tan((BANDS[0].half * 1.15) * Math.PI / 180);   // 縫長：讓相鄰季節組在交界各剩一半亮度
+  // 縫長：至少讓相鄰季節組在交界各剩一半亮度；再加長到「光點長度」，地上的點變成短條，比較顯眼（相鄰季節組可能同時亮，兩處都是正確的時間）
+  const slotS = Math.max(2 * T * Math.tan((BANDS[0].half * 1.15) * Math.PI / 180), P.sdBar);
   for (const [b, si] of ORDER()) {
-    const ax = groupAxes(b, si), v = ax.v, px = SD.pixels(SD.SLOTS[si].text), g = { b, si, ax, n: 0, px: px.length, c: null };
+    const ax = groupAxes(b, si), groupAxes0 = ax, v = ax.v, px = SD.pixels(SD.SLOTS[si].text), g = { b, si, ax, n: 0, px: px.length, c: null };
     groups.push(g); nPix += px.length; if (v[1] < 0.12) { nLost += px.length; continue; }
     // 這個方向下，把每片板沿光線投到地面（2D），做格網索引
     const proj = PC.map(t => t.map(p => [p[0] - v[0] * p[1] / v[1], p[2] - v[2] * p[1] / v[1]])), cell = 24, grid = new Map();
@@ -814,16 +816,16 @@ function sdLayout() {
         const l1 = ((t[1][1] - t[2][1]) * (x - t[2][0]) + (t[2][0] - t[1][0]) * (z - t[2][1])) / d0, l2 = ((t[2][1] - t[0][1]) * (x - t[2][0]) + (t[0][0] - t[2][0]) * (z - t[2][1])) / d0, l3 = 1 - l1 - l2;
         if (l1 < 0 || l2 < 0 || l3 < 0) continue;
         const tr = PC[pi], h = [0, 1, 2].map(k => l1 * tr[0][k] + l2 * tr[1][k] + l3 * tr[2][k]), it = inner[pi];
-        const mg = Math.max(w, slotS) / 2 + 0.8;
-        if (Math.min(segDist(h, it[0], it[1]), segDist(h, it[1], it[2]), segDist(h, it[2], it[0])) < mg) return null;
-        // 點要在加厚區內（以內三角形的重心座標判斷）
-        const c0 = V.sub(it[1], it[0]), c1 = V.sub(it[2], it[0]), c2 = V.sub(h, it[0]), d00 = V.dot(c0, c0), d01 = V.dot(c0, c1), d11 = V.dot(c1, c1), d20 = V.dot(c2, c0), d21 = V.dot(c2, c1), den = d00 * d11 - d01 * d01, bv = (d11 * d20 - d01 * d21) / den, bw = (d00 * d21 - d01 * d20) / den; if (bv < 0 || bw < 0 || bv + bw > 1) return null;
+        const ax0 = groupAxes0, F = frames[pi], fn = F.n, vn = V.dot(v, fn);
+        // 開口（孔寬 × 縫長的長方形）四個角沿光線投到板面，要離加厚區邊緣 0.8 mm 以上；上下兩面都查
+        const c0 = V.sub(it[1], it[0]), c1 = V.sub(it[2], it[0]), d00 = V.dot(c0, c0), d01 = V.dot(c0, c1), d11 = V.dot(c1, c1), den = d00 * d11 - d01 * d01;
+        const inside = p => { const q = V.sub(p, V.mul(fn, V.dot(V.sub(p, it[0]), fn))), e = V.sub(q, it[0]), e0 = V.dot(e, c0), e1 = V.dot(e, c1), bv = (d11 * e0 - d01 * e1) / den, bw = (d00 * e1 - d01 * e0) / den; return bv >= 0 && bw >= 0 && bv + bw <= 1 && Math.min(segDist(q, it[0], it[1]), segDist(q, it[1], it[2]), segDist(q, it[2], it[0])) >= 0.8; };
         const L = T / Math.max(0.25, nz[pi]), top = V.add(h, V.mul(v, L));
-        // 光道的上端也要留在加厚區內（不然斜縫會從側面穿出去，等於變短、擋不住別的時刻）
-        { const tp = V.sub(top, V.mul(frames[pi].n, V.dot(V.sub(top, it[0]), frames[pi].n))), e0 = V.sub(tp, it[0]), e20 = V.dot(e0, c0), e21 = V.dot(e0, c1), tv = (d11 * e20 - d01 * e21) / den, tw = (d00 * e21 - d01 * e20) / den; if (tv < 0 || tw < 0 || tv + tw > 1 || Math.min(segDist(tp, it[0], it[1]), segDist(tp, it[1], it[2]), segDist(tp, it[2], it[0])) < mg) return null; }
+        for (const base of [h, top]) for (const sa of [-1, 1]) for (const sb of [-1, 1]) { const c = V.add(base, V.add(V.mul(ax0.ah, sa * w / 2), V.mul(ax0.ad, sb * slotS / 2))), cp = V.sub(c, V.mul(v, V.dot(V.sub(c, base), fn) / (vn || 1))); if (!inside(cp)) return null; }
         // 光道互撞：上下兩面的開口不能重疊；方向相近（< 12°）的兩條在板內也不能靠太近。方向差很多的兩條斜著交叉，只在交叉處共用一小段，不會讓第三個方向的光穿過
-        const cl = Math.max(w, slotS) + 0.6;
-        for (const q of placed[pi]) { if (V.len(V.sub(h, q.h)) < cl || V.len(V.sub(top, q.top)) < cl) return null; if (V.dot(v, q.v) > 0.978 && seg2(h, top, q.h, q.top) < cl) return null; }
+        // 開口是 w × 縫長 的長方形：沿兩個方向各自檢查是否重疊（上下兩面都查）
+        const ov = (a, b) => { const d = V.sub(a, b); return Math.abs(V.dot(d, ax0.ah)) < w + 0.6 && Math.abs(V.dot(d, ax0.ad)) < slotS + 0.6; };
+        for (const q of placed[pi]) { if (ov(h, q.h) || ov(top, q.top)) return null; if (V.dot(v, q.v) > 0.978 && seg2(h, top, q.h, q.top) < Math.max(w, slotS) + 0.6) return null; }
         return { pi, h, d: h[1] / v[1], L, top, v };
       }
       return null;
@@ -886,8 +888,11 @@ function drawDigit(full) {
   if (v[1] > 0.05) for (let i = 0; i < n; i++) {
     const h = DG.holes[i], vis = tubeVis(h, v); if (vis <= 0.02) continue; gVis[h.g] = Math.max(gVis[h.g], vis);
     const sp = SD.spot(h.h, v); if (!sp || Math.abs(sp[0]) > bx || Math.abs(sp[1]) > bz) continue;
-    const r = P.sdW / 2 + h.d * 0.0047 + 0.6;
-    m4.compose(pos.set(sp[0], 0.3, sp[1]), q0, sc.set(r, 1, r)); dgSpotM.setMatrixAt(k, m4); dgSpotM.setColorAt(k, dgCol.copy(dgC0).lerp(dgC1, Math.min(1, vis * 1.7))); k++;
+    // 光點＝光道斷面（孔寬 × 剩下的縫長）沿太陽方向投到地面，加上太陽視直徑的模糊
+    const ax = DG.groups[h.g].ax, c = Math.max(1e-3, V.dot(v, ax.v)), sEff = Math.max(P.sdW, DG.slotS - h.L * Math.abs(V.dot(v, ax.ad)) / c), bl = h.d * 0.0047 + 0.4;
+    const pr = a => [a[0] - v[0] * a[1] / v[1], a[2] - v[2] * a[1] / v[1]], A = pr(ax.ah), B = pr(ax.ad), la = Math.hypot(A[0], A[1]) || 1, lb = Math.hypot(B[0], B[1]) || 1;
+    const ra = P.sdW / 2 * la + bl, rb = sEff / 2 * lb + bl;
+    m4.set(A[0] / la * ra, 0, B[0] / lb * rb, sp[0], 0, 1, 0, 0.3, A[1] / la * ra, 0, B[1] / lb * rb, sp[1], 0, 0, 0, 1); dgSpotM.setMatrixAt(k, m4); dgSpotM.setColorAt(k, dgCol.copy(dgC0).lerp(dgC1, Math.min(1, vis * 1.7))); k++;
   }
   dgSpotM.count = k; dgSpotM.instanceMatrix.needsUpdate = true; if (dgSpotM.instanceColor) dgSpotM.instanceColor.needsUpdate = true;
   // 說明
