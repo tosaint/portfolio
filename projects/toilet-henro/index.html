@@ -36,6 +36,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 .col{max-width:620px;margin:0 auto;padding:0 20px}
 .intro{padding-top:40px;padding-bottom:28px}
+.back{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.12em;margin:0 0 26px;color:var(--muted)}
+.back a{color:var(--muted);text-decoration:none}
 .intro .eyebrow{font-size:12px;letter-spacing:.2em;color:var(--muted);margin:0 0 6px}
 h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08em;margin:0 0 14px;text-wrap:balance}
 .intro p{margin:0 0 10px;max-width:34em}
@@ -203,7 +205,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
 </head>
 <body>
 <div class="col intro">
-  <p class="eyebrow">試作 15　捲動巡禮</p>
+  <p class="back"><a href="../../">← tosaint</a><span>Work 012 · 2026 · 試作中</span></p>
   <h1>澀谷十七所 廁所遍路</h1>
   <p>澀谷區有十七間由建築師與設計師重新設計的公共廁所。這一頁把它們排成一趟巡禮，從西北的笹塚走到東南的廣尾，最後繞去下町，看電影《PERFECT DAYS》裡的幾個地方。</p>
   <p class="how">說法借自四國遍路：每一間是一「番」，十七間分成四個「道場」，全部走完叫「結願」。這裡只是比喻，和宗教無關。</p>
@@ -227,7 +229,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
   <h2>結願證</h2>
   <div id="cert"></div>
   <div class="dev"><span>試作工具</span><button class="btn quiet" id="fill">直接蓋滿 17 站</button><button class="btn quiet" id="reset">全部重來</button></div>
-  <p class="foot">試作版，非官方作品，與 THE TOKYO TOILET 計畫、淺草寺及電影製作方無關。地圖是手繪示意，點位依地址估算，尚未校正。站與站之間的步行路線和分鐘數是程式產生的示意，不是真實街道。模型只是粗略量體。照片為作者現場拍攝。</p>
+  <p class="foot">非官方作品，與 THE TOKYO TOILET 計畫、淺草寺及電影製作方無關。地圖是手繪示意，點位依地址估算，尚未校正。站與站之間的步行路線是示意，不是真實街道。這一頁還在製作中，多數站的說明與模型會陸續補上。模型只是粗略量體。照片為作者現場拍攝。</p>
 </div>
 <div id="sheetback"><div id="sheet" role="dialog" aria-labelledby="sh-name"></div></div>
 <div id="toast" role="status"></div>
@@ -358,7 +360,7 @@ function updateTrail(){var tr=$("trail"),wk=$("walker");if(!tr)return;
  var pos;if(L<LEGS.length){var a=along(LEGS[L],prog.f);all=all.concat(a.pre,[a.pt]);pos=a.pt;}else{pos=[S[16].lat,S[16].lng];}
  tr.setAttribute("points",pts(BA,all));var q=px(BA,pos[0],pos[1]);wk.setAttribute("cx",q[0].toFixed(1));wk.setAttribute("cy",q[1].toFixed(1));wk.setAttribute("r",prog.f>0&&prog.f<1?4.5:0);
  if(active&&active.s)flyTo(q[0],q[1],wide()?440:300);
- if(active&&active.s&&prog.f>0&&prog.f<1&&L<LEGS.length){var Lg=LEGS[L];$("chip").innerHTML="第 <b>"+(L+1)+"</b> 番 → 第 <b>"+(L+2)+"</b> 番　約 "+mins(Lg.len*(1-prog.f))+" 分・"+Math.round(Lg.len*(1-prog.f))+" m";}
+ if(active&&active.s&&prog.f>0&&prog.f<1&&L<LEGS.length){var Lg=LEGS[L];$("chip").innerHTML="第 <b>"+(L+1)+"</b> 番 → 第 <b>"+(L+2)+"</b> 番　已蓋 "+count()+" / 17";}
  else chip();}
 function drawA(){
  var h='<polygon class="park" points="'+pts(BA,[[35.6790,139.6975],[35.6800,139.7020],[35.6735,139.7025],[35.6690,139.7005],[35.6660,139.6965],[35.6680,139.6915],[35.6730,139.6920],[35.6765,139.6945]])+'"/>';
@@ -406,7 +408,7 @@ function stHTML(s){var d=DOJO[s.d-1];
   '<p class="note nightline">夜裡的樣子：'+(NT[s.n]||'<span class="todo">待補</span>')+'</p>'+
   '<div class="slot"><div class="ph">'+svgi(s.t)+'</div><span class="tag"></span></div><p class="hint" id="hint'+s.n+'"></p><div class="acts"></div>'+
   '<div class="more">'+moreHTML(s)+'</div>'+
-  (s.n<17?'<p class="leg">下一站 '+S[s.n].zh+'　步行約 '+mins(LEGS[s.n-1].len)+' 分・'+Math.round(LEGS[s.n-1].len)+' m（示意）</p>':'')+'</section>';}
+  (s.n<17?'<p class="leg">下一站　'+S[s.n].zh+'</p>':'')+'</section>';}
 function build(){var h="";
  DOJO.forEach(function(d){h+='<div class="dojo"><span class="dot" style="background:var('+d.c+')"></span><h2>'+d.name+'之道場</h2><span>'+d.sub+'</span></div>';
   S.filter(function(s){return s.d===d.k;}).forEach(function(s){h+=stHTML(s);});});
