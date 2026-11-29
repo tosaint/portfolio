@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公廁模型預覽</title>
+<style>
+html,body{height:100%;margin:0}body{background:#f5f1e8;color:#1e1c18;font:14px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border-bottom:1px solid #d9d2c2}
+header b{font-size:16px}select,button{font:inherit;padding:5px 10px;border:1px solid #1e1c18;background:transparent;border-radius:2px;color:inherit}
+button[aria-pressed="true"]{background:#1e1c18;color:#f5f1e8}
+#stage{flex:1;min-height:0;position:relative;background:#ece7da}#stage.night{background:#141a2a}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#info{position:absolute;left:12px;bottom:10px;font-size:12px;opacity:.7}#stage.night #info{color:#c9d0e0}
+</style></head><body>
+<header><b>公廁模型預覽</b>
+ <select id="sel" aria-label="選擇公廁"></select>
+ <button id="prev">上一間</button><button id="next">下一間</button>
+ <button id="day" aria-pressed="true">白天</button><button id="night" aria-pressed="false">夜晚</button>
+ <button id="ring" aria-pressed="true">顯示範圍圓</button>
+</header>
+<div id="stage"><canvas id="cv"></canvas><div id="info"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="kit.js"></script>
+<script src="t01-sasazuka.js"></script>
+<script src="t02-nanago-dori.js"></script>
+<script src="t03-hatagaya.js"></script>
+<script src="t04-nishihara.js"></script>
+<script src="t05-nishisando.js"></script>
+<script src="t06-haru-no-ogawa.js"></script>
+<script src="t07-yoyogi-hachiman.js"></script>
+<script src="t08-yoyogi-fukamachi.js"></script>
+<script src="t09-urasando.js"></script>
+<script src="t10-jingumae.js"></script>
+<script src="t11-jingu-dori.js"></script>
+<script src="t12-nabeshima-shoto.js"></script>
+<script src="t13-higashi-sanchome.js"></script>
+<script src="t14-ebisu-park.js"></script>
+<script src="t15-ebisu-station-west.js"></script>
+<script src="t16-ebisu-east.js"></script>
+<script src="t17-hiroo-east.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);},cv=$("cv"),stage=$("stage");
+var q=new URLSearchParams(location.search),n=+q.get("n")||1,night=q.get("night")==="1";
+var sel=$("sel");for(var i=1;i<=17;i++){var m=ToiletKit.models[i],o=document.createElement("option");o.value=i;o.textContent="第 "+i+" 番　"+(m?m.name:"（尚未登記）");sel.appendChild(o);}
+var r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,200);
+var hemi=new THREE.HemisphereLight(0xffffff,0x8a9296,.95),dir=new THREE.DirectionalLight(0xffffff,.5),lamp=new THREE.PointLight(0xffd49a,0,16);
+dir.position.set(4,8,6);lamp.position.set(0,.4,4);scene.add(hemi,dir,lamp);
+var pts=[];for(var a=0;a<=128;a++){var t=a/128*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(t)*ToiletKit.RADIUS,.01,Math.sin(t)*ToiletKit.RADIUS));}
+var ringMat=new THREE.LineBasicMaterial({color:0x2b2a26}),ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),ringMat);scene.add(ring);
+var grp=null,glass=[],view={yaw:.5,pitch:.3,dist:14};
+function place(){cam.position.set(Math.sin(view.yaw)*Math.cos(view.pitch)*view.dist,1.4+Math.sin(view.pitch)*view.dist,Math.cos(view.yaw)*Math.cos(view.pitch)*view.dist);cam.lookAt(0,1.4,0);}
+function size(){var w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+function show(){if(grp)scene.remove(grp);var b=ToiletKit.build(THREE,n,{night:night});grp=b.group;glass=b.glass;scene.add(grp);
+ hemi.intensity=night?.28:.95;dir.intensity=night?.08:.5;lamp.intensity=night?1.6:0;ringMat.color.set(night?0xe8e2d2:0x2b2a26);
+ stage.classList.toggle("night",night);$("day").setAttribute("aria-pressed",!night);$("night").setAttribute("aria-pressed",night);sel.value=n;
+ var m=ToiletKit.models[n],box=new THREE.Box3().setFromObject(grp),s=box.getSize(new THREE.Vector3());
+ var far=Math.max(Math.abs(box.min.x),Math.abs(box.max.x),Math.abs(box.min.z),Math.abs(box.max.z));
+ $("info").textContent=(m?m.by+"　"+(m.level||""):"")+"　寬 "+s.x.toFixed(1)+" 深 "+s.z.toFixed(1)+" 高 "+s.y.toFixed(1)+" 公尺"+(far>ToiletKit.RADIUS?"　超出範圍圓":"")+(glass.length?"　可點隔間 "+glass.length+" 間":"");
+ history.replaceState(null,"","?n="+n+(night?"&night=1":""));}
+function go(d){n=((n-1+d+17)%17)+1;show();}
+sel.onchange=function(){n=+sel.value;show();};$("prev").onclick=function(){go(-1);};$("next").onclick=function(){go(1);};
+$("day").onclick=function(){night=false;show();};$("night").onclick=function(){night=true;show();};
+$("ring").onclick=function(){ring.visible=!ring.visible;this.setAttribute("aria-pressed",ring.visible);};
+var P={},p0=0,d0=0,lx=0,ly=0;
+cv.addEventListener("pointerdown",function(e){P[e.pointerId]=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);lx=e.clientX;ly=e.clientY;var k=Object.keys(P);if(k.length===2){p0=Math.hypot(P[k[0]][0]-P[k[1]][0],P[k[0]][1]-P[k[1]][1]);d0=view.dist;}});
+cv.addEventListener("pointermove",function(e){if(!P[e.pointerId])return;P[e.pointerId]=[e.clientX,e.clientY];var k=Object.keys(P);
+ if(k.length>=2){var d=Math.hypot(P[k[0]][0]-P[k[1]][0],P[k[0]][1]-P[k[1]][1]);if(p0)view.dist=Math.max(3,Math.min(40,d0*p0/d));}
+ else{view.yaw-=(e.clientX-lx)*.008;view.pitch=Math.max(.02,Math.min(1.5,view.pitch+(e.clientY-ly)*.006));}lx=e.clientX;ly=e.clientY;});
+function up(e){delete P[e.pointerId];p0=0;}cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",function(e){e.preventDefault();view.dist=Math.max(3,Math.min(40,view.dist*(1+e.deltaY*.0012)));},{passive:false});
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1);});
+window.addEventListener("resize",size);size();show();
+(function loop(){requestAnimationFrame(loop);place();r.render(scene,cam);})();
+})();
+</script></body></html>
