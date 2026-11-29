@@ -89,6 +89,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chg{background:color-mix(in srgb,var(--warn) 12%,transparent);border-radius:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 12%,transparent)}
 .chg>label{color:var(--warn)!important;font-weight:700}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px}
+.sdbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:grid;gap:0;padding:4px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--rule);border-radius:2px;max-width:560px}
+.sdbar[hidden]{display:none}:is(.rf-m,.rf-l) .sdbar{left:6px;right:6px;bottom:6px;padding:2px 8px}:is(.rf-m,.rf-l) .sdr input{height:26px}:is(.rf-m,.rf-l) #ovPlay{min-height:26px}.sdr{display:grid;grid-template-columns:2.8em minmax(0,1fr) 5.8em;gap:8px;align-items:center}.sdr input{height:30px}
+.sdr span{font-size:13px;color:var(--quiet)}.sdr output{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ovPlay{font:inherit;font-size:13px;min-height:30px;padding:0;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -96,7 +100,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <header>
   <div>
     <h1>線與面：互承亭</h1>
-    <p class="sub">先有形 → 三角網格 → 互承化 → 反推接頭 · A3／A4／A5 · 逐點夾子或節點件 · v0.9</p>
+    <p class="sub">先有形 → 三角網格 → 互承化 → 反推接頭 · A3／A4／A5 · 逐點夾子或節點件 · 光孔日晷與光點時鐘 · v0.12</p>
   </div>
   <div class="status" id="status" data-s="green" role="status" aria-live="polite"><i class="lamp"></i><span id="statusText">計算中…</span></div>
 </header>
@@ -174,6 +178,32 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="row"><label for="laz">光源方位</label><input type="range" id="laz" min="0" max="360" step="5"><output id="laz_o"></output></div>
     <div class="row"><label for="lel">光源高度角</label><input type="range" id="lel" min="5" max="85" step="1"><output id="lel_o"></output></div>
     <label class="chk"><input type="checkbox" id="shadow"> 陰影</label>
+    <p class="note" id="lightNote" style="display:none">日晷開啟時，光源就是中壢當時的太陽，請用下面的日期與時刻調整。</p>
+  </fieldset>
+  <fieldset id="sdBox">
+    <legend>日晷（中壢）</legend>
+    <label class="chk" style="margin-top:0"><input type="checkbox" id="sd"> 開啟：屋面開一個光孔，陽光在底板上投出光點報時</label>
+    <div id="sdIn">
+      <div class="seg" id="sdModeSeg" role="group" aria-label="日晷方式"><button data-sm="spot">光點刻度</button><button data-sm="digit">光點拼字</button></div>
+      <div id="sdDigitBox">
+        <div class="row"><label for="sdPitch">點距</label><input type="range" id="sdPitch" min="6" max="20" step="1"><output id="sdPitch_o"></output></div>
+        <div class="row"><label for="sdW">孔寬</label><input type="range" id="sdW" min="0.8" max="3" step="0.1"><output id="sdW_o"></output></div>
+        <div class="row"><label for="sdBar">光點長度</label><input type="range" id="sdBar" min="1" max="8" step="0.5"><output id="sdBar_o"></output></div>
+        <div class="row"><label for="sdTube">板厚</label><input type="range" id="sdTube" min="2" max="40" step="1"><output id="sdTube_o"></output></div>
+        <label class="chk"><input type="checkbox" id="sdHalf"> 也排半點（「10:30」點數多一倍，屋頂放不下全部，只排得進一部分）</label>
+        <div class="seg" style="margin-top:6px"><button id="sdLook">看字（藏起屋頂，鏡頭移到字的正上方）</button></div>
+        <p class="note">陽光穿過屋面，在地上拼出 5×7 點陣的時間（8 到 16 點，每半小時；整點寫「10」，半點寫「10:30」）。光要穿過的板改成 3D 列印的<b>光格板</b>：裙邊插進原來的夾子，中間加厚，每個字點一條斜縫。依二十四節氣分 8 組季節板，同時裝在屋頂上：哪一組對到當天的太陽，地上就出現那一組的字；字出現的位置隨季節移動，光格板的顏色代表它屬於哪個季節。孔寬越窄、板越厚，相鄰兩個時段越不會疊在一起。</p>
+      </div>
+      <div class="row"><label for="sdN">日期</label><input type="range" id="sdN" min="1" max="365" step="1"><output id="sdN_o"></output></div>
+      <div class="row"><label for="sdT">時刻</label><input type="range" id="sdT" min="300" max="1140" step="5"><output id="sdT_o"></output></div>
+      <div class="seg" style="margin-top:6px"><button id="sdNow">現在</button><button id="sdPlay" aria-pressed="false">播放一天</button></div>
+      <div class="row"><label for="sdNorth">北方</label><input type="range" id="sdNorth" min="0" max="355" step="5"><output id="sdNorth_o"></output></div>
+      <div class="seg" style="margin-top:6px"><button id="sdPick" aria-pressed="false">點板設光孔</button><button id="sdAuto" aria-pressed="false">自動選孔</button></div>
+      <label class="chk"><input type="checkbox" id="sdLines"> 底板刻度（節氣線、整點 8 字線、今天的軌跡）</label>
+      <label class="chk"><input type="checkbox" id="sdSee"> 屋頂半透明（看屋頂底下的刻度與光點；陰影照算）</label>
+      <p class="note" id="sdNote"></p>
+    </div>
+    <p class="note" id="sdHelp">光孔開在一片實心板（或三角錐的尖端）上。屋頂一變形，光孔的高度和位置跟著變，底板上的刻度就整個重算。北方是真北在底板上的方向，從底板上緣順時針量。</p>
   </fieldset>
   <fieldset>
     <legend>接頭</legend>
@@ -213,6 +243,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="legend"><div><i class="dot" style="background:var(--good)"></i>接點接得上（&lt; 0.3 mm）</div><div><i class="dot" style="background:var(--mid)"></i>0.3–1 mm（靠公差或微彎）</div><div><i class="dot" style="background:var(--bad)"></i>&gt; 1 mm（幾何上有衝突）</div><div><i class="dot" style="background:#8a4fd0"></i>夾子互頂，或角度超出間隙</div><div><i class="dot" style="background:#2f6fd0"></i>調形把手</div></div>
     <div class="hint" id="hint"></div>
     <div class="tip" id="tip"></div>
+    <div class="sdbar" id="sdbar" hidden role="group" aria-label="日晷">
+      <div class="sdr"><button id="ovPlay" aria-label="播放一天">▶</button><input type="range" id="ovT" min="300" max="1140" step="5" aria-label="時刻"><output id="ovT_o"></output></div>
+      <div class="sdr"><span>日期</span><input type="range" id="ovN" min="1" max="365" step="1" aria-label="日期"><output id="ovN_o"></output></div>
+      <div class="sdr"><span>北方</span><input type="range" id="ovNorth" min="0" max="355" step="5" aria-label="北方"><output id="ovNorth_o"></output></div>
+    </div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="tables">
@@ -233,6 +268,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <span class="note" id="dlNote">內含三種接頭與三角錐的 STL、板的裁切清單與 1:1 紙型、竹籤長度與接點位置、安裝位置圖、參數。</span>
   </div>
   <div class="notes">
+    <p><b>手機</b>：模擬器固定在上半部，參數分頁放在下面，一邊調一邊看；橫拿時左右並排。日晷開啟後，模擬器下緣多一列時刻、日期、北方；可以直接拖光點改時刻，點節氣線跳到那一天。</p>
+    <p><b>v0.12 光點時鐘：8 組季節板同時安裝</b>。日晷分頁選「光點拼字」：陽光穿過屋面，在地上拼出 5×7 點陣的整點時間（8 到 16 點，點距 8 mm，字約 9 公分寬）。光要穿過的板改成 3D 列印的<b>光格板</b>：裙邊和三角錐一樣插進原來的夾子，中間加厚，每個字點一條斜縫。斜縫在時間方向窄，所以字只在整點前後幾分鐘出現；在季節方向的長度剛好涵蓋一個季節組。依二十四節氣把太陽赤緯分成 8 組，8 組光格板<b>同時裝在屋頂上</b>：哪一組對到當天的太陽，就由那一組投出字，字出現的位置也跟著季節移動；光格板的顏色代表季節。每一組字自己在底板上找開得了最多光道的位置（不一定在中央）。「看字」會把屋頂藏起來（影子照算），鏡頭移到字的正上方；現在沒有字時，先跳到最近一次出現的時刻。限制：同一組季節板一年用兩段（例如立春與立冬），兩段的均時差不同，字出現的時刻最多差約 ±15 分鐘；太靠板邊、落在板縫或被擋住的點開不了，字會缺點；半點的字點數多一倍，屋頂放不下全部，勾選「也排半點」只排得進一部分。字的大小用「點距」調（預設 11 mm）；「光點長度」把斜縫在季節方向拉長，地上的點變成短條比較顯眼，但屋頂放得下的光道會變少，相鄰季節組也可能同時亮。都還沒試印。</p>
+    <p><b>v0.10 新增：日晷</b>。在屋面的一片實心板（或三角錐的尖端）開一個約 3 mm 的光孔，陽光穿過去在底板上投出光點。光源換成中壢（24.96°N、121.22°E）當時的太陽：選日期與時刻，或按「現在」「播放一天」。底板上畫出這座屋頂專屬的刻度：藍線是節氣（同一條線一年經過兩次，例如立春與立冬），棕色 8 字線是整點，已含均時差與經度修正，可以直接對手錶；橘線是今天光點走的路。屋頂一變形，光孔的高度與位置改變，整張刻度跟著重算。光孔預設自動選「一年中最多時段落在底板內」的那片板，也可以自己點選。做實體模型時，製作包多一張 1:1 的日晷底板，柱子對準圓圈、箭頭指向真北、底板放水平即可。<b>之後</b>：多孔報時、數字鏤空，以及會直接顯示數字的數位日晷光孔件。</p>
     <p><b>v0.9 新增</b>：底板可選 A3／A4／A5。接頭方式多了<b>節點件</b>：每個節點印一個小塊，照解出來的位置開斜孔，竹籤沿軸向插進去，解決同一根竹籤上夾子互頂的問題；可選鏤空環、實心盤、斗形，並調大小、厚度與漸變。<b>柱頂件</b>把落在柱頂的桿端收在一起。兩種接頭方式共用同一個求解結果，可以隨時切換比較。</p>
     <p><b>v0.8 改了什麼</b>：竹籤、板、三角錐現在都是求解裡的實際構件。接頭有三種，全部 3D 列印，共用同一個 2 mm 板槽：<b>X</b> 桿–桿（兩條槽，夾角＋偏心＋左右手）、<b>H</b> 板–板折角夾（兩個板槽背對背，折角就是兩板的夾角）、<b>C</b> 桿–板扣（C 形環扣竹籤，另一側板槽）。板是單純的三角形，照清單的三邊長裁切即可。</p>
     <p><b>逆向的流程</b>：① 用拉力讓構件貼近你畫的形。② 放掉拉力，同時讓桿端可以在柱頂腳環內移位，得到所有接點真正接得上的形。③ 把板邊修到與解出的竹籤平行；仍接不上的桿–桿接點改成可墊高的特製件。④ 讀出每個接點的角度，歸成接頭種類。</p>
@@ -244,6 +282,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </main>
 <script src="core.js"></script>
 <script src="meshcore.js"></script>
+<script src="sundial.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -254,9 +293,11 @@ const MATS = [{ name: '竹籤', d: 2, L: 64 }, { name: '烤肉串', d: 3, L: 180
 const rect = (W, L, h) => [[-W / 2, -L / 2, h], [W / 2, -L / 2, h], [-W / 2, L / 2, h], [W / 2, L / 2, h]];
 const DEF = { support: 'ground', pyr: 'pyr', pf: 'grad', pd: 'A', ps: 'out', ph: 10, plv: 4, pwl: 140, pwd: 30, pflip: false, laz: 135, lel: 32, shadow: true, layout: 'rows', nf: 4, sym: 'xz', Rr: 130, feet: MC.layoutFeet('rows', 4, 300, 230, 130, 0), crown: 130, liftL: 75, liftS: 60, edgeShape: 0.8, pinch: 0.6, gatherH: 50, ringR: 14,
   mat: 0, edge: 42, jitter: 0.3, phi: 10, custom: 0, emax: 4, tmode: 'auto', ntypes: 12, clipL: 8, board: 'A3', slen: 64, jtype: 'clip', nshape: 'ring', ngrow: 0, nthick: 0, ngrad: 'none', nflip: false, cap: true, tol: 0.2, wall: 1.2, overhang: 5, seed: 7, pull: 0.02,
-  gmode: 'A', gstyle: 'hole', gc: 0.6, gw: 0.6, gflip: false, ov: {} };
+  gmode: 'A', gstyle: 'hole', gc: 0.6, gw: 0.6, gflip: false, ov: {},
+  sd: false, sdN: SD.doy(new Date()), sdT: 720, sdNorth: 0, sdFace: -1, sdLines: true, sdSee: true, sdMode: 'spot', sdPitch: 11, sdW: 0.8, sdTube: 12, sdHalf: false, sdBar: 2 };
 let P = JSON.parse(JSON.stringify(DEF));
 try { const s = JSON.parse(localStorage.getItem('rf-pav9') || 'null'); if (s && s.feet && s.layout) P = Object.assign(P, s); } catch (e) {}
+const SDHELP = $('sdHelp').textContent, sdOn = () => P.sd && P.support !== 'wall';
 const D = () => MATS[P.mat].d, maxEdge = () => P.slen - 2 * P.overhang - 6;
 const KS = { A3: 1, A4: 297 / 420, A5: 0.5 }, K = () => KS[P.board] || 1, HK = () => 0.4 + 0.6 * K();
 const SCALED = { R: [60, 145], W: [120, 400], L: [100, 280], crown: [40, 220], liftL: [0, 180], liftS: [0, 180], footH: [0, 80], gatherH: [10, 150], ringR: [4, 40] };
@@ -279,7 +320,7 @@ addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLower
 const mm = (f = 0) => v => `${(+v).toFixed(f)} mm`, num = f => v => (+v).toFixed(f);
 const FIELDS = { R: [mm(), 1], W: [mm(), 1], L: [mm(), 1], crown: [mm(), 1], liftL: [mm(), 1], liftS: [mm(), 1], footH: [mm(), 1], pinch: [num(2), 1], gatherH: [mm(), 1], ringR: [mm(), 1], edgeShape: [num(2), 1],
   ph: [mm(1), 0], plv: [v => v + ' 級', 0], pwl: [mm(), 0], pwd: [v => v + '°', 0], laz: [v => v + '°', 2], lel: [v => v + '°', 2],
-  edge: [mm(), 1], jitter: [num(2), 1], phi: [v => v + '°', 1], emax: [mm(1), 1], ntypes: [v => v + ' 種', 0], gc: [num(2), 3], gw: [num(2), 3], tol: [mm(2), 0], wall: [mm(1), 0], clipL: [mm(1), 0], slen: [mm(), 1], ngrow: [v => '+' + (+v).toFixed(1) + ' mm', 0], nthick: [v => '+' + (+v).toFixed(1) + ' mm', 0] };
+  edge: [mm(), 1], jitter: [num(2), 1], phi: [v => v + '°', 1], emax: [mm(1), 1], ntypes: [v => v + ' 種', 0], gc: [num(2), 3], gw: [num(2), 3], tol: [mm(2), 0], wall: [mm(1), 0], clipL: [mm(1), 0], slen: [mm(), 1], sdN: [v => { const [m, d] = SD.dateOf(v), t = SD.termOf(+v); return `${m}/${d}` + (t ? ' ' + t : ''); }, 4], sdT: [v => SD.hhmm(v), 4], sdNorth: [v => v + '°', 4], sdPitch: [mm(1), 4], sdW: [mm(1), 4], sdBar: [mm(1), 4], sdTube: [mm(), 4], ngrow: [v => '+' + (+v).toFixed(1) + ' mm', 0], nthick: [v => '+' + (+v).toFixed(1) + ' mm', 0] };
 const getF = k => k === 'R' ? P.Rr : k === 'W' ? W() : k === 'L' ? Ld() : k === 'footH' ? P.feet[0][2] : P[k];
 const setF = (k, v) => {
   if (k === 'R') { P.Rr = v; const hs = P.feet.map(f => f[2]); P.feet = MC.layoutFeet('ring', P.nf, 0, 0, v, 0).map((f, i) => [f[0], f[1], hs[i] || 0]); }
@@ -310,6 +351,9 @@ function syncInputs() {
   $('pyrBox').style.display = P.pyr === 'pyr' ? '' : 'none';
   $('pdSeg').style.display = P.pf === 'grad' ? '' : 'none'; $('pwlRow').style.display = $('pwdRow').style.display = P.pf === 'wave' ? '' : 'none';
   $('pflip').checked = P.pflip; $('shadow').checked = P.shadow;
+  $('sd').checked = P.sd; $('sdLines').checked = P.sdLines; $('sdHalf').checked = !!P.sdHalf; $('sdSee').checked = P.sdSee; $('sdIn').style.display = P.sd && P.support !== 'wall' ? '' : 'none'; $('sd').disabled = P.support === 'wall';
+  $('sdHelp').textContent = P.support === 'wall' ? '日晷只用在「地面」支承：光點要投在水平的底板上。' : SDHELP;
+  ['laz', 'lel'].forEach(k => $(k).disabled = sdOn()); $('lightNote').style.display = sdOn() ? '' : 'none'; $('sdAuto').setAttribute('aria-pressed', P.sdFace < 0); document.querySelectorAll('#sdModeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sm === P.sdMode)); const dgm = P.sdMode === 'digit'; $('sdDigitBox').style.display = dgm ? '' : 'none'; $('sdPick').parentNode.style.display = dgm ? 'none' : ''; $('sdLines').parentNode.style.display = dgm ? 'none' : ''; if (window.syncOv) syncOv();
   $('footH').previousElementSibling.textContent = wall ? '離牆' : '柱高';
   const ring = P.layout === 'ring';
   ['Rrow'].forEach(id => $(id).style.display = ring ? '' : 'none'); ['Wrow', 'Lrow', 'liftSrow'].forEach(id => $(id).style.display = ring ? 'none' : '');
@@ -325,7 +369,7 @@ function syncInputs() {
 Object.keys(FIELDS).forEach(k => {
   const el = $(k);
   el.addEventListener('pointerdown', snap); el.addEventListener('keydown', snap);
-  el.addEventListener('input', () => { setF(k, +el.value); $(k + '_o').textContent = FIELDS[k][0](+el.value); const f = FIELDS[k][1]; f === 2 ? applyLight() : f === 1 ? schedule() : f === 3 ? remodelSoon() : (assignFaces(), refreshLook()); });
+  el.addEventListener('input', () => { setF(k, +el.value); $(k + '_o').textContent = FIELDS[k][0](+el.value); const f = FIELDS[k][1]; f === 4 ? sunChanged(k) : f === 2 ? applyLight() : f === 1 ? schedule() : f === 3 ? remodelSoon() : (assignFaces(), refreshLook()); });
 });
 $('mat').addEventListener('change', e => { snap(); P.mat = +e.target.value; P.clipL = Math.max(8, 3 * D() + 2); P.slen = MATS[P.mat].L; P.edge = Math.round(maxEdge() * 0.85); syncInputs(); rebuild(); });
 $('gflip').addEventListener('change', e => { snap(); P.gflip = e.target.checked; syncInputs(); remodel(); });
@@ -358,7 +402,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); fig.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 1, 8000);
 const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8370, 1.5));
+const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8370, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(200, 500, 300); scene.add(sun, sun.target);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -340, right: 340, top: 340, bottom: -340, near: 10, far: 2000 }); sun.shadow.bias = -0.002; sun.shadow.normalBias = 2;
@@ -366,10 +410,15 @@ const rig = new THREE.Group(); scene.add(rig);
 const board = new THREE.Mesh(new THREE.BoxGeometry(420, 2, 297), new THREE.MeshStandardMaterial({ color: 0xfafaf6, roughness: 1 })); board.position.y = -1; board.receiveShadow = true;
 const bd = new THREE.Group(); bd.add(board); rig.add(bd); const applyBoard = () => bd.scale.set(K(), 1, K());
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 500), new THREE.MeshStandardMaterial({ color: 0xe8e8e2, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.z = 220; floor.receiveShadow = true; floor.visible = false; scene.add(floor);
+function setSun() {
+  const r = 700, c = rig.position; let v;
+  if (sdOn()) { v = SD.sun(P.sdN, P.sdT, P.sdNorth); const up = v[1] > 0.02; sun.intensity = up ? 2.4 : 0; hemi.intensity = up ? 1.0 : 0.45; }
+  else { const az = P.laz * Math.PI / 180, el = P.lel * Math.PI / 180; v = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)]; sun.intensity = 1.8; hemi.intensity = 1.5; }
+  sun.position.set(c.x + r * v[0], c.y + r * Math.max(v[1], 0.02), c.z + r * v[2]); sun.target.position.copy(c);
+}
 function applyLight() {
-  const az = P.laz * Math.PI / 180, el = P.lel * Math.PI / 180, r = 700, c = rig.position;
-  sun.position.set(c.x + r * Math.cos(el) * Math.sin(az), c.y + r * Math.sin(el), c.z + r * Math.cos(el) * Math.cos(az)); sun.target.position.copy(c);
-  renderer.shadowMap.enabled = P.shadow; sun.castShadow = P.shadow; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  setSun(); const sh = P.shadow || sdOn();   // 日晷要看得出屋頂下的暗處，陰影一定開
+  renderer.shadowMap.enabled = sh; sun.castShadow = sh; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
 }
 { const g = []; for (let x = -210; x <= 210; x += 20) g.push(x, 0.05, -148.5, x, 0.05, 148.5); for (let z = -140; z <= 148.5; z += 20) g.push(-210, 0.05, z, 210, 0.05, z);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(g, 3)); bd.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xc9cbc2 }))); }
@@ -429,7 +478,7 @@ function assignFaces() {
   if (!M) return;
   const cen = M.F.map(f => [0, 1, 2].map(k => (M.V[f[0]][k] + M.V[f[1]][k] + M.V[f[2]][k]) / 3));
   const ys = cen.map(c => c[1]); yr = [Math.min(...ys), Math.max(...ys)]; const zc = cen.map(c => c[2]), zr0 = [Math.min(...zc), Math.max(...zc)];
-  faceType = []; faceSolid = []; facePyr = [];
+  faceType = []; faceSolid = []; facePyr = []; const FORCE = sdForced();
   M.F.forEach((f, i) => {
     const t = P.gmode === 'A' ? (cen[i][1] - yr[0]) / (yr[1] - yr[0] + 1e-9) : (cen[i][2] - zr0[0]) / (zr0[1] - zr0[0] + 1e-9);
     const a = P.gc - P.gw / 2, b = P.gc + P.gw / 2, x = Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -439,9 +488,10 @@ function assignFaces() {
     else if (P.gstyle === 'dither') type = s > hash(i) ? 1 : 0;
     else type = s > 0.5 ? 1 : 0;
     if (P.ov[i] !== undefined) { type = P.ov[i]; solid = 1; }
+    const forced = FORCE && FORCE.has(i); if (forced) { type = 1; solid = 1; }
     faceType.push(type); faceSolid.push(solid);
     let hp = 0;
-    if (P.pyr === 'pyr' && type === 1 && solid >= 0.95) {
+    if (P.pyr === 'pyr' && type === 1 && solid >= 0.95 && !forced) {
       let tp;
       if (P.pf === 'wave') { const a = P.pwd * Math.PI / 180, pr = cen[i][0] * Math.cos(a) + cen[i][2] * Math.sin(a); tp = 0.5 + 0.5 * Math.sin(2 * Math.PI * pr / P.pwl); }
       else tp = P.pd === 'A' ? (cen[i][1] - yr[0]) / (yr[1] - yr[0] + 1e-9) : (cen[i][2] - zr0[0]) / (zr0[1] - zr0[0] + 1e-9);
@@ -461,14 +511,14 @@ function remodel() {
   markers = S.C.map(c => ({ k: 'X', c })).concat(S.K.filter(c => c.kind !== 'SA').map(c => ({ k: c.kind === 'SP' ? 'C' : 'H', c })));
   jointMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(Math.max(1.6, D() * 0.9), 10, 8), matJ2, Math.max(1, markers.length)); jointMesh.count = markers.length; jointMesh.visible = showDots; rig.add(jointMesh);
   MC.solve(S, { ...prm(), pull: P.pull }, 1);
-  drawHandles(); draw(); stats();
+  drawHandles(); draw(); stats(); updateDial(true);
   try { localStorage.setItem('rf-pav9', JSON.stringify(P)); } catch (e) {}
 }
 function rebuild() {
   P.edge = Math.min(P.edge, maxEdge()); $('edge').max = maxEdge();
   const nf = M ? M.F.length : -1;
   M = MC.mesh(prm()); R = MC.reciprocal(M, prm());
-  if (M.F.length !== nf && nf >= 0) P.ov = {};
+  if (M.F.length !== nf && nf >= 0) { P.ov = {}; P.sdFace = -1; }
   applySupport();
   if (pickMesh) { rig.remove(pickMesh); pickMesh.geometry.dispose(); }
   if (!plateMesh) { plateMesh = new THREE.Mesh(new THREE.BufferGeometry(), matPlate); plateMesh.castShadow = plateMesh.receiveShadow = true; plateEdges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x9a9384 })); rig.add(plateMesh, plateEdges); }
@@ -481,7 +531,7 @@ function rebuild() {
 function finish() {
   const p = prm();
   if (MC.summary(S).max >= 0.3) MC.resolve(S, p);
-  trim = MC.trimPlates(S); MC.solve(S, { ...p, pull: 0.0003 }, 1); done = true; stats(); draw(); drawNodes();
+  trim = MC.trimPlates(S); MC.solve(S, { ...p, pull: 0.0003 }, 1); done = true; stats(); draw(); drawNodes(); updateDial(true);
 }
 
 function drawPosts() {
@@ -496,7 +546,7 @@ const H = [];
 function addH(kind, i, pos, geo) { const m = new THREE.Mesh(geo, matH); m.position.copy(pos); m.userData = { kind, i }; handles.add(m); H.push(m); return m; }
 function drawHandles() {
   handles.traverse(o => o.geometry && o.geometry.dispose()); handles.clear(); H.length = 0;
-  const hk = HK(), kk = K(), hs = M.hs, sph = r => new THREE.SphereGeometry(r * hk, 18, 12), V3 = p => new THREE.Vector3(p[0], p[1], p[2]);
+  const hk = HK() * (matchMedia('(pointer: coarse)').matches ? 1.6 : 1), kk = K(), hs = M.hs, sph = r => new THREE.SphereGeometry(r * hk, 18, 12), V3 = p => new THREE.Vector3(p[0], p[1], p[2]);
   addH('crown', 0, V3(hs.crown).add(new THREE.Vector3(0, 8 * hk, 0)), sph(6));
   hs.edges.forEach((ed, i) => addH(ed.kind, i, V3(ed.p), sph(5)));
   hs.shapes.forEach((sh, i) => addH('shape', i, V3(sh.p), new THREE.TetrahedronGeometry(5 * hk)));
@@ -542,6 +592,7 @@ function draw() {
     col.set(m >= 1 ? 0xd0382b : m >= 0.3 ? 0xd39b1f : over ? 0x8a4fd0 : 0x2e8b57); jointMesh.setColorAt(i, col);
   });
   jointMesh.instanceMatrix.needsUpdate = true; if (jointMesh.instanceColor) jointMesh.instanceColor.needsUpdate = true;
+  if (!done) updateDial(frame % 30 === 0);
 }
 // 三角錐：裙邊內緣為底，尖點 = 重心 + 面法線 × 高（高度上限依內切圓半徑）
 function pyrApex(pl, pi) {
@@ -628,7 +679,342 @@ function stats() {
   ].map(([k, v]) => `<tr><td>${k}</td><td class="n" style="white-space:normal">${v}</td></tr>`).join('');
   $('dl').disabled = !MF || !downloads || !done;
 }
-function refreshLook() { if (S) { stats(); draw(); drawNodes(); drawHandles(); } try { localStorage.setItem('rf-pav9', JSON.stringify(P)); } catch (e) {} }
+function refreshLook() { if (S) { stats(); draw(); drawNodes(); drawHandles(); updateDial(true); } try { localStorage.setItem('rf-pav9', JSON.stringify(P)); } catch (e) {} }
+
+// ---------- 日晷 ----------
+// 光孔＝一片實心板的中心，或三角錐的尖端。光點＝光孔沿太陽方向投到底板（y = 0）的點。
+const sdG = new THREE.Group(), sdLinesG = new THREE.Group(), sdLab = new THREE.Group(); sdG.add(sdLinesG, sdLab); rig.add(sdG); sdG.visible = false;
+const spotM = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0xfff6c4, transparent: true, opacity: 0.97, depthWrite: false }));
+const glowM = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0xffc83a, transparent: true, opacity: 0.38, depthWrite: false }));
+spotM.rotation.x = glowM.rotation.x = -Math.PI / 2; spotM.renderOrder = 3; glowM.renderOrder = 2;
+const holeM = new THREE.Mesh(new THREE.TorusGeometry(3.2, 1, 8, 28), new THREE.MeshBasicMaterial({ color: 0xd39b1f })); holeM.rotation.x = Math.PI / 2;
+const rayL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xd39b1f, dashSize: 4, gapSize: 3 }));
+const plumbL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x8b8f86, dashSize: 2, gapSize: 3 }));
+sdG.add(spotM, glowM, holeM, rayL, plumbL);
+const SDMAT = { d1: new THREE.LineBasicMaterial({ color: 0xa7bccf }), d2: new THREE.LineBasicMaterial({ color: 0x4f7fb0 }), d3: new THREE.LineBasicMaterial({ color: 0x2a5687 }),
+  hr: new THREE.LineBasicMaterial({ color: 0x8a5a2a }), today: new THREE.LineBasicMaterial({ color: 0xe0761a }) };
+const sdRay = new THREE.Raycaster();
+let sdPlate = -1, pickHole = false, playing = false, sdLeakV = null;
+// 可以開光孔的板：實心平板（沒有開孔）或三角錐
+function sdCands(PC) {
+  const out = [];
+  S.plates.forEach((pl, pi) => {
+    const ap = pyrApex(PC[pi], pi);
+    if (ap) out.push({ pi, h: ap.T, pyr: true });
+    else if (!plateRing(PC[pi], faceSolid[pl.face]).inner) { const q = PC[pi]; out.push({ pi, h: [0, 1, 2].map(k => (q[0][k] + q[1][k] + q[2][k]) / 3), pyr: false }); }
+  });
+  return out;
+}
+let sdPicked = true;
+function sdChoose() {
+  const PC = MC.plateCorners(S), C = sdCands(PC), bx = 210 * K(), bz = 148.5 * K();
+  sdPlate = -1; sdPicked = true; if (!C.length) return;
+  let c = P.sdFace >= 0 ? C.find(q => S.plates[q.pi].face === P.sdFace) : null;
+  if (P.sdFace >= 0 && !c) sdPicked = false;   // 手選的格子已經不是實心板
+  // 自動：光點一年中落在底板內的時段多、光孔高、靠近屋頂中央（刻度才會落在屋頂底下的陰影裡）
+  if (!c) {
+    const ymax = Math.max(...C.map(q => q.h[1])), cx = P.feet.reduce((a, f) => a + f[0], 0) / P.feet.length, cz = P.feet.reduce((a, f) => a + f[1], 0) / P.feet.length;
+    let best = -1e9; C.forEach(q => { const sc = SD.score(q.h, P.sdNorth, bx, bz) / SD.SAMPLES + 0.5 * q.h[1] / ymax - 0.4 * Math.hypot(q.h[0] - cx, q.h[2] - cz) / bx; if (sc > best) { best = sc; c = q; } });
+  }
+  sdPlate = c.pi;
+}
+function sdHole() {
+  if (!S || sdPlate < 0 || !S.plates[sdPlate]) return null;
+  const PC = MC.plateCorners(S), ap = pyrApex(PC[sdPlate], sdPlate); if (ap) return { h: ap.T, pyr: true };
+  const q = PC[sdPlate]; return { h: [0, 1, 2].map(k => (q[0][k] + q[1][k] + q[2][k]) / 3), pyr: false };
+}
+function sdText(text, color, size) {
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'), fs = 44, font = `500 ${fs}px "Noto Sans TC", system-ui, sans-serif`;
+  x.font = font; const w = Math.ceil(x.measureText(text).width) + 14; cv.width = w; cv.height = fs + 12;
+  x.font = font; x.fillStyle = 'rgba(250,250,246,0.82)'; x.fillRect(0, 0, w, cv.height); x.fillStyle = color; x.textBaseline = 'middle'; x.fillText(text, 7, cv.height / 2 + 1);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); sp.scale.set(size * w / cv.height, size, 1); sp.renderOrder = 6; return sp;
+}
+const segGeo = (polys, y) => { const a = []; polys.forEach(pl => { for (let i = 1; i < pl.length; i++) a.push(pl[i - 1][0], y, pl[i - 1][1], pl[i][0], y, pl[i][1]); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); return g; };
+function clearG(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } }); g.clear(); }
+function drawDialLines(h) {
+  clearG(sdLinesG); clearG(sdLab); if (!P.sdLines) return;
+  const bx = 210 * K(), bz = 148.5 * K(), D0 = SD.dial(h, P.sdNorth, bx, bz, P.sdN), fs = 6 * HK();
+  D0.dates.forEach(d => {
+    sdLinesG.add(new THREE.LineSegments(segGeo(d.segs, 0.15), SDMAT['d' + d.w]));
+    if (d.w > 1 && d.segs.length) { const s = d.segs[d.segs.length - 1], p = s[s.length - 1], l = sdText(d.name, '#2a5687', fs); l.position.set(p[0] + fs * 1.2, 2, p[1]); sdLab.add(l); }
+  });
+  D0.hours.forEach(hr => {
+    if (!hr.segs.length) return;
+    sdLinesG.add(new THREE.LineSegments(segGeo(hr.segs, 0.18), SDMAT.hr));
+    let p = SD.spot(h, SD.sun(172, hr.hr * 60, P.sdNorth)); if (!p || Math.abs(p[0]) > bx || Math.abs(p[1]) > bz) p = hr.segs[0][0];
+    const l = sdText(String(hr.hr), '#8a5a2a', fs); l.position.set(p[0], 2, p[1] + fs * 0.9); sdLab.add(l);
+  });
+  sdLinesG.add(new THREE.LineSegments(segGeo(D0.today, 0.22), SDMAT.today));
+}
+// 光點附近（離光點 6–10 mm 的一圈）朝太陽看：被屋頂擋住才是暗的，光點才看得清楚
+function sdLeak(sp, v) {
+  if (!done) return null;
+  const tg = [plateMesh, rodMesh, posts, nodeGroup].filter(Boolean), n = 12, dir = new THREE.Vector3(...v).normalize(); let open = 0;
+  for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n, r = (i % 2 ? 6 : 10) * HK(); sdRay.set(new THREE.Vector3(sp[0] + r * Math.cos(a), 0.5, sp[1] + r * Math.sin(a)), dir); sdRay.near = 0.5; if (!sdRay.intersectObjects(tg, true).length) open++; }
+  return open / n;
+}
+// ---------- 光點拼字（數位日晷）----------
+// 字點 → 沿太陽方向往上找屋面 → 在那片板上開一條斜縫光道。光要穿過的板改成 3D 列印的「光格板」：
+// 裙邊和三角錐一樣插進原來的夾子，中間加厚。光道斷面是短縫：時間方向窄（孔寬），季節方向長（自動依季節組算），
+// 所以每條光道只在「某一季節組、某一時段」透光。依二十四節氣分 8 組季節（依太陽赤緯等分），8 組同時裝在屋頂上，
+// 不用換板：哪一組的光道對到當天的太陽，地上就出現那一組的字，字出現的位置也跟著季節移動。
+const sdDigitOn = () => sdOn() && P.sdMode === 'digit';
+const sdPitch = () => P.sdPitch * Math.sqrt(K());
+const NB = 8, BANDS = SD.bands(NB);
+const V = MC.v3;
+// 屋頂（高度 25% 以上）在光點拼字模式下全部改成平板：光格板要裝在板上
+let sdForceKey = '', sdForceSet = null;
+function sdForced() {
+  if (!sdDigitOn() || !M) return null;
+  const key = [M.F.length, M.V[0] && M.V[0].join(',')].join('|'); if (key === sdForceKey) return sdForceSet;
+  const ys = M.V.map(v => v[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), set = new Set();
+  M.F.forEach((f, i) => { const cy = (M.V[f[0]][1] + M.V[f[1]][1] + M.V[f[2]][1]) / 3; if (cy > y0 + 0.25 * (y1 - y0)) set.add(i); });
+  sdForceKey = key; sdForceSet = set; return set;
+}
+const segDist = (p, a, b) => { const ab = V.sub(b, a), ap = V.sub(p, a), t = Math.max(0, Math.min(1, V.dot(ab, ap) / (V.dot(ab, ab) || 1))); return V.len(V.sub(ap, V.mul(ab, t))); };
+function plateFrame(tri) { const e1 = V.norm(V.sub(tri[1], tri[0])); let n = V.norm(V.cross(V.sub(tri[1], tri[0]), V.sub(tri[2], tri[0]))); if (n[1] < 0) n = V.mul(n, -1); return { o: tri[0], e1, e2: V.cross(n, e1), n }; }
+const toLocal = (F, p) => { const d = V.sub(p, F.o); return [V.dot(d, F.e1), V.dot(d, F.e2), V.dot(d, F.n)]; };
+// 光格板的加厚區：板三角形往內縮 2 mm（夾子的位置在加厚區開缺口）
+function tileInner(tri) {
+  const a = V.len(V.sub(tri[1], tri[2])), b = V.len(V.sub(tri[0], tri[2])), c = V.len(V.sub(tri[0], tri[1])), per = a + b + c;
+  const I = V.mul(V.add(V.add(V.mul(tri[0], a), V.mul(tri[1], b)), V.mul(tri[2], c)), 1 / per), r = MC.inradius(a, b, c), sw = 2;
+  return r - sw < 3 ? null : tri.map(p => V.add(I, V.mul(V.sub(p, I), (r - sw) / r)));
+}
+const area3 = t => V.len(V.cross(V.sub(t[1], t[0]), V.sub(t[2], t[0]))) / 2;
+// 一個「季節組 × 時段」的光道方向與斷面方向
+function groupAxes(b, si) {
+  const B = BANDS[b], H = SD.haOf(SD.SLOTS[si].t, B.eq), v = SD.sunDH(B.dec, H, P.sdNorth), v2 = SD.sunDH(B.dec + 1, H, P.sdNorth);
+  let dv = V.sub(v2, v); dv = V.sub(dv, V.mul(v, V.dot(dv, v))); const ad = V.norm(dv); return { v, ad, ah: V.norm(V.cross(v, ad)), b, si };
+}
+const seg2 = (p1, q1, p2, q2) => {   // 兩線段最短距離（取樣近似）
+  let m = 1e9; for (let i = 0; i <= 4; i++) { const a = V.add(p1, V.mul(V.sub(q1, p1), i / 4)); m = Math.min(m, segDist(a, p2, q2)); } for (let i = 0; i <= 4; i++) { const a = V.add(p2, V.mul(V.sub(q2, p2), i / 4)); m = Math.min(m, segDist(a, p1, q1)); } return m;
+};
+// 排字：每一組（季節 × 時段）在底板上找開得了最多光道的位置；光道之間不能互撞
+let DG = null;
+// 排字順序：季節組輪流（冬、夏、春秋交錯），每組先排整點再排半點，避免先排的季節把板佔滿
+const ORDER = () => { const bs = [0, 7, 3, 4, 1, 6, 2, 5], out = []; for (const half of P.sdHalf ? [0, 1] : [0]) for (let si = half; si < SD.SLOTS.length; si += 2) for (const b of bs) out.push([b, si]); return out; };
+function sdLayout() {
+  const PC = MC.plateCorners(S), pp = sdPitch(), bx = 210 * K(), bz = 148.5 * K(), T = P.sdTube, w = P.sdW;
+  const isPyr = PC.map((pl, pi) => !!pyrApex(pl, pi)), inner = PC.map((t, pi) => isPyr[pi] ? null : tileInner(t)), frames = PC.map(t => plateFrame(t));
+  const tg = [rodMesh, nodeGroup, posts].filter(Boolean), dirV = new THREE.Vector3(), org = new THREE.Vector3();
+  const placed = PC.map(() => []), holes = [], groups = []; let nPix = 0, nLost = 0;
+  // 縫長：至少讓相鄰季節組在交界各剩一半亮度；再加長到「光點長度」，地上的點變成短條，比較顯眼（相鄰季節組可能同時亮，兩處都是正確的時間）
+  const slotS = Math.max(2 * T * Math.tan((BANDS[0].half * 1.15) * Math.PI / 180), P.sdBar);
+  for (const [b, si] of ORDER()) {
+    const ax = groupAxes(b, si), groupAxes0 = ax, v = ax.v, px = SD.pixels(SD.SLOTS[si].text), g = { b, si, ax, n: 0, px: px.length, c: null };
+    groups.push(g); nPix += px.length; if (v[1] < 0.12) { nLost += px.length; continue; }
+    // 這個方向下，把每片板沿光線投到地面（2D），做格網索引
+    const proj = PC.map(t => t.map(p => [p[0] - v[0] * p[1] / v[1], p[2] - v[2] * p[1] / v[1]])), cell = 24, grid = new Map();
+    proj.forEach((t, pi) => { if (!inner[pi]) return; const xs = t.map(p => p[0]), zs = t.map(p => p[1]); for (let gx = Math.floor(Math.min(...xs) / cell); gx <= Math.floor(Math.max(...xs) / cell); gx++) for (let gz = Math.floor(Math.min(...zs) / cell); gz <= Math.floor(Math.max(...zs) / cell); gz++) { const k = gx + ',' + gz; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(pi); } });
+    const nz = PC.map((t, pi) => Math.abs(V.dot(frames[pi].n, v)));
+    // 地上一點 → 開得了的光道（或 null）
+    const probe = (x, z) => {
+      const L0 = grid.get(Math.floor(x / cell) + ',' + Math.floor(z / cell)); if (!L0) return null;
+      for (const pi of L0) {
+        const t = proj[pi], d0 = (t[1][1] - t[2][1]) * (t[0][0] - t[2][0]) + (t[2][0] - t[1][0]) * (t[0][1] - t[2][1]); if (Math.abs(d0) < 1e-9) continue;
+        const l1 = ((t[1][1] - t[2][1]) * (x - t[2][0]) + (t[2][0] - t[1][0]) * (z - t[2][1])) / d0, l2 = ((t[2][1] - t[0][1]) * (x - t[2][0]) + (t[0][0] - t[2][0]) * (z - t[2][1])) / d0, l3 = 1 - l1 - l2;
+        if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+        const tr = PC[pi], h = [0, 1, 2].map(k => l1 * tr[0][k] + l2 * tr[1][k] + l3 * tr[2][k]), it = inner[pi];
+        const ax0 = groupAxes0, F = frames[pi], fn = F.n, vn = V.dot(v, fn);
+        // 開口（孔寬 × 縫長的長方形）四個角沿光線投到板面，要離加厚區邊緣 0.8 mm 以上；上下兩面都查
+        const c0 = V.sub(it[1], it[0]), c1 = V.sub(it[2], it[0]), d00 = V.dot(c0, c0), d01 = V.dot(c0, c1), d11 = V.dot(c1, c1), den = d00 * d11 - d01 * d01;
+        const inside = p => { const q = V.sub(p, V.mul(fn, V.dot(V.sub(p, it[0]), fn))), e = V.sub(q, it[0]), e0 = V.dot(e, c0), e1 = V.dot(e, c1), bv = (d11 * e0 - d01 * e1) / den, bw = (d00 * e1 - d01 * e0) / den; return bv >= 0 && bw >= 0 && bv + bw <= 1 && Math.min(segDist(q, it[0], it[1]), segDist(q, it[1], it[2]), segDist(q, it[2], it[0])) >= 0.8; };
+        const L = T / Math.max(0.25, nz[pi]), top = V.add(h, V.mul(v, L));
+        for (const base of [h, top]) for (const sa of [-1, 1]) for (const sb of [-1, 1]) { const c = V.add(base, V.add(V.mul(ax0.ah, sa * w / 2), V.mul(ax0.ad, sb * slotS / 2))), cp = V.sub(c, V.mul(v, V.dot(V.sub(c, base), fn) / (vn || 1))); if (!inside(cp)) return null; }
+        // 光道互撞：上下兩面的開口不能重疊；方向相近（< 12°）的兩條在板內也不能靠太近。方向差很多的兩條斜著交叉，只在交叉處共用一小段，不會讓第三個方向的光穿過
+        // 開口是 w × 縫長 的長方形：沿兩個方向各自檢查是否重疊（上下兩面都查）
+        const ov = (a, b) => { const d = V.sub(a, b); return Math.abs(V.dot(d, ax0.ah)) < w + 0.6 && Math.abs(V.dot(d, ax0.ad)) < slotS + 0.6; };
+        for (const q of placed[pi]) { if (ov(h, q.h) || ov(top, q.top)) return null; if (V.dot(v, q.v) > 0.978 && seg2(h, top, q.h, q.top) < Math.max(w, slotS) + 0.6) return null; }
+        return { pi, h, d: h[1] / v[1], L, top, v };
+      }
+      return null;
+    };
+    // 候選位置：整個底板，每 1.5 個點距一格；先粗篩字中心，再算整組
+    let best = null;
+    const W2 = (Math.max(...px.map(p => p[0])) + 0.5) * pp, H2 = 3.5 * pp;
+    for (let x = -bx + W2; x <= bx - W2; x += pp * 1.5) for (let z = -bz + H2; z <= bz - H2; z += pp * 1.5) {
+      if (!probe(x, z) && !probe(x - W2 * 0.6, z) && !probe(x + W2 * 0.6, z)) continue;
+      let ok = 0, fail = 0; const lim = best ? px.length - best.ok : px.length;
+      for (const [u, q] of px) { if (probe(x + u * pp, z + q * pp)) ok++; else if (++fail > lim) break; }
+      if (!best || ok > best.ok) best = { x, z, ok };
+    }
+    if (!best || best.ok < px.length * 0.5) { nLost += px.length; continue; }   // 這一組在這個季節排不下
+    g.c = [best.x, best.z];
+    for (const [u, q] of px) {
+      let r = probe(best.x + u * pp, best.z + q * pp);
+      if (r) { sdRay.set(org.set(best.x + u * pp, 0.2, best.z + q * pp), dirV.set(v[0], v[1], v[2])); sdRay.near = 0.1; sdRay.far = r.d - 1.5; if (sdRay.intersectObjects(tg, true).length) r = null; }
+      if (!r) { nLost++; continue; }
+      placed[r.pi].push(r); holes.push({ ...r, g: groups.length - 1 }); g.n++;
+    }
+  }
+  // 光格板：每片板依它上面最多的季節組上色；估重量（PLA 實心 1.24 g/cm³）
+  const tiles = [...new Set(holes.map(h => h.pi))].map(pi => {
+    const hs = holes.filter(h => h.pi === pi), cnt = new Array(NB).fill(0); hs.forEach(h => cnt[groups[h.g].b]++);
+    const it = tileInner(PC[pi]), vol = area3(PC[pi]) * MC.BOARD + area3(it) * (T - MC.BOARD) - hs.reduce((a, h) => a + w * slotS * h.L, 0);
+    return { pi, n: hs.length, band: cnt.indexOf(Math.max(...cnt)), g: vol * 1.24e-3 };
+  });
+  return { holes, groups, tiles, nPix, nLost, slotS };
+}
+const matTile = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .55, side: THREE.DoubleSide });
+const dgTileM = new THREE.Mesh(new THREE.BufferGeometry(), matTile); dgTileM.castShadow = dgTileM.receiveShadow = true;
+const DGMAX = 9000;
+const dgHoleM = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), new THREE.MeshBasicMaterial({ color: 0x2a2620 }), DGMAX);
+const dgSpotGeo = new THREE.CircleGeometry(1, 16); dgSpotGeo.rotateX(-Math.PI / 2);
+const dgSpotM = new THREE.InstancedMesh(dgSpotGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), DGMAX);
+dgHoleM.count = dgSpotM.count = 0; dgSpotM.renderOrder = 3; sdG.add(dgTileM, dgHoleM, dgSpotM);
+const dgC0 = new THREE.Color(0x8f8b80), dgC1 = new THREE.Color(0xfff2b8), dgCol = new THREE.Color();
+// 8 組季節的顏色（冬藍 → 春綠 → 夏橙）
+const BANDCOL = ['#7d9bc0', '#8fb0c6', '#9cc4b8', '#b5cf9e', '#d3d38c', '#e3c27e', '#e6a96f', '#e0906a'].map(c => new THREE.Color(c));
+function tubeVis(h, v) {
+  const ax = DG.groups[h.g].ax, c = V.dot(v, ax.v); if (c <= 0) return 0;
+  return Math.max(0, 1 - h.L * Math.abs(V.dot(v, ax.ah)) / c / P.sdW) * Math.max(0, 1 - h.L * Math.abs(V.dot(v, ax.ad)) / c / DG.slotS);
+}
+let dgView = null;
+function drawDigit(full) {
+  if (!done) { dgTileM.visible = dgHoleM.visible = dgSpotM.visible = false; $('sdNote').textContent = '求解完成後排字（每一組字找屋頂底下開得了最多光道的位置）…'; return; }
+  if (full || !DG) {
+    DG = sdLayout();
+    const PC = MC.plateCorners(S), pos3 = [], colA = [];
+    DG.tiles.forEach(tl => { const ib = tileInner(PC[tl.pi]), nn = plateFrame(PC[tl.pi]).n, it = ib.map(p => V.add(p, V.mul(nn, P.sdTube - MC.BOARD))), c = BANDCOL[tl.band]; const push = (...ps) => ps.forEach(p => { pos3.push(...p); colA.push(c.r, c.g, c.b); }); push(it[0], it[1], it[2]); for (let a = 0; a < 3; a++) { const b2 = (a + 1) % 3; push(ib[a], ib[b2], it[b2], ib[a], it[b2], it[a]); } });
+    dgTileM.geometry.dispose(); dgTileM.geometry = new THREE.BufferGeometry(); dgTileM.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos3, 3)); dgTileM.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colA, 3)); dgTileM.geometry.computeVertexNormals();
+    const n = Math.min(DG.holes.length, DGMAX), Yv0 = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { const h = DG.holes[i], v = DG.groups[h.g].ax.v; q.setFromUnitVectors(Yv0, tV.set(v[0], v[1], v[2])); pos.set(h.h[0] + v[0] * h.L / 2, h.h[1] + v[1] * h.L / 2, h.h[2] + v[2] * h.L / 2); m4.compose(pos, q, sc.set(P.sdW / 2, h.L + 0.4, P.sdW / 2)); dgHoleM.setMatrixAt(i, m4); }
+    dgHoleM.count = n; dgHoleM.instanceMatrix.needsUpdate = true;
+  }
+  dgTileM.visible = dgHoleM.visible = dgSpotM.visible = true;
+  const v = SD.sun(P.sdN, P.sdT, P.sdNorth), bx = 210 * K(), bz = 148.5 * K(), n = Math.min(DG.holes.length, DGMAX), m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), q0 = new THREE.Quaternion();
+  const gVis = DG.groups.map(() => 0); let k = 0;
+  if (v[1] > 0.05) for (let i = 0; i < n; i++) {
+    const h = DG.holes[i], vis = tubeVis(h, v); if (vis <= 0.02) continue; gVis[h.g] = Math.max(gVis[h.g], vis);
+    const sp = SD.spot(h.h, v); if (!sp || Math.abs(sp[0]) > bx || Math.abs(sp[1]) > bz) continue;
+    // 光點＝光道斷面（孔寬 × 剩下的縫長）沿太陽方向投到地面，加上太陽視直徑的模糊
+    const ax = DG.groups[h.g].ax, c = Math.max(1e-3, V.dot(v, ax.v)), sEff = Math.max(P.sdW, DG.slotS - h.L * Math.abs(V.dot(v, ax.ad)) / c), bl = h.d * 0.0047 + 0.4;
+    const pr = a => [a[0] - v[0] * a[1] / v[1], a[2] - v[2] * a[1] / v[1]], A = pr(ax.ah), B = pr(ax.ad), la = Math.hypot(A[0], A[1]) || 1, lb = Math.hypot(B[0], B[1]) || 1;
+    const ra = P.sdW / 2 * la + bl, rb = sEff / 2 * lb + bl;
+    m4.set(A[0] / la * ra, 0, B[0] / lb * rb, sp[0], 0, 1, 0, 0.3, A[1] / la * ra, 0, B[1] / lb * rb, sp[1], 0, 0, 0, 1); dgSpotM.setMatrixAt(k, m4); dgSpotM.setColorAt(k, dgCol.copy(dgC0).lerp(dgC1, Math.min(1, vis * 1.7))); k++;
+  }
+  dgSpotM.count = k; dgSpotM.instanceMatrix.needsUpdate = true; if (dgSpotM.instanceColor) dgSpotM.instanceColor.needsUpdate = true;
+  // 說明
+  const order = DG.groups.map((g, i) => ({ g, v: gVis[i] })).filter(x => x.v > 0.08 && x.g.n).sort((a, b) => b.v - a.v);
+  dgView = order.length ? order[0].g : null;
+  const dec = SD.enu(P.sdN, P.sdT).dec, bNow = BANDS.reduce((a, b) => Math.abs(b.dec - dec) < Math.abs(a.dec - dec) ? b : a), dt = N => SD.dateOf(N).join('/');
+  const wt = DG.tiles.reduce((a, t) => a + t.g, 0), minT = Math.atan(P.sdW / P.sdTube) * 180 / Math.PI * 2;
+  let t = v[1] <= 0.05 ? '這個時刻太陽太低。' : !order.length ? '現在地上沒有字（介於兩個時段之間）。' : `現在地上：「${SD.SLOTS[order[0].g.si].text}」` + (order[0].v < 0.45 ? '（淡）' : '') + (order[1] && order[1].v > 0.3 && SD.SLOTS[order[1].g.si].text !== SD.SLOTS[order[0].g.si].text ? `，還有「${SD.SLOTS[order[1].g.si].text}」` : '') + `，由第 ${bNow.b + 1} 組季節板（${bNow.names.join(' ')}）投出。`;
+  t += ` 8 組季節板同時裝在屋頂上：每組 ${P.sdHalf ? '17 個時段（8 到 16 點，每半小時）' : '9 個整點（8 到 16 點）'}，共 ${DG.holes.length} 條光道、${DG.tiles.length} 片光格板，估計 ${Math.round(wt)} g（PLA 實心）。`;
+  t += `每組字在那個時刻前後約 ±${Math.round(minT)} 分鐘看得到；同一組季節板一年用兩段（例如立春前後與立冬前後），兩段的均時差不同，字出現的時刻會差到 ±${Math.round(bNow.eqSpread)} 分鐘。`;
+  const placedG = DG.groups.filter(g => g.c).length; t += ` ${DG.groups.length} 組字排進了 ${placedG} 組；${DG.nPix} 個字點有 ${DG.nLost} 個開不了（太陽太低、沒有屋頂、太靠板邊或被擋住），字會缺點。`;
+  const pk = digitPeaks(P.sdN); if (pk.length) t += ` 今天字出現的時刻：${pk.map(x => SD.hhmm(x.t) + '「' + SD.SLOTS[x.g.si].text + '」').join('、')}。`;
+  $('sdNote').textContent = t;
+}
+// 今天每一組字最亮的時刻（用那組的第一條光道代表）
+let pkCache = null;
+function digitPeaks(N) {
+  if (!DG) return [];
+  if (pkCache && pkCache.dg === DG && pkCache.N === N && pkCache.north === P.sdNorth) return pkCache.out;
+  const out = [];
+  DG.groups.forEach((g, gi) => {
+    const h = DG.holes.find(x => x.g === gi); if (!h) return;
+    let bt = null, bv = 0.15; for (let t = SD.SLOTS[g.si].t - 45; t <= SD.SLOTS[g.si].t + 45; t += 1) { const vv = tubeVis(h, SD.sun(N, t, P.sdNorth)); if (vv > bv) { bv = vv; bt = t; } }
+    if (bt !== null) out.push({ g, t: bt, v: bv });
+  });
+  out.sort((a, b) => a.t - b.t); pkCache = { dg: DG, N, north: P.sdNorth, out }; return out;
+}
+// 「看字」：現在沒有字就跳到最近一次出現的時刻，再把鏡頭移到字的正上方
+function lookDigit() {
+  let g = dgView;
+  if (!g) { const pk = digitPeaks(P.sdN); if (pk.length) { const nx = pk.reduce((a, b) => Math.abs(b.t - P.sdT) < Math.abs(a.t - P.sdT) ? b : a); P.sdT = nx.t; $('sdT').value = P.sdT; $('sdT_o').textContent = SD.hhmm(P.sdT); setSun(); updateDial(false); syncOv(); g = nx.g; } }
+  if (!g || !g.c) return;
+  const [x, z] = g.c, hh = 420 * (0.4 + 0.6 * K());
+  camera.position.set(x, hh, z + 0.01); controls.target.set(x, 0, z); controls.update(); document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  setLook(true);
+}
+// 看字時把屋頂藏起來（陰影照算），只留地面、柱子與光點
+let looking = false;
+function setLook(v) {
+  looking = v; $('sdLook').textContent = v ? '回到全景（顯示屋頂）' : '看字（藏起屋頂，鏡頭移到字的正上方）';
+  // 屋頂的材質不寫顏色、不寫深度：主畫面看不到，但陰影用的是另一套深度材質，影子照樣算
+  const mats = [matPlate, matRod, matNode, matNodeHit, matTile, matJ2, plateEdges && plateEdges.material, dgHoleM.material].filter(Boolean);
+  mats.forEach(m => { if (v) { m.userData.look = [m.colorWrite, m.depthWrite]; m.colorWrite = false; m.depthWrite = false; } else if (m.userData.look) { [m.colorWrite, m.depthWrite] = m.userData.look; delete m.userData.look; } m.needsUpdate = true; });
+  handles.visible = !v && tool === 'edit';
+  if (!v) setView('persp');
+}
+
+function updateDial(full) {
+  const on = sdOn() && !!S; sdG.visible = on;
+  const see = on && P.sdSee; if (matPlate.transparent !== see) { [matPlate, matRod, matNode].forEach(m => { m.transparent = see; m.opacity = see ? (m === matPlate ? 0.38 : 0.55) : 1; m.depthWrite = !see; m.needsUpdate = true; }); }
+  const dg = on && P.sdMode === 'digit'; dgTileM.visible = dgHoleM.visible = dgSpotM.visible = dg; [sdLinesG, sdLab, spotM, glowM, holeM, rayL, plumbL].forEach(o => o.visible = on && !dg);
+  if (!on) return;
+  if (dg) { drawDigit(full); return; }
+  if (full || sdPlate < 0 || !S.plates[sdPlate]) sdChoose();
+  const H0 = sdHole(), note = $('sdNote');
+  if (!H0) { [spotM, glowM, holeM, rayL, plumbL].forEach(o => o.visible = false); clearG(sdLinesG); clearG(sdLab); note.textContent = '屋面上沒有實心板可以開光孔：把「線與面的漸變」的交界往下拉，或在「檢視」模式點三角形改成板。'; return; }
+  const h = H0.h, bx = 210 * K(), bz = 148.5 * K(), v = SD.sun(P.sdN, P.sdT, P.sdNorth), sp = SD.spot(h, v), V = THREE.Vector3;
+  holeM.visible = plumbL.visible = true; holeM.position.set(h[0], h[1] + 1, h[2]); holeM.scale.setScalar(HK());
+  plumbL.geometry.setFromPoints([new V(h[0], h[1], h[2]), new V(h[0], 0.3, h[2])]); plumbL.computeLineDistances();
+  const inB = sp && Math.abs(sp[0]) <= bx && Math.abs(sp[1]) <= bz;
+  [spotM, glowM, rayL].forEach(o => o.visible = !!sp);
+  if (sp) {
+    const dist = Math.hypot(h[0] - sp[0], h[1], h[2] - sp[1]), r = 1.5 + dist * 0.0047;   // 孔徑 3 mm ＋ 太陽視直徑 0.53° 的模糊
+    spotM.position.set(sp[0], 0.32, sp[1]); spotM.scale.setScalar(r); glowM.position.set(sp[0], 0.28, sp[1]); glowM.scale.setScalar(r * 2.6);
+    rayL.geometry.setFromPoints([new V(h[0] + v[0] * 160, h[1] + v[1] * 160, h[2] + v[2] * 160), new V(h[0], h[1], h[2]), new V(sp[0], 0.3, sp[1])]); rayL.computeLineDistances();
+  }
+  if (full) { drawDialLines(h); sdLeakV = inB ? sdLeak(sp, v) : null; }
+  const [m, d] = SD.dateOf(P.sdN), sp2 = SD.span(h, P.sdNorth, bx, bz, P.sdN), al = SD.alt(v);
+  let t = `光孔在${H0.pyr ? '三角錐的尖端' : '實心板的中心'}，離底板 ${h[1].toFixed(0)} mm（${P.sdFace >= 0 && sdPicked ? '手選' : sdPicked ? '自動選：一年中最多時段落在底板內的那片' : '手選的格子已不是實心板，改用自動'}）。`;
+  t += al < 3 ? '這個時刻太陽在地平線下或太低。' : !inB ? `這個時刻太陽高度 ${al.toFixed(0)}°，光點落在底板外。` : `太陽高度 ${al.toFixed(0)}°，光點離孔的正下方 ${Math.hypot(sp[0] - h[0], sp[1] - h[2]).toFixed(0)} mm。`;
+  t += sp2 ? `${m}/${d} 光點在底板上的時段：${SD.hhmm(sp2[0])}–${SD.hhmm(sp2[1])}。` : `${m}/${d} 光點整天都落在底板外。`;
+  if (inB && sdLeakV !== null) t += sdLeakV > 0.25 ? '光點周圍有漏光（編織的縫或開孔的板），實際上會看不清楚：把光孔附近的格子改成板。' : '光點周圍在屋頂的陰影裡，看得清楚。';
+  note.textContent = t;
+}
+function sunChanged(k) { if (sdDigitOn() && k === 'sdNorth') { remodelSoon(); syncOv(); return; } setSun(); updateDial(k !== 'sdT'); syncOv(); try { localStorage.setItem('rf-pav9', JSON.stringify(P)); } catch (e) {} }
+const setPlay = v => { playing = v; $('sdPlay').setAttribute('aria-pressed', v); $('sdPlay').textContent = v ? '暫停' : '播放一天'; $('ovPlay').textContent = v ? '❚❚' : '▶'; $('ovPlay').setAttribute('aria-label', v ? '暫停' : '播放一天'); };
+// 模擬器上的日晷列：時刻、日期、北方（與左欄同步）
+const OV = [['ovT', 'sdT'], ['ovN', 'sdN'], ['ovNorth', 'sdNorth']];
+window.syncOv = () => { const on = sdOn(); $('sdbar').hidden = !on; $('hint').style.visibility = on ? 'hidden' : ''; OV.forEach(([o, k]) => { $(o).value = P[k]; $(o + '_o').textContent = FIELDS[k][0](P[k]); }); };
+OV.forEach(([o, k]) => { const el = $(o); el.addEventListener('pointerdown', snap); el.addEventListener('input', () => { P[k] = +el.value; $(k).value = P[k]; $(k + '_o').textContent = FIELDS[k][0](P[k]); sunChanged(k); }); });
+$('ovPlay').addEventListener('click', () => $('sdPlay').click());
+// 拖光點：沿著當天的軌跡找最近的時刻
+const toScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z).applyMatrix4(rig.matrixWorld).project(camera), r = renderer.domElement.getBoundingClientRect(); return [(v.x + 1) / 2 * r.width + r.left, (1 - v.y) / 2 * r.height + r.top]; };
+function sdTimeAt(q) { const H0 = sdHole(); if (!H0) return null; let best = null, bd = 1e9; for (let t = 300; t <= 1140; t += 2) { const p = SD.spot(H0.h, SD.sun(P.sdN, t, P.sdNorth)); if (!p) continue; const d = Math.hypot(p[0] - q.x, p[1] - q.z); if (d < bd) { bd = d; best = t; } } return best; }
+// 點節氣線：跳到那一天（同一條線的兩個節氣，取離目前日期近的那個）
+function sdDateAt(e) {
+  const H0 = sdHole(); if (!H0) return null; let best = null, bd = 22;
+  SD.DATE_LINES.forEach(([n, name]) => { for (let t = 300; t <= 1140; t += 6) { const p = SD.spot(H0.h, SD.sun(n, t, P.sdNorth)); if (!p || Math.abs(p[0]) > 210 * K() || Math.abs(p[1]) > 148.5 * K()) continue; const s2 = toScreen(p[0], 0.15, p[1]), d = Math.hypot(s2[0] - e.clientX, s2[1] - e.clientY); if (d < bd) { bd = d; best = name; } } });
+  if (!best) return null;
+  const days = best.split(' ').map(nm => SD.TERMS.find(t => t[0] === nm)).filter(Boolean), cd = n => Math.min(Math.abs(n - P.sdN), 365 - Math.abs(n - P.sdN));
+  return days.sort((a, b) => cd(a[1]) - cd(b[1]))[0];
+}
+let sdDrag = false;
+$('sd').addEventListener('change', e => { snap(); P.sd = e.target.checked; if (!P.sd) setPlay(false); syncInputs(); applyLight(); if (P.sdMode === 'digit') remodel(); else updateDial(true); if (P.sd && window.RF && RF.showTab) RF.showTab('日晷'); try { localStorage.setItem('rf-pav9', JSON.stringify(P)); } catch (er) {} });
+$('sdLook').addEventListener('click', () => looking ? setLook(false) : lookDigit());
+$('sdHalf').addEventListener('change', e => { snap(); P.sdHalf = e.target.checked; updateDial(true); try { localStorage.setItem('rf-pav9', JSON.stringify(P)); } catch (er) {} });
+$('sdModeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.sm === P.sdMode) return; snap(); P.sdMode = b.dataset.sm; syncInputs(); remodel(); });
+$('sdLines').addEventListener('change', e => { P.sdLines = e.target.checked; updateDial(true); });
+$('sdSee').addEventListener('change', e => { P.sdSee = e.target.checked; updateDial(false); });
+$('sdNow').addEventListener('click', () => {
+  const tw = new Date(Date.now() + 8 * 3600e3); P.sdN = SD.doy(new Date(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate())); P.sdT = Math.min(1140, Math.max(300, tw.getUTCHours() * 60 + tw.getUTCMinutes()));
+  syncInputs(); sunChanged('sdN');
+});
+$('sdPlay').addEventListener('click', () => { if (!playing && P.sdT >= 1135) P.sdT = 300; setPlay(!playing); });
+$('sdPick').addEventListener('click', () => { pickHole = !pickHole; $('sdPick').setAttribute('aria-pressed', pickHole); $('hint').textContent = pickHole ? '點屋面上的一片實心板或三角錐，當作光孔' : (tool === 'edit' ? '拖曳藍色把手調形；空白處拖曳旋轉視角' : '點三角形切換竹籤格／板格；開啟「接點」後可點接點看數值'); });
+$('sdAuto').addEventListener('click', () => { snap(); P.sdFace = -1; syncInputs(); updateDial(true); });
+// 日晷底板 1:1（放進製作包）
+function dialSVG() {
+  const H0 = sdHole(); if (!H0) return null;
+  const h = H0.h, k = K(), bx = 210 * k, bz = 148.5 * k, D0 = SD.dial(h, P.sdNorth, bx, bz, P.sdN), f2 = v => v.toFixed(2);
+  const pl = (segs, st) => segs.map(s => `<polyline points="${s.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ')}" fill="none" ${st}/>`).join('');
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${f2(2 * bx)}mm" height="${f2(2 * bz)}mm" viewBox="${f2(-bx)} ${f2(-bz)} ${f2(2 * bx)} ${f2(2 * bz)}"><rect x="${f2(-bx)}" y="${f2(-bz)}" width="${f2(2 * bx)}" height="${f2(2 * bz)}" fill="#fff" stroke="#999" stroke-width="0.3"/>`;
+  D0.dates.forEach(d => { o += pl(d.segs, `stroke="#2a5687" stroke-width="${d.w === 3 ? 0.5 : d.w === 2 ? 0.35 : 0.15}"`); const s = d.segs[d.segs.length - 1]; if (s) { const p = s[s.length - 1]; o += `<text x="${f2(p[0] + 1.5)}" y="${f2(p[1] + 1)}" font-size="${d.w > 1 ? 3 : 2.2}" fill="#2a5687">${d.name}</text>`; } });
+  D0.hours.forEach(hr => { if (!hr.segs.length) return; o += pl(hr.segs, 'stroke="#8a5a2a" stroke-width="0.25"'); let p = SD.spot(h, SD.sun(172, hr.hr * 60, P.sdNorth)); if (!p || Math.abs(p[0]) > bx || Math.abs(p[1]) > bz) p = hr.segs[0][0]; o += `<text x="${f2(p[0])}" y="${f2(p[1] + 4)}" font-size="3.2" fill="#8a5a2a" text-anchor="middle">${hr.hr}</text>`; });
+  P.feet.forEach((ft, i) => { o += `<circle cx="${f2(ft[0])}" cy="${f2(ft[1])}" r="${f2(P.ringR)}" fill="none" stroke="#000" stroke-width="0.3"/><text x="${f2(ft[0])}" y="${f2(ft[1] + 1)}" font-size="3" text-anchor="middle">柱${i + 1}</text>`; });
+  o += `<path d="M${f2(h[0] - 3)} ${f2(h[2])}H${f2(h[0] + 3)}M${f2(h[0])} ${f2(h[2] - 3)}V${f2(h[2] + 3)}" stroke="#d39b1f" stroke-width="0.3"/><text x="${f2(h[0] + 4)}" y="${f2(h[2] - 2)}" font-size="2.4" fill="#d39b1f">光孔正下方（孔高 ${h[1].toFixed(1)} mm）</text>`;
+  const a = P.sdNorth * Math.PI / 180, ax = -bx + 18, az = -bz + 20, nx = Math.sin(a), nz = -Math.cos(a);
+  o += `<line x1="${f2(ax - nx * 10)}" y1="${f2(az - nz * 10)}" x2="${f2(ax + nx * 10)}" y2="${f2(az + nz * 10)}" stroke="#000" stroke-width="0.5"/><circle cx="${f2(ax + nx * 10)}" cy="${f2(az + nz * 10)}" r="1.2"/><text x="${f2(ax + nx * 14)}" y="${f2(az + nz * 14 + 1.2)}" font-size="3.4" text-anchor="middle">北</text>`;
+  o += `<line x1="${f2(-bx + 6)}" y1="${f2(bz - 10)}" x2="${f2(-bx + 56)}" y2="${f2(bz - 10)}" stroke="#000" stroke-width="0.3"/><text x="${f2(-bx + 58)}" y="${f2(bz - 9)}" font-size="2.4">50 mm（印出後量這條確認 1:1）</text>`;
+  o += `<text x="${f2(-bx + 6)}" y="${f2(bz - 4)}" font-size="2.4">中壢 ${SD.LAT}°N ${SD.LON}°E · 台灣時間（8 字線已含均時差，直接對手錶）· 藍線＝節氣 · 棕線＝整點 · 柱子對準圓圈、箭頭指向真北、底板放水平</text></svg>`;
+  return o;
+}
 
 // ---------- 畫面互動：把手拖曳、點選三角形 ----------
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), tip = $('tip');
@@ -639,7 +1025,11 @@ const vertPlaneN = () => { const d = new THREE.Vector3(); camera.getWorldDirecti
 const LABEL = { crown: '拱頂高', liftL: '邊拱', liftS: '深邊拱', foot: '柱位', footH: '柱高', ring: '腳環半徑', gather: '收束', shape: '邊拱曲線', gradA: '漸變起點', gradB: '漸變終點' };
 renderer.domElement.addEventListener('pointerdown', e => {
   downAt = [e.clientX, e.clientY];
-  if (tool !== 'edit') return;
+  if (sdOn() && spotM.visible && !pickHole) {
+    const s2 = toScreen(spotM.position.x, spotM.position.y, spotM.position.z);
+    if (Math.hypot(s2[0] - e.clientX, s2[1] - e.clientY) < 28) { snap(); sdDrag = true; setPlay(false); controls.enabled = false; renderer.domElement.setPointerCapture(e.pointerId); return; }
+  }
+  if (tool !== 'edit' || pickHole) return;
   toPtr(e); const hit = ray.intersectObjects(H)[0]; if (!hit) return;
   snap();
   const { kind, i } = hit.object.userData, p0 = hit.object.position.clone();
@@ -648,6 +1038,11 @@ renderer.domElement.addEventListener('pointerdown', e => {
   controls.enabled = false; renderer.domElement.setPointerCapture(e.pointerId);
 });
 renderer.domElement.addEventListener('pointermove', e => {
+  if (sdDrag) {
+    toPtr(e); const q = hitPlane(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0)); if (!q) return; const t = sdTimeAt(q); if (t === null) return;
+    P.sdT = t; $('sdT').value = t; $('sdT_o').textContent = SD.hhmm(t); setSun(); updateDial(false); syncOv();
+    const r = renderer.domElement.getBoundingClientRect(); tip.style.display = 'block'; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.textContent = SD.hhmm(t); return;
+  }
   if (!drag) return;
   toPtr(e); const q = hitPlane(drag.n, drag.p0); if (!q) return;
   const st = drag.start, dy = q.y - drag.p0.y, kk = K(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -678,7 +1073,25 @@ renderer.domElement.addEventListener('pointermove', e => {
   if (drag.kind.startsWith('grad')) remodelSoon(); else schedule();
 });
 const endDrag = e => {
+  if (sdDrag) { sdDrag = false; controls.enabled = true; tip.style.display = 'none'; updateDial(true); try { localStorage.setItem('rf-pav9', JSON.stringify(P)); } catch (er) {} return; }
   if (drag) { drag = null; controls.enabled = true; tip.style.display = 'none'; return; }
+  if (pickHole && downAt && e && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) {
+    toPtr(e); const hit = ray.intersectObject(pickMesh)[0]; if (!hit || !S) return;
+    const f = hit.faceIndex, pi = S.plates.findIndex(pl => pl.face === f), ok = pi >= 0 && sdCands(MC.plateCorners(S)).some(c => c.pi === pi);
+    const r = renderer.domElement.getBoundingClientRect(); tip.style.display = 'block'; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+    if (ok) { snap(); P.sdFace = f; pickHole = false; $('sdPick').setAttribute('aria-pressed', false); syncInputs(); updateDial(true); tip.textContent = '光孔設在這片板上'; try { localStorage.setItem('rf-pav9', JSON.stringify(P)); } catch (er) {} }
+    else tip.textContent = '這格不是實心板（竹籤格或開孔板），換一片';
+    clearTimeout(tip._t); tip._t = setTimeout(() => tip.style.display = 'none', 2500); return;
+  }
+  if (sdOn() && P.sdMode !== 'digit' && P.sdLines && downAt && e && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) {
+    toPtr(e); const roof = tool === 'view' && ray.intersectObject(pickMesh)[0];
+    const day = !roof && sdDateAt(e);
+    if (day) {
+      snap(); P.sdN = day[1]; $('sdN').value = day[1]; $('sdN_o').textContent = FIELDS.sdN[0](day[1]); sunChanged('sdN');
+      const r = renderer.domElement.getBoundingClientRect(), [m, d] = SD.dateOf(day[1]); tip.style.display = 'block'; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.textContent = `跳到 ${day[0]}（${m}/${d}）`;
+      clearTimeout(tip._t); tip._t = setTimeout(() => tip.style.display = 'none', 2000); return;
+    }
+  }
   if (tool === 'view' && downAt && e && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) {
     toPtr(e);
     const jh = ray.intersectObject(jointMesh)[0];
@@ -692,7 +1105,7 @@ const endDrag = e => {
     if (hit) { snap(); const i = hit.faceIndex; P.ov[i] = 1 - faceType[i]; remodel(); }
   }
 };
-renderer.domElement.addEventListener('pointerup', endDrag); renderer.domElement.addEventListener('pointercancel', () => { drag = null; controls.enabled = true; tip.style.display = 'none'; });
+renderer.domElement.addEventListener('pointerup', endDrag); renderer.domElement.addEventListener('pointercancel', () => { sdDrag = false; drag = null; controls.enabled = true; tip.style.display = 'none'; });
 
 renderer.setAnimationLoop(() => {
   if (S && !done) {
@@ -700,6 +1113,7 @@ renderer.setAnimationLoop(() => {
     for (let q = 0; q < 3 && frame < STAGE2; q++) { if (frame >= STAGE1) S.pinFree = true; o.pull = frame < STAGE1 ? P.pull : Math.max(P.pull * Math.pow(0.985, frame - STAGE1), 0.0003); MC.solve(S, o, 12); frame++; }
     if (frame >= STAGE2) finish(); else { if (frame % 6 === 0) draw(); if (frame % 30 === 0) stats(); }
   }
+  if (playing && sdOn()) { P.sdT += 1.5; if (P.sdT > 1140) { P.sdT = 1140; setPlay(false); } $('sdT').value = P.sdT; $('sdT_o').textContent = SD.hhmm(P.sdT); $('ovT').value = P.sdT; $('ovT_o').textContent = SD.hhmm(P.sdT); setSun(); updateDial(false); }
   controls.update(); renderer.render(scene, camera);
 });
 
@@ -795,8 +1209,24 @@ $('dl').addEventListener('click', async () => {
     S.seams.forEach(sm => { if (sm.K.length) jr.push(`${jr.length},${tname(sm.type)},H x${sm.nclip},${pyr[sm.A] ? Tn(sm.A) : Pn(sm.A)},,${pyr[sm.B] ? Tn(sm.B) : Pn(sm.B)},,${Math.abs(sm.fold).toFixed(1)},,${Math.max(...sm.K.map(i => S.K[i].err)).toFixed(2)},${sm.over ? 'over-play' : ''}`); });
     files.push({ name: 'joints_assembly.csv', data: '﻿' + jr.join('\n') });
     files.push({ name: 'assembly_map.svg', data: assemblyMap(PC, pyr) });
+    if (sdOn() && P.sdMode !== 'digit') { const ds = dialSVG(); if (ds) files.push({ name: `sundial_${P.board}.svg`, data: ds }); }
+    if (sdDigitOn() && DG) {
+      // 光格板：板三角形（2 mm 裙邊）＋加厚區，減去每條光道（時間方向窄、季節方向長的斜縫）；平放列印，底面＝板的下表面
+      const PCt = MC.plateCorners(S), rows = ['tile,plate,season_group,channels,thickness_mm,grams_solid,times'], T = P.sdTube;
+      DG.tiles.forEach((tl, k) => {
+        const pi = tl.pi, F = plateFrame(PCt[pi]), tri = PCt[pi].map(p => toLocal(F, p)), ib = tileInner(PCt[pi]).map(p => toLocal(F, p));
+        let solid = MF.union([MF.hull(tri.flatMap(p => [[p[0], p[1], 0], [p[0], p[1], MC.BOARD]])), MF.hull(ib.flatMap(p => [[p[0], p[1], 0], [p[0], p[1], T]]))]);
+        const hs = DG.holes.filter(h => h.pi === pi), loc = d => [V.dot(d, F.e1), V.dot(d, F.e2), V.dot(d, F.n)];
+        const ch = hs.map(h => { const ax = DG.groups[h.g].ax, vl = loc(ax.v), al = loc(ax.ah), dl = loc(ax.ad), hl = toLocal(F, h.h), at = z => V.add(hl, V.mul(vl, (z - hl[2]) / vl[2])); const pts = []; for (const z of [-1, T + 1]) { const c = at(z); for (const a of [-1, 1]) for (const b of [-1, 1]) pts.push(V.add(c, V.add(V.mul(al, a * P.sdW / 2), V.mul(dl, b * DG.slotS / 2)))); } return MF.hull(pts); });
+        if (ch.length) solid = solid.subtract(MF.union(ch));
+        const nm = 'G' + String(k + 1).padStart(2, '0'); files.push({ name: `light_tiles/${nm}_${Pn(pi)}_S${tl.band + 1}_x${hs.length}.stl`, data: toSTL(solid.getMesh(), nm) });
+        rows.push(`${nm},${Pn(pi)},${tl.band + 1},${hs.length},${T},${tl.g.toFixed(0)},"${[...new Set(hs.map(h => 'S' + (DG.groups[h.g].b + 1) + '-' + SD.SLOTS[DG.groups[h.g].si].text))].join(' ')}"`);
+      });
+      files.push({ name: 'light_tiles/light_tiles.csv', data: '\ufeff' + rows.join('\n') + `\n# 孔寬 ${P.sdW} mm、縫長 ${DG.slotS.toFixed(1)} mm、板厚 ${T} mm；8 組季節板（S1 冬 → S8 夏）同時安裝` });
+      files.push({ name: 'light_tiles/season_groups.csv', data: '\ufeff' + ['group,center_declination_deg,solar_terms,design_dates'].concat(BANDS.map(B => `S${B.b + 1},${B.dec.toFixed(1)},"${B.names.join(' ')}","${B.dates.map(N => SD.dateOf(N).join('/')).join(' ')}"`)).join('\n') });
+    }
     files.push({ name: 'params.json', data: JSON.stringify({ params: P, material: MATS[P.mat], summary: MC.summary(S), joints: TY.types, play: TY.play, trim, feet_sockets: S.pins.map(([i]) => ({ member: Sn(i >> 1), x: +S.X[i * 3].toFixed(2), y: +S.X[i * 3 + 1].toFixed(2), z: +S.X[i * 3 + 2].toFixed(2) })) }) });
-    files.push({ name: 'README.txt', data: '線與面互承亭 v0.9 製作包\r\n0. 節點件模式：nodes 內每個節點一件（每個都不同，檔名即編號，位置見 nodes.csv 與 assembly_map）；請先印 test_print_first 裡那一個，確認斜孔插得進竹籤。caps：柱頂件。\r\n1. joints：X＝桿–桿（R／L 互為鏡像，不可混用）、H＝板–板折角夾、C＝桿–板扣（傾角正負互為鏡像）。檔名含角度與數量。全部平放列印，不需支撐。\r\n2. pyramids：三角錐，每個一件；裙邊厚 2 mm，當成板插進夾子。檔名有 _in 的是凹錐，翻面安裝。\r\n3. plates_cut_list.csv：每片板的三邊長。plates_A3_sheet*.svg：1:1 紙型，紅線裁切，藍線是夾子位置與接頭編號；列印後先量 100 mm 比例尺。\r\n4. sticks.csv：每根竹籤的長度與各接點位置（距端點 mm）。\r\n5. joints_assembly.csv、assembly_map.svg：每個接點用哪一種接頭、接哪兩個構件。\r\n6. params.json：參數、柱頂每個桿端的位置（feet_sockets）。\r\n注意：只驗證幾何；H 夾與 C 扣尚未實測，請先各印一個試鬆緊。\r\n' });
+    files.push({ name: 'README.txt', data: '線與面互承亭 v0.9 製作包\r\n0. 節點件模式：nodes 內每個節點一件（每個都不同，檔名即編號，位置見 nodes.csv 與 assembly_map）；請先印 test_print_first 裡那一個，確認斜孔插得進竹籤。caps：柱頂件。\r\n1. joints：X＝桿–桿（R／L 互為鏡像，不可混用）、H＝板–板折角夾、C＝桿–板扣（傾角正負互為鏡像）。檔名含角度與數量。全部平放列印，不需支撐。\r\n2. pyramids：三角錐，每個一件；裙邊厚 2 mm，當成板插進夾子。檔名有 _in 的是凹錐，翻面安裝。\r\n3. plates_cut_list.csv：每片板的三邊長。plates_A3_sheet*.svg：1:1 紙型，紅線裁切，藍線是夾子位置與接頭編號；列印後先量 100 mm 比例尺。\r\n4. sticks.csv：每根竹籤的長度與各接點位置（距端點 mm）。\r\n5. joints_assembly.csv、assembly_map.svg：每個接點用哪一種接頭、接哪兩個構件。\r\n6. params.json：參數、柱頂每個桿端的位置（feet_sockets）。\r\n注意：只驗證幾何；H 夾與 C 扣尚未實測，請先各印一個試鬆緊。\r\n7. light_tiles（光點時鐘才有）：光格板，取代同編號的平板；裙邊插進夾子，夾子位置在加厚區用銼刀修出缺口。光道是斜縫，列印時底面朝下、不需支撐。\r\n' });
     await downloads.save({ filename: `reciprocal-pavilion_${MATS[P.mat].name}.zip`, data: zip(files) }); $('dlNote').textContent = `已下載：${TY.types.length} 種接頭、${files.filter(f => f.name.startsWith('pyramids')).length} 個三角錐、${files.filter(f => f.name.startsWith('plates_A3')).length} 張板紙型。`;
   } catch (err) { $('dlNote').textContent = err && err.code === 'declined' ? '已取消下載。' : '下載未完成（' + (err && (err.code || err.message) || '未知原因') + '）。'; }
   finally { $('dl').disabled = false; }
@@ -824,11 +1254,13 @@ const PRESETS = [
   { g: '變化', id: 'alt', name: '凸凹交錯', note: '三角錐一個凸、一個凹交錯 → 表面像摺過的紙，光影最碎。', set: { edge: 48, gstyle: 'hard', gc: 0.3, gw: 0.1, ps: 'alt', ph: 18, plv: 3, lel: 25, laz: 60 }, view: [260, 280, 420, 0, 55, 0] },
   { g: '變化', id: 'wall', name: '牆面浮雕', note: '支承改成掛牆，拱高壓低、三角錐做成波浪 → 一片掛在牆上的浮雕。', set: { support: 'wall', crown: 90, liftL: 50, liftS: 40, edge: 48, gstyle: 'hard', gc: 0.25, gw: 0.1, pf: 'wave', ph: 20, pwl: 140, lel: 35, laz: 140 } },
   { g: '變化', id: 'dots', name: '網點漸變', note: '漸變方式改成網點、板改成平板 → 線與面隨機交錯，像樹影。', set: { gstyle: 'dither', gc: 0.5, gw: 1, pyr: 'flat', crown: 150, liftL: 95, liftS: 80, edge: 38 }, view: [300, 250, 470, 0, 70, 0] },
+  { g: '變化', id: 'sun', name: '日晷亭', note: '開啟日晷，拱頂壓低、屋面幾乎全是板 → 屋頂越低，刻度越緊湊，冬至中午的光點也還在底板內；板多，光點周圍才夠暗。按「播放一天」看光點沿著今天的橘線走，經過棕色的整點 8 字線就是那個整點。', set: { sd: true, crown: 95, liftL: 50, liftS: 40, gc: 0.3, gw: 0.25, pyr: 'flat', edge: 38 }, view: [260, 420, 360, 0, 20, 0] },
+  { g: '變化', id: 'clock', name: '光點時鐘', note: '日晷改成光點拼字：屋頂改成平板，光要穿過的板換成 3D 列印的光格板（顏色代表季節），8 組季節板同時裝著。陽光在地上拼出「10」「10:30」這樣的點陣時間；換日期，字會換一組、換一個位置出現。按「看字」把鏡頭移到字的正上方，按「播放一天」看字一組一組浮現。', set: { sd: true, sdMode: 'digit', sdT: 600, mat: 1, slen: 180, clipL: 11, crown: 110, liftL: 55, liftS: 45, gc: 0.3, gw: 0.25, pyr: 'flat', edge: 110 }, view: [0, 430, 300, 0, 0, 20] },
   { g: '變化', id: 'bold', name: '粗枝大葉', note: '材料換成烤肉串、格子放大，接頭用斗形節點件 → 構件少而粗，每個節點都看得清楚。', set: { mat: 1, slen: 180, edge: 115, clipL: 11, gc: 0.45, jtype: 'node', nshape: 'dou' }, view: [330, 280, 430, 0, 60, 0] }
 ];
-const BOOLL = { cap: ['柱頂件', '使用', '不使用'] };
-const SEGL = { layout: ['柱的排列', { rows: '雙排', ring: '環狀' }], nf: ['柱數', {}], sym: ['對稱', { none: '自由', rot: '旋轉對稱', x: '左右', z: '前後', xz: '雙向' }], gstyle: ['漸變方式', { hole: '開孔', dither: '網點', hard: '硬切' }], gmode: ['漸變方向', { A: '依高度', B: '沿長度' }], pyr: ['板的形式', { flat: '平板', pyr: '三角錐' }], pf: ['錐高分布', { grad: '漸變', wave: '波浪' }], ps: ['凸凹', { out: '凸', in: '凹', alt: '凸凹交錯' }], jtype: ['接頭方式', { clip: '逐點夾子', node: '節點件' }], nshape: ['節點件造型', { ring: '鏤空環', disc: '實心盤', dou: '斗形' }], board: ['底板', {}], support: ['支承', { ground: '地面', wall: '牆面浮雕' }], mat: ['材料', { 0: '竹籤', 1: '烤肉串', 2: '竹筷' }] };
-const SEGID = { layout: 'layout', nf: 'nfSeg', sym: 'symSeg', gstyle: 'gstyle', gmode: 'gmode', pyr: 'pyrSeg', pf: 'pfSeg', ps: 'psSeg', jtype: 'jtSeg', nshape: 'nsSeg', board: 'bdSeg', support: 'supSeg' };
+const BOOLL = { cap: ['柱頂件', '使用', '不使用'], sd: ['日晷', '開啟', '關閉'] };
+const SEGL = { sdMode: ['日晷方式', { spot: '光點刻度', digit: '光點拼字' }], layout: ['柱的排列', { rows: '雙排', ring: '環狀' }], nf: ['柱數', {}], sym: ['對稱', { none: '自由', rot: '旋轉對稱', x: '左右', z: '前後', xz: '雙向' }], gstyle: ['漸變方式', { hole: '開孔', dither: '網點', hard: '硬切' }], gmode: ['漸變方向', { A: '依高度', B: '沿長度' }], pyr: ['板的形式', { flat: '平板', pyr: '三角錐' }], pf: ['錐高分布', { grad: '漸變', wave: '波浪' }], ps: ['凸凹', { out: '凸', in: '凹', alt: '凸凹交錯' }], jtype: ['接頭方式', { clip: '逐點夾子', node: '節點件' }], nshape: ['節點件造型', { ring: '鏤空環', disc: '實心盤', dou: '斗形' }], board: ['底板', {}], support: ['支承', { ground: '地面', wall: '牆面浮雕' }], mat: ['材料', { 0: '竹籤', 1: '烤肉串', 2: '竹筷' }] };
+const SEGID = { sdMode: 'sdModeSeg', layout: 'layout', nf: 'nfSeg', sym: 'symSeg', gstyle: 'gstyle', gmode: 'gmode', pyr: 'pyrSeg', pf: 'pfSeg', ps: 'psSeg', jtype: 'jtSeg', nshape: 'nsSeg', board: 'bdSeg', support: 'supSeg' };
 const BASEV = { W: 300, L: 230, R: 130, footH: 0 };
 let curPreset = null;
 $('pchips').innerHTML = [...new Set(PRESETS.map(p => p.g))].map(g => `<div class="prow"><span class="plab">${g}</span>` + PRESETS.filter(p => p.g === g).map(p => `<button data-p="${p.id}" aria-pressed="false">${p.name}</button>`).join('') + '</div>').join('');
