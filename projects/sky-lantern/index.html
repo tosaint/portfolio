@@ -23,7 +23,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{
   background:var(--paper);color:var(--ink);font:400 13px/1.6 var(--sans);
   overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
@@ -79,6 +80,13 @@ body{
 .go.text:active{color:var(--ember)}
 .go .up{display:block;font:400 14px var(--mono);letter-spacing:0;text-indent:0;animation:nudge 1.8s ease-in-out infinite}
 .go.gone{opacity:0;pointer-events:none}
+.go.breathe svg{animation:breathe 1.25s ease-in-out 3}
+.go.breathe .fl{stroke:var(--ember);transition:stroke .6s}
+@keyframes breathe{0%,100%{transform:scale(1);filter:none;opacity:.75}50%{transform:scale(1.22);opacity:1;filter:drop-shadow(0 0 6px rgba(230,180,122,.8))}}
+.go{touch-action:none;-webkit-tap-highlight-color:transparent}
+.go::after{content:'';position:absolute;inset:-18px -26px}
+.go{position:relative}
+.shot img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 @keyframes sway{0%,100%{transform:skewX(-7deg) scaleY(.96)}35%{transform:skewX(5deg) scaleY(1.1)}70%{transform:skewX(-2deg) scaleY(1.02)}}
 @keyframes nudge{0%,100%{transform:translateY(2px);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
 .bar{position:relative;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;
@@ -781,7 +789,7 @@ function updateLantern(L,dt,time){
     if(k>=1){L.phase='write';g.scale.set(1,1,1);g.rotation.z=0;if(L===active)onOpened();}
   }else if(L.phase==='write'){
     L.rot+=(L.rotTarget-L.rot)*Math.min(1,dt*10);
-    const idle=!drawing&&performance.now()-lastPen>900;
+    const idle=!drawing&&L.strokes===0&&performance.now()-lastPen>900;   // 開始寫之後就不再晃，方便對準
     L.swK=idle?Math.min(1,(L.swK||0)+dt*1.2):0;            // 提筆約一秒後才慢慢恢復
     L.swT=(L.swT||0)+dt*L.swK;                             // 時鐘停住，姿態就停在當下
     const a=REDUCED?0:1,t=L.swT;
@@ -797,7 +805,8 @@ function updateLantern(L,dt,time){
     if(k>=1){L.phase='held';L.t=0;L.y0=g.position.y;onLit();}
   }else if(L.phase==='held'){
     setGlow(L,1,flick);
-    if(!push)L.lift=(L.lift||0)*Math.pow(0.002,dt);
+    if(holding){const k=sstep(0,1.6,L.t);L.lift=H*0.08*k+(k>0.98?Math.abs(Math.sin(L.t*5))*H*0.012:0);}   // 吃飽熱氣，往上拉著手
+    else L.lift=(L.lift||0)*Math.pow(0.002,dt);
     const a=REDUCED?0:1;                                   // 熱氣灌進去，燈想往上，輕輕拉扯
     g.position.y=L.y0+(L.lift||0)+a*(Math.sin(L.t*1.5)*H*0.014+Math.max(0,Math.sin(L.t*3.1))*H*0.006);
     g.rotation.set(TILT,L.rot+YAW0+a*Math.sin(L.t*0.7)*0.05,a*Math.sin(L.t*1.3)*0.03);
@@ -841,7 +850,9 @@ function setGlow(L,gl,flick){
 }
 
 /* ============ 版面 ============ */
+let placeLater=false;
 function place(){
+  if(drawing){placeLater=true;return;}placeLater=false;
   VW=document.documentElement.clientWidth;VH=document.documentElement.clientHeight;
   renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();
   FOCAL=VH/(2*Math.tan(FOV*Math.PI/360));
@@ -920,12 +931,13 @@ function segment(e){
 }
 function endStroke(){
   const d=drawing;if(!d)return;drawing=null;pen.down=false;lastPen=performance.now();
+  if(placeLater)requestAnimationFrame(place);
   if(!d.off)tail(d);
   // 提筆後才存復原用的畫面，落筆那一刻不做重的事
   const L=active,f=L.faces[d.f];
   if(L.undo.length>=8)L.undo.shift();
   L.undo.push({f:d.f,im:f.last||null});
-  f.last=f.ctx.getImageData(0,0,f.TW,f.TH);refreshButtons();
+  f.last=f.ctx.getImageData(0,0,f.TW,f.TH);refreshButtons();nudgeGo();
 }
 function tail(d){
   const sp=Math.hypot(d.du||0,d.dv||0);
@@ -940,10 +952,6 @@ function penAt(e){pen.x=e.clientX;pen.y=e.clientY;pen.show=true;}
 stageEl.addEventListener('pointerdown',e=>{
   if(e.target.closest('button'))return;
   closePal();
-  if(state==='held'&&active){                              // 點著之後：往上一推就放手
-    e.preventDefault();try{stageEl.setPointerCapture(e.pointerId);}catch(_){}
-    push={y0:e.clientY,y:e.clientY,t:e.timeStamp,v:0};return;
-  }
   if(!active||active.phase!=='write')return;
   e.preventDefault();
   try{stageEl.setPointerCapture(e.pointerId);}catch(_){}
@@ -955,16 +963,12 @@ stageEl.addEventListener('pointerdown',e=>{
     drawing={f:h.f,u:h.u,v:h.v,sx:e.clientX,sy:e.clientY,t:e.timeStamp,w:brushFrac*H*0.5,len:0,off:false};
     pen.down=true;pen.w=drawing.w;pen.vx=pen.vy=0;lastPen=performance.now();active.swK=0;
     stamp(f,h.u,h.v,drawing.w,0,0);
-    L.strokes++;f.strokes=(f.strokes||0)+1;pendingN=0;showFace();
+    L.strokes++;f.strokes=(f.strokes||0)+1;pendingN=0;showFace();clearTimeout(breatheT);goEl.classList.remove('breathe');if(statusEl.textContent==='按住火　放手')say('');
   }else{
     drag={x:e.clientX,rot:active.rotTarget};pen.show=false;   // 抓住底圈（或燈外）就是轉
   }
 });
 stageEl.addEventListener('pointermove',e=>{
-  if(push){
-    const dt=Math.max(1,e.timeStamp-push.t);push.v=lerp(push.v,(push.y-e.clientY)/dt,0.5);push.y=e.clientY;push.t=e.timeStamp;
-    if(active)active.lift=Math.min(H*0.14,Math.max(0,push.y0-push.y)*WPP*0.5);return;
-  }
   if(drawing){
     penAt(e);e.preventDefault();
     const list=e.getCoalescedEvents?e.getCoalescedEvents():null;
@@ -974,11 +978,6 @@ stageEl.addEventListener('pointermove',e=>{
   }else if(!e.target.closest('button'))penAt(e);else pen.show=false;
 });
 function up(e){
-  if(push){
-    const dy=push.y0-push.y,v=push.v;push=null;
-    if(state==='held'&&(dy>34||v>0.45))release(clamp(v*1000*WPP*0.2,0,0.35));
-    return;
-  }
   endStroke();
   if(drag&&active){
     const st=stepOf(active),q=(active.rotTarget-drag.rot)/st,n=Math.sign(q)*Math.ceil(Math.abs(q)-0.18);  // 拖一小段就進到下一面
@@ -987,6 +986,8 @@ function up(e){
   if(e&&e.pointerType==='touch')pen.show=false;
 }
 stageEl.addEventListener('pointerup',up);
+document.addEventListener('touchmove',e=>{if(shotEl.hidden)e.preventDefault();},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 stageEl.addEventListener('pointercancel',up);
 stageEl.addEventListener('pointerleave',()=>{if(!drawing)pen.show=false;});
 
@@ -1088,6 +1089,10 @@ document.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>
 function goFlame(){goEl.className='go';goEl.setAttribute('aria-label','點火');goLabel.textContent='';syncGo();}
 function goText(html,label){goEl.className='go text';goEl.setAttribute('aria-label',label);goLabel.innerHTML=html;}
 function goGone(){goEl.classList.add('gone');}
+let breatheT=0;
+function nudgeGo(){clearTimeout(breatheT);goEl.classList.remove('breathe');
+  if(state==='write'&&active&&active.strokes>0)breatheT=setTimeout(()=>{
+    if(state!=='write'||drawing)return;void goEl.offsetWidth;goEl.classList.add('breathe');say('按住火　放手');},1000);}
 function syncGo(){if(state==='write'&&active)goEl.classList.toggle('ready',active.strokes>0);}
 function setUI(on){toolsEl.classList.toggle('off',!on);turnL.classList.toggle('off',!on);turnR.classList.toggle('off',!on);if(!on)closePal();}
 function newLantern(){
@@ -1099,11 +1104,15 @@ function ignite(){
   if(!active.strokes){say('先在燈面上寫幾個字');return;}
   endStroke();snap(0);
   active.phase='light';active.t=0;state='light';pen.show=false;
+  clearTimeout(breatheT);goEl.classList.remove('breathe');
   setUI(false);say('');goEl.classList.add('burn');         // 火苗竄進燈底
   glowEl.classList.add('night');                           // 餘暉退去，入夜
   setTimeout(()=>{if(state==='light')goGone();},650);
 }
-function onLit(){state='held';say('');goText('<i class="up">︿</i>往上一推　放手','放手，讓天燈升空');}
+function onLit(){state='held';
+  if(holding)say('放手');
+  else setTimeout(()=>{if(state==='held')release(0.1);},900);   // 只點一下、或太早放開：鼓滿後自己升空
+}
 function release(boost){
   if(state!=='held')return;
   const L=active,g=L.group,st=stepOf(L);
@@ -1161,10 +1170,20 @@ function again(){
   newLantern();
 }
 $('again').addEventListener('click',again);
-goEl.addEventListener('click',()=>{
-  if(state==='write')ignite();
-  else if(state==='held')release(0);
+let holding=false;
+goEl.addEventListener('pointerdown',e=>{                   // 按下：點火；按住：燈鼓起來往上拉；放開：升空
+  if(state!=='write')return;
+  e.preventDefault();e.stopPropagation();
+  if(!active.strokes){say('先在燈面上寫幾個字');return;}
+  holding=true;ignite();
 });
+function letGo(){
+  if(!holding)return;holding=false;say('');
+  if(state==='held')release(0.15);                         // 已經鼓滿：放手就升空（還沒鼓滿的話，onLit 會自己放）
+}
+addEventListener('pointerup',letGo);addEventListener('pointercancel',letGo);
+goEl.addEventListener('click',e=>{if(e.detail===0&&state==='write')ignite();});   // 鍵盤：Enter／空白鍵
+goEl.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ============ 畫面更新 ============ */
 let pitch=0,pitchTarget=0,prev=performance.now(),wide=0;
