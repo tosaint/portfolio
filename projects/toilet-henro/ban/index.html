@@ -161,13 +161,17 @@ button:disabled{opacity:.45;cursor:default}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/objects/Reflector.js"></script>
 <script>
+/* 遍路遊戲用的坂茂透明廁所（第 6、8 番）。由論文調查頁 seen-through/model 複製而來；調查頁凍結不動。
+   2026-11-30 依 Xian 現場照片 17 張修正：主屋頂＋三片門上鏡面雨遮、管道間正面包有色玻璃、門高約 1.97 m 加門夾、
+   門把與鎖盒高度、無障礙拉門把手改到左緣、天花降到門頂高度、無障礙間設備形狀、端牆中縫、警示燈顏色、通氣筒位置、圖示。
+   尺寸以外形寬 5.94 m 為比例尺由照片量得，誤差約 5–10 cm；管道間背面與夜間亮法沒有照片，未改。 */
 (function(){
 'use strict';
 /* ================= data ================= */
 const SITES={
-  haru:{name:'はるのおがわコミュニティパーク　透明トイレ',tints:[0x16a894,0xa9cc12,0x2f86c9],use:[65,44,186],total:295,
+  haru:{name:'はるのおがわコミュニティパーク　透明トイレ',tints:[0x16a894,0xa9cc12,0x2f86c9],beacon:[0x2fbf71,0x0a5a2c],use:[65,44,186],total:295,
     note:'調查：2025/2/7(五)・2/8(六) 9–20時。男性 82.7%；女廁與男廁有排隊但無人放棄。問卷 N=46，滿意 89%，願再使用 96%。'},
-  fuka:{name:'代々木深町小公園　透明トイレ（配色示意）',tints:[0xf08a24,0xd63a6e,0x8a4fb0],use:[125,87,278],total:490,
+  fuka:{name:'代々木深町小公園　透明トイレ（配色示意）',tints:[0xe0861c,0xc23a52,0x7a48a8],beacon:[0xf0a020,0x7a4400],use:[125,87,278],total:490,
     note:'調查：2025/2/14(五)・2/15(六) 9–20時。男性 79.4%；帶嬰幼兒 48 人。男廁排隊 62 次、放棄 10 人。問卷 N=80，願再使用 85%。'}
 };
 const WX=5.935,D=2.386,H=2.42,ZB=-D/2,ZF=D/2,EYE=1.55,R=0.22;
@@ -242,11 +246,11 @@ void main(){
   vec3 s=texture2D(tSharp,uv).rgb,m=texture2D(tMed,uv).rgb,h=texture2D(tHeavy,uv).rgb;
   vec3 behind=b<0.5?mix(s,m,b*2.):mix(m,h,(b-0.5)*2.);
   behind=mix(behind,h,uHaze*uHaze*uMilk);
-  vec3 tint=mix(vec3(1.),uTint,0.85);
+  vec3 tint=mix(vec3(1.),uTint,0.93);
   vec3 col=behind*tint;
   col+=uHaze*uHaze*uAmbient*mix(vec3(1.),uTint,0.4)*0.42;
   float fr=pow(1.-abs(dot(normalize(-vP),normalize(vN))),3.);
-  col=mix(col,uSky*uAmbient+col*0.2,fr*0.4*(1.-uHaze*0.6));
+  col=mix(col,uSky*uAmbient+col*0.2,fr*0.28*(1.-uHaze*0.6));
   gl_FragColor=vec4(col,1.);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
@@ -373,42 +377,56 @@ BOOTHS.forEach((b,i)=>{
   pane(w,H,cx,H/2+0.05,ZB);addAABB(b.x0,ZB-0.02,b.x1,ZB+0.02);
   if(d0-b.x0>0.02){pane(d0-b.x0,H,(b.x0+d0)/2,H/2+0.05,ZF);addAABB(b.x0,ZF-0.02,d0,ZF+0.02);}
   if(b.x1-d1>0.02){pane(b.x1-d1,H,(d1+b.x1)/2,H/2+0.05,ZF);addAABB(d1,ZF-0.02,b.x1,ZF+0.02);}
-  pane(d1-d0,H-2.1,(d0+d1)/2,2.1+(H-2.1)/2+0.05,ZF);
-  if(i===0){pane(D,H,b.x0,H/2+0.05,0,Math.PI/2);addAABB(b.x0-0.02,ZB,b.x0+0.02,ZF);}
-  if(i===2){pane(D,H,b.x1,H/2+0.05,0,Math.PI/2);addAABB(b.x1-0.02,ZB,b.x1+0.02,ZF);}
+  const DT=b.kind==='slide'?2.1:2.02;
+  pane(d1-d0,H+0.03-DT,(d0+d1)/2,(DT+0.02+H+0.05)/2,ZF);
+  if(i===0){[-1,1].forEach(sg=>pane(D/2-0.004,H,b.x0,H/2+0.05,sg*D/4,Math.PI/2));box(0.014,H,0.008,mat.dark,b.x0,H/2+0.05,0,grp);addAABB(b.x0-0.02,ZB,b.x0+0.02,ZF);}
+  if(i===2){[-1,1].forEach(sg=>pane(D/2-0.004,H,b.x1,H/2+0.05,sg*D/4,Math.PI/2));box(0.014,H,0.008,mat.dark,b.x1,H/2+0.05,0,grp);addAABB(b.x1-0.02,ZB,b.x1+0.02,ZF);}
   [b.x0,d0,d1,b.x1].forEach(x=>box(0.03,H,0.04,mat.steel,x,H/2+0.05,ZF,grp));
   [b.x0,b.x1].forEach(x=>box(0.03,H,0.04,mat.steel,x,H/2+0.05,ZB,grp));
   box(w,0.04,0.05,mat.steel,cx,0.07,ZF,grp);box(w,0.04,0.05,mat.steel,cx,0.07,ZB,grp);
-  box(d1-d0,0.035,0.05,mat.steel,(d0+d1)/2,2.1,ZF,grp);
+  box(d1-d0,0.03,0.05,mat.steel,(d0+d1)/2,DT,ZF,grp);
   // door leaf
   const dw=d1-d0-0.01;const pivot=new THREE.Group();grp.add(pivot);let lcx;
   if(b.kind==='slide'){pivot.position.set((d0+d1)/2,0,ZF+0.035);lcx=0;}else{pivot.position.set(b.hinge,0,ZF);lcx=b.dir*dw/2;}
-  const leaf=pane(dw,2.03,lcx,1.07,0,0,pivot);leaf.userData.door=i;doorMeshes.push(leaf);
-  const hx=lcx+(b.kind==='slide'?dw/2-0.1:b.dir*(dw-0.1));
-  [1,-1].forEach(sg=>{const h=cyl(0.015,0.015,0.72,mat.steel,hx,1.50,sg*0.07,pivot,10);h.userData.door=i;doorMeshes.push(h);
-    [1.15,1.85].forEach(yy=>{const a=box(0.026,0.026,0.065,mat.steel,hx,yy,sg*0.04,pivot);a.userData.door=i;doorMeshes.push(a);});});
-  {const rose=cyl(0.03,0.03,0.02,mat.steel,hx,0.95,-0.016,pivot,16);rose.rotation.x=Math.PI/2;
-   const lev=cyl(0.011,0.011,0.13,mat.steel,hx-(b.kind==='slide'?0.06:b.dir*0.06),0.95,-0.045,pivot,10);lev.rotation.z=Math.PI/2;lev.userData.door=i;doorMeshes.push(lev);}
-  const indMat=new THREE.MeshBasicMaterial({color:0x2c78e0});const ix=hx-(b.kind==='slide'?0.16:b.dir*0.16);
-  [[0.012,0],[-0.012,Math.PI]].forEach(([zz,ry])=>{box(0.13,0.12,0.012,mat.steel,ix,0.92,zz,pivot);const ind=new THREE.Mesh(new THREE.CircleGeometry(0.024,16),indMat);ind.position.set(ix,0.92,zz*1.6);ind.rotation.y=ry;pivot.add(ind);});
+  const leafH=DT-0.07;const leaf=pane(dw,leafH,lcx,0.055+leafH/2,0,0,pivot);leaf.userData.door=i;doorMeshes.push(leaf);
+  const hx=b.kind==='slide'?-(dw/2-0.1):b.dir*(dw-0.1);
+  const edge=b.kind==='slide'?-(dw/2-0.04):b.dir*(dw-0.04);
+  [1,-1].forEach(sg=>{const h=cyl(0.015,0.015,0.45,mat.steel,hx,0.98,sg*0.07,pivot,10);h.userData.door=i;doorMeshes.push(h);
+    [0.78,1.18].forEach(yy=>{const a=box(0.026,0.026,0.065,mat.steel,hx,yy,sg*0.04,pivot);a.userData.door=i;doorMeshes.push(a);});});
+  const lockM=M({color:0x5d6266,metalness:.7,roughness:.35});
+  {const lb=box(0.085,0.17,0.05,lockM,edge,0.60,0,pivot);lb.userData.door=i;doorMeshes.push(lb);
+   const tt=box(0.012,0.05,0.02,mat.steel,edge,0.63,-0.035,pivot);tt.userData.door=i;doorMeshes.push(tt);}
+  {const sx=b.kind==='slide'?d0+0.02:(b.dir>0?d1+0.13:d0-0.13);[1,-1].forEach(sg=>box(0.2,0.11,0.006,M({color:0xeceeee,roughness:.6}),sx,0.60,ZF+sg*0.012,grp));}
+  const indMat=new THREE.MeshBasicMaterial({color:0x2c78e0});
+  [[0.026,0],[-0.026,Math.PI]].forEach(([zz,ry])=>{const ind=new THREE.Mesh(new THREE.CircleGeometry(0.016,16),indMat);ind.position.set(edge,0.56,zz);ind.rotation.y=ry;pivot.add(ind);});
+  if(b.kind!=='slide'){const cM=M({color:0x33373a,metalness:.6,roughness:.4});[0.09,dw-0.09].forEach(xx=>box(0.18,0.09,0.05,cM,b.dir*xx,DT-0.065,0,pivot));}
   const st={open:0,target:0,locked:false};
   // leaf collider follows the slide / swing
   segs.push(()=>{if(b.kind==='slide'){const x=pivot.position.x;return [x-dw/2,ZF+0.035,x+dw/2,ZF+0.035];}
     const a=pivot.rotation.y;return [b.hinge,ZF,b.hinge+b.dir*dw*Math.cos(a),ZF-b.dir*dw*Math.sin(a)*b.dir*b.dir];});
-  const ceil=new THREE.Mesh(new THREE.PlaneGeometry(w-0.02,D-0.02),mat.ceiling);ceil.rotation.x=Math.PI/2;ceil.position.set(cx,H+0.04,0);building.add(ceil);
-  [-0.5,0.5].forEach(zz=>{const dl=new THREE.Mesh(new THREE.CircleGeometry(0.045,16),new THREE.MeshBasicMaterial({color:0xfff1c9}));dl.rotation.x=Math.PI/2;dl.position.set(cx,H+0.035,zz);building.add(dl);});
+  const CEIL=2.07;
+  const ceil=new THREE.Mesh(new THREE.PlaneGeometry(w-0.02,D-0.02),mat.ceiling);ceil.rotation.x=Math.PI/2;ceil.position.set(cx,CEIL,0);building.add(ceil);
+  {const pl0=new THREE.Mesh(new THREE.BoxGeometry(w-0.03,H+0.035-CEIL,D-0.03),M({color:0x24292c,roughness:.8}));pl0.position.set(cx,(CEIL+0.005+H+0.04)/2,0);building.add(pl0);}
+  [-0.5,0.5].forEach(zz=>{const dl=new THREE.Mesh(new THREE.CircleGeometry(0.045,16),new THREE.MeshBasicMaterial({color:0xfff1c9}));dl.rotation.x=Math.PI/2;dl.position.set(cx,CEIL-0.004,zz);building.add(dl);});
   bandPlanes(i,b,d0,d1);
-  const pl=new THREE.PointLight(0xfff0d6,0.35,6,2);pl.position.set(cx,H-0.15,0);building.add(pl);
-  const ry=[2.52,2.58,2.52][i];
-  box(w+0.34,0.03,D+0.55,mat.steel,cx,ry,0.12,building);
-  const vent=cyl(0.13,0.13,0.17,M({color:0xffffff,roughness:.5}),cx+(i===1?0.2:-0.1),ry+0.1,-0.35,building,24);
+  const pl=new THREE.PointLight(0xfff0d6,0.35,6,2);pl.position.set(cx,CEIL-0.12,0);building.add(pl);
+  const ry=2.52;
+  const vent=cyl(0.12,0.12,0.26,M({color:0xffffff,roughness:.5}),[-1.08,0.56,1.94][i],ry+0.13,-0.2,building,24);
   const man=new THREE.Group();
   cyl(0.17,0.15,0.95,mat.cloth,0,0.95,0,man,16);cyl(0.14,0.12,0.5,M({color:0x3d4a5c,roughness:.85}),0,0.25,0,man,14);
   const head=new THREE.Mesh(new THREE.SphereGeometry(0.11,18,14),mat.skin);head.position.set(0,1.55,0);head.castShadow=true;man.add(head);
   man.position.set(b.occ[0],0.05,b.occ[1]);man.visible=false;building.add(man);
   booths.push({b,mat:gm,fb,panes,pivot,st,indMat,light:pl,vent,man,haze:0,simOcc:false,expHaze:0,hazeRate:0,skin:'glass',cx,w,dw});
 });
-box(0.12,0.1,0.12,M({color:0x2fbf71,emissive:0x0a5a2c,roughness:.3}),-2.75,2.6,ZF-0.1,building);
+/* 主屋頂一片＋三片門上鏡面雨遮（寬度依正面照片，出挑約 0.8 m） */
+const roofM=M({color:0xdfe5e7,metalness:1,roughness:.07});roofM.envMap=envTex;
+box(WX+0.12,0.09,D+0.12,roofM,0,2.475,0,building);
+const CANOPY=[[-3.30,-1.80,2.60],[-0.62,0.40,2.56],[2.07,3.27,2.60]];
+CANOPY.forEach(([a,b2,y])=>{const c=box(b2-a,0.03,1.45,roofM,(a+b2)/2,y,ZF+0.08,building);c.rotation.x=-0.03;});
+const beacon=box(0.12,0.1,0.12,M({color:0x2fbf71,emissive:0x0a5a2c,roughness:.3}),-2.79,2.67,ZF-0.3,building);
+/* 管道間正面也包有色玻璃（不隨上鎖霧化）：左段同無障礙間色、右段同男廁色 */
+const shaftFronts=[[-0.835,-0.557,0],[1.099,1.370,2]].map(([a,b2,k])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(b2-a+0.01,H),M({color:0xffffff,metalness:.3,roughness:.15}));
+  m.material.envMap=envTex;m.position.set((a+b2)/2,H/2+0.05,ZF+0.013);building.add(m);return {m,k};});
 
 /* ================= fixtures ================= */
 const fixtures=[];
@@ -424,8 +442,13 @@ function basin(){const g=new THREE.Group();box(0.46,0.12,0.38,mat.porcelain,0,0.
   cyl(0.018,0.022,0.16,mat.steel,0,0.9,0.05,g,12);box(0.03,0.025,0.11,mat.steel,0,0.97,0.1,g);cyl(0.03,0.03,0.38,mat.steel,0,0.5,0.06,g,10);return g;}
 function stand(){const g=new THREE.Group();box(0.36,0.26,0.14,mat.steel,0,0.86,0.07,g);box(0.06,0.74,0.06,mat.steel,0,0.37,0.1,g);box(0.12,0.08,0.01,M({color:0xffffff}),-0.07,0.93,0.145,g);return g;}
 function serviceSink(){const g=new THREE.Group();box(0.5,0.32,0.42,mat.porcelain,0,0.52,0.21,g);box(0.4,0.02,0.32,M({color:0xdfe6e7}),0,0.67,0.21,g);cyl(0.02,0.02,0.2,mat.steel,0,0.85,0.04,g,10);return g;}
-function ostomate(){const g=new THREE.Group();box(0.46,0.28,0.38,mat.porcelain,0,0.7,0.19,g);box(0.46,0.5,0.06,mat.porcelain,0,1.1,0.03,g);box(0.36,0.02,0.28,M({color:0xdfe6e7}),0,0.85,0.2,g);return g;}
-function grab(len){const g=new THREE.Group();const t=cyl(0.018,0.018,len,mat.steel,0,0.72,len/2+0.05,g,10);t.rotation.x=Math.PI/2;box(0.06,0.06,0.06,mat.steel,0,0.72,0.03,g);return g;}
+/* 人工肛門設備：落地高櫃約 1.35 m，前面一個淺盆 */
+function ostomate(){const g=new THREE.Group();box(0.46,0.72,0.30,mat.porcelain,0,0.36,0.15,g);box(0.46,0.12,0.42,mat.porcelain,0,0.78,0.21,g);box(0.36,0.02,0.3,M({color:0xdfe6e7}),0,0.845,0.23,g);box(0.46,0.5,0.1,mat.porcelain,0,1.09,0.05,g);cyl(0.016,0.016,0.14,mat.chrome,0,0.92,0.13,g,10);return g;}
+const barM=M({color:0xf2f2ef,roughness:.35});
+/* 固定 L 型扶手（白）：水平臂＋靠牆的直立段 */
+function grab(len){const g=new THREE.Group();const t=cyl(0.018,0.018,len,barM,0,0.72,len/2+0.05,g,10);t.rotation.x=Math.PI/2;cyl(0.018,0.018,0.7,barM,0,1.07,0.06,g,10);box(0.07,0.07,0.06,barM,0,0.72,0.03,g);return g;}
+/* 可掀式扶手，收起狀態：兩根白色直桿 */
+function flipUp(){const g=new THREE.Group();box(0.08,0.1,0.08,barM,0,0.74,0.04,g);[0.06,0.16].forEach(z=>cyl(0.018,0.018,0.66,barM,0,1.1,z,g,10));box(0.04,0.04,0.14,barM,0,1.43,0.11,g);return g;}
 // photo-based models: wall-hung WC, stainless console, wall basin with exposed trap
 function WC2(){const g=new THREE.Group();
   box(0.36,0.27,0.2,mat.porcelain,0,0.34,0.1,g);
@@ -456,11 +479,12 @@ function basin2(){const g=new THREE.Group();
   box(0.06,0.12,0.06,M({color:0xf0f2f2,roughness:.4}),0.2,1.05,0.04,g);return g;}
 function orientBack(g,x){g.position.set(x,0.05,ZB+0.01);building.add(g);fixtures.push(g);return g;}
 // ① だれでもトイレ  (shaft face x=-0.835, facing -x)
-orient(WC2(),-0.835,-0.59,-1);orient(grab(0.7),-0.835,-0.24,-1);orient(grab(0.7),-0.835,-0.94,-1);
+orient(WC2(),-0.835,-0.59,-1);orient(flipUp(),-0.835,-0.24,-1);orient(grab(0.7),-0.835,-0.94,-1);
 orient(basin2(),-0.835,0.29,-1);orient(ostomate(),-0.835,0.85,-1);
 orientBack(console2(),-1.33);
-const bb=new THREE.Group();box(0.78,0.55,0.13,M({color:0xeef2f3,roughness:.5}),0,1.1,0.065,bb);box(0.74,0.06,0.02,mat.steel,0,1.3,0.135,bb);bb.position.set(-2.12,0.05,ZB+0.02);building.add(bb);
-const bc=new THREE.Group();box(0.34,0.5,0.12,M({color:0xeef2f3,roughness:.5}),0,0.9,0.06,bc);bc.position.set(-2.78,0.05,ZB+0.02);building.add(bc);
+/* 嬰兒床（折疊收起）＋下方落地白箱；嬰兒椅是落地立柱 */
+const bb=new THREE.Group();box(0.78,0.55,0.13,M({color:0xeef2f3,roughness:.5}),0,1.1,0.065,bb);box(0.74,0.06,0.02,mat.steel,0,1.3,0.135,bb);box(0.38,0.8,0.28,M({color:0xeef2f3,roughness:.5}),0,0.4,0.14,bb);bb.position.set(-2.12,0.05,ZB+0.02);building.add(bb);
+const bc=new THREE.Group();box(0.34,1.2,0.22,M({color:0xeef2f3,roughness:.5}),0,0.6,0.11,bc);box(0.3,0.08,0.03,mat.steel,0,0.95,0.225,bc);bc.position.set(-2.78,0.05,ZB+0.02);building.add(bc);
 // ② 女子トイレ  (shaft face x=1.099, facing -x)
 orient(serviceSink(),1.099,-0.75,-1);orient(console2(),1.099,-0.30,-1);orient(WC2(),1.099,0.14,-1);orient(basin2(),1.099,0.81,-1);
 // ③④ 男子トイレ  (shaft face x=1.370, facing +x)
@@ -479,14 +503,16 @@ function pictoTex(kind){const W=kind==='a'?256:192,H=256;return canvasTex(W,H,(g
   if(kind==='m'){head(96,40,18);g.fillRect(74,66,44,78);g.fillRect(58,70,12,62);g.fillRect(122,70,12,62);g.fillRect(77,140,17,96);g.fillRect(98,140,17,96);}
   else if(kind==='f'){head(96,40,18);g.beginPath();g.moveTo(80,66);g.lineTo(112,66);g.lineTo(136,160);g.lineTo(56,160);g.closePath();g.fill();
     g.fillRect(56,70,12,56);g.fillRect(124,70,12,56);g.fillRect(80,156,13,80);g.fillRect(99,156,13,80);}
+  else if(kind==='p'){head(78,40,17);g.fillRect(58,64,40,80);g.fillRect(60,140,15,96);g.fillRect(81,140,15,96);head(140,108,13);g.fillRect(126,126,28,52);g.fillRect(128,174,11,62);g.fillRect(143,174,11,62);g.lineWidth=10;g.beginPath();g.moveTo(96,80);g.lineTo(128,132);g.stroke();}
   else{head(104,48,20);g.lineWidth=18;g.beginPath();g.moveTo(104,80);g.lineTo(108,146);g.lineTo(160,146);g.lineTo(178,204);g.stroke();
     g.beginPath();g.moveTo(106,104);g.lineTo(148,104);g.stroke();g.lineWidth=14;g.beginPath();g.arc(112,176,48,-0.35*Math.PI,1.1*Math.PI,false);g.stroke();}
 });}
 function pictoMesh(kind,w,h){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:pictoTex(kind),transparent:true,depthWrite:false}));m.renderOrder=2;return m;}
 const signs=[];
-{const s=pictoMesh('a',0.22,0.22);s.position.set(-1.55,1.50,ZF+0.016);building.add(s);signs.push(s);}
-[[1,'f'],[2,'m']].forEach(([i,k])=>{const bt=booths[i];const s=pictoMesh(k,0.13,0.17);
-  s.position.set(bt.b.dir*bt.dw/2,1.65,0.009);bt.pivot.add(s);signs.push(s);});
+{const s=pictoMesh('a',0.26,0.26);s.position.set(-1.6,1.53,ZF+0.016);building.add(s);signs.push(s);
+ const p=pictoMesh('p',0.2,0.26);p.position.set(-1.37,1.53,ZF+0.016);building.add(p);signs.push(p);}
+[[1,'f'],[2,'m']].forEach(([i,k])=>{const bt=booths[i];const s=pictoMesh(k,0.24,0.32);
+  s.position.set(bt.b.dir*bt.dw/2,1.53,0.009);bt.pivot.add(s);signs.push(s);});
 
 /* ================= site props ================= */
 function tree(x,z,s){const g=new THREE.Group();cyl(0.12*s,0.18*s,3*s,mat.trunk,0,1.5*s,0,g,8);
@@ -598,6 +624,8 @@ function applySite(){const s=SITES[site];
   $('tb').innerHTML=BOOTHS.map((b,i)=>`<tr><td><span class="sw" style="background:${hexOf(s.tints[i])}"></span>${b.key} ${b.name}</td><td class="num">${widths[i]}</td><td class="num">${s.use[i]}</td><td class="num">${(s.use[i]/s.total*100).toFixed(0)}%</td></tr>`).join('')+`<tr><td>計</td><td class="num">5.94</td><td class="num">${s.total}</td><td class="num">100%</td></tr>`;
   $('srcnote').textContent=s.note+' 資料：澀谷區 THE TOKYO TOILET 利用調查。';
   booths.forEach((b,i)=>{b.vent.material=M({color:new THREE.Color(s.tints[i]).lerp(W,0.7),roughness:.5});b.mat.uniforms.uTint.value.set(s.tints[i]);});
+  beacon.material.color.set(s.beacon[0]);beacon.material.emissive.set(s.beacon[1]);
+  shaftFronts.forEach(f=>f.m.material.color.set(s.tints[f.k]).multiplyScalar(0.42));
 }
 function hazeLevelName(h){return h<0.25?HAZE_LABEL[0]:h<0.75?HAZE_LABEL[1]:HAZE_LABEL[2];}
 function renderStatus(){
