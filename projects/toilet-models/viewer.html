@@ -53,7 +53,7 @@ function size(){var w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false
 function show(){if(grp)scene.remove(grp);var b=ToiletKit.build(THREE,n,{night:night});grp=b.group;glass=b.glass;scene.add(grp);
  hemi.intensity=night?.28:.95;dir.intensity=night?.08:.5;lamp.intensity=night?1.6:0;ringMat.color.set(night?0xe8e2d2:0x2b2a26);
  stage.classList.toggle("night",night);$("day").setAttribute("aria-pressed",!night);$("night").setAttribute("aria-pressed",night);sel.value=n;
- var m=ToiletKit.models[n],box=new THREE.Box3().setFromObject(grp),s=box.getSize(new THREE.Vector3());
+ var m=ToiletKit.models[n],box=(function(){if(b.env)grp.remove(b.env);var x=new THREE.Box3().setFromObject(grp);if(b.env)grp.add(b.env);return x;})(),s=box.getSize(new THREE.Vector3());
  var far=Math.max(Math.abs(box.min.x),Math.abs(box.max.x),Math.abs(box.min.z),Math.abs(box.max.z));
  $("info").textContent=(m?m.by+"　"+(m.level||""):"")+"　寬 "+s.x.toFixed(1)+" 深 "+s.z.toFixed(1)+" 高 "+s.y.toFixed(1)+" 公尺"+(far>ToiletKit.RADIUS?"　超出範圍圓":"")+(glass.length?"　可點隔間 "+glass.length+" 間":"");
  history.replaceState(null,"","?n="+n+(night?"&night=1":""));}
