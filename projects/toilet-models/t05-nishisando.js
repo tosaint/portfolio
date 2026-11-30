@@ -1,120 +1,84 @@
 /* 第 5 番　西參道｜藤本壯介（2023.3）
    狀態：外觀完成（第一輪）。規格見 README.md。
-   單位 1 = 1 公尺；原點在地面中心；正面朝 +z（多功能廁所門、拱口與洗手台那一側）。
-   整座實際約 13.4 × 4.2 公尺，外接圓半徑約 6.8 公尺，超出範圍圓，等比例縮小為 0.73 倍（SC）。
+   單位 1 = 1 公尺；原點在地面中心；正面朝 +z（洗手台「器」那一側，也就是人行道）。
+   整座實際約 12.5 × 6.4 公尺，外接圓半徑約 6.8 公尺，超出範圍圓，等比例縮小為 0.745 倍（SC）。
 
-   設計概念「器・泉」：一圈白色的牆像一只器皿，中央大幅下凹成大家圍著洗手的水場（5 個水龍頭，高低不一）。
+   設計概念「器・泉」：廁所量體前面立著一只細長的「器」，頂面中央大幅下凹成大家圍著洗手的水場（5 個水龍頭，高低不一），
+   兩端翹高到和量體同高，並以拱跨過走道，形成走道兩端的拱門。
 
    依據：
-   - Xian 的現場照片 20 張（白天外觀四個方向、走道、男廁前室與內部、洗手台、觸知平面牌、設計者牌）。
-   - 現場觸知平面牌：多功能廁所在「現在地」那一端，往裡依序是女廁、男廁。
-   - 這一輪沒有平面圖（論文平面圖第 1 頁）可對照，平面形狀依照片推估。
+   - 平面：Xian 整理的論文平面圖第 1 頁（Akdağ 2026），直接取它的向量座標（圖面單位）。
+     左邊是廁所量體（由下而上：多功能、小間、女廁兩間、男廁），右邊的透鏡形是「器」，兩者之間是走道。
+   - 方位：現場照片。多功能廁所的門在量體的端面，旁邊是走道的拱門；男女廁門廳朝走道。
+   - 外觀：Xian 的現場照片 20 張（白天外觀四個方向、走道、男廁前室與內部、洗手台、觸知平面牌）。
 
    尺寸都是估的：
-   - 全長 13.4、寬 4.2：依地磚、門寬（約 0.95）與騎腳踏車的路人估。
-   - 高端（多功能廁所）3.1；洗手台最低處約 0.8；另一端捲起約 2.6；背面牆 2.7。
-   - 男女廁量體深 1.9、高 2.65；走道寬約 1.1 到 1.5。
-
-   代表性特徵：牆頂從高端斜降成洗手台、再在另一端捲起並開一個橢圓洞（整圈牆用一條連續曲面做）。
+   - 平面圖沒有比例尺，以 1 圖面單位 = 0.018 公尺換算（女廁小間約 2.0 × 1.4、男廁約 2.4 × 2.8、門廳寬約 0.8）。
+   - 量體與「器」兩端高 3.0；洗手台外緣最低約 0.8，往走道那側向下傾斜成淺盤；拱門寬約 1.05、置於量體角與「器」尖端之間的正中，起拱高 1.9。
+   - 門廳開口高 2.3。
 
    沒有做：夜晚的特別亮法（這批沒有夜間照片；現場室內是牆頂四周的暖色間接光、洗手台下方有腳邊燈）、
-   內部衛生設備、洗手台的凹槽斷面、標誌與牌面（規格：不放標誌）、周邊鋪面與植栽。 */
+   「器」外側下緣的內凹（輪椅可以靠近的腳邊空間）、門廳開口的圓角、內部衛生設備、標誌與牌面（規格：不放標誌）。 */
 ToiletKit.register(5,{name:"西參道",by:"藤本壯介",level:"外觀完成",build:function(k){
   var T=k.THREE,add=k.add,WH=k.WHITE,PI=Math.PI;
-  var SC=.73,A=6.6,B=1.9,KB=.03,N=520;             /* 縮放、平面半長、半寬、彎度、外圈牆取樣數 */
+  var SC=.745,K=.018*SC,CX=255,CY=392;                   /* 縮放；圖面單位換成模型公尺；平面圖上的中心 */
+  var HB=3*SC;                                            /* 量體高 */
+  function W(px,py){return[-(py-CY)*K,(px-CX)*K];}        /* 平面圖（x 向右、y 向下）→ 模型（x, z），「器」朝 +z */
   function ss(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
   function lerp(a,b,t){return a+(b-a)*t;}
-  function bend(x){return -KB*(x*x-A*A/3);}               /* 平面微彎，像一根香蕉 */
-  function zLoop(x,side){var q=Math.min(1,Math.abs(x/A));return side*B*Math.pow(1-Math.pow(q,4),.25)+bend(x);}
+  function mesh(pos,idx,i0,ref){                          /* 用第 i0 個三角形檢查面的方向，必要時整片翻面 */
+    var a=idx[i0]*3,b=idx[i0+1]*3,c=idx[i0+2]*3,ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2];
+    var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    if(nx*ref[0]+ny*ref[1]+nz*ref[2]<0)for(var q=0;q<idx.length;q+=3){var t=idx[q+1];idx[q+1]=idx[q+2];idx[q+2]=t;}
+    var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return add(g,WH,0,0,0);}
+  function prism(pts,y0,y1,c){var sh=new T.Shape(),p=W(pts[0][0],pts[0][1]);sh.moveTo(p[0],p[1]);
+    for(var q=1;q<pts.length;q++){p=W(pts[q][0],pts[q][1]);sh.lineTo(p[0],p[1]);}
+    return add(new T.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false,curveSegments:6}),c||WH,0,y1,0,{rx:PI/2});}
 
-  /* 牆頂高度：正面從高端斜降到洗手台、再捲起；背面維持較高 */
-  function dipH(x){return .8+.05*Math.pow((x-1.1)/2.3,2);}
-  function hFront(x){if(x<=-3.6)return 3.1;if(x<=-1.2)return lerp(3.1,dipH(-1.2),ss(-3.6,-1.2,x));if(x<=3.4)return dipH(x);return lerp(dipH(3.4),2.6,ss(3.4,5.9,x));}
-  function hBack(x){return x<=3.4?lerp(3.1,2.7,ss(-3.6,-2.2,x)):lerp(2.7,2.6,ss(3.4,5.9,x));}
+  /* ── 廁所量體：平面圖的外框，門廳挖進去 ── */
+  prism([[105.7,61.7],[112,54],[120,48.5],[129,45.8],[273.9,45.8],[278.5,50.5],[281.3,60.4],[246.9,245.7],[147.8,245.7],[147.8,291.2],[234.1,291.2],[238.9,293],[240.7,297.5],
+    [240.1,306],[239.3,322.8],[238.9,339.7],[239.1,356.6],[239.7,373.5],[240.8,390.4],[242.2,407.2],[244.2,424],[246.7,440.7],[249.5,457.4],[252.9,473.9],[254.7,482.2],[249.4,486.7],
+    [147.8,486.7],[147.8,530.4],[264.9,530.4],[318.3,730.1],[312.1,738.4],[130.9,738.4],[118,732],[109,725],[105.7,721]],0,HB);
+  /* 門廳上方的楣（開口高 2.3） */
+  prism([[246.9,245.7],[147.8,245.7],[147.8,291.2],[234.1,291.2],[240.7,297.5]],2.3*SC,HB);
+  prism([[254.7,482.2],[249.4,486.7],[147.8,486.7],[147.8,530.4],[264.9,530.4]],2.3*SC,HB);
 
-  /* 開口：每一個開口在牆上某一點回傳它的上下緣 [y0,y1]，沒有開口回傳 null */
-  var E=1e-6;
-  function arch(x,c){var d=Math.abs(x-c);return d<=.4+E?[0,1.95+Math.sqrt(Math.max(0,.16-d*d))]:null;}
-  function loopHole(x,zr){
-    if(zr>.8*B){if(x>=-6.1-E&&x<=-5.15+E)return[0,2.2];return arch(x,-4.15);}   /* 多功能廁所門、拱口 */
-    if(zr<-.8*B)return arch(x,-4.15);                                            /* 背面拱口 */
-    if(x>A-.6){var du=(zr-.2)/.55;if(Math.abs(du)<1){var dy=.6*Math.sqrt(1-du*du);return[1.6-dy,1.6+dy];}}   /* 捲起端的橢圓洞 */
-    return null;}
-  function rdoor(x,c){var d=Math.abs(x-c);if(d>.45+E)return null;return[0,d<=.15?2.05:1.75+Math.sqrt(Math.max(0,.09-Math.pow(Math.min(d,.45)-.15,2)))];}
-  function boothHole(x){return rdoor(x,-1)||rdoor(x,1.6);}
-  /* 在中心線上插入開口垂直邊的那一點，讓門邊是直的 */
-  function insert(P,closed,cuts){cuts.forEach(function(c){for(var q=0;q<(closed?P.length:P.length-1);q++){var a=P[q],b=P[(q+1)%P.length];
-    if((a[0]-c[0])*(b[0]-c[0])<0&&c[1](a)&&c[1](b)){var f=(c[0]-a[0])/(b[0]-a[0]);P.splice(q+1,0,[c[0],lerp(a[1],b[1],f)]);return;}}});return P;}
+  /* ── 「器」：透鏡形平面，頂面外緣是洗手台的邊，往走道那側下傾成淺盤，兩端翹到 3 公尺 ── */
+  var TAB=[[90.5,374.4,398.3],[110.6,370.5,405.6],[130.7,366.8,412.4],[150.8,363.5,418.7],[170.9,360.7,424.5],[191,358.1,429.8],[211.1,355.8,434.7],[231.2,353.9,439.2],[251.3,352.4,443.1],[271.4,351.1,446.7],[291.5,350.2,449.8],[311.6,349.7,452.5],[331.7,349.5,454.8],[351.8,349.6,456.6],[371.9,350.1,458],[392,350.9,459],[412,352,459.6],[432.1,353.5,459.8],[452.2,355.4,459.5],[472.3,357.5,458.8],[492.4,360,457.7],[512.5,362.8,456.2],[532.6,366,454.2],[552.7,369.6,451.8],[572.8,373.5,449],[592.9,377.7,445.8],[613,382.3,442.1],[633.1,387.3,438],[653.2,392.7,433.4],[673.3,398.4,428.4],[693.4,404.5,422.9]];
+  var Y0=84.6,Y1=698.1;                                   /* 透鏡兩端 */
+  function rim(py){var t=(py-Y0)/(Y1-Y0),up=Math.max(ss(.36,0,t),ss(.64,1,t));return .8+.06*Math.pow((t-.5)/.15,2)*(1-up)+2.2*up;}
+  function edge(py){var q=0;while(q<TAB.length-2&&TAB[q+1][0]<py)q++;var f=(py-TAB[q][0])/(TAB[q+1][0]-TAB[q][0]);return[lerp(TAB[q][1],TAB[q+1][1],f),lerp(TAB[q][2],TAB[q+1][2],f)];}
+  function lensTop(py,f){var e=edge(py),h=rim(py),w=(e[1]-e[0])*.018,drop=Math.max(0,Math.min(h-.2,(w-.45)*.4));
+    return{x:lerp(e[1],e[0],f),y:(h-drop*Math.pow(f,1.3))*SC};}      /* f=0 外緣，f=1 走道側 */
+  var R=72,J=6,i,j,top=[],ou=[],inn=[],ti=[],oi=[],ii=[];
+  for(i=0;i<=R;i++){var py=lerp(TAB[0][0],TAB[TAB.length-1][0],i/R);
+    for(j=0;j<=J;j++){var s=lensTop(py,j/J),p=W(s.x,py);top.push(p[0],s.y,p[1]);}
+    var e=edge(py),po=W(e[1],py),pi=W(e[0],py),ho=lensTop(py,0).y,hi=lensTop(py,1).y;
+    ou.push(po[0],0,po[1],po[0],ho,po[1]);inn.push(pi[0],0,pi[1],pi[0],hi,pi[1]);}
+  for(i=0;i<R;i++){for(j=0;j<J;j++){var a=i*(J+1)+j,b=a+J+1;ti.push(a,b,b+1,a,b+1,a+1);}
+    oi.push(2*i,2*i+2,2*i+3,2*i,2*i+3,2*i+1);ii.push(2*i,2*i+2,2*i+3,2*i,2*i+3,2*i+1);}
+  mesh(top,ti,R/2*J*6,[0,1,0]);mesh(ou,oi,R/2*6,[0,0,1]);mesh(inn,ii,R/2*6,[0,0,-1]);
+  [[0,[1,0,0]],[R,[-1,0,0]]].forEach(function(cp){var r=cp[0],pos=[],idx=[];   /* 兩端的端面 */
+    pos.push(ou[r*6],0,ou[r*6+2]);for(j=0;j<=J;j++)pos.push(top[(r*(J+1)+j)*3],top[(r*(J+1)+j)*3+1],top[(r*(J+1)+j)*3+2]);pos.push(inn[r*6],0,inn[r*6+2]);
+    for(j=0;j<=J;j++)idx.push(J+2,j,j+1);mesh(pos,idx,0,cp[1]);});
 
-  /* 一道牆：沿中心線取樣，外面、裡面、牆頂三片曲面；開口處只留上下兩段 */
-  function wall(P,closed,want,offFn,hFn,holeFn){
-    var n=P.length,i,a,b,nrm=[],O=[],I=[],H=[],HO=[];
-    for(i=0;i<n;i++){var p=P[(i-1+n)%n],q=P[(i+1)%n];if(!closed){p=P[Math.max(0,i-1)];q=P[Math.min(n-1,i+1)];}
-      var tx=q[0]-p[0],tz=q[1]-p[1],L=Math.hypot(tx,tz),nx=tz/L,nz=-tx/L,w=want(P[i]);
-      if(nx*w[0]+nz*w[1]<0){nx=-nx;nz=-nz;}nrm.push([nx,nz]);
-      var o=offFn(P[i]);O.push([P[i][0]+nx*o[0],P[i][1]+nz*o[0]]);I.push([P[i][0]+nx*o[1],P[i][1]+nz*o[1]]);
-      H.push(hFn(P[i]));HO.push(holeFn(P[i][0],P[i][1]-bend(P[i][0])));}
-    var S=closed?n:n-1;
-    function surf(F,out){var pos=[],idx=[],col=[];
-      for(i=0;i<n;i++){var c={b:pos.length/3};pos.push(F[i][0]*SC,0,F[i][1]*SC);
-        if(HO[i]){c.y0=pos.length/3;pos.push(F[i][0]*SC,HO[i][0]*SC,F[i][1]*SC);c.y1=pos.length/3;pos.push(F[i][0]*SC,HO[i][1]*SC,F[i][1]*SC);}
-        c.t=pos.length/3;pos.push(F[i][0]*SC,H[i]*SC,F[i][1]*SC);col.push(c);}
-      function tri(x,y,z){idx.push(x,y,z);}
-      for(i=0;i<S;i++){var A_=col[i],B_=col[(i+1)%n];
-        if(A_.y0===undefined&&B_.y0===undefined){tri(A_.b,B_.b,B_.t);tri(A_.b,B_.t,A_.t);}
-        else if(A_.y0!==undefined&&B_.y0!==undefined){if(HO[i][0]>0||HO[(i+1)%n][0]>0){tri(A_.b,B_.b,B_.y0);tri(A_.b,B_.y0,A_.y0);}tri(A_.y1,B_.y1,B_.t);tri(A_.y1,B_.t,A_.t);}
-        else if(A_.y0!==undefined){tri(A_.b,B_.b,A_.y0);tri(A_.y0,B_.b,B_.t);tri(A_.y0,B_.t,A_.y1);tri(A_.y1,B_.t,A_.t);}
-        else{tri(A_.b,B_.b,B_.y0);tri(A_.b,B_.y0,A_.t);tri(A_.t,B_.y0,B_.y1);tri(A_.t,B_.y1,B_.t);}}
-      /* 面的方向：外面朝外、裡面朝內 */
-      var p0=col[0].b*3,p1=col[1].b*3,ux=pos[p1]-pos[p0],uz=pos[p1+2]-pos[p0+2];
-      if((-uz*nrm[0][0]+ux*nrm[0][1]>0)!==out)for(i=0;i<idx.length;i+=3){var t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}
-      var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(g,WH,0,0,0);}
-    surf(O,true);surf(I,false);
-    var pos=[],idx=[];for(i=0;i<n;i++)pos.push(O[i][0]*SC,H[i]*SC,O[i][1]*SC,I[i][0]*SC,H[i]*SC,I[i][1]*SC);
-    for(i=0;i<S;i++){a=2*i;b=2*((i+1)%n);idx.push(a,a+1,b+1,a,b+1,b);}
-    var ex=pos[3]-pos[0],ez=pos[5]-pos[2],fx=pos[6]-pos[0],fz=pos[8]-pos[2];if(ez*fx-ex*fz<0)for(i=0;i<idx.length;i+=3){var t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}
-    var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(g,WH,0,0,0);
-    return{P:P,O:O,N:nrm,H:H};}
+  /* ── 走道兩端的拱門：從量體的角跨到「器」的尖端 ── */
+  function gate(A,B){var a=W(A[0],A[1]),b=W(B[0],B[1]),dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),r=Math.min((L-.3*SC)/2,.525*SC),c=L/2,sp=1.9*SC,th=.25*SC;
+    var sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(c-r,0);sh.lineTo(c-r,sp);sh.absarc(c,sp,r,PI,0,true);sh.lineTo(c+r,0);sh.lineTo(L,0);sh.lineTo(L,HB);sh.lineTo(0,HB);sh.lineTo(0,0);
+    var g=new T.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false,curveSegments:16});g.translate(0,0,-th/2);
+    add(g,WH,a[0],0,a[1],{ry:Math.atan2(-dz,dx)});}
+  gate([277,50],[386,86]);gate([316,733],[414,697]);
 
-  /* 外圈牆的中心線：超橢圓加微彎，依弧長重新取樣 */
-  var D=[],i,L=[0];for(i=0;i<2000;i++){var th=i/2000*2*PI,c=Math.cos(th),s=Math.sin(th);
-    var x=A*Math.sign(c)*Math.pow(Math.abs(c),.5);D.push([x,B*Math.sign(s)*Math.pow(Math.abs(s),.5)+bend(x)]);
-    if(i)L.push(L[i-1]+Math.hypot(D[i][0]-D[i-1][0],D[i][1]-D[i-1][1]));}
-  var tot=L[1999]+Math.hypot(D[0][0]-D[1999][0],D[0][1]-D[1999][1]),P=[],m=0;
-  for(i=0;i<N;i++){var want=i/N*tot;while(m<1998&&L[m+1]<want)m++;var f=(want-L[m])/(L[m+1]-L[m]||1);P.push([lerp(D[m][0],D[m+1][0],f),lerp(D[m][1],D[m+1][1],f)]);}
-  function zr(p){return p[1]-bend(p[0]);}
-  function front(p){return zr(p)>0;}function back(p){return zr(p)<0;}
-  insert(P,true,[[-6.1,front],[-5.15,front],[-4.55,front],[-3.75,front],[-4.55,back],[-3.75,back]]);
-  var loop=wall(P,true,function(p){return[p[0]/A*.3,zr(p)];},
-    function(p){var w=ss(.5*B,.8*B,zr(p))*ss(-1.6,-.8,p[0])*(1-ss(3.4,4.2,p[0]));return[.11,.11-.22-.36*w];},   /* 洗手台段牆加厚成台面 */
-    function(p){return lerp(hBack(p[0]),hFront(p[0]),ss(-.6*B,.6*B,zr(p)));},loopHole);
+  /* ── 多功能廁所的門（量體下端的端面）與門上的小雨庇 ── */
+  var d=W(232,738.4);k.box(.04*SC,2.15*SC,.95*SC,0xe6e3dc,d[0]-.015,1.075*SC,d[1]);k.box(.32*SC,.05*SC,1.15*SC,WH,d[0]-.16*SC,2.32*SC,d[1]);
 
-  /* 男女廁量體：正面一道牆（門洞朝走道）、隔牆、平屋頂 */
-  var BP=[];for(i=0;i<=175;i++){var x=-3.6+i*.04;BP.push([x,zLoop(x,-1)+.11+1.9+.1]);}
-  insert(BP,false,[[-1.45,back],[-.55,back],[1.15,back],[2.05,back]].map(function(c){return[c[0],function(){return true;}];}));
-  var bw=wall(BP,false,function(){return[0,1];},function(){return[.1,-.1];},function(){return 2.65;},boothHole);
-  function across(x,z0,z1,h){var s=-2*KB*x,ry=-Math.atan(s);k.box(.18*SC,h*SC,(z1-z0)*SC,WH,x*SC,h/2*SC,(z0+z1)/2*SC,{ry:ry});}
-  across(-3.6,zLoop(-3.6,-1)+.11,BP[0][1]+.1,2.65);across(.3,zLoop(.3,-1)+.11,zLoop(.3,-1)+2.11,2.65);across(3.4,zLoop(3.4,-1)+.11,BP[175][1]+.1,2.65);
-  across(-4.6,zLoop(-4.6,-1)+.11,zLoop(-4.6,1)-.11,3.1);                     /* 多功能廁所與拱口通道之間的牆 */
-  function roof(pts,top){var sh=new T.Shape();sh.moveTo(pts[0][0]*SC,pts[0][1]*SC);for(var q=1;q<pts.length;q++)sh.lineTo(pts[q][0]*SC,pts[q][1]*SC);
-    add(new T.ExtrudeGeometry(sh,{depth:.12*SC,bevelEnabled:false}),WH,0,top*SC,0,{rx:PI/2});}
-  var R=[];for(i=0;i<=14;i++){var x=-3.6+i*.5;R.push([x,zLoop(x,-1)+.11]);}for(i=14;i>=0;i--){var x=-3.6+i*.5;R.push([x,zLoop(x,-1)+2.11]);}roof(R,2.72);
-  R=[];for(i=0;i<=12;i++){var x=-3.6-i*.24;R.push([x,zLoop(x,-1)+.11]);}for(i=12;i>=0;i--){var x=-3.6-i*.24;R.push([x,zLoop(x,1)-.11]);}roof(R,3.08);
-
-  /* 依外圈牆正面的 x 找位置與法線 */
-  function at(x,side){var best=0,d=1e9;for(var q=0;q<P.length;q++){var p=P[q];if((zr(p)>0)!==(side>0))continue;var e=Math.abs(p[0]-x);if(e<d){d=e;best=q;}}
-    return{o:loop.O[best],n:loop.N[best],h:loop.H[best],ry:-Math.atan2(-loop.N[best][0],loop.N[best][1])};}
-  /* 多功能廁所的門（內縮）與門上的小雨庇 */
-  var d=at(-5.62,1);k.box(.95*SC,2.15*SC,.05*SC,0xe9e6df,(d.o[0]-d.n[0]*.14)*SC,1.075*SC,(d.o[1]-d.n[1]*.14)*SC,{ry:d.ry});
-  k.box(1.15*SC,.05*SC,.3*SC,WH,(d.o[0]+d.n[0]*.15)*SC,2.32*SC,(d.o[1]+d.n[1]*.15)*SC,{ry:d.ry});
-  /* 洗手台：5 個水龍頭，高低跟著台面 */
-  var CR=0xc3c7cb;[0,.75,1.5,2.25,3].forEach(function(x){var e=at(x,1),px=e.o[0]-e.n[0]*.3,pz=e.o[1]-e.n[1]*.3;
-    k.cyl(.022*SC,.03*SC,.24*SC,CR,px*SC,(e.h+.12)*SC,pz*SC,null,10);
-    k.box(.03*SC,.03*SC,.13*SC,CR,(px-e.n[0]*.06)*SC,(e.h+.23)*SC,(pz-e.n[1]*.06)*SC,{ry:e.ry});});
-  /* 台面上的橄欖樹與白色卵石 */
-  var e=at(-.55,1),px=e.o[0]-e.n[0]*.3,pz=e.o[1]-e.n[1]*.3;
-  k.cyl(.27*SC,.27*SC,.05*SC,0xe2e0da,px*SC,(e.h+.01)*SC,pz*SC,null,20);
-  k.cyl(.035*SC,.06*SC,1.3*SC,0x7b746a,px*SC,(e.h+.65)*SC,pz*SC,null,8);
+  /* ── 洗手台：5 個水龍頭（裝在外緣、朝走道），台面高低跟著「器」 ── */
+  var CR=0xc3c7cb;[300,348,396,444,492].forEach(function(py){var s=lensTop(py,.16),p=W(s.x,py);
+    k.cyl(.022*SC,.03*SC,.24*SC,CR,p[0],s.y+.12*SC,p[1],null,10);k.box(.03*SC,.03*SC,.13*SC,CR,p[0],s.y+.23*SC,p[1]-.06*SC);});
+  /* 橄欖樹與白色卵石（女廁門廳旁） */
+  var s=lensTop(532,.35),p=W(s.x,532);
+  k.cyl(.27*SC,.27*SC,.05*SC,0xe2e0da,p[0],s.y+.01,p[1],null,20);
+  k.cyl(.035*SC,.06*SC,1.3*SC,0x7b746a,p[0],s.y+.65*SC,p[1],null,8);
   [[0,1.6,0,.3],[.22,1.35,.12,.24],[-.2,1.42,-.1,.25],[.05,1.9,-.05,.22],[-.1,1.15,.15,.2]].forEach(function(b){
-    add(new T.IcosahedronGeometry(b[3]*SC,0),0x8f9a80,(px+b[0])*SC,(e.h+b[1])*SC,(pz+b[2])*SC);});
+    add(new T.IcosahedronGeometry(b[3]*SC,0),0x8f9a80,p[0]+b[0]*SC,s.y+b[1]*SC,p[1]+b[2]*SC);});
 }});
