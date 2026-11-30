@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>澀谷十七所廁所遍路</title>
+<title>東京公廁十七箇所</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,14 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .back{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.12em;margin:0 0 26px;color:var(--muted)}
 .back a{color:var(--muted);text-decoration:none}
 .intro .eyebrow{font-size:12px;letter-spacing:.2em;color:var(--muted);margin:0 0 6px}
-h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08em;margin:0 0 14px;text-wrap:balance}
+h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08em;margin:0 0 4px;text-wrap:balance}
+.ja-sub{font-family:var(--display);color:var(--muted);letter-spacing:.12em;margin:0 0 18px;font-size:15px}
+.tag-line{font-family:var(--display);font-size:17px;line-height:1.8;letter-spacing:.08em;margin:0}
+.tag-line.ja{color:var(--muted);font-size:14px;margin:4px 0 20px}
+.cr{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:6px 0 10px}
+.cr dt{color:var(--muted)}
+.cr dd{margin:0}
+.st .work{font-family:var(--display);font-size:13px;margin:2px 0 0;letter-spacing:.04em}
 .intro p{margin:0 0 10px;max-width:34em}
 .intro .how{color:var(--muted);font-size:14px}
 /* sticky map */
@@ -206,7 +213,10 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
 <body>
 <div class="col intro">
   <p class="back"><a href="../../">← tosaint</a><span>Work 012 · 2026 · 試作中</span></p>
-  <h1>澀谷十七所 廁所遍路</h1>
+  <h1>東京公廁十七箇所</h1>
+  <p class="ja-sub" lang="ja">東京公共トイレ十七箇所</p>
+  <p class="tag-line">有如四國遍路八十八箇所<br>徒步結願，身心通暢</p>
+  <p class="tag-line ja" lang="ja">四国遍路八十八箇所のごとく<br>歩いて結願、心身すっきり</p>
   <p>澀谷區有十七間由建築師與設計師重新設計的公共廁所。這一頁把它們排成一趟巡禮，從西北的笹塚走到東南的廣尾，最後繞去下町，看電影《PERFECT DAYS》裡的幾個地方。</p>
   <p class="how">說法借自四國遍路：每一間是一「番」，十七間分成四個「道場」，全部走完叫「結願」。這裡只是比喻，和宗教無關。</p>
   <p class="how">往下滑，地圖會跟著走。每到一站，拖著模型沿腳下的圓繞行一圈，繞完就會蓋上章。也可以切換白天與夜晚。<span class="keys">鍵盤左右鍵可以直接換站。</span>點地圖上的號碼可以直接跳到那一站。</p>
@@ -229,7 +239,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
   <h2>結願證</h2>
   <div id="cert"></div>
   <div class="dev"><span>試作工具</span><button class="btn quiet" id="fill">直接蓋滿 17 站</button><button class="btn quiet" id="reset">全部重來</button></div>
-  <p class="foot">非官方作品，與 THE TOKYO TOILET 計畫、淺草寺及電影製作方無關。地圖是手繪示意，點位依地址估算，尚未校正。站與站之間的步行路線是示意，不是真實街道。這一頁還在製作中，多數站的說明與模型會陸續補上。模型只是粗略量體。照片為作者現場拍攝。</p>
+  <p class="foot">非官方作品，與 THE TOKYO TOILET 計畫、淺草寺及電影製作方無關。地圖是手繪示意，點位依官方網站所列地址定位。站與站之間的步行路線是示意，不是真實街道。這一頁還在製作中，多數站的說明與模型會陸續補上。模型只是粗略量體。照片為作者現場拍攝。</p>
 </div>
 <div id="sheetback"><div id="sheet" role="dialog" aria-labelledby="sh-name"></div></div>
 <div id="toast" role="status"></div>
@@ -257,27 +267,56 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
 <script>
 (function(){
 "use strict";
+/* 創作者資料：作品名、生年依 tokyotoilet.jp 各站頁面；官網逐一確認過，查不到的留空 */
+var CR={
+1:{ja:"小林純子",role:"建築師",born:"",w:"まちあかりのトイレ",url:"",tt:"sasazuka_greenway"},
+2:{ja:"佐藤カズー",role:"創意總監",born:"1973",w:"Hi Toilet",url:"https://www.tbwahakuhodo.co.jp/",tt:"nanago_dori_park"},
+3:{ja:"マイルス・ペニントン／東京大学DLXデザインラボ",role:"設計學者",born:"",w:"...With Toilet",url:"https://www.designlab.ac/",tt:"htagaya",extra:"建築設計：東京大學生產技術研究所 今井公太郎研究室、本間健太郎研究室"},
+4:{ja:"坂倉竹之助",role:"建築師",born:"1946",w:"ANDON TOILET",url:"https://www.sakakura.co.jp/",tt:"nishihara_itchome_park"},
+5:{ja:"藤本壮介",role:"建築師",born:"1971",w:"器・泉",url:"https://www.sou-fujimoto.net/",tt:"nishisando"},
+6:{ja:"坂 茂",role:"建築師",born:"1957",w:"",url:"https://shigerubanarchitects.com/",tt:"haruno_ogawa"},
+7:{ja:"伊東豊雄",role:"建築師",born:"1941",w:"Three Mushrooms",url:"https://www.toyo-ito.co.jp/",tt:"yoyogi_hachiman"},
+8:{ja:"坂 茂",role:"建築師",born:"1957",w:"",url:"https://shigerubanarchitects.com/",tt:"yoyogifukamachi_mini_park"},
+9:{ja:"マーク・ニューソン",role:"工業設計師",born:"1963",w:"",url:"https://marc-newson.com/",tt:"urasando"},
+10:{ja:"NIGO®",role:"時尚設計師",born:"1970",w:"THE HOUSE",url:"https://humanmade.jp/",urlname:"HUMAN MADE",tt:"jingumae"},
+11:{ja:"安藤忠雄",role:"建築師",born:"1941",w:"雨宿（Amayadori）",url:"",tt:"jingu-dori_park"},
+12:{ja:"隈研吾",role:"建築師",born:"1954",w:"A Walk in the Woods",url:"https://kkaa.co.jp/",tt:"nabesima_park"},
+13:{ja:"田村奈穂",role:"產品設計師",born:"1976",w:"",url:"https://www.nao-tamura.com/",tt:"higashi_sanchome"},
+14:{ja:"片山正通／Wonderwall®",role:"室內設計師",born:"1966",w:"Modern Kawaya",url:"https://www.wonder-wall.com/",tt:"ebisu_park"},
+15:{ja:"佐藤可士和",role:"創意總監",born:"1965",w:"WHITE",url:"https://kashiwasato.com/",tt:"ebisu_station_west_exit"},
+16:{ja:"槇文彦",role:"建築師",born:"1928–2024",w:"Squid Toilet",url:"https://www.maki-and-associates.co.jp/",tt:"ebisu_east_park"},
+17:{ja:"後智仁",role:"創意總監",born:"1971",w:"",url:"",tt:"hiroo_higashi"}};
+function host(u){return u.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"");}
+function crHTML(s){var c=CR[s.n];if(!c)return "";
+ var nm=s.by+(c.ja&&c.ja!==s.by?'<br><span lang="ja">'+c.ja+'</span>':'');
+ var h='<dl class="cr"><dt>創作者</dt><dd>'+nm+'</dd><dt>身分</dt><dd>'+c.role+'</dd>';
+ if(c.born)h+='<dt>生年</dt><dd>'+c.born+'</dd>';
+ if(c.w)h+='<dt>作品名</dt><dd>'+c.w+'</dd>';
+ if(c.url)h+='<dt>官網</dt><dd><a href="'+c.url+'" rel="noopener" target="_blank">'+(c.urlname||host(c.url))+'</a></dd>';
+ h+='<dt>官方介紹</dt><dd><a href="https://tokyotoilet.jp/'+c.tt+'/" rel="noopener" target="_blank" lang="ja">THE TOKYO TOILET　'+s.ja+'</a></dd></dl>';
+ if(c.extra)h+='<p class="foot">'+c.extra+'</p>';
+ return h;}
 var DOJO=[
  {k:1,name:"發心",sub:"笹塚、幡谷一帶",c:"--d1"},{k:2,name:"修行",sub:"代代木一帶",c:"--d2"},
  {k:3,name:"菩提",sub:"原宿、松濤一帶",c:"--d3"},{k:4,name:"涅槃",sub:"惠比壽、廣尾一帶",c:"--d4"}];
 var S=[
- {n:1,d:1,zh:"笹塚綠道",ja:"笹塚緑道",by:"小林純子",t:"kobayashi",lat:35.6738,lng:139.6690,note:"高架下的耐候鋼圓筒，頂著黃色圓屋簷。"},
- {n:2,d:1,zh:"七號通公園",ja:"七号通り公園",by:"佐藤カズー",t:"sphere",lat:35.6748,lng:139.6735,note:"白色球體。用聲音操作，不必碰任何東西。"},
- {n:3,d:1,zh:"幡谷",ja:"幡ヶ谷",by:"Miles Pennington／東大 DLX Design Lab",t:"pennington",lat:35.6805,lng:139.6735,note:"白色大盒子，中間留一塊給社區使用的空間。"},
- {n:4,d:1,zh:"西原一丁目公園",ja:"西原一丁目公園",by:"坂倉竹之助",t:"sakakura",glow:1,lat:35.6768,lng:139.6817,note:"淺色牆面配上綠色的門，三間並排，安靜地站在住宅大樓前。"},
- {n:5,d:2,zh:"西參道",ja:"西参道",by:"藤本壯介",t:"fujimoto",lat:35.6838,lng:139.6945,note:"一個白色大器皿，水龍頭高低不同，誰都搆得到。"},
- {n:6,d:2,zh:"春之小川社區公園",ja:"はるのおがわコミュニティパーク",by:"坂茂",t:"ban",cool:1,glow:1,lat:35.6735,lng:139.6893,note:"透明玻璃，上鎖才變霧。冷色系的一座。夜裡整座像燈籠。"},
- {n:7,d:2,zh:"代代木八幡",ja:"代々木八幡",by:"伊東豊雄",t:"ito",lat:35.6712,lng:139.6872,note:"三朵蘑菇，呼應後方八幡宮的樹林。",film:"電影裡，平山在這裡的牆縫發現一張紙條，和不知名的人下起圈叉棋。"},
- {n:8,d:2,zh:"代代木深町小公園",ja:"代々木深町小公園",by:"坂茂",t:"ban",cool:0,glow:1,lat:35.6693,lng:139.6897,note:"透明玻璃，上鎖才變霧。暖色系的一座。"},
- {n:9,d:3,zh:"裏參道",ja:"裏参道",by:"Marc Newson",t:"newson",lat:35.6790,lng:139.7050,note:"高速公路高架下的一頂銅屋頂。"},
- {n:10,d:3,zh:"神宮前",ja:"神宮前",by:"NIGO",t:"nigo",lat:35.6723,lng:139.7058,note:"原宿街角的一棟小房子。"},
- {n:11,d:3,zh:"神宮通公園",ja:"神宮通公園",by:"安藤忠雄",t:"ando",lat:35.6655,lng:139.7020,note:"圓形平面，大屋簷讓人躲雨。"},
- {n:12,d:3,zh:"鍋島松濤公園",ja:"鍋島松濤公園",by:"隈研吾",t:"kuma",lat:35.6608,lng:139.6928,note:"五間杉木板小屋，中間是一條林間小徑。"},
- {n:13,d:4,zh:"東三丁目",ja:"東三丁目",by:"田村奈穗",t:"tamura",lat:35.6498,lng:139.7100,note:"紅色，三角形基地，靈感來自摺紙禮法「折形」。"},
- {n:14,d:4,zh:"惠比壽公園",ja:"恵比寿公園",by:"片山正通／Wonderwall",t:"katayama",lat:35.6483,lng:139.7072,note:"十五道混凝土牆圍成的「現代川屋」。"},
- {n:15,d:4,zh:"惠比壽站西口",ja:"恵比寿駅西口",by:"佐藤可士和",t:"louver",glow:1,lat:35.6462,lng:139.7093,note:"白色百葉包住的方盒。"},
- {n:16,d:4,zh:"惠比壽東公園",ja:"恵比寿東公園",by:"槇文彥",t:"maki",lat:35.6492,lng:139.7125,note:"白色薄屋頂串起幾個小量體，章魚公園裡的「烏賊廁所」。"},
- {n:17,d:4,zh:"廣尾東公園",ja:"広尾東公園",by:"後智仁",t:"ushiro",glow:1,lat:35.6515,lng:139.7205,note:"背面一整面光牆，圖案不停變化。"}];
+ {n:1,d:1,zh:"笹塚綠道",ja:"笹塚緑道",by:"小林純子",t:"kobayashi",lat:35.673191,lng:139.667007,note:"高架下的耐候鋼圓筒，頂著黃色圓屋簷。"},
+ {n:2,d:1,zh:"七號通公園",ja:"七号通り公園",by:"佐藤カズー",t:"sphere",lat:35.679115,lng:139.674866,note:"白色球體。用聲音操作，不必碰任何東西。"},
+ {n:3,d:1,zh:"幡谷",ja:"幡ヶ谷",by:"Miles Pennington／東大 DLX Design Lab",t:"pennington",lat:35.677704,lng:139.670563,note:"白色大盒子，中間留一塊給社區使用的空間。"},
+ {n:4,d:1,zh:"西原一丁目公園",ja:"西原一丁目公園",by:"坂倉竹之助",t:"sakakura",glow:1,lat:35.677738,lng:139.679749,note:"淺色牆面配上綠色的門，三間並排，安靜地站在住宅大樓前。"},
+ {n:5,d:2,zh:"西參道",ja:"西参道",by:"藤本壯介",t:"fujimoto",lat:35.683819,lng:139.691437,note:"一個白色大器皿，水龍頭高低不同，誰都搆得到。"},
+ {n:6,d:2,zh:"春之小川社區公園",ja:"はるのおがわコミュニティパーク",by:"坂茂",t:"ban",cool:1,glow:1,lat:35.672371,lng:139.691147,note:"透明玻璃，上鎖才變霧。冷色系的一座。夜裡整座像燈籠。"},
+ {n:7,d:2,zh:"代代木八幡",ja:"代々木八幡",by:"伊東豊雄",t:"ito",lat:35.671425,lng:139.687927,note:"三朵蘑菇，呼應後方八幡宮的樹林。",film:"電影裡，平山在這裡的牆縫發現一張紙條，和不知名的人下起圈叉棋。"},
+ {n:8,d:2,zh:"代代木深町小公園",ja:"代々木深町小公園",by:"坂茂",t:"ban",cool:0,glow:1,lat:35.669537,lng:139.690674,note:"透明玻璃，上鎖才變霧。暖色系的一座。"},
+ {n:9,d:3,zh:"裏參道",ja:"裏参道",by:"Marc Newson",t:"newson",lat:35.680344,lng:139.704117,note:"高速公路高架下的一頂銅屋頂。"},
+ {n:10,d:3,zh:"神宮前",ja:"神宮前",by:"NIGO",t:"nigo",lat:35.672417,lng:139.708023,note:"原宿街角的一棟小房子。"},
+ {n:11,d:3,zh:"神宮通公園",ja:"神宮通公園",by:"安藤忠雄",t:"ando",lat:35.664566,lng:139.702072,note:"圓形平面，大屋簷讓人躲雨。"},
+ {n:12,d:3,zh:"鍋島松濤公園",ja:"鍋島松濤公園",by:"隈研吾",t:"kuma",lat:35.659473,lng:139.691727,note:"五間杉木板小屋，中間是一條林間小徑。"},
+ {n:13,d:4,zh:"東三丁目",ja:"東三丁目",by:"田村奈穗",t:"tamura",lat:35.649097,lng:139.709076,note:"紅色，三角形基地，靈感來自摺紙禮法「折形」。"},
+ {n:14,d:4,zh:"惠比壽公園",ja:"恵比寿公園",by:"片山正通／Wonderwall",t:"katayama",lat:35.647289,lng:139.707108,note:"十五道混凝土牆圍成的「現代川屋」。"},
+ {n:15,d:4,zh:"惠比壽站西口",ja:"恵比寿駅西口",by:"佐藤可士和",t:"louver",glow:1,lat:35.647549,lng:139.709305,note:"白色百葉包住的方盒。"},
+ {n:16,d:4,zh:"惠比壽東公園",ja:"恵比寿東公園",by:"槇文彥",t:"maki",lat:35.648121,lng:139.711319,note:"白色薄屋頂串起幾個小量體，章魚公園裡的「烏賊廁所」。"},
+ {n:17,d:4,zh:"廣尾東公園",ja:"広尾東公園",by:"後智仁",t:"ushiro",glow:1,lat:35.653099,lng:139.721466,note:"背面一整面光牆，圖案不停變化。"}];
 var F=[
  {id:"f1",zh:"櫻橋",ja:"桜橋",lat:35.7200,lng:139.8058,text:"隅田川上的人行橋。平山騎著腳踏車從這裡過河，往淺草去。"},
  {id:"f2",zh:"淺草地下街",ja:"浅草地下商店街",lat:35.7107,lng:139.7975,text:"銀座線淺草站旁的老地下街。平山下班後常去這裡的燒麵酒場「福ちゃん」喝一杯。"},
@@ -403,7 +442,7 @@ function flyTo(x,y,w){tgt={x:x,y:y,w:w};if(!camRaf)camRaf=requestAnimationFrame(
 
 /* flow */
 function stHTML(s){var d=DOJO[s.d-1];
- return '<section class="st" id="s'+s.n+'" data-k="s'+s.n+'"><div class="ban">第'+KAN[s.n]+'番　'+d.name+'之道場</div><h3>'+s.zh+'</h3><p class="by">'+s.by+'　'+s.ja+'</p><p class="note">'+s.note+'</p>'+
+ return '<section class="st" id="s'+s.n+'" data-k="s'+s.n+'"><div class="ban">第'+KAN[s.n]+'番　'+d.name+'之道場</div><h3>'+s.zh+'</h3><p class="by"><span lang="ja">'+s.ja+'</span>　'+s.by+'</p>'+(CR[s.n]&&CR[s.n].w?'<p class="work">'+CR[s.n].w+'</p>':'')+'<p class="note">'+s.note+'</p>'+
   (s.film?'<p class="note" style="color:var(--muted)">'+s.film+'</p>':'')+
   '<p class="note nightline">夜裡的樣子：'+(NT[s.n]||'<span class="todo">待補</span>')+'</p>'+
   '<div class="slot"><div class="ph">'+svgi(s.t)+'</div><span class="tag"></span></div><p class="hint" id="hint'+s.n+'"></p><div class="acts"></div>'+
@@ -432,7 +471,7 @@ function book(){var h="";
  var n=count(),c=$("cert");
  if(n<17){c.innerHTML='<div class="locked">還差 '+(17-n)+' 站。蓋滿 17 枚章，結願證會出現在這裡。番外的底片和籤不影響結願。</div>';return;}
  var fr=Object.keys(state.fr).length,mini='<svg viewBox="0 0 '+W+' '+H+'"><polyline points="'+pts(BA,S.map(function(s){return [s.lat,s.lng];}))+'" fill="none" stroke="'+css("--ink")+'" stroke-width="1.5"/>'+S.map(function(s){var p=px(BA,s.lat,s.lng);return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5" fill="'+css("--seal")+'"/>';}).join("")+'</svg>';
- c.innerHTML='<div style="display:flex;flex-direction:column;gap:12px"><div class="field"><label for="nm">證書上的名字</label><input id="nm" maxlength="20" placeholder="輸入名字"></div><div class="cert"><p>澀谷十七所 廁所遍路</p><h3>結願證</h3><div class="who" id="who">　</div><p>巡畢十七所，特此為證。</p>'+mini+'<p>番外底片 '+fr+' / 3'+(state.omi?'　觀音籤 第'+state.omi.no+'番 '+state.omi.luck:'')+'</p><p>'+today()+'</p></div><p class="foot">要保存可以直接截圖。</p></div>';
+ c.innerHTML='<div style="display:flex;flex-direction:column;gap:12px"><div class="field"><label for="nm">證書上的名字</label><input id="nm" maxlength="20" placeholder="輸入名字"></div><div class="cert"><p>東京公廁十七箇所<br><span lang="ja">東京公共トイレ十七箇所</span></p><h3>結願證</h3><div class="who" id="who">　</div><p>徒步巡畢十七箇所，特此為證。<br><span lang="ja">十七箇所を歩いて巡り終えたことを、ここに証します。</span></p>'+mini+'<p>番外底片 '+fr+' / 3'+(state.omi?'　觀音籤 第'+state.omi.no+'番 '+state.omi.luck:'')+'</p><p>'+today()+'</p></div><p class="foot">要保存可以直接截圖。</p></div>';
  var nm=$("nm");nm.value=state.name||"";$("who").textContent=state.name||"　";
  nm.addEventListener("input",function(){state.name=this.value;save();$("who").textContent=this.value||"　";});
 }
@@ -514,7 +553,7 @@ function hideModel(){if(st3.r){$("park").appendChild($("cv"));}st3.key=null;if(s
 function doStamp(n){if(state.st[n])return;state.st[n]=today();save();
  var slot=$("s"+n).querySelector(".slot");
  var m=document.createElement("span");m.className="sealmark fresh";m.innerHTML=svgi(S[n-1].t);slot.appendChild(m);
- acts();drawA();chip();book();setRing(n);toast(count()===17?"十七所全部參拜完成，結願證在頁尾":"第"+KAN[n]+"番 "+S[n-1].zh+"　參拜完成");}
+ acts();drawA();chip();book();setRing(n);toast(count()===17?"十七箇所全部參拜完成，結願證在頁尾":"第"+KAN[n]+"番 "+S[n-1].zh+"　參拜完成");}
 function spin(d,free){if(!st3.grp)return;st3.grp.rotation.y+=d;var n=st3.key;if(free||!n||state.st[n]||st3.mode==="in")return;var was=ready(n);turn[n]=(turn[n]||0)+Math.abs(d);setRing(n);if(!was&&ready(n))doStamp(n);}
 /* 透明廁所：點一間＝進去關門上鎖。玻璃霧化，指示燈轉紅；霧化完成時蓋章，幾秒後開鎖走出來。 */
 function lockBooth(i){var n=st3.key;if(!n||!st3.glass.length||st3.busy)return;st3.busy=true;var key=n;
@@ -557,10 +596,10 @@ function moreHTML(s,skip){var n=s.n,ph=PH[n],ban=s.t==="ban",h="";
  if(pics.length)h+='<div class="gal" tabindex="0" aria-label="照片與圖面，可左右滑動">'+pics.map(function(p){return '<figure'+(p[2]?' class="tall"':'')+'><img src="'+p[0]+'" alt="'+s.zh+' '+p[1]+'" loading="lazy"><figcaption>'+p[1]+'</figcaption></figure>';}).join("")+'</div>';
  if(pics.length>1)h+='<p class="foot">左右滑動，共 '+pics.length+' 張</p>';
  if(ban&&!skip)h+='<p class="deskonly"><button class="btn" data-walk="'+n+'">走進精細模型</button>　<span class="foot">在左邊打開，可以步行進入每一間。</span></p>';
- if(ban){h+='<h4>設計</h4><p>'+BAN.idea+'</p><p>'+BAN.note+'</p><h4>建築師</h4><p>'+BAN.who+'</p>'+
+ if(ban){h+='<h4>設計</h4><p>'+BAN.idea+'</p><p>'+BAN.note+'</p><h4>關於坂茂</h4><p>'+BAN.who+'</p>'+
   '<h4>延伸</h4><p>隱私完全交給玻璃，沒有靠牆或轉折來遮擋。那麼，進去之前看得見裡面，真的會讓人比較安心嗎？這是我正在做的調查。</p>'+
   '<p><a href="https://tosaint.com/portfolio/projects/seen-through/model/?study=1">參加 3D 感知調查</a>　<a href="https://tosaint.com/portfolio/projects/seen-through/">研究說明</a></p>';}
- else h+='<h4>建築師</h4><p>'+s.by+'。這一站的資料還在整理。</p>';
+ h+='<h4>創作者</h4>'+crHTML(s);
  return h;}
 var cardOpen=false;
 function openInner(n){var s=S[n-1],ph=PH[n],ban=s.t==="ban",h="";
@@ -571,8 +610,7 @@ function openInner(n){var s=S[n-1],ph=PH[n],ban=s.t==="ban",h="";
  else if(typeof THREE!=="undefined"&&st3.ok)h+='<h4>細看</h4><div class="slot big" id="cardslot"><span class="tag"></span></div><div class="acts"><span class="seg" role="group" aria-label="時段"><button class="btn" data-night="0" aria-pressed="'+(!night)+'">白天</button><button class="btn" data-night="1" aria-pressed="'+night+'">夜晚</button></span></div><p class="foot">拖曳轉動、上下調角度，雙指或滾輪縮放。'+(ban?'點一間可以看玻璃變霧。':'')+'</p>';
  h+=moreHTML(s,true);
  if(s.film)h+='<h4>電影裡的這一站</h4><p>'+s.film+'</p>';
- h+='<p><a href="https://tokyotoilet.jp/">THE TOKYO TOILET 官方網站</a></p>';
- var ids=secList(),nx=secs[ids.indexOf("s"+n)+1];
+  var ids=secList(),nx=secs[ids.indexOf("s"+n)+1];
  h+='<p class="onward" id="onward">'+(nx?'再往上滑，前往下一站：'+(nx.s?nx.s.zh:nx.f.zh):'再往上滑，回到路上')+'</p>';
  var sh=$("sheet");sh.style.transform="";sh.innerHTML=h;sh.scrollTop=0;
  var bk=$("sheetback");bk.style.top=Math.max(0,$("stick").getBoundingClientRect().bottom)+"px";bk.classList.add("open");document.body.style.overflow="hidden";cardOpen=true;
