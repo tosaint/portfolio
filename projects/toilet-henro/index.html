@@ -42,7 +42,11 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08em;margin:0 0 4px;text-wrap:balance}
 .ja-sub{font-family:var(--display);color:var(--muted);letter-spacing:.12em;margin:0 0 18px;font-size:15px}
 .tag-line{font-family:var(--display);font-size:17px;line-height:1.8;letter-spacing:.08em;margin:0}
-.tag-line.ja{color:var(--muted);font-size:14px;margin:4px 0 20px}
+.tag-line.ja{color:var(--muted);font-size:14px;margin:4px 0 28px}
+.btn.go{font-size:17px;padding:10px 34px;letter-spacing:.3em}
+.st h3 .ja{font-size:13px;color:var(--muted);font-weight:400;margin-left:10px;letter-spacing:.06em}
+.st .line{font-size:16px;margin:4px 0 14px}
+.about h2{margin-top:36px}
 .cr{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:6px 0 10px}
 .cr dt{color:var(--muted)}
 .cr dd{margin:0}
@@ -113,6 +117,9 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
 .slot canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .slot .tag{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted)}
 .slot.night .tag{color:#aab3c8}
+.moon{position:absolute;right:10px;top:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:rgba(255,255,255,.6);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.moon svg{width:16px;height:16px;fill:currentColor}
+.slot.night .moon{background:rgba(20,24,40,.6);color:#f3e7b8;border-color:transparent}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{background:transparent;border:1px solid var(--ink);border-radius:2px;padding:6px 14px;font-size:14px}
 .btn.quiet{border-color:var(--rule);color:var(--muted)}
@@ -189,10 +196,9 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
   #mapwrap{height:100%;max-width:none}
   #flow{max-width:660px;margin:0;padding:0 44px}
   .st{min-height:94vh;padding-top:40px}
-  .enter{display:none}
   .deskonly{display:block}
   .lockout{display:inline-block}
-  .more{display:block}
+  .st.open .more{display:block}
   #sheetback{display:none!important}
   .slot{height:280px}
   .gal figure{flex-basis:44%}.gal figure.tall{flex-basis:30%}
@@ -215,11 +221,9 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
   <p class="back"><a href="../../">← tosaint</a><span>Work 012 · 2026 · 試作中</span></p>
   <h1>東京公廁十七箇所</h1>
   <p class="ja-sub" lang="ja">東京公共トイレ十七箇所</p>
-  <p class="tag-line">有如四國遍路八十八箇所<br>徒步結願，身心通暢</p>
-  <p class="tag-line ja" lang="ja">四国遍路八十八箇所のごとく<br>歩いて結願、心身すっきり</p>
-  <p>澀谷區有十七間由建築師與設計師重新設計的公共廁所。這一頁把它們排成一趟巡禮，從西北的笹塚走到東南的廣尾，最後繞去下町，看電影《PERFECT DAYS》裡的幾個地方。</p>
-  <p class="how">說法借自四國遍路：每一間是一「番」，全部走完叫「結願」。十七間依地區分成四段。這裡只是比喻，和宗教無關。</p>
-  <p class="how">往下滑，地圖會跟著走。每到一站，拖著模型沿腳下的圓繞行一圈，繞完就會蓋上章。也可以切換白天與夜晚。<span class="keys">鍵盤左右鍵可以直接換站。</span>點地圖上的號碼可以直接跳到那一站。</p>
+  <p class="tag-line">有如四國遍路八十八箇所，徒步結願。</p>
+  <p class="tag-line ja" lang="ja">四国遍路八十八箇所のごとく、歩いて結願。</p>
+  <p><button class="btn go" data-go="s1">出發</button></p>
 </div>
 
 <div id="tour">
@@ -238,6 +242,10 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
   <div class="book" id="book"></div>
   <h2>結願證</h2>
   <div id="cert"></div>
+  <div class="about"><h2>關於這件作品</h2>
+  <p>澀谷區有十七間由建築師與設計師重新設計的公共廁所。這一頁把它們排成一趟巡禮，從西北的笹塚走到東南的廣尾，最後繞去下町，看電影《PERFECT DAYS》裡的幾個地方。</p>
+  <p class="how">說法借自四國遍路：每一間是一「番」，全部走完叫「結願」，徒步巡畢十七箇所，身心通暢。這裡只是比喻，和宗教無關。</p>
+  <p class="how">每到一站，拖著模型沿腳下的圓繞行一圈，就會蓋上章。點「走進去看看」可以看照片、細看模型、切換白天與夜晚，以及創作者的資料。電腦上可以用鍵盤左右鍵換站。</p></div>
   <div class="dev"><span>試作工具</span><button class="btn quiet" id="fill">直接蓋滿 17 站</button><button class="btn quiet" id="reset">全部重來</button></div>
   <p class="foot">非官方作品，與 THE TOKYO TOILET 計畫、淺草寺及電影製作方無關。地圖是手繪示意，點位依官方網站所列地址定位。站與站之間的步行路線是示意，不是真實街道。這一頁還在製作中，多數站的說明與模型會陸續補上。模型只是粗略量體。照片為作者現場拍攝。</p>
 </div>
@@ -325,6 +333,9 @@ var PH={1:["p01",0],2:["p02",0],3:["p03",0],4:["p04",0],5:["p05",0],6:["p06",0],
 var BAN={who:"坂茂（1957 年生）以紙管結構和災後臨時建築聞名，2014 年獲普立茲克建築獎。阪神地震後為神戶蓋的紙教堂，後來移到南投埔里的桃米社區，現在還在使用。",
  idea:"坂茂說，走進公園的公廁之前，人會擔心兩件事：裡面乾不乾淨，裡面有沒有人。所以他把牆做成透明玻璃，從外面一眼就能確認。進去上鎖之後，玻璃才變成不透明。到了夜裡，整座廁所像一盞燈籠照亮公園。",
  note:"2020 年 8 月啟用，是整個計畫最早完成的幾座之一。同一張平面蓋了兩座，春之小川是冷色，代代木深町是暖色。"};
+var MOON='<svg viewBox="0 0 16 16"><path d="M10.5 1.5A6.5 6.5 0 1 0 14.5 11 5.2 5.2 0 0 1 10.5 1.5z"/></svg>',SUN='<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>';
+var SH=["高架下，撐起一片黃色的天空。", "不用碰任何東西，開口說話就好。", "三間廁所圍出一個大家都能用的空間。", "印著樹影的玻璃屋，夜裡像一盞行燈。", "一個大器皿，把公廁變成街上的泉水。", "透明的玻璃，上鎖才變霧。", "三朵從神社樹林冒出來的蘑菇。", "暖色的玻璃，夜裡是一盞燈籠。", "高架下的銅屋頂，會慢慢長出銅綠。", "高樓之間，一棟老房子。", "圓形的格柵牆，讓風和光穿過。", "240 片杉木板，五間林中小屋。", "鐵道旁的三角地，紅色的折形。", "十五道混凝土牆，在牆縫間找路進去。", "2 公分間距的白色百葉，刻意不搶眼。", "章魚公園裡的烏賊廁所。", "79 億種燈光圖案，永遠不重複。"];
+var LG={"1": "京王線高架下又暗又悶，建築師在一叢高低不同的耐候鋼圓筒上方，懸浮一片黃色橢圓大屋簷，像在高架下造出第二片天空。外牆的圓窗裡藏著兔子。", "2": "全程用聲音操作，不必碰任何東西。設計者花三年調查歐美公廁，發現六成的人用腳踩沖水把手、一半的人隔著衛生紙開門。球形的外殼也讓空氣在裡面循環。", "3": "天花板高約五公尺的白色大空間，三間廁所分散在四周，中間空出來的地方可以辦展覽、擺攤，或只是坐下來聊天，希望它成為社區的中心。", "4": "舊廁所陰暗沒人想用，新的改成三間並排的玻璃小屋，玻璃上印著樹木剪影，白天透進柔光，夜裡像一盞行燈照亮細長的公園。", "5": "建築師把公廁當成城市裡的泉水。整座是一個中間凹下的白色大器皿，洗手台有高有低，任何人都能圍著它洗手、裝水、聊天。", "7": "三朵從八幡宮樹林裡冒出來的「蘑菇」。三間分開，中間的通路沒有死角，視線穿得過去，比較安全；每一間都夠寬，長者與帶小孩的人都好用。", "9": "藏在高速公路高架下，屋頂是神社、茶室常見的銅板「蓑甲」屋頂，會隨時間長出銅綠，慢慢融進城市；裡面是一整片沒有接縫的綠色。", "10": "四周都是高樓，NIGO 反而蓋了一棟「老房子」：白牆配藍綠色門窗框，安靜地站在原宿街角。年紀大的人覺得懷念，年輕人覺得新鮮。", "11": "安藤忠雄說這不只是廁所，而是一個「地方」。圓形平面加上伸出去的大屋簷，外圈是直立格柵，走在裡面感覺得到風和光，從一頭進、另一頭出。", "12": "隈研吾把五間廁所拆成五間小屋，像林子裡的小村落，各自照顧不同的需要；外牆是 240 片吉野杉木板，角度一片片不同。", "13": "鐵道旁一塊極窄的三角形畸零地，紅色的外牆，形狀來自日本包禮物的「折形」，是送給來訪者的一份心意。", "14": "參考日本最早的廁所「川屋」，十五道混凝土牆隨意錯落，像公園裡的遊具，要自己在牆縫間找路進去。", "15": "就在派出所旁，每天都有人經過，所以刻意不搶眼。純白，外面包著間隔 2 公分的白色鋁百葉，隱約看得到裡面的人影。", "16": "公園因為章魚溜滑梯被叫「章魚公園」，於是這間叫「烏賊廁所」。幾個分散的小量體，用一片彎彎的屋頂串起來，像遊具，視線也穿得過去。", "17": "背面一整面光牆，燈光圖案有 79 億種，和世界人口一樣多；白天像樹影，夜裡像月光和螢火，永遠不會重複。"};
 var NT={1: "黃色的大屋簷浮在高架下，夜裡的光從屋簷灑向整條街，名字就叫「街燈的廁所」。", 2: "", 3: "夜裡外觀柔柔地亮著，裡面是一片白光。", 4: "玻璃上印著樹影，夜裡整座像一盞行燈，把細長的公園照亮。", 5: "夜裡，隔間透出暖色的光。", 6: "整座亮起來，青綠、黃綠、藍三色的玻璃像一盞燈籠。", 7: "傍晚，三朵蘑菇屋簷下的一圈高窗先亮起來。", 8: "整座亮起來，橘、紅、紫三色的玻璃像一盞燈籠。", 9: "傍晚，暖橘色的光從銅屋頂下透出來，照亮高架下的一角。", 10: "傍晚，屋簷下亮起一條暖黃色的燈帶。", 11: "", 12: "夜裡，一點一點的燈光，柔柔照著這片「林子」。", 13: "", 14: "燈光沿著清水混凝土牆往上打，模板留下的木紋浮了出來。", 15: "光從白色百葉之間透出，整座像一盞燈。", 16: "白色屋頂和霧面玻璃盒一起亮起，像幾盞燈籠聚在公園一角。", 17: "背後的光牆亮起，光點不停變換位置。"};
 var KAN=["","一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七"];
 var ICON={
@@ -442,10 +453,8 @@ function flyTo(x,y,w){tgt={x:x,y:y,w:w};if(!camRaf)camRaf=requestAnimationFrame(
 
 /* flow */
 function stHTML(s){var d=DOJO[s.d-1];
- return '<section class="st" id="s'+s.n+'" data-k="s'+s.n+'"><div class="ban">第'+KAN[s.n]+'番　'+d.name+'</div><h3>'+s.zh+'</h3><p class="by"><span lang="ja">'+s.ja+'</span>　'+s.by+'</p>'+(CR[s.n]&&CR[s.n].w?'<p class="work">'+CR[s.n].w+'</p>':'')+'<p class="note">'+s.note+'</p>'+
-  (s.film?'<p class="note" style="color:var(--muted)">'+s.film+'</p>':'')+
-  (NT[s.n]?'<p class="note nightline">夜裡的樣子：'+NT[s.n]+'</p>':'')+
-  '<div class="slot"><div class="ph">'+svgi(s.t)+'</div><span class="tag"></span></div><p class="hint" id="hint'+s.n+'"></p><div class="acts"></div>'+
+ return '<section class="st" id="s'+s.n+'" data-k="s'+s.n+'"><div class="ban">第'+KAN[s.n]+'番　'+d.name+'</div><h3>'+s.zh+'<span class="ja" lang="ja">'+s.ja+'</span></h3><p class="line">'+SH[s.n-1]+'</p>'+
+  '<div class="slot"><div class="ph">'+svgi(s.t)+'</div><span class="tag"></span><button class="moon" data-night="1" aria-label="看夜晚的樣子" aria-pressed="false"></button></div><p class="hint" id="hint'+s.n+'"></p><div class="acts"></div>'+
   '<div class="more">'+moreHTML(s)+'</div>'+
   (s.n<17?'<p class="leg">下一站　'+S[s.n].zh+'</p>':'')+'</section>';}
 function build(){var h="";
@@ -455,12 +464,12 @@ function build(){var h="";
  F.forEach(function(f){h+='<section class="st film" id="'+f.id+'" data-k="'+f.id+'"><div class="ban">番外　電影《PERFECT DAYS》</div><h3>'+f.zh+'</h3><p class="by">'+f.ja+'</p><div class="frame"><p>'+f.text+'</p></div>'+(f.omi?'<div id="omi"></div>':'')+'<div class="acts"></div></section>';});
  $("flow").innerHTML=h;}
 function acts(){
- S.forEach(function(s){var el=$("s"+s.n).querySelector(".acts"),dn=state.st[s.n],h='<span class="seg" role="group" aria-label="時段"><button class="btn" data-night="0" aria-pressed="'+(!night)+'">白天</button><button class="btn" data-night="1" aria-pressed="'+night+'">夜晚</button></span>';
-    h+='<button class="btn enter" data-inner="'+s.n+'">走進去看看'+(state.seen&&state.seen[s.n]?' ・':'')+'</button>';
+ S.forEach(function(s){var el=$("s"+s.n).querySelector(".acts"),dn=state.st[s.n],h='';var op=$("s"+s.n).classList.contains("open");
+    h+='<button class="btn enter" data-inner="'+s.n+'" aria-expanded="'+op+'">'+(op&&wide()?'收起':'走進去看看')+(state.seen&&state.seen[s.n]?' ・':'')+'</button>';
   h+=dn?'<span class="stamped">'+dn+' 已參拜</span>':((typeof THREE!=="undefined"&&st3.ok)?'':'<button class="btn" data-stamp="'+s.n+'">我已繞行</button>');
   el.innerHTML=h;
   var slot=$("s"+s.n).querySelector(".slot");slot.classList.toggle("night",night);var sm=slot.querySelector(".sealmark");if(dn&&!sm){sm=document.createElement("span");sm.className="sealmark";sm.innerHTML=svgi(s.t);slot.appendChild(sm);}if(!dn&&sm)sm.remove();
-  slot.querySelector(".tag").textContent=night?"夜晚":"白天";setRing(s.n);});
+  slot.querySelector(".tag").textContent=night?"夜晚":"白天";var mo=slot.querySelector(".moon");if(mo){mo.dataset.night=night?"0":"1";mo.setAttribute("aria-pressed",night);mo.setAttribute("aria-label",night?"回到白天":"看夜晚的樣子");mo.innerHTML=night?SUN:MOON;}setRing(s.n);});
  F.forEach(function(f){var dn=state.fr[f.id];$(f.id).querySelector(":scope > .acts").innerHTML=dn?'<span class="stamped" style="color:var(--ink)">已收下這一格　'+dn+'</span>':'<button class="btn" data-frame="'+f.id+'">收下這一格底片</button>';});
 }
 function chip(){var t=active&&active.s?"第 <b>"+active.s.n+"</b> 番":active&&active.f?"番外":"全圖";$("chip").innerHTML=t+"　已蓋 "+count()+" / 17";}
@@ -590,6 +599,10 @@ var tick=0;function req(){if(!tick)tick=requestAnimationFrame(onScroll);}
 
 /* 細節：寬螢幕直接攤開，窄螢幕按了就地展開 */
 function moreHTML(s,skip){var n=s.n,ph=PH[n],ban=s.t==="ban",h="";
+ if(!skip)h+='<div class="acts"><span class="seg" role="group" aria-label="時段"><button class="btn" data-night="0" aria-pressed="'+(!night)+'">白天</button><button class="btn" data-night="1" aria-pressed="'+night+'">夜晚</button></span></div>';
+ if(LG[n])h+='<h4>設計</h4><p>'+LG[n]+'</p>';
+ if(NT[n])h+='<p class="nightline">夜裡的樣子：'+NT[n]+'</p>';
+ if(s.film)h+='<h4>電影裡的這一站</h4><p>'+s.film+'</p>';
  var pics=[["img/"+ph[0]+".jpg","現場照片"+(ph[1]?"（對應的站待確認）":""),1]];
  if(ban)pics.push(["img/axon.png","等角圖：三間並排，屋頂高低錯落",0],["img/plan.png","平面圖：三間之間夾著兩道設備管道間",0],["img/elev.png","立面圖",0],["img/render.jpg","自製的 3D 模型",0]);
  if(skip)pics.shift();
@@ -605,11 +618,10 @@ var cardOpen=false;
 function openInner(n){var s=S[n-1],ph=PH[n],ban=s.t==="ban",h="";
  h+='<div class="grab" aria-hidden="true"></div><div class="shtop"><div><div class="ban">第'+KAN[n]+'番　'+s.by+'</div><h3 id="sh-name">'+s.zh+'</h3></div><button class="btn quiet" id="sh-x">出來</button></div>';
  h+='<figure class="hero"><img src="img/'+ph[0]+'.jpg" alt="'+s.zh+' 現場照片"><figcaption>現場照片'+(ph[1]?"（對應的站待確認）":"")+'</figcaption></figure>';
- h+='<p>'+s.note+'</p>';
+ h+='<p class="line">'+SH[n-1]+'</p>';
  if(ban)h+='<h4>走進去</h4><div class="embed"><iframe src="ban/index.html?embed=1&site='+(s.cool?'haru':'fuka')+'" title="'+s.zh+' 精細模型，可以走進去" loading="lazy"></iframe></div><p class="foot">這是我為研究做的精細模型：切換「步行」可以走進每一間，點玻璃上鎖。</p>';
  else if(typeof THREE!=="undefined"&&st3.ok)h+='<h4>細看</h4><div class="slot big" id="cardslot"><span class="tag"></span></div><div class="acts"><span class="seg" role="group" aria-label="時段"><button class="btn" data-night="0" aria-pressed="'+(!night)+'">白天</button><button class="btn" data-night="1" aria-pressed="'+night+'">夜晚</button></span></div><p class="foot">拖曳轉動、上下調角度，雙指或滾輪縮放。'+(ban?'點一間可以看玻璃變霧。':'')+'</p>';
  h+=moreHTML(s,true);
- if(s.film)h+='<h4>電影裡的這一站</h4><p>'+s.film+'</p>';
   var ids=secList(),nx=secs[ids.indexOf("s"+n)+1];
  h+='<p class="onward" id="onward">'+(nx?'再往上滑，前往下一站：'+(nx.s?nx.s.zh:nx.f.zh):'再往上滑，回到路上')+'</p>';
  var sh=$("sheet");sh.style.transform="";sh.innerHTML=h;sh.scrollTop=0;
@@ -640,10 +652,10 @@ function wide(){return window.matchMedia("(min-width: 900px)").matches;}
 function go(id){var el=$(id);if(!el)return;var y=el.getBoundingClientRect().top+window.pageYOffset-(wide()?24:$("stick").offsetHeight+10);window.scrollTo({top:y,behavior:reduce?"auto":"smooth"});}
 document.addEventListener("click",function(e){
   var t=e.target.closest("[data-go],[data-night],[data-lock],[data-stamp],[data-frame],[data-inner],[data-walk]");if(e.target.id==="dv-x"){closeDesk();return;}if(e.target===$("sheetback")||e.target.closest("#sh-x")){closeInner();return;}if(!t)return;
- if(t.dataset.inner){openInner(+t.dataset.inner);return;}
+ if(t.dataset.inner){if(wide()){var sec=$("s"+t.dataset.inner);sec.classList.toggle("open");if(!state.seen)state.seen={};state.seen[t.dataset.inner]=1;save();acts();return;}openInner(+t.dataset.inner);return;}
  if(t.dataset.walk){openDesk(+t.dataset.walk);return;}
  if(t.dataset.go){go(t.dataset.go);return;}
- if(t.dataset.night!==undefined){night=t.dataset.night==="1";acts();document.querySelectorAll("#sheet [data-night]").forEach(function(b){b.setAttribute("aria-pressed",(b.dataset.night==="1")===night);});if(active&&active.s)showModel(active.s);return;}
+ if(t.dataset.night!==undefined){night=t.dataset.night==="1";acts();document.querySelectorAll("[data-night]:not(.moon)").forEach(function(b){b.setAttribute("aria-pressed",(b.dataset.night==="1")===night);});if(active&&active.s)showModel(active.s);return;}
  if(t.dataset.lock){locked=!locked;if(active&&active.s&&!state.st[active.s.n]){lockSeen[active.s.n]=1;if(ready(active.s.n))setTimeout(function(){doStamp(active.s.n);},700);}acts();var cb=document.querySelector("#sheet [data-lock]");if(cb){cb.textContent=locked?"開鎖":"上鎖";cb.setAttribute("aria-pressed",locked);}if(active&&active.s)showModel(active.s);return;}
  if(t.dataset.stamp){doStamp(+t.dataset.stamp);return;}
  if(t.dataset.frame){state.fr[t.dataset.frame]=today();save();acts();drawB();book();toast("收下一格底片");}});
