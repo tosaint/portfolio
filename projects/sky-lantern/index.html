@@ -508,18 +508,33 @@ function buildTown(foot){
   if(trainOn)placeTrain();
 }
 
-// 小人的剪影：深色的身體加一圈線，跟房子同一種畫法
+// 鐵軌邊的小人：兩三筆，像毛筆隨手帶過。不對稱、微微傾著，抬頭看天
+const FOLKSTYLE=new URLSearchParams(location.search).get('folk')||'C';
 function folkTex(kind){
-  const c=document.createElement('canvas');c.width=128;c.height=96;const g=c.getContext('2d'),G=92;
-  g.lineWidth=2;g.lineJoin='round';g.lineCap='round';g.strokeStyle='rgba(185,180,169,.95)';g.fillStyle='#1b1c1e';
-  const fig=(x,h,hand)=>{
-    if(hand){g.beginPath();g.moveTo(x+(hand[0]>x?0.09:-0.09)*h,G-0.6*h);g.lineTo(hand[0],hand[1]);g.stroke();}
-    g.beginPath();g.moveTo(x-0.17*h,G);g.lineTo(x-0.12*h,G-0.6*h);g.quadraticCurveTo(x,G-0.7*h,x+0.12*h,G-0.6*h);g.lineTo(x+0.17*h,G);g.closePath();g.fill();g.stroke();
-    g.beginPath();g.arc(x,G-0.8*h,0.13*h,0,Math.PI*2);g.fill();g.stroke();
+  const c=document.createElement('canvas');c.width=128;c.height=96;const g=c.getContext('2d'),G=92,S=FOLKSTYLE;
+  const COL='rgba(198,192,180,.95)';g.lineJoin='round';g.lineCap='round';
+  const brush=(x0,y0,cx,cy,x1,y1,w0,w1)=>{g.fillStyle=COL;for(let i=0;i<=48;i++){const t=i/48,a=(1-t)*(1-t),b=2*t*(1-t),d=t*t;
+    g.beginPath();g.arc(a*x0+b*cx+d*x1,a*y0+b*cy+d*y1,(w0+(w1-w0)*t)/2,0,7);g.fill();}};
+  const dot=(x,y,r)=>{g.fillStyle=COL;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+  const fig=(x,h,lean)=>{
+    if(S==='A'){                                             // 一點一撇：頭是一個點，身體是一道由粗到細的彎線
+      dot(x+lean,G-0.88*h,0.095*h);
+      brush(x+lean*0.8,G-0.7*h,x-lean*0.9,G-0.36*h,x+lean*0.25,G,0.2*h,0.05*h);
+    }else if(S==='B'){                                       // 人字：一道身體，底下分成兩腳，一長一短
+      dot(x+lean,G-0.88*h,0.09*h);
+      brush(x+lean*0.9,G-0.73*h,x+lean*0.2,G-0.55*h,x,G-0.36*h,0.11*h,0.09*h);
+      brush(x,G-0.36*h,x-0.04*h,G-0.16*h,x-0.14*h-lean*0.3,G,0.09*h,0.04*h);
+      brush(x,G-0.36*h,x+0.07*h,G-0.2*h,x+0.09*h,G,0.085*h,0.04*h);
+    }else{                                                   // 披風：一道沒有收口的弧線，像披著外套的背影
+      g.beginPath();g.moveTo(x-0.2*h,G);g.quadraticCurveTo(x-0.13*h+lean,G-0.74*h,x+lean,G-0.74*h);
+      g.quadraticCurveTo(x+0.15*h+lean,G-0.72*h,x+0.15*h,G-0.06*h);
+      g.fillStyle='#1b1c1e';g.fill();g.strokeStyle=COL;g.lineWidth=0.075*h;g.stroke();
+      dot(x+lean*1.3,G-0.88*h,0.09*h);
+    }
   };
-  if(kind==='pair'){fig(34,58,[52,G-46]);fig(94,56,[76,G-46]);}
-  else if(kind==='look'){fig(64,58,null);}
-  else{fig(52,58,null);fig(80,36,[92,G-44]);}                 // 大人和指著天空的小孩
+  if(kind==='pair'){fig(40,58,5);fig(90,52,-6);}
+  else if(kind==='look'){fig(64,58,-5);}
+  else{fig(50,58,4);fig(80,34,-2);}
   return new THREE.CanvasTexture(c);
 }
 let townExtras=null;
