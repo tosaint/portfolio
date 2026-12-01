@@ -69,8 +69,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
 .lbl{font-size:10px;fill:var(--muted);font-family:var(--body)}
 .walk{fill:none;stroke:var(--seal);stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round;opacity:.55}
 .walk0{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 5;stroke-linecap:round;opacity:.55}
-.walker path{fill:none;stroke:var(--seal);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.walker circle{fill:var(--paper);opacity:.85}
+.walker .dot{fill:var(--seal);stroke:var(--paper);stroke-width:1.5}
 .hwy{fill:none;stroke:var(--rule);stroke-width:6}.hwy2{fill:none;stroke:var(--paper);stroke-width:3.4}
 .pier{fill:none;stroke:var(--rule);stroke-width:8;stroke-dasharray:1.2 11}
 .deco{fill:none;stroke:var(--muted);stroke-width:.9;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
@@ -87,7 +86,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
 #em-scene *{fill:none;stroke:var(--muted);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 #em-scene .soft{opacity:.55}
 #mapwrap #em-dest{position:absolute;inset:auto 22px 0 auto;width:40px;height:40px;z-index:1;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#mapwrap #em-walk{position:absolute;inset:auto auto 10px 20%;width:22px;height:28px;z-index:1;fill:none;stroke:var(--seal);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#mapwrap #em-walk{position:absolute;inset:auto auto 7px 20%;width:12px;height:12px;z-index:1;fill:var(--seal)}
 #em-cap{position:absolute;left:12px;top:5px;font-size:11px;color:var(--muted);z-index:1;letter-spacing:.04em}
 #em-cap b{font-family:var(--display);font-weight:600;color:var(--ink);font-size:12px}
 .ring{position:absolute;top:8px;right:8px;width:40px;height:40px;z-index:1;pointer-events:none}
@@ -249,7 +248,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
   <svg id="mapA" role="img" aria-label="澀谷區示意地圖"></svg>
   <svg id="mapB" role="img" aria-label="淺草、隅田川一帶示意地圖" hidden></svg>
   <div id="chip"></div>
-  <div id="emaki" aria-hidden="true"><span id="em-cap"></span><svg id="em-scene"></svg><svg id="em-dest" viewBox="0 0 40 40"></svg><svg id="em-walk" viewBox="-8 -12 16 20"></svg></div>
+  <div id="emaki" aria-hidden="true"><span id="em-cap"></span><svg id="em-scene"></svg><svg id="em-dest" viewBox="0 0 40 40"></svg><svg id="em-walk" viewBox="-6 -6 12 12"><circle r="4"/></svg></div>
   <div id="deskview" hidden><button class="btn" id="dv-x">回到地圖</button><iframe title="透明廁所精細模型"></iframe></div>
 </div></div>
 
@@ -452,8 +451,7 @@ function updEmaki(){var el=$("emaki"),L=prog.leg,show=!!(active&&active.s)&&L>=0
  if(emLeg!==L){emLeg=L;$("em-scene").innerHTML=emScene(L);$("em-dest").innerHTML=ICON[nx.t];$("em-cap").innerHTML="往 第"+KAN[nx.n]+"番　<b>"+nx.zh+"</b>　"+LEGCAP[L];}
  var cw=el.clientWidth;$("em-scene").style.transform="translateX("+(-(f*(1500-cw))).toFixed(1)+"px)";
  var e=f*f,sz=14+50*e,d=$("em-dest");d.style.width=d.style.height=sz.toFixed(1)+"px";d.style.bottom=(12-sz*.25).toFixed(1)+"px";d.style.opacity=(.25+.75*f).toFixed(2);
- var ph=Math.sin(f*70),lg=2.6*ph;$("em-walk").innerHTML='<path d="M-5 -4L0 -8L5 -4zM0 -4V2M0 2L'+(-lg).toFixed(1)+' 7M0 2L'+lg.toFixed(1)+' 7M5.5 -7V7"/>';
- $("em-walk").style.bottom=(10+Math.abs(ph)*1.2).toFixed(1)+"px";}
+}
 function updateTrail(){var tr=$("trail"),wk=$("walker");if(!tr)return;
  var all=[],L=prog.leg;if(L<0){tr.setAttribute("points","");wk.setAttribute("display","none");updEmaki();return;}
  for(var i=0;i<L;i++)all=all.concat(LEGS[i].p);
@@ -486,7 +484,7 @@ function drawA(){
   if(on)h+='<circle class="h" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="19"/>';
   h+='<g class="nd" data-x="'+p[0].toFixed(1)+'" data-y="'+p[1].toFixed(1)+'" transform="translate('+p[0].toFixed(1)+','+p[1].toFixed(1)+') scale('+ndK()+')"><rect class="halo" x="-13" y="-12" width="26" height="27" rx="3"/><g class="ico" transform="translate(-12,-14) scale(.6)">'+ICON[s.t]+'</g><text class="num" y="13">'+s.n+'</text></g></g>';
   if(on)h+='<text class="name" x="'+p[0].toFixed(1)+'" y="'+(p[1]-24).toFixed(1)+'" text-anchor="middle">'+s.zh+'</text>';});
- h+='<g id="walker" class="walker" display="none"><circle r="9"/><path d="M-5 -4L0 -8L5 -4zM0 -4V2M0 2L-3 7M0 2L3 7M5.5 -7V7"/></g>';
+ h+='<g id="walker" class="walker" display="none"><circle class="dot" r="4.5"/></g>';
  $("mapA").innerHTML=h;updateTrail();
 }
 function drawB(){
