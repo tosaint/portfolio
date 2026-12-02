@@ -3,23 +3,33 @@
 (function(){
 "use strict";
 var Kit=window.ToiletKit={models:{},WHITE:0xf4f2ec,CONCRETE:0xa9aeac,RADIUS:5.2};
+/* 零件類別。頁面依類別決定透明時誰變淡、爆炸圖時誰往哪裡移。沒有標的零件 partOf 回傳 null，頁面要當作「不知道」處理。 */
+Kit.PARTS=["site","floor","wall","roof","glass","inner","fixture","plant"];
+/* 登記一間。def 除了 name、by、level、build，還可以寫：
+   scale：為了放進範圍圓而縮小的比例（沒縮就不寫，等於 1）；view：建議把哪一面轉向鏡頭，單位是度（group.rotation.y 轉這麼多度後，最好看的那一面朝 +z） */
 Kit.register=function(n,def){def.n=n;Kit.models[n]=def;};
+/* 讀第 n 番的登記資料，缺的補上預設值 */
+Kit.info=function(n){var d=Kit.models[n]||{};return {n:n,name:d.name||"",by:d.by||"",level:d.level||"",scale:d.scale||1,view:d.view||0};};
+/* 這個零件屬於哪一類。舊檔只標了 userData.roof 的，算 roof */
+Kit.partOf=function(mesh){var u=mesh&&mesh.userData||{};return u.part||(u.roof?"roof":null);};
 /* 建出第 n 番的模型。opts: {night:是否夜晚, line:線稿顏色}。回傳 {group, glass:[可點的玻璃], lamps:[門上指示燈]} */
 Kit.build=function(THREE,n,opts){
  opts=opts||{};var night=!!opts.night,g=new THREE.Group(),glass=[],lamps=[];
  var LM=new THREE.LineBasicMaterial({color:opts.line!==undefined?opts.line:(night?0x8b95ad:0x2b2a26)});
  var k={THREE:THREE,night:night,group:g,WHITE:Kit.WHITE,CONCRETE:Kit.CONCRETE};
- /* add(幾何, 顏色, x,y,z, 選項)。選項：op 透明度；glow 夜晚自發光（true＝用本色，或給一個顏色）；rx ry rz 旋轉；sc [x,y,z] 縮放 */
+ /* 標上零件類別（Kit.PARTS 其中之一）。自己合併幾何、沒辦法從選項帶 part 的零件用這個。標成 roof 的同時會設 userData.roof，舊頁面照樣能掀屋頂 */
+ k.tag=function(mesh,part){if(mesh&&part){mesh.userData.part=part;if(part==="roof")mesh.userData.roof=true;}return mesh;};
+ /* add(幾何, 顏色, x,y,z, 選項)。選項：op 透明度；glow 夜晚自發光（true＝用本色，或給一個顏色）；rx ry rz 旋轉；sc [x,y,z] 縮放；part 零件類別 */
  k.add=function(geo,c,x,y,z,o){o=o||{};var m=new THREE.MeshLambertMaterial({color:c,transparent:!!o.op,opacity:o.op||1,side:o.op?THREE.DoubleSide:THREE.FrontSide,depthWrite:!o.op});
   if(o.glow&&night){m.emissive=new THREE.Color(o.glow===true?c:o.glow);m.emissiveIntensity=.95;}
   var me=new THREE.Mesh(geo,m);me.position.set(x,y,z);if(o.ry)me.rotation.y=o.ry;if(o.rz)me.rotation.z=o.rz;if(o.rx)me.rotation.x=o.rx;if(o.sc)me.scale.set(o.sc[0],o.sc[1],o.sc[2]);
-  me.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),LM));g.add(me);return me;};
+  me.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),LM));g.add(me);if(o.part)k.tag(me,o.part);return me;};
  k.box=function(w,h,d,c,x,y,z,o){return k.add(new THREE.BoxGeometry(w,h,d),c,x,y,z,o);};
  k.cyl=function(rt,rb,h,c,x,y,z,o,seg){return k.add(new THREE.CylinderGeometry(rt,rb,h,seg||28),c,x,y,z,o);};
  /* 門上的小指示燈（藍＝空，紅＝使用中） */
  k.lamp=function(x,y,z){var l=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.04),new THREE.MeshBasicMaterial({color:0x3a7bd5}));l.position.set(x,y,z);g.add(l);return l;};
  /* 把一片玻璃登記成「可以點進去上鎖」的隔間；上鎖時玻璃會霧化、指示燈轉紅 */
- k.booth=function(mesh,lamp){mesh.userData={i:glass.length,base:mesh.material.color.clone(),op0:mesh.material.opacity};glass.push(mesh);lamps.push(lamp||null);return mesh;};
+ k.booth=function(mesh,lamp){var u=mesh.userData;u.i=glass.length;u.base=mesh.material.color.clone();u.op0=mesh.material.opacity;glass.push(mesh);lamps.push(lamp||null);return mesh;};
  var def=Kit.models[n];
  if(def&&def.build)def.build(k);else k.box(3,2.4,2,Kit.WHITE,0,1.2,0);
  return {group:g,glass:glass,lamps:lamps};
