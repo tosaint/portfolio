@@ -20,7 +20,9 @@
    沒有做：
    - 門旁的直排使用者圖示與牌面文字（規格：不放標誌與圖示）。
    - 無障礙廁所以外的四間沒有內部照片：設備依公開資料推估，內牆顏色是猜的。
-   - 夜晚沒有現場照片：亮法依白天看到的門頂小筒燈推估（筒燈發光、門前地面一圈暖光、室內微亮）。
+   - 夜晚依 Xian 提供的兩張夜間實景（階梯小徑、轉角與階梯）：杉木板被植栽裡的地燈由下往上打亮，
+     越往上越暗；小徑砂石地面與門口有暖光；植栽被照亮。
+     地燈的數量、位置是照兩張照片的範圍推到全座的。地面的白色圓環依 Xian 指示不做。
    - 木板的耳邊（樹皮邊）只用長短、寬窄與傾角表現；植栽是靜止的簡化形體。 */
 ToiletKit.register(12,{name:"鍋島松濤公園",by:"隈研吾",level:"含內部",build:function(k){
   var T=k.THREE,add=k.add,WH=k.WHITE,PI=Math.PI,night=k.night;
@@ -29,6 +31,7 @@ ToiletKit.register(12,{name:"鍋島松濤公園",by:"隈研吾",level:"含內部
   var FLOOR=0x8f8d89,GREEN=0xa9b57c,WARM=0xffd98a,MIRROR=0xbfcdd3;
   var CEDAR=[0xbcb5a6,0xa9a191,0xc8c2b4,0xcdbd98];               /* 風化的灰杉、新換的黃杉 */
   var LOG=[0xd9ab70,0xc48f56,0x9a6a40];
+  var tag=k.tag||function(m){return m;};
   var seed=12;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
 
   /* ---------- 小工具（同第 1 番） ---------- */
@@ -39,6 +42,14 @@ ToiletKit.register(12,{name:"鍋島松濤公園",by:"隈研吾",level:"含內部
   function merge(list){var n=0,i,p,off=0,a;for(i=0;i<list.length;i++)n+=list[i].attributes.position.array.length;
     a=new Float32Array(n);for(i=0;i<list.length;i++){p=list[i].attributes.position.array;a.set(p,off);off+=p.length;}
     var g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(a,3));g.computeVertexNormals();return g;}
+  function dim(m){if(night)m.material.color.multiplyScalar(.5);return m;}
+  /* 夜晚的杉木板：依世界高度給 uv，配一張下亮上暗的發光貼圖＝植栽裡的地燈往上打 */
+  function upLit(m,y0,y1){if(!night||typeof document==="undefined")return m;var g=m.geometry,p=g.attributes.position.array,n=p.length/3,uv=new Float32Array(n*2),i;
+    for(i=0;i<n;i++){uv[i*2]=.5;uv[i*2+1]=Math.max(0,Math.min(1,(p[i*3+1]-y0)/(y1-y0)));}
+    g.setAttribute("uv",new T.BufferAttribute(uv,2));
+    var c=document.createElement("canvas");c.width=4;c.height=128;var x=c.getContext("2d"),gr=x.createLinearGradient(0,128,0,0);
+    gr.addColorStop(0,"#c9813d");gr.addColorStop(.25,"#9a5f2c");gr.addColorStop(.6,"#3e2a1a");gr.addColorStop(1,"#17110c");x.fillStyle=gr;x.fillRect(0,0,4,128);
+    m.material.color.multiplyScalar(.35);m.material.emissive=new T.Color(0xffffff);m.material.emissiveMap=new T.CanvasTexture(c);m.material.emissiveIntensity=1;m.material.needsUpdate=true;return m;}
   function slab(pts,h){var s=new T.Shape(),i;for(i=0;i<pts.length;i++){if(i)s.lineTo(pts[i][0],-pts[i][1]);else s.moveTo(pts[i][0],-pts[i][1]);}
     var g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(-PI/2);return g;}
   function bx(w,h,d,o){return tf(new T.BoxGeometry(w,h,d),o);}
@@ -140,7 +151,7 @@ ToiletKit.register(12,{name:"鍋島松濤公園",by:"隈研吾",level:"含內部
   hut(-3.7,-2.0,-3.2,-1.9,PL,0xcfae84,[{f:"s",c:-2.55,w:.8,h:2.1}]);
 
   /* 紅色旋轉警示燈（無障礙廁所） */
-  var redLamp=add(new T.CylinderGeometry(.06,.07,.13,14),0xc8241c,2.2,2.25,.47,{glow:0xff3020});
+  var redLamp=add(new T.CylinderGeometry(.06,.07,.13,14),0xc8241c,2.2,2.25,.47,{glow:0xff3020,part:"fixture"});
 
   /* ---------- 外皮 ---------- */
   var Y1=3.2;                                                     /* 平均頂高（地面起算） */
@@ -230,16 +241,24 @@ ToiletKit.register(12,{name:"鍋島松濤公園",by:"隈研吾",level:"含內部
   [[-.95,-1.8],[-2.55,-1.45],[-2.55,.3],[.1,-1.55],[-3.85,-1.45],[-4.0,-2.5],[.55,-3.0]].forEach(function(p){bush(p[0],p[1],PL,.17+rnd()*.12);});
 
   /* ================= 合併成零件 ================= */
-  put(merge(core),CORE);put(merge(steps),STEP);put(merge(steel),STEEL);
-  put(merge(gravel),GRAVEL);put(merge(floor),FLOOR);put(merge(door),DOOR);
-  put(merge(white),WH);put(merge(fix),0xe9e7e2);put(merge(mirror),MIRROR,{op:.85});
-  Object.keys(lining).forEach(function(c){put(merge(lining[c]),+c);});
-  boards.forEach(function(b,i){if(b.length)put(merge(b),CEDAR[i]);});
-  logs.forEach(function(l,i){if(l.length)put(merge(l),LOG[i]);});
-  leaf.forEach(function(l,i){if(l.length)put(merge(l),[0x5f8a3c,0x7da04a,0x3f6b33][i]);});
-  put(merge(trunk),0x5a4a3a);
-  roof(put(merge(roofs),CORE));roof(put(merge(ceil),0xf0eee8,{glow:night?0x6b6556:false}));roof(put(merge(ceilG),GREEN,{glow:night?0x4f5a33:false}));
-  put(merge(lights),0xd8d4c8,{glow:WARM});
-  if(night)put(merge(pools),WARM,{op:.45,glow:WARM});
+  tag(put(merge(core),CORE),"wall");tag(put(merge(steps),STEP),"site");tag(put(merge(steel),STEEL),"wall");
+  tag(put(merge(gravel),GRAVEL),"site");tag(put(merge(floor),FLOOR),"floor");tag(put(merge(door),DOOR),"wall");
+  tag(put(merge(white),WH),"fixture");tag(put(merge(fix),0xe9e7e2),"fixture");tag(put(merge(mirror),MIRROR,{op:.85}),"glass");
+  Object.keys(lining).forEach(function(c){tag(put(merge(lining[c]),+c),"inner");});
+  boards.forEach(function(b,i){if(b.length)tag(upLit(put(merge(b),CEDAR[i]),-.1,4.3),"wall");});
+  logs.forEach(function(l,i){if(l.length)tag(put(merge(l),LOG[i]),"inner");});
+  leaf.forEach(function(l,i){if(l.length)tag(dim(put(merge(l),[0x5f8a3c,0x7da04a,0x3f6b33][i],{glow:night?[0x2c3c12,0x3f5216,0x1f2e0e][i]:false})),"plant");});
+  tag(put(merge(trunk),0x5a4a3a),"plant");
+  tag(put(merge(roofs),CORE),"roof");tag(roof(put(merge(ceil),0xf0eee8,{glow:night?0x6b6556:false})),"roof");tag(roof(put(merge(ceilG),GREEN,{glow:night?0x4f5a33:false})),"roof");
+  tag(put(merge(lights),0xd8d4c8,{glow:WARM}),"fixture");
+
+  /* ---------- 夜間照片裡看到的：植栽裡的地燈、小徑地面的暖光 ---------- */
+  var ups=[];
+  [[-3.9,1.3],[-3.2,1.35],[-1.6,1.3],[-1.0,1.3],[.85,1.2],[2.7,1.4],[3.5,1.4],[4.0,-1.0],[4.05,-.2],[1.1,-2.15],[-2.0,-3.85],[-4.5,-1.2],[-4.5,.4],
+   [-.55,-.4,PL],[.6,-1.2,PL],[-2.1,-.6,PL],[-2.9,-1.6,PL],[-.7,-2.0,PL]].forEach(function(p){
+    ups.push(cy(.035,.045,.08,{x:p[0],y:(p[2]||0)+.04,z:p[1]},8));pools.push(cy(.4,.4,.01,{x:p[0],y:(p[2]||0)+.014,z:p[1]},18));});
+  pools.push(rect(-.55,.55,-2.15,1.0,PL+.006,PL+.012));pools.push(rect(-2.95,-2.0,-1.85,1.0,PL+.006,PL+.012));
+  tag(put(merge(ups),0x3a3936,{glow:WARM}),"site");
+  if(night)tag(put(merge(pools),WARM,{op:.3,glow:0xe0a050}),"site");
   void redLamp;
 }});
