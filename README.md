@@ -40,6 +40,9 @@ projects/reciprocal/    work page: 互承 Reciprocal, six simulators (arch, grid
                        origami skin) with worked examples; downloads are switched off in nav.js
 projects/tt-motor/      work page: TT 減速馬達 TT Gear Motor, a scroll story with slide mode (motor, gear train, axles, case),
                        with sim.html (3D simulator and Onshape guide) and tt-motor-drawings.pdf
+projects/algal-reef/    work page: 藻礁健行趣 Algal Reef Walk, a 2015 Flash app restored for the browser. The app rests on the page
+                       as a still and 展開 opens it full screen; app/ holds the player (player.js, data.json, img/, snd/)
+                       and also runs alone. Student names are masked (梁Ｏ夢)
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
 ```
