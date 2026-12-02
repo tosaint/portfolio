@@ -21,8 +21,8 @@
    - 門旁的直排使用者圖示與牌面文字（規格：不放標誌與圖示）。
    - 無障礙廁所以外的四間沒有內部照片：設備依公開資料推估，內牆顏色是猜的。
    - 夜晚依 Xian 提供的兩張夜間實景（階梯小徑、轉角與階梯）：杉木板被植栽裡的地燈由下往上打亮，
-     越往上越暗；小徑砂石地面與門口有暖光；植栽被照亮；地面與階梯平台上有白色圓環（白天照片看不到，當成夜間才亮的環形地燈）。
-     地燈與圓環的數量、位置是照兩張照片的範圍推到全座的。
+     越往上越暗；小徑砂石地面與門口有暖光；植栽被照亮。
+     地燈的數量、位置是照兩張照片的範圍推到全座的。地面的白色圓環依 Xian 指示不做。
    - 木板的耳邊（樹皮邊）只用長短、寬窄與傾角表現；植栽是靜止的簡化形體。 */
 ToiletKit.register(12,{name:"鍋島松濤公園",by:"隈研吾",level:"含內部",build:function(k){
   var T=k.THREE,add=k.add,WH=k.WHITE,PI=Math.PI,night=k.night;
@@ -252,16 +252,13 @@ ToiletKit.register(12,{name:"鍋島松濤公園",by:"隈研吾",level:"含內部
   tag(put(merge(roofs),CORE),"roof");tag(roof(put(merge(ceil),0xf0eee8,{glow:night?0x6b6556:false})),"roof");tag(roof(put(merge(ceilG),GREEN,{glow:night?0x4f5a33:false})),"roof");
   tag(put(merge(lights),0xd8d4c8,{glow:WARM}),"fixture");
 
-  /* ---------- 夜間照片裡看到的：植栽裡的地燈、地面白色圓環、小徑地面的暖光 ---------- */
-  var ups=[],rings=[];
+  /* ---------- 夜間照片裡看到的：植栽裡的地燈、小徑地面的暖光 ---------- */
+  var ups=[];
   [[-3.9,1.3],[-3.2,1.35],[-1.6,1.3],[-1.0,1.3],[.85,1.2],[2.7,1.4],[3.5,1.4],[4.0,-1.0],[4.05,-.2],[1.1,-2.15],[-2.0,-3.85],[-4.5,-1.2],[-4.5,.4],
    [-.55,-.4,PL],[.6,-1.2,PL],[-2.1,-.6,PL],[-2.9,-1.6,PL],[-.7,-2.0,PL]].forEach(function(p){
     ups.push(cy(.035,.045,.08,{x:p[0],y:(p[2]||0)+.04,z:p[1]},8));pools.push(cy(.4,.4,.01,{x:p[0],y:(p[2]||0)+.014,z:p[1]},18));});
-  [[0,3.35,0],[-3.4,2.9,0],[2.8,2.55,0],[1.7,1.95,0],[0,.55,PL],[0,-1.1,PL],[-2.45,.45,PL],[-2.45,-1.3,PL]].forEach(function(p){
-    rings.push(tf(new T.RingGeometry(.24,.3,28).rotateX(-PI/2),{x:p[0],y:p[2]+.016,z:p[1]}));});
   pools.push(rect(-.55,.55,-2.15,1.0,PL+.006,PL+.012));pools.push(rect(-2.95,-2.0,-1.85,1.0,PL+.006,PL+.012));
   tag(put(merge(ups),0x3a3936,{glow:WARM}),"site");
-  if(night)tag(put(merge(rings),0xf2efe6,{glow:0xbab6aa}),"site");      /* 白天照片裡看不到圓環，當成夜間才亮的環形地燈 */
   if(night)tag(put(merge(pools),WARM,{op:.3,glow:0xe0a050}),"site");
   void redLamp;
 }});
