@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>藻礁健行趣 · Algal Reef Walk</title>
+<meta name="description" content="藻礁健行趣 Algal Reef Walk (2015): a phone app made with students for a walk along the algal reef coast of Taoyuan, restored from its Flash source for the web in 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Same paper, ink and type as the portfolio. The app keeps its own 2015 colours inside its frame;
+   on the page it rests as a still, and 展開 opens it full screen so the text around it can keep growing. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --stage: #14181a;
+  --line-filter: none; --line-blend: multiply;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --stage: #0b0d0e;
+  --line-filter: invert(1); --line-blend: screen; color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --stage: #0b0d0e;
+  --line-filter: invert(1); --line-blend: screen; color-scheme: dark;
+} }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.8 var(--sans);
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px));
+}
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 4px; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+
+.top { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.top a:hover { color: var(--ink); }
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 80px); align-items: start; padding-block: clamp(48px, 8vw, 104px) clamp(40px, 6vw, 64px); }
+.eyebrow { margin: 0 0 22px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+h1 { margin: 0; font: 300 clamp(36px, 5.4vw, 64px)/1.15 var(--serif); letter-spacing: .22em; text-wrap: balance; }
+.en-title { margin: 14px 0 0; font: 300 clamp(18px, 2vw, 24px)/1.4 var(--serif); color: var(--ink-2); letter-spacing: .02em; }
+.lede { margin: 30px 0 0; max-width: 34em; color: var(--ink-2); font-size: 15px; }
+.lede + .lede { margin-top: 14px; }
+
+/* the app: a still on the page, full screen when opened */
+.reef-fig { margin: 0; justify-self: end; width: min(100%, 340px); }
+.reef-wrap { display: flex; flex-direction: column; }
+.reef-bar { display: none; }
+.reef { position: relative; width: 100%; aspect-ratio: 480 / 800; background: var(--stage); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.reef-open { position: absolute; inset: 0; z-index: 6; border: 0; padding: 0 0 18px; background: linear-gradient(transparent 62%, #0009); color: #fff; cursor: pointer;
+  display: flex; align-items: flex-end; justify-content: center; font: 400 13px var(--mono); letter-spacing: .14em; }
+.reef-open span { border: 1px solid #fff9; padding: 7px 16px; background: #0006; }
+.reef-open:hover span { background: #000a; }
+.reef-fig figcaption { margin-top: 10px; font: 400 12px var(--mono); letter-spacing: .06em; color: var(--ink-3); }
+
+.reef-wrap.open { position: fixed; inset: 0; z-index: 50; background: #14181a; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.reef-wrap.open .reef-bar { display: flex; justify-content: space-between; align-items: center; flex: none; height: 44px; padding: 0 14px; border-bottom: 1px solid #ffffff1f; }
+.reef-wrap.open .reef-bar button, .reef-wrap.open .reef-bar span { font: 400 12px var(--mono); letter-spacing: .12em; color: #c9cfd0; }
+.reef-wrap.open .reef-bar button { background: none; border: 0; padding: 10px 6px 10px 0; cursor: pointer; }
+.reef-wrap.open .reef-bar button:hover { color: #fff; }
+.reef-wrap.open .reef { flex: 1; min-height: 0; aspect-ratio: auto; background: #14181a; }
+.reef-wrap.open .reef-open { display: none; }
+html.reef-lock, html.reef-lock body { overflow: hidden; }
+
+.note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(20px, 6vw, 80px); padding-block: clamp(28px, 5vw, 56px); border-top: 1px solid var(--rule); }
+.note h2 { margin: 0; font: 400 11px/2.1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.note h2 b { display: block; font: 300 20px/1.5 var(--serif); letter-spacing: .12em; text-transform: none; color: var(--ink); }
+.note p, .note ul { margin: 0 0 14px; max-width: 36em; }
+.note ul { padding-left: 1.2em; }
+.note li { margin-bottom: 6px; }
+.note .dim { color: var(--ink-2); font-size: 14px; }
+
+.essay h3 { margin: 0 0 6px; font: 300 clamp(24px, 3vw, 32px)/1.4 var(--serif); letter-spacing: .1em; text-wrap: balance; }
+.essay .by { text-indent: 0; margin: 0 0 26px; font: 400 12px var(--mono); letter-spacing: .08em; color: var(--ink-3); }
+.essay figure { margin: 0 0 28px; }
+.essay figure img { width: 100%; height: auto; display: block; }
+.essay p { font: 300 16.5px/2.05 var(--serif); letter-spacing: .04em; text-indent: 2em; margin: 0 0 1.1em; }
+
+.data { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 28px; padding-top: clamp(24px, 4vw, 40px); border-top: 1px solid var(--rule); font-size: 14px; }
+.data dt { font: 400 11px/2.1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.data dd { margin: 0; }
+.data dd span { color: var(--ink-2); margin-left: .6em; }
+
+@media (max-width: 760px) {
+  .head, .note { grid-template-columns: 1fr; }
+  .reef-fig { justify-self: start; width: min(100%, 300px); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="../../">← tosaint</a>
+  <span>Work 015 · 2015</span>
+</div></header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 015 · Flash app, restored for the web · 2015 / 2026</p>
+      <h1>藻礁健行趣</h1>
+      <p class="en-title">Algal Reef Walk</p>
+      <p class="lede">2015 年，為桃園藻礁的知性健行活動做的手機 App，由中大壢中「行動壢」製作。裡面有健行路線地圖、八個導覽點的說明與錄音，還有一個三十秒的小遊戲「搶救藻礁」。</p>
+      <p class="lede">原本用 Flash 製作，如今已無法執行。2026 年從原始檔把畫面、圖片、聲音和遊戲規則一一還原，成為可以在瀏覽器打開的版本。</p>
+    </div>
+
+    <figure class="reef-fig">
+      <div class="reef-wrap" id="reef-wrap">
+        <div class="reef-bar">
+          <button type="button" id="reef-close">← 縮小</button>
+          <span>藻礁健行趣 · 2015</span>
+        </div>
+        <div class="reef" id="reef">
+          <button type="button" class="reef-open" id="reef-open" aria-label="展開 App，全螢幕操作"><span>展開 ⤢</span></button>
+        </div>
+      </div>
+      <figcaption>點「展開」全螢幕操作，左上角「縮小」回到這一頁。有聲音。</figcaption>
+    </figure>
+  </section>
+
+  <section class="note">
+    <h2>About<b>關於這個 App</b></h2>
+    <div>
+      <p>活動以青年學子解說藻礁與河口海岸變遷為內涵，彰顯護礁活動紮根傳承，與在地社區熱愛家鄉、守護生態的精神。</p>
+      <ul>
+        <li><strong>地圖</strong>：健行路線，可以拖曳和縮放。</li>
+        <li><strong>導覽</strong>：石門水庫、老街溪、鎘米、綠牡蠣、防風林、潮間帶、南大附小、反風車，八個點各有一張說明卡和一段學生錄製的節目。</li>
+        <li><strong>遊戲</strong>：三十秒內點掉落下的垃圾袋、輪胎和輻射桶。撐過去，畫面只會說：我們「暫時」安全了。</li>
+      </ul>
+      <p class="dim">還原時修正了幾處操作：每一頁都能回首頁、遊戲中可以離開、地圖縮放不再跳位、右上角可以關掉背景音樂。其餘照 2015 年的原樣。</p>
+    </div>
+  </section>
+
+  <!-- 之後要加的說明文字放在這裡：複製一段 <section class="note">…</section>，左欄是小標，右欄是內文。 -->
+
+  <section class="note essay">
+    <h2>Student essay<b>學生心得</b></h2>
+    <div>
+      <h3>願這不是最後四公里</h3>
+      <p class="by">中大壢中　梁Ｏ夢</p>
+      <figure><img src="img/essay.jpg" width="960" height="720" alt="黃昏退潮後的藻礁海岸：深色的礁體之間留著一窪一窪的海水，映著天色" loading="lazy"></figure>
+      <p>在出發之前，只要是知曉我要去觀音海邊看藻礁的人，都會問我：「為什麼要參加這次的活動？」「你是閒著沒事做嗎？」「什麼是藻礁？」「那有什麼好看？」</p>
+      <p>而我只能淺淺一笑，認真地一一回答：「身為觀音人，我應該去看看我育我成長的海洋，應該關心『一直』在我週遭的事物。」而我對自己上高中的期許，是除了兼顧課業以外，參與課外活動，學習課外知識。而且如果沒有參與這次的活動，我可能一輩子都不曉得原來桃園外海有藻礁，可能不知道工業下的汙染，是如何破壞我們的環境。</p>
+      <p>出發前，在壢中的會議室裡，我們仔細的聽生物、地科老師替我們惡補知識。在那之前，我是完全沒有聽說過藻礁的。藻礁是由無節珊瑚藻所構成，一年長不到零點一公分，相較珊瑚礁的造礁速度，藻礁實在是慢的令人同情。一樣都是孕育海洋生物的瑰寶，墾丁可以建立國家公園，而桃園政府，卻遲遲不肯為觀新藻礁設立自然保留區。</p>
+      <p>當夕陽悄悄沒入天際，我們一行人到達鄰近藻礁的防風林，個個踏著興奮的步伐，期許看見瑰麗的海洋，在深挖石縫中看見無數生物。直到已看不見任何餘暉，我們打開手電筒，照亮著尋找的路。路過一畦畦窪地，照著海水，卻光禿禿一片，什麼也看不見。有些失望已浮向心頭。</p>
+      <p>我們仍舊無法死心，繼續往更靠海的地方走，每個人小心翼翼地翻開窪地裡的石塊，找群生物。直到帶路的老師驚呼：「這裡有達氏短槳蟹！快來看！」我們也跟著喜出望外的驚呼，蹲踞在四周，觀賞著小小的奇蹟。我們雖懷抱著興奮的心，但仍掩著心情，靜默地聽著老師講解。接著我們再翻開石塊，發現石塊上附著著紫紅色的藻類──那便是「無節珊瑚藻」，不過健康的藻礁，其實應該要披著一大片紫紅色衣裳，有優游的魚兒、無慮的蝦蟹，甚至是更多的海洋生物點綴它。</p>
+      <p>如今，走過觀新藻礁，映入眼簾的是一片死寂的黝闇，曾經豐饒的角落，也只剩下宛若星塵般寥落的生物。鄰近的海邊，由於工業的進步，建立了大潭發電廠，以及無數林立的工業區。而有多少人能真正理解，何謂「凸堤效應」呢？或許我們大多數人只曉得功名利祿，只想了解經濟，只想過高枕無憂的生活罷了。這曾經美麗的海岸，建了多少工廠？排了多少廢水？污了多少河流？賺了多少黑錢？</p>
+      <p>直到最後我們發現了三種螃蟹、和一些螺類，我心中填滿了失望，對社會的失望，而不是對這片海洋發脾氣。驀地，我終於明白我來這趟活動的意義：不是來沙灘玩水，也不是為了做報告，我只是想知道，我們的海，究竟被污染成什麼樣子？我也真切地看見了：沿岸的荒涼、生物的消失、海浪無力的拍打。我們的海，應該不是這樣的。</p>
+      <p>一路長途跋涉後，我在遊覽車上反芻了一整天的想法，想著這樣的環境衝擊，我該如何獻出自己微小的力量？於是我帶著沉重的心，提起手中唯一的筆，試圖記錄這份對於政府、社會的失望，願有更多的人，能一起「關心」觀新藻礁，而僅存尚能生長的四公里，在往後的日子裡還能繼續生存下去……。</p>
+      <p>最後，致親愛的藻礁，願你早日康復。總有一天，你一定能再次披上你那紫紅色的艷麗衣裳的！</p>
+    </div>
+  </section>
+
+  <dl class="data">
+    <dt>Year</dt><dd>2015<span>2026 還原 Restored</span></dd>
+    <dt>Medium</dt><dd>Flash（ActionScript 3）<span>還原為 HTML、CSS、JavaScript</span></dd>
+    <dt>Made by</dt><dd>中大壢中 行動壢</dd>
+    <dt>Organisers</dt><dd>桃園在地聯盟、荒野保護協會、永興社區發展協會</dd>
+  </dl>
+</main>
+
+<script src="app/player.js"></script>
+<script>
+// The app rests on the page as a still: touches on it scroll the page. 展開 makes it fill the
+// screen and take input; ← 縮小, Esc or the phone's back button brings the page back and quiets it.
+(function () {
+  var wrap = document.getElementById("reef-wrap"), host = document.getElementById("reef"),
+      openBtn = document.getElementById("reef-open"), closeBtn = document.getElementById("reef-close"),
+      app = ReefApp(host, { base: "app/", asleep: true }), pushed = false;
+  function set(open) {
+    wrap.classList.toggle("open", open);
+    document.documentElement.classList.toggle("reef-lock", open);
+    app.fit();
+    if (open) { app.wake(); closeBtn.focus(); } else { app.sleep(); openBtn.focus(); }
+  }
+  openBtn.addEventListener("click", function () {
+    set(true);
+    try { history.pushState({ reef: 1 }, ""); pushed = true; } catch (e) {}
+  });
+  closeBtn.addEventListener("click", function () {
+    if (pushed) { pushed = false; history.back(); } else set(false);
+  });
+  window.addEventListener("popstate", function () { pushed = false; if (wrap.classList.contains("open")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && wrap.classList.contains("open")) closeBtn.click(); });
+})();
+</script>
+</body>
+</html>
