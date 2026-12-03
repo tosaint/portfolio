@@ -14,10 +14,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 header{position:fixed;left:0;right:0;top:0;padding:12px 14px 0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;pointer-events:none}
 header::before{content:"";position:absolute;left:0;right:0;top:0;height:112px;z-index:-1;background:linear-gradient(to bottom,color-mix(in srgb,var(--paper) 30%,transparent) 20%,transparent);transition:opacity .5s}
 body.rev header::before{opacity:0}
-header .l{display:flex;flex-direction:row;gap:.9em;align-items:baseline;flex-wrap:wrap}
+header .l{display:flex;flex-direction:row;gap:0;align-items:baseline;flex-wrap:wrap}
 header .home{pointer-events:auto;font:400 12px "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);text-decoration:none;padding:2px 0}
 header .home:hover,header .home:focus-visible{color:var(--ink);text-decoration:underline}
-header h1{pointer-events:auto;margin:0;font-size:15px;font-weight:600;letter-spacing:.14em}
+/* 標題和回目錄連結排成同一排小字：同樣大小、粗細、字距，中間一個間隔點；標題用墨色分主次 */
+header h1{pointer-events:auto;margin:0;font-size:12px;font-weight:400;letter-spacing:.12em;line-height:1.5}
+header h1::before{content:"·";margin:0 .75em;color:var(--soft)}
 header h1 span{font-weight:400;color:var(--soft);margin-left:.6em}
 header .r{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);white-space:nowrap}
 button{font:inherit;color:inherit;background:transparent;border:1px solid var(--ink);border-radius:2px;padding:6px 13px;cursor:pointer;pointer-events:auto;transition:background .2s,color .2s}
@@ -36,10 +38,10 @@ button[aria-pressed="true"],button.main{background:var(--ink);color:var(--paper)
 #hint button{margin-top:10px}
 #card{position:fixed;left:0;right:0;bottom:34vh;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px 10px;opacity:0;pointer-events:none;transition:opacity .4s}
 #card.on{opacity:1}#card button{pointer-events:none}#card.on button{pointer-events:auto}
-#card .tip{font-size:11.5px;color:var(--soft);letter-spacing:.06em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper);max-width:48%}
+#card .tip{font-size:11.5px;color:var(--soft);letter-spacing:.06em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper);white-space:nowrap}
 #card .btns{display:flex;gap:10px;align-items:flex-end}
 .capbtn{border:0;background:none;padding:0 4px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper)}
-.capbtn .cap{display:block;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--ink);background:linear-gradient(to bottom,rgba(255,255,255,.55) 0,rgba(255,255,255,.22) 47%,var(--ink) 47%,var(--ink) 50.5%,#f6f3ec 50.5%,#e6e2d8 100%);box-shadow:0 4px 10px rgba(30,28,24,.2),inset 7px 6px 0 -4px rgba(255,255,255,.55);transition:transform .15s}
+.capbtn .cap{display:block;width:44px;height:44px;margin-bottom:2px;border-radius:50%;border:1.5px solid var(--ink);background:linear-gradient(to bottom,rgba(255,255,255,.55) 0,rgba(255,255,255,.22) 47%,var(--ink) 47%,var(--ink) 50.5%,#f6f3ec 50.5%,#e6e2d8 100%);box-shadow:0 4px 10px rgba(30,28,24,.2),inset 6px 5px 0 -4px rgba(255,255,255,.55);transition:transform .15s}
 .capbtn .cube{display:block;width:52px;height:52px;overflow:visible;transition:transform .15s;filter:drop-shadow(0 3px 5px rgba(30,28,24,.18))}
 .capbtn .cube path{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;fill:#f6f3ec}.capbtn .cube .d{fill:none;stroke-dasharray:3 3}.capbtn .cube .s{fill:#e6e2d8}
 .capbtn:active .cap,.capbtn:active .cube{transform:scale(.9)}
@@ -57,14 +59,15 @@ body.kbd .capbtn:focus .cap{box-shadow:0 0 0 2.5px var(--paper),0 0 0 4.5px var(
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 14px;font-size:14px}#info dt{color:var(--soft)}#info dd{margin:0}
 #info .end{text-align:center;margin-top:20px}
 #zoom{position:fixed;inset:0;background:rgba(18,18,16,.94);display:none;place-items:center;cursor:zoom-out;z-index:5}#zoom.on{display:grid}#zoom img{max-width:100%;max-height:100%;object-fit:contain}
-@media (min-aspect-ratio:11/10){#card{right:33.4%;bottom:0}#info{left:auto;top:0;width:33.4%;height:auto;border-top:0;border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent);bottom:0;right:-35%;transition:right .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}#info.on{right:0;transition:right .55s cubic-bezier(.2,.8,.2,1)}#strip{right:calc(33.4% + 22px)!important}}
+@media (min-aspect-ratio:11/10){#card{right:33.4%;bottom:0}#info{left:auto;top:0;width:33.4%;height:auto;border-top:0;border-left:1px solid color-mix(in srgb,var(--ink) 16%,transparent);bottom:0;right:-35%;transition:right .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}#info.on{right:0;transition:right .55s cubic-bezier(.2,.8,.2,1)}#strip{right:calc(33.4% + 22px)!important}#strip .col.poem{display:block}#info .lead{display:none}}
 #strip{position:fixed;right:max(16px,4vw);top:70px;writing-mode:vertical-rl;pointer-events:none;max-height:calc(66vh - 90px);text-shadow:0 0 10px var(--paper),0 0 10px var(--paper),0 0 4px var(--paper)}
 #strip .col{opacity:0;filter:blur(9px);transition:opacity .2s,filter .2s}
 #strip.on .col{opacity:1;filter:blur(0);transition:opacity 1.3s ease-out,filter 1.6s ease-out}
 #strip.on .sub{transition-delay:.45s}#strip.on .poem{transition-delay:1s}
 #strip .nm{font-size:27px;font-weight:600;letter-spacing:.24em;line-height:1.5}
 #strip .sub{font-size:13px;letter-spacing:.2em;color:var(--soft);margin-right:6px;padding-top:.4em}
-#strip .poem{font-size:15px;letter-spacing:.3em;line-height:2;margin-right:16px;padding-top:3.2em}
+#strip .poem{display:none;font-size:15px;letter-spacing:.3em;line-height:2;margin-right:16px;padding-top:3.2em}
+#info .lead{margin:0;padding:13px 14px 12px;font-size:15px;letter-spacing:.08em;line-height:1.7}
 #map{pointer-events:none;position:fixed;left:10px;bottom:74px;width:min(50vw,300px);transition:opacity .4s}
 #map svg{display:block;width:100%;height:auto;overflow:visible}
 #map .pk{fill:#7f9f6c;opacity:.22}#map .rl{fill:none;stroke:var(--ink);stroke-width:1;opacity:.5}
@@ -97,7 +100,7 @@ body.rev #opts{opacity:0;pointer-events:none}
 <div id="map" aria-label="十七間公廁的位置，點一下可以選"><svg viewBox="0 0 238 200" id="mapsvg"></svg></div>
 <div id="strip" aria-hidden="true"><div class="col nm" id="sNm"></div><div class="col sub" id="sSub"></div><div class="col poem" id="sPoem"></div></div>
 <div id="card" aria-hidden="true">
- <div class="tip">點方塊，或拖著轉半圈：透視、分解<br>雙指或滾輪放大</div>
+ <div class="tip">點方塊切換檢視</div>
  <div class="btns"><button id="bMode" class="capbtn" aria-label="切換檢視：原樣、透視、分解"><svg class="cube" viewBox="0 0 52 52" aria-hidden="true"></svg><span id="modeLb" lang="ja">透視</span></button>
  <button id="bKeep" class="capbtn"><i class="cap"></i><span id="keepLb" lang="ja">収蔵</span></button></div>
 </div>
@@ -578,6 +581,7 @@ function setLeft(){}
 function sheet(el,on){el.classList.toggle("on",on);el.setAttribute("aria-hidden",!on);if(el===card){var inf=$("info");if(on)fillInfo();inf.classList.toggle("on",on);inf.setAttribute("aria-hidden",!on);}}
 /* 下方（寬螢幕在右側）可以滑動的那一塊：現場照片、設計、夜晚、創作者 */
 function fillInfo(){var n=curN,I=INFO[n],c=CRD[n],h="",nn=(n<10?"0":"")+n;
+ h+='<p class="lead">'+I[2]+"</p>";      /* 手機：一句特點放在說明區第一行（桌機顯示在直書那一排） */
  h+='<figure><img src="img/p'+nn+'.jpg" alt="'+I[0]+' 現場照片" loading="lazy"><figcaption>現場照片，點一下放大</figcaption></figure>';
  if(LGD[n])h+="<h3>設計</h3>"+LGD[n].split("\n").map(function(s){return "<p>"+s+"</p>";}).join("");
  if(NTD[n])h+="<h3>夜晚</h3><p>"+NTD[n]+"</p>";
