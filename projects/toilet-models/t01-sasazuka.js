@@ -15,6 +15,11 @@
 
    可以掀開的部位：屋頂、大棚與支柱的 userData.roof 是 true，頁面把它們隱藏就能俯看內部。
 
+   零件類別（kit.js 的 part，2026-12-03 標，形狀沒有動）：wall 鏽鋼牆板、窗框與門框、兒童圓筒的筒身與門；
+   glass 霧玻璃與圓窗；roof 屋頂、圓筒頂、黃色大棚與細柱、兒童圓筒的蓋；site 前庭鋪面、觸知平面牌、兒童圓筒的白色基座；
+   plant 花台與植栽；floor 室內地坪；inner 白色那一件（隔間牆、門片和馬桶、洗手檯合併在一起，只能標一類）、
+   紅色牆板、圓筒的磁磚內壁；fixture 戶外洗手台、灰色設備、鏡子。
+
    沒有做：
    - 高架橋（依 Xian 指示，只做公廁本體）。
    - 圓窗裡的兔子、月亮標示與牌面文字（規格：不放標誌與圖示）。
@@ -47,7 +52,7 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
   function bx(w,h,d,o){return tf(new T.BoxGeometry(w,h,d),o);}
   function cy(rt,rb,h,o,seg){return tf(new T.CylinderGeometry(rt,rb,h,seg||16),o);}
   function disc(list,x,z,phi,y,r,th){list.push(cy(r,r,th,{x:x,y:y,z:z,rx:PI/2,ry:PI/2-phi*D},20));}   /* 貼在牆上的圓片，phi 是牆的朝向 */
-  function roof(m){m.userData.roof=true;m.name="roof";return m;}
+  function roof(m){k.tag(m,"roof");m.name="roof";return m;}
 
   /* 耐候鋼的鏽痕與白磁磚：程序化貼圖，整座共用 */
   function canvasTex(draw,rx,ry){if(typeof document==="undefined")return null;var c=document.createElement("canvas");c.width=c.height=256;
@@ -60,9 +65,9 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
     for(i=0;i<16;i++)g.fillRect(i*16,0,1.6,256);for(i=0;i<4;i++)g.fillRect(0,i*64,256,1.6);},2,1);
   function rust(m){if(rustTex){m.material.map=rustTex;m.material.needsUpdate=true;}return m;}
   function tile(m){if(tileTex){m.material.map=tileTex;m.material.needsUpdate=true;}return m;}
-  function steel(g,y){return rust(put(g,RUST,y));}
+  function steel(g,y){return k.tag(rust(put(g,RUST,y)),"wall");}      /* 鏽鋼牆板：外殼 */
   var frost={op:.96,glow:WARM};
-  function lit(m){if(!night){m.material.emissive=new T.Color(0x57544b);}return m;}   /* 白天的霧玻璃不要因背光變灰 */
+  function lit(m){k.tag(m,"glass");if(!night){m.material.emissive=new T.Color(0x57544b);}return m;}   /* 白天的霧玻璃不要因背光變灰 */
 
   /* ---------- 平面上的幾個定位點 ---------- */
   var C1=[-2,-1.4],R1=2;        /* 男廁後左的弧牆（窗帶） */
@@ -91,7 +96,7 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
   steel(arcWall(C1[0],C1[1],R1,TW,-104.2,-171.5,H-2.35),2.35);
   lit(put(arcWall(C1[0],C1[1],R1-.025,.03,-104.2,-171.5,1.35,16),GLASS,1,frost));
   for(i=0;i<=8;i++){a=-104.2-(67.3*i/8);fr.push(bx(.06,1.35,.1,{x:C1[0]+Math.cos(a*D)*(R1-.04),y:1.675,z:C1[1]+Math.sin(a*D)*(R1-.04),ry:PI/2-a*D}));}
-  put(merge(fr),FRAME);
+  k.tag(put(merge(fr),FRAME),"wall");
   /* 左側進不去的管道間、前左弧牆、入口旁的平板牆與入口楣 */
   steel(slab([[-3.98,-1.7],[-2.8,-1.7],[-2.8,0],[-3.98,0]],H));
   steel(arcWall(C2[0],C2[1],R2,TW,180,95.2,H));
@@ -102,8 +107,8 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
   steel(arcWall(0,0,RA,TW,112,428,HC,52));
   steel(arcWall(0,0,RA,TW,68,112,HC-2.6),2.6);
   lit(at(new T.BoxGeometry(.9,2.5,.03),GLASS,0,1.3,1.22,frost));
-  put(merge([bx(.06,2.6,.1,{x:-.48,y:1.3,z:1.22}),bx(.06,2.6,.1,{x:.48,y:1.3,z:1.22}),bx(1,.06,.1,{x:0,y:2.57,z:1.22}),
-    bx(1,.05,.1,{x:0,y:1.78,z:1.22}),bx(1,.05,.1,{x:0,y:.03,z:1.22})]),FRAME);
+  k.tag(put(merge([bx(.06,2.6,.1,{x:-.48,y:1.3,z:1.22}),bx(.06,2.6,.1,{x:.48,y:1.3,z:1.22}),bx(1,.06,.1,{x:0,y:2.57,z:1.22}),
+    bx(1,.05,.1,{x:0,y:1.78,z:1.22}),bx(1,.05,.1,{x:0,y:.03,z:1.22})]),FRAME),"wall");
 
   /* 屋頂（可掀）：男廁、女廁、圓筒頂 */
   var mPoly=[[0,ZB],[-2.49,ZB]].concat(arcPts(C1[0],C1[1],R1,-104.2,-171.5,12),[[-3.98,0]],arcPts(C2[0],C2[1],R2,180,95.2,14),[[-2.25,.85],[-1.1,.72]],arcPts(0,0,RA,147,270,14));
@@ -118,12 +123,12 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
 
   /* 兩座兒童圓筒：白色基座、鏽鋼筒身、黃色環圈、外挑的鏽鋼蓋 */
   [K1,K2].forEach(function(K,n){var x=K[0],z=K[1],r=K[2],h=K[3];
-    at(new T.CylinderGeometry(r+.03,r+.03,.18,28),PLINTH,x,.09,z);
+    k.tag(at(new T.CylinderGeometry(r+.03,r+.03,.18,28),PLINTH,x,.09,z),"site");
     steel(arcWall(x,z,r,.05,-55,235,h-.18,30),.18);
     steel(arcWall(x,z,r,.05,235,305,h-1.93),1.93);
     roof(at(new T.CylinderGeometry(r-.06,r-.06,.14,28),YEL,x,h+.07,z,{glow:0x7a6e1c}));
     roof(rust(at(new T.CylinderGeometry(r+.13,r+.13,.03,32),RUST,x,h+.155,z)));
-    var door=at(new T.BoxGeometry(2*r*Math.sin(35*D),1.75,.04),n?YEL:RUST,x,1.055,z-r*Math.cos(35*D));if(!n)rust(door);
+    var door=at(new T.BoxGeometry(2*r*Math.sin(35*D),1.75,.04),n?YEL:RUST,x,1.055,z-r*Math.cos(35*D));if(!n)rust(door);k.tag(door,"wall");
   });
 
   /* 圓窗：霧面玻璃一件、深色窗框一件 */
@@ -134,20 +139,20 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
   port(-1.9,.81,90,1.78,.13);port(-1.45,.76,90,1.3,.13);                                        /* 男廁入口旁的平板牆 */
   port(K1[0]+Math.cos(200*D)*(K1[2]-.025),K1[1]+Math.sin(200*D)*(K1[2]-.025),200,1.02,.22);
   port(K2[0],K2[1]-K2[2]*Math.cos(35*D),-90,1.3,.15);                                           /* 黃門上的圓窗 */
-  put(merge(pr),FRAME);lit(put(merge(pg),GLASS,0,frost));
+  k.tag(put(merge(pr),FRAME),"wall");lit(put(merge(pg),GLASS,0,frost));
 
   /* 兒童圓筒旁的白磁磚洗手台 */
-  tile(at(new T.CylinderGeometry(.33,.33,.6,24),WH,.23,.3,2.94));
-  at(new T.CylinderGeometry(.35,.35,.05,24),WH,.23,.625,2.94);
-  put(merge([cy(.2,.2,.012,{x:.23,y:.656,z:2.94},18),cy(.02,.02,.16,{x:.23,y:.73,z:3.08},8)]),0x9aa0a4);
+  k.tag(tile(at(new T.CylinderGeometry(.33,.33,.6,24),WH,.23,.3,2.94)),"fixture");
+  k.tag(at(new T.CylinderGeometry(.35,.35,.05,24),WH,.23,.625,2.94),"fixture");
+  k.tag(put(merge([cy(.2,.2,.012,{x:.23,y:.656,z:2.94},18),cy(.02,.02,.16,{x:.23,y:.73,z:3.08},8)]),0x9aa0a4),"fixture");
 
   /* 前庭鋪面、立柱式的圓形觸知平面牌（不放文字） */
-  put(slab([[-2.15,2.1],[-2.25,.85],[-1.1,.72],[-.49,1.2],[.49,1.2],[1,.84],[1.81,1.58],[XR,1.75],[3.3,2.45],[.1,2.6],[-.6,3.6],[-1.6,3.2]],.02),0xb9b8b2);
-  put(merge([cy(.02,.02,.75,{x:-3.7,y:.375,z:1.52},8),cy(.25,.25,.02,{x:-3.72,y:.8,z:1.55,rx:.95,ry:-.75},22)]),0xdfe0de);
+  put(slab([[-2.15,2.1],[-2.25,.85],[-1.1,.72],[-.49,1.2],[.49,1.2],[1,.84],[1.81,1.58],[XR,1.75],[3.3,2.45],[.1,2.6],[-.6,3.6],[-1.6,3.2]],.02),0xb9b8b2).userData.part="site";
+  k.tag(put(merge([cy(.02,.02,.75,{x:-3.7,y:.375,z:1.52},8),cy(.25,.25,.02,{x:-3.72,y:.8,z:1.55,rx:.95,ry:-.75},22)]),0xdfe0de),"site");
 
   /* ---------- 植栽：前左的月牙形花台、兒童圓筒腳邊的帶狀花台 ---------- */
-  put(slab(arcPts(C2[0],C2[1],R2+.04,100,170,12).concat(arcPts(-2.937,1.037,1.224,213.4,56.6,16)),.05),SOIL);
-  put(slab([[-.6,3.62],[.05,2.62],[3.3,2.47],[3.3,3.7]],.05),SOIL);
+  put(slab(arcPts(C2[0],C2[1],R2+.04,100,170,12).concat(arcPts(-2.937,1.037,1.224,213.4,56.6,16)),.05),SOIL).userData.part="plant";
+  k.tag(put(slab([[-.6,3.62],[.05,2.62],[3.3,2.47],[3.3,3.7]],.05),SOIL),"plant");
   var leaf=[[],[],[]],blade=[];
   function shrub(x,z,h){var n=8+Math.floor(rnd()*4),j,r;for(j=0;j<n;j++){r=.08+rnd()*.09;
     leaf[Math.floor(rnd()*3)].push(tf(new T.IcosahedronGeometry(r,0),{x:x+(rnd()-.5)*.42,y:.2+rnd()*h*.85,z:z+(rnd()-.5)*.42,ry:rnd()*6,rx:rnd()*3,s:[1,.8+rnd()*.5,1]}));}
@@ -157,11 +162,11 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
   [[112,.5],[118,.6],[130,.68],[136,.55],[147,.62],[158,.42],[168,.2],[104,.2]].forEach(function(p){grass(C2[0]+Math.cos(p[0]*D)*(R2+p[1]),C2[1]+Math.sin(p[0]*D)*(R2+p[1]),7);});
   [[-.1,3.3,.7],[.75,3.45,.95],[1.95,3.52,.85],[3.1,3.5,1],[3.12,2.72,.8],[.62,2.72,.55]].forEach(function(p){shrub(p[0],p[1],p[2]);});
   [[-.35,3.5],[.3,3.55],[1.2,3.62],[1.6,3.6],[2.4,3.62],[2.8,3.62],[3.2,3.1],[.1,2.95],[.9,3.05]].forEach(function(p){grass(p[0],p[1],7);});
-  put(merge(leaf[0]),0x5f8a3c);put(merge(leaf[1]),0x7da04a);put(merge(leaf[2]),0x3f6b33);put(merge(blade),0x6f9a45);
+  [put(merge(leaf[0]),0x5f8a3c),put(merge(leaf[1]),0x7da04a),put(merge(leaf[2]),0x3f6b33),put(merge(blade),0x6f9a45)].forEach(function(m){k.tag(m,"plant");});
 
   /* ================= 內部 ================= */
   /* 地坪 */
-  put(slab(mPoly,.03),FLOOR);put(slab(wPoly,.03),FLOOR);at(new T.CylinderGeometry(RA-.02,RA-.02,.03,40),FLOOR,0,.015,0);
+  [put(slab(mPoly,.03),FLOOR),put(slab(wPoly,.03),FLOOR),at(new T.CylinderGeometry(RA-.02,RA-.02,.03,40),FLOOR,0,.015,0)].forEach(function(m){k.tag(m,"floor");});
 
   var w=[],g=[],lv=[],mr=[];        /* 白色、灰色、淺灰紫、鏡面：各合併成一件 */
   function toilet(x,z,ry,s){s=s||1;var c=Math.cos(ry||0),sn=Math.sin(ry||0);
@@ -177,7 +182,7 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
   lv.push(bx(.24,.3,.012,{x:-.84,y:1.15,z:ZS+.028}),bx(.81,.3,.012,{x:.445,y:1.15,z:ZS+.028}),bx(.28,.3,.012,{x:1.69,y:1.15,z:ZS+.028}),bx(.17,.3,.012,{x:3.035,y:1.15,z:ZS+.028}));
   g.push(bx(.88,.95,.24,{x:-.5,y:.5,z:ZB+.17}),bx(.9,.95,.24,{x:1.21,y:.5,z:ZB+.17}),bx(1.38,.95,.24,{x:2.41,y:.5,z:ZB+.17}));
   toilet(-.48,ZB+.4,0);toilet(1.21,ZB+.4,0);toilet(2.42,ZB+.4,0);
-  put(bx(.012,H-.05,.6,{x:.048,y:(H-.05)/2,z:-1.61}),RED);                                      /* 女廁最裡側的紅色牆板 */
+  k.tag(put(bx(.012,H-.05,.6,{x:.048,y:(H-.05)/2,z:-1.61}),RED),"inner");                                      /* 女廁最裡側的紅色牆板 */
 
   /* 男廁：窗下的置物檯、腰牆、兩座小便斗（其中一座有扶手） */
   w.push(tf(slab(arcPts(C1[0],C1[1],R1-TW,-106,-170,14).concat(arcPts(C1[0],C1[1],R1-.36,-170,-106,14)),.05),{y:.98}));
@@ -188,12 +193,12 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
 
   /* 女廁：貼著圓筒的弧形洗手檯與兩面圓鏡 */
   w.push(tf(slab(arcPts(0,0,RA+.01,-58,26,14).concat(arcPts(0,0,RA+.52,20,-52,12)),.08),{y:.78}));
-  put(tf(slab(arcPts(0,0,RA+.01,-54,22,14).concat(arcPts(0,0,RA+.3,18,-50,12)),.34),{y:.44}),0x3a3330);
+  put(tf(slab(arcPts(0,0,RA+.01,-54,22,14).concat(arcPts(0,0,RA+.3,18,-50,12)),.34),{y:.44}),0x3a3330).userData.part="fixture";
   [-36,4].forEach(function(an){g.push(cy(.15,.15,.012,{x:Math.cos(an*D)*(RA+.27),y:.866,z:Math.sin(an*D)*(RA+.27),s:[1,1,1.3],ry:PI/2-an*D},16));
     disc(mr,Math.cos(an*D)*(RA+.03),Math.sin(an*D)*(RA+.03),an,1.5,.24,.03);});
 
   /* 無障礙圓筒：白色直條磁磚內壁、靠後的設備矮櫃、馬桶與扶手、造口沖洗槽、洗手台與圓鏡、照護床 */
-  tile(put(arcWall(0,0,RA-TW,.015,112,428,2.58,52),0xe9ece6,.03));
+  k.tag(tile(put(arcWall(0,0,RA-TW,.015,112,428,2.58,52),0xe9ece6,.03)),"inner");
   w.push(tf(slab(arcPts(0,0,RA-TW-.02,218,322,14),1.05),{y:.03}));
   toilet(.12,-.72,0);
   w.push(bx(.34,.42,.3,{x:-.52,y:.72,z:-.56}),bx(.22,.16,.2,{x:.66,y:.9,z:-.62}),bx(.26,.3,.24,{x:.92,y:.5,z:-.5}));
@@ -206,5 +211,6 @@ ToiletKit.register(1,{name:"笹塚綠道",by:"小林純子",level:"含內部",bu
   w.push(cy(.13,.1,.5,{x:K1[0],y:.6,z:K1[1]+.42,s:[1,1,.8]},10));
   toilet(K2[0],K2[1]+.12,PI,.72);
 
-  put(merge(w),WH,.001);put(merge(g),GREY,.001);put(merge(lv),LAV);put(merge(mr),MIRROR);
+  /* 零件類別：白色那一件把隔間牆、門片和衛生設備合併在一起，只能標一類，標 inner；灰色與鏡面是設備 */
+  k.tag(put(merge(w),WH,.001),"inner");k.tag(put(merge(g),GREY,.001),"fixture");k.tag(put(merge(lv),LAV),"inner");k.tag(put(merge(mr),MIRROR),"fixture");
 }});

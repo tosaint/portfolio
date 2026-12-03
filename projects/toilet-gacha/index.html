@@ -36,10 +36,16 @@ button[aria-pressed="true"],button.main{background:var(--ink);color:var(--paper)
 #hint button{margin-top:10px}
 #card{position:fixed;left:0;right:0;bottom:34vh;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px 10px;opacity:0;pointer-events:none;transition:opacity .4s}
 #card.on{opacity:1}#card button{pointer-events:none}#card.on button{pointer-events:auto}
-#card .tip{font-size:11.5px;color:var(--soft);letter-spacing:.06em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper);max-width:60%}
+#card .tip{font-size:11.5px;color:var(--soft);letter-spacing:.06em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper);max-width:48%}
+#card .btns{display:flex;gap:10px;align-items:flex-end}
 .capbtn{border:0;background:none;padding:0 4px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper)}
 .capbtn .cap{display:block;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--ink);background:linear-gradient(to bottom,rgba(255,255,255,.55) 0,rgba(255,255,255,.22) 47%,var(--ink) 47%,var(--ink) 50.5%,#f6f3ec 50.5%,#e6e2d8 100%);box-shadow:0 4px 10px rgba(30,28,24,.2),inset 7px 6px 0 -4px rgba(255,255,255,.55);transition:transform .15s}
-.capbtn:active .cap{transform:scale(.9)}
+.capbtn .cube{display:block;width:52px;height:52px;overflow:visible;transition:transform .15s;filter:drop-shadow(0 3px 5px rgba(30,28,24,.18))}
+.capbtn .cube path{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;fill:#f6f3ec}.capbtn .cube .d{fill:none;stroke-dasharray:3 3}.capbtn .cube .s{fill:#e6e2d8}
+.capbtn:active .cap,.capbtn:active .cube{transform:scale(.9)}
+/* 焦點框只在用鍵盤操作時出現：扭蛋殼的圓框加粗、方塊加一圈；用手指或滑鼠點的時候沒有框 */
+.capbtn:focus,.capbtn:focus-visible{outline:none}
+body.kbd .capbtn:focus .cap{box-shadow:0 0 0 2.5px var(--paper),0 0 0 4.5px var(--ink)}body.kbd .capbtn:focus .cube{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
 #card .main,#info .main{padding:7px 22px;letter-spacing:.3em;border-radius:999px;border-color:transparent}
 #infoIn{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 22px}
 #info{position:fixed;left:0;right:0;bottom:0;height:34vh;overflow:hidden;background:var(--paper);border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent);bottom:-36vh;visibility:hidden;transition:bottom .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s;padding:0 0 22px}
@@ -91,8 +97,9 @@ body.rev #opts{opacity:0;pointer-events:none}
 <div id="map" aria-label="十七間公廁的位置，點一下可以選"><svg viewBox="0 0 238 200" id="mapsvg"></svg></div>
 <div id="strip" aria-hidden="true"><div class="col nm" id="sNm"></div><div class="col sub" id="sSub"></div><div class="col poem" id="sPoem"></div></div>
 <div id="card" aria-hidden="true">
- <div class="tip">轉一圈變透明，再一圈拆開<br>雙指或滾輪放大</div>
- <button id="bKeep" class="capbtn"><i class="cap"></i><span id="keepLb" lang="ja">収蔵</span></button>
+ <div class="tip">點方塊，或拖著轉半圈：透視、分解<br>雙指或滾輪放大</div>
+ <div class="btns"><button id="bMode" class="capbtn" aria-label="切換檢視：原樣、透視、分解"><svg class="cube" viewBox="0 0 52 52" aria-hidden="true"></svg><span id="modeLb" lang="ja">透視</span></button>
+ <button id="bKeep" class="capbtn"><i class="cap"></i><span id="keepLb" lang="ja">収蔵</span></button></div>
 </div>
 <div id="info" aria-hidden="true"><div id="infoIn"></div></div>
 <div id="zoom" role="dialog" aria-label="放大的照片"><img alt=""></div>
@@ -297,30 +304,44 @@ var holder=new THREE.Group(),whiteG=null,dayG=null,nightG=null,MH=1,curN=0,shell
 /* 顏色由下往上掃：白模只留掃描線以上，彩色只留掃描線以下 */
 var pW=new THREE.Plane(new V3(0,1,0),1e6),pC=new THREE.Plane(new V3(0,-1,0),1e6),colourShown=false,sweeping=false;
 function clip(g,pl){g.traverse(function(o){if(o.material)o.material.clippingPlanes=[pl];});}
-/* 透明時要淡掉的外殼（第幾個零件）。之後應該改成在模型檔裡標記；沒列的番號就整棟一起淡 */
-var XRAY={7:[0,1,2,3,4,5,8]};
-function shells(g,n){var ms=[];g.traverse(function(o){if(o.isMesh)ms.push(o);});var ix=XRAY[n];if(!ix)return ms;var top=g.children.filter(function(o){return o.isMesh;});return ix.map(function(i){return top[i];}).filter(Boolean);}
+/* 透明時要淡掉的是外殼：模型檔裡標成 wall、roof、glass 的零件。隔間、設備、地板維持實體，才看得進去。
+   整座都沒標類別的舊檔，退回整棟一起變淡 */
+var SHELL={wall:1,roof:1,glass:1};
+function partOf(o){for(var q=o;q;q=q.parent){var u=q.userData||{};if(u.part)return u.part;if(u.roof)return "roof";}return null;}
+function shells(g){var all=[],sh=[],tagged=0;g.traverse(function(o){if(!o.isMesh)return;all.push(o);var p=partOf(o);if(p&&p!=="roof")tagged++;if(SHELL[p])sh.push(o);});g.userData.tagged=tagged>0;return tagged>0?sh:all;}
 function makeHolder(n){while(holder.children.length)holder.remove(holder.children[0]);curN=n;
  whiteG=whiten(ToiletKit.build(THREE,n,{night:false,line:INK}).group);dayG=ToiletKit.build(THREE,n,{night:false,line:INK}).group;nightG=ToiletKit.build(THREE,n,{night:true}).group;
- partsW=prepParts(whiteG);partsD=prepParts(dayG);partsN=prepParts(nightG);ek=0;stage3=0;
+ partsW=prepParts(whiteG);partsD=prepParts(dayG);partsN=prepParts(nightG);ek=0;stage3=0;modeUI();
  holder.add(whiteG,dayG,nightG);dayG.visible=nightG.visible=false;pW.constant=1e6;pC.constant=1e6;colourShown=false;xray=false;xk=0;
- MH=Math.max(.5,new THREE.Box3().setFromObject(dayG).max.y*MS);clip(whiteG,pW);clip(dayG,pC);clip(nightG,pC);xFade=XRAY[n]?.92:.8;
- shellM=shells(dayG,n).concat(shells(nightG,n));shellM.forEach(function(o){o.userData.x0={op:o.material.opacity,tr:o.material.transparent,dw:o.material.depthWrite};});}
+ MH=Math.max(.5,new THREE.Box3().setFromObject(dayG).max.y*MS);clip(whiteG,pW);clip(dayG,pC);clip(nightG,pC);
+ shellM=shells(dayG).concat(shells(nightG));xFade=dayG.userData.tagged?.9:.8;shellM.forEach(function(o){o.userData.x0={op:o.material.opacity,tr:o.material.transparent,dw:o.material.depthWrite};});}
 /* 零件：打開時從散開的狀態由下往上組起來；第二圈炸開成爆炸圖（牆往四周、越高的往上越多、屋頂最高） */
 var partsW=[],partsD=[],partsN=[],ek=0,stage3=0;
 function prepParts(g){g.updateMatrixWorld(true);var ps=g.children.filter(function(o){return o.isMesh;}),bb=new THREE.Box3().setFromObject(g),c0=bb.getCenter(new V3()),sz=bb.getSize(new V3()),R=Math.max(sz.x,sz.z)/2||1,H=bb.max.y||1,rs=7;
  function rnd(){rs=(rs*16807)%2147483647;return rs/2147483647;}
  ps.forEach(function(o){var b=new THREE.Box3().setFromObject(o),c=b.getCenter(new V3()),s=b.getSize(new V3()),dx=c.x-c0.x,dz=c.z-c0.z,L=Math.hypot(dx,dz),flat=s.y<.3&&b.min.y<.25,ex=new V3();
   if(!flat){if(L>.25){var m=.5+1.7*L/R;ex.x=dx/L*m;ex.z=dz/L*m;}ex.y=c.y/H*1.5+(o.userData.roof?1.7:0);}
-  o.userData.ex=ex;o.userData.p0=o.position.clone();o.userData.r0=o.rotation.clone();o.userData.cy=c.y+(o.userData.roof?5:0)+(flat?-5:0);
-  o.userData.scat=new V3(ex.x*2+(rnd()-.5)*4,ex.y*1.4+2+rnd()*3.5,ex.z*2+(rnd()-.5)*4);o.userData.spin=new V3(rnd()*5-2.5,rnd()*5-2.5,rnd()*5-2.5);});
+  o.userData.ex=byPart(o,ex,dx,dz,c,sz,H);o.userData.sc0=ex;o.userData.p0=o.position.clone();o.userData.r0=o.rotation.clone();o.userData.cy=c.y+(o.userData.roof?5:0)+(flat?-5:0);
+  ex=o.userData.sc0;o.userData.scat=new V3(ex.x*2+(rnd()-.5)*4,ex.y*1.4+2+rnd()*3.5,ex.z*2+(rnd()-.5)*4);o.userData.spin=new V3(rnd()*5-2.5,rnd()*5-2.5,rnd()*5-2.5);});
  ps.slice().sort(function(a,b){return a.userData.cy-b.userData.cy;}).forEach(function(o,i,arr){o.userData.ord=arr.length>1?i/(arr.length-1):0;});return ps;}
+/* 爆炸圖依零件類別：屋頂往上；外牆與玻璃依它在平面上的哪一側，整面往那一側平移（同一面的零件一起走）；
+   隔間、設備、地板、基地、植栽不動。沒標類別的零件沿用舊規則（依位置往外、越高越上） */
+function byPart(o,old,dx,dz,c,sz,H){var p=partOf(o);if(!p)return old;var v=new V3();
+ if(p==="roof"){v.y=1.5+1.1*Math.min(1,c.y/H);return v;}
+ if(p==="wall"||p==="glass"){var ax=dx/(sz.x/2||1),az=dz/(sz.z/2||1);if(Math.max(Math.abs(ax),Math.abs(az))<.22)return v;
+  if(Math.abs(ax)>=Math.abs(az))v.x=ax>0?1.5:-1.5;else v.z=az>0?1.5:-1.5;return v;}
+ return v;}
 function exApply(k){ek=k;[partsD,partsN].forEach(function(ps){ps.forEach(function(o){o.position.copy(o.userData.p0).addScaledVector(o.userData.ex,k);});});}
 function setExplode(on,fast){var k0=ek,k1=on?1:0;if(k0===k1)return;if(fast){exApply(k1);return;}snd.twist();tw(.75,function(k){exApply(k0+(k1-k0)*k);});}
 function assemble(){var landed=0;return tw(2.0,function(u){var T=u*2.0,n=0;partsW.forEach(function(o){var d=o.userData,s=T<.3?eout(T/.3):1-eio(Math.max(0,Math.min(1,(T-.3-d.ord*1.0)/.65)));if(s<.02)n++;
    o.position.copy(d.p0).addScaledVector(d.scat,s);o.rotation.set(d.r0.x+d.spin.x*s,d.r0.y+d.spin.y*s,d.r0.z+d.spin.z*s);});
   if(n>landed){landed=n;snd.tick(.5);}},function(k){return k;}).then(function(){partsW.forEach(function(o){o.position.copy(o.userData.p0);o.rotation.copy(o.userData.r0);});});}
-function nextStage(){stage3=(stage3+1)%3;setXray(stage3===1);setExplode(stage3===2);var p0=pitch,p1=[.24,.82,.5][stage3];tw(.6,function(k){pitch=p0+(p1-p0)*k;});}
+var CUBE=['<path d="M26 8 44 17 26 26 8 17z"/><path class="s" d="M8 17 26 26V46L8 37z"/><path d="M44 17 26 26V46L44 37z"/>',
+ '<path class="d" d="M26 8 44 17 26 26 8 17z"/><path class="d" d="M8 17 26 26V46L8 37z"/><path class="d" d="M44 17 26 26V46L44 37z"/><path d="M19 30 26 33.5 33 30 26 26.5z"/><path class="s" d="M19 30 26 33.5V41L19 37.5z"/><path d="M33 30 26 33.5V41L33 37.5z"/>',
+ '<path d="M26 1 44 10 26 19 8 10z"/><path class="s" d="M2 21 20 30V50L2 41z"/><path d="M50 21 32 30V50L50 41z"/><path d="M19 30 26 33.5 33 30 26 26.5z"/><path class="s" d="M19 30 26 33.5V41L19 37.5z"/><path d="M33 30 26 33.5V41L33 37.5z"/>'];
+/* 方塊鈕顯示「按下去會變成什麼」：原樣時顯示透視，透視時顯示分解，分解時顯示組回去 */
+function modeUI(){var nx=(stage3+1)%3;$("modeLb").textContent=["組立","透視","分解"][nx];$("bMode").querySelector("svg").innerHTML=CUBE[nx];}
+function nextStage(){stage3=(stage3+1)%3;setXray(stage3===1);setExplode(stage3===2);var p0=pitch,p1=[.24,.82,.5][stage3];tw(.6,function(k){pitch=p0+(p1-p0)*k;});modeUI();}
 var xray=false,xk=0;
 function xapply(k){xk=k;shellM.forEach(function(o){o.material.opacity=o.userData.x0.op*(1-k*xFade);});}
 function xflags(on){shellM.forEach(function(o){var x=o.userData.x0;o.material.transparent=on?true:x.tr;o.material.depthWrite=on?false:x.dw;o.material.needsUpdate=true;});}
@@ -643,7 +664,10 @@ $("bSun").onclick=function(){this.blur();if(sweeping||state==="keep"||state==="f
 function fillStrip(){var I=INFO[curN];$("sNm").textContent=I[0];$("sSub").textContent=CRD[curN][0];$("sPoem").textContent=I[2];}
 var reviewing=false;
 function backToPark(){world.visible=true;mach.visible=true;coinsGrp.visible=true;stage="machine";parkApply();showSel();$("sel").style.opacity=1;revTo(0,.9);return camTo(vMachine(),1.0);}
-$("bKeep").onclick=function(){if(state!=="show")return;busy("keep");this.blur();sheet(card,false);$("strip").classList.remove("on");ringG.visible=false;if(xray)setXray(false,true);setExplode(false,true);stage3=0;zoom=1;var n=curN;
+$("bMode").onclick=function(){if(state!=="show")return;this.blur();turnAcc=0;nextStage();};
+/* 鍵盤操作時才顯示焦點框 */
+document.addEventListener("keydown",function(){document.body.classList.add("kbd");},true);document.addEventListener("pointerdown",function(){document.body.classList.remove("kbd");},true);
+$("bKeep").onclick=function(){if(state!=="show")return;busy("keep");this.blur();sheet(card,false);$("strip").classList.remove("on");ringG.visible=false;if(xray)setXray(false,true);setExplode(false,true);stage3=0;modeUI();zoom=1;var n=curN;
  if(reviewing){reviewing=false;snd.soft();var q0=holder.position.clone();tw(.5,function(k){holder.scale.setScalar(MS*(1-k));});
   backToPark().then(function(){scene.remove(holder);ready("idle","");refreshIdle();});return;}
 /* 蛋殼合起來把建築包回去，整顆飛進機器上的陣容卡 */
@@ -686,7 +710,7 @@ cv.addEventListener("pointermove",function(e){var x=e.clientX,y=e.clientY;
  if(state==="show"&&PT[e.pointerId]){PT[e.pointerId]=[x,y];
   if(pcount()>=2){if(pinch0)zoom=Math.max(.6,Math.min(3.2,zoom0*pdist()/pinch0));return;}
   var dx=(x-lx)*.01;holder.rotation.y+=dx;pitch=Math.max(.04,Math.min(1.35,pitch+(y-ly)*.006));
-  turnAcc+=dx;if(Math.abs(turnAcc)>=PI*2){turnAcc=0;nextStage();}
+  turnAcc+=Math.abs(dx);if(turnAcc>=PI){turnAcc=0;nextStage();}      /* 拖著轉半圈就換一段，往哪邊都算 */
   lx=x;ly=y;return;}
  if(state==="hold"&&held){moveCoin(x,y);}
  else if(dragKnob&&state==="ready"){var s=scr(LW(KNOB)),a=Math.atan2(y-s.y,x-s.x),d=a-lastA;if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;lastA=a;
@@ -722,7 +746,7 @@ function frame(now){requestAnimationFrame(frame);var dt=Math.min(.033,(now-last)
  if(state==="hold"&&held){held.position.lerp(heldTo,.4);var ds=Math.hypot(held.position.x-SLOT.x,held.position.y-SLOT.y),kk=Math.max(0,Math.min(1,1-(ds-.3)/.8));
   held.rotation.z=kk*PI/2;held.rotation.x=(1-kk)*PI/2;slotM.emissive.setRGB(.5*kk,.4*kk,.15*kk);}
  if((state==="show"||sweeping)&&spin)holder.rotation.y+=dt*.3;
- prog.geometry.setDrawRange(0,state==="show"?Math.round(Math.min(1,Math.abs(turnAcc)/(PI*2))*120)+(turnAcc?1:0):0);prog.rotation.y=0;prog.scale.x=turnAcc<0?-1:1;
+ prog.geometry.setDrawRange(0,state==="show"?Math.round(Math.min(1,turnAcc/PI)*120)+(turnAcc?1:0):0);prog.rotation.y=0;prog.scale.x=1;
  if(!camBusy)setCam(curView());
  if(pLife>0){pLife-=dt;for(i=0;i<NP;i++){var v=pVel[i];v.y-=9*dt;pPos[i*3]+=v.x*dt;pPos[i*3+1]+=v.y*dt;pPos[i*3+2]+=v.z*dt;}pGeo.attributes.position.needsUpdate=true;pMat.opacity=Math.max(0,Math.min(1,pLife));}
  lampL.position.set(G.x,G.y+.5,G.z+1.4);
