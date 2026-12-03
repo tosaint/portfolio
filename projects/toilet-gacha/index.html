@@ -239,6 +239,9 @@ body.traverse(function(o){if(o.isMesh)o.castShadow=true;});dome.castShadow=false
 
 /* ---------- 硬幣 ---------- */
 /* 硬幣放在機器左側的小托盤上，和旋鈕差不多高：離畫面底部遠，不會碰到手機的底部手勢 */
+/* 夜晚給機器的小燈：燈箱底下往玻璃罩裡照一盞，機身正前方再補一盞，白天是關的 */
+var machL1=new THREE.PointLight(0xfff1d6,0,7.5,1.6);machL1.position.set(0,LEG+5.6,.2);mach.add(machL1);
+var machL2=new THREE.PointLight(0xffeccb,0,9,1.5);machL2.position.set(-.6,LEG+3.1,FZ+2.6);mach.add(machL2);
 var TRAYH=LEG+1.55,trayM=new THREE.Mesh(new THREE.BoxGeometry(1.05,.08,1.05),mShell);trayM.position.set(-BW/2-.56,TRAYH,FZ-.6);edged(trayM,40);trayM.castShadow=true;mach.add(trayM);
 (function(){var b=new THREE.Mesh(new THREE.BoxGeometry(.12,.5,.7),mShell);b.position.set(-BW/2-.06,TRAYH-.25,FZ-.6);edged(b,40);mach.add(b);})();
 var COIN=new V3(-BW/2-.56,TRAYH+.04,FZ-.6),coins=[],coinM=lam(0xc9aa5e),coinG=new THREE.CylinderGeometry(.3,.3,.07,32);
@@ -331,7 +334,7 @@ function skyAt(f){for(var i=0;i<SKY.length-1;i++)if(f<=SKY[i+1][0]){var k=(f-SKY
 function nightAt(f){if(f<12.4)return 0;if(f<14.4)return (f-12.4)/2;if(f<16.35)return 1;return Math.max(0,(17-f)/.65);}
 function applyBg(){var a=SKY_D.clone().lerp(SKY_N,envNight),b=PAP_D.clone().lerp(PAP_N,envNight);document.body.classList.toggle("night",envNight>.5);bg.copy(a).lerp(b,revK);scene.fog.color.copy(bg);R.setClearColor(bg);
  lampL.intensity=1.5*envNight*revK;document.body.classList.toggle("rev",revK>.5);var h="#"+bg.getHexString();document.body.style.background=h;document.body.style.setProperty("--bg",h);}
-function env(k){envNight=k;hemi.intensity=.95-.67*k;dir.intensity=.5-.42*k;var e=.36*(1-.8*k);for(var i=0;i<paleMats.length;i++)paleMats[i].emissive.setRGB(e,e,e*.96);applyBg();}
+function env(k){envNight=k;machL1.intensity=1.25*k;machL2.intensity=.85*k;hemi.intensity=.95-.67*k;dir.intensity=.5-.42*k;var e=.36*(1-.8*k);for(var i=0;i<paleMats.length;i++)paleMats[i].emissive.setRGB(e,e,e*.96);applyBg();}
 function revTo(k1,dur){var k0=revK;return tw(dur,function(k){revK=k0+(k1-k0)*k;applyBg();});}
 
 /* ---------- 公園：十七間沿著圓周排開，整座像轉盤一樣轉 ---------- */
