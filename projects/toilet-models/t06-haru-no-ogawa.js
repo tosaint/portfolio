@@ -8,28 +8,29 @@
      主屋頂一片＋三片門上鏡面雨遮（出挑約 0.8 m）；管道間正面包有色玻璃。
    - 鏡面隔間：① 右牆、② 兩側、③④ 左牆（平面圖「壁:鏡」標註與公開見學紀錄）。用 kit 的 mirror 假反射。
    - 設備：照片可見的形狀與位置（壁掛便器、不鏽鋼操作台、洗手台、人工肛門設備落地高櫃、嬰兒床與嬰兒椅、白色 L 型與掀式扶手、清潔水槽、小便斗）。
-   - 夜晚：Xian 沒有這兩間的夜間照片。公開資料（坂茂事務所與日本財團說明、CNN、Dezeen 等）一致描述夜裡由室內照明發光、像燈籠，
-     所以做成「天花燈＋玻璃整面透光＋門前地面一圈淡光」；亮度與色溫是依描述推估，待夜間照片核對。
+   - 夜晚：公開資料（坂茂事務所與日本財團說明、CNN、Dezeen 等）描述夜裡由室內照明發光、像燈籠；
+     2026-12-03 依官方夜景照片（日本財團攝影，Xian 提供 12 張）修正：玻璃頂緣一圈白色燈帶、前面底緣一條細光、
+     透過玻璃看到的顏色很淡偏暖（深町：琥珀、鮭粉、淡紫；春之小川：淡水綠、萊姆、淡藍）、室內設備照得很白、門前鋪面一片暖光。
    - 沒有照片、未做：管道間背面、官方圖示（規格不放）。 */
 ToiletKit.register(6,{name:"春之小川社區公園",by:"坂茂",level:"含內部",build:function(k){
   var T=k.THREE,N=k.night,add=k.add,box=k.box,cyl=k.cyl;
   var TINT=[0x16a894,0xa9cc12,0x2f86c9];                         /* 青綠、黃綠、藍 */
   var WX=5.935,D=2.386,H=2.42,ZB=-D/2,ZF=D/2,Y0=.05;
   var STEEL=0xc4ccd0,DARK=0x33373a,PORC=0xf7f8f6,PALE=0xeef2f3,BAR=0xf2f2ef;
-  var LIT=N?0x6a675f:0;                        /* 夜裡室內白色面被天花燈照亮 */
+  var LIT=N?0xa29e94:0;                        /* 夜裡室內白色面被照得很亮（官方夜景） */
   function o(part,x){x=x||{};x.part=part;return x;}
   function lit(part,x){x=o(part,x);if(N)x.glow=LIT;return x;}
   function hideLine(m){if(m&&m.children[0])m.children[0].visible=false;return m;}
-  function warm(c){return new T.Color(c).lerp(new T.Color(0xfff0d2),.1).multiplyScalar(.52).getHex();}  /* 夜裡玻璃發的光：本色略暖、壓暗一點才不會發白 */
+  function warm(c,k){return new T.Color(c).lerp(new T.Color(0xfff1dc),k===undefined?.55:k).multiplyScalar(.78).getHex();}  /* 夜裡透過玻璃看到的光：官方夜景裡本色變得很淡、偏暖 */
 
   /* 地坪、管道間 */
   box(WX,.05,D,0xc9cbc6,0,.025,0,o("floor"));
   [[-0.835,-0.557,0],[1.099,1.370,2]].forEach(function(s){var w=s[1]-s[0],cx=(s[0]+s[1])/2;
     box(w,2.51,D+.02,0x9aa3a8,cx,1.255,0,o("inner",{mirror:.5}));
-    box(w,H,.012,TINT[s[2]],cx,H/2+Y0,ZF+.016,o("glass",{op:N?.7:.55,glow:N?warm(TINT[s[2]]):false}));});
+    box(w,H,.012,TINT[s[2]],cx,H/2+Y0,ZF+.016,o("glass",{op:N?.5:.55,glow:N?warm(TINT[s[2]],.4):false}));});
   /* 鏡面隔間牆：① x=-0.835 朝 -x、② 兩側、③④ x=1.370 朝 +x */
   [[-0.835,-1],[1.099,-1],[-0.557,1],[1.370,1]].forEach(function(m){
-    box(.006,H-.1,D-.06,0xe4ecef,m[0]+m[1]*.004,H/2+Y0,0,o("inner",{mirror:true,glow:N?0x3c4246:false}));});
+    box(.006,H-.1,D-.06,0xe4ecef,m[0]+m[1]*.004,H/2+Y0,0,o("inner",{mirror:true,glow:N?0x7a7c7c:false}));});
 
   /* 三間的玻璃、門、天花 */
   var B=[{x0:-2.968,x1:-0.835,d:[-2.968,-1.76],slide:true},
@@ -37,7 +38,7 @@ ToiletKit.register(6,{name:"春之小川社區公園",by:"坂茂",level:"含內�
          {x0:1.370,x1:2.968,d:[2.08,2.83],hinge:2.83,dir:-1}];
   B.forEach(function(b,i){
     var w=b.x1-b.x0,cx=(b.x0+b.x1)/2,d0=b.d[0],d1=b.d[1],tint=TINT[i];
-    var GO=function(){return o("glass",{op:N?.6:.3,glow:N?warm(tint):false});};
+    var GO=function(){return o("glass",{op:N?.42:.3,glow:N?warm(tint):false});};
     var back=box(w,H,.012,tint,cx,H/2+Y0,ZB,GO());
     if(d0-b.x0>.02)box(d0-b.x0,H,.012,tint,(b.x0+d0)/2,H/2+Y0,ZF,GO());
     if(b.x1-d1>.02)box(b.x1-d1,H,.012,tint,(d1+b.x1)/2,H/2+Y0,ZF,GO());
@@ -61,10 +62,20 @@ ToiletKit.register(6,{name:"春之小川社區公園",by:"坂茂",level:"含內�
     /* 天花在門頂高度，上方深色；兩盞嵌燈 */
     var CEIL=2.07;
     box(w-.02,.01,D-.02,0xf1f5f6,cx,CEIL,0,o("roof",{glow:N?0xfff0d6:false}));
-    box(w-.03,H+.03-CEIL,D-.03,0x2a2f33,cx,(CEIL+.005+H+.04)/2,0,o("roof"));
+    box(w-.03,H+.03-CEIL,D-.03,N?0x8a8478:0x2a2f33,cx,(CEIL+.005+H+.04)/2,0,o("roof",{glow:N?0x9c968a:false}));   /* 白天是深色帶；夜裡上方燈帶把它照亮 */
+    /* 燈帶：玻璃頂緣一圈細長的白光（官方夜景最亮的一條），前面底緣也有一條 */
+    if(N){var LS=0xfffaf0;hideLine(box(w-.02,.06,.004,LS,cx,H+.005,ZF-.01,o("roof",{glow:true})));hideLine(box(w-.02,.06,.004,LS,cx,H+.005,ZB+.01,o("roof",{glow:true})));
+      if(i!==1){var ex3=i===0?b.x0+.01:b.x1-.01;hideLine(box(.004,.06,D-.04,LS,ex3,H+.005,0,o("roof",{glow:true})));}
+      hideLine(box(w-.04,.012,.004,warm(tint,.7),cx,.1,ZF-.01,o("roof",{glow:true})));}
     [-.5,.5].forEach(function(zz){hideLine(cyl(.045,.045,.01,0xfff1c9,cx,CEIL-.008,zz,o("roof",{glow:N?0xfff6e0:false}),16));});
-    if(N){var pool=add(new T.CircleGeometry(1,28),warm(tint),(d0+d1)/2,.012,ZF+.75,o("site",{rx:-Math.PI/2,sc:[.6,.9,1],op:.12,glow:warm(tint)}));hideLine(pool);}
   });
+
+  /* 夜裡門前鋪面的光：一整片由建築邊緣往外漸淡（不是一圈圈圓盤） */
+  if(N){var cv=document.createElement("canvas");cv.width=128;cv.height=64;var g2=cv.getContext("2d"),gr=g2.createRadialGradient(64,0,4,64,0,64);
+    g2.fillStyle="#000";g2.fillRect(0,0,128,64);gr.addColorStop(0,"#fff");gr.addColorStop(.5,"#777");gr.addColorStop(1,"#000");g2.fillStyle=gr;g2.fillRect(0,0,128,64);
+    var avg=new T.Color(0,0,0);TINT.forEach(function(c){avg.add(new T.Color(warm(c,.3)));});avg.multiplyScalar(1/3);
+    var pool=hideLine(add(new T.PlaneGeometry(7.4,2.6),avg.getHex(),0,.012,ZF+1.3,o("site",{rx:-Math.PI/2,op:.38,glow:avg.getHex()})));
+    pool.material.alphaMap=new T.CanvasTexture(cv);pool.material.needsUpdate=true;}
 
   /* 屋頂：主屋頂一片＋三片門上鏡面雨遮 */
   box(WX+.12,.09,D+.12,0xdfe5e7,0,2.475,0,o("roof",{mirror:.55}));
