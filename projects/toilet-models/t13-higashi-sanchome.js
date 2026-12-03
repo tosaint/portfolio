@@ -24,6 +24,10 @@
 
    可以掀開的部位：屋頂、簷底發光板、室內天花的 userData.roof 是 true，頁面把它們隱藏就能俯看內部。
 
+   零件類別（kit.js 的 part，2026-12-03 標，形狀沒有動）：wall 紅色牆板、端牆與門、斜後牆、入口的混凝土門頭、
+   不鏽鋼遮屏；roof 屋頂、簷底發光板、室內天花；site 人行鋪面、導盲磚、站名柱、上照燈；floor 室內地坪；
+   inner 白色那一件（隔間牆、內襯和馬桶、洗手台合併在一起，只能標一類）；fixture 灰色設備、扶手、鏡子。
+
    沒有做：
    - 背後的鐵道邊坡、竹叢、旁邊的防災倉庫與計程車（照片交代就好）。
    - 門上的男女與無障礙標示、站名柱上的字（規格：不放文字與圖示）。
@@ -59,14 +63,14 @@ ToiletKit.register(13,{name:"東三丁目",by:"田村奈穗",level:"含內部",b
     return slab([[x0+nx,z0+nz],[x1+nx,z1+nz],[x1-nx,z1-nz],[x0-nx,z0-nz]],h);}
   function bx(w,h,d,o){return tf(new T.BoxGeometry(w,h,d),o);}
   function cy(rt,rb,h,o,seg){return tf(new T.CylinderGeometry(rt,rb,h,seg||14),o);}
-  function roof(m){m.userData.roof=true;return m;}
+  function roof(m){return k.tag(m,"roof");}
 
   /* 夜晚牆板被地面上照燈打亮：下緣最亮、往上漸暗、近簷底又被反光提亮 */
   var washTex=null;
   if(night&&typeof document!=="undefined"){var c=document.createElement("canvas");c.width=4;c.height=128;var g2=c.getContext("2d"),gr=g2.createLinearGradient(0,128,0,0);
     gr.addColorStop(0,"#ffc48c");gr.addColorStop(.1,"#f0702f");gr.addColorStop(.4,"#9a2f17");gr.addColorStop(.8,"#6e2010");gr.addColorStop(1,"#b23c18");
     g2.fillStyle=gr;g2.fillRect(0,0,4,128);washTex=new T.CanvasTexture(c);}
-  function wash(m){if(washTex){m.material.emissive=new T.Color(0xffffff);m.material.emissiveMap=washTex;m.material.emissiveIntensity=.6;m.material.needsUpdate=true;}return m;}
+  function wash(m){k.tag(m,"wall");if(washTex){m.material.emissive=new T.Color(0xffffff);m.material.emissiveMap=washTex;m.material.emissiveIntensity=.6;m.material.needsUpdate=true;}return m;}
   function redPanel(x0,x1,z,o){o=o||{};var w=x1-x0;return wash(box(w,o.h||H,TP,RED,(x0+x1)/2,(o.h||H)/2+(o.y||0),z));}
 
   /* ---------- 平面上的定位點 ---------- */
@@ -90,22 +94,22 @@ ToiletKit.register(13,{name:"東三丁目",by:"田村奈穗",level:"含內部",b
   wash(box(TP,H,ZW1-dZ1,RED,XL+TP/2,H/2,(dZ1+ZW1)/2));
   wash(box(TP,H-HD,dZ1-dZ0,RED,XL+TP/2,(H+HD)/2,(dZ0+dZ1)/2));
   wash(box(.04,HD,1.07,DOORRED,XL+.07,HD/2,(dZ0+dZ1)/2));
-  add(merge([bx(.04,.9,.03,{x:XL+.03,y:1.05,z:dZ1-.12}),bx(.04,.03,.03,{x:XL+.04,y:1.48,z:dZ1-.12}),bx(.04,.03,.03,{x:XL+.04,y:.62,z:dZ1-.12})]),0x2a2a2a,0,0,0);
+  add(merge([bx(.04,.9,.03,{x:XL+.03,y:1.05,z:dZ1-.12}),bx(.04,.03,.03,{x:XL+.04,y:1.48,z:dZ1-.12}),bx(.04,.03,.03,{x:XL+.04,y:.62,z:dZ1-.12})]),0x2a2a2a,0,0,0,{part:"wall"});
 
   /* 斜後牆與右端的窄牆 */
-  add(wall(P.E1[0],P.E1[1],P.TB[0],P.TB[1],H,TP),RED,0,0,0);
-  box(TP,H,P.TF[1]-P.TB[1],RED,XR-TP/2,H/2,(P.TB[1]+P.TF[1])/2);
+  add(wall(P.E1[0],P.E1[1],P.TB[0],P.TB[1],H,TP),RED,0,0,0,{part:"wall"});
+  box(TP,H,P.TF[1]-P.TB[1],RED,XR-TP/2,H/2,(P.TB[1]+P.TF[1])/2,{part:"wall"});
 
   /* 牆板錯開處的入口：清水混凝土的門頭與門側，門洞本身留空 */
   [[stepX1,ZW1,ZW2],[stepX2,ZW2,ZW3]].forEach(function(s){var x=s[0],z0=s[1]-TP,z1=s[2]-TP,w=z1-z0;
-    box(.14,H-HD,w,CON,x,(H+HD)/2,(z0+z1)/2);
-    box(.14,HD,.06,CON,x,HD/2,z0+.03);box(.14,HD,.06,CON,x,HD/2,z1-.03);
+    box(.14,H-HD,w,CON,x,(H+HD)/2,(z0+z1)/2,{part:"wall"});
+    box(.14,HD,.06,CON,x,HD/2,z0+.03,{part:"wall"});box(.14,HD,.06,CON,x,HD/2,z1-.03,{part:"wall"});
   });
 
   /* 霧面不鏽鋼遮屏：立在入口左前方，從地面到簷底，擋住從左邊看進門的視線；
      夜晚映著簷底的橘光、門裡的白光 */
   [[stepX1,ZW1,ZW2],[stepX2,ZW2,ZW3]].forEach(function(s){var x=s[0]-.72,z0=s[1]+.3,z1=s[2]-.02;
-    add(new T.BoxGeometry(.025,H-.06,z1-z0),STEEL,x,(H-.06)/2+.01,(z0+z1)/2,{glow:night?0x6f5a52:false});
+    add(new T.BoxGeometry(.025,H-.06,z1-z0),STEEL,x,(H-.06)/2+.01,(z0+z1)/2,{glow:night?0x6f5a52:false,part:"wall"});
   });
 
   /* 屋頂：一整片薄紅板。前緣是斜直線，在每片牆板上方露出三角形簷底 */
@@ -116,19 +120,19 @@ ToiletKit.register(13,{name:"東三丁目",by:"田村奈穗",level:"含內部",b
   roof(add(slab(sp,.012),0xd9472f,0,H-.013,0,{glow:0xff5a1c}));
 
   /* 地面：前面的人行鋪面、無障礙門前的導盲磚、左前角的不鏽鋼站名柱（不放字）、上照燈 */
-  add(slab([[XL-.1,EZ(XL)+.15],[XR+.1,EZ(XR)+.15],[XR+.1,ZW3-TP],[P.W3s[0],ZW3-TP],[stepX2,ZW2-TP],[P.W2s[0],ZW2-TP],[stepX1,ZW1-TP],[XL,ZW1-TP]],.02),PAVE,0,0,0);
-  add(merge([bx(.3,.012,.3,{x:XL-.25,y:.006,z:dZ1-.2}),bx(.3,.012,.3,{x:XL-.25,y:.006,z:dZ1-.52}),bx(.3,.012,.3,{x:XL-.57,y:.006,z:dZ1-.2}),bx(.3,.012,.3,{x:XL-.57,y:.006,z:dZ1-.52})]),TACT,0,0,0);
-  box(.12,1.35,.12,STEEL,XL-.25,.675,ZW1+.25);
+  add(slab([[XL-.1,EZ(XL)+.15],[XR+.1,EZ(XR)+.15],[XR+.1,ZW3-TP],[P.W3s[0],ZW3-TP],[stepX2,ZW2-TP],[P.W2s[0],ZW2-TP],[stepX1,ZW1-TP],[XL,ZW1-TP]],.02),PAVE,0,0,0,{part:"site"});
+  add(merge([bx(.3,.012,.3,{x:XL-.25,y:.006,z:dZ1-.2}),bx(.3,.012,.3,{x:XL-.25,y:.006,z:dZ1-.52}),bx(.3,.012,.3,{x:XL-.57,y:.006,z:dZ1-.2}),bx(.3,.012,.3,{x:XL-.57,y:.006,z:dZ1-.52})]),TACT,0,0,0,{part:"site"});
+  box(.12,1.35,.12,STEEL,XL-.25,.675,ZW1+.25,{part:"site"});
   var ul=[],xs=[[XL+.3,P.W1e[0]-.2,ZW1],[P.W2s[0]+.25,P.W2e[0]-.2,ZW2],[P.W3s[0]+.25,XR-.3,ZW3]];
   xs.forEach(function(r){var n=Math.max(2,Math.round((r[1]-r[0])/1.1)),i;for(i=0;i<=n;i++)ul.push(cy(.045,.045,.02,{x:r[0]+(r[1]-r[0])*i/n,y:.012,z:r[2]+.12},10));});
   ul.push(cy(.045,.045,.02,{x:XL-.12,y:.012,z:dZ0-.25},10),cy(.045,.045,.02,{x:XL-.12,y:.012,z:dZ1+.05},10));
   ul.push(cy(.045,.045,.02,{x:stepX1-.4,y:.012,z:ZW1+.15},10),cy(.045,.045,.02,{x:stepX2-.4,y:.012,z:ZW2+.15},10));
-  add(merge(ul),0xf3efe4,0,0,0,{glow:0xfff2d6});
+  add(merge(ul),0xf3efe4,0,0,0,{glow:0xfff2d6,part:"site"});
 
   /* ================= 內部 ================= */
   /* 地坪：灰色粉光水泥 */
   var fl=[[XL+TP,ZW1-TP],[stepX1,ZW1-TP],[stepX1,ZW2-TP],[stepX2,ZW2-TP],[stepX2,ZW3-TP],[XR-TP,ZW3-TP],[XR-TP,rearZ(XR)+.02],[XL+TP,rearZ(XL)+.06]];
-  add(slab(fl,.03),FLOOR,0,0,0);
+  add(slab(fl,.03),FLOOR,0,0,0,{part:"floor"});
   /* 室內天花（可掀），夜晚微亮 */
   roof(add(slab(fl,.04),WH,0,HC,0,{glow:night?0x9a978e:false}));
 
@@ -193,8 +197,9 @@ ToiletKit.register(13,{name:"東三丁目",by:"田村奈穗",level:"含內部",b
   (function(){var dx=P.TB[0]-P.E1[0],dz=P.TB[1]-P.E1[1],L=Math.sqrt(dx*dx+dz*dz),nx=-dz/L*(TP/2+.012),nz=dx/L*(TP/2+.012);
     w.push(wall(Xa+nx,rearZ(Xa)+nz,XR-.2+nx,rearZ(XR-.2)+nz,HC,.02));})();
   /* 牆裡的入口內側也是白色；夜晚室內燈亮，從門洞看得到白光 */
-  add(merge(w),WH,0,.001,0,{glow:night?0xa9a69d:false});
-  add(merge(g),GREY,0,.001,0);
-  if(st.length)add(merge(st),0xb9bdbf,0,0,0);
-  add(merge(mr),MIRROR,0,0,0,{glow:night?0x5d676b:false});
+  /* 零件類別：白色那一件把隔間牆、內襯和衛生設備合併在一起，只能標一類，標 inner；其餘三件是設備 */
+  add(merge(w),WH,0,.001,0,{glow:night?0xa9a69d:false,part:"inner"});
+  add(merge(g),GREY,0,.001,0,{part:"fixture"});
+  if(st.length)add(merge(st),0xb9bdbf,0,0,0,{part:"fixture"});
+  add(merge(mr),MIRROR,0,0,0,{glow:night?0x5d676b:false,part:"fixture"});
 }});
