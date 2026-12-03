@@ -5,6 +5,10 @@
    依據：
    - Xian 的現場照片 14 張（路口遠景、正面、左前、右前、女廁與無障礙廁所之間的內院、男廁小便斗凹室兩向）。
    - 2026-12-03 加的 4 張：夜景全景與女廁入口近景各一（夜間亮法），女廁背面與男廁背面的廣角各一（屋簷外挑、牆腳、磁磚地坪的輪廓）。
+   - 2026-12-03 下午加的官方照片（白天全景、內院、牆腳近景、屋簷仰視、夜景、無障礙廁所內部、高窗內側）：
+     屋蓋頂面與屋簷是淺灰白（不是棕色），直櫺是白色細桿，高窗是淡奶黃；磁磚漸層偏灰紫，白色勾縫；
+     牆腳外攤的那一段又漸漸變淺，接到淺米粉色的磁磚地坪；夜裡牆面是均勻的灰白；
+     無障礙廁所的洗手台在一道平直的高牆前，鏡子是直立長方形。
    - 現場的觸知平面牌：三座圓筒的位置與大小、各間隔間、門的方向、設備位置都照它排。
      平面牌下方＝正面（「現在地」在男廁正面）。
 
@@ -29,7 +33,7 @@ ToiletKit.register(7,{name:"代代木八幡",by:"伊東豊雄",level:"含內部"
   var T=k.THREE,add=k.add,PI=Math.PI,D=PI/180,night=k.night,i,j;
   var H=2.6,HG=.4,HD=2.1,TW=.14,FR=.36,UT=1.28;   /* 牆高、高窗帶、開口高、牆厚、牆腳外攤半徑、磁磚貼圖一格的寬 */
   var WH=0xf6f3ec,CREAM=0xf2ead9,GREY=0xc9c6c0,DARK=0x6c6864,STEEL=0xb9bcbd,MIRROR=0xbfcdd3,WARM=0xffd98a;
-  var ROOF=0x978c82,RIM=0x8a8077,SOFFIT=0xeee6d6;
+  var ROOF=0xd3d1cc,RIM=0xbebbb5,SOFFIT=0xf4f2ed;
 
   /* 三座圓筒（女廁是兩個圓瓣）：圓心與半徑由平面牌換算 */
   var MP={x:-.065,z:-2.15,r:1.89},WB={x:-3.57,z:.65,r:1.1},WF={x:-2.61,z:1.55,r:1.1},MN={x:2.45,z:1.96,r:1.55};
@@ -78,15 +82,16 @@ ToiletKit.register(7,{name:"代代木八幡",by:"伊東豊雄",level:"含內部"
     draw(c.getContext("2d"));var t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t;}
   function dots(g,x0,y0,w,h,pitch,rowH,rad,dot,grout){g.fillStyle=grout;g.fillRect(x0,y0,w,h);g.fillStyle=dot;
     for(var y=y0+rowH/2,row=0;y<y0+h+rowH;y+=rowH,row++)for(var x=(row%2?pitch/2:0);x<=w+pitch;x+=pitch){g.beginPath();g.arc(x0+x,y,rad,0,7);g.fill();}}
-  var BANDS=[[0,.34,"#f2efea","#c9c5be"],[.34,.47,"#e2d6ca","#ebe4dc"],[.47,.6,"#cdb8a8","#e1d5cb"],[.6,.74,"#b89a89","#d6c7bc"],[.74,.87,"#a27e6d","#ccb8ab"],[.87,1,"#8f6e5e","#c0ab9e"]];
+  /* 由上到下：白、灰米、米粉、灰粉、灰褐、最深；最後三段是外攤的牆腳，又漸漸變淺，接到地坪 */
+  var BANDS=[[0,.3,"#f5f4f1","#cfcdc9"],[.3,.43,"#e4ddd7","#ece8e4"],[.43,.56,"#cfbfb5","#e4ddd8"],[.56,.68,"#b9a59a","#dad1cb"],[.68,.78,"#a48e84","#d0c6bf"],[.78,.862,"#927b72","#c8bdb6"],[.862,.92,"#a69289","#d0c6bf"],[.92,.96,"#b8a69d","#dad1cb"],[.96,1,"#c7b7ae","#e2dad4"]];
   var wallTex=canvasTex(512,1024,function(g){g.save();BANDS.forEach(function(b){var y0=Math.round(b[0]*1024),y1=Math.round(b[1]*1024);
       g.save();g.beginPath();g.rect(0,y0,512,y1-y0);g.clip();dots(g,0,y0,512,y1-y0,16,14,6.4,b[2],b[3]);g.restore();});g.restore();});
-  var padTex=canvasTex(256,256,function(g){dots(g,0,0,256,256,16,14,6.4,"#86736a","#b0a49b");});
+  var padTex=canvasTex(256,256,function(g){dots(g,0,0,256,256,16,14,6.4,"#bba89d","#dcd3cd");});
   if(padTex)padTex.repeat.set(1/.64,1/.64);
   /* 夜晚的牆：屋蓋底反光把磁磚上緣打亮、往下漸暗，牆腳被地上的光暈微微照亮（同一張磁磚圖乘上明暗漸層，磁磚點點仍看得見） */
   var wallGlow=night&&wallTex?canvasTex(512,1024,function(g){g.drawImage(wallTex.image,0,0);g.globalCompositeOperation="multiply";
-    var gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,"#d8d8d8");gr.addColorStop(.12,"#8a8a8a");gr.addColorStop(.42,"#383838");
-    gr.addColorStop(.78,"#2a2a2a");gr.addColorStop(1,"#5a5a5a");g.fillStyle=gr;g.fillRect(0,0,512,1024);}):null;
+    var gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,"#e0e0e0");gr.addColorStop(.15,"#a8a8a8");gr.addColorStop(.5,"#7a7a7a");
+    gr.addColorStop(.85,"#6a6a6a");gr.addColorStop(1,"#8a8a8a");g.fillStyle=gr;g.fillRect(0,0,512,1024);}):null;
   function tiled(m,tex){if(tex){m.material.map=tex;m.material.needsUpdate=true;}else m.material.color.set(0xc9b5aa);return m;}
 
   /* ================= 三座圓筒的外殼 ================= */
@@ -112,15 +117,15 @@ ToiletKit.register(7,{name:"代代木八幡",by:"伊東豊雄",level:"含內部"
     v.open.forEach(function(arcs){var Q=path(arcs);outer.push(sweep(Q,[[0,HD],[0,H]],true));white.push(sweep(Q,[[-TW,HD],[-TW,H]],false),strip(Q,HD,0,-TW));});
   });
   var shell=tag(tiled(add(merge(outer),0xffffff,0,0,0),wallTex),"wall");
-  if(wallGlow){shell.material.emissive=new T.Color(0x9c8a74);shell.material.emissiveMap=wallGlow;shell.material.needsUpdate=true;}
+  if(wallGlow){shell.material.emissive=new T.Color(0x75736f);shell.material.emissiveMap=wallGlow;shell.material.needsUpdate=true;}
 
   /* 高窗帶：暖色霧玻璃與細直櫺 */
-  var gl=add(merge(glass),night?0xffe6b0:0xf2d684,0,0,0,{op:night?.94:.88,glow:WARM,part:"glass"});if(!night){gl.material.emissive=new T.Color(0x5c4a1c);}   /* 黃色玻璃，白天也透出暖光 */
-  add(merge(frame),0x8c8680,0,0,0,{part:"glass"});
+  var gl=add(merge(glass),night?0xfff0c8:0xf2e6b8,0,0,0,{op:night?.94:.9,glow:0xfff0cc,part:"glass"});if(!night){gl.material.emissive=new T.Color(0x4a4128);}   /* 淡奶黃的高窗，白天也透出一點室內的光 */
+  add(merge(frame),0xeeece6,0,0,0,{part:"glass"});
 
   /* 屋蓋：每個圓各一片外挑的薄蓋，頂面微微隆起；女廁的兩片相疊成兩瓣 */
   var caps=[],rims=[],unders=[];
-  [[MP,.42,.2,0],[MN,.42,.16,0],[WB,.4,.12,.004],[WF,.4,.12,0]].forEach(function(R){var C=R[0],rr=C.r+R[1],rise=R[2],y=H+HG+R[3],Rs=(rr*rr+rise*rise)/(2*rise);
+  [[MP,.42,.26,0],[MN,.42,.24,0],[WB,.4,.18,.004],[WF,.4,.18,0]].forEach(function(R){var C=R[0],rr=C.r+R[1],rise=R[2],y=H+HG+R[3],Rs=(rr*rr+rise*rise)/(2*rise);
     rims.push(tf(new T.CylinderGeometry(rr,rr,.11,56,1,true),{x:C.x,y:y+.055,z:C.z}));
     unders.push(tf(new T.CircleGeometry(rr,56),{x:C.x,y:y,z:C.z,rx:PI/2}));
     caps.push(tf(new T.SphereGeometry(Rs,56,5,0,PI*2,0,Math.asin(rr/Rs)),{x:C.x,y:y+.11-(Rs-rise),z:C.z}));});
@@ -165,14 +170,16 @@ ToiletKit.register(7,{name:"代代木八幡",by:"伊東豊雄",level:"含內部"
   dk.push(slab(arcPts(MN,-TW,14,204.5),.03));
   add(merge([slab(arcPts(MN,-TW,204.5,374),.026)]),0x45423f,0,0,0,{part:"floor"});
 
-  /* 無障礙圓筒：四段管道櫃、後方兩座洗手台（其一為造口沖洗）、左側馬桶與扶手、右側折疊照護床、圓鏡、電動門 */
-  lining(MP,200,318,.82);lining(MP,125,200,1.05);lining(MP,318,387,1.05);lining(MP,30,66,1.05);
+  /* 無障礙圓筒：後方一道平直高牆（洗手台與直立長方形鏡子）、三段管道櫃、左側馬桶與扶手、右側折疊照護床、電動門 */
+  lining(MP,200,318,H-.2);lining(MP,125,200,1.05);lining(MP,318,387,1.05);lining(MP,30,66,1.05);
   toilet.apply(null,on(MP,162,-TW-.62).concat([face(MP,162)]));
   (function(){var p=on(MP,162,-TW-.62),f=face(MP,162),c=Math.cos(f),s=Math.sin(f),px=-s,pz=c;
     rail(p[0]+c*.35+px*.42,p[1]+s*.35+pz*.42,f,.7,.7);rail(p[0]+c*.35-px*.42,p[1]+s*.35-pz*.42,f,.7,.7);
     st.push(cy(.017,.017,.7,{x:p[0]+c*.68+px*.42,y:.35,z:p[1]+s*.68+pz*.42},6));})();
-  [238,282].forEach(function(a,n){var p=on(MP,a,-TW-.55);basin(p[0],p[1],face(MP,a),n?.82:.8);
-    var m=on(MP,a,-TW-.005);mr.push(cy(.26,.26,.02,{x:m[0],y:1.45,z:m[1],rx:PI/2,ry:PI/2-a*D},28));});
+  (function(){var A=on(MP,200,-TW-.005),B=on(MP,318,-TW-.005),dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz,nz=ux;
+    if(nx*(MP.x-A[0])+nz*(MP.z-A[1])<0){nx=-nx;nz=-nz;}var f=Math.atan2(nz,nx);
+    [.36,.7].forEach(function(t,n){var x=A[0]+dx*t,z=A[1]+dz*t;basin(x,z,f,n?.82:.8);w.push(bx(.6,.1,.5,{x:x+nx*.25,y:(n?.82:.8)-.1,z:z+nz*.25,ry:-Math.atan2(uz,ux)}));
+      mr.push(bx(.5,.8,.015,{x:x+nx*.012,y:1.45,z:z+nz*.012,ry:-Math.atan2(uz,ux)}));});})();
   (function(){var p=on(MP,352,-TW-.36);g.push(bx(.06,.9,.95,{x:p[0],y:1.45,z:p[1],ry:-352*D}));})();
   chordBox(on(MP,72,-.12),on(MP,108,-.12),HD,.05,0,w);
   (function(){var p=on(MP,66,.015);g.push(bx(.1,.3,.03,{x:p[0],y:1.05,z:p[1],ry:PI/2-66*D}));
