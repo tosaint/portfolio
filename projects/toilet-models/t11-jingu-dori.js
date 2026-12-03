@@ -14,16 +14,17 @@
    - 兩個出入口各寬約 2.6、高 2.7；門洞上方格柵照樣延續到屋簷。
    - 屋簷半徑 6.0（照片裡約是筒身頂寬的 1.3 倍），圓心往正面偏 0.3；底面從半徑 4.4 起往外上斜，簷口厚約 0.1。
      哪一側才是車站側沒有照片能確認，先假設是正面。
-   - 核心：半徑 2.35、高 2.7，頂上一圈暖色燈帶；走廊天花板也在 2.7。核心外殼開三個口（正面だれでも、背面兩側男女），口高 2.1。
+   - 核心：半徑 2.35、高 2.7，頂上一圈暖色燈帶；走廊天花板也在 2.7。核心外殼開三個口（正面だれでも、左右走廊的男女入口）和兩個洗手台凹龕。
 
-   內部（2026-12-03 依 Xian 補的第二張案內圖、だれでも WC 與走廊洗手台的官方照片修正；男女廁仍沒有內部照片）：
-   - 核心半徑改為 2.35（案內圖上核心約是格柵圈的 0.57 倍），走廊因此寬約 1.6。
-   - 前半中間是だれでも WC（約 2.1 × 2.0，灰色牆板）：背牆左是洗手台和鏡子、右是壁掛馬桶、兩支可掀扶手與操作面板；
+   內部（2026-12-03 第二次修正：依 Xian 補的官方照片 13 張與高解析案內圖重排；男女廁仍沒有內部照片）：
+   - 案內圖量出來：前後軸就是中央牆的方向；だれでも WC 偏右（x -0.9～1.3），男廁前室在左側、女廁前室在右側，
+     後半由中央牆分成左男、右女的馬桶間（男 1 間、女 2 間），門朝後方的通道。
+   - 入口照片：拉門左右兩片核心牆板，門左邊看得到男廁那一側的洗手台凹龕；男廁入口在左側走廊、女廁入口在右側走廊。
+   - だれでも WC（灰色牆板）：背牆左是洗手台和鏡子、右是壁掛馬桶、兩支可掀扶手與操作面板；
      右牆靠裡是オストメイト，左牆是摺疊尿布台，左前角一座小洗手台。
-   - 後半由中央牆分成左男（-x）右女（+x），中央牆一路延伸成背面入口正中的隔板（案內圖如此）。
-     男廁兩座小便斗、一間馬桶；女廁兩間馬桶。隔間的位置與大小是推估的。
-   - 洗手台在走廊上：男女各一座，順著核心彎的不鏽鋼檯面，在各自入口靠正面那一側（依走廊照片）。
-   - 前半兩側的小角落當作設備間，沒有開口。案內圖上的隔牆是斜的，這裡簡化成正交。
+   - 男廁前室：兩座小便斗掛在だれでも WC 左牆的外側。
+   - 走廊洗手台：嵌在核心外殼的凹龕裡（案內圖上洗手台畫在核心圓內），順著核心彎的不鏽鋼檯面。
+   - 核心外殼是深灰的不鏽鋼板，拉門是亮面不鏽鋼。案內圖上的牆是斜的，這裡簡化成正交。
 
    可以掀開的部位：屋簷、簷下嵌燈、走廊與核心的天花板 userData.roof 是 true，頁面把它們隱藏就能俯看內部。
 
@@ -40,7 +41,7 @@ ToiletKit.register(11,{name:"神宮通公園",by:"安藤忠雄",level:"含內部
   var RR=6.0,RZ=.3;                                  /* 屋簷半徑、屋簷圓心往 +z 偏 */
   var WH=k.WHITE;
   function roof(m){k.tag(m,"roof");m.name="roof";return m;}
-  var ALU=0x9ea3a5,PANEL=0xb7bbbc,ROOF=0xa6abad,STEEL=0xc6c9c9,PAVE=0xcfcdc6,CEIL=0xd8d6d0;
+  var ALU=0x9ea3a5,PANEL=0xb7bbbc,ROOF=0xa6abad,STEEL=0x7c7f80,PAVE=0xcfcdc6,CEIL=0xd8d6d0;
   var lean=Math.atan((R1-R0)/H);
   function rAt(y){return R0+(R1-R0)*y/H;}
 
@@ -84,69 +85,78 @@ ToiletKit.register(11,{name:"神宮通公園",by:"安藤忠雄",level:"含內部
     var g=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});g.rotateX(-PI/2);return tf(g,[0,y||0,0]);}
   function arcPts(r,p0,p1,m){var o=[],j,q;for(j=0;j<=m;j++){q=p0+(p1-p0)*j/m;o.push([r*Math.sin(q),r*Math.cos(q)]);}return o;}
   function arcBand(r0,r1,p0,p1,h,y){var m=Math.max(4,Math.round(Math.abs(p1-p0)/(5*D)));return slab(arcPts(r1,p0,p1,m).concat(arcPts(r0,p1,p0,m)),h,y);}
-  /* 核心外殼開三個口：正面 だれでも（寬 1.0）、背面兩側男（-x）與女（+x）的入口（寬 0.9），口高 2.1 */
-  var RI=RC-.12,HD=2.1,OP=[[0,.5/RC],[-150*D,.45/RC],[150*D,.45/RC]].map(function(o){return [o[0]-o[1],o[0]+o[1]];});
-  var cut=[OP[0][1],OP[2][0],OP[2][1],OP[1][0]+2*PI,OP[1][1]+2*PI,OP[0][0]+2*PI],sh=[];
-  for(i=0;i<6;i+=2)sh.push(arcBand(RI,RC,cut[i],cut[i+1],HC,0));
+  /* 核心外殼開口（2026-12-03 依官方照片與高解析案內圖重排）：
+     正面だれでも WC 的拉門（寬 1.0）；男廁入口在左側走廊（φ -75°）、女廁入口在右側走廊（φ +55°），寬 0.9，口高 2.1。
+     走廊洗手台的凹龕：男 φ -45°、女 φ +82°（案內圖上洗手台在核心圓內，所以是嵌進核心外殼的凹龕）。 */
+  var RI=RC-.12,HD=2.1;
+  var OP=[[0,.5/RC],[-75*D,.45/RC],[55*D,.45/RC]].map(function(o){return [o[0]-o[1],o[0]+o[1]];});
+  var NI=[[-45*D,.55/RC],[82*D,.55/RC]].map(function(o){return [o[0]-o[1],o[0]+o[1]];});
+  var holes=OP.concat(NI).map(function(o){return [(o[0]+2*PI)%(2*PI),(o[1]+2*PI)%(2*PI)];}).sort(function(p,q){return p[0]-q[0];});
+  var sh=[];
+  for(i=0;i<holes.length;i++){var e0=holes[i][1],e1=holes[(i+1)%holes.length][0];if(e1<e0)e1+=2*PI;sh.push(arcBand(RI,RC,e0,e1,HC,0));}
   OP.forEach(function(o){sh.push(arcBand(RI,RC,o[0],o[1],HC-HD,HD));});
-  k.tag(put(merge(sh),STEEL,{glow:0x8c6a42}),"wall");
+  /* 凹龕：洗手台以上 0.85–2.1 往內退 0.35，退進去的背板與頂板 */
+  var nk=[];NI.forEach(function(o){sh.push(arcBand(RI,RC,o[0],o[1],HC-HD,HD));
+    nk.push(arcBand(RC-.4,RC-.35,o[0],o[1],HD,0),arcBand(RC-.4,RC,o[0],o[1],.05,HD-.05));});
+  k.tag(put(merge(sh),STEEL,{glow:0x8c6a42,mirror:.3}),"wall");
+  k.tag(put(merge(nk),0xb4b8b9,{mirror:.5}),"wall");
   k.tag(put(arcBand(RC,RC+.03,0,2*PI-.001,.06,HC-.11),STEEL,{glow:0xffcf8a}),"wall");                          /* 燈帶 */
   roof(put(tf(new T.RingGeometry(RC,rAt(HC)-.06,64),[0,HC,0],PI/2),CEIL,{glow:0x5e4a32}));       /* 走廊天花板（朝下） */
   roof(put(tf(new T.CylinderGeometry(RC,RC,.05,56),[0,HC+.025,0]),CEIL));                        /* 核心天花板 */
-  k.tag(put(tf(new T.CylinderGeometry(RI,RI,.03,56),[0,.055,0]),0xb3b2ad),"floor");                              /* 核心地坪 */
-  /* 正面：だれでも WC 的拉門與門框；背面入口正中的隔板（案內圖上它是中央牆一路延伸到格柵，左女右男） */
+  k.tag(put(tf(new T.CylinderGeometry(RI,RI,.03,56),[0,.055,0]),0xb3b2ad),"floor");              /* 核心地坪 */
+  /* 正面：だれでも WC 的拉門（亮面不鏽鋼）與門框；背面入口正中的隔板（中央牆一路延伸到格柵） */
   k.tag(put(merge([tf(new T.BoxGeometry(1.0,HD,.05),[0,HD/2,RC+.03]),tf(new T.BoxGeometry(1.3,.1,.07),[0,HD+.05,RC+.04]),
-    tf(new T.BoxGeometry(.1,HD,.07),[-.6,HD/2,RC+.04]),tf(new T.BoxGeometry(.1,HD,.07),[.6,HD/2,RC+.04])]),PANEL),"inner");
-  k.tag(put(tf(new T.BoxGeometry(.08,HC,R0-RC-.1),[0,HC/2,-(RC+R0)/2+.05]),PANEL),"wall");
+    tf(new T.BoxGeometry(.1,HD,.07),[-.6,HD/2,RC+.04]),tf(new T.BoxGeometry(.1,HD,.07),[.6,HD/2,RC+.04])]),PANEL,{mirror:.4}),"inner");
+  k.tag(put(tf(new T.BoxGeometry(.08,HC,R0-RC-.1),[.1,HC/2,-(RC+R0)/2+.05]),PANEL),"wall");
 
-  /* ================= 走廊上的洗手台（照片：男廁標誌旁，順著核心彎的不鏽鋼檯面，嵌一個圓盆） =================
-     男女各一座，在各自入口靠正面那一側；後方是核心外殼上的一段退縮凹龕 */
-  var cnt=[],tap=[],niche=[];
-  [-1,1].forEach(function(sg){var p0=sg*112*D,p1=sg*88*D,pm=(p0+p1)/2,rb=RC+.28;
-    cnt.push(arcBand(RC,RC+.5,Math.min(p0,p1),Math.max(p0,p1),.05,.78));                         /* 檯面 */
-    cnt.push(arcBand(RC,RC+.46,Math.min(p0,p1),Math.max(p0,p1),.6,.18));                          /* 檯下的櫃 */
-    niche.push(arcBand(RC,RC+.02,Math.min(p0,p1),Math.max(p0,p1),1.2,.83));                       /* 檯後的不鏽鋼背板 */
+  /* ================= 走廊洗手台：嵌在凹龕裡、順著核心彎的不鏽鋼檯面與圓盆 ================= */
+  var cnt=[],tap=[];
+  NI.forEach(function(o){var pm=(o[0]+o[1])/2,rb=RC-.12;
+    cnt.push(arcBand(RC-.35,RC+.12,o[0],o[1],.05,.78),arcBand(RC-.35,RC+.05,o[0],o[1],.6,.18));
     tap.push(tf(new T.CylinderGeometry(.17,.12,.06,18),[rb*Math.sin(pm),.81,rb*Math.cos(pm)]),
-      tf(new T.CylinderGeometry(.018,.018,.22,8),[(RC+.08)*Math.sin(pm),.94,(RC+.08)*Math.cos(pm)]),
-      tf(new T.CylinderGeometry(.015,.015,.14,8),[(RC+.14)*Math.sin(pm),1.04,(RC+.14)*Math.cos(pm)],PI/2,pm));});
-  k.tag(put(merge(cnt),STEEL,{mirror:.35}),"fixture");
-  k.tag(put(merge(niche),0xb4b8b9,{mirror:.5}),"fixture");
+      tf(new T.CylinderGeometry(.018,.018,.22,8),[(RC-.3)*Math.sin(pm),.94,(RC-.3)*Math.cos(pm)]),
+      tf(new T.CylinderGeometry(.015,.015,.14,8),[(RC-.24)*Math.sin(pm),1.04,(RC-.24)*Math.cos(pm)],PI/2,pm));});
+  k.tag(put(merge(cnt),0xb4b8b9,{mirror:.35}),"fixture");
   k.tag(put(merge(tap),0x9aa0a4),"fixture");
 
-  /* ================= 內部（隔牆依兩張案內圖推估，だれでも WC 依官方照片） =================
-     前半中間是だれでも WC；後半由中央牆分成左男（-x）右女（+x）；前半兩側的小角落當作設備間。 */
-  var w=[],wg=[],f=[],mt=[],ZB=-.2,XC=1.05,zc=Math.sqrt(RI*RI-XC*XC);
+  /* ================= 內部（依高解析案內圖量的位置；男女廁沒有內部照片，設備是推估） =================
+     中間是だれでも WC（x -0.9～1.3、z -0.5～前緣，約 2.2 × 2.5）；
+     左側是男廁前室（小便斗），右側是女廁前室；後半由中央牆（x 0.1）分成左男、右女的馬桶間，門朝後方的通道。 */
+  var w=[],wg=[],f=[],mt=[],XL=-.9,XR=1.3,ZB=-.5,XM=.1;
+  function edgeZ(x){return Math.sqrt(Math.max(0,RI*RI-x*x));}
   function wall(x0,x1,z0,z1,h,y){h=h||HC;return tf(new T.BoxGeometry(x1-x0,h,z1-z0),[(x0+x1)/2,(y||0)+h/2,(z0+z1)/2]);}
-  w.push(wall(-RI,RI,ZB-.1,ZB));                         /* 前後分隔牆 */
-  w.push(wall(-.05,.05,-RI,ZB-.1));                      /* 男女之間的中央牆 */
-  wg.push(wall(-XC-.1,-XC,ZB,zc),wall(XC,XC+.1,ZB,zc));  /* だれでも WC 兩側牆（灰色面板） */
+  wg.push(wall(XL-.1,XR+.1,ZB-.1,ZB));                                   /* だれでも WC 背牆（前後分隔） */
+  wg.push(wall(XL-.1,XL,ZB,edgeZ(XL)),wall(XR,XR+.1,ZB,edgeZ(XR)));      /* だれでも WC 兩側牆 */
+  w.push(wall(XM-.05,XM+.05,-RI,ZB-.1));                                 /* 中央牆 */
   /* 壁掛馬桶：碗、座、背後的水箱面板，面朝 dir（1＝朝 +z，-1＝朝 -z） */
   function wc(x,z,dir){f.push(tf(new T.BoxGeometry(.36,.3,.5),[x,.42,z+dir*.25]),tf(new T.BoxGeometry(.38,.04,.44),[x,.59,z+dir*.27]),
     tf(new T.BoxGeometry(.4,.75,.12),[x,.48,z+dir*.06]));}
 
-  /* だれでも WC（照片）：背牆左是洗手台與鏡子、右是壁掛馬桶和兩側扶手與操作面板；右牆靠裡是オストメイト；
-     左牆是摺疊尿布台；左前角一座附扶手的小洗手台 */
-  f.push(wall(-.95,-.3,ZB,ZB+.42,.3,.66));                              /* 洗手台 */
-  k.tag(put(wall(-.85,-.4,ZB,ZB+.02,.75,1.05),0xd9e0e3,{mirror:true}),"fixture");   /* 鏡子 */
-  wc(.35,ZB,1);
-  f.push(wall(-.25,.1,ZB,ZB+.03,.3,.95));                               /* 操作面板 */
-  mt.push(tf(new T.CylinderGeometry(.02,.02,.7,6),[.02,.74,ZB+.38],PI/2),tf(new T.CylinderGeometry(.02,.02,.7,6),[.68,.74,ZB+.38],PI/2),
-    tf(new T.CylinderGeometry(.018,.018,.9,6),[-.2,1.3,ZB+.04]));       /* 兩支可掀扶手、背牆的直扶手 */
-  f.push(wall(XC-.5,XC,ZB+.1,ZB+.7,.32,.62),wall(XC-.12,XC,ZB+.1,ZB+.7,.55,.95));   /* オストメイト */
-  f.push(wall(-XC,-XC+.24,ZB+.6,ZB+1.5,.95,.62));                       /* 摺疊尿布台 */
-  f.push(wall(-XC,-XC+.42,zc-.75,zc-.3,.2,.7));                         /* 左前的小洗手台 */
-  mt.push(tf(new T.CylinderGeometry(.02,.02,.5,6),[-XC+.46,.78,zc-.52],PI/2));
+  /* だれでも WC（照片）：背牆左是洗手台與鏡子、右是壁掛馬桶和兩支可掀扶手與操作面板；
+     右牆靠裡是オストメイト，左牆是摺疊尿布台，左前角一座小洗手台 */
+  f.push(wall(-.65,0,ZB,ZB+.42,.3,.66));                                 /* 洗手台 */
+  k.tag(put(wall(-.55,-.1,ZB,ZB+.02,.75,1.05),0xd9e0e3,{mirror:true}),"fixture");   /* 鏡子 */
+  wc(.6,ZB,1);
+  f.push(wall(.05,.35,ZB,ZB+.03,.3,.95));                                /* 操作面板 */
+  mt.push(tf(new T.CylinderGeometry(.02,.02,.7,6),[.27,.74,ZB+.38],PI/2),tf(new T.CylinderGeometry(.02,.02,.7,6),[.93,.74,ZB+.38],PI/2),
+    tf(new T.CylinderGeometry(.018,.018,.9,6),[.1,1.3,ZB+.04]));
+  f.push(wall(XR-.5,XR,ZB+.15,ZB+.75,.32,.62),wall(XR-.12,XR,ZB+.15,ZB+.75,.55,.95));   /* オストメイト */
+  f.push(wall(XL,XL+.24,ZB+.7,ZB+1.6,.95,.62));                          /* 摺疊尿布台 */
+  f.push(wall(XL,XL+.42,ZB+1.85,ZB+2.3,.2,.7));                          /* 左前的小洗手台 */
+  mt.push(tf(new T.CylinderGeometry(.02,.02,.5,6),[XL+.46,.78,ZB+2.07],PI/2));
 
-  /* 男廁：中央牆上兩座小便斗（中間一片隔板）、一間馬桶 */
-  [-1.0,-1.6].forEach(function(z){f.push(tf(new T.BoxGeometry(.34,.6,.32),[-.22,.8,z]));});
-  w.push(wall(-.45,-.05,-1.32,-1.28,1.0,.45));
-  w.push(wall(-1.77,-1.65,-1.37,-1.32,2.0),wall(-1.05,-.95,-1.37,-1.32,2.0),wall(-1.0,-.95,-1.32,ZB-.1,2.0));
-  f.push(tf(new T.BoxGeometry(.6,1.9,.03),[-1.35,1.0,-1.345]));
-  wc(-1.35,ZB-.1,-1);
-  /* 女廁：兩間馬桶 */
-  w.push(wall(.05,.15,-1.37,-1.32,2.0),wall(.8,.95,-1.37,-1.32,2.0),wall(1.6,1.77,-1.37,-1.32,2.0),wall(.85,.9,-1.32,ZB-.1,2.0));
-  f.push(tf(new T.BoxGeometry(.65,1.9,.03),[.475,1.0,-1.345]),tf(new T.BoxGeometry(.65,1.9,.03),[1.275,1.0,-1.345]));
-  wc(.45,ZB-.1,-1);wc(1.3,ZB-.1,-1);
+  /* 男廁：前室在左側，兩座小便斗掛在だれでも WC 的左牆外側（中間一片隔板）；後方一間馬桶，門朝後 */
+  [.75,-.05].forEach(function(z){f.push(tf(new T.BoxGeometry(.32,.6,.34),[XL-.27,.8,z]));});
+  w.push(wall(XL-.5,XL-.1,.33,.37,1.0,.45));
+  var ZS=-1.55;                                                          /* 馬桶間的門那一道牆 */
+  w.push(wall(XL,XL+.12,ZS-.05,ZS),wall(XM-.15,XM-.05,ZS-.05,ZS),wall(XL,XL+.1,ZS,ZB-.1,2.0));
+  f.push(tf(new T.BoxGeometry(.7,1.9,.03),[(XL+XM)/2,1.0,ZS-.03]));
+  wc((XL+XM)/2,ZB-.1,-1);
+  /* 女廁：前室在右側；後方兩間馬桶，門朝後，右邊留通道 */
+  var XW=1.55;
+  w.push(wall(XM+.05,XM+.12,ZS-.05,ZS),wall(.83,.87,ZS-.05,ZS),wall(XW-.07,XW,ZS-.05,ZS),wall(.83,.87,ZS,ZB-.1,2.0),wall(XW-.07,XW,ZS,ZB-.1,2.0));
+  f.push(tf(new T.BoxGeometry(.7,1.9,.03),[(XM+.12+.83)/2,1.0,ZS-.03]),tf(new T.BoxGeometry(.6,1.9,.03),[(.87+XW-.07)/2,1.0,ZS-.03]));
+  wc((XM+.87)/2,ZB-.1,-1);wc((.87+XW)/2,ZB-.1,-1);
   k.tag(put(merge(w),WH),"inner");k.tag(put(merge(wg),0x8e908f),"inner");
   k.tag(put(merge(f),0xeeede9),"fixture");k.tag(put(merge(mt),0x9aa0a4),"fixture");
 }});
