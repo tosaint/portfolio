@@ -1,33 +1,41 @@
 /* 第 16 番　惠比壽東公園｜槇文彥（暱稱「イカ」）
-   狀態：外觀完成（第一輪）。規格見 README.md。
-   單位 1 = 1 公尺；原點在地面中心；正面朝 +z（公園廣場那一側，看得到 ←男／無障礙／女→ 標誌與長椅）。
-   整座（含屋頂出簷）實際外接圓半徑約 7.0 公尺，超出範圍圓，等比例縮小為 0.72 倍（SC）。
+   狀態：外觀完成（第一輪；12-03 依官方照片校正屋頂弧度與虛實比例）。規格見 README.md。
+   單位 1 = 1 公尺；原點在地面中心；正面朝 +z（公園廣場那一側，無障礙盒與長椅）。
+   整座（含屋頂出簷）實際外接圓半徑約 7.6 公尺，超出範圍圓，等比例縮小為 0.675 倍（scale）。
 
    依據：
    - 量體平面：Xian 整理的論文平面圖第 5 頁（Akdağ 2026），取五個方盒與隔間的牆線座標。
-   - 方位與各盒用途：Xian 的現場照片 20 張（黃昏到夜晚；公園側、街道側、通道）。
-     正面中央是無障礙盒（門開在左側通道上），左邊大盒＋後方小盒是男廁，右後兩盒是女廁。
+   - 外觀：Xian 的現場照片 20 張（黃昏到夜晚），以及 12-03 他提供的官方白天照片 8 張
+     （公園側、正面、街道側、屋頂近景、中庭通道、長椅、無障礙入口），與現場觸知平面牌。
+   - 觸知平面牌和論文平面圖的五個盒子一一對得上（平面牌轉 90 度）：牌上的「現在地」在公園側、男廁與無障礙盒之間的通道口前。
+   - 各盒（依平面牌）：正面是無障礙盒（門開在左側通道上）；左邊大白盒是男廁（一間隔間、兩座小便斗、角落小儲藏室），
+     門朝後開進後方的帶綠霧面玻璃盒（男廁洗手間，後牆兩座洗手台）；右側帶粉霧面玻璃盒是女廁洗手間
+     （前牆兩座洗手台），門朝後通到右後白盒的兩間女廁。
+   - 平面中央的圓：官方照片確認是一棵細樹，種在白色碎石圓圈裡。
 
    尺寸都是估的：
-   - 平面圖沒有比例尺。正面照片裡無障礙盒的正面寬度約等於牆高，以牆高 2.6 公尺換算，
-     圖面 1 單位約 0.024 公尺，整座方盒範圍約 9.5 × 8.8 公尺（未縮小時）。
-   - 牆高 2.6、門高 2.2、高側窗玻璃帶在牆頂到屋頂之間、高側窗約 0.8、屋頂最高約 4.1、出簷約 0.4 公尺：依照片估。
-   - 屋頂曲面是用「方盒上方隆起、盒與盒之間下垂、四角上翹」的函數近似，不是實測形狀。
-   - 平面圖沒有畫玻璃。街道側男廁入口前的綠色霧面玻璃屏、正面右側透紅色的霧面玻璃盒、
-     長椅、不鏽鋼柱的位置與大小都是依照片推估。
-   - 平面中央的圓（半徑約 0.57 公尺）用途不明，先做成低矮圓柱。
+   - 平面圖沒有比例尺，以無障礙盒正面寬約 2.6 公尺換算（圖面 1 單位約 0.024 公尺），
+     整座方盒範圍約 9.5 × 8.8 公尺（未縮小時）。
+   - 白色實牆高 2.45：官方正面照裡無障礙盒的實牆高約為寬的 0.9 倍，街道側大盒約 0.53 倍（盒長 4.8）。
+   - 屋頂：每個方盒正上方是一道短屋脊（從看得到山牆形玻璃的那一面看是尖頂），往四邊垂下、像撐起的布：
+     無障礙盒的屋脊前後向（正面照是山牆形），街道側大盒的屋脊左右向（街道側照片是山牆形）；
+     方盒中央高約 3.6～3.85（高側窗中央高 1.2～1.4），方盒邊緣降到約 2.9～3.2（高側窗剩 0.45～0.7），
+     盒與盒之間與出簷垂到約 2.6～2.7（只比實牆高一點），外緣與四角再往上翹。出簷約 0.8～1.0 公尺。
+   - 長椅、不鏽鋼柱的位置與大小依照片推估。
+   - 洗手台立柱寬約 0.5、高約 2.1，依 Matterport 照片估；女廁那兩根背面是紅色、男廁那兩根是藍色（Xian 確認），從外面透出兩塊色影。
 
    代表性特徵：
-   - 一片薄薄的白色曲面屋頂，浮在幾個分開的白色方盒上，四角上翹。
-   - 夜晚：方盒頂與屋頂之間的高側窗玻璃帶整圈亮起，屋頂底面被暖光照亮，像一盞燈罩；
-     兩處霧面玻璃屏從裡面透光；牆上幾盞小壁燈。
+   - 一片薄薄的白色曲面屋頂，在每個方盒上撐起尖頂、之間垂下、四角上翹；
+     實（三個白色方盒）與虛（方盒頂一圈霧面玻璃、兩個整盒霧面玻璃的洗手間）交錯。
+   - 夜晚：高側窗玻璃帶整圈亮起，屋頂底面被暖光照亮，像一盞燈罩；兩個霧面玻璃洗手間透光，兩盒各透出洗手台立柱的紅色／藍色背面；牆上幾盞小壁燈。
 
-   沒有做：內部衛生設備、標誌、屋頂的摺痕細節、植栽與周邊圍欄。 */
-ToiletKit.register(16,{name:"惠比壽東公園",by:"槇文彥",level:"外觀完成",build:function(k){
+   沒有做：馬桶與小便斗等內部設備、標誌、周邊植栽與圍欄（平面牌上的樹籬與花台）。 */
+ToiletKit.register(16,{name:"惠比壽東公園",by:"槇文彥",level:"外觀完成",scale:.675,build:function(k){
   var T=k.THREE,add=k.add,box=k.box,cyl=k.cyl,WH=k.WHITE,night=k.night,PI=Math.PI;
-  var SC=.72,H=2.6,DOOR=2.2,TW=.06;                        /* 縮放、牆高、門高、屋頂厚 */
-  var RX=5.15,RZ=4.8;                                        /* 屋頂半寬、半深（未縮小） */
+  var SC=.675,H=2.45,DOOR=2.1,TW=.06;                       /* 縮放、實牆高、門高、屋頂厚 */
+  var RX=5.6,RZ=5.2;                                         /* 屋頂半寬、半深（未縮小） */
   var GLASS=night?0xffe2a0:0xe8ead8,WARM=0xffd890;
+  var fop=night?.62:.5;                                      /* 兩個洗手間的整盒霧面玻璃 */
   function s(v){return v*SC;}
 
   /* 平面圖第 5 頁的牆外框（已換成公尺，x 向右、z 向前；一圈封閉） */
@@ -42,62 +50,76 @@ ToiletKit.register(16,{name:"惠比壽東公園",by:"槇文彥",level:"外觀完
   var HOLES={B:[[-3.45,-1.7],[-4.72,-1.7],[-4.72,-.41],[-3.45,-.41]]};   /* 男廁角落的小儲藏室 */
   /* 五個方盒的外接矩形 [x0,z0,x1,z1]：玻璃帶與柱子用 */
   var BOXES=[[-.25,1.94,2.34,4.4],[-4.77,-1.76,-1.98,3],[-3.25,-4.21,-.81,-1.57],[2.41,-2.01,4.77,.6],[.51,-4.4,3.61,-1.82]];
-  /* 門洞上方的楣：[x0,z0,x1,z1]（沿牆線） */
-  var LINTELS=[[-.25,3.2,-.2,4.4],[-3.19,-1.76,-1.98,-1.7],[-3.24,-1.63,-1.07,-1.57],[-3.25,-2.83,-3.19,-1.57],[2.41,-2.01,2.47,-.73],[2.41,-2.01,4.52,-1.95],[2.47,-1.88,3.56,-1.82]];
+  var GLASSWALLS={C:[0xcfe2da,0x9cc9b8],D:[0xe6e2de,0xf3dcd2]};   /* C 男廁洗手間（帶綠）、D 女廁洗手間（帶粉）是霧面玻璃盒：[顏色, 夜光] */
+  /* 五個方盒的外接矩形 [x0,z0,x1,z1]：玻璃帶與柱子用 */
+  var BOXES=[[-.25,1.94,2.34,4.4],[-4.77,-1.76,-1.98,3],[-3.25,-4.21,-.81,-1.57],[2.41,-2.01,4.77,.6],[.51,-4.4,3.61,-1.82]];
+  /* 門洞上方的楣：[x0,z0,x1,z1]（沿牆線；C、D 是玻璃盒不做） */
+  var LINTELS=[[-.25,3.2,-.2,4.4],[-3.19,-1.76,-1.98,-1.7],[2.47,-1.88,3.56,-1.82]];
 
-  /* 屋頂高度（未縮小的公尺）：方盒上方隆起、之間下垂，邊緣略垂、四角上翹 */
-  var BUMPS=[[1.05,3.17],[-3.37,.62],[-2.03,-2.89],[3.59,-.71],[2.06,-3.11]];
-  function roofH(x,z){var h=3.45,i,dx,dz,u=Math.abs(x)/RX,v=Math.abs(z)/RZ;
-    for(i=0;i<BUMPS.length;i++){dx=x-BUMPS[i][0];dz=z-BUMPS[i][1];h+=.7*Math.exp(-(dx*dx+dz*dz)/1.6);}
-    h-=.3*Math.pow(Math.max(u,v),4);
-    h+=.85*Math.pow(u,3)*Math.pow(v,3);
+  /* 屋頂高度（未縮小的公尺）：每個方盒正上方一道短屋脊，往外垂下（像撐起的布），
+     各屋脊取最高者，盒與盒之間自然形成摺痕；外緣與四角上翹 */
+  var PEAKS=[[1.05,3.17,1.1,0,1.0],[-3.37,.62,1.25,1.2,0],[-2.03,-2.89,1.05,.9,0],[3.59,-.71,1.0,0,0],[2.06,-3.11,1.1,1.2,0]];   /* x, z, 屋脊高出 2.6 多少, 屋脊沿 x／沿 z 的半長 */
+  function roofH(x,z){var h=0,i,dx,dz,v,u=Math.abs(x)/RX,w=Math.abs(z)/RZ,e=Math.max(u,w);
+    for(i=0;i<PEAKS.length;i++){dx=Math.max(Math.abs(x-PEAKS[i][0])-PEAKS[i][3],0);dz=Math.max(Math.abs(z-PEAKS[i][1])-PEAKS[i][4],0);v=PEAKS[i][2]*Math.exp(-(Math.sqrt(dx*dx+dz*dz+.09)-.3)/1.5);if(v>h)h=v;}
+    h+=2.6;
+    if(e>.75)h+=.55*Math.pow((e-.75)/.25,2);                   /* 外緣上翹 */
+    h+=.35*Math.pow(u*w,3);                                  /* 四角再翹一點 */
     return h;}
 
-  /* 牆：平面外框擠出 */
+  /* 牆：平面外框擠出（白牆；D 用霧面玻璃） */
   function shape(pts){var sh=new T.Shape(),i;for(i=0;i<pts.length;i++){if(i)sh.lineTo(s(pts[i][0]),-s(pts[i][1]));else sh.moveTo(s(pts[i][0]),-s(pts[i][1]));}return sh;}
   Object.keys(WALLS).forEach(function(n){
     var sh=shape(WALLS[n]);if(HOLES[n])sh.holes.push(shape(HOLES[n]));
-    var g=new T.ExtrudeGeometry(sh,{depth:s(H),bevelEnabled:false});g.rotateX(-PI/2);add(g,WH,0,0,0);});
-  LINTELS.forEach(function(l){box(s(l[2]-l[0]),s(H-DOOR),s(l[3]-l[1]),WH,s((l[0]+l[2])/2),s((H+DOOR)/2),s((l[1]+l[3])/2));});
+    var g=new T.ExtrudeGeometry(sh,{depth:s(H),bevelEnabled:false});g.rotateX(-PI/2);
+    if(GLASSWALLS[n])add(g,GLASSWALLS[n][0],0,0,0,{op:fop,glow:GLASSWALLS[n][1],part:"glass"});
+    else add(g,WH,0,0,0,{part:/^E\d/.test(n)?"inner":"wall"});});
+  LINTELS.forEach(function(l){box(s(l[2]-l[0]),s(H-DOOR),s(l[3]-l[1]),WH,s((l[0]+l[2])/2),s((H+DOOR)/2),s((l[1]+l[3])/2),{part:"wall"});});
+  /* 洗手間：各兩座洗手台（觸知平面牌、Matterport 照片）。每座是一根貼著玻璃的白色立柱：
+     上有燈箱、正面鏡子、洗手盆往室內凸出。女廁那兩根立柱靠玻璃的背面是紅色，從外面看就是兩塊紅影。
+     男廁那兩根背面是藍色。wall＝立柱貼的那面玻璃的內側 z；dir＝洗手盆朝向（+1 往 +z、-1 往 -z）；back＝背面顏色 [色, 夜光] */
+  function basin(x,wall,dir,back){
+    var zc=wall+dir*.16;
+    box(s(.5),s(2.1),s(.3),WH,s(x),s(1.05),s(zc),{part:"fixture"});                                  /* 立柱 */
+    box(s(.5),s(2.05),s(.02),back[0],s(x),s(1.03),s(wall+dir*.005),{glow:back[1],part:"fixture"});
+    box(s(.44),s(.9),s(.02),0xdfe6ea,s(x),s(1.5),s(zc+dir*.16),{mirror:true,part:"fixture"});       /* 鏡子 */
+    box(s(.46),s(.16),s(.42),WH,s(x),s(.82),s(zc+dir*.35),{part:"fixture"});                         /* 洗手盆 */
+    box(s(.5),s(.14),s(.18),0xe6e4de,s(x),s(2.03),s(zc+dir*.24),{part:"fixture"});                    /* 燈箱 */
+  }
+  var BLUE=[0x4f7fc4,0x4a78c0],RED=[0xd0574f,0xc4554c];
+  basin(-2.6,-4.16,1,BLUE);basin(-1.5,-4.16,1,BLUE);     /* 男廁洗手間：後牆，背面藍色 */
+  basin(3.05,.55,-1,RED);basin(3.95,.55,-1,RED);         /* 女廁洗手間：前牆，背面紅色 */
 
   /* 屋頂：上下兩片曲面（下片在夜晚被照亮） */
-  function roofSurf(off,down){var NX=28,NZ=26,pos=[],idx=[],i,j,x,z;
+  function roofSurf(off,down){var NX=48,NZ=44,pos=[],idx=[],i,j,x,z;
     for(j=0;j<=NZ;j++)for(i=0;i<=NX;i++){x=-RX+2*RX*i/NX;z=-RZ+2*RZ*j/NZ;pos.push(s(x),s(roofH(x,z)+off),s(z));}
     for(j=0;j<NZ;j++)for(i=0;i<NX;i++){var a=j*(NX+1)+i,b=a+1,c=a+NX+1,d=c+1;
       if(down)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);}
     var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
-  add(roofSurf(TW,false),WH,0,0,0);
-  add(roofSurf(0,true),0xf1eee4,0,0,0,{glow:0x6a5636});
+  add(roofSurf(TW,false),WH,0,0,0,{part:"roof"});
+  add(roofSurf(0,true),0xf1eee4,0,0,0,{glow:0x6a5636,part:"roof"});
 
-  /* 高側窗：每個方盒頂上一圈霧面玻璃，頂邊貼著屋頂 */
-  function band(x0,z0,x1,z1){var N=8,pos=[],idx=[],i,x,z;
+  /* 高側窗：每個方盒頂上一圈霧面玻璃，頂邊貼著屋頂（中央高、兩端低，呈山牆形） */
+  function band(x0,z0,x1,z1){var N=12,pos=[],idx=[],i,x,z;
     for(i=0;i<=N;i++){x=x0+(x1-x0)*i/N;z=z0+(z1-z0)*i/N;pos.push(s(x),s(H),s(z),s(x),s(roofH(x,z)-.03),s(z));}
     for(i=0;i<N;i++){var a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}
     var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
-    add(g,GLASS,0,0,0,{op:night?.82:.5,glow:WARM});}
+    add(g,GLASS,0,0,0,{op:night?.82:.5,glow:WARM,part:"glass"});}
   BOXES.forEach(function(b){
     band(b[0],b[1],b[2],b[1]);band(b[2],b[1],b[2],b[3]);band(b[2],b[3],b[0],b[3]);band(b[0],b[3],b[0],b[1]);
     [[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]].forEach(function(c){   /* 玻璃帶四角的細柱 */
-      var top=roofH(c[0],c[1]);box(s(.07),s(top-H),s(.07),WH,s(c[0]),s((H+top)/2),s(c[1]));});});
+      var top=roofH(c[0],c[1]);box(s(.07),s(top-H),s(.07),WH,s(c[0]),s((H+top)/2),s(c[1]),{part:"wall"});});});
 
-  /* 街道側：男廁入口前的 L 形綠色霧面玻璃屏，旁邊一根不鏽鋼柱撐到屋頂 */
-  var GR=0xb4d2c6,gop=night?.7:.55;
-  box(s(.04),s(2.4),s(1.3),GR,s(-3.95),s(1.22),s(-2.25),{op:gop,glow:0x9cc9b8});
-  box(s(.75),s(2.4),s(.04),GR,s(-3.58),s(1.22),s(-1.62),{op:gop,glow:0x9cc9b8});
-  var px=-4.15,pz=-1.45;cyl(s(.045),s(.045),s(roofH(px,pz)),0xc9ccce,s(px),s(roofH(px,pz)/2),s(pz),{},10);
+  /* 男廁洗手間玻璃盒前角的不鏽鋼柱，撐到屋頂 */
+  var px=-3.45,pz=-1.42;cyl(s(.045),s(.045),s(roofH(px,pz)),0xc9ccce,s(px),s(roofH(px,pz)/2),s(pz),{part:"wall"},10);
 
-  /* 公園側右邊：透出紅色門板的霧面玻璃盒 */
-  box(s(1.8),s(2.5),s(1.9),0xeadcd6,s(3.9),s(1.27),s(1.7),{op:night?.62:.45,glow:0xf3d6c8});
-  box(s(.6),s(2.0),s(.03),0xb04a42,s(3.5),s(1.05),s(2.4),{glow:0xa8443a});
-  box(s(.6),s(2.0),s(.03),0xb04a42,s(4.3),s(1.05),s(2.4),{glow:0xa8443a});
+  /* 無障礙盒右側牆腳的長椅：座面＋從牆面往外撇出的靠背 */
+  box(s(.46),s(.42),s(1.9),WH,s(2.57),s(.21),s(3.35),{part:"site"});
+  box(s(.04),s(.95),s(1.9),WH,s(2.44),s(.86),s(3.35),{rz:.22,part:"site"});
 
-  /* 無障礙盒右前角的長椅：座面與後傾的靠背 */
-  box(s(1.1),s(.42),s(.48),WH,s(2.9),s(.21),s(4.12));
-  box(s(1.1),s(1.0),s(.05),WH,s(2.9),s(.92),s(3.86),{rx:-.28});
-
-  /* 中央的圓（平面圖上的圓，用途不明） */
-  cyl(s(.57),s(.57),s(.8),k.CONCRETE,0,s(.4),0,{},24);
+  /* 中庭：白色碎石圓圈裡的一棵細樹（平面圖中央的圓） */
+  cyl(s(.57),s(.57),s(.06),0xf2f1ec,0,s(.03),0,{part:"site"},24);
+  cyl(s(.035),s(.05),s(2.6),0x8a8073,0,s(1.3),0,{part:"plant"},8);
 
   /* 牆上的小壁燈 */
-  [[-3.4,2.25,3.03],[.35,2.25,4.43],[-4.8,2.25,1.1]].forEach(function(p){box(s(.14),s(.14),s(.08),0xf6eedc,s(p[0]),s(p[1]),s(p[2]),{glow:0xffc46b});});
+  [[-3.4,2.1,3.03],[.35,2.1,4.43],[-4.8,2.1,1.1]].forEach(function(p){box(s(.14),s(.14),s(.08),0xf6eedc,s(p[0]),s(p[1]),s(p[2]),{glow:0xffc46b,part:"wall"});});
 }});
