@@ -163,7 +163,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
 /* end */
 #end{border-top:1px solid var(--ink);margin-top:40px;padding:40px 0 60px;display:flex;flex-direction:column;gap:18px}
 #end h2{font-family:var(--display);font-size:22px;letter-spacing:.14em;margin:0}
-.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}
+.book{display:block}
 .cell{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:11px;color:var(--muted);line-height:1.3;background:none;border:0;padding:0}
 .cell .box{width:56px;height:56px;border:1px dashed var(--rule);border-radius:6px;padding:7px;color:var(--rule)}
 .cell .box svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -175,6 +175,17 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
 .cert .who{font-family:var(--display);font-size:22px;border-bottom:1px solid var(--ink);padding:0 20px 2px;min-width:8em}
 .cert p{margin:0;font-variant-numeric:tabular-nums}
 .cert svg{width:100%;max-width:380px;height:auto}
+@keyframes flash{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
+.slot.flash::after{content:"";position:absolute;inset:0;background:#fff;pointer-events:none;animation:flash .7s ease-out forwards;z-index:1}
+@media (prefers-reduced-motion:reduce){.slot.flash::after{animation:none;opacity:0}}
+.mn{width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+.moon .mn{width:18px;height:18px;margin:0;vertical-align:0}
+#snd{position:absolute;right:12px;top:10px;z-index:2;background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:2px 9px;font-size:12px;color:var(--ink);cursor:pointer}
+#snd[aria-pressed=false]{color:var(--muted);text-decoration:line-through}
+.ringwrap{max-width:420px;margin:0 auto}
+.ringwrap svg{width:100%;height:auto;display:block;background:var(--panel)}
+.ringwrap .sl{cursor:pointer}
+.frrow{display:flex;gap:14px;justify-content:center;margin:14px 0 0}
 .locked{border:1px dashed var(--rule);padding:22px 16px;text-align:center;color:var(--muted)}
 .field{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .field input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:2px;padding:6px 10px;flex:1;min-width:0}
@@ -245,6 +256,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
   <svg id="mapA" role="img" aria-label="澀谷區示意地圖"></svg>
   <svg id="mapB" role="img" aria-label="淺草、隅田川一帶示意地圖" hidden></svg>
   <div id="chip"></div>
+  <button id="snd" aria-pressed="true" aria-label="聲音">聲</button>
   <div id="stand" aria-hidden="true"></div>
   <div id="deskview" hidden><button class="btn" id="dv-x">回到地圖</button><iframe title="透明廁所精細模型"></iframe></div>
 </div></div>
@@ -260,7 +272,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.08e
   <div class="about"><h2>關於這件作品</h2>
   <p>澀谷區有十七間由建築師與設計師重新設計的公共廁所。這一頁把它們排成一趟巡禮，從西北的笹塚走到東南的廣尾，最後繞去下町，看電影《PERFECT DAYS》裡的幾個地方。</p>
   <p class="how">說法借自四國遍路：每一間是一「番」，全部走完叫「結願」，徒步巡畢十七箇所，身心通暢。這裡只是比喻，和宗教無關。</p>
-  <p class="how">每到一站，模型是白的。拖著它轉一圈，擦出顏色，就會蓋上章。清掃也是參拜。點「走進去看看」可以看照片、細看模型、切換白天與夜晚，以及創作者的資料。電腦上可以用鍵盤左右鍵換站。</p></div>
+  <p class="how">每到一站，拖著模型轉一圈：顏色褪成白，白再化成透明，各敲一聲木魚；轉滿一圈，磬響，建築散開又合起來，回到原來的顏色，蓋上章。清掃也是參拜。點「走進去看看」可以看照片、細看模型、切換白天與夜晚，以及創作者的資料。電腦上可以用鍵盤左右鍵換站。</p></div>
   <div class="dev"><span>試作工具</span><button class="btn quiet" id="fill">直接蓋滿 17 站</button><button class="btn quiet" id="reset">全部重來</button></div>
   <p class="foot">非官方作品，與 THE TOKYO TOILET 計畫、淺草寺及電影製作方無關。地圖是手繪示意，點位依官方網站所列地址定位。站與站之間的步行路線是示意，不是真實街道。這一頁還在製作中，多數站的說明與模型會陸續補上。模型只是粗略量體。照片為作者現場拍攝。</p>
 </div>
@@ -383,11 +395,11 @@ try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.st)s
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function count(){return Object.keys(state.st).length;}
 var night=false,active=null,turn={},lockSeen={},TWO=Math.PI*2;
-function ready(n){if(!(typeof THREE!=="undefined"&&st3.ok))return true;return (turn[n]||0)>=TWO&&(S[n-1].t!=="ban"||lockSeen[n]);}
+function ready(n){if(!(typeof THREE!=="undefined"&&st3.ok))return true;return (turn[n]||0)>=TWO&&!!finDone[n]&&(S[n-1].t!=="ban"||lockSeen[n]);}
 function setRing(n){var hn=$("hint"+n),dn=!!state.st[n],gl=typeof THREE!=="undefined"&&st3.ok,p=dn?1:Math.min(1,(turn[n]||0)/TWO);
  if(gl&&st3.key===n)updTrack(p);
  if(!hn)return;var ban=S[n-1].t==="ban";
- hn.textContent=dn||!gl?"":p<1?"清掃：拖著模型轉一圈，把它擦出顏色。":ban&&!lockSeen[n]?(wide()?"擦好了。點其中一間，進去上鎖。":"擦好了。點其中一間，進去上鎖。"):"參拜完成，可以蓋章了。";}
+ hn.textContent=dn||!gl?"":p<1?"清掃：拖著模型轉一圈。":ban&&!lockSeen[n]?(wide()?"擦好了。點其中一間，進去上鎖。":"擦好了。點其中一間，進去上鎖。"):"";}
 /* 腳下的圓：虛線是還沒走過的路，實線是走過的路，小點是你 */
 function updTrack(p){var T=st3.track;if(!T)return;
  if(T.arc){T.g.remove(T.arc);T.arc.geometry.dispose();T.arc=null;}
@@ -492,23 +504,45 @@ function build(){var h="";
 function acts(){
  S.forEach(function(s){var el=$("s"+s.n).querySelector(".acts"),dn=state.st[s.n],h='';var op=$("s"+s.n).classList.contains("open");
     h+='<button class="btn enter" data-inner="'+s.n+'" aria-expanded="'+op+'">'+(op&&wide()?'收起':'走進去看看')+(state.seen&&state.seen[s.n]?' ・':'')+'</button>';
-  h+=dn?'<span class="stamped">'+dn+' 已清掃</span>':((typeof THREE!=="undefined"&&st3.ok)?'':'<button class="btn" data-stamp="'+s.n+'">我已繞行</button>');
+  h+=dn?'<span class="stamped">'+moonIcon(dn)+season(dn)+'　已清掃</span>':((typeof THREE!=="undefined"&&st3.ok)?'':'<button class="btn" data-stamp="'+s.n+'">我已繞行</button>');
   el.innerHTML=h;
   var slot=$("s"+s.n).querySelector(".slot");slot.classList.toggle("night",night);var sm=slot.querySelector(".sealmark");if(dn&&!sm){sm=document.createElement("span");sm.className="sealmark";sm.innerHTML=svgi(s.t);slot.appendChild(sm);}if(!dn&&sm)sm.remove();
-  slot.querySelector(".tag").textContent=night?"夜晚":"白天";var mo=slot.querySelector(".moon");if(mo){mo.dataset.night=night?"0":"1";mo.setAttribute("aria-pressed",night);mo.setAttribute("aria-label",night?"回到白天":"看夜晚的樣子");mo.innerHTML=night?SUN:MOON;}setRing(s.n);});
+  slot.querySelector(".tag").textContent=night?"夜晚":"白天";var mo=slot.querySelector(".moon");if(mo){mo.dataset.night=night?"0":"1";mo.setAttribute("aria-pressed",night);mo.setAttribute("aria-label",night?"回到白天":"看夜晚的樣子");mo.innerHTML=night?SUN:moonIcon(new Date());}setRing(s.n);});
  F.forEach(function(f){var dn=state.fr[f.id];$(f.id).querySelector(":scope > .acts").innerHTML=dn?'<span class="stamped" style="color:var(--ink)">已收下這一格　'+dn+'</span>':'<button class="btn" data-frame="'+f.id+'">收下這一格底片</button>';});
 }
 function chip(){var t=active&&active.s?"第 <b>"+active.s.n+"</b> 番":active&&active.f?"番外":"全圖";$("chip").innerHTML=t+"　已蓋 "+count()+" / 17";}
-function book(){var h="";
- S.forEach(function(s){var dn=state.st[s.n];h+='<button class="cell'+(dn?' done':'')+'" data-go="s'+s.n+'"><span class="box">'+svgi(s.t)+'</span>第'+KAN[s.n]+'番<br>'+s.zh+'</button>';});
+/* 納經軸：十七枚朱印排成一個圓，中央結願。還沒掃完時，它就是進度 */
+function vt(x,y,str,size,fill,font){var h="",k=0;for(var i=0;i<str.length;i++){var ch=str[i];if(ch!=="　")h+='<text x="'+x+'" y="'+(y+k*size*1.22).toFixed(1)+'" font-size="'+size+'" fill="'+fill+'" font-family="'+font+'" text-anchor="middle">'+ch+'</text>';k+=ch==="　"?.6:1;}return h;}
+function ringSVG(){var ink=css("--ink"),seal=css("--seal"),mu=css("--muted"),rule=css("--rule"),pan=css("--panel"),fd=css("--display").replace(/"/g,"'"),n=count(),cx=180,cy=238,R=112,h="";
+ h+='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" id="jiku"><rect width="360" height="500" fill="'+pan+'"/><rect x="6.5" y="6.5" width="347" height="487" fill="none" stroke="'+ink+'"/><rect x="11.5" y="11.5" width="337" height="477" fill="none" stroke="'+ink+'" stroke-width=".6"/>';
+ h+='<text x="180" y="48" text-anchor="middle" font-size="16" letter-spacing="3" fill="'+ink+'" font-family="'+fd+'">東京公廁十七箇所</text><text x="180" y="66" text-anchor="middle" font-size="9.5" letter-spacing="2" fill="'+mu+'" font-family="'+fd+'">東京公共トイレ十七箇所</text>';
+ h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+rule+'" stroke-width=".7"/>';
+ S.forEach(function(st,i){var a=(-90+i*360/17)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),dn=!!state.st[st.n],rot=((i*37)%9)-4;
+  h+='<g class="sl" data-go="s'+st.n+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+(dn?rot:0)+')"><rect x="-16" y="-16" width="32" height="32" rx="4" fill="'+pan+'" stroke="'+(dn?seal:rule)+'" stroke-width="'+(dn?1.7:1)+'"'+(dn?'':' stroke-dasharray="3 3"')+'/>'+
+   '<g transform="translate(-11.5,-12) scale(.575)" fill="none" stroke="'+(dn?seal:rule)+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+ICON[st.t]+'</g></g>';});
+ if(n>=17){h+='<text x="180" y="228" text-anchor="middle" font-size="42" fill="'+ink+'" font-family="'+fd+'" font-weight="700">結</text><text x="180" y="276" text-anchor="middle" font-size="42" fill="'+ink+'" font-family="'+fd+'" font-weight="700">願</text>';
+  h+='<text id="jk-name" x="180" y="306" text-anchor="middle" font-size="14" letter-spacing="2" fill="'+ink+'" font-family="'+fd+'">'+(state.name||"").replace(/[<&>]/g,"")+'</text>';}
+ else h+='<text x="180" y="244" text-anchor="middle" font-size="34" fill="'+ink+'" font-family="'+fd+'">'+(n?KAN[n]:"〇")+'</text><text x="180" y="266" text-anchor="middle" font-size="11" letter-spacing="2" fill="'+mu+'" font-family="'+fd+'">／十七</text>';
+ h+=vt(336,176,"色即是空　空即是色",10.5,n>=17?ink:mu,fd);
+ var ds=Object.keys(state.st).map(function(k){return toDate(state.st[k]);}).sort(function(a,b){return a-b;});
+ if(ds.length){var a0=term(ds[0])+moonName(ds[0]),a1=term(ds[ds.length-1])+moonName(ds[ds.length-1]);
+  if(n>=17&&a0!==a1){h+=vt(37,196,"始於"+a0,10.5,ink,fd)+vt(22,196,"結於"+a1,10.5,ink,fd);}else h+=vt(26,196,(n>=17?"":"始於")+a0,10.5,n>=17?ink:mu,fd);}
+ var fr=Object.keys(state.fr).length,ft=[];if(state.omi)ft.push("觀音籤　第"+state.omi.no+"番　"+state.omi.luck);if(fr)ft.push("番外底片　"+fr+"／3");
+ if(ft.length)h+='<text x="180" y="'+(n>=17?446:452)+'" text-anchor="middle" font-size="10.5" letter-spacing="1.5" fill="'+mu+'" font-family="'+fd+'">'+ft.join("　・　")+'</text>';
+ if(n>=17)h+='<text x="180" y="468" text-anchor="middle" font-size="10" letter-spacing="1.5" fill="'+ink+'" font-family="'+fd+'">徒步巡畢十七箇所，特此為證</text>';
+ return h+'</svg>';}
+function saveJiku(){var sv=$("jiku");if(!sv)return;var xml=new XMLSerializer().serializeToString(sv),img=new Image(),u=URL.createObjectURL(new Blob([xml],{type:"image/svg+xml;charset=utf-8"}));
+ img.onload=function(){var c=document.createElement("canvas");c.width=1080;c.height=1500;c.getContext("2d").drawImage(img,0,0,1080,1500);URL.revokeObjectURL(u);
+  c.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="tokyo-toilets-17.png";document.body.appendChild(a);a.click();a.remove();});};img.src=u;}
+function book(){var h='<div class="ringwrap">'+ringSVG()+'</div><div class="frrow">';
  F.forEach(function(f){var dn=state.fr[f.id];h+='<button class="cell fr'+(dn?' done':'')+'" data-go="'+f.id+'"><span class="box">'+svgi(f.id)+'</span>番外<br>'+f.zh+'</button>';});
- $("book").innerHTML=h;
+ $("book").innerHTML=h+'</div>';
  var n=count(),c=$("cert");
- if(n<17){c.innerHTML='<div class="locked">還差 '+(17-n)+' 站。蓋滿 17 枚章，結願證會出現在這裡。番外的底片和籤不影響結願。</div>';return;}
- var fr=Object.keys(state.fr).length,mini='<svg viewBox="0 0 '+W+' '+H+'"><polyline points="'+pts(BA,S.map(function(s){return [s.lat,s.lng];}))+'" fill="none" stroke="'+css("--ink")+'" stroke-width="1.5"/>'+S.map(function(s){var p=px(BA,s.lat,s.lng);return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5" fill="'+css("--seal")+'"/>';}).join("")+'</svg>';
- c.innerHTML='<div style="display:flex;flex-direction:column;gap:12px"><div class="field"><label for="nm">證書上的名字</label><input id="nm" maxlength="20" placeholder="輸入名字"></div><div class="cert"><p>東京公廁十七箇所<br><span lang="ja">東京公共トイレ十七箇所</span></p><h3>結願證</h3><div class="who" id="who">　</div><p>徒步巡畢十七箇所，特此為證。<br><span lang="ja">十七箇所を歩いて巡り終えたことを、ここに証します。</span></p>'+mini+'<p>番外底片 '+fr+' / 3'+(state.omi?'　觀音籤 第'+state.omi.no+'番 '+state.omi.luck:'')+'</p><p>'+today()+'</p></div><p class="foot">要保存可以直接截圖。</p></div>';
- var nm=$("nm");nm.value=state.name||"";$("who").textContent=state.name||"　";
- nm.addEventListener("input",function(){state.name=this.value;save();$("who").textContent=this.value||"　";});
+ if(n<17){c.innerHTML='<div class="locked">還差 '+(17-n)+' 站。十七枚朱印繞滿一圈，中央就是「結願」。番外的底片和籤不影響結願。</div>';return;}
+ c.innerHTML='<div style="display:flex;flex-direction:column;gap:12px"><div class="field"><label for="nm">寫在中央的名字</label><input id="nm" maxlength="20" placeholder="輸入名字"></div><p><button class="btn" id="savejk">存成圖片</button></p><p class="foot">也可以直接截圖。存下來的圖片字體可能和畫面上略有不同。</p></div>';
+ var nm=$("nm");nm.value=state.name||"";
+ nm.addEventListener("input",function(){state.name=this.value;save();var t=$("jk-name");if(t)t.textContent=this.value;});
+ $("savejk").addEventListener("click",saveJiku);
 }
 
 /* omikuji：籤號 1 到 100。目前只有第一番的籤詩與吉凶經過校對，其餘僅示意。 */
@@ -557,7 +591,7 @@ function initGL(){if(!st3.ok||st3.r)return;try{var cv=$("cv");
   function hit(e){if(!st3.glass.length||!st3.grp)return null;var r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,st3.cam);var hs=ray.intersectObjects(st3.glass,false);return hs.length?hs[0].object.userData.i:null;}
   var ptrs={},pinch0=0,dist0=0,ly=0,lt=0;
   cv.addEventListener("pointerdown",function(e){ptrs[e.pointerId]=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId);}catch(_){}
-   st3.drag=true;st3.inertia=0;lx=e.clientX;ly=e.clientY;lt=performance.now();dx0=e.clientX;dy0=e.clientY;t0=lt;st3.idle=lt+1e9;st3.pxr=TWO/Math.max(200,cv.getBoundingClientRect().width*.85);
+   st3.drag=true;st3.inertia=0;lx=e.clientX;ly=e.clientY;lt=performance.now();dx0=e.clientX;dy0=e.clientY;t0=lt;st3.idle=lt+1e9;st3.pxr=TWO/Math.max(130,cv.getBoundingClientRect().width*.5);ac();
    var k=Object.keys(ptrs);if(k.length===2){var a=ptrs[k[0]],b=ptrs[k[1]];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);dist0=st3.view.dist;}});
   cv.addEventListener("wheel",function(e){if(st3.mode!=="in")return;e.preventDefault();st3.view.dist=Math.max(4,Math.min(24,st3.view.dist*(1+e.deltaY*.0012)));placeCam();},{passive:false});
   cv.addEventListener("pointerup",function(e){if(Math.abs(e.clientX-dx0)<6&&Math.abs(e.clientY-dy0)<6&&performance.now()-t0<500){var i=hit(e);if(i!==null)lockBooth(i);}});
@@ -589,7 +623,7 @@ function doStamp(n){if(state.st[n])return;state.st[n]=today();save();
  var slot=$("s"+n).querySelector(".slot");
  var m=document.createElement("span");m.className="sealmark fresh";m.innerHTML=svgi(S[n-1].t);slot.appendChild(m);
  acts();drawA();chip();book();setRing(n);toast(count()===17?"十七箇所全部清掃完成，結願證在頁尾":"第"+KAN[n]+"番 "+S[n-1].zh+"　清掃完成");}
-function spin(d,free){if(!st3.grp)return;st3.grp.rotation.y+=d;var n=st3.key;if(free||!n||state.st[n]||st3.mode==="in")return;var was=ready(n);turn[n]=(turn[n]||0)+Math.abs(d);wipeMark(n);setRing(n);if(!was&&ready(n))doStamp(n);}
+function spin(d,free){if(!st3.grp)return;st3.grp.rotation.y+=d;var n=st3.key;if(free||!n||state.st[n]||st3.mode==="in")return;var was=ready(n);turn[n]=(turn[n]||0)+Math.abs(d);setRing(n);}
 /* 透明廁所：點一間＝進去關門上鎖。玻璃霧化，指示燈轉紅；霧化完成時蓋章，幾秒後開鎖走出來。 */
 function lockBooth(i){var n=st3.key;if(!n||!st3.glass.length||st3.busy)return;st3.busy=true;var key=n;
  st3.fT[i]=1;if(st3.ind[i])st3.ind[i].material.color.set(0xd2352a);
@@ -613,19 +647,47 @@ function tiltTick(){tilt.raf=0;var want=tiltWant(),tx=want?54:0,tz=want?-st3.grp
  el.style.transform="perspective(800px) rotateX("+tilt.x.toFixed(2)+"deg) rotateZ("+tilt.z.toFixed(4)+"rad)";
  tilt.raf=requestAnimationFrame(tiltTick);}
 function tiltKick(){if(!tilt.raf)tilt.raf=requestAnimationFrame(tiltTick);}
-/* 清掃：還沒掃過的站是白模；轉到哪一側，那一側就擦出顏色 */
-var WB=24,wiped={},WHITE3=typeof THREE!=="undefined"?new THREE.Color(0xf6f4ee):null;
-function prepWipe(g,n){st3.wipe=null;if(state.st[n]||st3.mode==="in")return;
- g.updateMatrixWorld(true);var all=new THREE.Box3().setFromObject(g),sz=all.getSize(new THREE.Vector3()),ext=Math.max(sz.x,sz.z)||1,items=[],b=new THREE.Box3(),c=new THREE.Vector3(),q=new THREE.Vector3();
- g.traverse(function(o){var m=o.material;if(!o.isMesh||!m||!m.color||m.transparent||m.isMeshBasicMaterial)return;m=o.material=m.clone();
-  b.setFromObject(o);b.getCenter(c);b.getSize(q);var big=Math.max(q.x,q.z)>ext*.55||Math.hypot(c.x,c.z)<ext*.08;
-  items.push({m:m,base:m.color.clone(),map:m.map||null,bin:big?-1:Math.floor(((Math.atan2(c.x,c.z)+TWO)%TWO)/TWO*WB)%WB,a:0});
-  m.map=null;m.color.copy(WHITE3);m.needsUpdate=true;});
+/* 清掃一圈：色 → 白模（木魚）→ 透明（木魚）→ 轉滿（磬，夜裡是鼓）炸開成分解圖，再合回彩色 */
+var WHITE3=typeof THREE!=="undefined"?new THREE.Color(0xf6f4ee):null,stage={},finDone={};
+function prepWipe(g,n){st3.wipe=null;st3.fin=null;if(state.st[n]||finDone[n]||st3.mode==="in")return;
+ g.updateMatrixWorld(true);var all=new THREE.Box3().setFromObject(g),sz=all.getSize(new THREE.Vector3()),ext=Math.max(sz.x,sz.z)||1,items=[],b=new THREE.Box3(),c=new THREE.Vector3(),m3=new THREE.Matrix3(),m4=new THREE.Matrix4();
+ g.traverse(function(o){var m=o.material;if(!o.isMesh||!m||!m.color||st3.glass.indexOf(o)>=0||m.isMeshBasicMaterial)return;m=o.material=m.clone();
+  b.setFromObject(o);b.getCenter(c);var part=ToiletKit.partOf?ToiletKit.partOf(o):null,rad=new THREE.Vector3(c.x,0,c.z),rl=rad.length(),off=new THREE.Vector3();
+  if(rl>ext*.04)rad.multiplyScalar(1/rl);else rad.set(0,0,0);
+  if(part==="roof")off.set(0,ext*.55,0);else if(part==="wall"||part==="glass")off.copy(rad).multiplyScalar(ext*.38);else if(part==="plant")off.copy(rad).multiplyScalar(ext*.5);
+  else if(part==="inner")off.copy(rad).multiplyScalar(ext*.12).setY(ext*.12);else if(part==="floor"||part==="site"||part==="fixture")off.set(0,0,0);
+  else off.copy(rad).multiplyScalar(ext*.34).setY(Math.max(0,c.y-sz.y*.35)*.9);
+  if(o.parent&&o.parent.isMesh)off.set(0,0,0);else if(o.parent){m3.setFromMatrix4(m4.copy(o.parent.matrixWorld).invert());off.applyMatrix3(m3);}
+  items.push({o:o,m:m,base:m.color.clone(),map:m.map||null,op:m.opacity,tr:m.transparent,dw:m.depthWrite,em:m.emissive?m.emissive.clone():null,home:o.position.clone(),off:off});});
  st3.wipe=items;}
-function wipeMark(n){var w=wiped[n]||(wiped[n]=[]),i=Math.floor((((-st3.grp.rotation.y)%TWO)+TWO)%TWO/TWO*WB);for(var j=-3;j<=3;j++)w[(i+j+WB)%WB]=1;}
-function wipeStep(dt){var W=st3.wipe,n=st3.key;if(!W||!n)return;var dn=!!state.st[n],p=Math.min(1,(turn[n]||0)/TWO),w=wiped[n]||[],k=Math.min(1,dt*5);
- for(var i=0;i<W.length;i++){var it=W[i],t=dn?1:(it.bin<0?p:(w[it.bin]?1:0));if(Math.abs(t-it.a)<.002&&it.a===t)continue;it.a+=(t-it.a)*k;if(Math.abs(t-it.a)<.004)it.a=t;
-  it.m.color.copy(WHITE3).lerp(it.base,it.a);var on=it.a>.5;if(it.map&&on!==!!it.m.map){it.m.map=on?it.map:null;it.m.needsUpdate=true;}}}
+function wipeSet(w,t,x){var W=st3.wipe;for(var i=0;i<W.length;i++){var it=W[i],m=it.m;m.color.copy(it.base).lerp(WHITE3,w);if(it.em)m.emissive.copy(it.em).multiplyScalar(1-w);
+  var mp=w<.5?it.map:null;if(mp!==m.map){m.map=mp;m.needsUpdate=true;}
+  var tr=t>.001||it.tr;if(tr!==m.transparent){m.transparent=tr;m.needsUpdate=true;}m.opacity=it.op+(Math.min(it.op,.07)-it.op)*t;m.depthWrite=t>.5?false:it.dw;
+  it.o.position.copy(it.home).addScaledVector(it.off,x);}}
+function wipeStep(dt){var W=st3.wipe,n=st3.key;if(!W||!n)return;var F=st3.fin;
+ if(F){F.t+=dt;var a=.5,h=.4,bk=.6,x,q;if(F.t<a){q=F.t/a;x=1-Math.pow(1-q,3);wipeSet(1,1,x);}else if(F.t<a+h){wipeSet(1,1,1);}
+  else if(F.t<a+h+bk){q=(F.t-a-h)/bk;q=q*q*(3-2*q);wipeSet(1-q,1-q,1-q);}
+  else{wipeSet(0,0,0);st3.fin=null;st3.wipe=null;finDone[n]=1;if(ready(n))doStamp(n);else setRing(n);}return;}
+ var p=Math.min(1,(turn[n]||0)/TWO),sg=p>=2/3?2:p>=1/3?1:0;if(sg>(stage[n]||0)){stage[n]=sg;knock();}
+ wipeSet(Math.min(1,p*3),Math.max(0,Math.min(1,p*3-1)),0);
+ if(p>=1&&!state.st[n]){st3.fin={t:0};gong();var sl=$("s"+n).querySelector(".slot");sl.classList.remove("flash");void sl.offsetWidth;sl.classList.add("flash");}}
+/* 聲音：都用程式合成，不放音檔 */
+var AC=null;function ac(){if(state.mute)return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){AC=null;}return AC;}
+function tone(c,type,f0,f1,dur,vol,t0){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(t0||0);o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function knock(){var c=ac();if(!c)return;tone(c,"triangle",640,560,.11,.5);tone(c,"sine",320,290,.16,.35);tone(c,"square",1280,900,.03,.08);}
+function gong(){var c=ac();if(!c)return;if(night){tone(c,"sine",105,52,.9,.9);tone(c,"triangle",150,60,.35,.4);tone(c,"sine",210,90,.12,.25);return;}
+ var f=1046;tone(c,"sine",f,f,3.2,.34);tone(c,"sine",f*2.76,f*2.76,2.1,.14);tone(c,"sine",f*5.4,f*5.4,1.1,.07);tone(c,"sine",f*1.005,f*1.005,3.2,.12);tone(c,"triangle",f*8.9,f*8.9,.25,.04);}
+/* 節氣與月相：頁面上不寫日期 */
+var TERMS=["春分","清明","穀雨","立夏","小滿","芒種","夏至","小暑","大暑","立秋","處暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至","小寒","大寒","立春","雨水","驚蟄"];
+function toDate(v){if(v instanceof Date)return v;var m=String(v).split(".");return new Date(+m[0],(+m[1]||1)-1,+m[2]||1,12);}
+function jd(d){return d.getTime()/86400000+2440587.5;}
+function term(d){var n=jd(toDate(d))-2451545,L=280.460+.9856474*n,g=(357.528+.9856003*n)*Math.PI/180,l=((L+1.915*Math.sin(g)+.020*Math.sin(2*g))%360+360)%360;return TERMS[Math.floor(l/15)];}
+function moonF(d){var a=((jd(toDate(d))-2451550.26)%29.530588853+29.530588853)%29.530588853;return a/29.530588853;}
+function moonName(d){var f=moonF(d);return f<.03||f>.97?"新月":f<.22?"蛾眉月":f<.28?"上弦月":f<.47?"盈凸月":f<.53?"滿月":f<.72?"虧凸月":f<.78?"下弦月":"殘月";}
+function moonIcon(d,sz){var f=moonF(d),R=6,rx=(R*Math.abs(Math.cos(2*Math.PI*f))).toFixed(2),wax=f<.5,gib=f>.25&&f<.75,so=wax?1:0,si=wax?(gib?1:0):(gib?0:1);
+ return '<svg class="mn" viewBox="-8 -8 16 16"'+(sz?' width="'+sz+'" height="'+sz+'"':'')+'><circle r="6.4" fill="none" stroke="currentColor" stroke-width=".8"/><path fill="currentColor" d="M0 -'+R+'A'+R+' '+R+' 0 0 '+so+' 0 '+R+'A'+rx+' '+R+' 0 0 '+si+' 0 -'+R+'z"/></svg>';}
+function season(d){return term(d)+"　"+moonName(d);}
 
 /* active section */
 var secs=[];
@@ -700,7 +762,7 @@ function closeDesk(){var dv=$("deskview");if(dv.hidden)return;dv.hidden=true;dv.
 var tt=0;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on");},2200);}
 function wide(){return window.matchMedia("(min-width: 900px)").matches;}
 function go(id){var el=$(id);if(!el)return;var y=el.getBoundingClientRect().top+window.pageYOffset-(wide()?24:$("stick").offsetHeight+10);window.scrollTo({top:y,behavior:reduce?"auto":"smooth"});}
-document.addEventListener("click",function(e){
+document.addEventListener("click",function(e){if(e.target.id==="snd"){state.mute=!state.mute;save();e.target.setAttribute("aria-pressed",!state.mute);if(!state.mute)knock();return;}
   var t=e.target.closest("[data-go],[data-night],[data-lock],[data-stamp],[data-frame],[data-inner],[data-walk]");if(e.target.id==="dv-x"){closeDesk();return;}if(e.target===$("sheetback")||e.target.closest("#sh-x")){closeInner();return;}if(!t)return;
  if(t.dataset.inner){if(wide()){var sec=$("s"+t.dataset.inner);sec.classList.toggle("open");if(!state.seen)state.seen={};state.seen[t.dataset.inner]=1;save();acts();return;}openInner(+t.dataset.inner);return;}
  if(t.dataset.walk){openDesk(+t.dataset.walk);return;}
@@ -715,7 +777,7 @@ $("reset").addEventListener("click",function(){turn={};lockSeen={};state={st:{},
 window.addEventListener("scroll",req,{passive:true});
 window.addEventListener("resize",function(){if(wide())closeInner();else closeDesk();applyCam();if(active&&active.s)showModel(active.s);req();});
 
-build();
+build();$("snd").setAttribute("aria-pressed",!state.mute);
 S.forEach(function(s){secs.push({el:$("s"+s.n),s:s});});F.forEach(function(f){secs.push({el:$(f.id),f:f});});
 drawA();drawB();applyCam();chip();acts();book();omi();onScroll();
 })();
