@@ -43,6 +43,10 @@ projects/tt-motor/      work page: TT 減速馬達 TT Gear Motor, a scroll story
 projects/algal-reef/    work page: 藻礁健行趣 Algal Reef Walk, a 2015 Flash app restored for the browser. The app rests on the page
                        as a still and 展開 opens it full screen; app/ holds the player (player.js, data.json, img/, snd/)
                        and also runs alone. Student names are masked (梁Ｏ夢)
+projects/chip-odyssey/  work page: 造山者 觀影評量 A Chip Odyssey, a 22-question viewing quiz for the documentary
+                       造山者—世紀的賭注. Each answer reveals a die on a line-drawn wafer; 60 or more unlocks a canvas
+                       certificate (dark or paper version, dated by solar term and moon phase as in Sky Lantern).
+                       Progress is kept in the viewer's browser only. papers/ holds the printable quiz and answer key
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
 ```
