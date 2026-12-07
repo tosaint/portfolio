@@ -204,6 +204,23 @@ ol.pass li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap
 ol.pass li.low { color: var(--ink-3); }
 ol.pass .num2 { font: 400 12px var(--mono); color: var(--ink); }
 ol.pass .vis { font: 400 11px var(--mono); color: var(--accent); }
+.seg.mode { display: flex; width: 100%; margin-bottom: 16px; }
+.seg.mode button { flex: 1; min-height: 40px; font-size: 13px; }
+.blk.wires { padding-inline: 0; }
+#swList { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 3px; }
+#swList button { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--rule); background: none; padding: 4px 8px; min-height: 34px; font: 400 13px var(--sans); color: var(--ink); cursor: pointer; }
+#swList button[aria-pressed="true"] { border-color: var(--accent); background: var(--warn-bg); }
+#swList i, .chip { flex: none; display: inline-block; width: 16px; height: 6px; border-radius: 3px; border: 1px solid rgba(0,0,0,.25); margin-right: 6px; vertical-align: middle; }
+#swList small { margin-left: auto; font: 400 10.5px var(--mono); color: var(--ink-3); white-space: nowrap; }
+table.wt tr[data-w] { cursor: pointer; }
+table.wt tr[data-w]:hover td { color: var(--accent); }
+.stg { font: 400 10.5px var(--mono); letter-spacing: .08em; padding: 1px 7px; border: 1px solid var(--rule); color: var(--ink-3); white-space: nowrap; }
+.stg.s2 { border-color: var(--ink-2); color: var(--ink); }
+details.lab summary { grid-template-columns: 3.2em minmax(0, 1fr) auto auto; }
+.gos { display: flex; flex-wrap: wrap; gap: 6px; }
+.order li.ohead { padding: 18px 0 8px; font: 500 16px var(--serif); letter-spacing: .06em; border-bottom: 1px solid var(--rule); }
+.order li.ohead small { display: block; font: 400 11px var(--mono); color: var(--ink-3); letter-spacing: .1em; }
+@media (max-width: 860px) { details.lab summary { grid-template-columns: 2.6em minmax(0, 1fr) auto auto; } }
 </style>
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
@@ -221,12 +238,14 @@ ol.pass .vis { font: 400 11px var(--mono); color: var(--accent); }
     </div>
     <div class="panel">
       <div class="pbody">
+        <div class="seg mode" id="modeSeg"><button type="button" data-m="flat" aria-pressed="true">初階 FlatSat<small>Stage 1</small></button><button type="button" data-m="cube" aria-pressed="false">進階 1U 整合<small>Stage 2</small></button></div>
         <article class="card" id="pAsm">
           <p class="num" id="sn">STEP 01 / 10</p>
           <h2 id="st"></h2>
           <ul class="parts" id="sp"></ul>
           <div class="blk how"><b>做法 · HOW</b><span id="sd"></span></div>
           <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
+          <div class="blk wires" id="swBlk" hidden><b>接線 · WIRING　點一條線，只亮那一條 Tap a wire to isolate it</b><ul id="swList"></ul></div>
           <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
           <div class="blk real"><b>真衛星 · FLIGHT</b><span id="sr"></span></div>
         </article>
@@ -343,8 +362,8 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>02 · Build order</small>安裝順序</h2>
       <div class="prose">
-        <p>由下往上疊：相機在最底層朝向地面，最重的電池放中間，通訊板靠近頂部的天線。太陽能板一封上就碰不到內部，所以排在最後，前面每一層都要先測好。點任一步回到上方的模擬器。</p>
-        <p class="e">The stack builds upward: the camera at the bottom facing the ground, the heavy cell in the middle, the radio near the antenna on top. Once the panels go on the inside is closed, so they come last and every layer is tested first. Tap a step to open it in the simulator above.</p>
+        <p>分兩個階段，跟真衛星的開發流程一樣。第一階段 FlatSat：所有模組插在兩塊麵包板上平攤在桌上，用 USB 供電，一個子系統接好、測通再接下一個。第二階段 1U 整合：換成托盤上的麵包板，由下往上疊進框架，改用電池供電；太陽能板一封上就碰不到內部，所以排在最後。點任一步回到上方的模擬器。</p>
+        <p class="e">Two stages, as flight teams work. Stage 1, the FlatSat: every module on two breadboards laid out on the bench, on USB power, one subsystem wired and tested before the next. Stage 2, the 1U: breadboards on trays stacked into the frame on battery power; once the panels go on the inside is closed, so they come last. Tap a step to open it in the simulator above.</p>
       </div>
     </div>
     <ol class="order" id="order"></ol>
@@ -354,24 +373,12 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>03 · Wiring</small>接線表</h2>
       <div class="prose">
-        <p>主控是 Arduino Nano ESP32。I2C（A4、A5）掛兩個感測器，UART（D0、D1）接相機，SPI（D10 到 D13）接 LoRa。Nano ESP32 沒有 5 V 輸入腳，VIN 建議 6 到 21 V，所以電池先升壓到 7 V 再接 VIN；另一路升到 5 V 給相機板和馬達。所有 GND 接在一起。</p>
-        <p class="e">The flight computer is an Arduino Nano ESP32. I2C (A4, A5) carries two sensors, UART (D0, D1) the camera, SPI (D10 to D13) the LoRa radio. The Nano ESP32 has no 5 V input and wants 6 to 21 V on VIN, so the cell is boosted to 7 V for VIN and separately to 5 V for the camera board and the motor driver. Every GND is joined.</p>
+        <p>初階和進階都用麵包板，所以接線完全一樣。主控是 Arduino Nano ESP32：I2C（A4、A5）掛兩個感測器，UART（D0、D1）接相機，SPI（D10 到 D13）接 LoRa。B0、B1 和 A2 是 ESP32-S3 開機用的特殊腳，全部不接，所以第四顆太陽感測器改用 A6。點表格任一列，上方的 FlatSat 會只亮那一條線。</p>
+        <p class="e">Both stages use breadboards, so the wiring is the same. The flight computer is an Arduino Nano ESP32: I2C (A4, A5) carries two sensors, UART (D0, D1) the camera, SPI (D10 to D13) the LoRa radio. B0, B1 and A2 are ESP32-S3 boot-time strapping pins and stay unused, so the fourth sun sensor moves to A6. Tap any row to light just that wire on the FlatSat above.</p>
+        <p class="e">顏色 Colours：紅 3.3 V、橘紅 5 V、黑 GND、黃 SDA、綠 SCL、藍 TX、白 RX，其他訊號用其他顏色。Red 3.3 V, orange-red 5 V, black GND, yellow SDA, green SCL, blue TX, white RX, other signals in other colours.</p>
       </div>
     </div>
-    <table><thead><tr><th>元件 Part</th><th>腳位 Pin</th><th>接到 To</th></tr></thead><tbody>
-      <tr><td>INA219 電流感測<small>Current sensor · 0x40</small></td><td class="p">SDA · SCL</td><td>A4 · A5</td></tr>
-      <tr><td>ICM-20948 九軸<small>9-axis IMU · 0x68 / 0x69</small></td><td class="p">SDA · SCL</td><td>A4 · A5（共用 shared）</td></tr>
-      <tr><td>XIAO ESP32S3 Sense<small>Camera payload · Serial0</small></td><td class="p">D6 TX · D7 RX · 5V</td><td>D0 RX · D1 TX · 5 V 升壓</td></tr>
-      <tr><td>SX1262 LoRa</td><td class="p">SCK · MISO · MOSI · NSS</td><td>D13 · D12 · D11 · D10</td></tr>
-      <tr><td>SX1262 LoRa<small>Control</small></td><td class="p">RESET · BUSY · DIO1</td><td>D9 · D8 · D7</td></tr>
-      <tr><td>DRV8833 A<small>Reaction wheel</small></td><td class="p">AIN1 · AIN2</td><td>D5 · D6</td></tr>
-      <tr><td>DRV8833 B<small>Magnetorquer coil</small></td><td class="p">BIN1 · BIN2</td><td>D3 · D4</td></tr>
-      <tr><td>MOSFET<small>Burn wire</small></td><td class="p">Gate</td><td>D2</td></tr>
-      <tr><td>光敏電阻 ×4<small>Sun sensors, 10 kΩ dividers</small></td><td class="p">+X · −X · +Y · −Y</td><td>A0 · A1 · A2 · A3</td></tr>
-      <tr><td>MT3608 A<small>Boost</small></td><td class="p">OUT 7.0 V</td><td>Nano ESP32 VIN</td></tr>
-      <tr><td>MT3608 B<small>Boost</small></td><td class="p">OUT 5.0 V</td><td>XIAO 5V · DRV8833 VM</td></tr>
-      <tr><td>電池路徑<small>Battery path</small></td><td class="p">18650 +</td><td>微動開關 NC → INA219 VIN+ → VIN− → MT3608 ×2</td></tr>
-    </tbody></table>
+    <div id="wireTable"></div>
   </section>
 
   <section class="sec">
@@ -400,8 +407,8 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>05 · Classroom labs</small>教室實驗卡</h2>
       <div class="prose">
-        <p>40 個實驗分兩批。第一批 25 個只用教室版衛星本來就有的零件，或只需要模擬器和計算機；第二批 15 個要加購一些小零件，像溫度感測器、GNSS 模組、蓋革計數器。每張卡只練一個概念：目的、器材、步驟、記錄，再用一個問題接回太空。點「看模擬器」會跳到對應的組裝步驟或軌道畫面。</p>
-        <p class="e">Forty labs in two batches. The first twenty-five need only the classroom satellite’s own parts, the simulator or a calculator; the next fifteen add a few small parts such as temperature sensors, GNSS modules and a Geiger counter. Units follow the subsystems; each card trains one idea — aim, kit, steps, record — and ends with a question that leads back to orbit. “Open in simulator” jumps to the matching build step or the orbit view.</p>
+        <p>每張卡標著「初階」或「進階」：初階在兩塊麵包板的 FlatSat 上就能做，進階要整合成 1U 方塊。有接線的卡片可以直接跳到 FlatSat，只亮那個實驗用到的線。40 個實驗分兩批。第一批 25 個只用教室版衛星本來就有的零件，或只需要模擬器和計算機；第二批 15 個要加購一些小零件，像溫度感測器、GNSS 模組、蓋革計數器。每張卡只練一個概念：目的、器材、步驟、記錄，再用一個問題接回太空。點「看模擬器」會跳到對應的組裝步驟或軌道畫面。</p>
+        <p class="e">Each card is marked Stage 1 or Stage 2: Stage 1 runs on the two-breadboard FlatSat, Stage 2 needs the integrated 1U cube. Cards with wiring jump straight to the FlatSat with only their wires lit. Forty labs in two batches. The first twenty-five need only the classroom satellite’s own parts, the simulator or a calculator; the next fifteen add a few small parts such as temperature sensors, GNSS modules and a Geiger counter. Units follow the subsystems; each card trains one idea — aim, kit, steps, record — and ends with a question that leads back to orbit. “Open in simulator” jumps to the matching build step or the orbit view.</p>
       </div>
     </div>
     <div class="labbar"><button type="button" class="btn" id="labOpen">全部展開 Expand all</button><button type="button" class="btn" id="labPrint">列印實驗卡 Print</button></div>
@@ -469,7 +476,7 @@ const STEPS = [
    real: ['真衛星用三顆反作用輪控制三個軸，磁力矩器負責幫輪子「卸載」累積的轉速，再用星追蹤儀精確定向。', 'Flight attitude control uses three wheels for three axes, magnetorquers to dump the momentum the wheels build up, and star trackers for precise pointing.'] },
  { id: 'bat', zh: '電池', en: 'Battery',
    parts: [['18650 鋰電池', '附保護板'], ['18650 電池座'], ['束帶 ×2']],
-   how: ['一顆附保護板的 18650，約 3.7 V、十幾瓦時（依容量），裝進電池座，用束帶固定在洞洞板上。它是最重的零件，放在中間讓重心靠近中心。', 'One protected 18650 cell, about 3.7 V and a little over ten watt-hours depending on capacity, in a holder strapped to the board. It is the heaviest part, so it sits mid-stack to keep the centre of mass central.'],
+   how: ['一顆附保護板的 18650，約 3.7 V、十幾瓦時（依容量），裝進電池座，用束帶固定在列印托盤上。它是最重的零件，放在中間讓重心靠近中心。', 'One protected 18650 cell, about 3.7 V and a little over ten watt-hours depending on capacity, in a holder strapped to the printed tray. It is the heaviest part, so it sits mid-stack to keep the centre of mass central.'],
    ok: ['裝上前量電壓在 3.0 到 4.2 V 之間。整疊拿起來用力搖，電池不會鬆動。', 'Before fitting, the cell reads between 3.0 and 4.2 V. Shake the stack hard and nothing moves.'],
    warn: ['買有保護板的電池，正負極絕對不能短路。若要兩顆並聯，先把電壓調到一樣再接。', 'Buy protected cells and never short the terminals. If you parallel two, match their voltages first.'],
    real: ['真衛星的電池組附加熱片：地影區很冷，鋰電池低於 0 °C 不能充電。', 'Flight packs carry heaters, because eclipse is cold and lithium cells must not charge below 0 °C.'] },
@@ -480,14 +487,14 @@ const STEPS = [
    warn: ['MT3608 出廠的輸出電壓不一定，沒調就接上可能燒掉板子。Nano ESP32 的 VIN 建議 6 到 21 V，接 5 V 不夠，它也沒有 5 V 輸入腳。', 'An MT3608 can leave the box at any voltage — connect it untrimmed and it can kill a board. The Nano ESP32 wants 6 to 21 V on VIN; 5 V is too little, and it has no 5 V input pin.'],
    real: ['真衛星的電源板同樣做 MPPT、電池保護和多路穩壓，還把每一路的電壓電流當作遙測傳回地面。', 'A flight EPS does the same MPPT, battery protection and multiple rails, and reports every rail’s voltage and current as telemetry.'] },
  { id: 'obc', zh: '主控板', en: 'Flight computer',
-   parts: [['Arduino Nano ESP32'], ['母排針 ×2']],
-   how: ['Nano ESP32 插在洞洞板的母排針上，方便拆下來更新程式。它用 I2C 讀 INA219 和九軸感測器，用 UART 跟相機溝通，用 SPI 控制 LoRa，並決定什麼時候展開天線、什麼時候拍照。', 'The Nano ESP32 sits in female headers so it can come out for reprogramming. It reads the INA219 and the IMU over I2C, talks to the camera over UART and to the LoRa radio over SPI, and decides when to deploy the antenna and when to shoot.'],
+   parts: [['Arduino Nano ESP32'], ['400 孔麵包板', '和 LoRa 同層']],
+   how: ['Nano ESP32 插在列印托盤上的 400 孔麵包板，和 FlatSat 時一樣跨在中間溝槽上，拔起來就能更新程式。為了塞進 10 公分，它和下一步的 LoRa、MOSFET 共用這一層。它用 I2C 讀 INA219 和九軸感測器，用 UART 跟相機溝通，用 SPI 控制 LoRa，並決定什麼時候展開天線、什麼時候拍照。', 'The Nano ESP32 straddles a 400-point breadboard on a printed tray, just as on the FlatSat, so it lifts out for reprogramming. To fit in 10 cm it shares this layer with the LoRa radio and MOSFET of the next step. It reads the INA219 and the IMU over I2C, talks to the camera over UART and to the LoRa radio over SPI, and decides when to deploy the antenna and when to shoot.'],
    ok: ['跑 I2C 掃描程式，要看到 0x40（INA219）和 0x68 或 0x69（ICM-20948）。', 'An I2C scan shows 0x40 (INA219) and 0x68 or 0x69 (ICM-20948).'],
    warn: ['所有 GND 要接在一起。ESP32-S3 的腳位只能接 3.3 V 訊號，不能直接接 5 V。', 'Join every GND. ESP32-S3 pins take 3.3 V signals only, never 5 V.'],
    real: ['真衛星的主控有看門狗、備援記憶體，也要防輻射造成的位元翻轉。', 'Flight computers add watchdogs, redundant memory and protection against radiation bit-flips.'] },
  { id: 'lora', zh: 'LoRa 通訊', en: 'LoRa radio',
    parts: [['SX1262 LoRa', '915 MHz 版'], ['u.FL 轉接線']],
-   how: ['LoRa 模組接在 SPI 上，設定在台灣可用的 920 到 925 MHz。它每秒只傳得了幾千個位元，所以一張照片要切成很多小封包，每包編號，掉了再補傳。', 'The LoRa module sits on SPI, set inside Taiwan’s 920 to 925 MHz band. It carries only a few thousand bits a second, so a picture goes out as many small numbered packets, with lost ones sent again.'],
+   how: ['LoRa 模組插在主控同一塊麵包板的外側，接在 SPI 上，設定在台灣可用的 920 到 925 MHz。它每秒只傳得了幾千個位元，所以一張照片要切成很多小封包，每包編號，掉了再補傳。', 'The LoRa module sits on SPI, set inside Taiwan’s 920 to 925 MHz band. It carries only a few thousand bits a second, so a picture goes out as many small numbered packets, with lost ones sent again.'],
    ok: ['先在教室兩端互傳，地面站看得到 RSSI 和 SNR，封包序號連續。', 'Send packets across the classroom first: the ground station shows RSSI and SNR, and the sequence numbers run without gaps.'],
    warn: ['沒接天線不要發射，可能燒壞射頻端。模組要選有台灣認證的，發射功率依規定設定。', 'Never transmit without an antenna — it can damage the radio. Choose a module certified for Taiwan and keep the power within the rules.'],
    real: ['真衛星多用業餘無線電 UHF 頻段，約 435 到 438 MHz，發射前要經過國際協調頻率。', 'Flight CubeSats mostly use the amateur UHF band, about 435 to 438 MHz, with frequencies coordinated internationally before launch.'] },
@@ -499,8 +506,8 @@ const STEPS = [
    real: ['真衛星的 UHF 天線也是捲尺式鋼片，每段約 17 公分（435 MHz 的四分之一波長），收在天線模組裡用尼龍線綁住，同樣靠燒斷釋放。', 'Flight UHF antennas are tape-spring blades too, about 17 cm each (a quarter wave at 435 MHz), stowed in a module, tied with nylon line and released the same way.'] },
  { id: 'sp', zh: '太陽能板與太陽感測器', en: 'Solar panels and sun sensors',
    parts: [['6 V 滴膠太陽能板 ×4', '邊長約 8 cm'], ['蕭特基二極體 ×4'], ['光敏電阻 ×4', '＋10 kΩ']],
-   how: ['四面各貼一片太陽能板，每片串一顆蕭特基二極體後並聯到 CN3791。每面再放一顆光敏電阻，和 10 kΩ 電阻組成分壓，接到主控的 A0 到 A3：哪一面最亮，太陽就在那個方向。', 'A panel on each side, each through a Schottky diode, all in parallel into the CN3791. A photoresistor on each face, in a divider with 10 kΩ, goes to A0 to A3: the brightest face points at the sun.'],
-   ok: ['拿到陽光下，INA219 讀到正的充電電流。用手電筒輪流照四面，A0 到 A3 的讀值跟著變。', 'In sunlight the INA219 shows charging current. Shine a torch on each face in turn and A0 to A3 follow.'],
+   how: ['四面各貼一片太陽能板，每片串一顆蕭特基二極體後並聯到 CN3791。每面再放一顆光敏電阻，和 10 kΩ 電阻組成分壓，接到主控的 A0、A1、A3、A6：哪一面最亮，太陽就在那個方向。', 'A panel on each side, each through a Schottky diode, all in parallel into the CN3791. A photoresistor on each face, in a divider with 10 kΩ, goes to A0, A1, A3 or A6: the brightest face points at the sun.'],
+   ok: ['拿到陽光下，INA219 讀到正的充電電流。用手電筒輪流照四面，A0、A1、A3、A6 的讀值跟著變。', 'In sunlight the INA219 shows charging current. Shine a torch on each face in turn and A0, A1, A3 and A6 follow.'],
    warn: ['沒有二極體，照不到光的板子會反過來吃掉別片的電。面板封上後內部就碰不到，所以前面每一步都要先測好。', 'Without diodes a shaded panel drains the lit ones. Once the panels are on, the inside is closed — test every earlier step first.'],
    real: ['真衛星用三接面砷化鎵電池，效率約三成，太陽感測器同樣裝在面板上。', 'Flight panels use triple-junction gallium arsenide cells at about 30 % efficiency, with sun sensors on the panels too.'] },
  { id: 'gs', zh: '地面站', en: 'Ground station',
@@ -521,7 +528,7 @@ const LABS = [
  { u: 2, zh: '二極體與逆流', en: 'Why the diodes', idea: '被遮住的太陽能板會變成負載，吃掉別片的電。', kit: '兩片太陽能板、蕭特基二極體、INA219', steps: ['兩片板子直接並聯，遮住其中一片，量總電流。', '每片串一顆二極體再並聯，同樣遮住一片再量。', '比較兩次的結果。'], rec: '有、無二極體時的電流', think: '衛星的四面板子，是不是永遠有一面照不到光？', go: 9 },
  { u: 2, zh: '日照與地影循環', en: 'Day and night in orbit', idea: '軌道上的充放電是一圈一圈循環的。', kit: '衛星、檯燈、轉盤或用手轉', steps: ['照燈 60 秒、遮住 35 秒，模擬約 60 分鐘日照、35 分鐘地影。', '連續做 5 圈。', '用 INA219 把電壓、電流送到 Serial Plotter。'], rec: '曲線截圖', think: '和模擬器裡的電量曲線比較，哪裡像、哪裡不像？', go: 'orb' },
  { u: 2, zh: '電量預算', en: 'Power budget', idea: '每個子系統都在搶同一份電。', kit: '衛星、INA219', steps: ['只開主控，記錄電流。', '依序加開相機、LoRa 發射、飛輪，每次都記錄。', '算出總耗電，和太陽能板的平均發電比較。'], rec: '子系統、電流、功率的表格', think: '電不夠的時候，應該先關掉誰？', go: 5 },
- { u: 3, zh: '找太陽', en: 'Find the sun', idea: '比較四面的亮度，就知道太陽在哪個方向。', kit: '衛星上的四顆光敏電阻、手電筒', steps: ['讀取 A0 到 A3。', '手電筒繞衛星一圈，每 45° 記錄一次。', '讓程式輸出最亮的是哪一面。'], rec: '角度與四個讀值', think: '光從兩面中間照過來時，要怎麼判斷角度？', go: 9 },
+ { u: 3, zh: '找太陽', en: 'Find the sun', idea: '比較四面的亮度，就知道太陽在哪個方向。', kit: '衛星上的四顆光敏電阻、手電筒', steps: ['讀取 A0、A1、A3、A6。', '手電筒繞衛星一圈，每 45° 記錄一次。', '讓程式輸出最亮的是哪一面。'], rec: '角度與四個讀值', think: '光從兩面中間照過來時，要怎麼判斷角度？', go: 9 },
  { u: 3, zh: '地球反照光', en: 'Earthshine', idea: '反射光會騙過太陽感測器。', kit: '同上，再加一張白紙或白板', steps: ['手電筒固定照一面。', '在另一側放白紙把光反射回去。', '比較放白紙前後，程式判斷的方向。'], rec: '有、無白紙時的讀值與判斷', think: '地球會反射大約三成的陽光，科學家要怎麼排除？', go: 9 },
  { u: 3, zh: '磁力計干擾', en: 'Magnetic noise', idea: '磁力計會量到身邊所有的磁場。', kit: 'ICM-20948、會轉的馬達、手機指南針', steps: ['靜置，先記錄地磁的方向。', '把轉動中的馬達移到 10、5、2 公分外。', '每個距離記錄磁力計的偏差。'], rec: '距離與偏差的表格', think: '為什麼真衛星常把磁力計裝在伸出去的桿子上？', go: 3 },
  { u: 3, zh: '線圈與指南針', en: 'The magnetorquer', idea: '電流產生磁場，磁場可以產生力矩。', kit: '自繞線圈、DRV8833、指南針', steps: ['線圈通電，看指南針偏轉。', '電流反向，再看一次。', '改變 PWM 大小，記錄偏轉角。'], rec: 'PWM 與偏轉角', think: '在太空中，這個力矩是在推誰？', go: 3 },
@@ -534,7 +541,7 @@ const LABS = [
  { u: 6, zh: '高度與週期', en: 'Height and period', idea: '軌道越高，繞一圈越久（克卜勒第三定律）。', kit: '模擬器、計算機', steps: ['在模擬器切換兩種軌道，記錄各自的週期。', '用 T ＝ 2π√(a³ ÷ μ) 手算，μ ＝ 398600 km³/s²，a ＝ 6371 ＋ 高度。', '比較兩者。'], rec: '高度、模擬週期、手算週期', think: '國際太空站一天繞地球幾圈？', go: 'orb' },
  { u: 6, zh: '星下點往西移', en: 'The westward ground track', idea: '衛星繞一圈的時間裡，地球也自轉了一段。', kit: '模擬器', steps: ['記錄衛星連續兩次往北穿過赤道時的經度。', '把兩個經度相減。', '和「360° × 週期 ÷ 1436 分鐘」比較，約 23°。'], rec: '兩次經度與差值', think: '要等多少圈，衛星才會再回到台灣上空？', go: 'orb' },
  { u: 6, zh: '目視國際太空站', en: 'Spot the station', idea: '天黑以後，高空的衛星仍然照得到陽光。', kit: '上方模擬器的「天空」畫面，或手機 app（例如 NASA Spot the Station）', steps: ['查出下一次可見過境的時間和方向。', '到戶外觀測，記錄出現和消失的位置與時間。', '思考它為什麼會在半空中突然消失。'], rec: '時間、方位、仰角', think: '為什麼只有清晨和傍晚看得到？在上方「天空」選國際太空站，標著「可目視」的就是看得到的過境。', go: 'sky' },
- { u: 6, zh: '月光與光學感測器', en: 'Moonlight', idea: '月光也會被光學感測器讀到。', kit: '衛星上的光敏電阻', steps: ['滿月的晚上，在戶外讀 A0 到 A3。', '沒有月亮的晚上再讀一次。', '記錄當天的月相。'], rec: '月相與四個讀值', think: '星追蹤儀為什麼要避開月亮？', go: 9 },
+ { u: 6, zh: '月光與光學感測器', en: 'Moonlight', idea: '月光也會被光學感測器讀到。', kit: '衛星上的光敏電阻', steps: ['滿月的晚上，在戶外讀四個光敏電阻的值。', '沒有月亮的晚上再讀一次。', '記錄當天的月相。'], rec: '月相與四個讀值', think: '星追蹤儀為什麼要避開月亮？', go: 9 },
  { u: 6, zh: '潮汐與地球赤道隆起', en: 'Tides versus the bulge', idea: '學會分辨哪個因素真的重要。', kit: '資料與計算機', steps: ['查出地球赤道半徑與極半徑的差，大約 21 公里。', '比較月球潮汐力和地球赤道隆起（J2）對衛星軌道的影響大小（數據由教師提供）。', '討論太陽同步軌道如何利用 J2。'], rec: '兩個因素的比較', think: '為什麼潮汐對海洋影響很大，對衛星卻很小？', go: 'orb' },
  { u: 6, zh: '太空 GPS 的限制', en: 'Why space GPS is special', idea: '一般的 GPS 晶片到了太空會停止工作。', kit: '資料與計算機', steps: ['查一般接收機的出口管制限制：大約時速 1900 公里或高度 18 公里以上就停止輸出。', '用 v ＝ √(μ ÷ a) 算出 420 公里高的衛星速度，約每秒 7.66 公里。', '比較兩者。'], rec: '限制值與衛星速度', think: '那衛星怎麼知道自己在哪裡？', go: 'orb' },
  { u: 7, zh: '彈射器出射速度', en: 'Deployer exit speed', idea: '彈簧把衛星推出去，速度太快或太慢都不好。', kit: 'PVC 方管或列印的導軌管、壓縮彈簧、手機慢動作、捲尺', steps: ['管口旁貼一把尺。', '壓緊彈簧放進衛星，放開，用手機 240 fps 慢動作錄影。', '數出衛星移動一段距離用了幾格，速度 ＝ 距離 ÷（格數 ÷ 240）。', '換一根彈簧或改變壓縮量，再做一次。'], rec: '壓縮量、格數、速度', think: '彈出後，衛星為什麼一定要慢慢離開火箭，而不是停在原地？', go: 1 },
@@ -554,6 +561,11 @@ const LABS = [
  { u: 10, zh: '收到真的衛星訊號', en: 'A real satellite signal', idea: '用一塊 ESP32 收到太空中立方衛星傳下來的封包。', kit: 'TinyGS 支援清單上標明 433 MHz 的 ESP32 LoRa 板、433 MHz 天線、Wi-Fi', steps: ['依 TinyGS 官網的說明燒錄韌體、設定地面站位置。', '天線放到窗外或頂樓。', '等衛星過境，到 TinyGS 網站查看自己收到的封包。'], rec: '衛星名稱、時間、RSSI、仰角', think: '你收到的是哪一顆衛星、哪個團隊做的？它在傳些什麼？', go: 'orb' }
 ];
 const BUY = [['壓縮彈簧、PVC 方管', 'E26'], ['小喇叭、PAM8403 功放模組', 'E27'], ['扭力彈簧鉸鍊 ×2、一片太陽能板', 'E28'], ['DS18B20 防水溫度感測器 ×4', 'E29–E31'], ['急救毯、鋁片 ×4、黑白噴漆', 'E30–E31'], ['多系統 GNSS 模組 ×2（有 PPS 腳）與天線', 'E32–E36'], ['有源蜂鳴器、小電池盒', 'E37'], ['AM 收音機', 'E38'], ['蓋革計數器模組', 'E39'], ['433 MHz ESP32 LoRa 板與天線（對照 TinyGS 硬體清單）', 'E40']];
+
+const LAB_ST = [2, 2, 2, 1, 2, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2];
+const LAB_FLAT = [null, null, null, 'F2', null, 'F3', 'F3', null, null, 'F4', 'F4', 'F3', 'F7', 'F2', 'F2', 'F6', 'F6', 'F5', 'F5', null, null, null, 'F4', null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null];
+const ADDON = [['GNSS 模組 TX', 'A7（Serial2 的 RX）', 'E32–E36'], ['GNSS 模組 PPS', 'D3（暫借：做 E36 時先拔掉線圈的 BIN1）', 'E36'], ['DS18B20 DATA ＋ 4.7 kΩ 上拉到 3.3 V', 'D4（暫借：做 E29–E31 時先拔掉線圈的 BIN2）', 'E29–E31']];
+const CUBE_PWR = [['18650 ＋', '微動開關（NC）→ INA219 VIN+'], ['INA219 VIN−', 'MT3608 A、B 的 IN+'], ['MT3608 A OUT+（調到 7.0 V）', 'Nano ESP32 VIN'], ['MT3608 B OUT+（調到 5.0 V）', 'XIAO 5V、DRV8833 VM'], ['太陽能板（各串蕭特基二極體）', 'CN3791 SOL+／SOL−'], ['CN3791 BAT+／BAT−', '18650 ＋／−'], ['MOSFET 輸出端', '電熱絲，由電池直接供電']];
 
 /* ---------- 材質與貼圖 ---------- */
 const T3 = THREE, V = T3.Vector3;
@@ -586,54 +598,39 @@ function brd(o, w, d, m, x, z, y = .016, t = .012) { add(o, box(w, t, d, m), x, 
 function chip(o, w, d, x, z, y) { add(o, box(w * .9, .004, d + .02, M.silver), x, y + .002, z); add(o, box(w, .01, d, M.blk), x, y + .007, z); }
 function hdr(o, len, x, z, y, rotY) { const g = new T3.Group(); add(g, box(len, .03, .025, M.blk), 0, .015, 0); add(g, box(len * .96, .006, .008, M.gold), 0, .033, 0); g.position.set(x, y, z); if (rotY) g.rotation.y = Math.PI / 2; o.add(g); }
 function termBlock(o, x, z, y, m = M.term, n = 2, rot) { const g = new T3.Group(); add(g, box(.05 * n, .055, .07, m), 0, .0275, 0); for (let i = 0; i < n; i++) add(g, cyl(.014, .006, M.silver, 10), (i - (n - 1) / 2) * .05, .058, 0); g.position.set(x, y, z); if (rot) g.rotation.y = Math.PI / 2; o.add(g); }
-const SLOT = { cam: .14, adcs: .24, bat: .22, eps: .1, obc: .12, lora: .08 };
-const ORDER = ['cam', 'adcs', 'bat', 'eps', 'obc', 'lora'];
-function makePart(id, yAbs, h, ref) {
+const SLOT = { cam: .12, adcs: .24, bat: .22, eps: .19, obc: .17 };
+const ORDER = ['cam', 'adcs', 'bat', 'eps', 'obc'];
+function onBB(o, bb, cols, k, c, r) { const m = makeModule(k), p0 = m.userData.pins[MOD[k].rows[0][0]], h = holeLocal(cols, c, r).add(bb.position); m.position.set(h.x - p0[0], bb.position.y, h.z - p0[1]); o.add(m); return m; }
+function makePart(id, yAbs, h, ref, S) {
   const o = new T3.Group();
+  const tray = (d = .8) => add(o, box(.8, .02, d, M.print), 0, .01, 0);
+  const half = (z = 0) => { const b = makeBB(30); b.position.set(0, .105, z); o.add(b); return b; };
   switch (id) {
     case 'cam': {
-      add(o, box(.8, .025, .8, M.print), 0, .0125, 0);
-      add(o, box(.21, .012, .175, M.navy), 0, .04, 0); add(o, box(.09, .014, .09, M.blk), 0, .027, 0);
-      add(o, cyl(.034, .07, M.blk, 24), 0, -.005, 0); add(o, cyl(.022, .004, M.glass, 24), 0, -.041, 0);
-      add(o, box(.11, .01, .1, M.silver), .05, .051, .02);
-      for (const z of [-.075, .075]) add(o, box(.19, .028, .02, M.blk), 0, .06, z);
-      add(o, box(.21, .012, .175, M.navy), 0, .08, 0); add(o, box(.13, .022, .12, M.silver), .02, .097, 0); add(o, box(.06, .028, .085, M.silver), -.105, .095, 0);
+      add(o, box(.8, .025, .8, M.print), 0, .0125, 0); add(o, box(.3, .07, .04, M.print), 0, .06, .13); add(o, box(.3, .07, .04, M.print), 0, .06, -.13);
+      const x = makeModule('xiao'); x.rotation.x = Math.PI; x.position.set(0, .1, 0); o.add(x);
       break; }
     case 'adcs': {
-      perf(o);
-      let y = brd(o, .25, .2, M.purple, .22, -.22); chip(o, .06, .06, .22, -.22, y);
-      y = brd(o, .2, .17, M.red, -.25, -.22); chip(o, .07, .05, -.25, -.22, y); termBlock(o, -.25, -.31, y, M.termB, 2);
-      add(o, cyl(.05, .1, M.silver, 20), 0, .066, .05); add(o, box(.1, .05, .1, M.gold), 0, .141, .05); add(o, cyl(.01, .03, M.silver, 8), 0, .18, .05);
-      const fw = cyl(.16, .025, M.brass, 32); add(o, fw, 0, .19, .05); const mk = box(.04, .027, .03, M.blk); mk.position.x = .12; fw.add(mk); ref.wheels.push(fw);
-      const coil = cyl(.045, .4, M.cu, 20); coil.rotation.z = Math.PI / 2; add(o, coil, 0, .07, .3);
-      const th = cyl(.018, .52, M.silver, 10); th.rotation.z = Math.PI / 2; add(o, th, 0, .07, .3);
-      for (const s of [-1, 1]) { const n = cyl(.04, .03, M.silver, 6); n.rotation.z = Math.PI / 2; add(o, n, s * .245, .07, .3); }
+      tray();
+      const mb = makeBB(17, true); mb.position.set(-.16, .105, -.2); o.add(mb); onBB(o, mb, 17, 'drv', 5, 'a');
+      const icm = makeModule('icm'); icm.position.set(.26, .05, .26); o.add(icm); for (const sx of [-1, 1]) add(o, cyl(.012, .04, M.brass, 6), .26 + sx * .1, .04, .26);
+      add(o, box(.16, .04, .16, M.printD), .2, .04, -.15); add(o, cyl(.05, .1, M.silver, 20), .2, .11, -.15); add(o, box(.1, .05, .1, M.gold), .2, .185, -.15);
+      const fw = cyl(.15, .025, M.brass, 32); add(o, fw, .2, .222, -.15); const mk = box(.04, .027, .03, M.blk); mk.position.x = .11; fw.add(mk); ref.wheels.push(fw);
+      const coil = cyl(.04, .36, M.cu, 20); coil.rotation.z = Math.PI / 2; add(o, coil, -.12, .06, .25); const th = cyl(.016, .46, M.silver, 10); th.rotation.z = Math.PI / 2; add(o, th, -.12, .06, .25);
       break; }
     case 'bat': {
-      perf(o); add(o, box(.72, .02, .22, M.blk), 0, .026, 0);
-      for (const s of [-1, 1]) { add(o, box(.02, .2, .22, M.blk), s * .35, .116, 0); add(o, box(.006, .05, .05, M.silver), s * .337, .126, 0); }
-      const c = cyl(.09, .64, M.cell, 32); c.rotation.z = Math.PI / 2; add(o, c, 0, .126, 0);
-      for (const s of [-1, 1]) { const e = cyl(.07, .01, M.silver, 24); e.rotation.z = Math.PI / 2; add(o, e, s * .325, .126, 0); }
-      for (const x of [-.18, .18]) { add(o, box(.03, .006, .2, M.blk), x, .219, 0); for (const s of [-1, 1]) add(o, box(.03, .2, .006, M.blk), x, .12, s * .115); }
-      add(o, cyl(.008, .12, M.wR, 6), .36, .26, .05); add(o, cyl(.008, .12, M.wK, 6), -.36, .26, .05);
+      tray(); add(o, box(.72, .02, .22, M.blk), 0, .03, 0);
+      for (const s of [-1, 1]) { add(o, box(.02, .2, .22, M.blk), s * .35, .12, 0); add(o, box(.006, .05, .05, M.silver), s * .337, .13, 0); }
+      const c = cyl(.09, .64, M.cell, 32); c.rotation.z = Math.PI / 2; add(o, c, 0, .13, 0);
+      for (const s of [-1, 1]) { const e = cyl(.07, .01, M.silver, 24); e.rotation.z = Math.PI / 2; add(o, e, s * .325, .13, 0); }
+      for (const x of [-.18, .18]) { add(o, box(.03, .006, .2, M.blk), x, .223, 0); for (const s of [-1, 1]) add(o, box(.03, .2, .006, M.blk), x, .124, s * .115); }
       break; }
     case 'eps': {
-      perf(o);
-      let y = brd(o, .38, .26, M.blue, -.18, -.18); add(o, box(.09, .05, .09, M.blk), -.24, y + .025, -.16); chip(o, .07, .07, -.1, -.2, y); termBlock(o, -.33, -.18, y, M.term, 2, 1); termBlock(o, -.03, -.18, y, M.term, 2, 1);
-      y = brd(o, .22, .18, M.purple, .22, -.22); add(o, box(.06, .01, .03, M.blk), .22, y + .005, -.26); termBlock(o, .22, -.16, y, M.termB, 2);
-      for (const x of [-.18, .2]) { y = brd(o, .3, .15, M.blue, x, .2); add(o, box(.06, .06, .06, M.pot), x - .08, y + .03, .2); add(o, cyl(.014, .01, M.brass, 10), x - .08, y + .065, .2); add(o, box(.05, .035, .05, M.blk), x + .05, y + .0175, .2); chip(o, .04, .04, x + .11, .2, y); }
+      tray(); const b = half(); onBB(o, b, 30, 'ina', 2, 'a'); onBB(o, b, 30, 'mt', 2, 'c'); onBB(o, b, 30, 'mt', 16, 'c'); onBB(o, b, 30, 'cn', 22, 'a');
       break; }
     case 'obc': {
-      perf(o);
-      for (const z of [-.075, .075]) add(o, box(.46, .06, .04, M.blk), 0, .046, z);
-      add(o, box(.45, .016, .18, M.teal), 0, .084, 0); add(o, box(.2, .02, .16, M.silver), .05, .102, 0); add(o, box(.07, .03, .09, M.silver), -.21, .107, 0);
-      chip(o, .05, .05, -.11, .04, .092); add(o, box(.02, .01, .02, new T3.MeshBasicMaterial({ color: 0x7fff9a })), -.12, .097, -.05);
-      for (const z of [-.075, .075]) add(o, box(.44, .006, .02, M.gold), 0, .095, z);
-      break; }
-    case 'lora': {
-      perf(o);
-      const y = brd(o, .28, .24, M.green, .15, -.12); add(o, box(.17, .022, .16, M.silver), .15, y + .011, -.12); hdr(o, .24, .01, -.12, y, 1);
-      add(o, cyl(.012, .012, M.gold, 10), .26, y + .006, -.2);
+      tray(); const b = half(); onBB(o, b, 30, 'nano', 2, 'c');
+      if (S && S.has('lora')) { const l = onBB(o, b, 30, 'lora', 19, 'a'); l.userData.lora = 1; const f = onBB(o, b, 30, 'fet', 20, 'j'); f.rotation.y = Math.PI; const p0 = f.userData.pins.SIG, hh = holeLocal(30, 20, 'j'); f.position.set(hh.x + p0[0], .105, hh.z + p0[1]); }
       break; }
   }
   return o;
@@ -646,15 +643,14 @@ function buildSat(S, opt = {}) {
   for (const y of [-h / 2 + .02, h / 2 - .02]) for (const s of [-1, 1]) { add(fr, box(.83, .04, .035, M.print), 0, y, s * .475); add(fr, box(.035, .04, .83, M.print), s * .475, y, 0); }
   for (const [sx, sz] of [[1, 1], [-1, -1]]) { add(fr, box(.11, .05, .06, M.blk), sx * .39, -h / 2 - .035, sz * .4575); const lv = box(.1, .006, .03, M.silver); lv.rotation.z = -.25 * sx; add(fr, lv, sx * .37, -h / 2 - .068, sz * .4575); }
   tag(fr, 'frame');
-  let y = -h / 2 + .03, i = 0; const ys = [];
-  for (const id of ORDER) { if (!S.has(id)) continue; const o = makePart(id, y, h, ref); o.position.y = y; tag(o, id); ref.ex.push({ o, base: o.position.clone(), off: new V(0, i * .3, 0) }); ys.push([id, y]); y += SLOT[id]; i++; }
+  let y = -h / 2 + .025, i = 0; const ys = [];
+  for (const id of ORDER) { if (!S.has(id)) continue; const o = makePart(id, y, h, ref, S); o.position.y = y; tag(o, id); if (id === 'obc' && S.has('lora')) ref.parts.lora = o; ref.ex.push({ o, base: o.position.clone(), off: new V(0, i * .3, 0) }); ys.push([id, y]); y += SLOT[id]; i++; }
   const rg = new T3.Group(); g.add(rg); ref.rods = rg;
   const boards = ys.filter(a => a[0] !== 'cam');
-  if (boards.length) { const b0 = boards[0][1], top = y; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { add(rg, cyl(.01, top - b0 + .02, M.silver, 8), sx * .36, (top + b0) / 2, sz * .36); for (const [, yy] of boards.slice(1)) add(rg, cyl(.022, .03, M.brass, 6), sx * .36, yy - .015, sz * .36); } }
+  /* 各層托盤靠導軌內側的卡榫固定，不用螺桿 */
   const cam = ys.find(a => a[0] === 'cam'), obc = ys.find(a => a[0] === 'obc');
-  if (cam && obc) { const L = obc[1] + .05 - (cam[1] + .09); [M.wR, M.wK, M.wY, M.wG].forEach((m, j) => add(rg, cyl(.007, L, m, 6), .39, cam[1] + .09 + L / 2, -.05 + j * .028)); }
-  const lr = ys.find(a => a[0] === 'lora');
-  if (lr && S.has('ant')) { const L = h / 2 + .03 - (lr[1] + .04); add(rg, cyl(.01, L, M.blk, 8), .26, lr[1] + .04 + L / 2, -.2); }
+  if (cam && obc) { const L = obc[1] + .12 - (cam[1] + .06); [M.wR, M.wK, M.wY, M.wG, M.wR, M.wK].forEach((mm, j) => add(rg, cyl(.006, L, mm, 6), .385, cam[1] + .06 + L / 2, -.08 + j * .03)); }
+  if (obc && S.has('lora') && S.has('ant')) { const L = h / 2 + .03 - (obc[1] + .15); add(rg, cyl(.009, L, M.blk, 8), .2, obc[1] + .15 + L / 2, -.3); }
   if (S.has('ant')) {
     const a = new T3.Group(); add(a, box(.8, .03, .8, M.print), 0, h / 2 + .035, 0); add(a, box(.12, .04, .08, M.white), 0, h / 2 + .07, 0);
     const mf = box(.14, .012, .12, M.green); add(a, mf, .22, h / 2 + .056, .24); add(a, box(.04, .01, .04, M.blk), .22, h / 2 + .066, .24);
@@ -687,6 +683,170 @@ function buildSat(S, opt = {}) {
 }
 function setDeploy(ref, fa) { for (const { pv, s } of ref.ants) pv.rotation.z = -s * (1 - fa) * Math.PI / 2; if (ref.line) ref.line.visible = fa < .02; }
 function dispose(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); }); }
+
+/* ---------- FlatSat：麵包板、真實尺寸模組、杜邦線 ---------- */
+const P = .0254;                                  // 2.54 mm in scene units (1 = 10 cm)
+const WC = { pwr: 0xd6302b, v5: 0xe8711f, gnd: 0x1e1e1e, sda: 0xe6bc2f, scl: 0x2f9e57, tx: 0x2f6fd6, rx: 0xf2f2f2, sck: 0x7b4bc4, mosi: 0x8a5a2b, miso: 0x8c8f96, cs: 0xd87fb0, ctl: 0x23a7b5, ana: 0xc9a24a, mot: 0x5b7ea8 };
+const WCN = { pwr: '紅 3.3 V', v5: '橘紅 5 V', gnd: '黑 GND', sda: '黃 SDA', scl: '綠 SCL', tx: '藍 TX', rx: '白 RX', sck: '紫 SCK', mosi: '棕 MOSI', miso: '灰 MISO', cs: '粉 NSS', ctl: '青 控制', ana: '金 類比', mot: '藍灰 馬達' };
+function silk(w, d, base, draw) { const k = 1000, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(d * k); const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, c.width, c.height); x.save(); x.translate(c.width / 2, c.height / 2); x.scale(k, k); draw(x); x.restore(); const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = 8; return t; }
+function txt(x, s, px, pz, size = .016, rot = 0, col = '#fff', al = 'center') { x.save(); x.translate(px, pz); x.rotate(rot); x.fillStyle = col; x.font = `600 ${size}px "IBM Plex Mono", monospace`; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(s, 0, 0); x.restore(); }
+function boardMesh(w, d, t, hex, draw) { const side = std(hex, .05, .55), top = new T3.MeshStandardMaterial({ map: silk(w, d, '#' + hex.toString(16).padStart(6, '0'), draw), metalness: .05, roughness: .55 }); return new T3.Mesh(new T3.BoxGeometry(w, t, d), [side, side, top, side, side, side]); }
+
+/* 模組規格：pins 的 [名稱, x, z] 以模組中心為原點；row 為插在麵包板的排 */
+const MOD = {
+  nano: { zh: 'Arduino Nano ESP32', w: .45, d: .18, c: 0x0f7f86, rows: [['D13', '3V3', 'B0', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'VBUS', 'B1', 'GND', 'VIN'], ['D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'GND', 'RST', 'D0', 'D1']], rz: .0762 },
+  xiao: { zh: 'XIAO ESP32S3 Sense', w: .21, d: .178, c: 0x1d2a52, rows: [['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6'], ['5V', 'GND', '3V3', 'D10', 'D9', 'D8', 'D7']], rz: .0762 },
+  icm: { zh: 'ICM-20948', w: .25, d: .2, c: 0x5b3a91, rows: [['VIN', 'GND', 'SCL', 'SDA', 'AD0', 'INT']], rz: .088 },
+  ina: { zh: 'INA219', w: .25, d: .22, c: 0x5b3a91, rows: [['VCC', 'GND', 'SCL', 'SDA', 'VIN-', 'VIN+']], rz: .098 },
+  lora: { zh: 'SX1262 LoRa', w: .3, d: .25, c: 0x2257b5, rows: [['3V3', 'GND', 'SCK', 'MISO', 'MOSI', 'NSS', 'RST', 'BUSY', 'DIO1']], rz: .113 },
+  drv: { zh: 'DRV8833', w: .22, d: .2, c: 0xb42b2b, rows: [['VM', 'GND', 'SLP', 'AIN1', 'AIN2', 'BIN1', 'BIN2']], rz: .088 },
+  fet: { zh: 'MOSFET', w: .25, d: .2, c: 0x2257b5, rows: [['SIG', 'VCC', 'GND']], rz: .088 },
+  mt: { zh: 'MT3608', w: .37, d: .17, c: 0x2257b5, rows: [['IN+', 'OUT+'], ['IN-', 'OUT-']], rz: .0762 },
+  cn: { zh: 'CN3791 MPPT', w: .3, d: .2, c: 0x2257b5, rows: [['SOL+', 'SOL-', 'BAT+', 'BAT-']], rz: .088 }
+};
+function pinsOf(k) { const m = MOD[k], out = {}; if (k === 'mt') return { 'IN+': [-.1651, -.0762], 'OUT+': [.1651, -.0762], 'IN-': [-.1651, .0762], 'OUT-': [.1651, .0762] }; m.rows.forEach((row, ri) => { const z = m.rows.length === 2 ? (ri ? m.rz : -m.rz) : m.rz; row.forEach((n, i) => { const key = out[n] ? n + '#2' : n; out[key] = [(i - (row.length - 1) / 2) * P, z]; }); }); return out; }
+function makeModule(k) {
+  const m = MOD[k], g = new T3.Group(), pins = pinsOf(k), t = .016, by = .025 + t / 2;
+  const b = boardMesh(m.w, m.d, t, m.c, x => {
+    for (const [n, [px, pz]] of Object.entries(pins)) { x.fillStyle = '#d9b45a'; x.beginPath(); x.arc(px, pz, .007, 0, 7); x.fill(); const lab = n.replace('#2', ''); txt(x, lab, px, pz + (pz > 0 ? -.022 : .022), .011, -Math.PI / 2, '#fff', pz > 0 ? 'left' : 'right'); }
+    txt(x, m.zh, 0, 0, .018, 0, 'rgba(255,255,255,.75)');
+  });
+  b.position.y = by; g.add(b);
+  if (k !== 'mt') for (const row of m.rows) { const z = pins[row[0]][1]; add(g, box(row.length * P, .025, .025, M.blk), 0, .0125, z); }
+  for (const [, [px, pz]] of Object.entries(pins)) { add(g, box(.006, .06, .006, M.gold), px, .0, pz); add(g, box(.006, .03, .006, M.gold), px, by + .02, pz); }
+  const top = by + t / 2;
+  switch (k) {
+    case 'nano': add(g, box(.2, .02, .15, M.silver), .04, top + .01, 0); add(g, box(.075, .03, .09, M.silver), -.205, top + .015, 0); add(g, box(.03, .012, .03, M.blk), -.12, top + .006, .04); add(g, box(.012, .006, .012, new T3.MeshBasicMaterial({ color: 0x7fff9a })), -.1, top + .003, -.05); break;
+    case 'xiao': add(g, box(.12, .022, .11, M.silver), .02, top + .011, 0); add(g, box(.07, .03, .085, M.silver), -.09, top + .015, 0); { const s = box(.2, .012, .17, M.navy); s.position.set(0, top + .045, 0); g.add(s); add(g, box(.085, .014, .085, M.blk), .03, top + .058, 0); add(g, cyl(.03, .03, M.blk, 24), .03, top + .08, 0); add(g, cyl(.02, .004, M.glass, 24), .03, top + .096, 0); add(g, box(.1, .01, .09, M.silver), -.05, top + .056, 0); } break;
+    case 'icm': chip(g, .05, .05, 0, -.02, top - .016); break;
+    case 'ina': add(g, box(.07, .012, .035, M.blk), -.03, top + .006, -.02); termBlock(g, 0, -.07, top, M.termB, 2); break;
+    case 'lora': add(g, box(.17, .025, .16, M.silver), 0, top + .0125, -.03); add(g, cyl(.012, .012, M.gold, 10), .12, top + .006, -.09); break;
+    case 'drv': chip(g, .06, .05, 0, -.03, top - .016); for (let i = 0; i < 4; i++) add(g, box(.02, .004, .02, M.gold), (i - 1.5) * P, top + .002, -.085); break;
+    case 'fet': termBlock(g, .06, -.06, top, M.term, 2); add(g, box(.04, .03, .015, M.blk), -.06, top + .015, -.04); break;
+    case 'cn': add(g, box(.09, .05, .09, M.blk), -.06, top + .025, -.02); chip(g, .06, .06, .06, -.02, top - .016); break;
+    case 'mt': add(g, box(.06, .06, .06, M.pot), -.06, top + .03, 0); add(g, cyl(.014, .01, M.brass, 10), -.06, top + .065, 0); add(g, box(.05, .035, .05, M.blk), .06, top + .0175, 0); break;
+  }
+  g.userData.pins = pins; g.userData.k = k; return g;
+}
+
+/* 麵包板：830 孔（63 行）或 400 孔（30 行） */
+const ROWS = 'abcdefghij';
+function bbRowZ(r) { if (typeof r === 'string' && r.length > 1) return { 'T+': -.2159, 'T-': -.1905, 'B-': .1905, 'B+': .2159 }[r]; const i = ROWS.indexOf(r); return i < 5 ? (i - 4) * P - .0381 : (i - 5) * P + .0381; }
+function makeBB(cols, mini) {
+  const w = cols * P + .05, d = mini ? .35 : .55, g = new T3.Group();
+  const tex = silk(w, d, '#f3f2ee', x => {
+    for (let c = 1; c <= cols; c++) { const px = (c - (cols + 1) / 2) * P; for (const r of ROWS) { x.fillStyle = '#4a4a46'; x.fillRect(px - .0045, bbRowZ(r) - .0045, .009, .009); } if (c % 5 === 0 || c === 1) { txt(x, String(c), px, -(mini ? .15 : .135), .011, 0, '#888'); txt(x, String(c), px, mini ? .15 : .135, .011, 0, '#888'); } }
+    if (!mini) for (const r of ['T+', 'T-', 'B-', 'B+']) { const z = bbRowZ(r); for (let c = 2; c < cols; c++) if (c % 6) { x.fillStyle = '#4a4a46'; x.fillRect((c - (cols + 1) / 2) * P - .0045, z - .0045, .009, .009); } }
+    if (!mini) { x.fillStyle = '#d6302b'; x.fillRect(-w / 2 + .02, -.236, w - .04, .003); x.fillRect(-w / 2 + .02, .236, w - .04, .003);
+    x.fillStyle = '#2f6fd6'; x.fillRect(-w / 2 + .02, -.17, w - .04, .003); x.fillRect(-w / 2 + .02, .17, w - .04, .003); }
+    for (const r of ROWS) { txt(x, r, -w / 2 + .014, bbRowZ(r), .011, 0, '#888'); }
+    x.fillStyle = '#e2e0da'; x.fillRect(-w / 2, -.008, w, .016);
+  });
+  const side = std(0xf3f2ee, 0, .7), top = new T3.MeshStandardMaterial({ map: tex, roughness: .7 });
+  add(g, new T3.Mesh(new T3.BoxGeometry(w, .085, d), [side, side, top, side, side, side]), 0, -.0425, 0);
+  g.userData.cols = cols; return g;
+}
+const holeLocal = (cols, c, r) => new V((c - (cols + 1) / 2) * P, 0, bbRowZ(r));
+
+/* 小元件 */
+function ldr() { const g = new T3.Group(); const d = cyl(.026, .012, M.ldr, 20); d.rotation.x = Math.PI / 2; d.position.set(0, .07, 0); g.add(d); for (const s of [-1, 1]) add(g, cyl(.003, .07, M.silver, 6), s * P, .035, 0); return g; }
+function resistor(L) { const g = new T3.Group(); const b = cyl(.012, .06, std(0xd9c29a, 0, .6), 12); b.rotation.z = Math.PI / 2; add(g, b, 0, .03, 0); [0xa0522d, 0x1e1e1e, 0xe8711f].forEach((c, i) => { const r = cyl(.0125, .006, std(c, 0, .6), 12); r.rotation.z = Math.PI / 2; add(g, r, -.018 + i * .012, .03, 0); }); for (const s of [-1, 1]) { const l = cyl(.003, L / 2, M.silver, 6); l.rotation.z = Math.PI / 2; add(g, l, s * (L / 4 + .015), .03, 0); add(g, cyl(.003, .03, M.silver, 6), s * L / 2, .015, 0); } return g; }
+function wire(a, b, col, lift = 1) {
+  const d = a.distanceTo(b), h = .04 + Math.min(.35, d * .28) * lift, m = a.clone().lerp(b, .5); m.y += h;
+  const curve = new T3.CatmullRomCurve3([a.clone(), a.clone().add(new V(0, .025, 0)), m, b.clone().add(new V(0, .025, 0)), b.clone()]);
+  const mat = new T3.MeshStandardMaterial({ color: col, roughness: .5, transparent: true, opacity: 1 });
+  const g = new T3.Group(); g.add(new T3.Mesh(new T3.TubeGeometry(curve, 40, .0065, 6), mat));
+  for (const p of [a, b]) { const t = box(.009, .02, .009, M.silver); t.position.copy(p).add(new V(0, .006, 0)); g.add(t); const s = box(.014, .022, .014, mat); s.position.copy(p).add(new V(0, .028, 0)); g.add(s); }
+  g.userData.mat = mat; return g;
+}
+
+/* FlatSat 佈局：BB-A（主控與感測器）在後、BB-B（相機、通訊、致動器）在前 */
+const FS = { A: { x: 0, z: -.33 }, B: { x: 0, z: .33 } };
+const PLACE = [
+  ['nano', 'A', 2, 'c', 'F2'], ['icm', 'A', 21, 'a', 'F3'], ['ina', 'A', 33, 'a', 'F3'],
+  ['xiao', 'B', 3, 'c', 'F5'], ['lora', 'B', 14, 'a', 'F6'], ['drv', 'B', 28, 'a', 'F7'], ['fet', 'B', 40, 'a', 'F8']
+];
+const LDRS = [['A0', 40], ['A1', 45], ['A3', 50], ['A6', 55]];
+/* 接線：[步驟, 起點, 終點, 顏色, 說明]；端點為 [板, 行, 排] 或 [模組, 腳名, 插孔排] */
+const WIRES = [
+  ['F1', ['A', 62, 'T+'], ['B', 62, 'T+'], 'pwr', '3.3 V 電源軌 A → B'], ['F1', ['A', 61, 'T-'], ['B', 61, 'T-'], 'gnd', 'GND 電源軌 A → B'],
+  ['F1', ['A', 63, 'T+'], ['A', 63, 'B+'], 'pwr', 'A 板上下 3.3 V 相連'], ['F1', ['A', 60, 'T-'], ['A', 60, 'B-'], 'gnd', 'A 板上下 GND 相連'], ['F1', ['B', 60, 'T-'], ['B', 60, 'B-'], 'gnd', 'B 板上下 GND 相連'],
+  ['F2', ['nano', '3V3', 'a'], ['A', 3, 'T+'], 'pwr', 'Nano 3V3 → 3.3 V 軌'], ['F2', ['nano', 'GND', 'a'], ['A', 15, 'T-'], 'gnd', 'Nano GND → GND 軌'], ['F2', ['nano', 'VBUS', 'b'], ['B', 13, 'B+'], 'v5', 'Nano VBUS（USB 5 V）→ B 板 5 V 軌'],
+  ['F3', ['icm', 'VIN', 'e'], ['A', 29, 'T+'], 'pwr', 'ICM-20948 VIN → 3.3 V'], ['F3', ['icm', 'GND', 'e'], ['A', 30, 'T-'], 'gnd', 'ICM-20948 GND'], ['F3', ['nano', 'A4', 'a'], ['icm', 'SDA', 'e'], 'sda', 'A4（SDA）→ ICM SDA'], ['F3', ['nano', 'A5', 'b'], ['icm', 'SCL', 'e'], 'scl', 'A5（SCL）→ ICM SCL'],
+  ['F3', ['ina', 'VCC', 'e'], ['A', 42, 'T+'], 'pwr', 'INA219 VCC → 3.3 V'], ['F3', ['ina', 'GND', 'e'], ['A', 43, 'T-'], 'gnd', 'INA219 GND'], ['F3', ['icm', 'SDA', 'c'], ['ina', 'SDA', 'c'], 'sda', 'SDA 串到 INA219'], ['F3', ['icm', 'SCL', 'd'], ['ina', 'SCL', 'd'], 'scl', 'SCL 串到 INA219'],
+  ['F4', ['nano', 'A0', 'b'], ['A', 40, 'f'], 'ana', 'A0 ← +X 面光敏電阻'], ['F4', ['nano', 'A1', 'a'], ['A', 45, 'f'], 'ana', 'A1 ← −X 面'], ['F4', ['nano', 'A3', 'b'], ['A', 50, 'f'], 'ana', 'A3 ← +Y 面'], ['F4', ['nano', 'A6', 'a'], ['A', 55, 'f'], 'ana', 'A6 ← −Y 面（不用 A2）'],
+  ['F5', ['xiao', '5V', 'i'], ['B', 2, 'B+'], 'v5', 'XIAO 5V ← 5 V 軌'], ['F5', ['xiao', 'GND', 'j'], ['B', 5, 'B-'], 'gnd', 'XIAO GND'], ['F5', ['xiao', 'D6', 'a'], ['nano', 'D0', 'i'], 'tx', 'XIAO D6（TX）→ Nano D0（RX）'], ['F5', ['xiao', 'D7', 'h'], ['nano', 'D1', 'j'], 'rx', 'XIAO D7（RX）← Nano D1（TX）'],
+  ['F6', ['lora', '3V3', 'e'], ['B', 11, 'T+'], 'pwr', 'LoRa 3V3'], ['F6', ['lora', 'GND', 'e'], ['B', 12, 'T-'], 'gnd', 'LoRa GND'], ['F6', ['lora', 'SCK', 'e'], ['nano', 'D13', 'b'], 'sck', 'SCK → D13'], ['F6', ['lora', 'MISO', 'e'], ['nano', 'D12', 'h'], 'miso', 'MISO → D12'], ['F6', ['lora', 'MOSI', 'e'], ['nano', 'D11', 'h'], 'mosi', 'MOSI → D11'], ['F6', ['lora', 'NSS', 'e'], ['nano', 'D10', 'h'], 'cs', 'NSS → D10'], ['F6', ['lora', 'RST', 'e'], ['nano', 'D9', 'i'], 'ctl', 'RESET → D9'], ['F6', ['lora', 'BUSY', 'e'], ['nano', 'D8', 'i'], 'ctl', 'BUSY → D8'], ['F6', ['lora', 'DIO1', 'e'], ['nano', 'D7', 'i'], 'ctl', 'DIO1 → D7'],
+  ['F7', ['drv', 'VM', 'e'], ['B', 28, 'B+'], 'v5', 'DRV8833 VM ← 5 V'], ['F7', ['drv', 'GND', 'e'], ['B', 25, 'T-'], 'gnd', 'DRV8833 GND'], ['F7', ['drv', 'SLP', 'e'], ['B', 26, 'T+'], 'pwr', 'SLP 接 3.3 V（啟用）'], ['F7', ['drv', 'AIN1', 'e'], ['nano', 'D5', 'j'], 'ctl', 'AIN1 → D5（飛輪）'], ['F7', ['drv', 'AIN2', 'e'], ['nano', 'D6', 'j'], 'ctl', 'AIN2 → D6（飛輪）'], ['F7', ['drv', 'BIN1', 'e'], ['nano', 'D3', 'j'], 'ctl', 'BIN1 → D3（線圈）'], ['F7', ['drv', 'BIN2', 'e'], ['nano', 'D4', 'j'], 'ctl', 'BIN2 → D4（線圈）'],
+  ['F8', ['fet', 'SIG', 'e'], ['nano', 'D2', 'j'], 'ctl', 'MOSFET SIG → D2'], ['F8', ['fet', 'VCC', 'e'], ['B', 47, 'T+'], 'pwr', 'MOSFET VCC → 3.3 V'], ['F8', ['fet', 'GND', 'e'], ['B', 48, 'T-'], 'gnd', 'MOSFET GND']
+];
+const FSTEPS = [
+ { id: 'F1', zh: '麵包板與電源軌', en: 'Breadboards and rails', parts: [['830 孔麵包板 ×2'], ['公對公杜邦線']],
+   how: ['兩塊麵包板前後並排。後面 A 板放主控和感測器，前面 B 板放相機、通訊和致動器。兩塊板的上排電源軌都是 3.3 V，B 板下排是 5 V。用跳線把兩塊板的 3.3 V 和 GND 接通。', 'Two breadboards, one behind the other: A for the flight computer and sensors, B for camera, radio and actuators. The top rails of both are 3.3 V; B’s bottom rail is 5 V. Jumpers join the 3.3 V and GND rails of the two boards.'],
+   ok: ['用三用電表的導通檔，確認同一條電源軌從頭到尾都相通。', 'With the meter on continuity, check each rail connects from end to end.'],
+   warn: ['很多長麵包板的電源軌在中間是斷開的；紅藍線只是標示，不代表一定接通。', 'Many long breadboards split their rails in the middle; the red and blue lines are labels, not proof of a connection.'],
+   real: ['真衛星團隊整合前，也會把所有電路板平攤在桌上接線測試，這叫 FlatSat。', 'Flight teams lay every board out flat and test them wired together before integration — a FlatSat.'] },
+ { id: 'F2', zh: '主控 Nano ESP32', en: 'Flight computer', parts: [['Arduino Nano ESP32'], ['USB-C 線', '接筆電']],
+   how: ['Nano 跨在 A 板中間的溝槽上，兩排腳分別插在 c 排和 g 排。初階用 USB 從筆電供電，所以不需要電池和升壓模組。3V3 接到 3.3 V 軌；VBUS 在 USB 供電時會輸出 5 V，接到 B 板的 5 V 軌。', 'The Nano straddles A’s centre channel, pins in rows c and g. At this stage USB from the laptop powers everything, so no battery or boost modules yet. 3V3 feeds the 3.3 V rail; VBUS gives 5 V while on USB and feeds B’s 5 V rail.'],
+   ok: ['上傳 Blink，D13 旁邊的內建 LED 會閃。', 'Upload Blink: the built-in LED by D13 flashes.'],
+   warn: ['所有訊號腳都只能接 3.3 V。B0、B1 和 A2 是開機用的特殊腳，這裡都不接。', 'Signal pins take 3.3 V only. B0, B1 and A2 are boot-time strapping pins, so none of them is used here.'],
+   real: ['真衛星的飛行電腦也是先在桌上連著除錯器測，最後才鎖進框架。', 'A flight computer is also tested on the bench with a debugger long before it is bolted in.'] },
+ { id: 'F3', zh: 'I2C 感測器', en: 'I2C sensors', parts: [['ICM-20948', '九軸'], ['INA219', '電流電壓']],
+   how: ['兩個感測器共用同一組 I2C 線：A4 是 SDA（黃），A5 是 SCL（綠），從 Nano 先接到 ICM-20948，再串到 INA219。電源都接 3.3 V。INA219 的 VIN+、VIN− 串在太陽能板和負載之間量電流。', 'Both sensors share one I2C pair: A4 is SDA (yellow), A5 is SCL (green), from the Nano to the ICM-20948 and on to the INA219. Both run on 3.3 V. The INA219’s VIN+ and VIN− sit between the solar panel and its load to measure current.'],
+   ok: ['跑 I2C 掃描，看到 0x40（INA219）和 0x68 或 0x69（ICM-20948）。', 'An I2C scan finds 0x40 (INA219) and 0x68 or 0x69 (ICM-20948).'],
+   warn: ['SDA 和 SCL 接反就掃不到。有些 ICM-20948 模組要用 AD0 決定位址，接法以模組的絲印為準。', 'Swap SDA and SCL and the scan finds nothing. Some ICM-20948 boards set their address with AD0 — follow your board’s silkscreen.'],
+   real: ['真衛星常用 I2C 或 CAN 匯流排連接感測器，但會加上備援線路。', 'Flight satellites also hang sensors on I2C or CAN, with redundant lines.'] },
+ { id: 'F4', zh: '太陽感測器', en: 'Sun sensors', parts: [['光敏電阻 ×4'], ['10 kΩ 電阻 ×4']],
+   how: ['每顆光敏電阻和一顆 10 kΩ 電阻組成分壓：光敏電阻接 3.3 V，電阻接 GND，中間點用金色跳線接到 A0、A1、A3、A6。', 'Each photoresistor makes a divider with a 10 kΩ resistor — photoresistor to 3.3 V, resistor to GND — and the midpoint goes to A0, A1, A3 or A6 on a gold jumper.'],
+   ok: ['用手電筒輪流照四顆，Serial Monitor 的四個讀值跟著變。', 'Shine a torch on each in turn and the four readings in the Serial Monitor follow.'],
+   warn: ['不要用 A2：它是 ESP32-S3 的 GPIO3，屬於開機用的特殊腳，分壓電路會在開機時拉住它。A6 屬於 ADC2，主控不開 Wi-Fi 才能正常讀。', 'Not A2: it is the ESP32-S3’s GPIO3, a strapping pin the divider would hold at boot. A6 is on ADC2, which reads correctly only with Wi-Fi off.'],
+   real: ['真衛星的粗太陽感測器也是幾顆光電元件分布在各面，原理一樣。', 'Coarse sun sensors on real satellites are the same idea: a few light sensors spread over the faces.'] },
+ { id: 'F5', zh: '相機與 UART', en: 'Camera and UART', parts: [['XIAO ESP32S3 Sense'], ['杜邦線 ×4']],
+   how: ['XIAO 跨在 B 板左側，5V 接 5 V 軌。兩塊板用 UART 對話：XIAO 的 D6（TX，藍）接 Nano 的 D0（RX），XIAO 的 D7（RX，白）接 Nano 的 D1（TX）。初階相機朝上，整合時才翻成朝下。', 'The XIAO straddles the left of board B, 5V on the 5 V rail. The two boards talk over UART: XIAO D6 (TX, blue) to Nano D0 (RX), XIAO D7 (RX, white) to Nano D1 (TX). The camera faces up for now and turns to face down at integration.'],
+   ok: ['XIAO 開機後送出「CAM OK」，Nano 用 Serial0 收得到。', 'The XIAO sends “CAM OK” at boot and the Nano receives it on Serial0.'],
+   warn: ['TX 要接對方的 RX，交叉接；兩塊都是 3.3 V 邏輯，可以直接相接。', 'TX goes to the other board’s RX — crossed. Both are 3.3 V logic, so they connect directly.'],
+   real: ['真衛星的酬載和主控之間也是用序列匯流排傳資料。', 'Flight payloads talk to the flight computer over a serial bus too.'] },
+ { id: 'F6', zh: 'LoRa 與 SPI', en: 'LoRa on SPI', parts: [['SX1262 LoRa 模組'], ['天線']],
+   how: ['LoRa 接 3.3 V。SPI 四條線：SCK → D13（紫）、MISO → D12（灰）、MOSI → D11（棕）、NSS → D10（粉）；控制線 RESET → D9、BUSY → D8、DIO1 → D7（青）。', 'LoRa runs on 3.3 V. Four SPI lines: SCK to D13 (purple), MISO to D12 (grey), MOSI to D11 (brown), NSS to D10 (pink); control lines RESET to D9, BUSY to D8, DIO1 to D7 (teal).'],
+   ok: ['用 RadioLib 初始化成功，地面站收到第一包。', 'RadioLib initialises and the ground station hears the first packet.'],
+   warn: ['先接天線再發射。D13 同時是內建 LED，SPI 傳輸時 LED 會閃，這是正常的。腳位名稱以你買的板子絲印為準。', 'Fit the antenna before transmitting. D13 is also the built-in LED, so it flickers during SPI traffic — that is normal. Follow your board’s silkscreen for pin names.'],
+   real: ['真衛星的無線電同樣用 SPI 接主控，並有獨立的看門狗。', 'Flight radios also hang off the flight computer on SPI, with their own watchdog.'] },
+ { id: 'F7', zh: '姿態致動器', en: 'Attitude actuators', parts: [['DRV8833'], ['N20 馬達＋飛輪'], ['磁力矩線圈']],
+   how: ['DRV8833 的 VM 接 5 V 軌，SLP 接 3.3 V 讓晶片啟用。A 通道接飛輪馬達：AIN1 → D5、AIN2 → D6；B 通道接線圈：BIN1 → D3、BIN2 → D4。', 'The DRV8833’s VM goes to the 5 V rail and SLP to 3.3 V to enable it. Channel A drives the wheel motor: AIN1 to D5, AIN2 to D6. Channel B drives the coil: BIN1 to D3, BIN2 to D4.'],
+   ok: ['改變 D5 的 PWM，飛輪轉速跟著變；線圈通電時指南針會偏。', 'Change the PWM on D5 and the wheel speed follows; energise the coil and a compass swings.'],
+   warn: ['馬達一定從 5 V 軌取電，不能接 3.3 V 腳。馬達啟動時電壓會往下掉，USB 供電不穩時可在 VM 旁加一顆電容。', 'Power the motor from the 5 V rail, never a 3.3 V pin. Its start-up current pulls the voltage down; add a capacitor by VM if USB sags.'],
+   real: ['真衛星的反作用輪有專用驅動器和轉速回授。', 'Flight reaction wheels have dedicated drivers and speed feedback.'] },
+ { id: 'F8', zh: '燒斷電路', en: 'Burn-wire switch', parts: [['MOSFET 模組', 'logic-level'], ['LED', '代替電熱絲']],
+   how: ['MOSFET 模組的 SIG 接 D2，VCC、GND 接 3.3 V 軌。初階先在輸出端接一顆 LED 代替電熱絲，等整合後改由電池供電，才接上真的電熱絲。', 'The MOSFET module’s SIG goes to D2, VCC and GND to the 3.3 V rails. For now an LED stands in for the heater wire; the real wire goes on only after integration, on battery power.'],
+   ok: ['程式讓 D2 輸出 HIGH 三秒，LED 亮三秒後熄滅。', 'Drive D2 HIGH for three seconds: the LED lights for three seconds and goes out.'],
+   warn: ['要選 logic-level 的 MOSFET 模組（例如 AO3400 或 D4184）。常見的 IRF520 模組在 3.3 V 下打不開。USB 給不了電熱絲需要的電流，所以初階只接 LED。', 'Pick a logic-level MOSFET module (AO3400 or D4184, say); the common IRF520 module will not switch on at 3.3 V. USB cannot supply a heater wire’s current, so the LED stays in at this stage.'],
+   real: ['真衛星的燒斷電路通常有兩道開關串聯，避免誤觸發。', 'Flight burn circuits usually put two switches in series so one fault cannot fire them.'] }
+];
+
+function buildFlat(n) {
+  const g = new T3.Group(), ref = { wires: [], mods: {}, parts: {}, wheels: [] }, upto = FSTEPS.slice(0, n).map(s => s.id);
+  const BB = {}; for (const [k, p] of Object.entries(FS)) { const b = makeBB(63); b.position.set(p.x, 0, p.z); g.add(b); BB[k] = b; }
+  const holeW = (k, c, r) => holeLocal(63, c, r).add(BB[k].position);
+  const mpos = {};
+  for (const [k, bb, c, r, st] of PLACE) { if (!upto.includes(st)) continue; const m = makeModule(k), pins = m.userData.pins, first = MOD[k].rows[0][0], nn = MOD[k].rows[0].length; const h = holeW(bb, c, r); const p0 = pins[first]; m.position.set(h.x - p0[0], 0, h.z - p0[1]); g.add(m); ref.mods[k] = m; ref.parts[st] = ref.parts[st] || new T3.Group(); mpos[k] = { bb, c, r, n: nn, m }; m.userData.step = st; }
+  const pinHole = (k, name, row) => { const s = mpos[k], m = MOD[k]; let ri = 0, i = m.rows[0].indexOf(name); if (m.rows.length > 1 && (i < 0 || (name === 'GND' && k === 'nano' && ['i', 'j', 'h'].includes(row)))) { ri = 1; i = m.rows[1].indexOf(name); } const baseRow = ri ? (s.r === 'c' ? 'g' : 'h') : s.r; return holeW(s.bb, s.c + i, row || baseRow); };
+  const end = e => e.length === 3 && FS[e[0]] ? holeW(e[0], e[1], e[2]) : mpos[e[0]] ? pinHole(e[0], e[1], e[2]) : null;
+  if (upto.includes('F4')) LDRS.forEach(([pin, c]) => { const l = ldr(); l.position.copy(holeW('A', c, 'h')).add(new V(P / 2, 0, 0)); l.rotation.y = 0; g.add(l); const r1 = resistor(3 * P); r1.position.copy(holeW('A', c, 'g')).add(new V(-1.5 * P, 0, 0)); g.add(r1);
+    for (const [a, b2, col] of [[holeW('A', c + 1, 'j'), holeW('A', c + 1, 'B+'), 'pwr'], [holeW('A', c - 3, 'f'), holeW('A', c - 3, 'B-'), 'gnd']]) { const w = wire(a, b2, WC[col], .3); g.add(w); ref.wires.push({ g: w, st: 'F4', col, zh: '' }); } });
+  if (upto.includes('F3')) { const pnl = new T3.Group(); pnl.position.set(1.12, 0, -.45); add(pnl, box(.36, .014, .36, M.panel), 0, .09, 0); pnl.children[0].rotation.x = -.5; add(pnl, box(.04, .09, .04, M.printD), 0, .045, .1); g.add(pnl);
+    const ln = (a, b2, col) => { const w = wire(a, b2, WC[col], .6); g.add(w); ref.wires.push({ g: w, st: 'F3', col, zh: '' }); };
+    if (mpos.ina) { ln(new V(1.0, .1, -.4), pinHole('ina', 'VIN+', 'e'), 'pwr'); ln(new V(1.05, .1, -.38), holeW('A', 46, 'T-'), 'gnd'); const r = resistor(4 * P); r.position.copy(holeW('A', 37, 'c')).add(new V(2 * P, 0, 0)); g.add(r); ln(holeW('A', 41, 'b'), holeW('A', 41, 'T-'), 'gnd'); } }
+  if (upto.includes('F7')) { const st = new T3.Group(); st.position.set(1.1, 0, .32); add(st, box(.18, .1, .18, M.printD), 0, .05, 0); add(st, cyl(.05, .1, M.silver, 20), 0, .15, 0); add(st, box(.1, .05, .1, M.gold), 0, .225, 0); const fw = cyl(.16, .025, M.brass, 32); add(st, fw, 0, .265, 0); const mk = box(.04, .027, .03, M.blk); mk.position.x = .12; fw.add(mk); ref.wheels.push(fw); g.add(st);
+    const co = new T3.Group(); co.position.set(1.1, 0, .7); const c1 = cyl(.045, .4, M.cu, 20); c1.rotation.z = Math.PI / 2; add(co, c1, 0, .06, 0); const th = cyl(.018, .52, M.silver, 10); th.rotation.z = Math.PI / 2; add(co, th, 0, .06, 0); g.add(co);
+    const dm = mpos.drv; if (dm) { const o = dm.m.position; [[new V(o.x - .04, .06, o.z - .085), new V(1.05, .12, .32), 'mot'], [new V(o.x - .013, .06, o.z - .085), new V(1.15, .12, .32), 'mot'], [new V(o.x + .013, .06, o.z - .085), new V(.9, .08, .7), 'cu'], [new V(o.x + .04, .06, o.z - .085), new V(1.3, .08, .7), 'cu']].forEach(([a, b2, k]) => { const w = wire(a, b2, k === 'cu' ? 0xc77a43 : WC.mot, .5); g.add(w); ref.wires.push({ g: w, st: 'F7', col: 'mot', zh: '' }); }); } }
+  if (upto.includes('F8')) { const fm = mpos.fet; if (fm) { const o = fm.m.position; const led = new T3.Group(); led.position.set(o.x + .2, 0, o.z - .15); add(led, cyl(.025, .05, new T3.MeshStandardMaterial({ color: 0xff5a4a, emissive: 0x551111, transparent: true, opacity: .9 }), 16), 0, .06, 0); g.add(led); } }
+  const usb = new T3.CatmullRomCurve3([new V(-.85, .07, -.33), new V(-1.1, .05, -.3), new V(-1.35, .01, -.2), new V(-1.6, .01, 0)]); if (upto.includes('F2')) g.add(new T3.Mesh(new T3.TubeGeometry(usb, 30, .014, 8), M.wK));
+  WIRES.forEach((w, i) => { if (!upto.includes(w[0])) return; const a = end(w[1]), b2 = end(w[2]); if (!a || !b2) return; const m = wire(a, b2, WC[w[3]], 1); g.add(m); ref.wires.push({ g: m, st: w[0], col: w[3], zh: w[4], i }); });
+  g.userData.ref = ref; return g;
+}
+function lightWires(ref, step, only) {
+  for (const w of ref.wires) { const on = only != null ? w.i === only : w.st === step; w.g.userData.mat.opacity = only != null ? (on ? 1 : .12) : (on ? 1 : .45); w.g.userData.mat.emissive = new T3.Color(on && only != null ? 0x333333 : 0); }
+}
 
 
 /* ---------- 共用 ---------- */
@@ -745,43 +905,75 @@ const dot=new T3.Points(dotG,new T3.PointsMaterial({color:0xff7a45,size:7,sizeAt
 
 
 /* ---------- 狀態 ---------- */
-let view = 'asm', k = 1, xray = false, explode = false, ef = 0, anim = null, launched = false, orbit = 'iss';
+let view = 'asm', k = 1, amode = 'flat', kk = { flat: 1, cube: 1 }, xray = false, explode = false, ef = 0, anim = null, launched = false, orbit = 'iss', onlyWire = null;
 const sel = new Set();
 const setSel = n => { sel.clear(); for (let i = 0; i < n; i++) if (STEPS[i].id !== 'frame') sel.add(STEPS[i].id); };
 const POW = { cam: .3, adcs: .25, bat: 0, eps: .05, obc: .25, lora: .05, ant: 0, sp: 0, gs: 0 };
 const GEN = 2.0, CAP = 12, TXW = .45, PHOTO = 40000, RATE = 220;
 const ORB = { iss: { alt: 420, inc: 51.6 }, sso: { alt: 550, inc: 97.6 } };
+const LIST = () => amode === 'flat' ? FSTEPS : STEPS;
 let satA = null, helper = null;
 
 function rebuildA(animate) {
   if (satA) { scA.remove(satA); dispose(satA); }
+  if (helper) { scA.remove(helper); helper = null; }
+  if (amode === 'flat') {
+    satA = buildFlat(k); const ref = satA.userData.ref; ref.ex = []; scA.add(satA); lightWires(ref, FSTEPS[k - 1].id, onlyWire);
+    const mods = Object.values(ref.mods).filter(m => m.userData.step === FSTEPS[k - 1].id);
+    if (animate) for (const m of mods) { m.userData.baseY = m.position.y; ref.ex.push({ o: m, base: m.position.clone(), off: new V() }); }
+    if (animate && mods.length) anim = { o: mods, t0: performance.now() };
+    return;
+  }
   setSel(k); satA = buildSat(sel, { gs: true }); const ref = satA.userData.ref;
   setDeploy(ref, 0); if (ref.parts.sp) ref.parts.sp.visible = !xray;
   scA.add(satA);
-  if (helper) { scA.remove(helper); helper = null; }
   const o = ref.parts[STEPS[k - 1].id];
-  if (o) { helper = new T3.BoxHelper(o, 0xc8452e); scA.add(helper); if (animate) anim = { o, t0: performance.now() }; }
+  if (o) { helper = new T3.BoxHelper(o, 0xc8452e); scA.add(helper); if (animate) anim = { o: [o], t0: performance.now() }; }
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const two = a => `${esc(a[0])}<span class="e">${esc(a[1])}</span>`;
+const chipC = c => '#' + WC[c].toString(16).padStart(6, '0');
 function renderStep(animate) {
-  const s = STEPS[k - 1], n = String(k).padStart(2, '0');
-  $('#sn').textContent = `STEP ${n} / ${STEPS.length}`;
+  const L = LIST(), s = L[k - 1], n = String(k).padStart(2, '0'), tag = amode === 'flat' ? '初階 FlatSat' : '進階 1U';
+  $('#sn').textContent = `${tag} · STEP ${n} / ${L.length}`;
   $('#st').innerHTML = `${esc(s.zh)}<span>${esc(s.en)}</span>`;
   $('#sp').innerHTML = s.parts.map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}</li>`).join('');
   $('#sd').innerHTML = two(s.how); $('#sc').innerHTML = two(s.ok); $('#sw').innerHTML = two(s.warn); $('#sr').innerHTML = two(s.real);
-  $('#dots').innerHTML = STEPS.map((x, i) => `<button type="button" data-k="${i + 1}" class="${i + 1 < k ? 'done' : ''}" ${i + 1 === k ? 'aria-current="step"' : ''} aria-label="${esc(x.zh)}">${i + 1}</button>`).join('');
+  const ws = amode === 'flat' ? WIRES.map((w, i) => [w, i]).filter(([w]) => w[0] === s.id) : [];
+  $('#swBlk').hidden = !ws.length;
+  $('#swList').innerHTML = ws.map(([w, i]) => `<li><button type="button" data-w="${i}" aria-pressed="${onlyWire === i}"><i style="background:${chipC(w[3])}"></i>${esc(w[4])}<small>${esc(WCN[w[3]])}</small></button></li>`).join('');
+  $('#dots').style.gridTemplateColumns = `repeat(${L.length}, minmax(0, 1fr))`;
+  $('#dots').innerHTML = L.map((x, i) => `<button type="button" data-k="${i + 1}" class="${i + 1 < k ? 'done' : ''}" ${i + 1 === k ? 'aria-current="step"' : ''} aria-label="${esc(x.zh)}">${i + 1}</button>`).join('');
   $('#prev').disabled = k <= 1;
-  $('#next').textContent = k < STEPS.length ? '下一步 Next →' : '發射 Launch →';
-  $('#capn').textContent = `${n} / ${STEPS.length}`; $('#capt').textContent = s.zh;
+  $('#next').textContent = k < L.length ? '下一步 Next →' : amode === 'flat' ? '進階：1U 整合 →' : '發射 Launch →';
+  $('#capn').textContent = `${tag} · ${n} / ${L.length}`; $('#capt').textContent = s.zh;
+  document.querySelectorAll('#modeSeg [data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === amode));
+  $('#xray').hidden = $('#exp').hidden = view !== 'asm' || amode === 'flat';
   rebuildA(animate); camA();
 }
-function goStep(n) { n = Math.max(1, Math.min(STEPS.length, n)); const fwd = n > k; k = n; if (view !== 'asm') setView('asm'); renderStep(fwd); }
+function setMode(m) { if (m === amode) return; kk[amode] = k; amode = m; k = kk[m]; onlyWire = null; if (m === 'flat') { explode = false; $('#exp').setAttribute('aria-pressed', false); } renderStep(true); }
+function goStep(n, m) { if (m && m !== amode) { kk[amode] = k; amode = m; k = kk[m]; } n = Math.max(1, Math.min(LIST().length, n)); const fwd = n > k; k = n; onlyWire = null; if (view !== 'asm') setView('asm'); renderStep(fwd); }
 $('#prev').onclick = () => { if (view === 'asm') goStep(k - 1); };
-$('#next').onclick = () => { if (view !== 'asm') return setView('asm'); k < STEPS.length ? goStep(k + 1) : launch(); };
+$('#next').onclick = () => { if (view !== 'asm') return setView('asm'); if (k < LIST().length) goStep(k + 1); else if (amode === 'flat') goStep(1, 'cube'); else launch(); };
 $('#dots').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) goStep(+b.dataset.k); });
-$('#order').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-k="${i + 1}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(s.zh)}<small>${esc(s.en)}</small></span><span class="r">${esc(s.real[0])}<small>${esc(s.real[1])}</small></span></button></li>`).join('');
-$('#order').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { goStep(+b.dataset.k); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { if (view !== 'asm') setView('asm'); setMode(b.dataset.m); } });
+$('#swList').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; const i = +b.dataset.w; onlyWire = onlyWire === i ? null : i; lightWires(satA.userData.ref, FSTEPS[k - 1].id, onlyWire); focusWire(onlyWire); document.querySelectorAll('#swList [data-w]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.w === onlyWire)); });
+function focusWire(i) { if (i == null || !satA) return camA(); const w = satA.userData.ref.wires.find(x => x.i === i); if (!w) return; const b = new T3.Box3().setFromObject(w.g), c = b.getCenter(new V()), r = Math.max(.35, b.getSize(new V()).length() * .9); ctl.target.copy(c); cam.position.copy(c).add(new V(.15, 1, .9).normalize().multiplyScalar(r * 1.6)); }
+const orderRow = (s, i, m) => `<li><button type="button" data-k="${i + 1}" data-m="${m}"><span class="n">${m === 'flat' ? 'F' : ''}${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(s.zh)}<small>${esc(s.en)}</small></span><span class="r">${esc(s.real[0])}<small>${esc(s.real[1])}</small></span></button></li>`;
+$('#order').innerHTML = `<li class="ohead">第一階段・初階 FlatSat<small>Stage 1 · FlatSat on two breadboards</small></li>` + FSTEPS.map((s, i) => orderRow(s, i, 'flat')).join('') + `<li class="ohead">第二階段・進階 1U 整合<small>Stage 2 · Integrated 1U, breadboards on trays</small></li>` + STEPS.map((s, i) => orderRow(s, i, 'cube')).join('');
+$('#order').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { goStep(+b.dataset.k, b.dataset.m); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+/* 接線表：由 WIRES 產生 */
+{
+  let h = '<table class="wt"><thead><tr><th>線 Wire</th><th>從 → 到 From → to</th><th>步驟 Step</th></tr></thead><tbody>';
+  FSTEPS.forEach(s => { WIRES.map((w, i) => [w, i]).filter(([w]) => w[0] === s.id).forEach(([w, i]) => { h += `<tr data-w="${i}" tabindex="0"><td><i class="chip" style="background:${chipC(w[3])}"></i>${esc(WCN[w[3]])}</td><td>${esc(w[4])}</td><td class="p">${s.id}</td></tr>`; }); });
+  h += '</tbody></table>';
+  h += '<h3 class="batch" style="font-size:17px">進階 1U 整合的電源路徑<small>Stage 2 · Battery power path</small></h3><table><tbody>' + CUBE_PWR.map(r => `<tr><td>${esc(r[0])}</td><td>→ ${esc(r[1])}</td></tr>`).join('') + '</tbody></table>';
+  h += '<h3 class="batch" style="font-size:17px">第二批實驗的加裝<small>Add-ons for batch 2 labs</small></h3><table><tbody>' + ADDON.map(r => `<tr><td>${esc(r[0])}</td><td>→ ${esc(r[1])}</td><td class="p">${r[2]}</td></tr>`).join('') + '</tbody></table>';
+  $('#wireTable').innerHTML = h;
+  const pick = tr => { if (!tr) return; const i = +tr.dataset.w, st = WIRES[i][0]; goStep(+st.slice(1), 'flat'); onlyWire = i; lightWires(satA.userData.ref, st, i); focusWire(i); document.querySelectorAll('#swList [data-w]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.w === i)); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('#wireTable').addEventListener('click', e => pick(e.target.closest('tr[data-w]')));
+  $('#wireTable').addEventListener('keydown', e => { if (e.key === 'Enter') pick(e.target.closest('tr[data-w]')); });
+}
 $('#xray').onclick = () => { xray = !xray; $('#xray').setAttribute('aria-pressed', xray); rebuildA(false); };
 $('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pressed', explode); camA(); };
 
@@ -794,15 +986,16 @@ $('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pre
     h += `<p class="unit"><b>${ui + 1}　${esc(un[0])}</b>${esc(un[1])}</p>`;
     for (const L of LABS.filter(x => x.u === ui)) {
       n++; const id = 'E' + String(n).padStart(2, '0');
-      const go = L.go === 'orb' ? '看模擬器：軌道 Open in simulator: orbit' : L.go === 'sky' ? '看模擬器：天空 Open in simulator: sky' : `看模擬器：步驟 ${String(L.go).padStart(2, '0')} Open in simulator: step ${L.go}`;
-      h += `<details class="lab" id="lab-${id}"><summary><span class="n">${id}</span><span class="t">${esc(L.zh)}<small>${esc(L.en)}</small></span></summary><div class="lb"><div>
+      const go = L.go === 'orb' ? '看模擬器：軌道 Open in simulator: orbit' : L.go === 'sky' ? '看模擬器：天空 Open in simulator: sky' : `看 1U 步驟 ${String(L.go).padStart(2, '0')} Open 1U step ${L.go}`;
+      const stg = LAB_ST[n - 1], fl = LAB_FLAT[n - 1];
+      h += `<details class="lab" id="lab-${id}"><summary><span class="n">${id}</span><span class="t">${esc(L.zh)}<small>${esc(L.en)}</small></span><span class="stg s${stg}">${stg === 1 ? '初階' : '進階'}</span></summary><div class="lb"><div>
         <p class="idea">${esc(L.idea)}</p>
         <dl><dt>器材 KIT</dt><dd>${esc(L.kit)}</dd><dt>步驟 STEPS</dt><dd><ol>${L.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></dd><dt>記錄 RECORD</dt><dd>${esc(L.rec)}<span class="rec">${'<i></i>'.repeat(16)}</span></dd><dt>想一想 THINK</dt><dd class="q">${esc(L.think)}</dd></dl>
-        ${L.go == null ? '' : `<button type="button" class="btn go" data-go="${L.go}">${go} →</button>`}</div></div></details>`;
+        <div class="gos">${fl ? `<button type="button" class="btn go" data-flat="${fl}">看接線：FlatSat ${fl} Wiring →</button>` : ''}${L.go == null ? '' : `<button type="button" class="btn go" data-go="${L.go}">${go} →</button>`}</div></div></div></details>`;
     }
   });
   $('#labList').innerHTML = h;
-  $('#labList').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; if (g === 'orb') { launched ? setView('orb') : launch(); } else if (g === 'sky') setView('sky'); else goStep(+g); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#labList').addEventListener('click', e => { const f = e.target.closest('[data-flat]'); if (f) { goStep(+f.dataset.flat.slice(1), 'flat'); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; if (g === 'orb') { launched ? setView('orb') : launch(); } else if (g === 'sky') setView('sky'); else goStep(+g, 'cube'); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   const all = () => document.querySelectorAll('details.lab');
   $('#labOpen').onclick = () => { const open = [...all()].some(d => !d.open); all().forEach(d => d.open = open); $('#labOpen').textContent = open ? '全部收合 Collapse all' : '全部展開 Expand all'; };
   let wasOpen = [];
@@ -843,7 +1036,7 @@ function step(dt) {
 }
 function say(zh, en) { S.msg = [zh, en]; $('#capt').textContent = zh; }
 function launch() {
-  k = STEPS.length; setSel(k); sel.delete('gs'); const o = ORB[orbit];
+  if (amode !== 'cube') { kk[amode] = k; amode = 'cube'; } k = STEPS.length; kk.cube = k; setSel(k); sel.delete('gs'); const o = ORB[orbit];
   Object.assign(S, { t: 0, alt: o.alt, inc: o.inc, u0: 0, raan: 200 * D2R, th0: 0, soc: .8, minSoc: .8, photos: [], tx: false, brown: false, fa: 0, hist: [], lastH: -1e9, lastG: -1e9, gtN: 0, done: [0, 0, 0, 0], warp: S.warp || 300, run: true, follow: false });
   gtGeo.setDrawRange(0, 0);
   if (ring) { scO.remove(ring); ring.geometry.dispose(); }
@@ -1036,6 +1229,7 @@ let down = null; cv.addEventListener('pointerdown', e => { down = [e.clientX, e.
 
 /* ---------- 模式、相機、展開 ---------- */
 function camA() {
+  if (amode === 'flat') { const on = onlyWire != null; cam.position.set(.25, 2.5, 2.55).multiplyScalar(Math.max(1, 1.1 / cam.aspect)); ctl.target.set(.15, -.05, .08); ctl.minDistance = .4; ctl.maxDistance = 8; return; }
   if (k === STEPS.length && !explode) { cam.position.set(3.4, 2.3, 4.4); ctl.target.set(1.0, -.15, 0); }
   else if (explode) { cam.position.set(3.6, 3, 4.8); ctl.target.set(0, .8, 0); }
   else { cam.position.set(2.3, 1.7, 3); ctl.target.set(0, -.05, 0); }
@@ -1047,14 +1241,14 @@ function setView(v) {
   if (v === 'orb' && !launched) return launch();
   view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
   stage.classList.toggle('space', v !== 'asm'); $('#pAsm').hidden = v !== 'asm'; $('#pOrb').hidden = v !== 'orb'; $('#pSky').hidden = v !== 'sky';
-  $('#prev').hidden = $('#dots').hidden = v !== 'asm'; $('#xray').hidden = $('#exp').hidden = v !== 'asm'; $('#follow').hidden = v !== 'orb';
+  $('#prev').hidden = $('#dots').hidden = v !== 'asm'; $('#xray').hidden = $('#exp').hidden = v !== 'asm' || amode === 'flat'; $('#follow').hidden = v !== 'orb'; $('#modeSeg').hidden = v !== 'asm';
   $('#lSt').hidden = $('#lSat').hidden = v === 'asm';
   for (const o of [satO, ring, dot, gtLine]) if (o) o.visible = v === 'orb';
   for (const o of [skyPts, trkLine]) if (o) o.visible = v === 'sky';
   selPt.visible = v === 'sky' && SKY.loaded; visL.visible = false;
   if (v === 'orb') { sunL.position.set(10, 0, 0); sunM.position.set(70, 0, 0); $('#lSat').textContent = '衛星 ×50'; }
   if (v === 'sky') { $('#next').textContent = '← 回組裝 Back to build'; $('#capt').textContent = SKY.loaded ? '' : '載入軌道資料中…'; $('#capn').textContent = 'LIVE'; ctl.target.set(0, 0, 0); { const jd = (Date.now() + SKY.off) / 864e5 + 2440587.5, gm = ((280.46061837 + 360.98564736629 * (jd - 2451545)) % 360) * D2R; cam.position.copy(ST.clone().applyAxisAngle(Yax, gm)).multiplyScalar(3.3 * Math.max(1, .8 / cam.aspect)); } ctl.minDistance = 1.3; ctl.maxDistance = 20; loadSky(); SKY.upAt = 0; return; }
-  if (v === 'asm') { $('#next').textContent = k < STEPS.length ? '下一步 Next →' : '發射 Launch →'; $('#capn').textContent = `${String(k).padStart(2, '0')} / ${STEPS.length}`; $('#capt').textContent = STEPS[k - 1].zh; camA(); }
+  if (v === 'asm') { renderStep(false); }
   else { $('#next').textContent = '← 回組裝 Back to build'; $('#capt').textContent = S.msg ? S.msg[0] : ''; camO(); renderOrb(); S.dirty = 1; }
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
@@ -1089,9 +1283,9 @@ function loop(now) {
   if (view === 'asm' && satA) {
     const ref = satA.userData.ref; for (const w of ref.wheels) w.rotation.y += dt * 5;
     ef += ((explode ? 1 : 0) - ef) * Math.min(1, dt * 6);
-    let slide = 0; if (anim) { const f = Math.min(1, (now - anim.t0) / 900); slide = (1 - f) ** 3 * 1.6; if (f >= 1) anim = null; }
-    for (const x of ref.ex) { x.o.position.copy(x.base).addScaledVector(x.off, ef); if (anim && anim.o === x.o) x.o.position.y += slide; }
-    if (anim && !ref.ex.some(x => x.o === anim.o)) anim.o.position.y = anim.o.userData.baseY + slide;
+    let slide = 0; const A = anim; if (A) { const f = Math.min(1, (now - A.t0) / 900); slide = (1 - f) ** 3 * (amode === 'flat' ? .6 : 1.6); if (f >= 1) anim = null; }
+    for (const x of ref.ex || []) { x.o.position.copy(x.base).addScaledVector(x.off, amode === 'flat' ? 0 : ef); if (A && A.o.includes(x.o)) x.o.position.y += slide; }
+    if (A) for (const o of A.o) if (!(ref.ex || []).some(x => x.o === o)) o.position.y = o.userData.baseY + slide;
     if (ref.rods) ref.rods.visible = ef < .05 && !anim;
     if (helper) helper.update();
   }
