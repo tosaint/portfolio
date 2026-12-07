@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>空氣火箭發射實驗室 · Air Rocket Lab</title>
+<meta name="description" content="空氣火箭發射實驗室：一台自行設計的空氣火箭發射台，在 3D 裡認識構件、照順序組裝、演練發射 SOP，再用剖面看開閥後幾十毫秒內的壓力變化，做控制變因實驗。An air-rocket launcher of our own design, in 3D: learn its parts, build it in order, rehearse the launch procedure, then cut it open to watch the few dozen milliseconds after the valve opens, one variable at a time.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6; --info-bg: #e7eaee;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; --info-bg: #1b1e22; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; --info-bg: #1b1e22; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 60px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+body.lock { overflow: hidden; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
+h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+.lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+.lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 12px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+
+/* simulator */
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; height: min(calc(100svh - 64px), 880px); min-height: 560px; border: 1px solid var(--rule); background: var(--mat); }
+.stage { position: relative; background: #ebe4d6; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.ov { position: absolute; z-index: 3; }
+.tl { left: 10px; top: 10px; } .tr { right: 10px; top: 10px; }
+.seg { display: inline-flex; gap: 1px; background: #c9c5ba; border: 1px solid #c9c5ba; }
+.seg button { border: 0; background: rgba(250,249,245,.94); color: #2b2a27; padding: 6px 12px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; min-height: 34px; }
+.seg button small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .7; margin-left: 4px; }
+.seg button[aria-pressed="true"] { background: #2b2a27; color: #f3f1ec; }
+.cap { left: 12px; bottom: 12px; max-width: calc(100% - 24px); color: #2b2a27; pointer-events: none; }
+.cap b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: #7a746a; }
+.cap span { font: 500 clamp(15px, 1.7vw, 20px)/1.35 var(--serif); letter-spacing: .06em; text-shadow: 0 0 6px #ebe4d6, 0 0 2px #ebe4d6; }
+.hud { right: 10px; bottom: 10px; background: rgba(250,249,245,.94); border: 1px solid #c9c5ba; padding: 6px 10px; color: #2b2a27; font: 400 10.5px var(--mono); letter-spacing: .04em; pointer-events: none; display: grid; grid-template-columns: repeat(2, auto); gap: 0 14px; }
+.hud b { display: block; font: 300 19px/1.15 var(--serif); letter-spacing: .02em; }
+.gaugeov { left: 10px; top: 54px; background: rgba(250,249,245,.94); border: 1px solid #c9c5ba; padding: 6px 10px 7px; font: 400 10.5px var(--mono); color: #2b2a27; pointer-events: none; min-width: 150px; }
+.gaugeov b { font: 300 18px var(--serif); }
+.gaugeov .bar { height: 6px; background: #e6e1d6; margin-top: 4px; position: relative; }
+.gaugeov .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #c8452e; }
+.count { left: 50%; top: 42%; transform: translate(-50%, -50%); font: 300 clamp(64px, 12vw, 140px)/1 var(--serif); color: #c8452e; text-shadow: 0 0 18px #ebe4d6; pointer-events: none; }
+.tag3d { position: absolute; z-index: 2; transform: translate(-50%, -120%); background: rgba(43,42,39,.88); color: #f3f1ec; font: 400 11px var(--sans); padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.tag3d small { font: 400 9.5px var(--mono); opacity: .75; margin-left: 4px; }
+.tag3d.cg { background: #2b2a27; } .tag3d.cp { background: #c8452e; }
+.panel { border-left: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; background: var(--mat); }
+.pbody { flex: 1; overflow: auto; padding: 18px 22px 24px; }
+.pnav { border-top: 1px solid var(--rule); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mat); }
+.pnav .dots { flex-basis: 100%; order: -1; }
+.btn { border: 1px solid var(--rule); background: none; padding: 0 14px; min-height: 40px; font: 400 12px var(--mono); letter-spacing: .06em; cursor: pointer; color: var(--ink); }
+.btn:hover { border-color: var(--ink-3); }
+.btn.pri { background: var(--ink); color: var(--paper); border-color: var(--ink); flex: 1; }
+.btn.go { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.dots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+.dots button { border: 1px solid var(--rule); background: none; padding: 2px 0; min-height: 34px; font: 400 11px/1.2 var(--sans); color: var(--ink-3); cursor: pointer; }
+.dots button small { display: block; font: 400 9.5px var(--mono); }
+.dots button.done { background: var(--rule); color: var(--ink-2); }
+.dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.num { margin: 0 0 4px; font: 400 11px var(--mono); letter-spacing: .16em; color: var(--ink-3); }
+.card h2 { margin: 0 0 12px; font: 500 21px/1.4 var(--serif); letter-spacing: .06em; }
+.card h2 span { display: block; font: 400 12px var(--mono); letter-spacing: .04em; color: var(--ink-3); margin-top: 2px; }
+.card p { margin: 0 0 10px; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.card p.e { font-size: 12.5px; color: var(--ink-3); line-height: 1.65; }
+.blk { margin: 0 0 10px; padding: 10px 12px; font-size: 14px; line-height: 1.75; }
+.blk b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); margin-bottom: 2px; }
+.blk .e { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+.blk.how { padding-inline: 0; }
+.blk.ok { background: var(--ok-bg); }
+.blk.warn { background: var(--warn-bg); }
+.blk.warn b { color: var(--accent); }
+.blk.info { background: var(--info-bg); }
+.blk ul { margin: 2px 0 0; padding-left: 1.1em; }
+.blk li { margin: 2px 0; }
+.ctl h3 { margin: 16px 0 6px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.ctl h3:first-child { margin-top: 0; }
+.ctl .seg { display: flex; background: var(--rule); border-color: var(--rule); } .ctl .seg button { flex: 1; min-height: 38px; background: var(--mat); color: var(--ink); }
+.ctl .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink-2); gap: 8px; }
+.row output { font: 400 12px var(--mono); color: var(--ink); white-space: nowrap; }
+.row.lock { color: var(--ink-3); }
+.row.lock output::after { content: " · 固定"; color: var(--ink-3); font-size: 10.5px; }
+.row.var { color: var(--accent); }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 26px; margin: 0; }
+input[type=range]:disabled { opacity: .35; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px; }
+.chips button { border: 1px solid var(--rule); background: none; padding: 3px 10px; min-height: 34px; font: 400 12.5px var(--sans); cursor: pointer; color: var(--ink); }
+.chips button small { font: 400 10px var(--mono); color: var(--ink-3); margin-left: 4px; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chips button[aria-pressed="true"] small { color: inherit; opacity: .7; }
+.chips .grp { flex-basis: 100%; font: 400 10.5px var(--mono); letter-spacing: .1em; color: var(--ink-3); margin-top: 2px; }
+.sop { list-style: none; margin: 0 0 10px; padding: 0; counter-reset: s; }
+.sop li { display: flex; gap: 8px; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--rule); color: var(--ink-2); }
+.sop li::before { counter-increment: s; content: counter(s, decimal-leading-zero); font: 400 11px var(--mono); color: var(--ink-3); padding-top: 2px; }
+.acts { display: grid; grid-template-columns: 1fr; gap: 5px; }
+.acts button { text-align: left; border: 1px solid var(--rule); background: none; padding: 7px 10px; font: 400 13px/1.5 var(--sans); cursor: pointer; color: var(--ink); }
+.acts button:hover { border-color: var(--ink-3); }
+.acts button.bad { border-color: var(--accent); color: var(--accent); }
+.tbl { width: 100%; border-collapse: collapse; font: 400 12px var(--mono); margin: 6px 0 4px; }
+.tbl th, .tbl td { border-bottom: 1px solid var(--rule); padding: 4px 6px 4px 0; text-align: right; }
+.tbl th { font-size: 10.5px; color: var(--ink-3); font-weight: 400; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+canvas.plot { display: block; width: 100%; height: 150px; margin-top: 6px; border: 1px solid var(--rule); background: var(--paper); }
+.pred { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.verdict { margin: 8px 0 0; padding: 8px 10px; font-size: 13px; line-height: 1.65; border-left: 3px solid var(--accent); background: var(--paper); }
+.verdict small { display: block; color: var(--ink-3); font-size: 12px; }
+.smbar { position: relative; height: 22px; margin: 6px 0 2px; background: linear-gradient(90deg, #e9b3a6 0 16.6%, #ead8a8 16.6% 33.3%, #cfdcc6 33.3% 66.6%, #ead8a8 66.6% 100%); }
+.smbar i { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #2b2a27; }
+.smlab { display: flex; justify-content: space-between; font: 400 10px var(--mono); color: var(--ink-3); }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #2b2a27; background: #2b2a27; color: #f3f1ec; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.fullx small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .75; margin-left: 5px; }
+.app.full .tr { display: none; }
+.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; background: var(--mat); }
+details.more { margin-top: 14px; border: 1px solid var(--rule); }
+details.more summary { padding: 8px 10px; cursor: pointer; font: 400 11.5px var(--mono); letter-spacing: .08em; color: var(--ink-2); }
+details.more .in { padding: 0 10px 10px; }
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
+  .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 46px)); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .panel { border-left: 0; display: block; }
+  .pbody { overflow: visible; padding: 18px 16px 20px; }
+  .pnav { position: sticky; bottom: 0; z-index: 4; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 52fr) minmax(0, 48fr); }
+  .app.full .pnav { position: static; }
+  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+  .app.full .panel { display: flex; min-height: 0; }
+  .app.full .pbody { overflow: auto; }
+  .seg button { padding: 5px 9px; }
+  .hud { grid-template-columns: repeat(2, auto); font-size: 9.5px; } .hud b { font-size: 15px; }
+  .gaugeov { min-width: 120px; } .gaugeov b { font-size: 15px; }
+}
+
+/* text sections */
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+.order { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.order li { border-bottom: 1px solid var(--rule); }
+.order button, .order .li { width: 100%; display: grid; grid-template-columns: 3.2em minmax(0, 13em) minmax(0, 1fr); gap: 4px 18px; text-align: left; background: none; border: 0; padding: 14px 0; color: var(--ink); }
+.order button { cursor: pointer; }
+.order button:hover .t { color: var(--accent); }
+.order .n { font: 400 12px var(--mono); color: var(--ink-3); padding-top: 3px; }
+.order .t { font: 500 16px/1.5 var(--serif); letter-spacing: .04em; }
+.order .t small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+.order .r { font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.order .r small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.trio div { background: var(--paper); padding: 18px 18px 14px; }
+.trio h3 { margin: 0 0 6px; font: 500 18px var(--serif); letter-spacing: .08em; }
+.trio h3 small { display: block; font: 400 11px var(--mono); color: var(--ink-3); letter-spacing: .12em; }
+.trio p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); line-height: 1.75; }
+.trio p.e { font-size: 12.5px; color: var(--ink-3); }
+.cando { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.cando ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.cando li { padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.cando li small { display: block; font-size: 12.5px; color: var(--ink-3); }
+.cando h3 { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); }
+.cando .no h3 { color: var(--accent); }
+table.pt { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.pt th, table.pt td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.pt th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+table.pt td small { display: block; color: var(--ink-3); font-size: 12px; }
+table.pt td.p { font: 400 12.5px var(--mono); white-space: nowrap; color: var(--accent); }
+.eq { font: 400 13.5px/1.9 var(--mono); background: var(--mat); border: 1px solid var(--rule); padding: 12px 16px; overflow-x: auto; white-space: pre; color: var(--ink); }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding: 40px 0 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); font-size: 13px; color: var(--ink-2); }
+footer.src h2 { margin: 0 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+footer.src p { margin: 0 0 1em; }
+.sec, #app { scroll-margin-top: 104px; }
+.tocbar { border-top: 1px solid var(--rule); }
+.top .tocbar .wrap { display: block; padding-block: 0; }
+.tocbar ol { list-style: none; margin: 0; padding: 6px 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tocbar ol::-webkit-scrollbar { display: none; }
+.tocbar li { flex: none; }
+.tocbar a { display: inline-block; padding: 4px 9px; border: 1px solid transparent; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.top .tocbar a { font: 400 12.5px var(--sans); letter-spacing: 0; text-transform: none; }
+.top .tocbar a b { font: 400 11px var(--mono); color: var(--ink-3); margin-right: 5px; font-weight: 400; }
+.tocbar a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tocbar a[aria-current] b { color: var(--paper) !important; opacity: .7; }
+.toTop { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 20; padding: 10px 14px; background: var(--ink); color: var(--paper); border: 0; font: 400 12px var(--mono); letter-spacing: .08em; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+@media (max-width: 860px) {
+  .sechead { grid-template-columns: 1fr; }
+  .order button, .order .li { grid-template-columns: 2.6em minmax(0, 1fr); }
+  .order .r { grid-column: 2; }
+  .trio { grid-template-columns: 1fr; }
+  .cando { grid-template-columns: 1fr; }
+  footer.src { grid-template-columns: 1fr; }
+  table.pt { font-size: 13px; }
+  table.pt .hm { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a href="https://tosaint.com/portfolio/">← tosaint</a>
+  <span>Work 019 · 2026</span>
+</div><nav class="tocbar" id="tocBar" aria-label="本頁目錄 On this page"><div class="wrap"><ol id="tocMain"></ol></div></nav></header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 019 · 實作 Making · 2026</p>
+      <h1>空氣火箭發射實驗室<small>Air Rocket Lab</small></h1>
+    </div>
+    <p class="lede">一台我們自己設計的空氣火箭發射台。先認識構件、照順序組裝、演練發射 SOP，再把它剖開，看開閥後短短幾十毫秒裡，壓力怎麼從儲氣罐一路推動火箭。每個實驗只改一個變因，先預測、再模擬，最後到操場實測。<span>An air-rocket launcher of our own design. Learn its parts, build it in order and rehearse the launch procedure; then cut it open to watch how, in the few dozen milliseconds after the valve opens, pressure travels from the tank to push the rocket. Each experiment changes one variable: predict, simulate, then test it on the field.</span></p>
+  </section>
+
+  <section class="app" id="app" aria-label="模擬器 Simulator">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="3D 發射台"></canvas>
+      <div id="tags" aria-hidden="true"></div>
+      <div class="ov tl seg" role="group" aria-label="檢視">
+        <button type="button" data-cut="0" aria-pressed="true">外觀<small>Look</small></button><button type="button" data-cut="1" aria-pressed="false">剖面<small>Cutaway</small></button><button type="button" id="home" aria-pressed="false">發射台<small>Pad</small></button>
+      </div>
+      <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
+      <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
+      <div class="ov gaugeov" id="gov"><span>儲氣罐 TANK</span> <b id="gpsi">0.0</b> psi<div class="bar"><i id="gbar" style="width:0"></i></div><span id="gsub">管內 TUBE 0.0 psi</span></div>
+      <div class="ov count" id="count" hidden>3</div>
+      <div class="ov cap" id="cap"><b id="capn"></b><span id="capt"></span></div>
+      <div class="ov hud" id="hud" hidden>
+        <span>出管速度 v₀<b id="hv">–</b></span><span>最高 Apogee<b id="hh">–</b></span>
+        <span>距離 Range<b id="hr">–</b></span><span>滯空 Time<b id="ht">–</b></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="pbody" id="pbody"></div>
+      <div class="pnav">
+        <div class="dots" id="dots"></div>
+        <button type="button" class="btn" id="prev">← 上一步</button>
+        <button type="button" class="btn pri" id="next">下一步 →</button>
+      </div>
+    </div>
+  </section>
+  <button type="button" class="toTop" id="toTop" hidden>↑ 模擬器 Simulator</button>
+
+  <section class="sec" id="why">
+    <div class="sechead">
+      <h2><small>01 · Why</small>為什麼做</h2>
+      <div class="prose">
+        <p>空氣火箭飛多遠，學生用眼睛就看得到，不需要模擬。真正看不見的，是按下發射鈕之後的二、三十毫秒：儲氣罐的壓力往下掉、空氣擠過閥門、在發射管裡推著火箭加速。這段過程決定了出管速度，卻快到人眼完全跟不上。模擬最有價值的地方，就是把看不見的過程放慢、剖開給你看。</p>
+        <p class="e">How far an air rocket flies anyone can see; that needs no simulation. What no one sees are the twenty or thirty milliseconds after the button: tank pressure falling, air squeezing through the valve, the rocket pushed up the tube. They set the exit speed and are far too fast for the eye. A simulation earns its place by slowing that moment down and cutting it open.</p>
+        <p>這台發射台是我們自己設計的：直立的儲氣罐、電磁閥、可鎖定角度的發射管、拉線五公尺外的遙控盒（鑰匙、保險撥桿、發射鈕三道關卡）。模擬器裡的每個構件，都對應一個做得出來、買得到的零件。先在這裡練熟順序與原理，再動手做；做完後把實測結果帶回來，和模擬比對、修正模型。</p>
+        <p class="e">The launcher is our own design: an upright tank, a solenoid valve, a launch tube that locks at an angle, and a remote box on a five-metre cable with three gates — key, armed switch, fire button. Every part in the model is one you can buy or make. Practise the order and the ideas here, build it, then bring the field results back to check and correct the model.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="research">
+    <div class="sechead">
+      <h2><small>02 · Research</small>什麼是研究</h2>
+      <div class="prose">
+        <p>大學火箭團隊用一連串審查推進專案：構想、設計、發射前、飛行後，每一關都要拿出證據。這裡把它縮小成高中生做得到的版本：每個實驗走同一個研究循環，整個單元走四次審查。</p>
+        <p class="e">University rocket teams move a project through reviews — concept, design, flight readiness, post-flight — and each asks for evidence. Here it is scaled to a high-school class: every experiment follows one research loop, and the unit passes four reviews.</p>
+      </div>
+    </div>
+    <div class="trio">
+      <div><h3>科學<small>SCIENCE · WHY</small></h3><p>問「為什麼」，找規律。一次只改一個變因，其他固定，看結果怎麼變。例如儲氣量和出管速度的關係。</p><p class="e">Ask why and look for the rule. Change one variable, hold the rest, watch what follows.</p></div>
+      <div><h3>工程<small>ENGINEERING · CHOOSE</small></h3><p>在限制下做取捨。管子太長、太緊、太重都不好；目標是比遠、比高還是比準，決定了你要怎麼設計。</p><p class="e">Trade off under limits. Too long, too tight, too heavy all cost you; the goal — far, high or accurate — decides the design.</p></div>
+      <div><h3>科技<small>TECHNOLOGY · SEE</small></h3><p>讓看不見的東西看得見、量得到：壓力錶、推力台、影像測高、感測器，還有這個模擬器。</p><p class="e">Tools that make the invisible visible and measurable: gauges, thrust stands, video altimetry, sensors — and this simulator.</p></div>
+    </div>
+    <ol class="order" id="loop" style="margin-top:28px"></ol>
+  </section>
+
+  <section class="sec" id="rules">
+    <div class="sechead">
+      <h2><small>03 · Limits</small>能做與不能做</h2>
+      <div class="prose">
+        <p>同一套技術，用途決定倫理。業餘火箭的安全規範明文規定：不朝目標發射、不朝雲裡或飛機附近發射、不裝可燃或爆炸性的酬載。這些規矩是用經驗換來的，是這門學問的一部分。</p>
+        <p class="e">The same technique can serve very different ends; the use decides the ethics. Hobby-rocketry safety codes say it plainly: never at targets, into clouds or near aircraft, and no flammable or explosive payloads. The rules were learned the hard way and are part of the subject.</p>
+      </div>
+    </div>
+    <div class="cando">
+      <div><h3>可以做 · CAN</h3><ul id="canList"></ul></div>
+      <div class="no"><h3>不能做 · CAN'T</h3><ul id="noList"></ul></div>
+    </div>
+  </section>
+
+  <section class="sec" id="parts">
+    <div class="sechead">
+      <h2><small>04 · Parts</small>構件</h2>
+      <div class="prose">
+        <p>發射台與火箭的每個構件、它的工作，以及實作時建議的規格。點名稱回到上方，在 3D 裡看它在哪裡。</p>
+        <p class="e">Each part of the launcher and the rocket, what it does, and a suggested specification. Tap a name to find it in the 3D view above.</p>
+      </div>
+    </div>
+    <table class="pt"><thead><tr><th>構件 Part</th><th>功能 Job</th><th class="hm">建議規格 Spec</th></tr></thead><tbody id="partTbl"></tbody></table>
+  </section>
+
+  <section class="sec" id="labs">
+    <div class="sechead">
+      <h2><small>05 · Experiments</small>實驗一覽</h2>
+      <div class="prose">
+        <p>每個實驗只改一個操作變因，其他全部固定。模擬器先替你算出趨勢，到了操場，再用同樣的變因表實測三次取平均。點任一實驗回到上方開始。</p>
+        <p class="e">Each experiment changes one variable and fixes the rest. The simulator gives the trend first; on the field, use the same table and average three launches. Tap one to start it above.</p>
+      </div>
+    </div>
+    <ol class="order" id="labList"></ol>
+  </section>
+
+  <section class="sec" id="model">
+    <div class="sechead">
+      <h2><small>06 · Model</small>物理模型</h2>
+      <div class="prose">
+        <p>發射階段每 4 微秒算一次：儲氣罐當作絕熱膨脹，閥門與火箭間隙當作孔口流，管內氣體推動火箭，扣掉摩擦與重力。出管後換成飛行計算：阻力依鼻錐、箭身、尾翼估計，穩定度用 Barrowman 方法算壓力中心，穩的火箭會轉向相對氣流，不穩的會翻滾。</p>
+        <p class="e">The launch is stepped every 4 µs: the tank expands adiabatically, the valve and the rocket's clearance are treated as orifices, and tube gas drives the rocket against friction and gravity. After exit a flight model takes over: drag from nose, body and fins; centre of pressure by the Barrowman method; a stable rocket turns into the relative wind, an unstable one tumbles.</p>
+      </div>
+    </div>
+    <div class="eq">儲氣罐  P_t = P₀ · (m_t / m₀)^γ          γ = 1.4
+閥門流量  ṁ = C_d · A · P_u · f(P_d / P_u)   （壓力比 &lt; 0.528 時臨界、塞流）
+管內壓力  P_b = m_b · R · T / (V_dead + A_r · x)
+推力    F = (P_b − P_atm) · A_r − F_摩擦 − m g sinθ
+效率    η = ½ m v₀² ÷ 罐內空氣絕熱膨脹到 1 atm 能做的功
+穩定裕度  SM = (X_CP − X_CG) / D        （單位 cal，箭身直徑倍數）</div>
+  </section>
+
+  <footer class="src">
+    <div>
+      <h2>Note · 說明</h2>
+      <p>模型經過簡化：管內氣體溫度跟著儲氣罐、沒有考慮管壁傳熱與火箭變形，阻力係數依外形估計。用它看趨勢、做比較，實際數字要用實測校正。</p>
+      <p>The model is simplified: tube gas follows the tank temperature, wall heat and rocket flex are ignored, and drag coefficients are estimates. Use it for trends and comparisons; calibrate the numbers against your own launches.</p>
+    </div>
+    <div>
+      <h2>Safety · 安全</h2>
+      <p>儲氣罐請用標示耐壓的管材與管件，壓力不超過標示值的一半；洩壓閥設定要低於管件耐壓。發射時任何人不得站在發射管前方。</p>
+      <p>Use pressure-rated pipe and fittings and stay under half their rating; set the relief valve below it. No one stands in front of the tube.</p>
+    </div>
+    <div>
+      <h2>See also · 延伸</h2>
+      <p>想深入火箭外型與彈道，可以用樟樹科技中心的<a href="https://jicts-rocketlab.netlify.app/">空氣火箭發射模擬軟體</a>做設計與放樣。兩者互補：這裡著重發射台與研究方法，那裡著重火箭設計。</p>
+      <p>For rocket shape and trajectory in depth, try the JICTS <a href="https://jicts-rocketlab.netlify.app/">air rocket simulator</a>. The two complement each other: launcher and method here, rocket design there.</p>
+    </div>
+    <div>
+      <h2>Credit · 製作</h2>
+      <p>余致賢 ChihHsien Yu · 2026</p>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* =================== parameters =================== */
+const DEF = { psi: 6, tankL: 0.30, tankD: 0.072, valve: 'sol', orifice: 8, stroke: 0.15, tubeOD: 0.020, gap: 0.30, angle: 60, wind: 0,
+  nose: 'ogive', fins: 3, span: 0.030, bodyL: 0.25, ballast: 0 };
+const P = Object.assign({}, DEF);
+const RANGES = {
+  psi: [1, 50, 0.5, v => v.toFixed(1) + ' psi', '發射氣壓 Pressure'],
+  tankL: [0.10, 0.60, 0.01, v => (v * 100).toFixed(0) + ' cm · ' + (Math.PI * (P.tankD / 2) ** 2 * v * 1000).toFixed(2) + ' L', '儲氣罐長度 Tank length'],
+  orifice: [2, 12, 0.5, v => v.toFixed(1) + ' mm', '閥口有效直徑 Valve bore'],
+  stroke: [0.05, 0.40, 0.01, v => (v * 100).toFixed(0) + ' cm', '發射管行程 Tube stroke'],
+  gap: [0.05, 1.0, 0.01, v => v.toFixed(2) + ' mm', '火箭與管的間隙 Clearance'],
+  angle: [30, 90, 1, v => v.toFixed(0) + '°', '發射角度 Angle'],
+  wind: [-6, 6, 0.5, v => (v > 0 ? '順風 +' : v < 0 ? '逆風 ' : '') + v.toFixed(1) + ' m/s', '風速 Wind'],
+  span: [0.010, 0.060, 0.002, v => (v * 100).toFixed(1) + ' cm', '尾翼展長 Fin span'],
+  bodyL: [0.15, 0.45, 0.01, v => (v * 100).toFixed(0) + ' cm', '箭身長度 Body length'],
+  ballast: [0, 20, 1, v => v.toFixed(0) + ' g', '鼻錐配重 Nose weight']
+};
+const NOSE = {
+  cone: { zh: '圓錐', en: 'Cone', k: 3, m: 3.0, cg: .67, cp: .666, cd: .10 },
+  ogive: { zh: '尖拱', en: 'Ogive', k: 3, m: 3.5, cg: .60, cp: .466, cd: .06 },
+  ellipse: { zh: '橢圓', en: 'Ellip.', k: 2, m: 3.5, cg: .55, cp: .333, cd: .07 },
+  flat: { zh: '平頭', en: 'Flat', k: 0.2, m: 1.0, cg: .5, cp: 0, cd: .50 }
+};
+
+/* =================== physics =================== */
+const GAM = 1.4, RG = 287, PA = 101325, T0 = 293, RHO = 1.2, GRAV = 9.81, PSI = 6894.76;
+function geom(p) {
+  const D = p.tubeOD + 2 * p.gap / 1000 + 0.0012, R = D / 2, N = NOSE[p.nose];
+  const Ln = N.k * D, Lb = p.bodyL, Ltot = Ln + Lb;
+  const cr = 0.05, ct = 0.025, xt = 0.025, s = p.span, nf = p.fins;
+  const mBody = Math.PI * D * Lb * 0.45 * 1000, mNose = N.m, mFin = (cr + ct) / 2 * s * 0.65 * 1000, mMisc = 3, mBal = p.ballast;
+  const m = mBody + mNose + mFin * nf + mMisc + mBal;
+  const xFin = Ln + Lb - cr * 0.55;
+  const cg = (mBody * (Ln + Lb / 2) + mNose * N.cg * Ln + mFin * nf * xFin + mMisc * (Ln + Lb / 2) + mBal * Math.max(0.01, 0.7 * Ln)) / m;
+  const lm = Math.hypot(s, xt + ct / 2 - cr / 2);
+  let cnf = (1 + R / (s + R)) * (4 * nf * (s / D) ** 2) / (1 + Math.sqrt(1 + (2 * lm / (cr + ct)) ** 2));
+  if (nf === 6) cnf *= 0.92;
+  const xb = Ln + Lb - cr;
+  const xf = xb + xt * (cr + 2 * ct) / (3 * (cr + ct)) + ((cr + ct) - cr * ct / (cr + ct)) / 6;
+  const cnn = 2, xn = N.cp * Ln;
+  const cp = (cnn * xn + cnf * xf) / (cnn + cnf);
+  const sm = (cp - cg) / D;
+  const cd0 = N.cd + 0.006 * (Lb / D) + 0.16 + 0.035 * nf * (s / 0.03);
+  return { D, R, Ln, Lb, Ltot, cr, ct, xt, s, nf, m: m / 1000, mg: m, cg, cp, sm, cd0, Aref: Math.PI * R * R };
+}
+function flow(pu, tu, pd, A) {
+  if (A <= 0 || pu <= pd) return 0;
+  const r = pd / pu;
+  if (r <= 0.5283) return A * pu * Math.sqrt(GAM / (RG * tu)) * Math.pow(2 / (GAM + 1), (GAM + 1) / (2 * (GAM - 1)));
+  return A * pu * Math.sqrt(2 * GAM / (RG * tu * (GAM - 1)) * (Math.pow(r, 2 / GAM) - Math.pow(r, (GAM + 1) / GAM)));
+}
+function friction(gapmm) { return Math.min(4, 0.06 + 0.11 * (0.3 / Math.max(gapmm, 0.03)) ** 2); }
+function launchSim(p) {
+  const g = geom(p), m = g.m, th = p.angle * Math.PI / 180;
+  const P0 = PA + p.psi * PSI, Vt = Math.PI * (p.tankD / 2) ** 2 * p.tankL;
+  const rr = p.tubeOD / 2 + p.gap / 1000, Ar = Math.PI * rr * rr;
+  const tubeID = p.tubeOD - 0.003, Lt = p.stroke + 0.06;
+  const h0 = Math.max(0.02, p.bodyL - p.stroke - 0.005);
+  const Vdead = 25e-6 + Math.PI * (tubeID / 2) ** 2 * Lt + Ar * h0;
+  const Av = Math.PI * (p.orifice / 2000) ** 2 * 0.75, tOpen = p.valve === 'sol' ? 0.012 : 0.10;
+  const Al = Math.PI * (p.tubeOD + p.gap / 1000) * (p.gap / 1000) * 0.6;
+  const Ff = friction(p.gap);
+  const mt0 = P0 * Vt / (RG * T0);
+  let mt = mt0, Pt = P0, Tt = T0, mb = PA * Vdead / (RG * T0), Pb = PA, x = 0, v = 0, t = 0, Fmax = 0;
+  const dt = 4e-6, ser = []; let k = 0, stuck = false;
+  while (x < p.stroke) {
+    const open = Math.min(1, t / tOpen), Aopen = Av * (p.valve === 'sol' ? open : open * open);
+    const md = Pt >= Pb ? flow(Pt, Tt, Pb, Aopen) : -flow(Pb, Tt, Pt, Aopen);
+    const lk = flow(Pb, Tt, PA, Al);
+    mt -= md * dt; if (mt < 1e-9) mt = 1e-9;
+    Pt = P0 * Math.pow(mt / mt0, GAM); Tt = T0 * Math.pow(Pt / P0, (GAM - 1) / GAM);
+    mb += (md - lk) * dt; if (mb < 1e-9) mb = 1e-9;
+    Pb = mb * RG * Tt / (Vdead + Ar * x);
+    const F = (Pb - PA) * Ar - m * GRAV * Math.sin(th);
+    let a = 0;
+    if (v > 0 || F > Ff) a = (F - Ff) / m;
+    v = Math.max(0, v + a * dt); x += v * dt; t += dt;
+    if (F > Fmax) Fmax = F;
+    if (k++ % 100 === 0) ser.push([t, x, Pt, Pb, F]);
+    if (t > 0.5) { stuck = true; break; }
+  }
+  ser.push([t, x, Pt, Pb, (Pb - PA) * Ar]);
+  const P1 = P0, V2 = Vt * Math.pow(P1 / PA, 1 / GAM);
+  const W = P1 * Vt / (GAM - 1) * (1 - Math.pow(PA / P1, (GAM - 1) / GAM)) - PA * (V2 - Vt);
+  const ke = 0.5 * m * v * v;
+  return { v: stuck ? 0 : v, t, ser, eff: W > 0 ? ke / W : 0, W, ke, stuck, Fmax, Ff, Pt, Pb, P0, g };
+}
+function flySim(p, L) {
+  const g = L.g, th = p.angle * Math.PI / 180, dir = new THREE.Vector3(Math.cos(th), Math.sin(th), 0);
+  const pos = tubeTop(p).add(dir.clone().multiplyScalar(0.0)), vel = dir.clone().multiplyScalar(L.v), d = dir.clone();
+  const wind = new THREE.Vector3(p.wind, 0, 0), out = [], dt = 0.002;
+  let t = 0, apo = pos.y, tumble = g.sm < 0.5, spin = 0;
+  const wob = g.sm < 1 && !tumble ? (1 - g.sm) * 0.35 : 0;
+  const va = new THREE.Vector3(), tmp = new THREE.Vector3();
+  out.push([0, pos.x, pos.y, pos.z, d.x, d.y, d.z]);
+  if (L.v <= 0.01) return { pts: out, apo: pos.y, range: 0, time: 0, tumble: false };
+  let k = 0;
+  while (t < 30) {
+    va.copy(vel).sub(wind); const sp = va.length() || 1e-6; tmp.copy(va).divideScalar(sp);
+    if (!tumble) { const w = Math.min(1, 0.9 * g.sm * sp * dt); d.lerp(tmp, w).normalize(); if (wob) { const a = Math.atan2(d.y, d.x) + wob * Math.sin(t * 22) * Math.exp(-t * 0.6) * 0.12; d.set(Math.cos(a), Math.sin(a), d.z).normalize(); } }
+    else { spin += 14 * dt; d.set(Math.cos(th + spin), Math.sin(th + spin), 0.15 * Math.sin(spin * 0.7)).normalize(); }
+    const s2 = 1 - Math.pow(d.dot(tmp), 2);
+    const cd = g.cd0 + 0.55 * (g.Ltot / g.D) * Math.max(0, s2);
+    const drag = 0.5 * RHO * sp * sp * cd * g.Aref / g.m;
+    vel.addScaledVector(tmp, -drag * dt); vel.y -= GRAV * dt;
+    pos.addScaledVector(vel, dt); t += dt;
+    if (pos.y > apo) apo = pos.y;
+    if (++k % 10 === 0) out.push([t, pos.x, pos.y, pos.z, d.x, d.y, d.z]);
+    if (pos.y <= 0) break;
+  }
+  pos.y = 0; out.push([t, pos.x, 0, pos.z, d.x, d.y, d.z]);
+  return { pts: out, apo, range: Math.hypot(pos.x, pos.z), time: t, tumble };
+}
+function runAll(p) { const L = launchSim(p), F = flySim(p, L); return { L, F }; }
+
+/* =================== three.js scene =================== */
+const cv = $('#cv'), stage = $('#stage');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.setClearColor(0xebe4d6, 1);
+const S = new THREE.Scene(); S.fog = new THREE.Fog(0xebe4d6, 25, 90);
+const cam = new THREE.PerspectiveCamera(40, 1, 0.01, 300);
+S.add(new THREE.HemisphereLight(0xf4efe6, 0x9c917c, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(3, 6, 4); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 0.5, far: 15 }); S.add(sun);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: 0xd9d1bf }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
+(function grid() {
+  const pts = [];
+  for (let x = -10; x <= 60; x += 5) { pts.push(x, 0.001, -15, x, 0.001, 15); }
+  for (let z = -15; z <= 15; z += 5) { pts.push(-10, 0.001, z, 60, 0.001, z); }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  S.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0xcdc3ad })));
+  for (let x = 5; x <= 50; x += 5) { const l = label(x + ' m', '#7a746a'); l.position.set(x, 0.25, -0.6); l.scale.set(1.0, 0.25, 1); S.add(l); }
+  const ring = []; for (let i = 0; i < 72; i += 2) { const a1 = i / 72 * Math.PI * 2, a2 = (i + 1) / 72 * Math.PI * 2; ring.push(3 * Math.cos(a1), 0.002, 3 * Math.sin(a1), 3 * Math.cos(a2), 0.002, 3 * Math.sin(a2)); }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(ring, 3));
+  S.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xc8452e })));
+  const sl = label('安全距離 3 m', '#c8452e'); sl.position.set(-2.2, 0.2, 2.2); sl.scale.set(1.0, 0.25, 1); S.add(sl);
+})();
+function label(text, color) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.font = '500 34px "Noto Sans TC", sans-serif'; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 32);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); return sp;
+}
+
+/* materials (one per mesh so a part can glow on its own) */
+const COL = { wood: 0xd2b48c, pvc: 0x9aa0a6, cap: 0xf0f0ec, brass: 0xc9a227, black: 0x2b2a27, hose: 0x3b7fc4, red: 0xc8452e, steel: 0xb8bcc2, white: 0xf7f5ef, orange: 0xe07a2e, green: 0x3c9a5f, rubber: 0x3a3a36, clay: 0x8a6a4a };
+function M(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .6, metalness: 0 }, o || {})); }
+function mesh(geo, mat, part, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true; m.userData.part = part; return m; }
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (r1, r2, h, n, hs, open) => new THREE.CylinderGeometry(r1, r2, h, n || 24, hs || 1, !!open);
+
+const RIG = new THREE.Group(); S.add(RIG);
+const groups = {};
+function G(id) { if (!groups[id]) { groups[id] = new THREE.Group(); groups[id].userData.part = id; RIG.add(groups[id]); } return groups[id]; }
+const BASE_Y = 0.028;
+const PIV = new THREE.Vector3(0.10, BASE_Y + 0.14, 0);
+
+/* base plate */
+G('base').add(mesh(box(0.56, 0.018, 0.32), M(COL.wood, { roughness: .8 }), 'base', -0.06, 0.019, 0));
+for (const [x, z] of [[-0.31, -0.13], [-0.31, 0.13], [0.19, -0.13], [0.19, 0.13]]) G('base').add(mesh(cyl(0.016, 0.018, 0.01), M(COL.rubber), 'base', x, 0.005, z));
+/* tank: upright PVC with caps on a stand, held by a post and two clamps */
+const tankG = G('tank'), TX = -0.20, TZ = -0.04;
+const tankBody = mesh(cyl(1, 1, 1, 32), M(COL.pvc, { roughness: .45 }), 'tank'); tankG.add(tankBody);
+const capB = mesh(cyl(1, 1, 1, 32), M(COL.cap, { roughness: .4 }), 'tank'), capT = mesh(cyl(1, 1, 1, 32), M(COL.cap, { roughness: .4 }), 'tank'); tankG.add(capB, capT);
+const post = mesh(box(0.04, 1, 0.03), M(COL.wood, { roughness: .8 }), 'tank'); tankG.add(post);
+const clamps = [0, 1].map(() => { const c = mesh(new THREE.TorusGeometry(1, 0.06, 6, 28), M(COL.steel, { metalness: .6, roughness: .35 }), 'tank'); c.rotation.x = Math.PI / 2; tankG.add(c); return c; });
+const outlet = mesh(cyl(0.006, 0.006, 0.05, 12), M(COL.brass, { metalness: .7, roughness: .3 }), 'tank'); outlet.rotation.z = Math.PI / 2; tankG.add(outlet);
+/* gauge + schrader on the top cap */
+const gaugeG = G('gauge');
+const gStem = mesh(cyl(0.005, 0.005, 0.03, 10), M(COL.brass, { metalness: .7, roughness: .3 }), 'gauge'); gaugeG.add(gStem);
+const gFace = new THREE.Group(); gaugeG.add(gFace);
+gFace.add(mesh(cyl(0.032, 0.032, 0.02, 32), M(COL.black, { roughness: .4 }), 'gauge'));
+const dialTex = (function () { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#fbfaf6'; x.beginPath(); x.arc(128, 128, 124, 0, 7); x.fill();
+  x.strokeStyle = '#2b2a27'; x.fillStyle = '#2b2a27'; x.font = '500 22px IBM Plex Mono, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (let i = 0; i <= 60; i += 5) { const a = (-225 + i / 60 * 270) * Math.PI / 180; const r1 = i % 10 ? 100 : 92; x.lineWidth = i % 10 ? 2 : 4; x.beginPath(); x.moveTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1); x.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); x.stroke(); if (i % 10 === 0) x.fillText(i, 128 + Math.cos(a) * 72, 128 + Math.sin(a) * 72); }
+  x.fillStyle = '#c8452e'; const a0 = (-225 + 50 / 60 * 270) * Math.PI / 180, a1 = (-225 + 270) * Math.PI / 180; x.lineWidth = 8; x.strokeStyle = '#c8452e'; x.beginPath(); x.arc(128, 128, 106, a0, a1); x.stroke();
+  x.fillStyle = '#7a746a'; x.font = '400 18px IBM Plex Mono, monospace'; x.fillText('PSI', 128, 176); return new THREE.CanvasTexture(c); })();
+const dial = new THREE.Mesh(new THREE.CircleGeometry(0.029, 32), new THREE.MeshBasicMaterial({ map: dialTex })); dial.userData.part = 'gauge'; dial.position.z = 0.0101; dial.rotation.x = 0;
+const needle = mesh(box(0.0018, 0.024, 0.001), M(COL.red), 'gauge'); needle.geometry.translate(0, 0.010, 0);
+const dialG = new THREE.Group(); dialG.add(dial, needle); needle.position.z = 0.0112; gFace.add(dialG); gFace.children[0].rotation.x = Math.PI / 2;
+const schG = G('schrader');
+schG.add(mesh(cyl(0.004, 0.004, 0.03, 10), M(COL.brass, { metalness: .7, roughness: .3 }), 'schrader'));
+const schCap = mesh(cyl(0.0045, 0.0045, 0.008, 10), M(COL.black), 'schrader'); schCap.position.y = 0.017; schG.add(schCap);
+/* relief valve + bleed valve */
+const relG = G('relief');
+relG.add(mesh(cyl(0.007, 0.007, 0.03, 12), M(COL.brass, { metalness: .7, roughness: .3 }), 'relief'));
+const ring = mesh(new THREE.TorusGeometry(0.008, 0.0015, 6, 16), M(COL.brass, { metalness: .7, roughness: .3 }), 'relief'); ring.position.y = 0.024; relG.add(ring);
+const bleedG = G('bleed');
+bleedG.add(mesh(cyl(0.007, 0.007, 0.026, 12), M(COL.brass, { metalness: .7, roughness: .3 }), 'bleed'));
+const bleedLever = mesh(box(0.04, 0.004, 0.008), M(COL.red), 'bleed'); bleedLever.position.set(0.016, 0.008, 0); bleedG.add(bleedLever);
+bleedG.children[0].rotation.z = Math.PI / 2;
+/* solenoid valve */
+const valveG = G('valve');
+valveG.add(mesh(box(0.05, 0.03, 0.032), M(COL.brass, { metalness: .7, roughness: .3 }), 'valve', 0, 0.015, 0));
+valveG.add(mesh(cyl(0.016, 0.016, 0.04, 20), M(COL.black, { roughness: .5 }), 'valve', 0, 0.05, 0));
+valveG.add(mesh(box(0.03, 0.012, 0.02), M(COL.black), 'valve', 0, 0.075, 0));
+const arrowM = mesh(box(0.03, 0.002, 0.004), M(COL.white), 'valve', 0, 0.016, 0.017); valveG.add(arrowM);
+const arrowH = mesh(new THREE.ConeGeometry(0.005, 0.01, 3), M(COL.white), 'valve', 0.018, 0.016, 0.017); arrowH.rotation.z = -Math.PI / 2; valveG.add(arrowH);
+const VALVE_POS = new THREE.Vector3(-0.07, BASE_Y, 0); valveG.position.copy(VALVE_POS);
+/* pivot: two cheeks, quadrant plate, axle, lock pin */
+const pivG = G('pivot');
+for (const z of [-0.03, 0.03]) pivG.add(mesh(box(0.06, 0.16, 0.012), M(COL.wood, { roughness: .8 }), 'pivot', PIV.x, BASE_Y + 0.07, z));
+const quadTex = (function () { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#e4cfa6'; x.fillRect(0, 0, 256, 256);
+  x.strokeStyle = '#5f4a2a'; x.fillStyle = '#5f4a2a'; x.font = '500 16px IBM Plex Mono, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (let a = 30; a <= 90; a += 5) { const r = a * Math.PI / 180; const cx = 32 + Math.cos(r) * 190, cy = 224 - Math.sin(r) * 190; x.beginPath(); x.arc(cx, cy, a % 15 ? 4 : 6, 0, 7); x.fill(); if (a % 15 === 0) x.fillText(a + '°', 32 + Math.cos(r) * 160, 224 - Math.sin(r) * 160); }
+  return new THREE.CanvasTexture(c); })();
+const quad = new THREE.Mesh(new THREE.CircleGeometry(0.15, 32, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: quadTex, side: THREE.DoubleSide, roughness: .8 }));
+quad.userData.part = 'pivot'; quad.position.set(PIV.x - 0.004, PIV.y, 0.038); quad.castShadow = true; pivG.add(quad);
+quad.geometry = (function () { const g = new THREE.CircleGeometry(0.15, 32, 0, Math.PI / 2); const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) { uv.setXY(i, (pos.getX(i) / 0.15) * (190 / 256) + 32 / 256, (pos.getY(i) / 0.15) * (190 / 256) + 32 / 256); } return g; })();
+const axle = mesh(cyl(0.005, 0.005, 0.09, 12), M(COL.steel, { metalness: .6, roughness: .35 }), 'pivot', PIV.x, PIV.y, 0); axle.rotation.x = Math.PI / 2; pivG.add(axle);
+const lockPin = mesh(cyl(0.003, 0.003, 0.04, 8), M(COL.red), 'pivot'); lockPin.rotation.x = Math.PI / 2; pivG.add(lockPin);
+/* tilting arm: holder block + launch tube (+ the rocket rides on it) */
+const ARM = new THREE.Group(); ARM.position.copy(PIV); RIG.add(ARM);
+const holder = mesh(box(0.06, 0.04, 0.045), M(COL.wood, { roughness: .8 }), 'tube', 0.03, 0, 0); ARM.add(holder);
+const tubeG = new THREE.Group(); tubeG.userData.part = 'tube'; ARM.add(tubeG); groups.tube = tubeG;
+tubeG.add(holder);
+const tubeMesh = mesh(cyl(1, 1, 1, 24, 1, true), M(COL.white, { roughness: .35 }), 'tube'); tubeMesh.rotation.z = -Math.PI / 2; tubeG.add(tubeMesh);
+const elbow = mesh(cyl(0.013, 0.013, 0.03, 16), M(COL.cap), 'tube', -0.012, 0, 0); elbow.rotation.z = Math.PI / 2; tubeG.add(elbow);
+/* hose (rebuilt when the angle changes) */
+const hoseG = G('hose'); let hoseMesh = null, pumpHose = null, cable = null;
+/* remote box */
+const remG = G('remote'), REM = new THREE.Vector3(-0.15, 0, 0.62);
+remG.position.copy(REM); remG.rotation.y = -0.5;
+remG.add(mesh(box(0.15, 0.07, 0.10), M(COL.wood, { roughness: .8 }), 'remote', 0, 0.035, 0));
+const keyBody = mesh(cyl(0.010, 0.010, 0.012, 16), M(COL.steel, { metalness: .6, roughness: .35 }), 'remote', -0.045, 0.076, 0); remG.add(keyBody);
+const key = mesh(box(0.006, 0.022, 0.012), M(COL.brass, { metalness: .7, roughness: .3 }), 'remote', -0.045, 0.092, 0); remG.add(key);
+const tglBase = mesh(box(0.024, 0.006, 0.03), M(COL.steel, { metalness: .6, roughness: .35 }), 'remote', 0.0, 0.073, 0); remG.add(tglBase);
+const tgl = mesh(cyl(0.0025, 0.0025, 0.022, 8), M(COL.steel, { metalness: .6, roughness: .35 }), 'remote'); tgl.geometry.translate(0, 0.011, 0); tgl.position.set(0, 0.076, 0); tgl.rotation.x = 0.5; remG.add(tgl);
+const cover = mesh(box(0.026, 0.004, 0.034), M(COL.red, { transparent: true, opacity: .85 }), 'remote'); cover.geometry.translate(0, 0, 0.017); cover.position.set(0, 0.092, -0.017); remG.add(cover);
+const led = mesh(new THREE.SphereGeometry(0.005, 12, 8), M(COL.green, { emissive: 0x000000 }), 'remote', 0.032, 0.073, -0.03); remG.add(led);
+const fireBtn = mesh(cyl(0.013, 0.015, 0.012, 20), M(COL.red), 'remote', 0.045, 0.076, 0.012); remG.add(fireBtn);
+remG.add(mesh(cyl(0.017, 0.017, 0.004, 20), M(COL.black), 'remote', 0.045, 0.071, 0.012));
+/* floor pump */
+const pumpG = G('pump'), PUMP = new THREE.Vector3(-0.42, 0, 0.18);
+pumpG.position.copy(PUMP);
+pumpG.add(mesh(box(0.16, 0.012, 0.04), M(COL.black), 'pump', 0, 0.006, 0));
+pumpG.add(mesh(cyl(0.022, 0.022, 0.50, 20), M(COL.red, { roughness: .4 }), 'pump', 0, 0.26, 0));
+const pumpRod = mesh(cyl(0.005, 0.005, 0.12, 8), M(COL.steel, { metalness: .6 }), 'pump', 0, 0.56, 0); pumpG.add(pumpRod);
+const pumpHandle = mesh(box(0.20, 0.022, 0.026), M(COL.black), 'pump', 0, 0.62, 0); pumpG.add(pumpHandle);
+const pumpGauge = mesh(cyl(0.026, 0.026, 0.014, 24), M(COL.black), 'pump', 0, 0.06, 0.026); pumpGauge.rotation.x = Math.PI / 2; pumpG.add(pumpGauge);
+/* wind flag */
+const flagG = new THREE.Group(); flagG.position.set(-2.4, 0, -1.8); S.add(flagG);
+flagG.add(mesh(cyl(0.008, 0.008, 1.6, 8), M(COL.steel, { metalness: .5 }), null, 0, 0.8, 0));
+const flag = mesh(new THREE.PlaneGeometry(0.32, 0.2, 8, 1), M(COL.red, { side: THREE.DoubleSide }), null); flag.geometry.translate(0.16, 0, 0); flag.position.y = 1.5; flagG.add(flag);
+
+/* rocket (built along +Y: tail at y=0) */
+const ROCK = new THREE.Group(); ROCK.userData.part = 'rocket'; S.add(ROCK);
+const rockParts = {};
+function buildRocket() {
+  while (ROCK.children.length) { const c = ROCK.children.pop(); c.geometry && c.geometry.dispose(); }
+  const g = geom(P), N = NOSE[P.nose];
+  const body = mesh(cyl(g.R, g.R, g.Lb, 28, 1, true), M(COL.white, { roughness: .7, side: THREE.DoubleSide }), 'body', 0, g.Lb / 2, 0); ROCK.add(body);
+  const band = mesh(cyl(g.R * 1.01, g.R * 1.01, 0.02, 28, 1, true), M(COL.orange, { side: THREE.DoubleSide }), 'body', 0, g.Lb * 0.62, 0); ROCK.add(band);
+  let ng;
+  if (P.nose === 'cone') ng = new THREE.ConeGeometry(g.R, g.Ln, 28);
+  else if (P.nose === 'flat') ng = cyl(g.R, g.R, g.Ln, 28);
+  else { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; let r; if (P.nose === 'ogive') { const rho = (g.R * g.R + g.Ln * g.Ln) / (2 * g.R); const yy = u * g.Ln; r = Math.sqrt(Math.max(0, rho * rho - yy * yy)) + g.R - rho; } else r = g.R * Math.sqrt(Math.max(0, 1 - u * u)); pts.push(new THREE.Vector2(Math.max(r, 0.0002), u * g.Ln - g.Ln / 2)); } ng = new THREE.LatheGeometry(pts, 28); }
+  const nose = mesh(ng, M(COL.orange, { roughness: .5 }), 'nose', 0, g.Lb + g.Ln / 2, 0); ROCK.add(nose);
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0, g.cr); sh.lineTo(g.s, g.cr - g.xt); sh.lineTo(g.s, g.cr - g.xt - g.ct); sh.lineTo(0, 0);
+  const fg = new THREE.ExtrudeGeometry(sh, { depth: 0.002, bevelEnabled: false }); fg.translate(0, 0, -0.001);
+  for (let i = 0; i < g.nf; i++) { const f = mesh(fg, M(COL.orange, { roughness: .6 }), 'fins'); f.position.y = 0; const a = i / g.nf * Math.PI * 2 + Math.PI / 2; f.position.x = Math.cos(a) * g.R; f.position.z = Math.sin(a) * g.R; f.rotation.y = -a; ROCK.add(f); }
+  if (P.ballast > 0) { const bh = clamp(P.ballast / 20 * 0.03, 0.006, 0.03); const b = mesh(cyl(g.R * 0.8, g.R * 0.8, bh, 16), M(COL.clay), 'ballast', 0, g.Lb + 0.3 * g.Ln * 0.5 + bh / 2 - 0.004, 0); ROCK.add(b); rockParts.ballast = b; }
+  /* cavity gas (shown in cutaway) */
+  rockParts.body = body; rockParts.nose = nose; ROCK.userData.g = g;
+  applyCut(); applyHi();
+}
+
+/* pressure gas meshes for the cutaway */
+const gasMat = () => new THREE.MeshBasicMaterial({ color: 0x9ec5e8, transparent: true, opacity: .75, depthWrite: false });
+const tankGas = new THREE.Mesh(cyl(1, 1, 1, 24), gasMat()); tankG.add(tankGas);
+const tubeGas = new THREE.Mesh(cyl(1, 1, 1, 16), gasMat()); tubeGas.rotation.z = -Math.PI / 2; ARM.add(tubeGas);
+const cavGas = new THREE.Mesh(cyl(1, 1, 1, 16), gasMat()); cavGas.rotation.z = -Math.PI / 2; ARM.add(cavGas);
+[tankGas, tubeGas, cavGas].forEach(g => { g.visible = false; g.renderOrder = 2; });
+
+function tubeTop(p) { const th = p.angle * Math.PI / 180; return PIV.clone().add(new THREE.Vector3(Math.cos(th), Math.sin(th), 0).multiplyScalar(p.stroke + 0.06)); }
+function layout() {
+  /* tank */
+  const r = P.tankD / 2 + 0.003, h = P.tankL, y0 = BASE_Y + 0.03;
+  tankBody.scale.set(r, h, r); tankBody.position.set(TX, y0 + h / 2, TZ);
+  capB.scale.set(r + 0.004, 0.03, r + 0.004); capB.position.set(TX, y0 + 0.01, TZ);
+  capT.scale.set(r + 0.004, 0.03, r + 0.004); capT.position.set(TX, y0 + h - 0.005, TZ);
+  post.scale.set(1, h + 0.04, 1); post.position.set(TX - r - 0.02, BASE_Y + (h + 0.04) / 2, TZ);
+  clamps.forEach((c, i) => { c.position.set(TX, y0 + h * (i ? 0.75 : 0.25), TZ); c.geometry.dispose(); c.geometry = new THREE.TorusGeometry(r + 0.003, 0.004, 6, 28); });
+  outlet.position.set(TX + r + 0.02, y0 + 0.03, TZ);
+  tankGas.scale.set(P.tankD / 2 - 0.001, h - 0.01, P.tankD / 2 - 0.001); tankGas.position.copy(tankBody.position);
+  const topY = y0 + h + 0.01;
+  gStem.position.set(TX + 0.015, topY + 0.015, TZ + 0.015); gFace.position.set(TX + 0.015, topY + 0.05, TZ + 0.025);
+  schG.position.set(TX - 0.02, topY + 0.012, TZ - 0.012);
+  relG.position.set(TX + 0.012, topY + 0.012, TZ - 0.025);
+  bleedG.position.set(TX - r - 0.005, y0 + 0.03, TZ + 0.03); bleedG.rotation.y = 0.9;
+  /* arm */
+  const th = P.angle * Math.PI / 180; ARM.rotation.z = th;
+  const Lt = P.stroke + 0.06, tr = P.tubeOD / 2;
+  tubeMesh.scale.set(tr, Lt, tr); tubeMesh.position.set(Lt / 2, 0, 0);
+  tubeGas.scale.set(tr - 0.0016, Lt, tr - 0.0016); tubeGas.position.set(Lt / 2, 0, 0);
+  const pr = 0.15 * 190 / 190 * 0.99; lockPin.position.set(PIV.x - 0.004 + Math.cos(th) * pr, PIV.y + Math.sin(th) * pr, 0.045);
+  /* hose: valve outlet → tube elbow */
+  const vo = VALVE_POS.clone().add(new THREE.Vector3(0.03, 0.015, 0));
+  const te = PIV.clone().add(new THREE.Vector3(-Math.cos(th) * 0.03, -Math.sin(th) * 0.03, 0));
+  const curve = new THREE.CatmullRomCurve3([vo, vo.clone().add(new THREE.Vector3(0.04, 0, 0)), new THREE.Vector3((vo.x + te.x) / 2 + 0.03, BASE_Y + 0.03, 0.05), te.clone().add(new THREE.Vector3(-0.03, -0.04, 0.03)), te]);
+  if (hoseMesh) { hoseG.remove(hoseMesh); hoseMesh.geometry.dispose(); }
+  hoseMesh = mesh(new THREE.TubeGeometry(curve, 40, 0.005, 8), M(COL.hose, { roughness: .4 }), 'hose'); hoseG.add(hoseMesh);
+  const vi = VALVE_POS.clone().add(new THREE.Vector3(-0.03, 0.015, 0));
+  const tankOut = outlet.position.clone().add(new THREE.Vector3(0.025, 0, 0));
+  const c2 = new THREE.CatmullRomCurve3([tankOut, new THREE.Vector3((tankOut.x + vi.x) / 2, (tankOut.y + vi.y) / 2, (tankOut.z + vi.z) / 2 + 0.01), vi]);
+  hoseMesh.add(mesh(new THREE.TubeGeometry(c2, 12, 0.006, 8), M(COL.brass, { metalness: .7, roughness: .3 }), 'hose'));
+  /* pump hose and remote cable */
+  if (pumpHose) { pumpG.remove(pumpHose); pumpHose.geometry.dispose(); }
+  const sp = schG.position.clone().add(new THREE.Vector3(0, 0.02, 0)).sub(PUMP);
+  const W = (x, y, z) => new THREE.Vector3(x, y, z).sub(PUMP), stop = schG.position.clone().add(new THREE.Vector3(0, 0.02, 0)), tkr = P.tankD / 2;
+  pumpHose = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([W(PUMP.x, 0.035, PUMP.z + 0.03), W(PUMP.x + 0.03, 0.006, PUMP.z - 0.12), W(TX - 0.05, 0.01, TZ - tkr - 0.07), W(TX - 0.01, stop.y * 0.5, TZ - tkr - 0.04), W(TX - 0.02, stop.y + 0.06, TZ - 0.05), W(stop.x, stop.y + 0.01, stop.z)]), 60, 0.004, 6), M(COL.black, { roughness: .5 }), 'pump');
+  pumpG.add(pumpHose);
+  if (cable) { remG.remove(cable); cable.geometry.dispose(); }
+  const vtop = VALVE_POS.clone().add(new THREE.Vector3(0, 0.075, 0));
+  remG.updateMatrixWorld(true); const lv = remG.worldToLocal(vtop.clone());
+  cable = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.075, 0.03, 0), new THREE.Vector3(-0.2, 0.004, -0.05), lv.clone().multiplyScalar(0.6).setY(0.004), lv.clone().add(new THREE.Vector3(0, 0.03, 0)), lv]), 50, 0.0025, 6), M(COL.black, { roughness: .6 }), 'remote');
+  remG.add(cable);
+  placeRocketOnPad();
+  applyCut(); applyHi();
+}
+
+/* =================== state, highlight, cutaway =================== */
+const st = { cut: false, hi: null, armed: false, key: false, coverOpen: false, loaded: true, tankPsi: 0, tubePsi: 0, anim: null, ghost: null, last: null, padView: true };
+const allMeshes = () => { const a = []; S.traverse(o => { if (o.isMesh && o.userData.part) a.push(o); }); return a; };
+const CUTPARTS = new Set(['tank', 'tube', 'body', 'hose']);
+function applyCut() {
+  for (const m of allMeshes()) {
+    const on = st.cut && CUTPARTS.has(m.userData.part);
+    if (m.material.userData.o0 === undefined) m.material.userData.o0 = m.material.opacity;
+    m.material.transparent = on || m.material.userData.o0 < 1; m.material.opacity = on ? 0.18 : m.material.userData.o0; m.material.depthWrite = !on;
+  }
+  tankGas.visible = st.cut && groups.tank.visible; tubeGas.visible = st.cut && groups.tube.visible;
+  cavGas.visible = st.cut && ROCK.visible && st.loaded;
+}
+const PARTSET = { rocket: ['body', 'nose', 'fins', 'ballast'] };
+function applyHi() {
+  const hiSet = st.hi ? new Set(PARTSET[st.hi] || [st.hi]) : null;
+  for (const m of allMeshes()) { const on = hiSet && hiSet.has(m.userData.part); m.material.emissive && m.material.emissive.setHex(on ? 0x3a1606 : (m === led && st.armed ? 0x22cc55 : 0x000000)); }
+}
+function pressCol(psi) { const t = clamp(psi / Math.max(6, P.psi), 0, 1); return new THREE.Color(0x9ec5e8).lerp(new THREE.Color(0xe0503a), t); }
+function setGas(tp, bp) {
+  st.tankPsi = tp; st.tubePsi = bp;
+  tankGas.material.color.copy(pressCol(tp)); tubeGas.material.color.copy(pressCol(bp)); cavGas.material.color.copy(pressCol(bp));
+  needle.rotation.z = -((-225 + clamp(tp, 0, 60) / 60 * 270) * Math.PI / 180) - Math.PI / 2;
+  $('#gpsi').textContent = tp.toFixed(1); $('#gbar').style.width = clamp(tp / 60 * 100, 0, 100) + '%'; $('#gsub').textContent = '管內 TUBE ' + bp.toFixed(1) + ' psi';
+}
+function placeRocketOnPad(x) {
+  x = x || 0; const th = P.angle * Math.PI / 180, dir = new THREE.Vector3(Math.cos(th), Math.sin(th), 0);
+  const aft = PIV.clone().add(dir.clone().multiplyScalar(0.06 + x));
+  ROCK.position.copy(aft); ROCK.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const g = ROCK.userData.g || geom(P), Lt = P.stroke + 0.06, h0 = Math.max(0.02, P.bodyL - P.stroke - 0.005) + x;
+  cavGas.scale.set(g.R - 0.001, h0, g.R - 0.001); cavGas.position.set(Lt + h0 / 2, 0, 0);
+}
+function gaugeTo(p) { setGas(p, st.tubePsi); }
+
+/* =================== camera =================== */
+const orbit = { tx: -0.08, ty: 0.2, tz: 0.15, r: 2.1, th: 0.62, ph: 1.24 };
+let camTw = null;
+function camTo(o, dur) { camTw = { from: Object.assign({}, orbit), to: Object.assign({}, orbit, o), t: 0, dur: dur || 0.7 }; }
+function camUpdate(dt) {
+  if (camTw) { camTw.t += dt; const k = clamp(camTw.t / camTw.dur, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; for (const n in camTw.to) orbit[n] = lerp(camTw.from[n], camTw.to[n], e); if (k >= 1) camTw = null; }
+  orbit.ph = clamp(orbit.ph, 0.15, 1.52);
+  cam.position.set(orbit.tx + orbit.r * Math.sin(orbit.ph) * Math.sin(orbit.th), orbit.ty + orbit.r * Math.cos(orbit.ph), orbit.tz + orbit.r * Math.sin(orbit.ph) * Math.cos(orbit.th));
+  cam.lookAt(orbit.tx, orbit.ty, orbit.tz);
+}
+const PAD_VIEW = { tx: -0.08, ty: 0.2, tz: 0.15, r: 2.1, th: 0.62, ph: 1.24 };
+function padView() { camTo(PAD_VIEW, 0.8); }
+const ptrs = new Map(); let downAt = null, pinch0 = 0;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); } });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) { orbit.th -= dx * 0.006; orbit.ph -= dy * 0.006; camTw = null; }
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) orbit.r = clamp(orbit.r * pinch0 / d, 0.25, 90); pinch0 = d; camTw = null; }
+});
+const up = e => { const was = ptrs.size; ptrs.delete(e.pointerId); if (was === 1 && downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6 && performance.now() - downAt.t < 500) pick(e); downAt = null; pinch0 = 0; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); });
+cv.addEventListener('wheel', e => { e.preventDefault(); orbit.r = clamp(orbit.r * Math.exp(e.deltaY * 0.0012), 0.25, 90); camTw = null; }, { passive: false });
+const ray = new THREE.Raycaster();
+function pick(e) {
+  const r = cv.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
+  const hits = ray.intersectObjects(allMeshes().filter(m => { let v = m; while (v) { if (!v.visible) return false; v = v.parent; } return true; }), false);
+  if (!hits.length) return; let id = hits[0].object.userData.part; if (id === 'ballast' && !PART[id]) id = 'nose';
+  if (!PART[id]) return;
+  if (stageI <= 1) showPart(id); else setCap('構件 PART', PART[id].zh + ' ' + PART[id].en + ' — ' + PART[id].fn);
+}
+
+/* =================== content =================== */
+const PART = {
+  base: { zh: '底板', en: 'Base plate', fn: '整台發射台的地基，所有構件都鎖在上面，底下四個橡膠腳墊防滑。', fe: 'The foundation every part bolts to, on four rubber feet.', why: '發射瞬間有反作用力，底板要夠寬夠重，發射台才不會跳動、角度才不會跑掉。', spec: '18 mm 夾板 56 × 32 cm' },
+  tank: { zh: '儲氣罐', en: 'Pressure tank', fn: '把壓縮空氣存起來，是火箭唯一的能量來源。', fe: 'Stores the compressed air — the rocket\'s only energy.', why: '直立放置、靠木柱與兩道管夾固定。容積越大，發射時壓力掉得越慢（實驗 E1）。一定要用標示耐壓的管材與管帽。', spec: '耐壓 PVC 管 內徑 72 mm、長 30 cm、兩端管帽，約 1.2 L' },
+  gauge: { zh: '壓力錶', en: 'Pressure gauge', fn: '顯示罐內壓力，打氣時看它決定停在幾 psi。', fe: 'Shows tank pressure so you stop pumping at the right psi.', why: '錶的量程要比使用壓力大，指針在中段最準。紅色區是本設計不允許的範圍。', spec: '0–60 psi 指針錶，1/4" 牙' },
+  schrader: { zh: '打氣氣嘴', en: 'Schrader valve', fn: '就是腳踏車輪胎的美式氣嘴，打氣筒接這裡；內有單向閥，拔掉打氣筒氣也不會漏。', fe: 'A tyre valve where the pump connects; its check valve holds the air.', why: '用現成的標準氣嘴，打氣筒、充氣機都能直接接上。', spec: '美式氣嘴（無內胎用）' },
+  relief: { zh: '洩壓閥', en: 'Relief valve', fn: '壓力超過設定值就自動放氣，防止打過頭。', fe: 'Vents automatically above its set pressure.', why: '這是被動的安全裝置：就算有人一直打氣，罐子也不會超壓。設定值要低於管件耐壓。', spec: '可調式洩壓閥，設定約 55 psi' },
+  bleed: { zh: '排氣閥', en: 'Bleed valve', fn: '手動把罐內的氣放掉。中止發射、收場前都要用它歸零。', fe: 'Lets the air out by hand — for an abort or packing up.', why: '有壓力的發射台不能靠近處理；不打算發射時，先排氣、確認壓力錶歸零。', spec: '1/4" 小球閥（紅色把手）' },
+  valve: { zh: '電磁閥', en: 'Solenoid valve', fn: '通電瞬間打開，讓罐內的空氣衝進發射管。', fe: 'Opens the instant it is powered, releasing the air into the tube.', why: '開得越快、口徑越大，越少能量被閥門浪費（實驗 E3）。閥身有箭頭標示流向，裝反會漏氣或打不開。', spec: '12 V 常閉、直動式、口徑 8 mm 以上' },
+  hose: { zh: '氣管', en: 'Air hose', fn: '把閥門的出口接到發射管底部，讓發射管可以轉角度。', fe: 'Links the valve to the tube so the tube can tilt.', why: '管子越長越細，越會拖慢氣流；夠用就好，不要繞一大圈。', spec: 'PU 氣管 外徑 10 mm、快速接頭' },
+  pivot: { zh: '角度架', en: 'Angle mount', fn: '兩片側板夾著轉軸，量角弧板每 5° 一個孔，插上固定銷就鎖住角度。', fe: 'Two cheeks, an axle, and a quadrant drilled every 5°; a pin locks the angle.', why: '用孔位而不是摩擦固定：每次都是同一個角度，實驗才能重複；發射時也不會被反作用力推歪。', spec: '夾板側板、M6 轉軸、Ø6 固定銷' },
+  tube: { zh: '發射管', en: 'Launch tube', fn: '火箭套在管子外面；空氣從管內推到火箭頭部，推著火箭沿管子加速。', fe: 'The rocket slides over it; air pushes the rocket along it.', why: '管子的長度就是「加速跑道」（實驗 E2）；外徑決定火箭內徑，間隙太緊太鬆都不好（實驗 E4）。', spec: '外徑 20 mm、壁厚 1.5 mm，行程 15 cm' },
+  remote: { zh: '遙控盒', en: 'Remote box', fn: '用五公尺的線控制電磁閥：鑰匙、保險撥桿（掀蓋）、發射鈕，三道關卡全部打開才會發射。', fe: 'Fires the valve from five metres away; key, covered arm switch and button must all close.', why: '三個開關串聯，就是 AND 邏輯。鑰匙由指揮的人保管，沒有鑰匙誰都按不出去。綠燈亮代表已上保險。', spec: '12 V 電池、鑰匙開關、附蓋撥動開關、按鈕、LED、續流二極體' },
+  pump: { zh: '打氣筒', en: 'Floor pump', fn: '把空氣打進儲氣罐。', fe: 'Pumps air into the tank.', why: '手動打氣慢，正好讓你看著壓力錶慢慢上升；壓力到了就停。', spec: '附錶的腳踏車打氣筒' },
+  nose: { zh: '鼻錐', en: 'Nose cone', fn: '火箭的最前端，負責切開空氣；也是放配重的地方。', fe: 'Parts the air at the front, and holds the nose weight.', why: '尖拱和橢圓在低速時阻力最小，平頭最差。鼻錐加重會讓重心往前，更穩定（第 5 關）。', spec: '紙或 3D 列印，配重用黏土' },
+  body: { zh: '箭身', en: 'Body tube', fn: '套在發射管外面的紙管，頂端封住，空氣就是推這裡。', fe: 'A paper tube over the launch tube, sealed at the top, where the air pushes.', why: '捲在發射管上成形，內徑自然吻合；捲得太緊或太鬆就是實驗 E4 的間隙問題。', spec: '影印紙或西卡紙兩層，內徑比發射管大 0.3–0.6 mm' },
+  fins: { zh: '尾翼', en: 'Fins', fn: '把壓力中心往後拉，讓火箭像箭一樣保持頭朝前。', fe: 'Pull the centre of pressure aft so the rocket flies point-first.', why: '壓力中心要在重心後面，至少一個箭身直徑（1 cal）。尾翼越大越穩，但阻力也越大（第 5 關）。', spec: '珍珠板或瓦楞紙，3 或 4 片' }
+};
+const PART_ORDER = ['base', 'tank', 'gauge', 'schrader', 'relief', 'bleed', 'valve', 'hose', 'pivot', 'tube', 'remote', 'pump', 'nose', 'body', 'fins'];
+
+const STEPS = [
+  { show: ['base'], hi: 'base', t: '底板與腳墊', te: 'Base and feet', how: '裁好底板，四角黏上橡膠腳墊。先在底板上畫出儲氣罐、電磁閥、角度架的位置。', check: '放在地上不晃，四腳都著地。', warn: '先畫位置再鑽孔；角度架要在底板的前端，發射管前方不能有東西擋住。' },
+  { show: ['tank'], hi: 'tank', t: '儲氣罐', te: 'Pressure tank', how: '耐壓 PVC 管兩端用 PVC 膠黏上管帽，下方管帽預先鑽孔攻牙裝出氣接頭。立在底板上，用木柱和兩道管夾固定。', check: 'PVC 膠至少靜置 24 小時才能加壓。', warn: '一般排水管不耐壓，一定要用標示耐壓的給水管與管件。上膠後立刻加壓，接縫可能噴開。' },
+  { show: ['gauge', 'schrader'], hi: 'gauge', t: '壓力錶與氣嘴', te: 'Gauge and valve', how: '上方管帽裝三通：一邊壓力錶，一邊美式氣嘴。牙口纏止洩帶，順著鎖緊的方向纏 4–6 圈。', check: '壓力錶面朝向操作者，站著就看得到。', warn: '止洩帶纏反方向，鎖的時候會被推開，等於沒纏。' },
+  { show: ['relief', 'bleed'], hi: 'relief', t: '洩壓閥與排氣閥', te: 'Relief and bleed', how: '上方再裝洩壓閥，下方側邊裝排氣小球閥。', check: '把洩壓閥設定在本設計上限之上一點（約 55 psi），排氣閥平常保持關閉。', warn: '這兩個是安全裝置，不可省略。洩壓閥的出口不要對著人。' },
+  { show: ['valve'], hi: 'valve', t: '電磁閥', te: 'Solenoid valve', how: '把電磁閥鎖在儲氣罐出口與發射管之間，用短的銅接頭接上罐子。', check: '閥身箭頭指向發射管（氣流方向）。', warn: '「先導式」電磁閥需要最小壓差才打得開，低壓（6 psi 約 0.4 bar）可能完全不動作。請選「直動式」，或確認規格的最小動作壓差。' },
+  { show: ['pivot'], hi: 'pivot', t: '角度架', te: 'Angle mount', how: '兩片側板立在底板前端，中間穿轉軸。側邊貼量角弧板，每 5° 鑽一個孔。', check: '發射管轉動順暢，插上固定銷後完全不晃。', warn: '孔位要用量角器對準 90° 先鑽，再依序往下；第一個孔歪了，後面全部歪。' },
+  { show: ['tube'], hi: 'tube', t: '發射管', te: 'Launch tube', how: '發射管鎖在可轉動的夾座上，底部接彎頭，頂端保持開口、管口磨平。', check: '量外徑，記下來：火箭的箭身就要捲在這根管子上。', warn: '管口的毛邊會刮傷紙箭身、增加摩擦，用砂紙磨平。' },
+  { show: ['hose'], hi: 'hose', t: '氣管', te: 'Air hose', how: '用 PU 氣管把電磁閥出口接到發射管底部的彎頭，留一點長度讓發射管能從 30° 轉到 90°。', check: '把角度從最低轉到最高，氣管都不被拉緊或壓扁。', warn: '快速接頭要插到底，拉拉看不會脫出。' },
+  { show: ['remote'], hi: 'remote', t: '遙控盒', te: 'Remote box', how: '電池、鑰匙開關、保險撥桿、發射鈕全部串聯到電磁閥；撥桿接上後亮綠燈。電磁閥兩端並聯一顆續流二極體。', check: '拔掉鑰匙，按發射鈕電磁閥不會動作；三個都接通才會「喀」一聲。', warn: '沒有續流二極體，電磁閥斷電時的反電動勢會燒壞開關接點。線要拉到五公尺，人才在安全距離外。' },
+  { show: ['pump'], hi: 'pump', t: '氣密測試', te: 'Leak test', how: '不裝火箭，打氣到 6 psi，在每個接頭塗肥皂水。', check: '沒有冒泡，靜置 5 分鐘壓力錶不下降。', warn: '有漏氣就先排氣歸零再修，絕對不要帶壓力轉緊接頭。最後用排氣閥放氣，確認錶歸零。' }
+];
+const SOP = [
+  { id: 'wind', t: '確認場地淨空、看風旗，風速不大', e: 'Clear the field, check the wind flag', why: '發射方向和落點區域都要沒有人；風太大，火箭會被吹偏。' },
+  { id: 'safe', t: '確認遙控盒在 SAFE、鑰匙在指揮手上', e: 'Remote on SAFE, key with the officer', why: '裝火箭和打氣時，人站在發射台旁邊；這時遙控盒一定要是無法發射的狀態。' },
+  { id: 'load', t: '裝上火箭', e: 'Load the rocket', why: '先裝火箭、後打氣：打完氣再把手伸到發射管前，萬一閥漏氣就危險了。' },
+  { id: 'angle', t: '設定角度、插上固定銷', e: 'Set the angle, insert the pin', why: '角度要在加壓前鎖好；有壓力時不在發射管周圍調整東西。' },
+  { id: 'pump', t: '站在發射管後方側邊，打氣到目標壓力', e: 'Pump to pressure from behind and aside', why: '打氣時任何人都不能在發射管的延長線上。' },
+  { id: 'retreat', t: '所有人退到安全線外', e: 'Everyone behind the safety line', why: '發射台加壓後就是「隨時可能發射」的狀態，所有人先退開。' },
+  { id: 'key', t: '指揮插上鑰匙', e: 'The officer inserts the key', why: '鑰匙是最後才插的：人都退開了，才讓系統有可能發射。' },
+  { id: 'arm', t: '掀開保險蓋，撥到 ARM（綠燈亮）', e: 'Lift the cover, switch to ARM', why: '撥上保險代表「準備好了」，綠燈讓所有人看得到。' },
+  { id: 'count', t: '大聲倒數 3、2、1', e: 'Count down aloud: 3, 2, 1', why: '倒數讓所有人知道要發射了，最後再確認一次沒有人跑進場。' },
+  { id: 'fire', t: '按下發射鈕', e: 'Press FIRE', why: '' },
+  { id: 'after', t: '撥回 SAFE、拔鑰匙，確認壓力歸零才去撿火箭', e: 'Back to SAFE, key out, zero pressure, then recover', why: '發射後罐內還可能有殘壓；確認歸零，發射台才算安全。' }
+];
+const SOP_BAD = [
+  { t: '站到發射管正前方，確認火箭有沒有套好', e: 'Stand in front of the tube to check the rocket', why: '任何時候都不能站在發射管前方，尤其是加壓之後。檢查火箭要在打氣之前、從側面看。' },
+  { t: '壓力有點不夠，先按發射看看', e: 'Pressure is low — just fire and see', why: '每一發都要照完整程序；臨時改變計畫，就是意外發生的時候。' },
+  { t: '邊打氣邊調整火箭的位置', e: 'Adjust the rocket while pumping', why: '打氣中發射台已經有壓力，不能再碰發射管上的東西。' }
+];
+const EXPS = [
+  { id: 'E1', v: 'tankL', t: '儲氣量', te: 'Tank volume', q: '同樣 6 psi，儲氣罐越大，火箭會飛得更快嗎？', qe: 'At the same 6 psi, does a bigger tank give a faster rocket?',
+    ctrl: ['psi', 'orifice', 'stroke', 'gap', 'angle'], vals: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60],
+    why: '罐子越大，推火箭的這幾十毫秒裡壓力掉得越少，所以越快；但罐子大到一個程度後，壓力本來就幾乎不掉了，再加大效果有限——這叫報酬遞減。', real: '準備長 20、30、40 cm 三支罐子，或在罐內放入寶特瓶減少容積。' },
+  { id: 'E2', v: 'stroke', t: '發射管長度', te: 'Tube length', q: '發射管越長，火箭被推得越久，一定越快嗎？', qe: 'A longer tube pushes for longer — is it always faster?',
+    ctrl: ['psi', 'tankL', 'orifice', 'gap', 'angle'], vals: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30],
+    why: '管子越長，推的距離越長；但火箭往前跑，管內空間變大、壓力一直掉，摩擦也一直在。剖面圖裡看得到：後段的壓力已經推不太動了。', real: '同一支火箭，發射管用 10、20、30 cm 三種長度（箭身要比管子長）。' },
+  { id: 'E3', v: 'orifice', t: '閥門口徑', te: 'Valve bore', q: '閥門的口徑變小，火箭會慢多少？', qe: 'How much does a narrower valve slow the rocket?',
+    ctrl: ['psi', 'tankL', 'stroke', 'gap', 'angle'], vals: [2, 4, 6, 8, 10, 12],
+    why: '空氣要在二、三十毫秒內通過閥門，口徑太小時，火箭已經跑出去了，空氣還在後面塞車。所以閥門常常是整台發射台效率的瓶頸。另外試試看把電磁閥換成手轉的球閥。', real: '比較電磁閥與手轉球閥；或在閥後加一片鑽了不同孔徑的墊片。' },
+  { id: 'E4', v: 'gap', t: '間隙', te: 'Clearance', q: '火箭套在發射管上，越緊越好還是越鬆越好？', qe: 'Should the rocket fit tight or loose on the tube?',
+    ctrl: ['psi', 'tankL', 'orifice', 'stroke', 'angle'], vals: [0.05, 0.10, 0.20, 0.30, 0.50, 0.80, 1.00],
+    why: '太緊，摩擦力吃掉推力，甚至卡住推不動；太鬆，空氣從縫隙漏掉。中間有一個最好的間隙——這是典型的工程取捨。', real: '在發射管上墊一層、兩層、三層紙再捲箭身，做出不同間隙。' }
+];
+const STAGES = [
+  { zh: '安全', en: 'Safety' }, { zh: '構件', en: 'Parts' }, { zh: '組裝', en: 'Build' }, { zh: 'SOP', en: 'Launch' }, { zh: '實驗', en: 'Lab' }, { zh: '外型', en: 'Shape' }
+];
+const LOOP = [
+  ['提出問題', 'Question', '一個可以用實驗回答的問題。', 'One question an experiment can answer.'],
+  ['先下注', 'Predict', '在模擬或發射之前，先寫下你的預測和理由。', 'Write your prediction and why, before running anything.'],
+  ['變因表', 'Variables', '操作變因只有一個；控制變因全部寫下並固定；應變變因是你要量的。', 'One independent variable; list and fix the controls; name what you measure.'],
+  ['模擬', 'Simulate', '用模擬器掃過幾個值，看趨勢。', 'Sweep a few values in the simulator to see the trend.'],
+  ['實測', 'Test', '到操場每個值發射三次，取平均。', 'On the field, three launches per value, averaged.'],
+  ['比對與修正', 'Compare', '模擬和實測差多少？差在哪？下一個問題是什麼？', 'How far apart are model and field, why, and what next?']
+];
+const CAN = [['低壓空氣火箭，在安全距離外遙控發射', 'Low-pressure air rockets, fired remotely from a safe distance'], ['在模擬器裡改參數、預測、比較', 'Change parameters, predict and compare in the simulator'], ['用推力台、影像、感測器記錄飛行數據', 'Record flights with a thrust stand, video or sensors'], ['讓火箭準確到達「目標高度」、準確落在回收區', 'Fly to a target altitude, land in a recovery zone'], ['設計降落傘與回收系統', 'Design parachutes and recovery']];
+const NO = [['朝人、建築或任何目標發射', 'Launch at people, buildings or any target'], ['在火箭裡放可燃、爆炸性的東西', 'Carry anything flammable or explosive'], ['超過儲氣罐耐壓，或拆掉洩壓閥', 'Exceed the tank rating or remove the relief valve'], ['自己調配燃料、改裝火箭馬達', 'Mix propellant or modify rocket motors'], ['在雲裡、飛機附近或強風中發射', 'Fly into cloud, near aircraft or in strong wind']];
+
+/* =================== panel rendering =================== */
+let stageI = 0, stepI = 0, partSel = null, expI = 0, sopDone = 0, sopMsg = null, pred = {}, sweep = {};
+const pb = $('#pbody');
+function setCap(n, t) { $('#capn').textContent = n; $('#capt').textContent = t; }
+function setVisible(ids) { for (const k in groups) groups[k].visible = !ids || ids.includes(k); ROCK.visible = !ids || ids.includes('rocket'); applyCut(); }
+function renderDots() {
+  $('#dots').innerHTML = STAGES.map((s, i) => `<button type="button" data-st="${i}" class="${i < stageI ? 'done' : ''}" ${i === stageI ? 'aria-current="step"' : ''}>${i} ${esc(s.zh)}<small>${esc(s.en)}</small></button>`).join('');
+}
+let lastStage = -1;
+function render() {
+  if (stageI !== lastStage) { const from = lastStage; lastStage = stageI; if (stageI === 4) setCut(true); if (from === 4) setCut(false); if (stageI === 5 || from === 3 || stageI === 3) { st.anim = null; buildRocket(); placeRocketOnPad(); if (stageI !== 3) padView(); } }
+  renderDots(); clearTags();
+  $('#prev').disabled = stageI === 0 && stepI === 0;
+  $('#next').textContent = stageI === 5 ? '回到開始 ↺' : '下一步 →';
+  [renderSafety, renderParts, renderBuild, renderSOP, renderLab, renderShape][stageI]();
+  pb.scrollTop = 0;
+}
+function renderSafety() {
+  setVisible(null); st.hi = null; applyHi(); setCap('0 · 安全 SAFETY', '空氣火箭發射實驗室');
+  pb.innerHTML = `<article class="card"><p class="num">STAGE 0 / 5</p><h2>先談安全<span>Safety first</span></h2>
+  <p>空氣火箭用的是壓縮空氣，沒有燃料、不會燃燒，但儲氣罐裡存著能量，火箭出管時每秒十幾公尺。這一關先把規矩講清楚。</p>
+  <p class="e">There is no fuel and no flame, but the tank stores real energy and the rocket leaves at over ten metres a second. Rules first.</p>
+  <div class="blk warn"><b>三條鐵律 · THREE RULES</b><ul><li>任何時候都不站在發射管前方。</li><li>有壓力的發射台不碰、不修、不調整。</li><li>鑰匙在指揮手上，倒數後才發射。</li></ul><span class="e">Never in front of the tube. Never touch a pressurised launcher. The officer holds the key; fire only after the count.</span></div>
+  <div class="blk info"><b>為什麼先用 6 psi · WHY 6 PSI</b>本設計可以打到 50 psi，但上課先用 6 psi。壓力小的時候，設計上的差異才看得出來；壓力大時，亂做的火箭也能飛很遠，就失去了探究的意義。<span class="e">The launcher takes 50 psi, but class starts at 6: at low pressure design differences show; at high pressure even a careless rocket flies far.</span></div>
+  <div class="blk ok"><b>這個模擬器怎麼用 · HOW TO USE</b>上方 3D 可以拖曳旋轉、滾輪或雙指縮放，點任何構件看說明。「剖面」看罐內與管內的壓力。下方共六關，由淺入深。<span class="e">Drag to orbit, scroll or pinch to zoom, tap any part. Cutaway shows the pressure inside. Six stages below, easy to hard.</span></div></article>`;
+}
+function partCard(id) {
+  const p = PART[id];
+  return `<div class="card" style="margin-top:6px"><h2>${esc(p.zh)}<span>${esc(p.en)}</span></h2>
+  <div class="blk how"><b>功能 · JOB</b>${esc(p.fn)}<span class="e">${esc(p.fe)}</span></div>
+  <div class="blk info"><b>設計重點 · WHY THIS WAY</b>${esc(p.why)}</div>
+  <div class="blk ok"><b>建議規格 · SPEC</b>${esc(p.spec)}</div></div>`;
+}
+function renderParts() {
+  setVisible(null); setCap('1 · 構件 PARTS', partSel ? PART[partSel].zh + ' ' + PART[partSel].en : '點一下任何構件');
+  st.hi = partSel; applyHi();
+  pb.innerHTML = `<p class="num">STAGE 1 / 5 · 15 個構件</p>
+  <div class="chips"><span class="grp">發射台 LAUNCHER</span>${PART_ORDER.slice(0, 12).map(id => `<button type="button" data-part="${id}" aria-pressed="${id === partSel}">${esc(PART[id].zh)}</button>`).join('')}
+  <span class="grp">火箭 ROCKET</span>${PART_ORDER.slice(12).map(id => `<button type="button" data-part="${id}" aria-pressed="${id === partSel}">${esc(PART[id].zh)}</button>`).join('')}</div>
+  ${partSel ? partCard(partSel) : '<p class="lvnote" style="font-size:13px;color:var(--ink-3)">點上方的名稱，或直接點 3D 裡的構件。Tap a name, or a part in the 3D view.</p>'}`;
+}
+function showPart(id) {
+  if (stageI !== 1) { stageI = 1; }
+  partSel = id; render(); focusPart(id);
+}
+function focusPart(id) {
+  const objs = []; if (['nose', 'body', 'fins', 'ballast'].includes(id)) objs.push(ROCK); else if (groups[id]) objs.push(groups[id]);
+  if (!objs.length) return; const b = new THREE.Box3(); objs.forEach(o => b.expandByObject(o)); if (b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length();
+  camTo({ tx: c.x, ty: c.y, tz: c.z, r: clamp(s * 2.6, 0.6, 2.0) }, 0.6);
+}
+function renderBuild() {
+  const s = STEPS[stepI], shown = []; for (let i = 0; i <= stepI; i++) shown.push(...STEPS[i].show);
+  setVisible(shown); st.hi = s.hi; applyHi(); setCap(pad2(stepI + 1) + ' / ' + STEPS.length + ' · 組裝 BUILD', s.t + ' ' + s.te);
+  pb.innerHTML = `<article class="card"><p class="num">STAGE 2 / 5 · STEP ${pad2(stepI + 1)} / ${STEPS.length}</p><h2>${esc(s.t)}<span>${esc(s.te)}</span></h2>
+  <div class="blk how"><b>做法 · HOW</b>${esc(s.how)}</div><div class="blk ok"><b>檢查 · CHECK</b>${esc(s.check)}</div><div class="blk warn"><b>常見狀況 · WATCH OUT</b>${esc(s.warn)}</div>
+  <div class="chips" style="margin-top:12px">${STEPS.map((x, i) => `<button type="button" data-step="${i}" aria-pressed="${i === stepI}">${pad2(i + 1)}<small>${esc(x.t)}</small></button>`).join('')}</div></article>`;
+  focusPart(s.hi);
+}
+function renderSOP() {
+  setVisible(null); if (sopDone < 3 && !st.anim) { ROCK.visible = false; st.loaded = false; } else st.loaded = true; applyCut(); st.hi = null; applyHi(); setCap('3 · SOP 演練 LAUNCH DRILL', sopDone >= SOP.length ? '完成！' : '下一步是什麼？');
+  const opts = [];
+  if (sopDone < SOP.length) {
+    const pool = SOP.map((x, i) => ({ x, i })).filter(o => o.i >= sopDone).slice(0, 4).concat(SOP_BAD.map((x, i) => ({ x, i: -1 - i })).slice((sopDone % 3), (sopDone % 3) + 1));
+    const seed = sopDone * 7 + 3; pool.sort((a, b) => ((a.i * 13 + seed) % 7) - ((b.i * 13 + seed) % 7));
+    opts.push(...pool);
+  }
+  pb.innerHTML = `<article class="card"><p class="num">STAGE 3 / 5 · ${sopDone} / ${SOP.length}</p><h2>發射 SOP 演練<span>Launch drill</span></h2>
+  <p>照真正發射的順序，一步一步選。選錯會被擋下來，並告訴你為什麼。發射用的是目前的參數（${P.psi} psi、${P.angle}°）。</p>
+  ${sopDone ? `<ol class="sop">${SOP.slice(0, sopDone).map(x => `<li>${esc(x.t)}</li>`).join('')}</ol>` : ''}
+  ${sopMsg ? `<div class="blk ${sopMsg.ok ? 'ok' : 'warn'}"><b>${sopMsg.ok ? '正確 · RIGHT' : '還不行 · NOT YET'}</b>${esc(sopMsg.t)}</div>` : ''}
+  ${sopDone < SOP.length ? `<h3 class="num" style="margin-top:10px">下一步？ NEXT?</h3><div class="acts">${opts.map(o => `<button type="button" data-sop="${o.i}">${esc(o.x.t)}<br><small style="color:var(--ink-3);font-size:11.5px">${esc(o.x.e)}</small></button>`).join('')}</div>`
+    : `<div class="blk ok"><b>完成 · DONE</b>十一個步驟全部正確。真正上場時，由一位同學當指揮唸出每一步，其他人複誦。</div><button type="button" class="btn pri" data-sopreset="1" style="width:100%">再練一次 Again</button>`}
+  <div class="blk info" style="margin-top:12px"><b>中止程序 · ABORT</b>任何人喊「停」：撥回 SAFE、拔鑰匙、打開排氣閥放氣，壓力錶歸零後才靠近。</div></article>`;
+}
+function sopAct(i) {
+  if (st.anim) return;
+  if (i < 0) { sopMsg = { ok: false, t: SOP_BAD[-1 - i].why }; renderSOP(); return; }
+  if (i !== sopDone) { sopMsg = { ok: false, t: '「' + SOP[i].t + '」太早了，前面還有事沒做。提示：' + (SOP[sopDone].why || '想想發射前最後一個動作是什麼。') }; renderSOP(); return; }
+  sopMsg = { ok: true, t: SOP[i].why || '發射！' }; sopDone++;
+  const id = SOP[i].id;
+  if (id === 'wind') { camTo({ tx: -1.4, ty: 0.7, tz: -1.0, r: 4.2, th: 0.7, ph: 1.2 }, 0.8); }
+  if (id === 'safe') { st.key = false; st.armed = false; syncRemote(); camTo({ tx: REM.x, ty: 0.06, tz: REM.z, r: 0.55, th: 0.5, ph: 0.9 }, 0.8); }
+  if (id === 'load') { st.loaded = true; ROCK.visible = true; buildRocket(); placeRocketOnPad(); padView(); animLoad(); }
+  if (id === 'angle') { padView(); }
+  if (id === 'pump') { animPump(P.psi); }
+  if (id === 'retreat') { camTo({ tx: 0.2, ty: 0.3, tz: 0.2, r: 3.6, th: 0.25, ph: 1.25 }, 1.2); }
+  if (id === 'key') { st.key = true; syncRemote(); camTo({ tx: REM.x, ty: 0.06, tz: REM.z, r: 0.5, th: 0.5, ph: 0.9 }, 0.6); }
+  if (id === 'arm') { st.coverOpen = true; st.armed = true; syncRemote(); }
+  if (id === 'count') { countdown(); }
+  if (id === 'fire') { st.armed && fire(); }
+  if (id === 'after') { st.armed = false; st.key = false; st.coverOpen = false; syncRemote(); setGas(0, 0); }
+  renderSOP();
+}
+function syncRemote() { key.visible = st.key; key.rotation.y = st.key ? Math.PI / 2 : 0; cover.rotation.x = st.coverOpen ? -1.9 : 0; tgl.rotation.x = st.armed ? -0.5 : 0.5; applyHi(); }
+function countdown() { const c = $('#count'); let n = 3; c.hidden = false; c.textContent = n; const iv = setInterval(() => { n--; if (n <= 0) { clearInterval(iv); c.textContent = '•'; setTimeout(() => c.hidden = true, 400); } else c.textContent = n; }, 600); }
+function animLoad() { st.anim = { k: 'load', t: 0 }; }
+function animPump(to) { st.anim = { k: 'pump', t: 0, to }; }
+
+function sliderRow(k, mode) {
+  const r = RANGES[k], v = P[k];
+  return `<div class="row ${mode === 'lock' ? 'lock' : mode === 'var' ? 'var' : ''}"><span>${esc(r[4])}</span><output id="o_${k}">${esc(r[3](v))}</output></div>
+  <input type="range" data-k="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${v}" ${mode === 'lock' ? 'disabled' : ''}>`;
+}
+function renderLab() {
+  setVisible(null); st.hi = null; applyHi(); const E = EXPS[expI];
+  setCap('4 · 實驗 ' + E.id, E.t + ' ' + E.te);
+  const sw = sweep[E.id], pr = pred[E.id];
+  pb.innerHTML = `<p class="num">STAGE 4 / 5 · 發射台實驗</p>
+  <div class="ctl"><div class="seg" id="expSeg">${EXPS.map((x, i) => `<button type="button" data-exp="${i}" aria-pressed="${i === expI}">${x.id}<small>${esc(x.t)}</small></button>`).join('')}</div></div>
+  <article class="card" style="margin-top:14px"><h2>${E.id} ${esc(E.t)}<span>${esc(E.te)}</span></h2>
+  <div class="blk info"><b>問題 · QUESTION</b>${esc(E.q)}<span class="e">${esc(E.qe)}</span></div>
+  <div class="ctl"><h3>① 先下注 · Predict</h3>
+  <div class="pred">${[['up', '變快'], ['same', '差不多'], ['down', '變慢']].map(o => `<button type="button" class="btn" data-pred="${o[0]}" aria-pressed="${pr === o[0]}">${o[1]}</button>`).join('')}</div>
+  <p style="font-size:12px;color:var(--ink-3);margin:4px 0 0">當 ${esc(RANGES[E.v][4].split(' ')[0])} 變大時，出管速度會…</p>
+  <h3>② 變因表 · Variables</h3>
+  <p style="font-size:12px;color:var(--ink-2);margin:0 0 4px"><b style="color:var(--accent)">操作變因</b> 一個；<b>控制變因</b> 固定；<b>應變變因</b> 出管速度、飛行距離。</p>
+  ${sliderRow(E.v, 'var')}
+  ${E.id === 'E3' ? `<div class="seg" id="valveSeg" style="margin:6px 0 4px"><button type="button" data-valve="sol" aria-pressed="${P.valve === 'sol'}">電磁閥<small>12 ms</small></button><button type="button" data-valve="ball" aria-pressed="${P.valve === 'ball'}">手轉球閥<small>100 ms</small></button></div>` : ''}
+  ${E.ctrl.map(k => sliderRow(k, 'lock')).join('')}
+  <h3>③ 模擬 · Simulate</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="btn go" id="fireOne" ${pr ? '' : 'disabled'}>發射一次 Fire</button><button type="button" class="btn pri" id="doSweep" ${pr ? '' : 'disabled'}>掃 ${E.vals.length} 個值 Sweep</button></div>
+  ${pr ? '' : '<p style="font-size:12px;color:var(--accent);margin:6px 0 0">先下注，才能開始模擬。Predict first.</p>'}
+  <canvas class="plot" id="pxPlot" ${st.last ? '' : 'hidden'}></canvas>
+  ${sw ? `<table class="tbl"><thead><tr><th>${esc(RANGES[E.v][4].split(' ')[0])}</th><th>v₀ m/s</th><th>距離 m</th><th>效率</th></tr></thead><tbody>${sw.rows.map(r => `<tr><td>${esc(RANGES[E.v][3](r.x))}</td><td>${r.v.toFixed(1)}</td><td>${r.r.toFixed(1)}</td><td>${(r.eff * 100).toFixed(0)}%</td></tr>`).join('')}</tbody></table><canvas class="plot" id="swPlot"></canvas>
+  <div class="verdict">${sweepVerdict(E, sw, pr)}</div>
+  <div class="blk how" style="margin-top:10px"><b>④ 為什麼 · WHY</b>${esc(E.why)}</div>
+  <div class="blk ok"><b>⑤ 到操場實測 · ON THE FIELD</b>${esc(E.real)} 每個值發射三次取平均，結果和模擬比一比。</div>` : ''}
+  </div></article>
+  <details class="more"><summary>全部參數 All settings</summary><div class="in ctl">${['psi', 'tankL', 'orifice', 'stroke', 'gap', 'angle', 'wind'].map(k => sliderRow(k, '')).join('')}<button type="button" class="btn" id="resetP" style="margin-top:8px;width:100%">回復預設 Reset</button></div></details>`;
+  if (st.last) drawPx(); if (sw) drawSweep(E, sw);
+}
+function sweepVerdict(E, sw, pr) {
+  const vs = sw.rows.map(r => r.v), first = vs[0], last = vs[vs.length - 1], mx = Math.max(...vs), imx = vs.indexOf(mx);
+  let trend, txt;
+  if (imx > 0 && imx < vs.length - 1 && mx > first * 1.05 && mx > last * 1.05) { trend = 'peak'; txt = '先變快、再變慢：中間有一個最好的值（約 ' + RANGES[E.v][3](sw.rows[imx].x) + '）。'; }
+  else if (last > first * 1.05) { trend = 'up'; const d1 = vs[1] - vs[0], d2 = vs[vs.length - 1] - vs[vs.length - 2]; txt = '越大越快' + (d2 < d1 * 0.5 ? '，但越到後面增加得越少（報酬遞減）。' : '。'); }
+  else if (last < first * 0.95) { trend = 'down'; txt = '越大越慢。'; }
+  else { trend = 'same'; txt = '幾乎沒有差別。'; }
+  const hit = pr === trend || (trend === 'peak' && pr === 'up');
+  const pz = { up: '變快', same: '差不多', down: '變慢' }[pr];
+  return `模擬結果：${txt}<small>你預測「${pz}」——${hit ? '和模擬一致。想一想為什麼。' : '和模擬不同。這正是實驗有價值的地方：哪個想法要修正？'}</small>`;
+}
+function renderShape() {
+  setVisible(null); st.hi = null; applyHi();
+  const g = geom(P); setCap('5 · 外型 SHAPE', '重心 CG 與壓力中心 CP');
+  pb.innerHTML = `<p class="num">STAGE 5 / 5 · 火箭外型</p>
+  <article class="card" id="smCard">${smCard(g)}</article>
+  <div class="ctl" style="margin-top:12px"><h3>鼻錐形狀 · Nose</h3><div class="seg">${Object.keys(NOSE).map(k => `<button type="button" data-nose="${k}" aria-pressed="${P.nose === k}">${NOSE[k].zh}<small>${NOSE[k].en}</small></button>`).join('')}</div>
+  <h3>尾翼片數 · Fins</h3><div class="seg">${[3, 4, 6].map(n => `<button type="button" data-fins="${n}" aria-pressed="${P.fins === n}">${n} 片</button>`).join('')}</div>
+  <h3>尺寸與重量 · Size & weight</h3>${['span', 'bodyL', 'ballast'].map(k => sliderRow(k, '')).join('')}
+  <h3>發射條件 · Conditions</h3>${['psi', 'angle', 'wind'].map(k => sliderRow(k, '')).join('')}
+  <button type="button" class="btn go" id="fireOne" style="width:100%;margin-top:10px">發射 Fire</button>
+  <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">上一發的軌跡會以灰線保留，方便比較。試試：尾翼縮到最小、或加 6 m/s 逆風，看過穩和不穩的火箭怎麼飛。</p>
+  <div class="blk info" style="margin-top:10px"><b>下一步 · NEXT</b>接下來的版本會加入降落傘回收、飛行電腦（氣壓計、六軸 IMU）與「準確到達目標高度」的挑戰。</div></div>`;
+  showCgCp(g, true);
+}
+function updShape() { const g = geom(P), c = $('#smCard'); if (c) c.innerHTML = smCard(g); showCgCp(g, false); }
+function smCard(g) {
+  const smv = clamp(g.sm, -1, 5), smx = (smv + 1) / 6 * 100;
+  const verdict = g.sm < 0.5 ? ['不穩定 Unstable', '壓力中心太靠前，火箭會翻滾。加大尾翼、或在鼻錐加配重。'] : g.sm < 1 ? ['勉強 Marginal', '還不會翻滾，但飛行中會左右搖擺、浪費能量。一般建議至少 1 cal。'] : g.sm < 2 ? ['剛好 Good', '穩定，而且不會太容易被風吹得轉頭。'] : g.sm <= 4 ? ['穩定 Stable', '很穩；有風時會稍微轉向迎風。'] : ['過度穩定 Over-stable', '太穩了：遇到風會明顯轉頭迎風（風標效應），距離反而變短。'];
+  return `<h2>穩定度<span>Stability margin</span></h2>
+  <p>重心（CG，黑）要在壓力中心（CP，紅）前面。兩者的距離除以箭身直徑，叫做穩定裕度，單位是 cal。</p>
+  <div class="smbar"><i style="left:calc(${smx}% - 1px)"></i></div><div class="smlab"><span>-1</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 cal</span></div>
+  <div class="verdict"><b>${g.sm.toFixed(2)} cal · ${verdict[0]}</b><small>${verdict[1]}</small></div>
+  <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">總重 ${g.mg.toFixed(1)} g · CG 距鼻尖 ${(g.cg * 100).toFixed(1)} cm · CP ${(g.cp * 100).toFixed(1)} cm · 阻力係數 Cd ≈ ${g.cd0.toFixed(2)}</p>`;
+}
+
+/* tags for CG/CP */
+const tags = $('#tags'); let tagList = [];
+function clearTags() { tags.innerHTML = ''; tagList = []; }
+function showCgCp(g, moveCam) {
+  clearTags(); const mk = (cls, t, y) => { const d = document.createElement('div'); d.className = 'tag3d ' + cls; d.innerHTML = t; tags.appendChild(d); tagList.push({ el: d, y }); };
+  mk('cg', '⊗ CG<small>' + (g.cg * 100).toFixed(1) + '</small>', g.Ltot - g.cg); mk('cp', '◉ CP<small>' + (g.cp * 100).toFixed(1) + '</small>', g.Ltot - g.cp);
+  ROCK.updateMatrixWorld(true); const b = new THREE.Box3().expandByObject(ROCK), c = b.getCenter(new THREE.Vector3());
+  if (moveCam) camTo({ tx: c.x, ty: c.y, tz: c.z, r: 1.0, th: 0.05, ph: 1.4 }, 0.6);
+}
+function updTags() {
+  if (!tagList.length) return; const r = stage.getBoundingClientRect();
+  for (const t of tagList) { const v = new THREE.Vector3(0, t.y - (ROCK.userData.g ? 0 : 0), 0); ROCK.localToWorld(v); v.project(cam); t.el.style.left = ((v.x + 1) / 2 * r.width) + 'px'; t.el.style.top = ((1 - v.y) / 2 * r.height) + 'px'; t.el.style.display = v.z < 1 && ROCK.visible ? '' : 'none'; }
+}
+
+/* plots */
+function plotBase(cvs) { const dpr = Math.min(2, devicePixelRatio), w = cvs.clientWidth, h = cvs.clientHeight; cvs.width = w * dpr; cvs.height = h * dpr; const x = cvs.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, w, h); return { x, w, h, cs: getComputedStyle(document.documentElement) }; }
+function drawPx() {
+  const c = $('#pxPlot'); if (!c || !st.last) return; c.hidden = false; const { x, w, h, cs } = plotBase(c), L = st.last.L, s = L.ser;
+  const tm = s[s.length - 1][0], pm = Math.max(L.P0 - PA, 1) / PSI;
+  const X = t => 34 + t / tm * (w - 44), Y = p => h - 18 - clamp(p / pm, -0.1, 1.05) * (h - 34);
+  x.strokeStyle = cs.getPropertyValue('--rule'); x.lineWidth = 1; x.beginPath(); x.moveTo(34, 8); x.lineTo(34, h - 18); x.lineTo(w - 10, h - 18); x.stroke();
+  x.fillStyle = cs.getPropertyValue('--ink-3'); x.font = '10px IBM Plex Mono, monospace';
+  x.fillText(pm.toFixed(0) + ' psi', 2, 14); x.fillText('0', 22, h - 18); x.fillText((tm * 1000).toFixed(1) + ' ms', w - 52, h - 4); x.fillText('時間 time', 40, h - 4);
+  const line = (i, col, dash) => { x.strokeStyle = col; x.setLineDash(dash || []); x.lineWidth = 1.6; x.beginPath(); s.forEach((r, j) => { const px = X(r[0]), py = Y((r[i] - PA) / PSI); j ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.setLineDash([]); };
+  line(2, cs.getPropertyValue('--ink-2')); line(3, cs.getPropertyValue('--accent'));
+  x.fillStyle = cs.getPropertyValue('--ink-2'); x.fillText('— 儲氣罐 tank', w - 130, 18); x.fillStyle = cs.getPropertyValue('--accent'); x.fillText('— 管內 tube', w - 130, 31);
+  x.fillStyle = cs.getPropertyValue('--ink'); x.fillText('v₀ ' + L.v.toFixed(1) + ' m/s · 效率 ' + (L.eff * 100).toFixed(0) + '%', 40, 18);
+}
+function drawSweep(E, sw) {
+  const c = $('#swPlot'); if (!c) return; const { x, w, h, cs } = plotBase(c), rows = sw.rows;
+  const vm = Math.max(...rows.map(r => r.v)) * 1.1 || 1, rm = Math.max(...rows.map(r => r.r)) * 1.1 || 1, x0 = rows[0].x, x1 = rows[rows.length - 1].x;
+  const X = v => 34 + (v - x0) / (x1 - x0) * (w - 50);
+  x.strokeStyle = cs.getPropertyValue('--rule'); x.beginPath(); x.moveTo(34, 8); x.lineTo(34, h - 18); x.lineTo(w - 10, h - 18); x.stroke();
+  x.font = '10px IBM Plex Mono, monospace';
+  const ser = (key, max, col) => { x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 1.8; x.beginPath(); rows.forEach((r, i) => { const px = X(r.x), py = h - 18 - r[key] / max * (h - 34); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); rows.forEach(r => { x.beginPath(); x.arc(X(r.x), h - 18 - r[key] / max * (h - 34), 3, 0, 7); x.fill(); }); };
+  ser('r', rm, cs.getPropertyValue('--ink-3')); ser('v', vm, cs.getPropertyValue('--accent'));
+  x.fillStyle = cs.getPropertyValue('--accent'); x.fillText('● v₀ (max ' + (vm / 1.1).toFixed(1) + ' m/s)', 40, 16); x.fillStyle = cs.getPropertyValue('--ink-3'); x.fillText('● 距離 range (max ' + (rm / 1.1).toFixed(1) + ' m)', 40, 29);
+  x.fillText(RANGES[E.v][3](x0).split(' ·')[0], 30, h - 4); x.textAlign = 'right'; x.fillText(RANGES[E.v][3](x1).split(' ·')[0], w - 10, h - 4); x.textAlign = 'left';
+}
+
+/* =================== launch animation =================== */
+function setCut(on) { st.cut = on; document.querySelectorAll('[data-cut]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cut === +on))); applyCut(); }
+let trail = null, ghostLine = null;
+function fire() {
+  if (st.anim && st.anim.k === 'fly') return;
+  buildRocket(); ROCK.visible = true; st.loaded = true;
+  const res = runAll(P); st.last = res;
+  if (trail) { if (ghostLine) { S.remove(ghostLine); ghostLine.geometry.dispose(); } ghostLine = trail; ghostLine.material.color.setHex(0xa39d90); ghostLine.geometry.setDrawRange(0, Infinity); }
+  const pts = res.F.pts.map(p => new THREE.Vector3(p[1], p[2], p[3]));
+  trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xc8452e })); trail.geometry.setDrawRange(0, 0); S.add(trail);
+  st.armed && (led.material.emissive.setHex(0x22cc55));
+  setGas(P.psi, 0);
+  st.anim = { k: 'launch', t: 0, res };
+  padView();
+  $('#hud').hidden = false; ['hv', 'hh', 'hr', 'ht'].forEach(i => $('#' + i).textContent = '…');
+  return res;
+}
+function showHud(res) {
+  $('#hv').textContent = res.L.stuck ? '推不動' : res.L.v.toFixed(1) + ' m/s';
+  $('#hh').textContent = res.F.apo.toFixed(1) + ' m'; $('#hr').textContent = res.F.range.toFixed(1) + ' m'; $('#ht').textContent = res.F.time.toFixed(2) + ' s';
+}
+function frameFlightCam(F) {
+  let xmax = 1, ymax = 1; for (const p of F.pts) { xmax = Math.max(xmax, Math.abs(p[1])); ymax = Math.max(ymax, p[2]); }
+  const span = Math.max(xmax, ymax * 1.4, 4);
+  camTo({ tx: Math.sign(F.pts[F.pts.length - 1][1] || 1) * xmax * 0.48, ty: ymax * 0.42, tz: 0, r: span * 1.35, th: 0.12, ph: 1.42 }, 1.0);
+}
+function stepAnim(dt) {
+  const a = st.anim; if (!a) return; a.t += dt;
+  if (a.k === 'load') { const k = clamp(a.t / 0.8, 0, 1); placeRocketOnPad((1 - k) * 0.25); if (k >= 1) st.anim = null; return; }
+  if (a.k === 'pump') { const k = clamp(a.t / 1.6, 0, 1); setGas(a.to * k, 0); pumpRod.position.y = 0.56 + Math.sin(a.t * 12) * 0.05; pumpHandle.position.y = pumpRod.position.y + 0.06; if (k >= 1) { st.anim = null; pumpRod.position.y = 0.56; pumpHandle.position.y = 0.62; } return; }
+  if (a.k === 'launch') {
+    const res = a.res, L = res.L, D = 1.6, k = clamp(a.t / D, 0, 1), tt = k * L.t;
+    let i = 0; while (i < L.ser.length - 1 && L.ser[i + 1][0] < tt) i++;
+    const r = L.ser[i]; setGas((r[2] - PA) / PSI, (r[3] - PA) / PSI); placeRocketOnPad(r[1]);
+    setCap('慢動作 ×' + Math.round(D / Math.max(L.t, 1e-3)), (tt * 1000).toFixed(1) + ' ms · 管內 ' + ((r[3] - PA) / PSI).toFixed(1) + ' psi');
+    if (k >= 1) {
+      if (L.stuck) { st.anim = null; showHud(res); setCap('推不動 STUCK', '管內壓力推不動火箭：閥口太小、間隙漏氣太多，或套得太緊'); return; }
+      st.anim = { k: 'fly', t: 0, res }; frameFlightCam(res.F); cavGas.visible = false;
+    }
+    return;
+  }
+  if (a.k === 'fly') {
+    const F = a.res.F, pts = F.pts, t = a.t; let i = 0; while (i < pts.length - 1 && pts[i + 1][0] < t) i++;
+    const p = pts[i]; ROCK.position.set(p[1], p[2], p[3]); ROCK.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(p[4], p[5], p[6]).normalize());
+    const g = ROCK.userData.g; ROCK.position.addScaledVector(new THREE.Vector3(p[4], p[5], p[6]).normalize(), -g.Ltot * 0.5);
+    if (p[2] <= 0.02 && i > 2) ROCK.position.y = Math.max(ROCK.position.y, 0.0);
+    trail.geometry.setDrawRange(0, i + 1);
+    const tank = Math.max(0, (a.res.L.Pt - PA) / PSI); setGas(tank, 0);
+    setCap('飛行中 FLIGHT', t.toFixed(2) + ' s · 高度 ' + p[2].toFixed(1) + ' m · 距離 ' + Math.hypot(p[1], p[3]).toFixed(1) + ' m');
+    if (i >= pts.length - 1) { st.anim = null; showHud(a.res); setCap(F.tumble ? '翻滾落地 TUMBLED' : '落地 LANDED', '最高 ' + F.apo.toFixed(1) + ' m · 距離 ' + F.range.toFixed(1) + ' m'); if (stageI === 3) renderSOP(); }
+  }
+}
+function resetPad() { st.anim = null; buildRocket(); placeRocketOnPad(); padView(); setGas(0, 0); clearTags(); if (stageI === 5) showCgCp(geom(P)); }
+
+/* =================== events =================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.st !== undefined) { stageI = +b.dataset.st; stepI = 0; render(); return; }
+  if (b.dataset.part) { showPart(b.dataset.part); return; }
+  if (b.dataset.step !== undefined) { stepI = +b.dataset.step; render(); return; }
+  if (b.dataset.sop !== undefined) { sopAct(+b.dataset.sop); return; }
+  if (b.dataset.sopreset) { sopDone = 0; sopMsg = null; st.armed = st.key = st.coverOpen = false; syncRemote(); resetPad(); renderSOP(); return; }
+  if (b.dataset.exp !== undefined) { expI = +b.dataset.exp; renderLab(); return; }
+  if (b.dataset.pred) { pred[EXPS[expI].id] = b.dataset.pred; renderLab(); return; }
+  if (b.dataset.valve) { P.valve = b.dataset.valve; delete sweep[EXPS[expI].id]; renderLab(); return; }
+  if (b.dataset.nose) { P.nose = b.dataset.nose; buildRocket(); placeRocketOnPad(); renderShape(); return; }
+  if (b.dataset.fins) { P.fins = +b.dataset.fins; buildRocket(); placeRocketOnPad(); renderShape(); return; }
+  if (b.dataset.cut !== undefined) { setCut(b.dataset.cut === '1'); return; }
+  if (b.id === 'home') { resetPad(); return; }
+  if (b.id === 'fireOne') { fire(); setTimeout(() => { if (stageI === 4) { drawPx(); const c = $('#pxPlot'); c && (c.hidden = false); } }, 50); return; }
+  if (b.id === 'doSweep') { doSweep(); return; }
+  if (b.id === 'resetP') { Object.assign(P, DEF); sweep = {}; layout(); buildRocket(); renderLab(); return; }
+  if (b.id === 'prev') { if (stageI === 2 && stepI > 0) stepI--; else if (stageI > 0) { stageI--; stepI = stageI === 2 ? STEPS.length - 1 : 0; } render(); return; }
+  if (b.id === 'next') { if (stageI === 2 && stepI < STEPS.length - 1) stepI++; else if (stageI < 5) { stageI++; stepI = 0; } else { stageI = 0; stepI = 0; } render(); return; }
+  const lb = b.closest('[data-go]'); if (lb) { goSim(lb.dataset.go); }
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  P[k] = +e.target.value;
+  if (k === 'stroke' && P.stroke > P.bodyL - 0.03) { P.bodyL = Math.min(0.45, +(P.stroke + 0.03).toFixed(2)); }
+  if (k === 'bodyL' && P.stroke > P.bodyL - 0.03) { P.stroke = Math.max(0.05, +(P.bodyL - 0.03).toFixed(2)); }
+  const o = $('#o_' + k); o && (o.textContent = RANGES[k][3](P[k]));
+  if (['tankL', 'stroke', 'angle', 'gap'].includes(k)) layout();
+  if (['span', 'bodyL', 'ballast', 'stroke', 'gap'].includes(k)) { buildRocket(); placeRocketOnPad(); }
+  if (stageI === 4) { const E = EXPS[expI]; if (k !== E.v && sweep[E.id]) { /* settings changed: keep table but it may be stale */ } }
+  if (stageI === 5) updShape();
+  if (k === 'wind') flagWind = P.wind;
+});
+function doSweep() {
+  const E = EXPS[expI], base = Object.assign({}, P), rows = [];
+  for (const v of E.vals) {
+    const q = Object.assign({}, base); q[E.v] = v; if (q.stroke > q.bodyL - 0.03) q.bodyL = q.stroke + 0.03;
+    const r = runAll(q); rows.push({ x: v, v: r.L.v, r: r.F.range, eff: r.L.eff, h: r.F.apo });
+  }
+  sweep[E.id] = { rows }; renderLab(); fire();
+  setTimeout(drawPx, 30);
+}
+function goSim(tag) {
+  const [k, v] = tag.split(':');
+  if (k === 'part') { showPart(v); } else if (k === 'step') { stageI = 2; stepI = +v; render(); } else if (k === 'exp') { stageI = 4; expI = +v; render(); } else if (k === 'stage') { stageI = +v; render(); }
+  if (app.classList.contains('full')) return; app.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* fullscreen */
+const app = $('#app');
+function setFull(on, fromHistory) {
+  if (on === app.classList.contains('full')) return;
+  app.classList.toggle('full', on); document.body.classList.toggle('lock', on); $('#fullX').hidden = !on; resize();
+  if (on) { try { history.pushState({ airFull: 1 }, ''); } catch (e) {} }
+  else { if (!fromHistory) { try { if (history.state && history.state.airFull) history.back(); } catch (e) {} } app.scrollIntoView({ block: 'start' }); }
+  const b = $('#full'); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '收合<small>Close</small>' : '展開<small>Expand</small>';
+}
+$('#full').addEventListener('click', () => setFull(!app.classList.contains('full')));
+$('#fullX').addEventListener('click', () => setFull(false));
+addEventListener('popstate', () => { if (app.classList.contains('full')) setFull(false, true); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && app.classList.contains('full')) setFull(false); });
+
+/* =================== sections below =================== */
+$('#loop').innerHTML = LOOP.map((l, i) => `<li><div class="li"><span class="n">${pad2(i + 1)}</span><span class="t">${esc(l[0])}<small>${esc(l[1])}</small></span><span class="r">${esc(l[2])}<small>${esc(l[3])}</small></span></div></li>`).join('')
+  + `<li><div class="li"><span class="n">×4</span><span class="t">四次審查<small>Four reviews</small></span><span class="r">構想審查（畫圖加預測）→ 設計審查（用模擬數據支撐）→ 發射前審查（SOP 檢核）→ 飛行後檢討。對應大學與 NASA 學生火箭競賽的 PDR、CDR、FRR、PLAR。<small>Concept (sketch and prediction) → design (backed by simulation) → flight readiness (procedure check) → post-flight. The school-sized version of the PDR, CDR, FRR and PLAR that university teams pass.</small></span></div></li>`;
+$('#canList').innerHTML = CAN.map(c => `<li>${esc(c[0])}<small>${esc(c[1])}</small></li>`).join('');
+$('#noList').innerHTML = NO.map(c => `<li>${esc(c[0])}<small>${esc(c[1])}</small></li>`).join('');
+$('#partTbl').innerHTML = PART_ORDER.map(id => { const p = PART[id]; return `<tr><td><button type="button" data-go="part:${id}" style="border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px">${esc(p.zh)}</button><small>${esc(p.en)}</small></td><td>${esc(p.fn)}<small>${esc(p.fe)}</small></td><td class="hm">${esc(p.spec)}</td></tr>`; }).join('');
+$('#labList').innerHTML = EXPS.map((E, i) => `<li><button type="button" data-go="exp:${i}"><span class="n">${E.id}</span><span class="t">${esc(E.t)}<small>${esc(E.te)}</small></span><span class="r">${esc(E.q)} 操作變因：${esc(RANGES[E.v][4].split(' ')[0])}。<small>${esc(E.qe)} Field version: ${esc(E.real)}</small></span></button></li>`).join('')
+  + `<li><button type="button" data-go="stage:5"><span class="n">S</span><span class="t">外型與穩定度<small>Shape and stability</small></span><span class="r">鼻錐形狀、尾翼片數與大小、箭身長度、配重如何移動重心與壓力中心；過穩與不穩的火箭在風中怎麼飛。<small>How nose, fins, body length and nose weight move CG and CP, and how over- and under-stable rockets fly in wind.</small></span></button></li>`;
+/* table of contents */
+(function () {
+  const TOC = [['app', '', '模擬器'], ['why', '01', '為什麼'], ['research', '02', '研究'], ['rules', '03', '能與不能'], ['parts', '04', '構件'], ['labs', '05', '實驗'], ['model', '06', '模型']];
+  $('#tocMain').innerHTML = TOC.map(t => `<li><a href="#${t[0]}">${t[1] ? `<b>${t[1]}</b>` : ''}${esc(t[2])}</a></li>`).join('');
+  const top = $('#toTop');
+  const go = id => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); try { history.replaceState(history.state, '', '#' + id); } catch (e) {} };
+  document.addEventListener('click', e => { const a = e.target.closest('.tocbar a'); if (!a) return; e.preventDefault(); go(a.getAttribute('href').slice(1)); });
+  top.addEventListener('click', () => go('app'));
+  let cur = '', tick = false;
+  function update() {
+    tick = false; const hdr = document.querySelector('.top'); document.documentElement.style.setProperty('--hdr', hdr.offsetHeight + 'px');
+    const hb = hdr.getBoundingClientRect().bottom; top.hidden = !(app.getBoundingClientRect().bottom < hb + 40) || app.classList.contains('full');
+    let a = 'app'; for (const t of TOC) { const el = document.getElementById(t[0]); if (el && el.getBoundingClientRect().top <= hb + 120) a = t[0]; }
+    if (a !== cur) { cur = a; for (const x of $('#tocMain').querySelectorAll('a')) { if (x.getAttribute('href') === '#' + a) x.setAttribute('aria-current', 'location'); else x.removeAttribute('aria-current'); } }
+  }
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update); update();
+})();
+
+/* =================== loop =================== */
+let flagWind = P.wind;
+function resize() { const r = stage.getBoundingClientRect(); R.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  stepAnim(dt);
+  const fw = flagWind, pos = flag.geometry.attributes.position;
+  flag.rotation.y = fw < 0 ? Math.PI : 0; const amp = 0.01 + Math.abs(fw) * 0.006;
+  for (let i = 0; i < pos.count; i++) { const x0 = pos.getX(i); pos.setZ(i, Math.sin(x0 * 18 - now * 0.008 * (1 + Math.abs(fw) * 0.3)) * amp * (x0 / 0.32)); } pos.needsUpdate = true;
+  flag.rotation.z = -0.9 * (1 - Math.min(1, Math.abs(fw) / 5));
+  camUpdate(dt); updTags(); R.render(S, cam);
+  requestAnimationFrame(frame);
+}
+
+/* line drawing for the portfolio card */
+window.__lineart = function (W, H) {
+  W = W || 1500; H = H || 1000;
+  const r2 = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r2.setPixelRatio(1); r2.setSize(W, H); r2.setClearColor(0xffffff, 1);
+  const sc2 = new THREE.Scene(), white = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }), lineM = new THREE.LineBasicMaterial({ color: 0x000000 });
+  const hull = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { w: { value: .0016 } },
+    vertexShader: 'uniform float w; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'void main(){ gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); }' });
+  setVisible(null); setCut(false); RIG.updateMatrixWorld(true); ROCK.updateMatrixWorld(true);
+  const add = root => root.traverse(o => { if (!o.isMesh || !o.userData.part) return; let v = o, ok = true; while (v) { if (!v.visible) ok = false; v = v.parent; } if (!ok) return;
+    const gp = o.geometry.parameters; const geo = gp && gp.openEnded ? new THREE.CylinderGeometry(gp.radiusTop, gp.radiusBottom, gp.height, gp.radialSegments) : o.geometry;
+    const a = new THREE.Mesh(geo, white); a.matrixAutoUpdate = false; a.matrix.copy(o.matrixWorld); sc2.add(a);
+    { const hb = new THREE.Mesh(geo, hull); hb.matrixAutoUpdate = false; hb.matrix.copy(o.matrixWorld); sc2.add(hb); }
+    const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), lineM); l.matrixAutoUpdate = false; l.matrix.copy(o.matrixWorld); sc2.add(l); });
+  add(RIG); add(ROCK);
+  const oc = new THREE.OrthographicCamera(-.42 * W / H, .42 * W / H, .42, -.42, -5, 5);
+  oc.position.set(0.85, 0.75, 1.25); oc.lookAt(-0.04, 0.26, 0.1); oc.zoom = 0.95; oc.updateProjectionMatrix();
+  r2.render(sc2, oc); const url = r2.domElement.toDataURL('image/png'); r2.dispose(); return url;
+};
+window.__air = { P, geom, launchSim, flySim, runAll };
+
+layout(); buildRocket(); setGas(0, 0); syncRemote(); render(); resize(); camUpdate(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
