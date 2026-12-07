@@ -291,6 +291,24 @@ details.code summary::after { content: "+"; font-size: 16px; color: var(--ink-3)
 details.code[open] summary::after { content: "−"; }
 details.code .bar { display: flex; justify-content: flex-end; padding: 0 12px 8px; }
 details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); overflow-x: auto; font: 400 12.5px/1.6 var(--mono); max-height: 560px; }
+/* cost table, PID figure */
+.cost td.n, .cost th.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.cost tr.opt td { color: var(--ink-3); }
+.cost tfoot td { font-weight: 600; border-top: 1px solid var(--ink); }
+@media (max-width: 600px) { .cost th:nth-child(3), .cost td:nth-child(3), .cost th:nth-child(5), .cost td:nth-child(5) { display: none; } }
+.calc { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 14px 0 6px; font-size: 14px; }
+.calc input[type=number] { width: 5em; font: 400 15px var(--mono); padding: 4px 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); }
+.calc label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.calcout { font: 500 22px var(--serif); margin: 6px 0 0; }
+.calcout small { display: block; font: 400 12.5px var(--sans); color: var(--ink-3); }
+.srcs { margin: 14px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
+.srcs a { color: inherit; }
+.tune { margin: 0; display: grid; gap: 18px; }
+.tune table { font-size: 13.5px; }
+.tune h3 { margin: 0 0 6px; font: 500 17px var(--serif); letter-spacing: .04em; }
+.tune ol { margin: 0; padding-left: 1.3em; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.tune ol small, .tune p small { display: block; color: var(--ink-3); font-size: 12.5px; }
+.tune p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
 /* wiring sub-steps, pin labels, pin map */
 .pins3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .pl { position: absolute; transform: translate(-50%, calc(-100% - var(--o, 10px))); font: 500 10.5px/1 var(--mono); padding: 3px 6px; background: #2b2a27; color: #fff; white-space: nowrap; letter-spacing: .02em; }
@@ -409,9 +427,28 @@ footer.src p { margin: 0 0 1em; }
     <ol class="pit" id="pit"></ol>
   </section>
 
-  <section class="sec">
+    <section class="sec" id="cost">
     <div class="sechead">
-      <h2><small>04 · Line following</small>循線的五個階段</h2>
+      <h2><small>04 · Parts and cost</small>零件與費用</h2>
+      <div class="prose">
+        <p>一台車大約 NT$ 1,100 到 2,400，差別主要在 UNO 用相容板還是原廠板、電池買哪個牌子。下表是 2026 年 12 月在網拍和電子零件通路查到的一般售價，只是粗估；標「估」的是沒有查到單價、依套件行情推算的。同一顆 SG90，便宜的三十幾元，品牌貨一百五十幾元，差在品質、一致性和保固：採購前多比幾家、看清規格，也是一種多方驗證。</p>
+        <p class="e">One car costs roughly NT$1,100 to 2,400; the spread is mostly a compatible versus an original UNO and which batteries you buy. The table uses typical prices from Taiwanese marketplaces and parts suppliers in December 2026 and is only a rough guide; items marked 估 are estimates from kit prices. The same SG90 runs from about NT$30 to over NT$150, depending on quality, consistency and warranty: comparing sellers and specifications before buying is verification too.</p>
+      </div>
+    </div>
+    <table class="cost"><thead><tr><th>零件 Part</th><th class="n">數量</th><th class="n">單價 NT$</th><th class="n">小計 NT$</th><th>備註 Note</th></tr></thead><tbody id="costBody"></tbody><tfoot id="costFoot"></tfoot></table>
+    <div class="calc">
+      <span>組數 Groups</span><input type="number" id="cN" min="1" max="60" value="10" aria-label="組數">
+      <label><input type="checkbox" id="cLine" checked> 含循線模組 with line sensors</label>
+      <label><input type="checkbox" id="cOrig"> UNO 用原廠板 original UNO</label>
+      <label><input type="checkbox" id="cShared" checked> 加共用器材 shared tools</label>
+    </div>
+    <p class="calcout" id="cOut"></p>
+    <p class="srcs">參考售價 Price references：<a href="https://twcn.rs-online.com/web/p/arduino/7154081">RS：Arduino UNO R3 原廠</a>、<a href="https://www.tenlong.com.tw/products/10244044202">天瓏：HC-SR04、UNO 相容板</a>、<a href="https://tw.bid.yahoo.com/item/100088343797">Yahoo 拍賣：L298N</a>、<a href="https://tw.bid.yahoo.com/item/100407782292">HC-SR04</a>、<a href="https://tw.bid.yahoo.com/item/101727019399">SG90</a>、<a href="https://twcn.rs-online.com/web/p/stem-motion-components/2153180">RS：品牌 SG90</a>、<a href="https://www.findprice.com.tw/a/tt">FindPrice：TT 馬達 1:48</a>、<a href="https://tw.bid.yahoo.com/item/100949833911">TT 輪子</a>、<a href="https://m.momoshop.com.tw/surl/category/1906100047">momo：18650</a>。價格會變動，實際以採購為準。 Prices change; check before ordering.</p>
+  </section>
+
+<section class="sec">
+    <div class="sechead">
+      <h2><small>05 · Line following</small>循線的五個階段</h2>
       <div class="prose">
         <p>同一台車、同一條感測器條，依程度選用。第 1、2 階只看黑或白；第 3、4 階讀 0 到 1023 的數值，算出線在哪裡、偏了多少；第 5 階數路口、照路線轉彎。車體也能調：感測器間距 15 或 20 mm、裝在車頭前 12 或 8 cm，同一條賽道比一比。</p>
         <p class="e">Same car, same sensor bar, chosen by level. Stages 1 and 2 see only black or white; 3 and 4 read 0 to 1023 and work out where the line is and how far off it lies; 5 counts junctions and turns by a route. The bar itself can change too: 15 or 20 mm spacing, 12 or 8 cm ahead of the axle, compared on the same track.</p>
@@ -422,10 +459,10 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="howto">
     <div class="sechead">
-      <h2><small>05 · How it works</small>圖解</h2>
+      <h2><small>06 · How it works</small>圖解</h2>
       <div class="prose">
-        <p>程式裡最常讓人卡住的地方，拆成七張可以拖拉、切換的圖：避障用到的超音波和馬達驅動板，以及循線從「感測器怎麼看到線」、「三顆怎麼判斷」、「五顆怎麼算位置」、「P 和 PD 差在哪」到「路口怎麼數」。動一動，看數字怎麼跟著變。</p>
-        <p class="e">The places where people most often get stuck, as seven diagrams to drag and switch: the sonar and motor driver used for avoiding, then line following from how a sensor sees the line, how three sensors decide, how five work out the position and what D adds to P, to how junctions are counted.</p>
+        <p>程式裡最常讓人卡住的地方，拆成八張可以拖拉、切換的圖：避障用到的超音波和馬達驅動板，以及循線從「感測器怎麼看到線」、「三顆怎麼判斷」、「五顆怎麼算位置」、「Kp、Kd 怎麼變成輪速」、「P 和 PD 差在哪」到「路口怎麼數」。動一動，看數字怎麼跟著變。</p>
+        <p class="e">The places where people most often get stuck, as eight diagrams to drag and switch: the sonar and motor driver used for avoiding, then line following from how a sensor sees the line, how three sensors decide, how five work out the position, how Kp and Kd become wheel speeds and what D adds to P, to how junctions are counted.</p>
       </div>
     </div>
     <div class="figs">
@@ -474,6 +511,17 @@ footer.src p { margin: 0 0 1em; }
           <div class="dgt" id="waT"></div>
         </div>
       </figure>
+      <figure class="dg" id="fig-pid">
+        <svg id="pidSvg" viewBox="0 0 640 330" aria-label="Kp、Kd 怎麼變成輪速"></svg>
+        <div>
+          <figcaption><b>Kp、Kd 怎麼變成兩個輪子的速度</b><span>From Kp and Kd to wheel speeds</span></figcaption>
+          <div class="dgc"><span>e 線在哪</span><input type="range" id="pidE" min="-2" max="2" step=".05" value=".6" aria-label="e"><output id="pidEv"></output></div>
+          <div class="dgc"><span>Δe 變多快</span><input type="range" id="pidDe" min="-.3" max=".3" step=".01" value="-.1" aria-label="delta e"><output id="pidDev"></output></div>
+          <div class="dgc"><span>Kp</span><input type="range" id="pidKp" min="0" max="160" step="5" value="60" aria-label="Kp"><output id="pidKpv"></output></div>
+          <div class="dgc"><span>Kd</span><input type="range" id="pidKd" min="0" max="900" step="10" value="300" aria-label="Kd"><output id="pidKdv"></output></div>
+          <div class="dgt" id="pidTx"></div>
+        </div>
+      </figure>
       <figure class="dg" id="fig-pd">
         <svg id="pdSvg" viewBox="0 0 640 330" aria-label="P 與 PD 控制圖解"></svg>
         <div>
@@ -484,6 +532,29 @@ footer.src p { margin: 0 0 1em; }
           <div class="dgt" id="pdTx"></div>
         </div>
       </figure>
+      <div class="dg tune" id="fig-tune">
+        <div>
+          <h3>調參步驟 · How to tune</h3>
+          <ol>
+            <li>先把 Kd 設 0，Kp 從小慢慢加，直到直線上開始左右擺。<small>Set Kd to 0 and raise Kp until the car starts to weave on a straight.</small></li>
+            <li>Kp 退回那個值的六、七成。<small>Back Kp off to 60–70 % of that.</small></li>
+            <li>Kd 從 0 往上加，擺動消失就停；再加下去輪子會一頓一頓地抖。<small>Raise Kd until the weave goes; more than that and the wheels start to judder.</small></li>
+            <li>穩了之後把 base 速度調快，再回到第 1 步。速度越快，需要的 Kd 越大。<small>Once steady, raise the base speed and start again: faster needs more Kd.</small></li>
+          </ol>
+          <p style="margin-top:10px">模擬器「試車 → 循線 → 第 4 階」可以直接拉 Kp、Kd，下方的折線就是 e 隨時間的變化。<small>In Drive → line → stage 4 you can move Kp and Kd live; the chart below them plots e over time.</small></p>
+        </div>
+        <div>
+          <h3>看症狀調參數 · Symptoms</h3>
+          <table><thead><tr><th>現象 What you see</th><th>怎麼調 Try</th></tr></thead><tbody>
+            <tr><td>彎道轉不過去、衝出線外</td><td>Kp 加大，或降速</td></tr>
+            <tr><td>直線上也一直蛇行</td><td>Kp 小一點，或 Kd 加大</td></tr>
+            <tr><td>擺動越來越大，最後脫線</td><td>Kp 太大，減小</td></tr>
+            <tr><td>輪子一頓一頓地抖</td><td>Kd 太大，減小</td></tr>
+            <tr><td>長彎道一直貼著外側</td><td>降速；或加一點 I</td></tr>
+          </tbody></table>
+          <p style="margin-top:12px"><b>那 I 呢？</b>PID 的 I 是把每一次的 e 累加起來：偏得久，就越轉越多，適合修正「一直偏一點」，例如一邊馬達比較弱。循線車常常左右換彎，累加的誤差反而會害它衝過頭（積分飽和），所以大多數循線比賽車只用 PD。真的要加 I，要限制累加的上限，脫線時歸零。<small>I adds up every error, so a lasting small offset — a weaker motor on one side — gets corrected. A line follower changes direction so often that the built-up sum makes it overshoot (wind-up), so most line-following racers use PD only. If you add I, cap the sum and reset it when the line is lost.</small></p>
+        </div>
+      </div>
       <figure class="dg" id="fig-jc">
         <svg id="jcSvg" viewBox="0 0 640 330" aria-label="路口判斷圖解"></svg>
         <div>
@@ -498,7 +569,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec">
     <div class="sechead">
-      <h2><small>06 · Sketch</small>程式</h2>
+      <h2><small>07 · Sketch</small>程式</h2>
       <div class="prose">
         <p>模擬器的自動模式照對應的程式跑。避障：前進，小於 25 cm 停車、後退、左右看、轉向比較空的那邊。循線與循線＋避障各有分頁。</p>
         <p class="e">The simulator's auto mode runs the matching sketch. Avoid: drive on, stop under 25 cm, back up, look both ways, turn toward the clearer side. Line following and line-plus-avoid each have a tab.</p>
@@ -1114,6 +1185,86 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('#pdGo').addEventListener('click', () => { t0 = performance.now(); });
   compute(); let vis = false; new IntersectionObserver(es => { if (es[0].isIntersecting && !vis) t0 = performance.now(); vis = es[0].isIntersecting; }).observe(svg);
   (function loop(now) { if (vis) draw(now); requestAnimationFrame(loop); })(performance.now()); draw(performance.now());
+})();
+/* 8. from Kp, Kd to wheel speeds */
+(function () {
+  const svg = $('#pidSvg'); let e = .6, de = -.1, kp = 60, kd = 300; const base = 150, TRACK = .3, VMAX = .5;
+  const ids = ['pidE', 'pidDe', 'pidKp', 'pidKd'];
+  function draw() {
+    const P = kp * e, D = kd * de, turn = P + D, L = clamp(base + turn, -255, 255), Rw = clamp(base - turn, -255, 255), sat = Math.abs(base + turn) > 255 || Math.abs(base - turn) > 255;
+    const vL = L / 255 * VMAX, vR = Rw / 255 * VMAX, w = (vL - vR) / TRACK, v = (vL + vR) / 2, Rr = Math.abs(w) < 1e-4 ? Infinity : v / w;
+    svg.innerHTML = ''; sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
+    /* top view: car heading up, line offset by e sensor spacings (2 cm each) */
+    const CX = 120, CY = 230;
+    sv('text', { x: 20, y: 22, 'font-size': 11, fill: GREY }, svg, '從上往下看（車頭朝上，虛線＝接下來 0.6 秒）');
+    const SP = 32, lx = CX + e * SP;   /* sensor spacing on screen; the bar is drawn wider than scale so e is easy to see */
+    sv('rect', { x: lx - .475 * SP, y: 30, width: .95 * SP, height: 290, fill: '#1c1c1e', opacity: .85 }, svg);
+    /* predicted path for the next 0.6 s */
+    let px = 0, py = 0, th = 0; const pts = [];
+    for (let k = 0; k <= 60; k++) { pts.push([CX + px * 600, CY - 40 - py * 600]); th += w * .01; px += v * Math.sin(th) * .01; py += v * Math.cos(th) * .01; }
+    sv('path', { d: pts.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(''), fill: 'none', stroke: ACC, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, svg);
+    sv('rect', { x: CX - 45, y: CY - 40, width: 90, height: 120, rx: 8, fill: 'rgba(31,76,158,.15)', stroke: '#1f4c9e' }, svg);
+    for (let k = -2; k <= 2; k++) sv('circle', { cx: CX + k * SP, cy: CY - 46, r: 5, fill: '#fff', stroke: PINK }, svg);
+    const wheel = (x, val, lab) => { sv('rect', { x: x - 7, y: CY + 10, width: 14, height: 46, fill: '#2b2a27', rx: 3 }, svg);
+      const len = val / 255 * 60; sv('line', { x1: x + (x < CX ? -20 : 20), y1: CY + 33, x2: x + (x < CX ? -20 : 20), y2: CY + 33 - len, stroke: ACC, 'stroke-width': 5 }, svg);
+      sv('text', { x: x + (x < CX ? -20 : 20), y: CY + 72, 'text-anchor': 'middle', 'font-size': 12, fill: PINK }, svg, `${lab} ${Math.round(val)}`); };
+    wheel(CX - 52, L, '左'); wheel(CX + 52, Rw, '右');
+    /* calculation bars */
+    const BX = 548, BW = 62, bar = (y, val, lab, col) => { const wv = clamp(val / 150, -1, 1) * BW;
+      sv('line', { x1: BX, y1: y - 14, x2: BX, y2: y + 14, stroke: GREY }, svg);
+      sv('rect', { x: wv < 0 ? BX + wv : BX, y: y - 9, width: Math.abs(wv), height: 18, fill: col }, svg);
+      sv('text', { x: 255, y: y + 4, 'font-size': 13, fill: PINK }, svg, lab);
+      sv('text', { x: 634, y: y + 4, 'text-anchor': 'end', 'font-size': 13, fill: col === GREY ? PINK : col }, svg, (val >= 0 ? '+' : '−') + Math.abs(Math.round(val))); };
+    sv('text', { x: 545, y: 40, 'text-anchor': 'middle', 'font-size': 11, fill: GREY }, svg, '← 左修　右修 →');
+    bar(70, P, `P = Kp × e = ${kp} × ${e.toFixed(2)}`, '#d9822b');
+    bar(110, D, `D = Kd × Δe = ${kd} × ${de.toFixed(2)}`, '#2d6fd6');
+    bar(150, turn, 'turn = P + D', ACC);
+    sv('line', { x1: 255, y1: 175, x2: 620, y2: 175, stroke: '#cfc5b1' }, svg);
+    sv('text', { x: 255, y: 200, 'font-size': 13, fill: PINK }, svg, `左輪 = base + turn = 150 ${turn >= 0 ? '+' : '−'} ${Math.abs(Math.round(turn))} = ${Math.round(L)}`);
+    sv('text', { x: 255, y: 224, 'font-size': 13, fill: PINK }, svg, `右輪 = base − turn = 150 ${turn >= 0 ? '−' : '+'} ${Math.abs(Math.round(turn))} = ${Math.round(Rw)}`);
+    const rTxt = !isFinite(Rr) ? '直走' : (L > 0) !== (Rw > 0) ? '原地打轉' : `轉彎半徑約 ${Math.round(Math.abs(Rr) * 100)} cm，${w > 0 ? '向右' : '向左'}`;
+    sv('text', { x: 255, y: 258, 'font-size': 15, fill: ACC }, svg, rTxt);
+    if (sat) sv('text', { x: 255, y: 282, 'font-size': 12, fill: ACC }, svg, '超過 255：被截在最大值，轉向不會再更多');
+    sv('text', { x: 255, y: 312, 'font-size': 11, fill: GREY }, svg, 'e 的單位是感測器間距（2 cm）；PWM 255 約 0.5 m/s');
+    $('#pidEv').textContent = (e > 0 ? '+' : '') + e.toFixed(2); $('#pidDev').textContent = (de > 0 ? '+' : '') + de.toFixed(2); $('#pidKpv').textContent = kp; $('#pidKdv').textContent = kd;
+    const back = e * de < 0, away = e * de > 0;
+    $('#pidTx').innerHTML = `程式每 10 ms 跑一次。<b>e</b> 是加權平均算出的「線在哪裡」，1 代表偏一個感測器間距（2 cm）；<b>Δe</b> 是這次 e 減掉上一次的 e。<br><b>Kp</b> 把「偏多少」換成「兩輪差多少」：Kp = ${kp} 時，線偏 1 格，左右輪就差 ${2 * kp}。<b>Kd</b> 看的是「正在往哪邊變」：${back ? `現在 e 和 Δe 一正一負，代表車<b>正在回到線上</b>，D 和 P 方向相反，先把方向回正一點，免得衝過頭。` : away ? `現在 e 和 Δe 同號，代表車<b>越偏越遠</b>，D 和 P 同方向，加大修正。` : `Δe 是 0，代表偏移沒有在變，D 不出力。`}<small>The loop runs every 10 ms. e is where the line is (1 = one sensor spacing, 2 cm); Δe is this e minus the last. Kp turns “how far off” into “how much the wheels differ”: at Kp ${kp}, one spacing means a difference of ${2 * kp}. Kd reacts to which way e is moving: ${back ? 'heading back to the line, D opposes P and eases the steering early so it does not overshoot.' : away ? 'drifting further off, D adds to P and steers harder.' : 'no change, so D adds nothing.'}</small>`;
+  }
+  ids.forEach((id, k) => $('#' + id).addEventListener('input', ev => { const v = +ev.target.value; if (k === 0) e = v; else if (k === 1) de = v; else if (k === 2) kp = v; else kd = v; draw(); }));
+  draw();
+})();
+/* parts and cost */
+(function () {
+  const C = [
+    ['Arduino UNO R3 相容板（附 USB 線）', 'UNO R3 compatible + USB cable', 1, 250, 400, '原廠約 900–1,060', 'uno'],
+    ['L298N 馬達驅動模組', 'L298N driver', 1, 55, 100, ''],
+    ['HC-SR04 超音波模組', 'HC-SR04 sonar', 1, 45, 100, ''],
+    ['SG90 伺服馬達', 'SG90 servo', 1, 35, 160, '品牌貨較貴'],
+    ['TT 減速馬達 1:48', 'TT gear motor 1:48', 4, 32, 55, ''],
+    ['TT 馬達用輪子', 'wheels for TT motors', 4, 11, 40, ''],
+    ['壓克力雙層底盤（含銅柱、螺絲）', 'acrylic two-deck chassis', 1, 200, 450, '估'],
+    ['18650 鋰電池（BSMI 認證）', '18650 Li-ion cell', 2, 70, 180, ''],
+    ['2 節 18650 電池盒＋開關', '2 × 18650 holder + switch', 1, 30, 80, '估'],
+    ['迷你麵包板 170 孔', 'mini breadboard', 1, 15, 35, '估'],
+    ['杜邦線（公母、公公）', 'jumper wires', 1, 40, 80, '估'],
+    ['LED、220Ω、有源蜂鳴器', 'LED, resistor, buzzer', 1, 10, 30, '估'],
+    ['5 路循線模組（選用）', '5-channel line sensor (optional)', 1, 80, 200, '估', 'line']];
+  const SHARED = [['18650 充電器', '18650 charger', 300, 700], ['三用電表', 'multimeter', 300, 800]];
+  const fmtN = n => n.toLocaleString('en-US');
+  function render() {
+    const line = $('#cLine').checked, orig = $('#cOrig').checked, shared = $('#cShared').checked, n = clamp(Math.round(+$('#cN').value || 1), 1, 60);
+    let lo = 0, hi = 0;
+    $('#costBody').innerHTML = C.map(r => {
+      let a = r[3], b = r[4]; if (r[6] === 'uno' && orig) { a = 900; b = 1060; }
+      const on = r[6] !== 'line' || line; if (on) { lo += a * r[2]; hi += b * r[2]; }
+      return `<tr class="${on ? '' : 'opt'}"><td>${esc(r[0])}<small>${esc(r[1])}</small></td><td class="n">${r[2]}</td><td class="n">${fmtN(a)}–${fmtN(b)}</td><td class="n">${fmtN(a * r[2])}–${fmtN(b * r[2])}</td><td>${esc(r[6] === 'uno' && orig ? '原廠 Arduino' : r[5])}</td></tr>`;
+    }).join('');
+    $('#costFoot').innerHTML = `<tr><td>每台 Per car</td><td></td><td></td><td class="n">${fmtN(lo)}–${fmtN(hi)}</td><td></td></tr>`;
+    let slo = 0, shi = 0; if (shared) for (const s2 of SHARED) { slo += s2[2]; shi += s2[3]; }
+    $('#cOut').innerHTML = `${n} 組約 NT$ ${fmtN(lo * n + slo)}–${fmtN(hi * n + shi)}<small>${n} 台 × NT$ ${fmtN(lo)}–${fmtN(hi)}${shared ? `，加共用的 18650 充電器、三用電表各一（NT$ ${fmtN(slo)}–${fmtN(shi)}）` : ''}。不含運費、工具（螺絲起子、剝線鉗）與耗材備品。 Excludes shipping, tools and spares.</small>`;
+  }
+  ['cN', 'cLine', 'cOrig', 'cShared'].forEach(id => $('#' + id).addEventListener('input', render));
+  render();
 })();
 /* 7. junction counting */
 (function () {
