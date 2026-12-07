@@ -173,6 +173,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
       <canvas id="cv" aria-label="3D 小車"></canvas>
+      <div class="pins3d" id="pins3d" aria-hidden="true"></div>
       <div class="ov tl seg" role="group" aria-label="模式">
         <button type="button" data-view="asm" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-view="drv" aria-pressed="false">試車<small>Drive</small></button>
       </div>
@@ -193,6 +194,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
         <article class="card" id="pAsm">
           <p class="num" id="sn">STEP 01 / 12</p>
           <h2 id="st"></h2>
+          <div class="sub" id="subbox" hidden></div>
           <ul class="parts" id="sp"></ul>
           <div class="blk how"><b>做法 · HOW</b><span id="sd"></span></div>
           <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
@@ -289,6 +291,36 @@ details.code summary::after { content: "+"; font-size: 16px; color: var(--ink-3)
 details.code[open] summary::after { content: "−"; }
 details.code .bar { display: flex; justify-content: flex-end; padding: 0 12px 8px; }
 details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); overflow-x: auto; font: 400 12.5px/1.6 var(--mono); max-height: 560px; }
+/* wiring sub-steps, pin labels, pin map */
+.pins3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pl { position: absolute; transform: translate(-50%, calc(-100% - var(--o, 10px))); font: 500 10.5px/1 var(--mono); padding: 3px 6px; background: #2b2a27; color: #fff; white-space: nowrap; letter-spacing: .02em; }
+.pl::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--o, 10px); background: #2b2a27; }
+.pl.u { background: #c8452e; } .pl.u::after { background: #c8452e; }
+.sub { margin: 0 0 12px; }
+.sub .sn { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.sub .sn button { min-width: 30px; height: 28px; border: 1px solid var(--rule); background: transparent; color: var(--ink-2); font: 400 12px var(--mono); cursor: pointer; }
+.sub .sn button[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.sub .sn button.done { color: var(--ink-3); }
+.cl2 { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; }
+.cl2 li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cl2 i { width: 14px; height: 4px; flex: none; }
+.chip { display: inline-block; padding: 1px 6px; font: 500 11.5px var(--mono); color: #fff; letter-spacing: .02em; }
+.chip.dig { background: #2d6fd6; } .chip.pwm { background: #d9822b; } .chip.ana { background: #2f9a5b; } .chip.pwr { background: #c8452e; } .chip.gnd { background: #2b2a27; } .chip.ser, .chip.oth { background: #8b877e; } .chip.bb { background: #f1ede4; color: #2b2a27; border: 1px solid #cfc5b1; }
+.lw { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
+.pinwrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 28px; align-items: start; margin-bottom: 22px; }
+#pinmap { width: 100%; height: auto; display: block; background: #ebe4d6; border: 1px solid var(--rule); }
+#pinmap .pn { cursor: pointer; }
+#pinInfo { font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+#pinInfo h3 { margin: 0 0 6px; font: 500 20px var(--serif); color: var(--ink); letter-spacing: .04em; }
+#pinInfo small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+#pinInfo code { font: 400 12.5px var(--mono); background: var(--mat); padding: 0 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
+#wt tr { cursor: pointer; } #wt tr:hover td { color: var(--accent); }
+.pit { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: p; }
+.pit li { padding: 10px 12px 10px 40px; background: var(--warn-bg); position: relative; font-size: 14px; line-height: 1.7; }
+.pit li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 12px; top: 11px; font: 400 11px var(--mono); color: var(--accent); }
+.pit li small { display: block; color: var(--ink-3); font-size: 12.5px; }
+@media (max-width: 860px) { .pinwrap { grid-template-columns: 1fr; } }
 /* live code, explain mode, diagrams */
 .live { margin-top: 10px; border: 1px solid var(--rule); }
 .live summary { padding: 7px 10px; cursor: pointer; font: 400 11px var(--mono); letter-spacing: .1em; color: var(--ink-2); list-style: none; }
@@ -358,13 +390,23 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec">
     <div class="sechead">
-      <h2><small>03 · Wiring</small>接線表</h2>
+      <h2><small>03 · Wiring</small>接線</h2>
       <div class="prose">
-        <p>每個腳位只做一件事：ENA、ENB 接 D5、D6，避開 Servo 函式庫佔用 PWM 的 D9、D10；tone() 會佔用 D3、D11 的 PWM，所以 D3 直接拿來接蜂鳴器，D11 只當 Trig 數位腳。循線感測器接 A0 到 A4。L298N 的 GND 一定要和 UNO 的 GND 接在一起。</p>
-        <p class="e">One job per pin. ENA and ENB use D5 and D6, away from D9 and D10 whose PWM the Servo library takes. tone() takes PWM from D3 and D11, so D3 drives the buzzer and D11 is only a digital Trig pin. The line sensors use A0 to A4. The L298N's GND must be joined to the UNO's GND.</p>
+        <p>UNO 的腳位分成四種：<b>數位</b> D0–D13 只有高、低兩種；其中標「~」的 3、5、6、9、10、11 可以輸出 <b>PWM</b> 調速度；<b>類比輸入</b> A0–A5 讀 0 到 1023，也能當數位腳用；最後是 5V、GND、Vin 這些<b>電源</b>腳。點下圖任何一個腳位，看它是什麼、接了什麼、為什麼接這裡；點「在 3D 裡看」會跳到組裝第 11 步，把兩端高光標出來。</p>
+        <p class="e">UNO pins come in four kinds: digital D0–D13 are only high or low; those marked ~ (3, 5, 6, 9, 10, 11) can also output PWM to set a speed; analog inputs A0–A5 read 0 to 1023 and can double as digital pins; and the power pins 5V, GND and Vin. Tap any pin below to see what it is, what it connects to and why; “Show in 3D” jumps to build step 11 and lights up both ends.</p>
       </div>
     </div>
-    <table><thead><tr><th>元件 Part</th><th>腳位 Pin</th><th>接到 UNO</th></tr></thead><tbody id="wt"></tbody></table>
+    <div class="pinwrap">
+      <div>
+        <svg id="pinmap" viewBox="0 0 760 600" aria-label="Arduino UNO 腳位圖"></svg>
+        <div class="legend"><span><span class="chip dig">D</span> 數位 digital</span><span><span class="chip pwm">~</span> PWM</span><span><span class="chip ana">A</span> 類比 analog</span><span><span class="chip pwr">+</span> 電源 power</span><span><span class="chip gnd">−</span> GND</span><span><span class="chip ser">·</span> 保留／未用 reserved, unused</span></div>
+      </div>
+      <div id="pinInfo"></div>
+    </div>
+    <h3 style="font:400 11px var(--mono);letter-spacing:.14em;color:var(--ink-3);margin:0 0 6px">接線表 · WIRING TABLE <span style="letter-spacing:0">（點一列，在 3D 裡看 tap a row to see it in 3D）</span></h3>
+    <div class="lw" id="lwSeg" role="group" aria-label="循線感測器接法"><button type="button" class="btn" data-lw="do">循線 數位 DO（第 1、2、5 階）</button><button type="button" class="btn" data-lw="ao">循線 類比 AO（第 3、4 階）</button><button type="button" class="btn" data-ln="3">3 顆</button><button type="button" class="btn" data-ln="5">5 顆</button></div>
+    <table style="margin-top:8px"><thead><tr><th>元件 Part</th><th>腳位 Pin</th><th>接到 To</th></tr></thead><tbody id="wt"></tbody></table>
+    <ol class="pit" id="pit"></ol>
   </section>
 
   <section class="sec">
@@ -500,7 +542,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 /* ================= 文字資料 Text ================= */
 const STEPS = [
 { t: '點料、撕保護膜', te: 'Lay out the parts',
-  p: [['壓克力板', 'acrylic plates', 2], ['TT 馬達', 'TT motors', 4], ['輪子', 'wheels', 4], ['T 型支架', 'T-brackets', 8], ['M3×30 螺絲', 'screws', 8], ['30 mm 銅柱', 'standoffs', 6], ['18650 電池盒', 'battery holder', 1], ['L298N', '', 1], ['Arduino UNO', '', 1], ['SG90', '', 1], ['HC-SR04', '', 1], ['LED、220Ω、蜂鳴器', 'LED, resistor, buzzer', 0], ['5 路循線模組（選用）', 'line sensor bar, optional', 1], ['杜邦線', 'jumper wires', 0]],
+  p: [['壓克力板', 'acrylic plates', 2], ['TT 馬達', 'TT motors', 4], ['輪子', 'wheels', 4], ['T 型支架', 'T-brackets', 8], ['M3×30 螺絲', 'screws', 8], ['30 mm 銅柱', 'standoffs', 6], ['18650 電池盒', 'battery holder', 1], ['L298N', '', 1], ['Arduino UNO', '', 1], ['SG90', '', 1], ['HC-SR04', '', 1], ['LED、220Ω、蜂鳴器', 'LED, resistor, buzzer', 0], ['迷你麵包板', 'mini breadboard', 1], ['5 路循線模組（選用）', 'line sensor bar, optional', 1], ['杜邦線', 'jumper wires', 0]],
   d: '把零件攤在切割墊上，照清單一項一項點齊，再撕掉壓克力板兩面的保護膜。', de: 'Spread the parts on the mat and tick them off against the list, then peel the protective film from both sides of the acrylic plates.',
   c: '數量對、孔位對得上；壓克力板撕完膜是透明的。', ce: 'Counts match, the holes line up, and the plates are clear once peeled.',
   w: '每家套件的板子孔位都不同，網路教學的照片不一定和你手上的一樣，要以實物為準。', we: 'Every kit drills its plates differently. A guide’s photos may not match what is on your desk, so trust the parts.',
@@ -547,19 +589,19 @@ const STEPS = [
   c: '序列埠顯示合理的距離，用手遮住時數字會變小。', ce: 'Serial shows sensible distances that shrink when a hand covers it.',
   w: 'Trig 和 Echo 接反，會一直逾時（程式回傳 400，「超出範圍」）。探頭往下傾，會量到地板。', we: 'Swap Trig and Echo and every reading times out (the sketch returns 400, out of range). Tilt it down and it measures the floor.',
   r: '它裝在舵角上才能左右轉頭看，所以排在伺服之後。', re: 'It rides on the horn to look left and right, so it follows the servo.' },
-{ t: 'LED 與蜂鳴器', te: 'LED and buzzer',
-  p: [['LED', '', 1], ['220Ω 電阻', 'resistor', 1], ['蜂鳴器', 'buzzer', 1]],
-  d: 'LED 長腳經 220Ω 電阻接 D13，短腳接 GND；蜂鳴器正極接 D3，負極接 GND。', de: 'LED long leg through 220 Ω to D13, short leg to GND; buzzer plus to D3, minus to GND.',
-  c: '用 digitalWrite 測試：LED 會亮、蜂鳴器會響。', ce: 'A quick digitalWrite lights the LED and sounds the buzzer.',
+{ t: 'LED、蜂鳴器、麵包板', te: 'LED, buzzer, breadboard',
+  p: [['LED', '', 1], ['220Ω 電阻', 'resistor', 1], ['蜂鳴器', 'buzzer', 1], ['迷你麵包板', 'mini breadboard', 1]],
+  d: 'LED 和蜂鳴器裝在車頭兩角，LED 長腳先焊上 220Ω 電阻。迷你麵包板用背膠黏在上層板中間，之後當 5V、GND 的分線排。', de: 'Fit the LED and buzzer at the two front corners, with the 220 Ω resistor soldered to the LED’s long leg. Stick the mini breadboard to the middle of the top deck: it becomes the 5V and GND strips later.',
+  c: '電阻焊在 LED 的長腳；麵包板印著 +5V、GND 的那一端朝向 UNO。', ce: 'The resistor is on the LED’s long leg; the breadboard’s +5V and GND end faces the UNO.',
   w: 'LED 沒串電阻容易燒掉。有源蜂鳴器通電就響，tone() 改不了它的音高；要改音高得用無源蜂鳴器。', we: 'Skip the resistor and the LED burns out. An active buzzer sounds on plain DC and ignores tone()’s pitch; for pitch, use a passive one.',
   r: '小零件最後放，才不會被大零件擋住位置。', re: 'Small parts last, so the big ones don’t crowd them out.' },
 { t: '循線感測器（選用）', te: 'Line sensors (optional)',
   p: [['5 路循線模組 TCRT5000', 'line sensor bar', 1], ['短銅柱', 'short standoffs', 2]],
-  d: '只做避障可以跳過這一步。把 5 路循線感測器條鎖在底板前緣下方，探頭朝下、離地約 0.5 到 1 cm。由左到右接 A0 到 A4；只用 3 顆時，用中間三顆（A1 到 A3）。', de: 'Skip this step if you only need obstacle avoidance. Fix the five-channel sensor bar under the front edge of the bottom plate, sensors facing down about 0.5 to 1 cm off the floor. Left to right they go to A0 to A4; with three, use the middle ones (A1 to A3).',
+  d: '只做避障可以跳過這一步。把 5 路循線感測器條鎖在底板前緣下方，探頭朝下、離地約 0.5 到 1 cm。排針上有 GND、5V、D1–D5（數位）、A1–A5（類比），要接哪一排在第 11 步依階段決定。', de: 'Skip this step if you only need obstacle avoidance. Fix the five-channel sensor bar under the front edge of the bottom plate, sensors facing down about 0.5 to 1 cm off the floor. Its header carries GND, 5V, D1–D5 (digital) and A1–A5 (analog); which row you wire depends on the stage, in step 11.',
   c: '拿黑膠帶在探頭下方來回晃，每一路的指示燈會跟著亮滅；轉電位器，讓黑白切換點剛好落在膠帶邊緣。', ce: 'Wave black tape under the sensors and each indicator follows it; turn the trimmer so the switch point sits on the tape’s edge.',
   w: '裝太高會讀不到，太低會刮地。陽光裡的紅外線會干擾，亮面膠帶反光會被當成白色。有些模組看到黑色輸出 HIGH、有些輸出 LOW，網路上的程式不一定能直接套用，先用序列埠確認。', we: 'Too high and it reads nothing; too low and it scrapes. Sunlight carries infrared that confuses it, and glossy tape reflects like white. Some modules give HIGH on black and some LOW, so a sketch from the web may not match: check on serial first.',
   r: '感測器在底板下方，要趁輪子還沒裝、車子還能翻過來時裝。', re: 'It sits under the plate, so fit it while the wheels are off and the car can still be turned over.' },
-{ t: '訊號線接線、整線', te: 'Signal wiring',
+{ t: '接線（分 8 小步）', te: 'Wiring, in eight small steps',
   p: [['杜邦線', 'jumper wires', 0], ['束線帶', 'cable ties', 0]],
   d: '照接線表把 L298N、超音波、伺服、LED、蜂鳴器和循線感測器接到 UNO，最後用束線帶整理，避開輪子和舵角。', de: 'Follow the wiring table from the L298N, sonar, servo, LED, buzzer and line sensors to the UNO, then tie the bundle clear of the wheels and the horn.',
   c: 'L298N 的 GND 和 UNO 的 GND 接在一起；每一條都對照接線表打勾。', ce: 'The L298N’s GND is joined to the UNO’s GND; tick every wire against the table.',
@@ -578,13 +620,7 @@ const STEPS = [
   w: '輪子沒壓到底會偏一邊，常被誤以為是程式出錯。', we: 'A wheel not fully home makes the car pull to one side, easily mistaken for a code bug.',
   r: '測試過才裝輪子，問題都在桌上解決。', re: 'Wheels go on after the bench test, so problems get solved on the table.' }
 ];
-const WIRES = [
- ['L298N', 'ENA（左輪速度）', 'left speed', 'D5'], ['L298N', 'IN1 / IN2', 'left direction', 'D7 / D8'], ['L298N', 'ENB（右輪速度）', 'right speed', 'D6'], ['L298N', 'IN3 / IN4', 'right direction', 'D4 / D2'],
- ['L298N', 'GND（共地）', 'common ground', 'GND'], ['HC-SR04', 'Trig / Echo', '', 'D11 / D12'], ['HC-SR04', 'VCC / GND', '', '5V / GND'], ['SG90', '訊號（橘線）', 'signal, orange', 'D10'],
- ['SG90', '紅 / 棕', 'red / brown', '5V / GND'], ['LED', '長腳，串 220Ω', 'anode via 220 Ω', 'D13'], ['蜂鳴器 Buzzer', '正極', 'plus', 'D3'],
- ['循線 Line sensors', '左 → 右（5 顆）', 'left to right, five', 'A0 A1 A2 A3 A4'], ['循線 Line sensors', '只用 3 顆', 'three only', 'A1 A2 A3'], ['循線 Line sensors', 'VCC / GND', '', '5V / GND'],
- ['（未使用 unused）', 'D0 D1 留給 USB、D9 A5', 'D0 D1 kept for USB, D9, A5', '—']
-];
+const WIRES = [];
 const SKETCHES = {
  "avoid": "#include <Servo.h>\n\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left\nconst int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right\nconst int TRIG = 11, ECHO = 12;\nconst int LED = 13, BUZ = 3;\nconst int SAFE = 25;                   // 安全距離 cm\nint spd = 180;                         // PWM 速度\nServo scan;\n\nlong readCm() {\n  digitalWrite(TRIG, LOW);  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long t = pulseIn(ECHO, HIGH, 25000);\n  return t == 0 ? 400 : t / 58;        // 逾時 = 超出範圍\n}\n\n// l, r: -255 ~ 255，負數倒轉\nvoid drive(int l, int r) {\n  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0);\n  analogWrite(ENA, abs(l));\n  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0);\n  analogWrite(ENB, abs(r));\n}\n\nlong look(int angle) {\n  scan.write(angle);\n  delay(400);\n  long d = readCm();\n  Serial.print(\"angle \"); Serial.print(angle);\n  Serial.print(\": \"); Serial.print(d); Serial.println(\" cm\");\n  return d;\n}\n\nvoid setup() {\n  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4, TRIG, LED, BUZ};\n  for (int p : outs) pinMode(p, OUTPUT);\n  pinMode(ECHO, INPUT);\n  scan.attach(10);\n  scan.write(90);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long d = readCm();\n  Serial.print(\"distance: \"); Serial.print(d); Serial.println(\" cm\");\n\n  if (d > SAFE) {\n    digitalWrite(LED, LOW);\n    drive(spd, spd);                   // 前進\n  } else {\n    digitalWrite(LED, HIGH);\n    tone(BUZ, 1000, 150);\n    drive(0, 0);       delay(300);     // 停車\n    drive(-spd, -spd); delay(400);     // 後退\n    drive(0, 0);\n    long L = look(150);                // 往左看\n    long R = look(30);                 // 往右看\n    scan.write(90); delay(300);\n    if (L > R) drive(-spd, spd);       // 左轉\n    else       drive(spd, -spd);       // 右轉\n    delay(450);\n  }\n  delay(60);\n}",
  "l1": "// 循線 1：數位 3 顆，壓到線就修正\n// Line following 1: three digital sensors, if-else\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left\nconst int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right\n\nvoid drive(int l, int r) {             // -255 ~ 255，負數倒轉\n  l = constrain(l, -255, 255); r = constrain(r, -255, 255);\n  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));\n  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));\n}\nvoid motorsSetup() {\n  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4};\n  for (int p : outs) pinMode(p, OUTPUT);\n}\nconst bool WHITE_LINE = false;         // 黑線白底 false；Robotrace 白線黑底改成 true\n\nconst int SL = A1, SC = A2, SR = A3;   // 看到黑 = 1（有些模組相反，先用序列埠確認）\nint spd = 150;\n\nvoid setup() {\n  motorsSetup();\n  pinMode(SL, INPUT); pinMode(SC, INPUT); pinMode(SR, INPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int l = digitalRead(SL) ^ WHITE_LINE, c = digitalRead(SC) ^ WHITE_LINE, r = digitalRead(SR) ^ WHITE_LINE;\n  if (l)      drive(spd / 4, spd);     // 線在左邊：左轉\n  else if (r) drive(spd, spd / 4);     // 線在右邊：右轉\n  else if (c) drive(spd, spd);         // 線在中間：直走\n  else        drive(0, 0);             // 看不到線：停車\n}",
@@ -604,7 +640,155 @@ const LEVELS = [
 ];
 
 const pad2 = n => String(n).padStart(2, '0');
-$('#wt').innerHTML = WIRES.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}${r[2] ? `<small>${esc(r[2])}</small>` : ''}</td><td class="p">${esc(r[3])}</td></tr>`).join('');
+
+/* ================= pins and wiring ================= */
+/* UNO R3 header positions in mm, origin at the lower-left corner with the USB on the left and the digital header on top */
+const UDIG = [['SCL', 18.796], ['SDA', 21.336], ['AREF', 23.876], ['GND3', 26.416], ['D13', 28.956], ['D12', 31.496], ['D11', 34.036], ['D10', 36.576], ['D9', 39.116], ['D8', 41.656], ['D7', 45.72], ['D6', 48.26], ['D5', 50.8], ['D4', 53.34], ['D3', 55.88], ['D2', 58.42], ['D1', 60.96], ['D0', 63.5]];
+const UPWR = [['NC', 27.94], ['IOREF', 30.48], ['RESET', 33.02], ['3V3', 35.56], ['5V', 38.1], ['GND1', 40.64], ['GND2', 43.18], ['VIN', 45.72], ['A0', 50.8], ['A1', 53.34], ['A2', 55.88], ['A3', 58.42], ['A4', 60.96], ['A5', 63.5]];
+const UPIN = {}; UDIG.forEach(([n, x]) => { UPIN[n] = [x, 50.8]; }); UPWR.forEach(([n, x]) => { UPIN[n] = [x, 2.54]; });
+const PWMP = [3, 5, 6, 9, 10, 11];
+function pinType(n) {
+  if (n === 'D0' || n === 'D1') return 'ser';
+  if (/^D\d+$/.test(n)) return PWMP.includes(+n.slice(1)) ? 'pwm' : 'dig';
+  if (/^A\d$/.test(n)) return 'ana';
+  if (/^GND/.test(n)) return 'gnd';
+  if (['5V', '3V3', 'VIN', 'IOREF'].includes(n)) return 'pwr';
+  return 'oth';
+}
+function pinName(n) { if (/^GND/.test(n)) return 'GND'; if (n === '3V3') return '3.3V'; if (n === 'VIN') return 'Vin'; if (/^D\d+$/.test(n)) return (PWMP.includes(+n.slice(1)) ? '~' : '') + n.slice(1); return n; }
+const pinChip = n => /^BB/.test(n) ? `<span class="chip bb">${n === 'BB5' ? '麵包板 5V 排' : '麵包板 GND 排'}</span>` : `<span class="chip ${pinType(n)}">${esc(pinName(n))}</span>`;
+/* line sensor wiring follows the stage: digital outputs for stages 1, 2, 5; analog outputs for 3, 4 and line + avoid */
+const LW = { kind: 'do', n: 3 };
+const lineSig = () => { const ks = LW.n === 5 ? [0, 1, 2, 3, 4] : [1, 2, 3]; return ks.map(k => ({ bar: (LW.kind === 'do' ? 'D' : 'A') + (k + 1), uno: 'A' + k, k })); };
+const SIGC = [0xf3f1ea, 0x9a9a9a, 0x8a5cc8, 0x2d6fd6, 0x2fa84f];
+/* conn: [module part, module pin, en, UNO pin or BB5/BBG, colour] */
+const WSUB = [
+ { t: '電源與共地', te: 'Power and common ground', conns: [['L298N', '12V 端子', '12V terminal', 'VIN', 0xc93225], ['L298N', 'GND 端子', 'GND terminal', 'GND1', 0x222222]],
+   d: '電池已經接到 L298N 的 12V 端子（第 5 步）。從同一個端子再拉一條紅線到 UNO 的 Vin，UNO 就由電池供電；L298N 的 GND 端子拉黑線到 UNO 電源排的 GND。', de: 'The battery already feeds the L298N’s 12V terminal (step 5). Run a red lead from the same terminal to the UNO’s Vin so the battery powers the board, and a black lead from the L298N’s GND terminal to a GND on the UNO’s power header.',
+   c: '打開開關，UNO 的 ON 燈會亮；量 UNO 的 5V 腳，約 5 V。', ce: 'Switch on: the UNO’s ON light comes on and its 5V pin reads about 5 V.',
+   w: '沒有共地，訊號沒有共同的參考點，馬達會亂轉或不轉，不少接線圖漏畫這一條。也有教學把 L298N 的 5V 接到 UNO 的 5V：一樣能動，但這時插 USB 上傳，兩個 5V 會互頂，上傳前要先關電池。兩種做法都查得到，比較一下差在哪裡。', we: 'Without a shared ground the signals have no common reference and the motors misbehave; many diagrams leave this wire out. Some guides wire the L298N’s 5V to the UNO’s 5V instead: it works, but plug in USB to upload and two 5V supplies push against each other, so switch the battery off first. You will find both online; compare them.' },
+ { t: '麵包板電源排', te: 'Breadboard power strips', conns: [['UNO', '5V', '5V', 'BB5', 0xd23a2a, '5V'], ['UNO', 'GND', 'GND', 'BBG', 0x222222, 'GND2']],
+   d: 'UNO 的 5V 只有一個孔，伺服、超音波、循線卻都要 5V；GND 也不夠分。拿迷你麵包板當分線：UNO 的 5V 接到第 2 行（標紅），GND 接到第 4 行（標黑）。同一行、同一半邊的 5 個孔是相通的。', de: 'The UNO has one 5V socket, yet the servo, sonar and line sensors all need 5V, and there are not enough GNDs either. Use the mini breadboard to share them: the UNO’s 5V into column 2 (marked red), GND into column 4 (marked black). The five holes in one column, on one half, are joined.',
+   c: '三用電表量第 2 行和第 4 行之間，約 5 V。', ce: 'A meter across columns 2 and 4 reads about 5 V.',
+   w: '一個孔硬塞兩條杜邦線，會鬆脫、接觸不良。麵包板中間有一條溝，a–e 和 f–j 兩半不相通。', we: 'Two jumpers forced into one socket work loose. The breadboard’s centre channel splits it: a–e and f–j are not joined.' },
+ { t: 'L298N 控制線', te: 'L298N control lines', conns: [['L298N', 'ENA', 'left speed', 'D5', 0x7d4cc2], ['L298N', 'IN1', 'left dir.', 'D7', 0xf08a24], ['L298N', 'IN2', 'left dir.', 'D8', 0xf2cf2a], ['L298N', 'IN3', 'right dir.', 'D4', 0x2fa84f], ['L298N', 'IN4', 'right dir.', 'D2', 0x2d6fd6], ['L298N', 'ENB', 'right speed', 'D6', 0x8a8a8a]],
+   d: '先拔掉 ENA、ENB 上的兩個跳線帽，再接：ENA→D5、IN1→D7、IN2→D8、IN3→D4、IN4→D2、ENB→D6。', de: 'First pull the two jumper caps off ENA and ENB, then wire ENA→D5, IN1→D7, IN2→D8, IN3→D4, IN4→D2, ENB→D6.',
+   c: 'ENA、ENB 接到的都是印著「~」的腳位。', ce: 'ENA and ENB both land on pins marked ~.',
+   w: '跳線帽不拔，ENA 一直被拉到 5V，馬達只會全速，analogWrite 調不了；很多教學漏寫這一步。ENA 也不要接 D9、D10：Servo 函式庫會讓這兩支失去 PWM。', we: 'Leave the caps on and ENA is held at 5V, so the motors only run flat out and analogWrite does nothing; many guides skip this. Keep ENA off D9 and D10 too: the Servo library takes their PWM.' },
+ { t: '超音波 HC-SR04', te: 'Sonar HC-SR04', conns: [['HC-SR04', 'VCC', 'VCC', 'BB5', 0xd23a2a], ['HC-SR04', 'Trig', 'Trig', 'D11', 0x2fa84f], ['HC-SR04', 'Echo', 'Echo', 'D12', 0x2d6fd6], ['HC-SR04', 'GND', 'GND', 'BBG', 0x222222]],
+   d: '從車頭看，背面四支腳由左到右是 VCC、Trig、Echo、GND。Trig→D11、Echo→D12，VCC、GND 接麵包板的 5V、GND 行。線要留長一點，頭轉到兩邊才不會扯到。', de: 'Seen from the front, the four pins read VCC, Trig, Echo, GND from left to right. Trig→D11, Echo→D12, VCC and GND to the breadboard’s 5V and GND columns. Leave slack so the head can turn both ways.',
+   c: '序列埠出現合理的距離，用手遮住時數字變小。', ce: 'Serial shows sensible distances that shrink when a hand covers it.',
+   w: 'Trig、Echo 對調會一直逾時（讀到 400）。VCC 接 3.3V 會量不準或沒反應。', we: 'Swap Trig and Echo and every reading times out (400). On 3.3V it reads badly or not at all.' },
+ { t: '伺服 SG90', te: 'Servo SG90', conns: [['SG90', '橘 訊號', 'orange, signal', 'D10', 0xf08a24], ['SG90', '紅 5V', 'red, 5V', 'BB5', 0xd23a2a], ['SG90', '棕 GND', 'brown, GND', 'BBG', 0x6b4226]],
+   d: '第 7 步暫接的線改接到正式位置：橘色訊號線→D10，紅色→麵包板 5V 行，棕色→GND 行。', de: 'Move the leads you clipped on in step 7 to their final places: orange signal → D10, red → the breadboard’s 5V column, brown → GND.',
+   c: '上傳 scan.write(90)，舵角回到正中。', ce: 'Upload scan.write(90) and the horn returns to centre.',
+   w: '有些廠牌的線是黃、紅、黑，先看規格再接。伺服起動電流大，電壓一掉 UNO 就重開機；用電池經 Vin 供電，比只插 USB 穩。', we: 'Some makers use yellow, red, black; check before wiring. The servo’s surge can dip the supply and reset the UNO; battery power through Vin is steadier than USB alone.' },
+ { t: 'LED 與蜂鳴器', te: 'LED and buzzer', conns: [['LED', '長腳（經 220Ω）', 'anode via 220 Ω', 'D13', 0xd23a2a], ['LED', '短腳', 'cathode', 'GND3', 0x222222], ['蜂鳴器', '正極 +', 'plus', 'D3', 0xf2cf2a], ['蜂鳴器', '負極 −', 'minus', 'BBG', 0x222222]],
+   d: 'LED 長腳（已串 220Ω）→D13，短腳→D13 旁邊那支 GND。蜂鳴器正極→D3，負極→麵包板 GND 行。', de: 'LED long leg (with its 220 Ω) → D13, short leg → the GND beside D13. Buzzer plus → D3, minus → the breadboard’s GND column.',
+   c: 'digitalWrite(13, HIGH)：外接的 LED 和板子上的 L 燈一起亮。', ce: 'digitalWrite(13, HIGH) lights both the LED and the board’s own L light.',
+   w: 'D13 板上本來就有 L 燈，看到 L 亮就以為接好了，其實外接 LED 可能接反。蜂鳴器接 D3 沒問題：tone() 本來就要用 D3 那組計時器。', we: 'D13 already drives the board’s L light, so seeing L glow can hide a reversed LED. The buzzer on D3 is fine: tone() uses that timer anyway.' },
+ { t: '循線感測器（選用）', te: 'Line sensors (optional)', line: true, conns: [['循線', '5V', '5V', 'BB5', 0xd23a2a], ['循線', 'GND', 'GND', 'BBG', 0x222222]],
+   d: '5V、GND 接麵包板。訊號依階段：第 1、2、5 階用數位輸出 D1–D5（有比較器，讀 0 或 1），第 3、4 階用類比輸出 A1–A5（讀 0–1023）。5 顆接 A0–A4，3 顆用中間三顆接 A1–A3。', de: '5V and GND to the breadboard. The signals depend on the stage: stages 1, 2 and 5 use the digital outputs D1–D5 (through a comparator, 0 or 1); stages 3 and 4 use the analog outputs A1–A5 (0–1023). Five go to A0–A4; with three, the middle ones go to A1–A3.',
+   c: '序列埠：數位讀到 0／1；類比在白色低、黑線高。', ce: 'On serial: digital reads 0 or 1; analog is low on white and high on the line.',
+   w: '類比腳 A0–A5 也能用 digitalRead，所以數位階段一樣接 A 腳。接錯排最常見：DO 接給 analogRead，只會讀到 0 或 1023；AO 接給 digitalRead，判斷點固定在約 2.5 V，轉電位器也沒用。A4、A5 和 SDA、SCL 是同一組腳，用了 5 顆就不能再接 I²C 模組。', we: 'A0–A5 also work with digitalRead, so the digital stages use them too. The usual slip is the wrong row: DO into analogRead reads only 0 or 1023; AO into digitalRead switches near 2.5 V whatever the trimmer says. A4 and A5 are the same pins as SDA and SCL, so with five sensors there is no I²C.' },
+ { t: '全部對照、整線', te: 'Check it all, tidy up', conns: [],
+   d: '對照接線表逐條打勾，再用束線帶把線整理好，避開輪子、舵角和電池開關。', de: 'Tick every wire against the table, then tie the bundles clear of the wheels, the horn and the switch.',
+   c: 'D0、D1 空著；每個孔只插一條線；伺服左右轉到底時，沒有線被拉緊。', ce: 'D0 and D1 are empty; one wire per socket; nothing pulls tight with the servo at either end.',
+   w: 'D0、D1 是 USB 序列埠，接了東西常常上傳失敗。束線帶拉太緊，伺服轉頭時會把杜邦線扯鬆。', we: 'D0 and D1 carry USB serial, and anything on them often breaks uploads. Cable ties pulled too tight let the servo tug jumpers loose.' }
+];
+function subConns(i) {
+  const g = WSUB[i]; if (!g.line) return g.conns;
+  return g.conns.concat(lineSig().map(q => ['循線', q.bar, q.bar, q.uno, SIGC[q.k]]));
+}
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+/* explanations for every UNO pin */
+const PINFO = {
+  ser: ['保留給 USB 序列埠', 'Kept for USB serial', 'D0（RX）、D1（TX）和電腦的 USB 共用。接了東西，上傳程式或序列埠常常出錯，所以這台車不用。', 'D0 (RX) and D1 (TX) are shared with the USB link; anything on them often breaks uploads and Serial, so this car leaves them free.'],
+  dig: ['數位腳', 'Digital pin', '只有 HIGH（5V）和 LOW（0V）兩種。用 pinMode 設成輸出或輸入，再用 digitalWrite／digitalRead。', 'Only HIGH (5 V) or LOW (0 V). Set it with pinMode, then use digitalWrite or digitalRead.'],
+  pwm: ['數位腳＋PWM（~）', 'Digital pin with PWM (~)', '除了高低，還能用 analogWrite(腳位, 0–255) 快速開關，做出「平均電壓」，拿來調馬達速度、LED 亮度。', 'Besides high and low, analogWrite(pin, 0–255) switches it fast to make an average voltage, for motor speed or LED brightness.'],
+  ana: ['類比輸入', 'Analog input', 'analogRead 讀 0–5V，換成 0 到 1023。也可以當一般數位腳，用 digitalRead／digitalWrite。', 'analogRead turns 0–5 V into 0 to 1023. It can also act as an ordinary digital pin.'],
+  pwr: ['電源腳', 'Power pin', '提供或接收電源，不是訊號腳。', 'Supplies or takes power; not a signal pin.'],
+  gnd: ['接地 GND', 'Ground', '所有電路的 0V 參考點。UNO 上的 GND 都是相通的。', 'The 0 V reference for everything; all the UNO’s GND pins are joined.'],
+  oth: ['其他', 'Other', '', '']
+};
+const PNOTE = {
+  D5: ['ENA 要調速度，所以接 PWM 腳。避開 D9、D10（Servo 佔用）和 D3、D11（tone() 佔用）。', 'ENA needs PWM. It avoids D9 and D10 (taken by Servo) and D3 and D11 (taken by tone()).', 'analogWrite(ENA, abs(l));'],
+  D6: ['ENB 同 ENA，接另一支 PWM 腳。', 'ENB, like ENA, on another PWM pin.', 'analogWrite(ENB, abs(r));'],
+  D7: ['IN1 只要高低，數位腳就夠。', 'IN1 only needs high or low.', 'digitalWrite(IN1, l > 0);'], D8: ['IN2：和 IN1 一高一低決定左輪方向。', 'IN2: with IN1, one high and one low sets the left wheel’s direction.', 'digitalWrite(IN2, l < 0);'],
+  D4: ['IN3：右輪方向。', 'IN3: right wheel direction.', 'digitalWrite(IN3, r > 0);'], D2: ['IN4：右輪方向。', 'IN4: right wheel direction.', 'digitalWrite(IN4, r < 0);'],
+  D3: ['蜂鳴器。tone() 會用到 D3、D11 這組計時器，所以 D3 乾脆拿來接蜂鳴器。', 'The buzzer. tone() uses the timer behind D3 and D11, so D3 drives the buzzer itself.', 'tone(BUZ, 1000, 150);'],
+  D9: ['沒用到：用了 Servo 函式庫後，D9 不能 analogWrite。', 'Unused: with the Servo library loaded, D9 loses analogWrite.', ''],
+  D10: ['伺服訊號。Servo 函式庫用 D9、D10 這組計時器，伺服本身接在這裡剛好。', 'The servo signal. The Servo library uses the timer behind D9 and D10, so the servo sits here.', 'scan.attach(10);'],
+  D11: ['超音波 Trig。這裡只當數位輸出，tone() 佔用它的 PWM 也沒關係。', 'Sonar Trig, used only as a digital output, so tone() taking its PWM does not matter.', 'digitalWrite(TRIG, HIGH);'],
+  D12: ['超音波 Echo，數位輸入。', 'Sonar Echo, a digital input.', 'pulseIn(ECHO, HIGH, 25000);'],
+  D13: ['LED。板子上的 L 燈也接在 D13，會跟著亮。', 'The LED. The board’s L light is on D13 too and lights with it.', 'digitalWrite(LED, HIGH);'],
+  A0: ['循線第 1 顆（5 顆時）。', 'Line sensor 1 (with five).', 'analogRead(A0)'], A1: ['循線：3 顆時的左邊那顆。', 'Line sensor: the left one with three.', 'digitalRead(A1)'], A2: ['循線中間那顆。', 'The middle line sensor.', 'analogRead(A2)'], A3: ['循線：3 顆時的右邊那顆。', 'Line sensor: the right one with three.', 'digitalRead(A3)'],
+  A4: ['循線第 5 顆（5 顆時）。A4 也是 I²C 的 SDA。', 'Line sensor 5 (with five). A4 is also I²C SDA.', 'analogRead(A4)'], A5: ['沒用到。A5 也是 I²C 的 SCL。', 'Unused. A5 is also I²C SCL.', ''],
+  SDA: ['和 A4 是同一支腳（I²C 資料）。', 'The same pin as A4 (I²C data).', ''], SCL: ['和 A5 是同一支腳（I²C 時脈）。', 'The same pin as A5 (I²C clock).', ''],
+  VIN: ['電池經 L298N 的 12V 端子接到這裡，由 UNO 自己的穩壓器變成 5V。建議 7–12 V。', 'The battery comes in here from the L298N’s 12V terminal; the UNO’s own regulator makes 5 V. 7–12 V is recommended.', ''],
+  '5V': ['UNO 穩壓後的 5V，接到麵包板分給伺服、超音波、循線。', 'The UNO’s regulated 5 V, shared out on the breadboard to the servo, sonar and line sensors.', ''],
+  GND1: ['接 L298N 的 GND：共地。', 'To the L298N’s GND: the common ground.', ''], GND2: ['接麵包板 GND 行。', 'To the breadboard’s GND column.', ''], GND3: ['接 LED 短腳。', 'To the LED’s short leg.', ''],
+  '3V3': ['3.3V 輸出，電流很小，這台車沒用到。', 'A small 3.3 V supply; unused here.', ''], AREF: ['類比參考電壓，沒用到。', 'Analog reference; unused.', ''], IOREF: ['告訴擴充板這塊板子是 5V 邏輯，沒用到。', 'Tells shields the board runs at 5 V; unused.', ''], RESET: ['拉低會重開機，沒用到。', 'Pulled low it resets the board; unused.', ''], NC: ['沒有連接。', 'Not connected.', ''],
+  D0: ['RX：USB 序列埠，留空。', 'RX: USB serial, left empty.', ''], D1: ['TX：USB 序列埠，留空。', 'TX: USB serial, left empty.', '']
+};
+function connOf(pin) { const out = []; WSUB.forEach((g, gi) => subConns(gi).forEach((c, ci) => { const u = c[5] || c[3]; if (u === pin) out.push([gi, ci, c]); })); return out; }
+let pinSel = 'D5';
+function drawPinmap() {
+  const svg = $('#pinmap'), S2 = 10, OX = 40, OY = 40, X = xr => OX + xr * S2, Y = yr => OY + (53.34 - yr) * S2;
+  const col = { dig: '#2d6fd6', pwm: '#d9822b', ana: '#2f9a5b', pwr: '#c8452e', gnd: '#2b2a27', ser: '#8b877e', oth: '#8b877e' };
+  let h = `<rect x="0" y="0" width="760" height="600" fill="#ebe4d6"/><rect x="${X(0)}" y="${Y(53.34)}" width="${68.58 * S2}" height="${53.34 * S2}" rx="10" fill="#0c7c86"/>`;
+  h += `<rect x="${X(-6.35)}" y="${Y(43.8)}" width="${16.25 * S2}" height="${12 * S2}" fill="#b9bdc3" stroke="#6e737a"/><text x="${X(1.8)}" y="${Y(37.2)}" text-anchor="middle" font-size="13" fill="#2b2a27">USB</text>`;
+  h += `<rect x="${X(-1.8)}" y="${Y(12.2)}" width="${13.2 * S2}" height="${9 * S2}" fill="#1c1c1e"/><text x="${X(4.8)}" y="${Y(7)}" text-anchor="middle" font-size="11" fill="#fff">DC 7–12V</text>`;
+  h += `<rect x="${X(29)}" y="${Y(24)}" width="${35 * S2}" height="${7.6 * S2}" fill="#151517"/><text x="${X(46.5)}" y="${Y(19.4)}" text-anchor="middle" font-size="12" fill="#cfcfcf">ATmega328P</text>`;
+  h += `<text x="${X(45)}" y="${Y(43.2)}" text-anchor="middle" font-size="13" fill="#fff" letter-spacing="1">DIGITAL (PWM ~)</text><text x="${X(36.8)}" y="${Y(11.6)}" text-anchor="middle" font-size="12" fill="#fff">POWER</text><text x="${X(57.2)}" y="${Y(11.6)}" text-anchor="middle" font-size="12" fill="#fff">ANALOG IN</text>`;
+  h += `<text x="${X(16)}" y="${Y(28)}" font-size="26" fill="#fff" font-weight="600" letter-spacing="2">UNO</text>`;
+  for (const n in UPIN) {
+    const [xr, yr] = UPIN[n], t = pinType(n), used = connOf(n).length > 0, sel = n === pinSel, top = yr > 26;
+    const x = X(xr), y = Y(yr);
+    h += `<g class="pn" data-pin="${n}"><rect x="${x - 12}" y="${y - 12}" width="24" height="24" fill="${sel ? '#fff' : col[t]}" stroke="${sel ? col[t] : used ? '#fff' : 'none'}" stroke-width="${sel ? 4 : 2}" opacity="${used || sel ? 1 : .55}"/>`;
+    h += `<text x="${x}" y="${top ? y + 18 : y - 18}" text-anchor="${top ? 'end' : 'start'}" font-size="12" fill="#fff" transform="rotate(-90 ${x} ${top ? y + 18 : y - 18})" dy="4">${esc(pinName(n))}</text>`;
+    const cs = connOf(n); if (cs.length) h += `<circle cx="${x}" cy="${top ? y - 22 : y + 22}" r="6" fill="${hex(cs[0][2][4])}" stroke="#2b2a27" stroke-width="1"/>`;
+    h += `</g>`;
+  }
+  svg.innerHTML = h;
+}
+function pinInfo() {
+  const n = pinSel, t = pinType(n), I = PINFO[t], N = PNOTE[n], cs = connOf(n);
+  let h = `<h3>${pinChip(n)} ${esc(I[0])}<small style="display:inline;margin-left:6px">${esc(I[1])}</small></h3>`;
+  h += `<p style="margin:0">${esc(I[2])}<small>${esc(I[3])}</small></p>`;
+  if (cs.length) h += `<p style="margin:10px 0 0"><b>接到 Connects to：</b>${cs.map(([gi, ci, c]) => `${esc(c[0])} ${esc(c[1])}`).join('、')}</p>`;
+  if (N) h += `<p style="margin:8px 0 0">${esc(N[0])}<small>${esc(N[1])}</small>${N[2] ? `<code>${esc(N[2])}</code>` : ''}</p>`;
+  if (cs.length && window.__wireFocus) h += `<p style="margin:12px 0 0"><button type="button" class="btn" id="pin3d">在 3D 裡看 Show in 3D →</button></p>`;
+  $('#pinInfo').innerHTML = h;
+  const b = $('#pin3d'); if (b) b.addEventListener('click', () => { const c = cs[0]; window.__wireFocus(c[0], c[1]); });
+}
+function renderWiring() {
+  const rows = []; WSUB.forEach((g, gi) => subConns(gi).forEach((c, ci) => rows.push(`<tr data-g="${gi}" data-c="${ci}"><td>${esc(c[0])}</td><td>${esc(c[1])}${c[2] && c[2] !== c[1] ? `<small>${esc(c[2])}</small>` : ''}</td><td class="p"><i style="display:inline-block;width:12px;height:4px;vertical-align:middle;margin-right:6px;background:${hex(c[4])}"></i>${pinChip(c[3])}${c[5] ? ' ← ' + pinChip(c[5]) : ''}</td></tr>`)));
+  rows.push(`<tr><td>（未使用 unused）</td><td>D0 D1 留給 USB；D9、A5、3.3V</td><td class="p">—</td></tr>`);
+  $('#wt').innerHTML = rows.join('');
+  for (const b of $('#lwSeg').children) b.setAttribute('aria-pressed', b.dataset.lw ? b.dataset.lw === LW.kind : +b.dataset.ln === LW.n);
+  drawPinmap(); pinInfo();
+}
+function setLineWire(kind, n, fromUI) {
+  if (kind) LW.kind = kind; if (n) LW.n = n; renderWiring();
+  if (window.__rebuildLine) window.__rebuildLine();
+  if (window.__subRefresh) window.__subRefresh();
+}
+$('#lwSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setLineWire(b.dataset.lw, b.dataset.ln ? +b.dataset.ln : 0, true); });
+$('#pinmap').addEventListener('click', e => { const g = e.target.closest('.pn'); if (!g) return; pinSel = g.dataset.pin; drawPinmap(); pinInfo(); });
+$('#wt').addEventListener('click', e => { const tr = e.target.closest('tr[data-g]'); if (!tr || !window.__wireFocus) return; window.__wireFocus(+tr.dataset.g, +tr.dataset.c); });
+const PIT = [['L298N 的 ENA、ENB 跳線帽要先拔掉。', '不拔的話 ENA 被拉到 5V，馬達只會全速，調不了速度。', 'Pull the ENA and ENB jumper caps, or the motors only run flat out.'],
+ ['D0、D1 不要接東西。', '它們是 USB 序列埠，接了常常上傳失敗。', 'D0 and D1 carry USB serial; anything on them breaks uploads.'],
+ ['ENA、ENB 要接 PWM（~）腳，而且避開 D9、D10。', 'Servo 函式庫會讓 D9、D10 不能 analogWrite。', 'ENA and ENB need PWM pins, but not D9 or D10, which the Servo library takes.'],
+ ['tone() 會影響 D3、D11 的 PWM。', '這台車把 D3 給蜂鳴器、D11 只當 Trig 數位腳，剛好沒衝突。', 'tone() takes PWM from D3 and D11; here D3 is the buzzer and D11 is only a digital Trig.'],
+ ['所有 GND 都要接在一起（共地）。', 'L298N、UNO、感測器的 GND 不相通，訊號就沒有共同的 0V。', 'Every GND must be joined, or the signals have no shared 0 V.'],
+ ['5V 只有一個孔，用麵包板分線。', '一個孔塞兩條線會鬆脫；伺服、超音波、循線從麵包板的 5V、GND 行取電。', 'The UNO has one 5V socket; share it on the breadboard rather than doubling up.'],
+ ['循線模組的 DO 和 AO 不要接錯。', '數位階段接 DO、類比階段接 AO。接錯時，數位只會讀到 0／1023，類比的電位器會失效。', 'Digital stages use DO, analog stages AO; the wrong row gives 0/1023 or ignores the trimmer.'],
+ ['UNO 用 Vin 還是 5V 供電？', '電池接 Vin 最安全，插 USB 也沒關係；接 5V 腳要確定是穩定的 5V，上傳時先關電池。', 'Battery into Vin is safest with USB plugged in too; into 5V needs a clean 5 V, and switch the battery off to upload.'],
+ ['D13 板上就有 L 燈。', '看到 L 亮不代表外接 LED 接對了；LED 長腳是正極。', 'The L light on D13 can hide a reversed LED; the long leg is plus.'],
+ ['A4、A5 就是 SDA、SCL。', '循線用了 5 顆，就不能再接 I²C 的螢幕或感測器。', 'A4 and A5 are SDA and SCL; five line sensors leave no I²C.']];
+$('#pit').innerHTML = PIT.map(p => `<li><b>${esc(p[0])}</b> ${esc(p[1])}<small>${esc(p[2])}</small></li>`).join('');
+renderWiring();
 $('#order').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-i="${i}"><span class="n">${pad2(i + 1)}</span><span class="t">${esc(s.t)}<small>${esc(s.te)}</small></span><span class="r">${esc(s.r)}<small>${esc(s.re)}</small></span></button></li>`).join('');
 $('#levels').innerHTML = LEVELS.map((l, i) => `<li><span class="n">${pad2(i + 1)}</span><span class="t">${esc(l[0])}<small>${esc(l[1])}</small></span><span class="r">${esc(l[2])}<small>${esc(l[3])}</small></span></li>`).join('');
 let codeKey = 'avoid';
@@ -1055,12 +1239,13 @@ function tag(o, s, tray, rot) {
 
 /* plates: 250 × 115 × 3 mm, holes for standoffs, slots for the T-brackets, a wire slot */
 const PL = .25, PW = .115, PT = .003;
+const UNO_HOLES = [[13.97, 2.54], [15.24, 50.8], [66.04, 7.62], [66.04, 35.56]];
 const POSTS = [[.112, .045], [.112, -.045], [0, .045], [0, -.045], [-.112, .045], [-.112, -.045]];
 function plateShape(top) {
   const s = rrect(PL, PW, .014);
   for (const p of POSTS) hole(s, p[0], -p[1], .0017);
   if (!top) for (const sx of [1, -1]) for (const sz of [1, -1]) { slot(s, sx * .058, -sz * .0379, .02, .0032); slot(s, sx * .058, -sz * .0609, .02, .0032); }
-  else { slot(s, .025, 0, .012, .03); for (const p of [[-.0927, .024], [-.0927, -.024], [-.0274, .0189], [-.0274, -.0189]]) hole(s, p[0], -p[1], .0016); slot(s, .1, 0, .013, .024); }
+  else { slot(s, .025, 0, .012, .03); for (const p of UNO_HOLES) hole(s, -.06 + (p[0] - 34.29) / 1000, (p[1] - 26.67) / 1000, .0016); slot(s, .1, 0, .013, .024); }
   hole(s, -.07, 0, .004); hole(s, .07, 0, .004);
   return s;
 }
@@ -1156,27 +1341,71 @@ function makeL298() {
   for (const p of [[.012, .012], [.012, -.012]]) C(.0038, .009, MAT.dark, p[0], .0053, p[1], g, null, 16);
   B(.0045, .006, .008, MAT.chip, -.012, .0035, -.013, g);
   for (let i = 0; i < 6; i++) B(.0007, .006, .0007, MAT.gold, -.0185, .0038, -.00635 + i * .00254, g);
-  for (const dz of [-.00635, .00635]) B(.0026, .0045, .0052, MAT.dark, -.0185, .0035, dz, g);
-  B(.0026, .0045, .0052, MAT.dark, .0105, .0035, .0005, g);
+  for (const dz of [-.00635, .00635]) B(.0007, .006, .0007, MAT.gold, -.0185 - .00254, .0038, dz, g);
+  const caps = new THREE.Group(); g.add(caps);
+  for (const dz of [-.00635, .00635]) B(.0052, .0045, .0026, MAT.dark, -.0185 - .00127, .0062, dz, caps);
+  g.userData.caps = caps;
+  B(.0052, .0045, .0026, MAT.dark, .0105, .0035, .0085, g);
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(.012, .016), new THREE.MeshStandardMaterial({ transparent: true, roughness: .7, map: canvasTex(360, 480, (x) => {
+    x.fillStyle = '#fff'; x.font = '600 52px IBM Plex Mono, monospace'; x.textBaseline = 'middle';
+    ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB'].forEach((t, i) => x.fillText(t, 20, 240 + (-.00635 + i * .00254) / .016 * 480));
+  }) }));
+  lab.rotation.x = -Math.PI / 2; lab.position.set(-.0185 + .0018 + .006, .00082, 0); g.add(lab);
   return g;
 }
-/* Arduino UNO R3 */
+/* Arduino UNO R3: real header positions, silkscreen labels; local origin at the board centre */
+const ur = (xr, yr) => [(xr - 34.29) / 1000, -(yr - 26.67) / 1000];
+const UNO_X = -.06;
+const unoPt = n => { const q = ur(UPIN[n][0], UPIN[n][1]); return [UNO_X + q[0], .0668, q[1]]; };
+function holesTex(n) { return canvasTex(n * 48, 48, (x, w, h) => { x.fillStyle = '#1c1c1e'; x.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { x.fillStyle = '#050505'; x.fillRect(i * 48 + 14, 14, 20, 20); x.fillStyle = '#6b5a2e'; x.fillRect(i * 48 + 20, 20, 8, 8); } }); }
+function fHeader(n, xr0, yr, g) {
+  const L = n * .00254, q = ur(xr0 + (n - 1) * 1.27, yr);
+  B(L, .0085, .00254, MAT.dark, q[0], .0008 + .00425, q[1], g);
+  const t = new THREE.Mesh(new THREE.PlaneGeometry(L, .00254), new THREE.MeshStandardMaterial({ map: holesTex(n), roughness: .8 }));
+  t.rotation.x = -Math.PI / 2; t.position.set(q[0], .0008 + .0085 + .00005, q[1]); g.add(t);
+}
+function unoSilk() {
+  const S2 = 30, W = Math.round(68.58 * S2), H = Math.round(53.34 * S2);
+  return canvasTex(W, H, (x) => {
+    const X = xr => xr * S2, Y = yr => (53.34 - yr) * S2;
+    x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.textBaseline = 'middle';
+    const vtxt = (t, xr, yr, size, align) => { x.save(); x.translate(X(xr), Y(yr)); x.rotate(-Math.PI / 2); x.font = `600 ${size}px IBM Plex Mono, monospace`; x.textAlign = align; x.fillText(t, 0, 0); x.restore(); };
+    const htxt = (t, xr, yr, size, w) => { x.font = `${w || 600} ${size}px IBM Plex Mono, monospace`; x.textAlign = 'center'; x.fillText(t, X(xr), Y(yr)); };
+    for (const [n, xr] of UDIG) { const lab = n === 'GND3' ? 'GND' : n === 'D1' ? 'TX→1' : n === 'D0' ? 'RX←0' : /^D/.test(n) ? (PWMP.includes(+n.slice(1)) ? '~' : '') + n.slice(1) : n; vtxt(lab, xr, 48.6, 46, 'right'); }
+    for (const [n, xr] of UPWR) { const lab = n === 'GND1' || n === 'GND2' ? 'GND' : n === '3V3' ? '3.3V' : n === 'VIN' ? 'Vin' : n === 'NC' ? '' : n; vtxt(lab, xr, 4.7, 46, 'left'); }
+    htxt('DIGITAL (PWM~)', 47, 40.6, 56); x.lineWidth = 4; x.beginPath(); x.moveTo(X(18), Y(39)); x.lineTo(X(64.5), Y(39)); x.stroke();
+    htxt('POWER', 36.8, 14.8, 50); htxt('ANALOG IN', 57.2, 14.8, 50);
+    x.beginPath(); x.moveTo(X(27), Y(13.4)); x.lineTo(X(46.5), Y(13.4)); x.moveTo(X(49.5), Y(13.4)); x.lineTo(X(64.5), Y(13.4)); x.stroke();
+    htxt('UNO', 36, 31, 190, 700); htxt('R3', 51, 31, 70);
+    htxt('L', 24.2, 43.6, 40); htxt('TX', 24.2, 41.3, 40); htxt('RX', 24.2, 39, 40); htxt('ON', 59, 35.2, 40); htxt('RESET', 7, 45, 36); htxt('ICSP', 64.3, 32.2, 36);
+  });
+}
 function makeUNO() {
-  const g = new THREE.Group(); g.position.set(-.06, .0613, 0); car.add(g);
-  const s = rrect(.0686, .0534, .0012); for (const p of [[.0333, .0256], [-.0182, .0256], [.0333, -.0024], [-.0332, -.0254]]) hole(s, p[0] - .0067, p[1] * .9, .0016);
+  const g = new THREE.Group(); g.position.set(UNO_X, .0613, 0); car.add(g);
+  const s = rrect(.06858, .05334, .0015); for (const p of UNO_HOLES) { const q = ur(p[0], p[1]); hole(s, q[0], -q[1], .0016); }
   slab(s, .0016, MAT.teal, g);
-  for (const p of [[-.0327, .024], [-.0327, -.024], [.0326, .0189], [.0326, -.0189]]) C(.0024, .0068, MAT.brass, p[0], -.0042, p[1], g, null, 6);
-  B(.016, .011, .012, MAT.steel, -.0305, .0063, .0105, g);
-  B(.014, .011, .009, MAT.dark, -.029, .0063, -.0185, g);
-  B(.045, .0085, .0025, MAT.dark, .004, .005, .0245, g); B(.036, .0085, .0025, MAT.dark, .011, .005, -.0245, g);
-  B(.035, .0035, .0095, MAT.chip, .012, .0026, -.006, g);
-  const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(.0006, .0022, .0014), MAT.steel, 28); const d = new THREE.Object3D();
-  for (let i = 0; i < 28; i++) { d.position.set(-.0055 + (i % 14) * .00254, .0015, -.006 + (i < 14 ? -.0055 : .0055)); d.updateMatrix(); pins.setMatrixAt(i, d.matrix); } g.add(pins);
-  B(.006, .002, .006, MAT.chip, -.019, .0018, .006, g);
-  B(.0032, .0022, .0011, MAT.steel, -.004, .0019, .006, g);
-  B(.006, .0035, .006, MAT.dark, -.026, .0025, -.006, g); C(.0016, .0012, MAT.red, -.026, .0045, -.006, g, null, 12);
-  B(.0052, .0085, .0076, MAT.dark, .031, .005, -.006, g);
-  for (const z of [.004, .007, .01]) B(.0018, .0008, .001, MAT.white, .018, .0012, z + .006, g);
+  const silk = new THREE.Mesh(new THREE.PlaneGeometry(.06858, .05334), new THREE.MeshStandardMaterial({ map: unoSilk(), transparent: true, roughness: .7 }));
+  silk.rotation.x = -Math.PI / 2; silk.position.y = .00082; g.add(silk);
+  for (const p of UNO_HOLES) { const q = ur(p[0], p[1]); C(.0024, .0068, MAT.brass, q[0], -.0042, q[1], g, null, 6); }
+  const top = .0008;
+  /* USB-B and DC jack */
+  { const q = ur(1.78, 37.8); B(.01625, .0108, .012, MAT.steel, q[0], top + .0054, q[1], g); B(.0006, .0072, .0084, MAT.dark, q[0] - .0081, top + .0056, q[1], g); }
+  { const q = ur(4.8, 7.6); B(.0132, .011, .009, MAT.dark, q[0], top + .0055, q[1], g); C(.0032, .0008, std(0x050505), q[0] - .0066, top + .0062, q[1], g, 'x', 16); }
+  /* reset button, ICSP, chips, crystal, regulator, caps, LEDs */
+  { const q = ur(7, 49.2); B(.006, .0025, .006, MAT.steel, q[0], top + .00125, q[1], g); C(.0017, .0015, MAT.red, q[0], top + .0032, q[1], g, null, 14); }
+  for (const xr of [63.1, 65.64]) for (const yr of [24.5, 27.04, 29.58]) { const q = ur(xr, yr); B(.0006, .006, .0006, MAT.gold, q[0], top + .003, q[1], g); }
+  { const q = ur(64.37, 27.04); B(.0052, .0025, .0078, MAT.dark, q[0], top + .00125, q[1], g); }
+  { const q = ur(46.5, 20); B(.035, .0038, .0074, MAT.chip, q[0], top + .0042, q[1], g); B(.036, .0022, .0098, std(0x2a2a2c, { roughness: .7 }), q[0], top + .0011, q[1], g);
+    const legs = new THREE.InstancedMesh(new THREE.BoxGeometry(.0006, .0026, .0014), MAT.steel, 28), d = new THREE.Object3D();
+    for (let i = 0; i < 28; i++) { const lq = ur(46.5 - 16.51 + (i % 14) * 2.54, 20 + (i < 14 ? -4.1 : 4.1)); d.position.set(lq[0], top + .0026, lq[1]); d.updateMatrix(); legs.setMatrixAt(i, d.matrix); } g.add(legs);
+    const dot = ur(29.8, 20); C(.0007, .0002, std(0x3a3a3c), dot[0], top + .0062, dot[1], g, null, 10); }
+  { const q = ur(21, 36.5); B(.005, .0011, .005, MAT.chip, q[0], top + .00055, q[1], g); }
+  { const q = ur(28.5, 33); const c = C(.0022, .011, MAT.steel, q[0], top + .002, q[1], g, 'x', 16); c.scale.set(1, 1, .7); }
+  { const q = ur(18, 9.5); B(.0065, .0017, .0035, MAT.chip, q[0], top + .00085, q[1], g); B(.0035, .0003, .0065, MAT.steel, q[0] + .0028, top + .0002, q[1], g); }
+  for (const yr of [14.5, 21.5]) { const q = ur(13.5, yr); C(.0031, .0068, std(0x1d2a5a, { roughness: .4 }), q[0], top + .0034, q[1], g, null, 18); C(.0029, .0003, MAT.steel, q[0], top + .0069, q[1], g, null, 18); }
+  for (const [xr, yr, c] of [[26.4, 43.6, 0xf5c542], [26.4, 41.3, 0xf5c542], [26.4, 39, 0xf5c542], [59, 33, 0x3ad46b]]) { const q = ur(xr, yr); B(.0016, .0007, .0009, std(c, { roughness: .3, emissive: c, emissiveIntensity: c === 0x3ad46b ? .6 : 0 }), q[0], top + .00035, q[1], g); }
+  /* female headers */
+  fHeader(10, 18.796, 50.8, g); fHeader(8, 45.72, 50.8, g); fHeader(8, 27.94, 2.54, g); fHeader(6, 50.8, 2.54, g);
   return g;
 }
 /* SG90 body; the horn and the sonar sit on a pivot that turns */
@@ -1231,12 +1460,38 @@ function makeLineBar() {
     B(.0058, .0068, .0102, MAT.chip, .001, -.0042, 0, h);
     C(.0021, .0012, std(0x3a6fd0, { roughness: .2 }), .001, -.0082, -.0025, h, null, 12);
     C(.0021, .0012, MAT.dark, .001, -.0082, .0025, h, null, 12);
-    B(.004, .0032, .004, MAT.blueT, -.0038, .0024, 0, h);
+    B(.004, .0032, .004, MAT.blueT, .0016, .0024, 0, h);
     const lm = std(0xff2a1a, { roughness: .3, emissive: 0xff2a1a, emissiveIntensity: 0 });
     B(.0018, .0009, .0012, lm, .0052, .0012, .004, h); sensLed.push(lm);
   });
-  for (let i = 0; i < 7; i++) B(.006, .0007, .0007, MAT.gold, -.0098, .0004, -.0076 + i * .00254, g);
+  for (let i = 0; i < 12; i++) B(.006, .0007, .0007, MAT.gold, -.0098, .0004, (i - 5.5) * .00254, g);
+  B(.0026, .0026, .031, MAT.dark, -.0074, .0013, 0, g);
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(.0058, .031), new THREE.MeshStandardMaterial({ transparent: true, roughness: .7, map: canvasTex(174, 930, (x) => {
+    x.fillStyle = '#fff'; x.font = '600 50px IBM Plex Mono, monospace'; x.textBaseline = 'middle';
+    ['GND', '5V', 'D1', 'D2', 'D3', 'D4', 'D5', 'A1', 'A2', 'A3', 'A4', 'A5'].forEach((t, i) => x.fillText(t, 8, 465 + (i - 5.5) * .00254 / .031 * 930));
+  }) }));
+  lab.rotation.x = -Math.PI / 2; lab.position.set(-.0028, .00082, 0); g.add(lab);
   for (const z of [-.036, .036]) C(.0024, .0063, MAT.brass, -.002, .0039, z, g, null, 6);
+  return g;
+}
+/* mini breadboard, 170 tie points: 17 columns, rows a–e and f–j */
+const BBX = -.0025, BBY = .0545;   /* turned 90°: columns run across the car, rows f–j toward the front */
+const bbPt = (c, r) => [BBX + (r < 5 ? -(.00381 + (4 - r) * .00254) : .00381 + (r - 5) * .00254), BBY + .006, -(c - 9) * .00254];
+function makeBB() {
+  const g = new THREE.Group(); g.position.set(BBX, BBY, 0); g.rotation.y = Math.PI / 2; car.add(g);
+  B(.047, .0085, .035, MAT.board, 0, .00425, 0, g);
+  const tex = canvasTex(940, 700, (x, w, h) => {
+    x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, w, h);
+    const X = c => w / 2 + (c - 9) * 50.8, Y = r => h / 2 - (r < 5 ? -(76.2 + (4 - r) * 50.8) : 76.2 + (r - 5) * 50.8);
+    x.fillStyle = '#e4dfd3'; x.fillRect(0, h / 2 - 22, w, 44);
+    for (const [c, colr] of [[2, 'rgba(210,58,42,.22)'], [4, 'rgba(43,42,39,.16)']]) { x.fillStyle = colr; x.fillRect(X(c) - 22, Y(5) - 24, 44, Y(9) - Y(5) + 48); }
+    for (let c = 1; c <= 17; c++) for (let r = 0; r < 10; r++) { x.fillStyle = '#3a3936'; x.fillRect(X(c) - 9, Y(r) - 9, 18, 18); }
+    x.fillStyle = '#8b877e'; x.font = '26px IBM Plex Mono, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (const c of [1, 5, 10, 15]) x.fillText(String(c), X(c), 20);
+    'abcdefghij'.split('').forEach((t, r) => x.fillText(t, 16, Y(r)));
+    x.font = '600 28px IBM Plex Mono, monospace'; x.fillStyle = '#d23a2a'; x.fillText('+5V', X(2), h - 18); x.fillStyle = '#2b2a27'; x.fillText('GND', X(4) + 6, h - 18);
+  });
+  const t = new THREE.Mesh(new THREE.PlaneGeometry(.047, .035), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 })); t.rotation.x = -Math.PI / 2; t.position.y = .00855; g.add(t);
   return g;
 }
 function makeBuzzer() {
@@ -1263,6 +1518,7 @@ tag(makeHorn(), 7, [.225, .0017, -.012]);
 const sonar = tag(makeSonar(), 8, [.255, 0, -.04]);
 const led = tag(makeLED(), 9, [.29, 0, -.02]);
 tag(makeBuzzer(), 9, [.31, 0, -.045]);
+tag(makeBB(), 9, [.2, -.0545, .1]);
 tag(makeLineBar(), 10, [-.175, .009, 0]);
 function layoutBar() {
   const k = sensGap / 15; barCh.forEach((h, i) => { h.position.z = SENS_Z[i] * k; }); barPcb.scale.z = k;
@@ -1284,37 +1540,65 @@ function layoutBar() {
   wire([[.0378, .0335, -.012], [.05, .036, -.014], [.074, .039, -.012], [.0835, .0365, 0]], 0x222222, g5, { dupont: false, r: .0009 });
   tag(g5, 5);
 })();
-/* step 10: signal wires (dupont) */
-(function () {
-  const g = new THREE.Group(); car.add(g);
-  const D = d => -.033 - d * .0026;
-  const top = (x, z) => [x, .0668, z];
-  const toL = [[5, 0, 0x7d4cc2], [7, 1, 0xf08a24], [8, 2, 0xf2cf2a], [4, 3, 0x2fa84f], [2, 4, 0x2d6fd6], [6, 5, 0x8a8a8a]];
-  for (const [d, i, col] of toL) {
-    const zi = -.00635 + i * .00254;
-    wire([top(D(d), .0245), [D(d), .077, .022], [-.01, .079, .01 + zi], [.022, .07, zi * 1.6], [.025, .046, zi], [.04, .038, zi], [.048, .0335, zi]], col, g);
+/* step 11: wiring in eight sub-steps; every wire knows its two ends */
+const L298_HDR = i => [.048, .0335, -.00635 + i * .00254];
+const L298_T = { '12V': [.0835, .0375, -.005], GND: [.0835, .0375, 0] };
+const SON = { GND: -.0038, Echo: -.0013, Trig: .0013, VCC: .0038 };
+const BAR = i => [.1052, .0126, (i - 5.5) * .00254];
+const BARI = n => ['GND', '5V', 'D1', 'D2', 'D3', 'D4', 'D5', 'A1', 'A2', 'A3', 'A4', 'A5'].indexOf(n);
+const BBP = { BB5: [2, 5], BBG: [4, 5] };
+const WG = [];     /* per sub-step: { g: Group, ends: [[aPos, aLabel, bPos, bLabel]] } */
+const v3 = a => new V3(a[0], a[1], a[2]);
+function bbHole(key, k) { const q = BBP[key]; return bbPt(q[0], q[1] + k); }
+function routeTo(a, b, mids) { return [a].concat(mids).concat([[b[0], b[1] + .009, b[2]], b]); }
+function buildSub(i) {
+  const old = WG[i]; const g = old ? old.g : new THREE.Group(); if (!old) car.add(g);
+  while (g.children.length) g.remove(g.children[0]);
+  const ends = []; const bbUse = { BB5: 0, BBG: 0 };
+  const W = (pts, col, al, bl, opt) => { wire(pts, col, g, opt); ends.push([pts[0], al, pts[pts.length - 1], bl]); };
+  const toPin = c => c[3] === 'BB5' || c[3] === 'BBG' ? bbHole(c[3], 1 + bbUse[c[3]]++) : unoPt(c[3]);
+  const lab = c => /^BB/.test(c[3]) ? (c[3] === 'BB5' ? '麵包板 5V' : '麵包板 GND') : pinName(c[3]);
+  if (i === 0) {
+    const [c1, c2] = WSUB[0].conns;
+    W(routeTo(L298_T['12V'], unoPt('VIN'), [[.074, .043, -.008], [.04, .046, -.006], [.026, .05, -.004], [.025, .06, -.002], [0, .074, .006], [-.04, .079, .02]]), c1[4], 'L298N 12V', 'Vin', { r: .0009 });
+    W(routeTo(L298_T.GND, unoPt('GND1'), [[.074, .044, .002], [.04, .047, .002], [.027, .05, .002], [.026, .06, .003], [0, .075, .01], [-.04, .08, .022]]), c2[4], 'L298N GND', 'GND', { r: .0009 });
+  } else if (i === 1) {
+    for (const [c, k] of [[WSUB[1].conns[0], 0], [WSUB[1].conns[1], 0]]) { const a = unoPt(c[5]), b = bbHole(c[3], k);
+      W([a, [a[0], .077, a[2]], [-.035, .08, .026], [b[0], .07, b[2]], b], c[4], pinName(c[5]), lab(c)); }
+  } else if (i === 2) {
+    WSUB[2].conns.forEach((c, k) => { const a = L298_HDR(k), b = unoPt(c[3]), zi = a[2];
+      W([a, [.04, .038, zi], [.026, .046, zi * .8], [.025, .06, zi * .6], [0, .075, -.01 + zi], [b[0], .079, -.02], [b[0], .075, b[2]], b], c[4], c[1], pinName(c[3])); });
+  } else if (i === 3) {
+    WSUB[3].conns.forEach(c => { const zz = SON[c[1]], a = [.092, .081, zz], b = toPin(c);
+      if (/^BB/.test(c[3])) W([a, [.085, .082, zz], [.05, .08, .012], [b[0], .07, b[2]], b], c[4], 'HC-SR04 ' + c[1], lab(c));
+      else W([a, [.085, .082, zz * 2], [.02, .084, zz * 3 - .006], [b[0] + .01, .08, -.022], [b[0], .075, b[2]], b], c[4], 'HC-SR04 ' + c[1], lab(c)); });
+  } else if (i === 4) {
+    const st0 = [[.094, .062, -.009], [.094, .061, -.007], [.094, .06, -.005]];
+    WSUB[4].conns.forEach((c, k) => { const a = st0[k], b = toPin(c);
+      if (/^BB/.test(c[3])) W([a, [.075, .07, -.002], [.03, .074, .01], [b[0], .069, b[2]], b], c[4], 'SG90 ' + c[1].split(' ')[0], lab(c));
+      else W([a, [.072, .07, -.012], [.01, .077, -.016], [-.05, .077, -.021], [b[0], .075, b[2]], b], c[4], 'SG90 ' + c[1].split(' ')[0], lab(c)); });
+  } else if (i === 5) {
+    const [la, lk, bp, bm] = WSUB[5].conns;
+    W(routeTo([.104, .0575, .045], unoPt(la[3]), [[.09, .067, .05], [0, .078, .03], [-.05, .079, -.01]]), la[4], 'LED +', pinName(la[3]));
+    W(routeTo([.1135, .0575, .0465], unoPt(lk[3]), [[.1, .066, .052], [0, .08, .034], [-.055, .081, -.008]]), lk[4], 'LED −', 'GND');
+    W(routeTo([.107, .0585, -.045], unoPt(bp[3]), [[.1, .066, -.04], [.03, .075, -.03], [-.03, .077, -.026]]), bp[4], '蜂鳴器 +', pinName(bp[3]));
+    const b = toPin(bm); W([[.117, .0585, -.045], [.115, .07, -.035], [.05, .075, 0], [b[0], .069, b[2]], b], bm[4], '蜂鳴器 −', lab(bm));
+  } else if (i === 6) {
+    const cs = subConns(6);
+    cs.forEach((c, k) => { const a = BAR(BARI(c[1])), zo = (k - (cs.length - 1) / 2) * .0009, b = toPin(c);
+      const pre = [a, [.085, .0115, a[2] * .6], [-.02, .012, zo + .002], [-.068, .013, zo], [-.07, .035, zo], [-.07, .0565, zo * .5], [-.07, .0578, .03 + zo * .4], [-.069, .072, .031 + zo * .4]];
+      const post = /^BB/.test(c[3]) ? [[-.04, .079, .03], [-.012, .076, .022], [b[0], .069, b[2]], b] : [[b[0], .077, .03], [b[0], .075, b[2]], b];
+      W(pre.concat(post), c[4], '循線 ' + c[1], lab(c)); });
   }
-  wire([[.0835, .0375, 0], [.07, .045, .006], [.03, .046, .006], [.027, .07, .008], [-.03, .08, -.012], [-.0646, .077, -.024], [-.0646, .0668, -.0245]], 0x222222, g);
-  wire([[.094, .062, -.009], [.072, .07, -.012], [.01, .076, .012], [-.05, .077, .028], [D(10), .0668, .0245]], 0xf08a24, g);
-  wire([[.094, .061, -.007], [.07, .069, -.016], [.0, .075, -.02], [-.062, .076, -.026], [-.062, .0668, -.0245]], 0xd23a2a, g);
-  wire([[.094, .06, -.005], [.07, .068, -.02], [.0, .074, -.024], [-.0646, .075, -.028], [-.0655, .0668, -.0245]], 0x6b4226, g);
-  const sc = [[D(11), .0245, 0x2fa84f], [D(12), .0245, 0x2d6fd6], [-.0595, -.0245, 0xd23a2a], [-.067, -.0245, 0x222222]];
-  sc.forEach(([x, z, col], i) => {
-    const zz = -.0038 + i * .00254;
-    wire([[.098 - .006, .081, zz], [.085, .082, zz * 2], [.02, .084, zz * 3 + .004], [x + .01, .08, z], [x, .0668, z]], col, g);
-  });
-  const hs = new THREE.Group(); piv.add(hs);
-  for (let i = 0; i < 4; i++) { const zz = -.0038 + i * .00254; wire([[-.0052, .0068, zz], [-.007, .0, zz], [-.008, -.0025, zz]], [0x2fa84f, 0x2d6fd6, 0xd23a2a, 0x222222][i], hs, { dupont: false, r: .0007 }); }
-  wire([[.104, .0575, .045], [.09, .067, .05], [.0, .076, .04], [-.05, .076, .03], [D(13), .0668, .0245]], 0xd23a2a, g);
-  wire([[.112, .063, -.045], [.09, .07, -.048], [.0, .077, .0], [-.03, .076, .03], [D(3), .0668, .0245]], 0xf2cf2a, g);
-  const lc = [0xf3f1ea, 0x9a9a9a, 0x8a5cc8, 0x2d6fd6, 0x2fa84f, 0xd23a2a, 0x222222];
-  const la = [[-.034, -.0245], [-.0366, -.0245], [-.0392, -.0245], [-.0418, -.0245], [-.0444, -.0245], [-.0595, -.0245], [-.067, -.0245]];
-  for (let i = 0; i < 7; i++) {
-    const zz = -.0076 + i * .00254, zo = (i - 3) * .0012;
-    wire([[.1052, .0126, zz], [.085, .0115, zz * .6], [-.02, .012, zo + .002], [-.068, .013, zo], [-.07, .035, zo], [-.07, .058, zo], [-.072, .061, -.029 + zo * .3], [la[i][0], .0705, -.0255], [la[i][0], .0668, la[i][1]]], lc[i], g);
-  }
-  tag(g, 11); tag(hs, 11);
-})();
+  WG[i] = { g, ends };
+  return g;
+}
+for (let i = 0; i < WSUB.length; i++) { const g = buildSub(i); tag(g, 11); WG[i].p = parts[parts.length - 1]; }
+/* sonar pigtail rides on the pivot: GND, Echo, Trig, VCC from -z to +z */
+const hs = new THREE.Group(); piv.add(hs);
+[[SON.GND, 0x222222], [SON.Echo, 0x2d6fd6], [SON.Trig, 0x2fa84f], [SON.VCC, 0xd23a2a]].forEach(([zz, col]) => wire([[-.0052, .0068, zz], [-.007, .0, zz], [-.008, -.0025, zz]], col, hs, { dupont: false, r: .0007 }));
+tag(hs, 11); const hsPart = parts[parts.length - 1];
+window.__rebuildLine = () => { buildSub(6); };
 
 /* ---------- the workbench (assembly) and the arena (drive) ---------- */
 const ground = mesh(new THREE.PlaneGeometry(30, 30), std(0xe7e0d1, { roughness: 1 }), 0, -.004, 0, S); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
@@ -1613,24 +1897,38 @@ function spin(vl, vr, dt) {
 /* ================= UI ================= */
 const dotsEl = $('#dots');
 dotsEl.innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}. ${esc(s.t)}">${i + 1}</button>`).join('');
+let sub = 0, subStart = 0, focus = null;   /* wiring sub-step, and one wire picked from the table */
+const WSTEP = 10;
 function renderStep() {
-  const s = STEPS[cur];
-  $('#sn').textContent = `STEP ${pad2(cur + 1)} / ${STEPS.length}`;
-  $('#st').innerHTML = `${esc(s.t)}<span>${esc(s.te)}</span>`;
-  $('#sp').innerHTML = s.p.map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? ` ×${p[2]}` : ''}</li>`).join('');
+  const s0 = STEPS[cur], W = cur === WSTEP, s = W ? WSUB[sub] : s0;
+  $('#sn').textContent = `STEP ${pad2(cur + 1)} / ${STEPS.length}` + (W ? ` · ${sub + 1} / ${WSUB.length}` : '');
+  $('#st').innerHTML = W ? `接線：${esc(s.t)}<span>Wiring: ${esc(s.te)}</span>` : `${esc(s0.t)}<span>${esc(s0.te)}</span>`;
+  $('#subbox').hidden = !W;
+  if (W) {
+    const cs = subConns(sub);
+    $('#subbox').innerHTML = `<div class="sn">${WSUB.map((g, i) => `<button type="button" data-s="${i}" class="${i < sub ? 'done' : ''}" ${i === sub ? 'aria-current="step"' : ''} title="${esc(g.t)}">${i + 1}</button>`).join('')}</div>` +
+      (cs.length ? `<ul class="cl2">${cs.map(c => `<li><i style="background:${hex(c[4])}"></i>${esc(c[0])} ${esc(c[1])} → ${pinChip(c[3])}${c[5] ? ' ← ' + pinChip(c[5]) : ''}</li>`).join('')}</ul>` : '') +
+      (WSUB[sub].line ? `<div class="lw">${['do', 'ao'].map(k => `<button type="button" class="btn" data-lw="${k}" aria-pressed="${LW.kind === k}">${k === 'do' ? '數位 DO' : '類比 AO'}</button>`).join('')}${[3, 5].map(n => `<button type="button" class="btn" data-ln="${n}" aria-pressed="${LW.n === n}">${n} 顆</button>`).join('')}</div>` : '');
+  }
+  $('#sp').innerHTML = s0.p.map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? ` ×${p[2]}` : ''}</li>`).join('');
+  $('#sp').hidden = W;
   $('#sd').innerHTML = `${esc(s.d)}<span class="e">${esc(s.de)}</span>`;
   $('#sc').innerHTML = `${esc(s.c)}<span class="e">${esc(s.ce)}</span>`;
   $('#sw').innerHTML = `${esc(s.w)}<span class="e">${esc(s.we)}</span>`;
   $('#capn').textContent = `${pad2(cur + 1)} / ${STEPS.length}`; $('#capt').textContent = s.t;
   $('#prev').disabled = cur === 0;
-  $('#next').textContent = cur === STEPS.length - 1 ? '開去試車 Drive →' : '下一步 Next →';
+  $('#next').textContent = cur === STEPS.length - 1 ? '開去試車 Drive →' : W && sub < WSUB.length - 1 ? '下一條 Next →' : '下一步 Next →';
   for (const b of dotsEl.children) { const i = +b.dataset.i; b.classList.toggle('done', i < cur); if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }
   stepStart = performance.now(); demoT = 0; camGoalT = 1.2;
 }
-const gotoStep = i => { cur = clamp(i, 0, STEPS.length - 1); renderStep(); };
-dotsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) gotoStep(+b.dataset.i); });
-$('#prev').addEventListener('click', () => gotoStep(cur - 1));
-$('#next').addEventListener('click', () => { if (cur < STEPS.length - 1) gotoStep(cur + 1); else { setView('drv'); setMode('man'); } });
+const gotoStep = (i, sb) => { const was = cur; cur = clamp(i, 0, STEPS.length - 1); focus = null; if (cur === WSTEP) { sub = sb != null ? sb : was > WSTEP ? WSUB.length - 1 : 0; subStart = performance.now(); } renderStep(); };
+function gotoSub(i) { sub = clamp(i, 0, WSUB.length - 1); focus = null; subStart = performance.now(); renderStep(); }
+dotsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) gotoStep(+b.dataset.i, 0); });
+$('#prev').addEventListener('click', () => { if (cur === WSTEP && sub > 0) gotoSub(sub - 1); else gotoStep(cur - 1); });
+$('#next').addEventListener('click', () => { if (cur === WSTEP && sub < WSUB.length - 1) gotoSub(sub + 1); else if (cur < STEPS.length - 1) gotoStep(cur + 1, 0); else { setView('drv'); setMode('man'); } });
+$('#subbox').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) gotoSub(+b.dataset.s); else if (b.dataset.lw || b.dataset.ln) setLineWire(b.dataset.lw, b.dataset.ln ? +b.dataset.ln : 0); });
+window.__subRefresh = () => { if (view === 'asm' && cur === WSTEP) { renderStep(); camGoalT = 1; } };
+window.__wireFocus = (gi, ci) => { if (view !== 'asm') setView('asm'); gotoStep(WSTEP, gi); focus = ci; camGoalT = 1.2; $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('#order').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (view !== 'asm') setView('asm'); gotoStep(+b.dataset.i); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
 function setView(v) {
@@ -1685,6 +1983,7 @@ function syncLineUI() {
   $('#obsT').setAttribute('aria-pressed', obsOn); $('#obsT').textContent = obsOn ? '移開障礙 Remove obstacle' : '放上障礙 Place obstacle';
   $('#hsens').hidden = !line;
   showCode(task === 'avoid' ? 'avoid' : task === 'both' ? 'both' : 'l' + level);
+  if (line) { const k = task === 'both' || level === 3 || level === 4 ? 'ao' : 'do'; if (k !== LW.kind || nSens !== LW.n) setLineWire(k, nSens); }
 }
 function toStart() {
   if (task === 'avoid') Object.assign(st, { x: START.x, z: START.z, th: START.th });
@@ -1740,7 +2039,7 @@ addEventListener('keydown', e => {
   if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code === 'Escape' && app.classList.contains('full')) { setFull(false); return; }
   if (!appVisible && !app.classList.contains('full')) return;
-  if (view === 'asm') { if (e.code === 'ArrowRight') { $('#next').click(); e.preventDefault(); } else if (e.code === 'ArrowLeft') { gotoStep(cur - 1); e.preventDefault(); } return; }
+  if (view === 'asm') { if (e.code === 'ArrowRight') { $('#next').click(); e.preventDefault(); } else if (e.code === 'ArrowLeft') { $('#prev').click(); e.preventDefault(); } return; }
   audio();
   const k = km[e.code]; if (k) { K[k] = true; setMode('man'); e.preventDefault(); return; }
   if (e.repeat) return;
@@ -1756,7 +2055,15 @@ const ORB_ASM = { yaw: .2, pitch: .78, dist: .8 }, ORB_DRV = { yaw: -.75, pitch:
 const ASM_T = new V3(.1, .0, -.06);
 const orb = Object.assign({}, ORB_ASM), tgt = ASM_T.clone(), cp = new V3(), tt = new V3();
 let snapCam = true;
-const STEP_CAM = i => i < 2 ? [.1, 0, -.06, 1] : i < 11 ? [.05, .02, -.04, .86] : [0, .04, 0, .6];
+function subCam() {
+  const W = WG[sub]; if (!W || !W.ends.length) return [0, .04, 0, .6];
+  const es = focus != null && W.ends[focus] ? [W.ends[focus]] : W.ends, pts = [];
+  for (const e of es) { pts.push(e[0], e[2]); }
+  const mn = [1, 1, 1], mx = [-1, -1, -1]; for (const q of pts) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], q[k]); mx[k] = Math.max(mx[k], q[k]); }
+  const span = Math.max(mx[0] - mn[0], mx[2] - mn[2], .04);
+  return [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2, clamp(span * 1.7, .14, .45)];
+}
+const STEP_CAM = i => i < 2 ? [.1, 0, -.06, 1] : i === WSTEP ? subCam() : i < 11 ? [.05, .02, -.04, .86] : [0, .04, 0, .6];
 let camGoalT = 0;
 function asmDist() { const a = cam.aspect || 1.4; return STEP_CAM(cur)[3] * (a < 1.1 ? 1.22 : a < 1.4 ? 1.08 : 1); }
 function fitAsm() { orb.dist = asmDist(); }
@@ -1771,7 +2078,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); orb.dist = clamp(orb.dis
 function camUpdate(dt) { const k = snapCam ? 1 : 1 - Math.exp(-dt * 6); snapCam = false;
   if (view === 'drv' && st.chase) { const fx = Math.cos(st.th), fz = -Math.sin(st.th);
     cp.set(st.x - fx * .6, .34, st.z - fz * .6); tt.set(st.x + fx * .4, .04, st.z + fz * .4); cam.position.lerp(cp, k); tgt.lerp(tt, k); }
-  else { if (view === 'asm') { const c = STEP_CAM(cur); tt.set(c[0], c[1], c[2]); if (camGoalT > 0) { camGoalT -= dt; orb.dist += (asmDist() - orb.dist) * Math.min(1, dt * 4); } } else tt.set(st.x * (AW > 4 ? .7 : .35), 0, st.z * (AH > 4 ? .7 : .35)); tgt.lerp(tt, snapCam ? 1 : Math.min(1, dt * 4));
+  else { if (view === 'asm') { const c = STEP_CAM(cur); tt.set(c[0], c[1], c[2]); if (camGoalT > 0) { camGoalT -= dt; orb.dist += (asmDist() - orb.dist) * Math.min(1, dt * 4); if (cur === WSTEP) orb.pitch += (1.05 - orb.pitch) * Math.min(1, dt * 3); } } else tt.set(st.x * (AW > 4 ? .7 : .35), 0, st.z * (AH > 4 ? .7 : .35)); tgt.lerp(tt, snapCam ? 1 : Math.min(1, dt * 4));
     cam.position.set(tgt.x + orb.dist * Math.cos(orb.pitch) * Math.sin(orb.yaw), tgt.y + orb.dist * Math.sin(orb.pitch), tgt.z + orb.dist * Math.cos(orb.pitch) * Math.cos(orb.yaw)); }
   cam.lookAt(tgt); }
 let lastAspect = 0;
@@ -1844,6 +2151,26 @@ function demo(dt) { /* step 11: the bench test, looping */
   else if (t < 4.4) { l = -1; r = 1; } else st.led = false;
   spin(l * .35, r * .35, dt);
 }
+const pins3d = $('#pins3d'), plPool = [], rings = [], ringMat = new THREE.MeshBasicMaterial({ color: 0xc8452e, transparent: true, opacity: .55, depthTest: false });
+const pv = new V3();
+function pinLabels(now) {
+  const on = now && view === 'asm' && cur === WSTEP && WG[sub] && WG[sub].ends.length && (now - subStart) > 500;
+  const es = on ? (focus != null && WG[sub].ends[focus] ? [WG[sub].ends[focus]] : WG[sub].ends) : [];
+  const W = stage.clientWidth, H = stage.clientHeight; let n = 0;
+  const seen = new Set();
+  es.forEach((e, k) => [[e[2], e[3] + ' ← ' + e[1].replace(/^(L298N|HC-SR04|SG90|循線) /, ''), 'u'], [e[0], e[1].split(' ')[0], '']].forEach(([q, t, cls], j) => {
+    const showT = j === 0 || !seen.has(t); if (j === 1) seen.add(t);
+    pv.set(q[0], q[1] + .004, q[2]); car.localToWorld(pv);
+    let r = rings[n]; if (!r) { r = new THREE.Mesh(new THREE.SphereGeometry(.0024, 14, 10), ringMat); r.renderOrder = 9; S.add(r); rings.push(r); }
+    r.visible = true; r.position.copy(pv); r.scale.setScalar(1 + .35 * Math.sin(now / 180));
+    pv.project(cam); const x = (pv.x + 1) / 2 * W, y = (1 - pv.y) / 2 * H;
+    let d = plPool[n]; if (!d) { d = document.createElement('div'); pins3d.appendChild(d); plPool.push(d); }
+    d.className = 'pl ' + cls; d.textContent = t; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.setProperty('--o', (j ? 14 : 10 + (k % 4) * 17) + 'px'); d.hidden = pv.z > 1 || !showT;
+    n++;
+  }));
+  for (let i = n; i < plPool.length; i++) plPool[i].hidden = true;
+  for (let i = n; i < rings.length; i++) rings[i].visible = false;
+}
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   requestAnimationFrame(frame);
@@ -1860,6 +2187,11 @@ function frame(now) {
       else if (p.tray) { p.o.visible = true; p.o.position.copy(p.tray); p.o.quaternion.copy(p.trayQ); }
       else p.o.visible = false;
     }
+    if (cur === WSTEP) { const es = ease(clamp((now - subStart) / 700, 0, 1));
+      WG.forEach((w, i) => { w.p.o.visible = i <= sub; w.p.o.position.copy(w.p.home); if (i === sub) w.p.o.position.y += (1 - es) * .05; });
+      hsPart.o.visible = sub >= 3; hsPart.o.position.copy(hsPart.home); }
+    { const caps = l298.userData.caps, ce = cur === WSTEP && sub === 2 ? ease(clamp((now - subStart) / 900, 0, 1)) : 0;
+      caps.visible = cur < WSTEP || (cur === WSTEP && (sub < 2 || (sub === 2 && ce < 1))); caps.position.y = ce * .03; caps.position.x = -ce * .02; }
     MAT.acr.color.setHex(cur === 0 ? 0xcdb98d : 0xeaf6fa); MAT.acr.opacity = cur === 0 ? .85 : .3;
     block.visible = cur === 11;
     const lift = cur === 11 ? .0355 * e : 0; car.position.set(0, lift, 0); car.rotation.y = 0;
@@ -1867,10 +2199,12 @@ function frame(now) {
     sensLed.forEach((m, i) => { m.emissiveIntensity = cur === 11 && Math.floor(demoT * 3 + i) % 2 ? 2 : 0; });
     st.servo += clamp(st.servoT - st.servo, -400 * dt, 400 * dt); piv.rotation.y = (st.servo - 90) * DEG;
     car.updateMatrixWorld(true);
-    hbh.visible = true; hb.makeEmpty(); for (const p of parts) if (p.s === sc && p.o.visible) hb.expandByObject(p.o);
+    hbh.visible = true; hb.makeEmpty(); for (const p of parts) if (p.s === sc && p.o.visible && (cur !== WSTEP || (WG[sub] && p === WG[sub].p))) hb.expandByObject(p.o);
     if (hb.isEmpty()) hbh.visible = false; else hb.expandByScalar(.004);
     cone.visible = dot.visible = false;
+    pinLabels(now);
   } else {
+    pinLabels(0);
     hbh.visible = false; MAT.acr.color.setHex(0xeaf6fa); MAT.acr.opacity = .3;
     st.servo += clamp(st.servoT - st.servo, -400 * dt, 400 * dt); piv.rotation.y = (st.servo - 90) * DEG;
     car.position.set(st.x, 0, st.z); car.rotation.y = st.th; car.updateMatrixWorld(true);
