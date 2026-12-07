@@ -83,6 +83,7 @@ body.rev #map{opacity:0}
 #opts button{font:inherit;padding:5px 7px;border-radius:999px;border-color:var(--soft);background:color-mix(in srgb,var(--paper) 70%,transparent)}
 #opts button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 body.rev #opts{opacity:0;pointer-events:none}
+.nav{display:none;position:fixed;top:38%;transform:translateY(-50%);width:44px;height:72px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);opacity:.5;transition:opacity .3s;z-index:4}.nav:hover{opacity:1}.nav svg{display:block;margin:auto;width:16px;height:40px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}#navL{left:14px}#navR{right:14px}body.navoff .nav{opacity:0;pointer-events:none}@media (min-aspect-ratio:1/1){.nav{display:block}}
 #sel{position:fixed;left:0;right:0;top:50px;text-align:center;pointer-events:none;transition:opacity .4s;letter-spacing:.16em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper)}
 #sel b{font-size:15px;font-weight:400;letter-spacing:.2em}#sel small{display:block;font-size:12px;color:var(--soft);letter-spacing:.1em}
 #sel i{font-style:normal;font-size:12px;margin-right:.8em;color:var(--soft)}
@@ -97,6 +98,8 @@ body.rev #opts{opacity:0;pointer-events:none}
 <div class="row"><span id="tuVal"></span><button data-t="reset">這間重設</button><button data-t="copy">複製設定</button><button data-t="close">關閉</button></div>
 <textarea id="tuOut" readonly hidden></textarea></div>
 <div id="sel"></div>
+<button id="navL" class="nav" aria-label="往左換一間"><svg viewBox="0 0 16 40"><path d="M13 2 3 20l10 18"/></svg></button><button id="navR" class="nav" aria-label="往右換一間"><svg viewBox="0 0 16 40"><path d="M3 2l10 18L3 38"/></svg></button>
+
 <div id="map" aria-label="十七間公廁的位置，點一下可以選"><svg viewBox="0 0 238 200" id="mapsvg"></svg></div>
 <div id="strip" aria-hidden="true"><div class="col nm" id="sNm"></div><div class="col sub" id="sSub"></div><div class="col poem" id="sPoem"></div></div>
 <div id="card" aria-hidden="true">
@@ -729,14 +732,16 @@ function up(e){if(e&&PT[e.pointerId]){delete PT[e.pointerId];pinch0=0;if(pcount(
  if(state==="hold"&&held)dropCoin();}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",function(e){if(state!=="show")return;e.preventDefault();zoom=Math.max(.6,Math.min(3.2,zoom*(1-e.deltaY*.0012)));},{passive:false});
-document.addEventListener("keydown",function(e){if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&state==="idle"&&!dragO){vphi=0;phi=Math.round(phi/STEP)*STEP+(e.key==="ArrowLeft"?STEP:-STEP)*.6;parkBusy=true;return;}
+function stepSel(d){if(state!=="idle"||dragO)return;vphi=0;phi=Math.round(phi/STEP)*STEP+(d<0?STEP:-STEP)*.6;parkBusy=true;}
+$("navL").onclick=function(){stepSel(-1);};$("navR").onclick=function(){stepSel(1);};var navOff=null;
+document.addEventListener("keydown",function(e){if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&state==="idle"&&!dragO){stepSel(e.key==="ArrowLeft"?-1:1);return;}
  if(e.key!=="Enter"&&e.key!==" ")return;if(document.activeElement&&document.activeElement.tagName==="BUTTON")return;
  snd.init();e.preventDefault();if(state==="idle")autoCoin();else if(state==="ready")autoTurn();else if(state==="out")openIt();else if(state!=="show"&&state!=="done"&&state!=="hold")rush=true;});
 ["pointerup","touchend","click"].forEach(function(ev){document.addEventListener(ev,function(){snd.init();},true);});
 
 /* ---------- 迴圈 ---------- */
 var last=performance.now(),T=0;
-function frame(now){requestAnimationFrame(frame);var dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;
+function frame(now){requestAnimationFrame(frame);var nOff=!(state==="idle"&&stage==="machine");if(nOff!==navOff){navOff=nOff;document.body.classList.toggle("navoff",nOff);}var dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;
  var sp=rush?3.5:1,i;
  for(i=tws.length-1;i>=0;i--){var t=tws[i];t.t+=dt*sp;var k=Math.min(1,t.t/t.dur);t.fn(t.ease(k));if(k>=1){tws.splice(tws.indexOf(t),1);t.res();}}
  phys(dt);coinsGrp.rotation.y=mach.rotation.y;
