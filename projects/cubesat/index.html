@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>教室立方衛星 · Classroom CubeSat</title>
-<meta name="description" content="教室立方衛星：用 ESP32-S3、LoRa、18650 電池和捲尺天線組一顆 1U 立方衛星，照實際組裝順序分成 10 步，每一步對照真衛星的做法；組好後發射到真實軌道，趁飛過中壢地面站時把照片傳下來；附 25 張教室實驗卡。A 1U CubeSat built from maker modules in ten steps, each set beside flight practice, flown in a real orbit with a downlink to the Zhongli ground station, with twenty-five classroom lab cards.">
+<title>壢方衛星 · FreshSat</title>
+<meta name="description" content="壢方衛星 FreshSat：用 ESP32-S3、LoRa、18650 電池和捲尺天線組一顆 1U 立方衛星，照實際組裝順序分成 10 步，每一步對照真衛星的做法；組好後發射到真實軌道，趁飛過中壢地面站時把照片傳下來；附 25 張教室實驗卡。FreshSat, a first-year’s low-cost 1U CubeSat built from maker modules in ten steps, each set beside flight practice, flown in a real orbit with a downlink to the Zhongli ground station, with twenty-five classroom lab cards.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
@@ -43,6 +43,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <span>Work 018 · 2026</span>
 </div></header>
 
+<style>.subt { margin: 6px 0 0; font: 400 13px var(--mono); letter-spacing: .06em; color: var(--ink-3); }</style>
 <style>
 .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
 h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
@@ -55,9 +56,10 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
   <section class="head">
     <div>
       <p class="eyebrow">Work 018 · 實作 Making · 2026</p>
-      <h1>教室立方衛星<small>Classroom CubeSat</small></h1>
+      <h1>壢方衛星<small>FreshSat</small></h1>
+      <p class="subt">a first-year’s low-cost CubeSat</p>
     </div>
-    <p class="lede">用買得到的模組組一顆 1U 立方衛星：ESP32-S3、LoRa、18650 電池、捲尺天線。照實際組裝的順序分成 10 步，每一步附檢查點、常見狀況，以及真衛星怎麼做。組好後按「發射」，趁飛過中壢地面站的幾分鐘把照片傳下來；切到「天空」，看此刻真正在軌道上的立方衛星，和它們下一次經過中壢的時間。<span>A 1U CubeSat built from parts you can buy — ESP32-S3, LoRa, an 18650 cell, a tape-measure antenna — in ten steps in the order a real build needs, each with a check, the usual pitfalls and how a flight satellite does it. Then launch it and get a picture down in the few minutes it spends over the Zhongli ground station — or switch to Sky to see the CubeSats really in orbit now, and when each next passes over Zhongli.</span></p>
+    <p class="lede">壢，是中壢的壢，也是壢中的壢，音同立方的立。用買得到的模組組一顆 1U 立方衛星，任務代號 FS-1：ESP32-S3、LoRa、18650 電池、捲尺天線。照實際組裝的順序分成 10 步，每一步附檢查點、常見狀況，以及真衛星怎麼做。組好後按「發射」，趁飛過中壢地面站的幾分鐘把照片傳下來；切到「天空」，看此刻真正在軌道上的立方衛星，和它們下一次經過中壢的時間。<span>Lì as in Zhongli and the school, sounding like lì in lìfāng, the Chinese for cube. A 1U CubeSat, mission FS-1, built from parts you can buy — ESP32-S3, LoRa, an 18650 cell, a tape-measure antenna — in ten steps in the order a real build needs, each with a check, the usual pitfalls and how a flight satellite does it. Then launch it and get a picture down in the few minutes it spends over the Zhongli ground station — or switch to Sky to see the CubeSats really in orbit now, and when each next passes over Zhongli.</span></p>
   </section>
 
 <style>
@@ -234,7 +236,7 @@ details.lab summary { grid-template-columns: 3.2em minmax(0, 1fr) auto auto; }
       <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
       <div class="ov cap" id="cap"><b id="capn">01 / 10</b><span id="capt"></span></div>
       <div class="lbl st" id="lSt" hidden>中壢地面站 ZHONGLI GS</div>
-      <div class="lbl" id="lSat" hidden>衛星 ×50</div>
+      <div class="lbl" id="lSat" hidden>FS-1 ×50</div>
     </div>
     <div class="panel">
       <div class="pbody">
@@ -605,8 +607,8 @@ const TX = {
   mat: canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#2f5b4b'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(230,240,220,.18)'; x.lineWidth = 1; for (let i = 0; i <= w; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } x.strokeStyle = 'rgba(230,240,220,.35)'; x.lineWidth = 1.5; for (let i = 0; i <= w; i += 160) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } }, [2, 2]),
   panel: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#121316'; x.fillRect(0, 0, w, h); const cw = (w - 28) / 3, ch = (h - 34) / 4; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const X = 12 + i * (cw + 2), Y = 14 + j * (ch + 2); const g = x.createLinearGradient(X, Y, X + cw, Y + ch); g.addColorStop(0, '#26335e'); g.addColorStop(1, '#141c3c'); x.fillStyle = g; x.fillRect(X, Y, cw, ch); x.fillStyle = 'rgba(200,210,235,.22)'; for (let k = 4; k < ch; k += 5) x.fillRect(X, Y + k, cw, .8); x.fillStyle = '#c7c9cf'; x.fillRect(X + cw / 2 - 1, Y, 2, ch); } x.fillStyle = '#c9a14a'; x.fillRect(w - 34, h - 12, 10, 6); x.fillRect(24, h - 12, 10, 6); }),
   tape: canvasTex(256, 32, (x, w, h) => { x.fillStyle = '#f0c12f'; x.fillRect(0, 0, w, h); x.fillStyle = '#1b1b1b'; for (let i = 0; i < w; i += 3.2) { const k = Math.round(i / 3.2); x.fillRect(i, 0, .8, k % 10 === 0 ? 14 : k % 5 === 0 ? 9 : 5); } x.font = '9px sans-serif'; for (let i = 1; i < 8; i++) x.fillText(String(i), i * 32 - 3, 26); }),
-  oled: canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#04070a'; x.fillRect(0, 0, w, h); x.fillStyle = '#8fe3ff'; x.font = '18px monospace'; x.fillText('CLHS-SAT  #142', 10, 28); x.fillText('RSSI -71 dBm', 10, 56); x.fillText('SNR   9.5 dB', 10, 82); x.fillText('VBAT  3.92 V', 10, 108); }),
-  screen: canvasTex(512, 320, (x, w, h) => { x.fillStyle = '#f3f1ec'; x.fillRect(0, 0, w, h); x.fillStyle = '#2b2a27'; x.font = '22px sans-serif'; x.fillText('CLHS-SAT 地面站', 24, 40); x.strokeStyle = '#d9d5cc'; x.strokeRect(24, 60, 220, 120); x.strokeStyle = '#c8452e'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 220; i += 4) { const y = 120 - 40 * Math.sin(i / 30) + (i > 140 ? 20 : 0); i ? x.lineTo(24 + i, y) : x.moveTo(24, y); } x.stroke(); x.fillStyle = '#5f5b54'; x.font = '16px monospace'; ['VBAT 3.92 V', 'I    +184 mA', 'YAW  12.4 °/s', 'PKT  142 / 142'].forEach((s, i) => x.fillText(s, 270, 84 + i * 28)); x.fillStyle = '#8a8d91'; x.fillRect(24, 200, 464, 90); x.fillStyle = '#ebe4d6'; x.fillRect(30, 206, 140, 78); }),
+  oled: canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#04070a'; x.fillRect(0, 0, w, h); x.fillStyle = '#8fe3ff'; x.font = '18px monospace'; x.fillText('FS-1  #142', 10, 28); x.fillText('RSSI -71 dBm', 10, 56); x.fillText('SNR   9.5 dB', 10, 82); x.fillText('VBAT  3.92 V', 10, 108); }),
+  screen: canvasTex(512, 320, (x, w, h) => { x.fillStyle = '#f3f1ec'; x.fillRect(0, 0, w, h); x.fillStyle = '#2b2a27'; x.font = '22px sans-serif'; x.fillText('FS-1 壢方衛星 地面站', 24, 40); x.strokeStyle = '#d9d5cc'; x.strokeRect(24, 60, 220, 120); x.strokeStyle = '#c8452e'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 220; i += 4) { const y = 120 - 40 * Math.sin(i / 30) + (i > 140 ? 20 : 0); i ? x.lineTo(24 + i, y) : x.moveTo(24, y); } x.stroke(); x.fillStyle = '#5f5b54'; x.font = '16px monospace'; ['VBAT 3.92 V', 'I    +184 mA', 'YAW  12.4 °/s', 'PKT  142 / 142'].forEach((s, i) => x.fillText(s, 270, 84 + i * 28)); x.fillStyle = '#8a8d91'; x.fillRect(24, 200, 464, 90); x.fillStyle = '#ebe4d6'; x.fillRect(30, 206, 140, 78); }),
   ldr: canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#e2c98f'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b5332a'; x.lineWidth = 5; x.beginPath(); for (let i = 0; i < 6; i++) { x.moveTo(10, 8 + i * 9.5); x.lineTo(54, 8 + i * 9.5); } x.stroke(); })
 };
 const M = {
@@ -1373,7 +1375,7 @@ function setView(v) {
   for (const o of [satO, ring, dot, gtLine]) if (o) o.visible = v === 'orb';
   for (const o of [skyPts, trkLine]) if (o) o.visible = v === 'sky';
   selPt.visible = v === 'sky' && SKY.loaded; visL.visible = false;
-  if (v === 'orb') { sunL.position.set(10, 0, 0); sunM.position.set(70, 0, 0); $('#lSat').textContent = '衛星 ×50'; }
+  if (v === 'orb') { sunL.position.set(10, 0, 0); sunM.position.set(70, 0, 0); $('#lSat').textContent = 'FS-1 ×50'; }
   if (v === 'sky') { $('#next').textContent = '← 回組裝 Back to build'; $('#capt').textContent = SKY.loaded ? '' : '載入軌道資料中…'; $('#capn').textContent = 'LIVE'; ctl.target.set(0, 0, 0); { const jd = (Date.now() + SKY.off) / 864e5 + 2440587.5, gm = ((280.46061837 + 360.98564736629 * (jd - 2451545)) % 360) * D2R; cam.position.copy(ST.clone().applyAxisAngle(Yax, gm)).multiplyScalar(3.3 * Math.max(1, .8 / cam.aspect)); } ctl.minDistance = 1.3; ctl.maxDistance = 20; loadSky(); SKY.upAt = 0; return; }
   if (v === 'asm') { renderStep(false); }
   else { $('#next').textContent = '← 回組裝 Back to build'; $('#capt').textContent = S.msg ? S.msg[0] : ''; camO(); renderOrb(); S.dirty = 1; }
