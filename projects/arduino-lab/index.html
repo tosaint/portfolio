@@ -35,10 +35,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) 14px; }
 h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
-h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
 .lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
 .lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
 .units { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.units li { flex: none; }
 @media (max-width: 860px) { .units { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); } .units::-webkit-scrollbar { display: none; } .units button { white-space: nowrap; } }
 .units button { border: 1px solid var(--rule); background: none; padding: 4px 10px; min-height: 34px; font: 400 12.5px var(--sans); color: var(--ink-2); cursor: pointer; }
 .units button b { font: 400 10.5px var(--mono); color: var(--ink-3); margin-right: 5px; font-weight: 400; }
@@ -46,7 +47,7 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
 .units button[aria-pressed="true"] b { color: var(--paper); opacity: .7; }
 .units button:disabled { cursor: default; opacity: .55; border-style: dashed; }
 .units button small { font: 400 10px var(--mono); margin-left: 5px; color: var(--ink-3); }
-@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 10px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 10px; } .lede { display: none; } h1 small { margin: 2px 0 0; } }
 
 /* ---------- lab ---------- */
 .app { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: min(calc(100svh - 64px), 880px); min-height: 560px; border: 1px solid var(--rule); background: var(--mat); }
@@ -3030,13 +3031,13 @@ const LESSONS_U1 = [
     d: '用 USB-C 線接電腦。IDE 上方選「Arduino UNO R4 WiFi」和對應的 COM 埠。', de: 'Connect with a USB-C cable. At the top of the IDE choose “Arduino UNO R4 WiFi” and its COM port.',
     c: '板子上的 ON 綠燈亮起。', ce: 'The green ON light comes on.',
     w: '有些 USB 線只能充電、不能傳資料，換一條線試試。', we: 'Some cables only charge and carry no data; try another.',
-    usb: true, cam: [[-40, 8, 10], 220, -.2, .75] },
+    usb: true, cam: [[-30, 8, 8], 300, -.15, .76] },
   { t: '上傳 Hello World', te: 'Upload Hello World',
     p: [],
     d: 'setup() 只在開機時跑一次，所以「啟動」只印一行；loop() 會一直重複，所以 Hello World 每秒一行。打開序列埠監控視窗，鮑率 9600。', de: 'setup() runs once at power-up, so the start line prints once; loop() repeats, so Hello World prints every second. Open the Serial Monitor at 9600 baud.',
     c: '按「編輯」把「換上你的名字」改成自己的名字，再上傳。', ce: 'Edit “換上你的名字” to your own name and upload again.',
     w: '中文要放在雙引號裡；每一行指令結尾要加分號。', we: 'Text goes inside double quotes, and every statement ends in a semicolon.',
-    code: ['Serial\\.println\\("Arduino', 'Serial\\.print\\("Hello'], cam: [[-40, 8, 10], 220, -.2, .75], run: true },
+    code: ['Serial\\.println\\("Arduino', 'Serial\\.print\\("Hello'], cam: [[-30, 8, 8], 300, -.15, .76], run: true },
   ] },
 { id: '1-1', t: '換行', te: 'New lines', tag: '例題', pts: '',
   goal: 'print 和 println 的差別，或用 \\n 換行；改改看 delay 的數字。', goale: 'print versus println, or \\n for a new line; change the number in delay.',
@@ -3046,7 +3047,7 @@ const LESSONS_U1 = [
     d: 'println 印完會換行，print 不會；在文字裡加 \\n 也會換行。監控視窗會一直出現三行：Hello World、名字、座號。', de: 'println ends the line, print doesn’t; \\n inside the text also breaks the line. The monitor shows three lines over and over: Hello World, name, seat number.',
     c: '把 delay(1000) 拖成 300 或 2000，看印的速度。', ce: 'Drag delay(1000) to 300 or 2000 and watch the speed.',
     w: '把 println 改成 print，三行會擠成一行。', we: 'Change println to print and the three lines run together.',
-    code: ['println', '\\\\n', 'delay'], cam: [[-40, 8, 10], 220, -.2, .75], run: true },
+    code: ['println', '\\\\n', 'delay'], cam: [[-30, 8, 8], 300, -.15, .76], run: true },
   ] },
 { id: '1-2', t: '變數', te: 'Variables', tag: '例題', pts: '',
   goal: '用變數 count 記住第幾次打招呼。', goale: 'Use the variable count to remember how many greetings so far.',
@@ -3056,7 +3057,7 @@ const LESSONS_U1 = [
     d: 'int count = 0 宣告一個整數。每次 loop 先 count = count + 1，再把它印出來。右邊「變數」會看到 count 一直變大。', de: 'int count = 0 declares a whole number. Each loop adds 1 and prints it. Watch count grow under Variables.',
     c: '用「逐行」走一圈，看 count 在哪一行變大。', ce: 'Step through a loop and see which line raises count.',
     w: '變數要寫在 setup 外面（全域），寫在 loop 裡面每圈都會重新從 0 開始。', we: 'Declare it outside setup and loop; inside loop it would restart from 0 every time.',
-    code: ['int count', 'count = count \\+ 1', 'Serial\\.print\\(count'], cam: [[-40, 8, 10], 220, -.2, .75], run: true },
+    code: ['int count', 'count = count \\+ 1', 'Serial\\.print\\(count'], cam: [[-30, 8, 8], 300, -.15, .76], run: true },
   ] },
 { id: '1-3', t: '倒數', te: 'Count down', tag: '變化題', pts: '',
   goal: '改成倒數：初始值 10，每次減 1。', goale: 'Count down: start at 10 and subtract 1 each time.',
@@ -3066,13 +3067,13 @@ const LESSONS_U1 = [
     d: 'int count = 10，每圈 count = count - 1。過了 0 還會繼續變成 -1、-2……', de: 'int count = 10, and each loop subtracts 1. Past 0 it keeps going: -1, -2…',
     c: '等它倒數過 0，看會不會停。', ce: 'Wait past 0: does it stop?',
     w: '電腦只會照做，不會自己停。想讓它停在 0，要加條件判斷。', we: 'The computer only follows orders. To stop at 0 it needs a condition.',
-    code: ['int count = 10', 'count = count - 1'], cam: [[-40, 8, 10], 220, -.2, .75], run: true },
+    code: ['int count = 10', 'count = count - 1'], cam: [[-30, 8, 8], 300, -.15, .76], run: true },
   { t: '停在 0：先看一眼 if', te: 'Stop at 0: a first look at if',
     p: [],
     d: '這一步已經換好：if (count > 0) 才減 1，否則印「時間到！」。if 在按鈕和超音波單元會一直用到。', de: 'Already changed: subtract only if (count > 0), otherwise print “時間到！”. if comes back in the button and ultrasonic units.',
     c: '倒數到 0 之後，改印「時間到！」。', ce: 'After 0 it prints “時間到！” instead.',
     w: 'if 後面的條件要加括號，成立時做的事放在大括號裡。', we: 'The condition goes in parentheses and the actions in braces.',
-    variant: '1-3b', code: ['if \\(count > 0', 'else'], cam: [[-40, 8, 10], 220, -.2, .75], run: true },
+    variant: '1-3b', code: ['if \\(count > 0', 'else'], cam: [[-30, 8, 8], 300, -.15, .76], run: true },
   ] },
 ];
 const LESSONS_U2 = [
@@ -3358,6 +3359,7 @@ function sync(animate) {
   const sv = built.get('sv'); if (sv) sv.obj.gate.visible = st.gate;
   const dv = built.get('drv'); if (dv) dv.obj.jumperA.visible = !st.enaOff;
   document.querySelectorAll('.u6only').forEach(e => e.hidden = !built.has('mot'));
+  $('#spdNote').hidden = !built.has('us');
   $('#faultRow').hidden = !built.has('us'); $('#obsBox').hidden = !built.has('us'); $('#btnBox').hidden = !built.has('btn');
   S3.uno.userData.usb = st.usb;
   const showObs = st.usb && built.has('us');
