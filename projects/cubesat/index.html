@@ -57,7 +57,7 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
       <p class="eyebrow">Work 019 · 實作 Making · 2026</p>
       <h1>教室立方衛星<small>Classroom CubeSat</small></h1>
     </div>
-    <p class="lede">用買得到的模組組一顆 1U 立方衛星：ESP32-S3、LoRa、18650 電池、捲尺天線。照實際組裝的順序分成 10 步，每一步附檢查點、常見狀況，以及真衛星怎麼做。組好後按「發射」，讓它照真實軌道繞地球，趁飛過中壢地面站的幾分鐘把照片傳下來。<span>A 1U CubeSat built from parts you can buy — ESP32-S3, LoRa, an 18650 cell, a tape-measure antenna — in ten steps in the order a real build needs, each with a check, the usual pitfalls and how a flight satellite does it. Then launch it into a real orbit and get a picture down in the few minutes it spends over the Zhongli ground station.</span></p>
+    <p class="lede">用買得到的模組組一顆 1U 立方衛星：ESP32-S3、LoRa、18650 電池、捲尺天線。照實際組裝的順序分成 10 步，每一步附檢查點、常見狀況，以及真衛星怎麼做。組好後按「發射」，趁飛過中壢地面站的幾分鐘把照片傳下來；切到「天空」，看此刻真正在軌道上的立方衛星，和它們下一次經過中壢的時間。<span>A 1U CubeSat built from parts you can buy — ESP32-S3, LoRa, an 18650 cell, a tape-measure antenna — in ten steps in the order a real build needs, each with a check, the usual pitfalls and how a flight satellite does it. Then launch it and get a picture down in the few minutes it spends over the Zhongli ground station — or switch to Sky to see the CubeSats really in orbit now, and when each next passes over Zhongli.</span></p>
   </section>
 
 <style>
@@ -194,12 +194,22 @@ details.lab .t small { font: 400 11.5px var(--mono); color: var(--ink-3); margin
 .batch small { display: block; font: 400 11px var(--mono); letter-spacing: .1em; color: var(--ink-3); }
 table.buy { margin: 10px 0 6px; }
 @media print { body.printlabs .batch { break-before: page; } body.printlabs .batch:first-child { break-before: auto; } }
+select.sel { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font: 400 15px var(--sans); }
+.count { margin: 0 0 6px; font: 300 15px/1.4 var(--sans); color: var(--ink-2); }
+.count b { font: 300 30px/1.2 var(--serif); color: var(--ink); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.count small { display: block; font-size: 12.5px; color: var(--ink-3); }
+#polar { display: block; width: min(100%, 280px); aspect-ratio: 1; margin: 6px auto 0; }
+ol.pass { list-style: none; margin: 0; padding: 0; }
+ol.pass li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
+ol.pass li.low { color: var(--ink-3); }
+ol.pass .num2 { font: 400 12px var(--mono); color: var(--ink); }
+ol.pass .vis { font: 400 11px var(--mono); color: var(--accent); }
 </style>
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
       <canvas id="cv" aria-label="3D 立方衛星"></canvas>
       <div class="ov tl seg" role="group" aria-label="模式">
-        <button type="button" data-view="asm" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-view="orb" aria-pressed="false">軌道<small>Orbit</small></button>
+        <button type="button" data-view="asm" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-view="orb" aria-pressed="false">軌道<small>Orbit</small></button><button type="button" data-view="sky" aria-pressed="false">天空<small>Sky</small></button>
       </div>
       <div class="ov tr seg">
         <button type="button" id="xray" aria-pressed="false">透視<small>X-ray</small></button><button type="button" id="exp" aria-pressed="false">分解<small>Explode</small></button><button type="button" id="follow" aria-pressed="false" hidden>跟隨<small>Follow</small></button><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button>
@@ -244,6 +254,29 @@ table.buy { margin: 10px 0 6px; }
           <h3>軌道 · Orbit</h3>
           <div class="seg" id="oseg"><button type="button" data-o="iss" aria-pressed="true">國際太空站<small>420 km 51.6°</small></button><button type="button" data-o="sso" aria-pressed="false">太陽同步<small>550 km 97.6°</small></button></div>
           <p class="hint">換軌道會重新發射。橘圈是台灣的拍照範圍，黃線是星下點軌跡，衛星放大 50 倍顯示。<br>Changing orbit relaunches. The orange ring is the Taiwan imaging zone, the yellow line the ground track; the satellite is drawn 50× larger.</p>
+        </div>
+        <div class="ctl" id="pSky" hidden>
+          <h3>衛星 · Satellite</h3>
+          <select id="skySel" class="sel" aria-label="選擇衛星"></select>
+          <p class="hint" id="skyData">—</p>
+          <h3>下一次過境中壢 · Next pass over Zhongli</h3>
+          <p class="count" id="skyCount">—</p>
+          <canvas id="polar" aria-label="中壢的天空：圓心是頭頂，外圈是地平線"></canvas>
+          <p class="hint">圓心是頭頂，外圈是地平線，上方是北。橘線是下一次過境的路徑，方塊是升起的位置。<br>Centre is overhead, the rim the horizon, north up. The orange line is the next pass; the square marks where it rises.</p>
+          <h3>此刻 · Now</h3>
+          <div class="row"><span>星下點 Sub-satellite point</span><output id="kLL">—</output></div>
+          <div class="row"><span>高度 Altitude</span><output id="kAlt">—</output></div>
+          <div class="row"><span>速度 Speed</span><output id="kV">—</output></div>
+          <div class="row"><span>中壢方位／仰角 Azimuth / elevation</span><output id="kAE">—</output></div>
+          <div class="row"><span>距離 Range</span><output id="kR">—</output></div>
+          <div class="row"><span>光照 Light</span><output id="kLit">—</output></div>
+          <h3>未來 24 小時 · Next 24 hours</h3>
+          <ol class="pass" id="passList"></ol>
+          <h3>此刻在中壢地平線上 · Above Zhongli now</h3>
+          <ol class="pass" id="upList"></ol>
+          <h3>時間 · Time</h3>
+          <div class="seg" id="skyRate"><button type="button" data-r="1" aria-pressed="true">即時 Live</button><button type="button" data-r="60" aria-pressed="false">×60</button><button type="button" data-r="600" aria-pressed="false">×600</button><button type="button" id="skyNow">回到現在</button></div>
+          <p class="hint">位置用 SGP4 模型從軌道資料推算，誤差約數公里，資料越舊誤差越大。點地球上的光點也可以選衛星。橘色是太空站，黃色是台灣的衛星，白色是立方衛星。「可目視」表示衛星被陽光照到、中壢已經天黑。<br>Positions come from the orbital data through the SGP4 model, good to a few kilometres and worse as the data ages. Tap a dot to select it: orange for stations, yellow for Taiwan’s satellites, white for CubeSats. “Visible” means the satellite is sunlit while Zhongli is dark.</p>
         </div>
       </div>
       <div class="pnav" id="pnav">
@@ -379,12 +412,12 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>06 · Next</small>接下來</h2>
       <div class="prose">
-        <p>這是第一期。接下來會把真實的天空接進來。</p>
-        <p class="e">This is the first stage. Next, the real sky comes in.</p>
+        <p>A 已經完成，就是上方的「天空」。軌道資料每天由 GitHub 自動從 CelesTrak 抓一次。接下來是 B 和 C。</p>
+        <p class="e">A is done — it is the Sky view above, with orbital data fetched from CelesTrak once a day by GitHub. B and C come next.</p>
       </div>
     </div>
     <ol class="levels">
-      <li><span class="n">A</span><span class="t">真實天空<small>Real sky</small></span><span class="r">每天自動抓一次衛星軌道資料（TLE），在同一顆地球上畫出國際太空站和在軌立方衛星此刻的位置，並倒數下一次飛過中壢的時間。<small>Daily orbital elements (TLE) put the ISS and CubeSats now in orbit on the same globe, with a countdown to their next pass over Zhongli.</small></span></li>
+      <li><span class="n">A</span><span class="t">真實天空<small>Real sky · 已完成 done</small></span><span class="r">每天自動抓一次衛星軌道資料（TLE），在同一顆地球上畫出國際太空站和在軌立方衛星此刻的位置，並倒數下一次飛過中壢的時間。<small>Daily orbital elements (TLE) put the ISS and CubeSats now in orbit on the same globe, with a countdown to their next pass over Zhongli.</small></span></li>
       <li><span class="n">B</span><span class="t">收到真訊號<small>Real signals</small></span><span class="r">用同一類 ESP32 加 433 MHz LoRa 模組架 TinyGS 地面站，接收在軌 LoRa 衛星的遙測，資料同步到全球網路。<small>A TinyGS station on the same kind of ESP32, with a 433 MHz LoRa radio, receives telemetry from LoRa satellites in orbit and shares it with the worldwide network.</small></span></li>
       <li><span class="n">C</span><span class="t">數位孿生<small>Digital twin</small></span><span class="r">實體教室衛星的電量與姿態經 LoRa 送到地面站，再用 Web Serial 進網頁，驅動這裡的 3D 衛星；拿到窗邊曬太陽，網頁上的電量就會上升。<small>The real classroom satellite sends its battery and attitude over LoRa to the ground station and through Web Serial into this page, driving the 3D model — take it to a sunny window and the charge here rises.</small></span></li>
     </ol>
@@ -403,7 +436,7 @@ footer.src p { margin: 0 0 1em; }
     </div>
     <div>
       <h2>Reference · 參考</h2>
-      <p>Cal Poly <a href="https://www.cubesat.org/">CubeSat Design Specification</a>；<a href="https://docs.arduino.cc/hardware/nano-esp32/">Arduino Nano ESP32</a>；Seeed <a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/">XIAO ESP32S3 Sense</a>；<a href="https://tinygs.com/">TinyGS</a>。</p>
+      <p>Cal Poly <a href="https://www.cubesat.org/">CubeSat Design Specification</a>；軌道資料 <a href="https://celestrak.org/">CelesTrak</a>，以 <a href="https://github.com/shashwatak/satellite-js">satellite.js</a> 推算；<a href="https://docs.arduino.cc/hardware/nano-esp32/">Arduino Nano ESP32</a>；Seeed <a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/">XIAO ESP32S3 Sense</a>；<a href="https://tinygs.com/">TinyGS</a>。</p>
     </div>
     <div>
       <h2>Credit · 製作</h2>
@@ -500,7 +533,7 @@ const LABS = [
  { u: 5, zh: '壓縮與下傳時間', en: 'Size and downlink time', idea: '品質越高，檔案越大，傳越久。', kit: 'XIAO ESP32S3 Sense、microSD', steps: ['用不同的 JPEG 品質拍同一個畫面。', '記錄每個檔案的大小。', '用「時間 ＝ 大小 × 8 ÷ 速率」算下傳時間，速率用 E16 的實測值。'], rec: '品質、檔案大小、下傳時間', think: '一次過境大約 8 分鐘，最多能傳幾張？', go: 'orb' },
  { u: 6, zh: '高度與週期', en: 'Height and period', idea: '軌道越高，繞一圈越久（克卜勒第三定律）。', kit: '模擬器、計算機', steps: ['在模擬器切換兩種軌道，記錄各自的週期。', '用 T ＝ 2π√(a³ ÷ μ) 手算，μ ＝ 398600 km³/s²，a ＝ 6371 ＋ 高度。', '比較兩者。'], rec: '高度、模擬週期、手算週期', think: '國際太空站一天繞地球幾圈？', go: 'orb' },
  { u: 6, zh: '星下點往西移', en: 'The westward ground track', idea: '衛星繞一圈的時間裡，地球也自轉了一段。', kit: '模擬器', steps: ['記錄衛星連續兩次往北穿過赤道時的經度。', '把兩個經度相減。', '和「360° × 週期 ÷ 1436 分鐘」比較，約 23°。'], rec: '兩次經度與差值', think: '要等多少圈，衛星才會再回到台灣上空？', go: 'orb' },
- { u: 6, zh: '目視國際太空站', en: 'Spot the station', idea: '天黑以後，高空的衛星仍然照得到陽光。', kit: '手機 app，例如 NASA Spot the Station', steps: ['查出下一次可見過境的時間和方向。', '到戶外觀測，記錄出現和消失的位置與時間。', '思考它為什麼會在半空中突然消失。'], rec: '時間、方位、仰角', think: '為什麼只有清晨和傍晚看得到？', go: 'orb' },
+ { u: 6, zh: '目視國際太空站', en: 'Spot the station', idea: '天黑以後，高空的衛星仍然照得到陽光。', kit: '上方模擬器的「天空」畫面，或手機 app（例如 NASA Spot the Station）', steps: ['查出下一次可見過境的時間和方向。', '到戶外觀測，記錄出現和消失的位置與時間。', '思考它為什麼會在半空中突然消失。'], rec: '時間、方位、仰角', think: '為什麼只有清晨和傍晚看得到？在上方「天空」選國際太空站，標著「可目視」的就是看得到的過境。', go: 'sky' },
  { u: 6, zh: '月光與光學感測器', en: 'Moonlight', idea: '月光也會被光學感測器讀到。', kit: '衛星上的光敏電阻', steps: ['滿月的晚上，在戶外讀 A0 到 A3。', '沒有月亮的晚上再讀一次。', '記錄當天的月相。'], rec: '月相與四個讀值', think: '星追蹤儀為什麼要避開月亮？', go: 9 },
  { u: 6, zh: '潮汐與地球赤道隆起', en: 'Tides versus the bulge', idea: '學會分辨哪個因素真的重要。', kit: '資料與計算機', steps: ['查出地球赤道半徑與極半徑的差，大約 21 公里。', '比較月球潮汐力和地球赤道隆起（J2）對衛星軌道的影響大小（數據由教師提供）。', '討論太陽同步軌道如何利用 J2。'], rec: '兩個因素的比較', think: '為什麼潮汐對海洋影響很大，對衛星卻很小？', go: 'orb' },
  { u: 6, zh: '太空 GPS 的限制', en: 'Why space GPS is special', idea: '一般的 GPS 晶片到了太空會停止工作。', kit: '資料與計算機', steps: ['查一般接收機的出口管制限制：大約時速 1900 公里或高度 18 公里以上就停止輸出。', '用 v ＝ √(μ ÷ a) 算出 420 公里高的衛星速度，約每秒 7.66 公里。', '比較兩者。'], rec: '限制值與衛星速度', think: '那衛星怎麼知道自己在哪裡？', go: 'orb' },
@@ -701,9 +734,9 @@ const ST=ecef(24.96,121.22),TW=ecef(23.7,120.96);
  earth.add(line(p,new T3.LineBasicMaterial({color:0xff7a45,transparent:true,opacity:.7}),1))}
 {const n=1500,a=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new V().randomDirection?new V().randomDirection():new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();v.multiplyScalar(80);a.set([v.x,v.y,v.z],i*3)}
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(a,3));scO.add(new T3.Points(g,new T3.PointsMaterial({color:0xffffff,size:.18,transparent:true,opacity:.8})))}
-{const s=new T3.Mesh(new T3.SphereGeometry(1.6,24,16),new T3.MeshBasicMaterial({color:0xfff1c9}));s.position.set(70,0,0);scO.add(s)}
+const sunM=new T3.Mesh(new T3.SphereGeometry(1.6,24,16),new T3.MeshBasicMaterial({color:0xfff1c9}));sunM.position.set(70,0,0);scO.add(sunM);
 const GTN=500,gtPos=new Float32Array(GTN*3),gtGeo=new T3.BufferGeometry();gtGeo.setAttribute('position',new T3.BufferAttribute(gtPos,3));gtGeo.setDrawRange(0,0);
-earth.add(new T3.Line(gtGeo,new T3.LineBasicMaterial({color:0xffd27a,transparent:true,opacity:.75})));
+const gtLine=new T3.Line(gtGeo,new T3.LineBasicMaterial({color:0xffd27a,transparent:true,opacity:.75}));earth.add(gtLine);
 let ring=null,satO=null;
 const visGeo=new T3.BufferGeometry().setFromPoints([new V(),new V()]),visMat=new T3.LineBasicMaterial({color:0x7fff9a}),visL=new T3.Line(visGeo,visMat);scO.add(visL);
 const dotG=new T3.BufferGeometry();dotG.setAttribute('position',new T3.BufferAttribute(new Float32Array(3),3));
@@ -761,7 +794,7 @@ $('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pre
     h += `<p class="unit"><b>${ui + 1}　${esc(un[0])}</b>${esc(un[1])}</p>`;
     for (const L of LABS.filter(x => x.u === ui)) {
       n++; const id = 'E' + String(n).padStart(2, '0');
-      const go = L.go === 'orb' ? '看模擬器：軌道 Open in simulator: orbit' : `看模擬器：步驟 ${String(L.go).padStart(2, '0')} Open in simulator: step ${L.go}`;
+      const go = L.go === 'orb' ? '看模擬器：軌道 Open in simulator: orbit' : L.go === 'sky' ? '看模擬器：天空 Open in simulator: sky' : `看模擬器：步驟 ${String(L.go).padStart(2, '0')} Open in simulator: step ${L.go}`;
       h += `<details class="lab" id="lab-${id}"><summary><span class="n">${id}</span><span class="t">${esc(L.zh)}<small>${esc(L.en)}</small></span></summary><div class="lb"><div>
         <p class="idea">${esc(L.idea)}</p>
         <dl><dt>器材 KIT</dt><dd>${esc(L.kit)}</dd><dt>步驟 STEPS</dt><dd><ol>${L.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></dd><dt>記錄 RECORD</dt><dd>${esc(L.rec)}<span class="rec">${'<i></i>'.repeat(16)}</span></dd><dt>想一想 THINK</dt><dd class="q">${esc(L.think)}</dd></dl>
@@ -769,7 +802,7 @@ $('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pre
     }
   });
   $('#labList').innerHTML = h;
-  $('#labList').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; if (g === 'orb') { launched ? setView('orb') : launch(); } else goStep(+g); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#labList').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; if (g === 'orb') { launched ? setView('orb') : launch(); } else if (g === 'sky') setView('sky'); else goStep(+g); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   const all = () => document.querySelectorAll('details.lab');
   $('#labOpen').onclick = () => { const open = [...all()].some(d => !d.open); all().forEach(d => d.open = open); $('#labOpen').textContent = open ? '全部收合 Collapse all' : '全部展開 Expand all'; };
   let wasOpen = [];
@@ -875,6 +908,132 @@ $('#ffTw').onclick = () => ff(p => p.dTW < 380 && p.day, '正在白天的台灣�
 $('#ffSt').onclick = () => ff(p => p.elev > 12, '中壢地面站看得到衛星了，可以下傳。', 'Zhongli has you in view — downlink.');
 $('#oseg').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; orbit = b.dataset.o; document.querySelectorAll('#oseg [data-o]').forEach(x => x.setAttribute('aria-pressed', x === b)); launch(); });
 
+
+/* ---------- 天空：真實衛星 ---------- */
+const SKY = { loaded: false, loading: false, sats: [], sel: 0, rate: 1, off: 0, passes: [], passFor: -1, passAt: 0, upAt: 0, trackAt: 0, updated: '', err: '' };
+const OBS = { longitude: 121.22 * D2R, latitude: 24.96 * D2R, height: .1 };
+const GCOL = { station: 0xff7a45, taiwan: 0xffd27a, cubesat: 0xdfe7ff };
+const GNAME = { station: ['太空站', 'Stations'], taiwan: ['台灣', 'Taiwan'], cubesat: ['立方衛星', 'CubeSats'] };
+let skyPts = null, skyGeo = null;
+const selGeo = new T3.BufferGeometry(); selGeo.setAttribute('position', new T3.BufferAttribute(new Float32Array(3), 3));
+const selPt = new T3.Points(selGeo, new T3.PointsMaterial({ color: 0xff7a45, size: 12, sizeAttenuation: false })); selPt.visible = false; scO.add(selPt);
+const trkGeo = new T3.BufferGeometry(); trkGeo.setAttribute('position', new T3.BufferAttribute(new Float32Array(130 * 3), 3)); trkGeo.setDrawRange(0, 0);
+const trkLine = new T3.Line(trkGeo, new T3.LineBasicMaterial({ color: 0xff8a6f, transparent: true, opacity: .85 })); trkLine.visible = false; earth.add(trkLine);
+const skyNow = () => new Date(Date.now() + SKY.off);
+const tpe = (d, o) => d.toLocaleString('zh-TW', Object.assign({ timeZone: 'Asia/Taipei', hour12: false }, o));
+const hms = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(x).padStart(2, '0'); };
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function sunDir(d) {
+  const n = d.getTime() / 864e5 + 2440587.5 - 2451545, L = (280.46 + .9856474 * n) * D2R, g = (357.528 + .9856003 * n) * D2R;
+  const lam = L + (1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D2R, eps = (23.439 - 4e-7 * n) * D2R;
+  return new V(Math.cos(lam), Math.sin(eps) * Math.sin(lam), -Math.cos(eps) * Math.sin(lam));
+}
+const toV = p => new V(p.x / R, p.z / R, -p.y / R);
+function look(s, d) { const pv = satellite.propagate(s.rec, d); if (!pv || !pv.position) return null; const gm = satellite.gstime(d); const la = satellite.ecfToLookAngles(OBS, satellite.eciToEcf(pv.position, gm)); return { pv, gm, el: la.elevation / D2R, az: la.azimuth / D2R, rng: la.rangeSat }; }
+function lit(p, s) { const k = p.dot(s); return k > 0 || p.clone().addScaledVector(s, -k).length() > 1; }
+async function loadSky() {
+  if (SKY.loaded || SKY.loading) return; SKY.loading = true; $('#skyData').textContent = '載入軌道資料中… Loading orbital data…';
+  try {
+    if (!window.satellite) await loadScript('https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js');
+    let data = null;
+    for (const u of ['https://raw.githubusercontent.com/tosaint/portfolio/main/projects/cubesat/data/tle.json', 'data/tle.json']) { try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { data = await r.json(); break; } } catch (e) {} }
+    if (!data || !data.sats || !data.sats.length) throw new Error('no data');
+    SKY.sats = data.sats.map(s => ({ n: String(s.n), g: GCOL[s.g] ? s.g : 'cubesat', rec: satellite.twoline2satrec(s.l1, s.l2) })).filter(s => !s.rec.error);
+    SKY.updated = data.updated;
+    const n = SKY.sats.length; skyGeo = new T3.BufferGeometry();
+    skyGeo.setAttribute('position', new T3.BufferAttribute(new Float32Array(n * 3), 3));
+    const col = new Float32Array(n * 3), c = new T3.Color(); SKY.sats.forEach((s, i) => { c.setHex(GCOL[s.g]); col.set([c.r, c.g, c.b], i * 3); });
+    skyGeo.setAttribute('color', new T3.BufferAttribute(col, 3));
+    skyPts = new T3.Points(skyGeo, new T3.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true })); scO.add(skyPts);
+    const sel = $('#skySel'); let h = '';
+    for (const g of ['station', 'taiwan', 'cubesat']) { const L = SKY.sats.map((s, i) => [s, i]).filter(([s]) => s.g === g).sort((a, b) => a[0].n.localeCompare(b[0].n)); if (L.length) h += `<optgroup label="${GNAME[g][0]} ${GNAME[g][1]} · ${L.length}">${L.map(([s, i]) => `<option value="${i}">${esc(s.n)}</option>`).join('')}</optgroup>`; }
+    sel.innerHTML = h; const iss = SKY.sats.findIndex(s => /^ISS/.test(s.n)); SKY.sel = iss >= 0 ? iss : 0; sel.value = SKY.sel;
+    const age = (Date.now() - new Date(SKY.updated).getTime()) / 864e5;
+    $('#skyData').innerHTML = `軌道資料：CelesTrak，更新於 ${esc(tpe(new Date(SKY.updated), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }))}（台灣時間），共 ${n} 顆。${age > 3 ? '<b style="color:var(--accent)">資料已超過 3 天，位置誤差會變大。</b>' : ''}<br>Orbital data from CelesTrak, ${n} objects.`;
+    SKY.loaded = true; SKY.passFor = -1; if (view === 'sky') setView('sky');
+  } catch (e) { $('#skyData').textContent = '目前無法載入軌道資料，請稍後再試。 Orbital data could not be loaded.'; $('#capt').textContent = '無法載入軌道資料'; }
+  SKY.loading = false;
+}
+function passes(s, from) {
+  const out = []; let up = null, prev = null; const t0 = from.getTime();
+  for (let k = 0; k <= 2880; k++) {
+    const d = new Date(t0 + k * 30000), L = look(s, d); if (!L) break;
+    if (prev !== null && prev <= 0 && L.el > 0) { const f = prev / (prev - L.el); up = { aos: t0 + (k - 1 + f) * 30000, max: L.el, tmax: d.getTime() }; }
+    if (k === 0 && L.el > 0) up = { aos: t0, max: L.el, tmax: t0, cut: true };
+    if (up && L.el > up.max) { up.max = L.el; up.tmax = d.getTime(); }
+    if (up && prev !== null && prev > 0 && L.el <= 0) { const f = prev / (prev - L.el); up.los = t0 + (k - 1 + f) * 30000; out.push(up); up = null; if (out.length >= 10) break; }
+    prev = L.el;
+  }
+  for (const p of out) { const d = new Date(p.tmax), L = look(s, d), sd = sunDir(d), g = ST.clone().applyAxisAngle(Yax, L.gm); p.vis = lit(toV(L.pv.position), sd) && g.dot(sd) < Math.sin(-6 * D2R); }
+  return out;
+}
+function nextPass(now) { return SKY.passes.find(p => p.los > now && p.max >= 10); }
+function renderPasses() {
+  $('#passList').innerHTML = SKY.passes.length ? SKY.passes.slice(0, 8).map(p => `<li class="${p.max >= 10 ? '' : 'low'}"><span class="num2">${esc(tpe(new Date(p.aos), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span><span>最高 ${p.max.toFixed(0)}° · ${Math.round((p.los - p.aos) / 60000)} 分</span><span>${p.max < 10 ? '太低' : p.vis ? '<b class="vis">可目視</b>' : ''}</span></li>`).join('') : '<li class="low">24 小時內不會經過中壢上空。<span></span><span></span></li>';
+}
+function polar(L, now) {
+  const c = $('#polar'), w = c.clientWidth, h = c.clientHeight; if (!w) return; const dpr = devicePixelRatio || 1; c.width = w * dpr; c.height = h * dpr;
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); const cs = getComputedStyle(document.documentElement), ink = cs.getPropertyValue('--ink'), rule = cs.getPropertyValue('--rule'), ink3 = cs.getPropertyValue('--ink-3'), acc = cs.getPropertyValue('--accent');
+  const cx = w / 2, cy = h / 2, r0 = Math.min(w, h) / 2 - 20, pt = (az, el) => { const r = (90 - el) / 90 * r0; return [cx + r * Math.sin(az * D2R), cy - r * Math.cos(az * D2R)]; };
+  x.strokeStyle = rule; x.lineWidth = 1; for (const e of [0, 30, 60]) { x.beginPath(); x.arc(cx, cy, (90 - e) / 90 * r0, 0, 7); x.stroke(); }
+  x.beginPath(); x.moveTo(cx - r0, cy); x.lineTo(cx + r0, cy); x.moveTo(cx, cy - r0); x.lineTo(cx, cy + r0); x.stroke();
+  x.fillStyle = ink3; x.font = '10px "IBM Plex Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, a]) => { const [px, py] = pt(a, -11); x.fillText(t, px, py); }); x.fillText('30°', cx + 12, cy - (60 / 90) * r0 + 8); x.fillText('60°', cx + 12, cy - (30 / 90) * r0 + 8);
+  const p = nextPass(now.getTime()), s = SKY.sats[SKY.sel];
+  if (p) { x.strokeStyle = acc; x.lineWidth = 1.5; x.beginPath(); let first = true; for (let t = p.aos; t <= p.los; t += 15000) { const q = look(s, new Date(t)); if (!q) break; const [px, py] = pt(q.az, Math.max(0, q.el)); first ? x.moveTo(px, py) : x.lineTo(px, py); first = false; } x.stroke();
+    const a = look(s, new Date(p.aos + 1000)); if (a) { const [px, py] = pt(a.az, 0); x.fillStyle = acc; x.fillRect(px - 3, py - 3, 6, 6); } }
+  if (L && L.el > 0) { const [px, py] = pt(L.az, L.el); x.fillStyle = ink; x.beginPath(); x.arc(px, py, 5, 0, 7); x.fill(); }
+}
+function skyFrame(now, dt) {
+  if (!SKY.loaded) return;
+  SKY.off += dt * 1000 * (SKY.rate - 1);
+  const d = skyNow(), t = d.getTime(), gm = satellite.gstime(d), sd = sunDir(d);
+  earth.rotation.y = gm; sunL.position.copy(sd).multiplyScalar(10); sunM.position.copy(sd).multiplyScalar(70);
+  const pos = skyGeo.attributes.position.array;
+  SKY.sats.forEach((s, i) => { const pv = satellite.propagate(s.rec, d); if (pv && pv.position) { pos[i * 3] = pv.position.x / R; pos[i * 3 + 1] = pv.position.z / R; pos[i * 3 + 2] = -pv.position.y / R; } else { pos[i * 3] = pos[i * 3 + 1] = pos[i * 3 + 2] = 0; } });
+  skyGeo.attributes.position.needsUpdate = true;
+  const s = SKY.sats[SKY.sel], L = look(s, d), g = ST.clone().applyAxisAngle(Yax, gm);
+  if (L) {
+    const p = toV(L.pv.position); selGeo.attributes.position.setXYZ(0, p.x, p.y, p.z); selGeo.attributes.position.needsUpdate = true; selPt.visible = true;
+    visL.visible = L.el > 0; if (visL.visible) { visGeo.attributes.position.setXYZ(0, g.x, g.y, g.z); visGeo.attributes.position.setXYZ(1, p.x, p.y, p.z); visGeo.attributes.position.needsUpdate = true; visMat.color.set(L.el > 10 ? 0x7fff9a : 0x55607a); }
+    $('#lSat').textContent = s.n; place($('#lSat'), p, !occluded(p));
+    const gw = g.clone().multiplyScalar(1.03); place($('#lSt'), gw, gw.clone().sub(cam.position).dot(gw) < 0);
+  }
+  if (SKY.passFor !== SKY.sel || t - SKY.passAt > 6e5 || Math.abs(t - SKY.passAt) > 36e5 || (SKY.passes[0] && SKY.passes[0].los < t)) { SKY.passes = passes(s, d); SKY.passFor = SKY.sel; SKY.passAt = t; renderPasses(); }
+  if (SKY.trackFor !== SKY.sel || Math.abs(t - SKY.trackAt) > 3e4) {
+    SKY.trackFor = SKY.sel; SKY.trackAt = t; const a = trkGeo.attributes.position.array; let k = 0;
+    for (let m = -20; m <= 100; m++) { const dd = new Date(t + m * 60000), pv = satellite.propagate(s.rec, dd); if (!pv || !pv.position) continue; const gd = satellite.eciToGeodetic(pv.position, satellite.gstime(dd)); const q = ecef(gd.latitude / D2R, gd.longitude / D2R, 1.004); a.set([q.x, q.y, q.z], k * 3); k++; }
+    trkGeo.setDrawRange(0, k); trkGeo.attributes.position.needsUpdate = true;
+  }
+  if (now - SKY.upAt > 1000 && L) {
+    SKY.upAt = now;
+    const ups = SKY.sats.map((x, i) => [x, look(x, d)]).filter(([, q]) => q && q.el > 0).sort((a, b) => b[1].el - a[1].el).slice(0, 12);
+    $('#upList').innerHTML = ups.length ? ups.map(([x, q]) => `<li><span>${esc(x.n)}</span><span class="num2">${q.el.toFixed(0)}° · ${q.az.toFixed(0)}°</span><span></span></li>`).join('') : '<li class="low">此刻沒有衛星在中壢的地平線上。<span></span><span></span></li>';
+    const gd = satellite.eciToGeodetic(L.pv.position, gm), v = L.pv.velocity, sp = Math.hypot(v.x, v.y, v.z), p = toV(L.pv.position);
+    $('#kLL').textContent = `${Math.abs(gd.latitude / D2R).toFixed(1)}°${gd.latitude >= 0 ? 'N' : 'S'} ${Math.abs(gd.longitude / D2R).toFixed(1)}°${gd.longitude >= 0 ? 'E' : 'W'}`;
+    $('#kAlt').textContent = `${gd.height.toFixed(0)} km`; $('#kV').textContent = `${sp.toFixed(2)} km/s`;
+    const ke = $('#kAE'); ke.textContent = `${L.az.toFixed(0)}° / ${L.el.toFixed(0)}°`; ke.className = L.el > 0 ? 'ok' : '';
+    $('#kR').textContent = `${Math.round(L.rng).toLocaleString()} km`; $('#kLit').textContent = lit(p, sd) ? '日照 Sun' : '地影 Eclipse';
+    const np = nextPass(t), cn = $('#skyCount');
+    let cap;
+    if (!np) { cn.innerHTML = '24 小時內沒有仰角 10° 以上的過境'; cap = `${s.n}：24 小時內不會高過中壢地平線 10°`; }
+    else if (np.aos <= t) { cn.innerHTML = `<b>過境中</b> 剩 ${hms((np.los - t) / 1000)}<small>仰角 ${L.el.toFixed(0)}°，最高 ${np.max.toFixed(0)}°</small>`; cap = `${s.n} 正在中壢上空！仰角 ${L.el.toFixed(0)}°，方位 ${L.az.toFixed(0)}°`; }
+    else { cn.innerHTML = `<b>${hms((np.aos - t) / 1000)}</b> 後<small>${esc(tpe(new Date(np.aos), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }))} 升起，最高 ${np.max.toFixed(0)}°${np.vis ? '，可目視' : ''}</small>`; cap = `${s.n} 下一次過境中壢：${tpe(new Date(np.aos), { hour: '2-digit', minute: '2-digit' })}，最高 ${np.max.toFixed(0)}°`; }
+    $('#capt').textContent = cap; $('#capn').textContent = (SKY.rate === 1 && Math.abs(SKY.off) < 2000 ? 'LIVE · ' : `×${SKY.rate} · `) + tpe(d, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' 台灣時間';
+    polar(L, d);
+  }
+}
+$('#skySel').addEventListener('change', e => { SKY.sel = +e.target.value; SKY.upAt = 0; });
+$('#skyRate').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; SKY.rate = +b.dataset.r; document.querySelectorAll('#skyRate [data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('#skyNow').onclick = () => { SKY.off = 0; SKY.rate = 1; document.querySelectorAll('#skyRate [data-r]').forEach(x => x.setAttribute('aria-pressed', x.dataset.r === '1')); SKY.passAt = 0; SKY.upAt = 0; };
+cv.addEventListener('pointerup', e => {
+  if (view !== 'sky' || !SKY.loaded || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, pos = skyGeo.attributes.position.array; let best = -1, bd = 14;
+  for (let i = 0; i < SKY.sats.length; i++) { tmp.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); if (occluded(tmp.clone())) continue; tmp.project(cam); if (tmp.z > 1) continue; const d = Math.hypot((tmp.x + 1) / 2 * r.width - mx, (1 - tmp.y) / 2 * r.height - my); if (d < bd) { bd = d; best = i; } }
+  if (best >= 0) { SKY.sel = best; $('#skySel').value = best; SKY.upAt = 0; }
+});
+let down = null; cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+
 /* ---------- 模式、相機、展開 ---------- */
 function camA() {
   if (k === STEPS.length && !explode) { cam.position.set(3.4, 2.3, 4.4); ctl.target.set(1.0, -.15, 0); }
@@ -887,9 +1046,14 @@ function camO() { if (S.follow) { const p = S.ph.p; ctl.target.copy(p); cam.posi
 function setView(v) {
   if (v === 'orb' && !launched) return launch();
   view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
-  stage.classList.toggle('space', v === 'orb'); $('#pAsm').hidden = v !== 'asm'; $('#pOrb').hidden = v !== 'orb';
+  stage.classList.toggle('space', v !== 'asm'); $('#pAsm').hidden = v !== 'asm'; $('#pOrb').hidden = v !== 'orb'; $('#pSky').hidden = v !== 'sky';
   $('#prev').hidden = $('#dots').hidden = v !== 'asm'; $('#xray').hidden = $('#exp').hidden = v !== 'asm'; $('#follow').hidden = v !== 'orb';
-  $('#lSt').hidden = $('#lSat').hidden = v !== 'orb';
+  $('#lSt').hidden = $('#lSat').hidden = v === 'asm';
+  for (const o of [satO, ring, dot, gtLine]) if (o) o.visible = v === 'orb';
+  for (const o of [skyPts, trkLine]) if (o) o.visible = v === 'sky';
+  selPt.visible = v === 'sky' && SKY.loaded; visL.visible = false;
+  if (v === 'orb') { sunL.position.set(10, 0, 0); sunM.position.set(70, 0, 0); $('#lSat').textContent = '衛星 ×50'; }
+  if (v === 'sky') { $('#next').textContent = '← 回組裝 Back to build'; $('#capt').textContent = SKY.loaded ? '' : '載入軌道資料中…'; $('#capn').textContent = 'LIVE'; ctl.target.set(0, 0, 0); { const jd = (Date.now() + SKY.off) / 864e5 + 2440587.5, gm = ((280.46061837 + 360.98564736629 * (jd - 2451545)) % 360) * D2R; cam.position.copy(ST.clone().applyAxisAngle(Yax, gm)).multiplyScalar(3.3 * Math.max(1, .8 / cam.aspect)); } ctl.minDistance = 1.3; ctl.maxDistance = 20; loadSky(); SKY.upAt = 0; return; }
   if (v === 'asm') { $('#next').textContent = k < STEPS.length ? '下一步 Next →' : '發射 Launch →'; $('#capn').textContent = `${String(k).padStart(2, '0')} / ${STEPS.length}`; $('#capt').textContent = STEPS[k - 1].zh; camA(); }
   else { $('#next').textContent = '← 回組裝 Back to build'; $('#capt').textContent = S.msg ? S.msg[0] : ''; camO(); renderOrb(); S.dirty = 1; }
 }
@@ -897,7 +1061,7 @@ document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(
 const app = $('#app');
 function setFull(on, fromHistory) {
   if (on === app.classList.contains('full')) return;
-  app.classList.toggle('full', on); document.body.classList.toggle('lock', on); $('#fullX').hidden = !on; requestAnimationFrame(() => { size(); if (view === 'orb' && !S.follow) camO(); });
+  app.classList.toggle('full', on); document.body.classList.toggle('lock', on); $('#fullX').hidden = !on; requestAnimationFrame(() => { size(); if (view === 'orb' && !S.follow) camO(); SKY.upAt = 0; });
   if (on) { try { history.pushState({ csFull: 1 }, ''); } catch (e) {} }
   else { if (!fromHistory) { try { if (history.state && history.state.csFull) history.back(); } catch (e) {} } app.scrollIntoView({ block: 'start' }); }
   const b = $('#full'); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '收合<small>Close</small>' : '展開<small>Expand</small>';
@@ -931,6 +1095,7 @@ function loop(now) {
     if (ref.rods) ref.rods.visible = ef < .05 && !anim;
     if (helper) helper.update();
   }
+  if (view === 'sky') skyFrame(now, dt);
   if (view === 'orb' && launched) {
     if (S.run) { let r = dt * S.warp; while (r > 0) { const h = Math.min(5, r); step(h); r -= h; } }
     const ph = S.ph, prev = ctl.target.clone();
