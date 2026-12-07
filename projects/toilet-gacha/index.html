@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#ece7da;--ink:#2b2a26;--paper:#f6f3ec;--soft:rgba(43,42,38,.55)}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;width:100%;-webkit-touch-callout:none}#infoIn{overscroll-behavior:contain}
 body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Serif TC","Noto Serif JP","Hiragino Mincho ProN","Songti TC","PMingLiU",serif;transition:color .6s;-webkit-user-select:none;user-select:none}
 body.night{--bg:#141a2a;--ink:#e8e2d2;--paper:#1d2436;--soft:rgba(232,226,210,.6)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -776,7 +776,15 @@ function frame(now){requestAnimationFrame(frame);var nOff=!(state==="idle"&&stag
  prevPhi=phi;
  cam.position.copy(cs.pos);cam.lookAt(cs.tgt);scene.fog.near=cs.fn;scene.fog.far=cs.ff;
  R.render(scene,cam);}
-window.addEventListener("resize",size);phi=-Math.floor(Math.random()*17)*STEP;sel=0;env(0);size();setTrees(2);setGround(2);parkApply();prevPhi=phi;setCam(vMachine());setLeft();ready("idle",IDLE);refreshIdle();
+/* LINE 等 App 內建的瀏覽器：拖動時網址列會收合、畫面跟著改尺寸而晃動。手指按著的時候先不重排，放開再一次排好；頁面本身也不讓它捲動或回彈 */
+var touching=0,resizeLater=false;
+window.addEventListener("resize",function(){if(touching)resizeLater=true;else size();});
+document.addEventListener("pointerdown",function(){touching++;},true);
+function touchEnd(){touching=Math.max(0,touching-1);if(!touching&&resizeLater){resizeLater=false;setTimeout(size,60);}}
+document.addEventListener("pointerup",touchEnd,true);document.addEventListener("touchend",function(e){if(!e.touches.length&&touching){touching=1;touchEnd();}},true);document.addEventListener("pointercancel",touchEnd,true);
+document.addEventListener("touchmove",function(e){if(!(e.target.closest&&e.target.closest("#infoIn,#tune")))e.preventDefault();},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+phi=-Math.floor(Math.random()*17)*STEP;sel=0;env(0);size();setTrees(2);setGround(2);parkApply();prevPhi=phi;setCam(vMachine());setLeft();ready("idle",IDLE);refreshIdle();
 window.__g={scene:scene,cam:cam,get state(){return state;},get busy(){return camBusy;},get sel(){return sel;},get pbusy(){return parkBusy;},get have(){return Object.keys(have).length;},get xray(){return xray;},get sweeping(){return sweeping&&sweepRing.visible;},key:function(){document.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));},
  pt:function(w){if(w==="coin")return scr(coinW(coinTop()));var v=w==="slot"?SLOT:w==="mach"?new V3(0,5.5,0):KNOB;return scr(LW(v));}};
 /* 調整模式：網址加 ?tune 或 #tune，或連點標題五下。一間一間調位置、大小、朝向，再把設定複製給 Claude 寫進頁面 */
