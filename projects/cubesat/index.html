@@ -79,7 +79,7 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
     <p class="lede">壢，是中壢的壢，也是壢中的壢，音同立方的立。用買得到的模組組一顆 1U 立方衛星，任務代號 FS-1：ESP32-S3、LoRa、18650 電池、捲尺天線。照實際組裝的順序分成 10 步，每一步附檢查點、常見狀況，以及真衛星怎麼做。組好後按「發射」，趁飛過中壢地面站的幾分鐘把照片傳下來；切到「天空」，看此刻真正在軌道上的立方衛星，和它們下一次經過中壢的時間。<span>Lì as in Zhongli and the school, sounding like lì in lìfāng, the Chinese for cube. A 1U CubeSat, mission FS-1, built from parts you can buy — ESP32-S3, LoRa, an 18650 cell, a tape-measure antenna — in ten steps in the order a real build needs, each with a check, the usual pitfalls and how a flight satellite does it. Then launch it and get a picture down in the few minutes it spends over the Zhongli ground station — or switch to Sky to see the CubeSats really in orbit now, and when each next passes over Zhongli.</span></p>
   </section>
 
-  <nav class="toc" aria-label="目錄 Contents"><a href="#app">模擬器</a><a href="#s-why">為什麼做</a><a href="#parts">零件圖鑑</a><a href="#s-order">安裝順序</a><a href="#s-wire">接線表</a><a href="#s-vs">真衛星對照</a><a href="#labs">實驗卡</a><a href="#s-next">接下來</a></nav>
+  <nav class="toc" aria-label="目錄 Contents"><a href="#app" id="tocIntro">怎麼用</a><a href="#app">模擬器</a><a href="#s-why">為什麼做</a><a href="#parts">零件圖鑑</a><a href="#s-order">安裝順序</a><a href="#s-wire">接線表</a><a href="#s-vs">真衛星對照</a><a href="#labs">實驗卡</a><a href="#s-next">接下來</a></nav>
 <style>
 .app { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: min(calc(100svh - 64px), 860px); min-height: 540px; border: 1px solid var(--rule); background: var(--mat); }
 .stage { position: relative; background: #ebe4d6; overflow: hidden; transition: background .4s; }
@@ -281,6 +281,39 @@ details.costd summary { padding: 12px 0; cursor: pointer; font-size: 15px; }
 details.costd summary small { display: block; font-size: 12px; color: var(--ink-3); }
 details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
 .seg.mode button small { display: none; }
+/* 引導 */
+.coach { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 5; max-width: 420px; margin-left: auto; padding: 14px 16px 12px; background: var(--paper); border: 1px solid var(--ink); box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+.coach .num { margin: 0 0 4px; font: 400 11px var(--mono); letter-spacing: .08em; color: var(--accent); }
+.coach h3 { margin: 0 0 6px; font: 500 17px/1.4 var(--serif); letter-spacing: .04em; }
+.coach p:not(.num) { margin: 0 0 12px; font-size: 13.5px; line-height: 1.75; color: var(--ink-2); }
+.coach .two { display: grid; grid-template-columns: auto 1fr; gap: 6px; }
+.coach-hi { position: relative; outline: 2px solid var(--accent) !important; outline-offset: -2px; animation: coachP 1.4s ease-in-out infinite; z-index: 1; }
+@keyframes coachP { 50% { outline-color: transparent; } }
+@media (max-width: 860px) { .coach { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px; } .coach h3 { font-size: 15px; } .coach p:not(.num) { font-size: 12.5px; line-height: 1.6; margin-bottom: 8px; } }
+/* 學習單 */
+.sheetbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 18px; }
+.sheetbar span { font-size: 12.5px; color: var(--ink-3); }
+#printSheet { display: none; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body.printparts > *:not(#printSheet) { display: none !important; }
+  body.printparts { background: #fff; color: #000; }
+  body.printparts #printSheet { display: block; font-size: 9pt; }
+  #printSheet header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #000; padding-bottom: 2mm; }
+  #printSheet h1 { margin: 0; font: 600 15pt/1.3 "Noto Serif TC", serif; }
+  #printSheet h1 em { font-style: normal; margin-left: 3mm; padding: 0 2mm; border: 1px solid #c8452e; color: #c8452e; font-size: 10pt; }
+  #printSheet header p { margin: 1mm 0 0; font: 7.5pt "IBM Plex Mono", monospace; color: #555; }
+  #printSheet header p.who { font: 10pt "Noto Serif TC", serif; color: #000; white-space: nowrap; margin-left: 4mm; }
+  #printSheet img { display: block; width: 100%; height: 118mm; object-fit: contain; margin: 2mm 0; }
+  #printSheet .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  #printSheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  #printSheet th { font: 7.5pt "IBM Plex Mono", monospace; text-align: left; border-bottom: 1px solid #000; padding: 1mm; }
+  #printSheet th:first-child { width: 9mm; } #printSheet th:nth-child(2) { width: 28mm; }
+  #printSheet td { height: 9.2mm; border-bottom: .3pt solid #999; padding: .6mm 1mm; vertical-align: middle; font-size: 7.5pt; line-height: 1.35; }
+  #printSheet td.n { font: 600 9pt "IBM Plex Mono", monospace; }
+  #printSheet td small { display: block; font: 5.5pt "IBM Plex Mono", monospace; color: #777; }
+  #printSheet footer { margin-top: 2mm; font-size: 8pt; color: #444; }
+}
 </style>
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
@@ -292,6 +325,7 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
         <button type="button" id="xray" aria-pressed="false">透視<small>X-ray</small></button><button type="button" id="exp" aria-pressed="false">分解<small>Explode</small></button><button type="button" id="spread" aria-pressed="false">攤開<small>Spread</small></button><button type="button" id="follow" aria-pressed="false" hidden>跟隨<small>Follow</small></button><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button>
       </div>
       <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
+      <div class="coach" id="coach" hidden role="dialog" aria-label="使用引導"><p class="num" id="coN"></p><h3 id="coH"></h3><p id="coT"></p><div class="two"><button type="button" class="btn" id="coSkip">略過 Skip</button><button type="button" class="btn pri" id="coNext">下一步 Next →</button></div></div>
       <div class="ov cap" id="cap"><b id="capn">01 / 10</b><span id="capt"></span></div>
       <div class="lbl st" id="lSt" hidden>中壢地面站 ZHONGLI GS</div>
       <div class="lbl" id="lSat" hidden>FS-1 ×50</div>
@@ -396,6 +430,7 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
         <p class="e">Every part of a CubeSat is a field of its own. Learn the name, then why it is needed — the wiring and code make sense after that. Tap any item to fly to it in the 3D view, or press Parts to go through them one by one.</p>
       </div>
     </div>
+    <div class="sheetbar"><button type="button" class="btn" id="sheetStu">列印零件學習單 Worksheet</button><button type="button" class="btn" id="sheetKey">列印解答 Answer key</button><span>A4 一頁：分解圖標上編號，學生對照實物寫出名稱和功能。</span></div>
     <div id="partList"></div>
     <details class="costd" id="cost">
       <summary>零件費用：整顆 FS-1 約 <b id="costSat">—</b> 元，含地面站約 <b id="costAll">—</b> 元<small>Cost · about NT$<span id="costSatE">—</span>, or NT$<span id="costAllE">—</span> with the ground station</small></summary>
@@ -497,6 +532,7 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
     </div>
   </footer>
 </main>
+<div id="printSheet" aria-hidden="true"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -1650,6 +1686,57 @@ function fromHash(h0) { const h = decodeURIComponent(typeof h0 === 'string' ? h0
   if ((m = h.match(/^#(E\d\d)$/))) { const d = $('#lab-' + m[1]); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 60); } return true; } return false; }
 addEventListener('hashchange', fromHash);
 
+
+/* ---------- 第一次進來的引導 ---------- */
+const COACH = [
+  ['[data-m="part"]', '第一步　認識零件', '立方衛星的零件很多，每一個都是專業。先按「認識零件」，一個一個看它叫什麼、為什麼需要它。也可以直接在 3D 裡點零件。'],
+  ['[data-m="flat"]', '第二步　初階組裝', '認得零件以後，按「初階」照步驟分層接線。學完初階，再到「進階」加上電池、太陽能板和天線。'],
+  ['[data-view="orb"]', '第三步　發射', '組好了就到「軌道」把衛星送上太空，看它經過中壢地面站時把照片傳回來。「天空」可以看此刻真的在頭頂上的衛星。'],
+];
+let ci = -1;
+function coach(i) {
+  document.querySelectorAll('.coach-hi').forEach(x => x.classList.remove('coach-hi'));
+  ci = i; if (i < 0 || i >= COACH.length) { $('#coach').hidden = true; ci = -1; try { localStorage.setItem('freshsat-intro', '1'); } catch (e) {} return; }
+  const [sel, h, t] = COACH[i]; const tg = document.querySelector(sel); if (tg) tg.classList.add('coach-hi');
+  $('#coN').textContent = `怎麼用 · ${i + 1} / ${COACH.length}`; $('#coH').textContent = h; $('#coT').textContent = t;
+  $('#coNext').textContent = i < COACH.length - 1 ? '下一步 Next →' : '開始認識零件 Start →'; $('#coach').hidden = false;
+}
+$('#coNext').onclick = () => { if (ci < COACH.length - 1) return coach(ci + 1); coach(-1); openPart(TOUR[0].id); };
+$('#coSkip').onclick = () => coach(-1);
+$('#tocIntro').onclick = e => { e.preventDefault(); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (view !== 'asm') setView('asm'); coach(0); };
+
+/* ---------- 零件學習單（A4 列印） ---------- */
+function sheetImage() {
+  const W = 1600, H = 1150, keep = satA, pr = ren.getPixelRatio();
+  const s = buildLayered({ stage: 2, k: 3, explode: true, xray: false, gs: false }); s.userData.ref.ex = []; setDeploy(s.userData.ref, 0);
+  if (keep) keep.visible = false; hl.forEach(h => h.visible = false); scA.add(s); s.updateMatrixWorld(true);
+  const c2 = cam.clone(); c2.aspect = W / H; c2.position.set(2.9, 2.5, 4.1); c2.lookAt(0, .5, 0); c2.updateProjectionMatrix();
+  ren.setPixelRatio(1); ren.setSize(W, H, false); ren.render(scA, c2); const url = cv.toDataURL('image/png');
+  const pts = []; const old = satA; satA = s;
+  TOUR.forEach((p, i) => { let os = objsOf(p.id); if (!os.length) return; if (p.id === 'wire') os = os.slice(0, 1); const bx = new T3.Box3(); os.forEach(o => bx.expandByObject(o)); const v = bx.getCenter(new V()).project(c2); pts.push({ n: i + 1, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }); });
+  satA = old; scA.remove(s); dispose(s); if (keep) keep.visible = true; hl.forEach(h => h.visible = true); ren.setPixelRatio(pr); size();
+  return { url, pts, W, H };
+}
+function drawSheet(key) {
+  return new Promise(res => { const { url, pts, W, H } = sheetImage(), img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(img, 0, 0);
+      /* 編號放左右兩側，用引線連到零件 */
+      const L = pts.filter(p => p.x < W / 2).sort((a, b) => a.y - b.y), R = pts.filter(p => p.x >= W / 2).sort((a, b) => a.y - b.y);
+      const lay = (arr, x) => { let y0 = 70; const gap = Math.min(78, (H - 120) / Math.max(1, arr.length)); arr.forEach(p => { p.ly = Math.max(y0, Math.min(p.y, H - 50 - (arr.length - arr.indexOf(p) - 1) * gap)); y0 = p.ly + gap; p.lx = x; }); };
+      lay(L, 70); lay(R, W - 70);
+      g.lineWidth = 2; g.font = '600 30px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const p of pts) { g.strokeStyle = '#c8452e'; g.beginPath(); g.moveTo(p.lx + (p.lx < W / 2 ? 26 : -26), p.ly); g.lineTo(p.x, p.y); g.stroke(); g.fillStyle = '#c8452e'; g.beginPath(); g.arc(p.x, p.y, 6, 0, 7); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(p.lx, p.ly, 26, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#1d1c1a'; g.fillText(String(p.n).padStart(2, '0'), p.lx, p.ly + 1); }
+      const inPic = new Set(pts.map(p => p.n)), row = (p, i) => `<tr><td class="n">${String(i + 1).padStart(2, '0')}${inPic.has(i + 1) ? '' : '<small>圖上未畫</small>'}</td><td>${key ? `${esc(p.zh)}<small>${esc(p.en)}</small>` : ''}</td><td>${key ? esc(p.why.split('。')[0]) + '。' : ''}</td></tr>`;
+      const half = Math.ceil(TOUR.length / 2), tb = a => `<table><thead><tr><th>#</th><th>名稱</th><th>為什麼需要它</th></tr></thead><tbody>${a.join('')}</tbody></table>`, rows = TOUR.map(row);
+      $('#printSheet').innerHTML = `<header><div><h1>壢方衛星 FS-1 零件識別單${key ? '<em>解答</em>' : ''}</h1><p>FreshSat · a first-year’s low-cost CubeSat · tosaint.com/portfolio/projects/cubesat/</p></div><p class="who">班級 ______　座號 ____　姓名 __________</p></header><img src="${c.toDataURL('image/png')}" alt=""><div class="cols${key ? ' key' : ''}">${tb(rows.slice(0, half))}${tb(rows.slice(half))}</div><footer>對照實物：找到每個編號的零件，寫出它的名字，再用一句話說明它為什麼需要。</footer>`;
+      res(); };
+    img.src = url; });
+}
+async function printSheet(key) { await drawSheet(key); document.body.classList.add('printparts'); setTimeout(() => { try { window.print(); } catch (e) { document.body.classList.remove('printparts'); } }, 120); }
+addEventListener('afterprint', () => document.body.classList.remove('printparts'));
+$('#sheetStu').onclick = () => printSheet(false); $('#sheetKey').onclick = () => printSheet(true);
+
 /* ---------- 模式、相機、展開 ---------- */
 function camA() {
   camTw = null;
@@ -1730,7 +1817,7 @@ function loop(now) {
   if (labelsOn && view === 'asm') layLabels();
   ctl.update(); if (visible || app.classList.contains('full')) ren.render(view === 'asm' ? scA : scO, cam); requestAnimationFrame(loop);
 }
-{ const h0 = location.hash; renderStep(true); size(); fromHash(h0); } requestAnimationFrame(loop);
+{ const h0 = location.hash; renderStep(true); size(); const hit = fromHash(h0); let seen = '1'; try { seen = localStorage.getItem('freshsat-intro'); } catch (e) {} if (!hit && !seen) setTimeout(() => coach(0), 600); } requestAnimationFrame(loop);
 
 }
 </script>
