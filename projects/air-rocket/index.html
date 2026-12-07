@@ -153,6 +153,20 @@ details.more .in { padding: 0 10px 10px; }
   .gaugeov { min-width: 120px; } .gaugeov b { font-size: 15px; }
 }
 
+/* flight phases, phenomenon buttons */
+.phase { left: 175px; right: 10px; top: 54px; max-width: 620px; pointer-events: none; color: #2b2a27; }
+.pbody .seg button { white-space: normal; line-height: 1.3; }
+.pchips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+.pchips span { background: rgba(250,249,245,.85); border: 1px solid #c9c5ba; font: 400 10px/1.2 var(--sans); padding: 3px 2px; text-align: center; white-space: nowrap; overflow: hidden; }
+.pchips span.done { background: #ddd6c8; color: #7a746a; } .pchips span.on { background: #c8452e; color: #fff; border-color: #c8452e; }
+.pdesc { margin-top: 4px; background: rgba(250,249,245,.94); border: 1px solid #c9c5ba; padding: 5px 9px; font: 400 12px/1.55 var(--sans); }
+.pdesc b { font-weight: 500; margin-right: 6px; } .pdesc small { display: block; color: #7a746a; font-size: 11px; }
+@media (max-width: 860px) { .stage:has(#phase:not([hidden])) .gaugeov { display: none; } .phase { left: 10px; right: 10px; top: 52px; } .pchips span { font-size: 9px; } .pdesc { font-size: 11px; } }
+.qm { border: 1px solid var(--rule); background: var(--paper); color: var(--accent); border-radius: 50%; width: 20px; height: 20px; padding: 0; font: 500 11px/18px var(--mono); cursor: pointer; vertical-align: 1px; margin-left: 4px; }
+.qm[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+details.grp summary { font-size: 12.5px; color: var(--ink); }
+details.grp .seg button { font-size: 11.5px; padding-inline: 4px; }
+
 /* dashboard */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .tiles button { text-align: left; border: 1px solid var(--rule); background: var(--paper); padding: 5px 7px 6px; cursor: pointer; color: var(--ink); min-height: 52px; }
@@ -270,6 +284,7 @@ footer.src p { margin: 0 0 1em; }
       <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
       <div class="ov gaugeov" id="gov"><span>儲氣罐 TANK</span> <b id="gpsi">0.0</b> psi<div class="bar"><i id="gbar" style="width:0"></i></div><span id="gsub">管內 TUBE 0.0 psi</span></div>
       <div class="ov count" id="count" hidden>3</div>
+      <div class="ov phase" id="phase" hidden></div>
       <div class="ov cap" id="cap"><b id="capn"></b><span id="capt"></span></div>
       <div class="ov hud" id="hud" hidden>
         <span>出管速度 v₀<b id="hv">–</b></span><span>最高 Apogee<b id="hh">–</b></span>
@@ -299,9 +314,20 @@ footer.src p { margin: 0 0 1em; }
     </div>
   </section>
 
+  <section class="sec" id="diff">
+    <div class="sechead">
+      <h2><small>02 · What's different</small>與眾不同之處</h2>
+      <div class="prose">
+        <p>空氣火箭模擬器不少，大多從「出管速度」開始算，把火箭飛出去的樣子畫得很漂亮。這一套想做的不只是模擬，而是讓學生看見科學、工程、科技在同一支火箭上怎麼互相影響。</p>
+        <p class="e">Most air-rocket simulators start from the exit speed and draw a fine trajectory. This one aims further: to show how science, engineering and technology act on the same rocket.</p>
+      </div>
+    </div>
+    <ol class="order" id="usp"></ol>
+  </section>
+
   <section class="sec" id="research">
     <div class="sechead">
-      <h2><small>02 · Research</small>什麼是研究</h2>
+      <h2><small>03 · Research</small>什麼是研究</h2>
       <div class="prose">
         <p>大學火箭團隊用一連串審查推進專案：構想、設計、發射前、飛行後，每一關都要拿出證據。這裡把它縮小成高中生做得到的版本：每個實驗走同一個研究循環，整個單元走四次審查。</p>
         <p class="e">University rocket teams move a project through reviews — concept, design, flight readiness, post-flight — and each asks for evidence. Here it is scaled to a high-school class: every experiment follows one research loop, and the unit passes four reviews.</p>
@@ -317,7 +343,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="rules">
     <div class="sechead">
-      <h2><small>03 · Limits</small>能做與不能做</h2>
+      <h2><small>04 · Limits</small>能做與不能做</h2>
       <div class="prose">
         <p>同一套技術，用途決定倫理。業餘火箭的安全規範明文規定：不朝目標發射、不朝雲裡或飛機附近發射、不裝可燃或爆炸性的酬載。這些規矩是用經驗換來的，是這門學問的一部分。</p>
         <p class="e">The same technique can serve very different ends; the use decides the ethics. Hobby-rocketry safety codes say it plainly: never at targets, into clouds or near aircraft, and no flammable or explosive payloads. The rules were learned the hard way and are part of the subject.</p>
@@ -331,7 +357,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="parts">
     <div class="sechead">
-      <h2><small>04 · Parts</small>構件</h2>
+      <h2><small>05 · Parts</small>構件</h2>
       <div class="prose">
         <p>發射台與火箭的每個構件、它的工作，以及實作時建議的規格。點名稱回到上方，在 3D 裡看它在哪裡。</p>
         <p class="e">Each part of the launcher and the rocket, what it does, and a suggested specification. Tap a name to find it in the 3D view above.</p>
@@ -342,7 +368,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="labs">
     <div class="sechead">
-      <h2><small>05 · Experiments</small>實驗一覽</h2>
+      <h2><small>06 · Experiments</small>實驗一覽</h2>
       <div class="prose">
         <p>每個實驗只改一個操作變因，其他全部固定。模擬器先替你算出趨勢，到了操場，再用同樣的變因表實測三次取平均。點任一實驗回到上方開始。</p>
         <p class="e">Each experiment changes one variable and fixes the rest. The simulator gives the trend first; on the field, use the same table and average three launches. Tap one to start it above.</p>
@@ -353,9 +379,9 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="sens">
     <div class="sechead">
-      <h2><small>06 · Sensitivity</small>參數影響對照表</h2>
+      <h2><small>07 · Sensitivity</small>參數影響對照表</h2>
       <div class="prose">
-        <p>這張表不是手寫的，是模型算出來的：每個參數各加減 20%（角度 ±10°、風速 ±2 m/s、配重 ±4 g），其他全部固定，看每個儀表變多少。箭頭是方向，顏色越深代表越敏感；∧ 表示中間有最佳值，往兩邊調都會變差。</p>
+        <p>這張表不是手寫的，是模型算出來的：每個參數各加減 20%（角度 ±10°、風速 ±2 m/s、配重 ±4 g、鼻錐空重 ±2 g、後掠 ±1.5 cm、尾翼位置 ±3 cm、配重位置 ±2 cm），其他全部固定，看每個儀表變多少。箭頭是方向，顏色越深代表越敏感；∧ 表示中間有最佳值，往兩邊調都會變差。</p>
         <p class="e">Computed, not hand-written: each parameter is moved ±20% (angle ±10°, wind ±2 m/s, nose weight ±4 g) with the rest held, and each reading's change recorded. Arrows give direction, darker means more sensitive; ∧ marks an optimum in between.</p>
       </div>
     </div>
@@ -366,7 +392,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="model">
     <div class="sechead">
-      <h2><small>07 · Model</small>物理模型</h2>
+      <h2><small>08 · Model</small>物理模型</h2>
       <div class="prose">
         <p>發射階段每 4 微秒算一次：儲氣罐當作絕熱膨脹，閥門與火箭間隙當作孔口流，管內氣體推動火箭，扣掉摩擦與重力。出管後換成飛行計算：阻力依鼻錐、箭身、尾翼估計，穩定度用 Barrowman 方法算壓力中心，穩的火箭會轉向相對氣流，不穩的會翻滾。</p>
         <p class="e">The launch is stepped every 4 µs: the tank expands adiabatically, the valve and the rocket's clearance are treated as orifices, and tube gas drives the rocket against friction and gravity. After exit a flight model takes over: drag from nose, body and fins; centre of pressure by the Barrowman method; a stable rocket turns into the relative wind, an unstable one tumbles.</p>
@@ -392,9 +418,9 @@ footer.src p { margin: 0 0 1em; }
       <p>Use pressure-rated pipe and fittings and stay under half their rating; set the relief valve below it. No one stands in front of the tube.</p>
     </div>
     <div>
-      <h2>See also · 延伸</h2>
-      <p>想深入火箭外型與彈道，可以用樟樹科技中心的<a href="https://jicts-rocketlab.netlify.app/">空氣火箭發射模擬軟體</a>做設計與放樣。兩者互補：這裡著重發射台與研究方法，那裡著重火箭設計。</p>
-      <p>For rocket shape and trajectory in depth, try the JICTS <a href="https://jicts-rocketlab.netlify.app/">air rocket simulator</a>. The two complement each other: launcher and method here, rocket design there.</p>
+      <h2>Approach · 思路</h2>
+      <p>一個模擬器好不好，不在畫面多酷，而在學生關掉它之後，能不能說出「為什麼」。所以這裡每個數字都由模型即時算出、每個參數都附上它造成的現象，並且永遠回到操場驗證。</p>
+      <p>A simulator is judged not by how it looks but by whether students can say why once it is closed. Every number here is computed live, every parameter comes with the phenomenon it causes, and everything goes back to the field.</p>
     </div>
     <div>
       <h2>Credit · 製作</h2>
@@ -414,7 +440,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /* =================== parameters =================== */
-const DEF = { chuteOn: false, chuteD: 0.30, dep: 'apo', delay: 1.2, kcal: 1, calOn: false, fcNoise: 0.3, fcHz: 20, fcN: 5, fcThr: 0.5, fcLock: 0.5, psi: 6, tankL: 0.30, tankD: 0.072, valve: 'sol', orifice: 8, stroke: 0.15, tubeOD: 0.020, gap: 0.30, angle: 60, wind: 0,
+const DEF = { noseK: 3, noseM: 3.5, balPos: 0.04, paper: 'normal', surf: 'normal', finShape: 'trap', cr: 0.05, ct: 0.025, xt: 0.025, finMat: 'card', finT: 0.5, finOff: 0, cant: 0, chuteOn: false, chuteD: 0.30, dep: 'apo', delay: 1.2, kcal: 1, calOn: false, fcNoise: 0.3, fcHz: 20, fcN: 5, fcThr: 0.5, fcLock: 0.5, psi: 6, tankL: 0.30, tankD: 0.072, valve: 'sol', orifice: 8, stroke: 0.15, tubeOD: 0.020, gap: 0.30, angle: 60, wind: 0,
   nose: 'ogive', fins: 3, span: 0.030, bodyL: 0.25, ballast: 0 };
 const P = Object.assign({}, DEF);
 const RANGES = {
@@ -427,7 +453,17 @@ const RANGES = {
   wind: [-6, 6, 0.5, v => (v > 0 ? '順風 +' : v < 0 ? '逆風 ' : '') + v.toFixed(1) + ' m/s', '風速 Wind'],
   span: [0.010, 0.060, 0.002, v => (v * 100).toFixed(1) + ' cm', '尾翼展長 Fin span'],
   bodyL: [0.15, 0.45, 0.01, v => (v * 100).toFixed(0) + ' cm', '箭身長度 Body length'],
-  ballast: [0, 20, 1, v => v.toFixed(0) + ' g', '鼻錐配重 Nose weight'],
+  ballast: [0, 20, 1, v => v.toFixed(0) + ' g', '配重 Nose weight'],
+  noseK: [1, 5, 0.1, v => v.toFixed(1) + ' D · ' + (v * geom(P).D * 100).toFixed(1) + ' cm', '鼻錐長度 Nose length'],
+  noseM: [0.5, 10, 0.5, v => v.toFixed(1) + ' g', '鼻錐空重 Nose mass'],
+  balPos: [0.005, 0.12, 0.005, v => (v * 100).toFixed(1) + ' cm', '配重位置（距鼻尖）Weight position'],
+  cr: [0.02, 0.10, 0.002, v => (v * 100).toFixed(1) + ' cm', '根弦 Root chord'],
+  ct: [0, 0.08, 0.002, v => (v * 100).toFixed(1) + ' cm', '梢弦 Tip chord'],
+  xt: [0, 0.10, 0.002, v => (v * 100).toFixed(1) + ' cm', '後掠 Sweep'],
+  finT: [0.3, 6, 0.1, v => v.toFixed(1) + ' mm', '尾翼厚度 Thickness'],
+  finOff: [0, 0.15, 0.005, v => (v * 100).toFixed(1) + ' cm', '尾翼離尾端 Fin offset'],
+  cant: [-8, 8, 0.5, v => v.toFixed(1) + '°', '黏貼偏角 Cant'],
+  tubeOD: [0.014, 0.032, 0.001, v => (v * 1000).toFixed(0) + ' mm', '發射管外徑 Tube OD'],
   chuteD: [0.10, 0.60, 0.01, v => (v * 100).toFixed(0) + ' cm', '降落傘直徑 Chute size'],
   delay: [0.2, 3.0, 0.1, v => v.toFixed(1) + ' s', '計時開傘 Timer'],
   fcNoise: [0.05, 1.5, 0.05, v => '± ' + v.toFixed(2) + ' m', '氣壓計雜訊 Noise'],
@@ -440,30 +476,51 @@ const NOSE = {
   cone: { zh: '圓錐', en: 'Cone', k: 3, m: 3.0, cg: .67, cp: .666, cd: .10 },
   ogive: { zh: '尖拱', en: 'Ogive', k: 3, m: 3.5, cg: .60, cp: .466, cd: .06 },
   ellipse: { zh: '橢圓', en: 'Ellip.', k: 2, m: 3.5, cg: .55, cp: .333, cd: .07 },
+  parab: { zh: '拋物線', en: 'Parab.', k: 3, m: 3.5, cg: .58, cp: .5, cd: .065 },
   flat: { zh: '平頭', en: 'Flat', k: 0.2, m: 1.0, cg: .5, cp: 0, cd: .50 }
 };
 
 /* =================== physics =================== */
 const GAM = 1.4, RG = 287, PA = 101325, T0 = 293, RHO = 1.2, GRAV = 9.81, PSI = 6894.76;
+const FINSHAPE = { trap: ['梯形', 'Trapezoid'], swept: ['後掠', 'Swept'], delta: ['三角', 'Delta'], clipped: ['截角三角', 'Clipped'], ellip: ['橢圓', 'Elliptical'] };
+const FINMAT = { card: ['西卡紙', 'Card', 750, 0.5], corr: ['瓦楞紙', 'Corrugated', 120, 3], foam: ['珍珠板', 'Foam board', 35, 3], balsa: ['巴沙木', 'Balsa', 150, 2], pp: ['塑膠瓦楞', 'Coroplast', 200, 3] };
+const PAPER = { thin: ['影印紙', 'Copy paper', 0.30], normal: ['西卡紙', 'Card', 0.45], thick: ['厚紙＋膠帶', 'Heavy', 0.70] };
+const SURF = { smooth: ['光滑', 'Smooth', 0.8], normal: ['一般', 'Normal', 1], rough: ['粗糙', 'Rough', 1.4], vrough: ['很粗糙', 'Very rough', 1.9] };
+function finGeom(p) {
+  const cr = p.cr, s = p.span; let ct = p.ct, xt = p.xt;
+  if (p.finShape === 'swept') { xt = Math.max(xt, cr * 0.9); }
+  else if (p.finShape === 'delta') { ct = 0; xt = cr; }
+  else if (p.finShape === 'clipped') { ct = cr * 0.35; xt = cr * 0.65; }
+  else if (p.finShape === 'ellip') { ct = 0; xt = cr * 0.5; }
+  ct = Math.min(ct, cr * 1.2);
+  const area = p.finShape === 'ellip' ? Math.PI / 4 * cr * s : (cr + ct) / 2 * s;
+  let pts;
+  if (p.finShape === 'ellip') { pts = [[0, 0]]; for (let i = 0; i <= 16; i++) { const u = i / 16, c = cr * Math.sqrt(Math.max(0, 1 - u * u)); pts.push([u * s, cr / 2 + c / 2]); } for (let i = 16; i >= 0; i--) { const u = i / 16, c = cr * Math.sqrt(Math.max(0, 1 - u * u)); pts.push([u * s, cr / 2 - c / 2]); } pts.shift(); }
+  else pts = [[0, 0], [0, cr], [s, cr - xt], [s, cr - xt - ct]];
+  return { cr, ct, xt, s, area, pts };
+}
 function geom(p) {
   const D = p.tubeOD + 2 * p.gap / 1000 + 0.0012, R = D / 2, N = NOSE[p.nose];
-  const Ln = N.k * D, Lb = p.bodyL, Ltot = Ln + Lb;
-  const cr = 0.05, ct = 0.025, xt = 0.025, s = p.span, nf = p.fins;
-  const mBody = Math.PI * D * Lb * 0.45 * 1000, mNose = N.m, mFin = (cr + ct) / 2 * s * 0.65 * 1000, mMisc = 3, mBal = p.ballast;
+  const Ln = p.nose === 'flat' ? 0.2 * D : (p.noseK || N.k) * D, Lb = p.bodyL, Ltot = Ln + Lb;
+  const fg = finGeom(p), cr = fg.cr, ct = fg.ct, xt = fg.xt, s = fg.s, nf = p.fins, off = p.finOff || 0;
+  const mat = FINMAT[p.finMat] || FINMAT.card, tF = (p.finT || mat[3]) / 1000;
+  const mBody = Math.PI * D * Lb * PAPER[p.paper || 'normal'][2] * 1000, mNose = p.nose === 'flat' ? Math.min(p.noseM, 1.5) : p.noseM, mFin = fg.area * tF * mat[2] * 1000 + 0.2, mMisc = 3, mBal = p.ballast;
   const mCh = p.chuteOn ? Math.PI * (p.chuteD / 2) ** 2 * 25 + 1.5 : 0;
   const m = mBody + mNose + mFin * nf + mMisc + mBal + mCh;
-  const xFin = Ln + Lb - cr * 0.55;
-  const cg = (mBody * (Ln + Lb / 2) + mNose * N.cg * Ln + mFin * nf * xFin + mMisc * (Ln + Lb / 2) + mBal * Math.max(0.01, 0.7 * Ln) + mCh * (Ln + 0.03)) / m;
+  const xb = Ln + Lb - cr - off, xFin = xb + cr * 0.45;
+  const xBal = clamp(p.balPos, 0.005, Ln + Lb - 0.01);
+  const cg = (mBody * (Ln + Lb / 2) + mNose * N.cg * Ln + mFin * nf * xFin + mMisc * (Ln + Lb / 2) + mBal * xBal + mCh * (Ln + 0.03)) / m;
   const lm = Math.hypot(s, xt + ct / 2 - cr / 2);
-  let cnf = (1 + R / (s + R)) * (4 * nf * (s / D) ** 2) / (1 + Math.sqrt(1 + (2 * lm / (cr + ct)) ** 2));
-  if (nf === 6) cnf *= 0.92;
-  const xb = Ln + Lb - cr;
+  let cnf = nf < 1 ? 0 : (1 + R / (s + R)) * (4 * nf * (s / D) ** 2) / (1 + Math.sqrt(1 + (2 * lm / (cr + ct)) ** 2));
+  cnf *= nf <= 4 ? 1 : nf <= 6 ? 0.92 : 0.85;
+  if (p.finShape === 'ellip') cnf *= 0.95;
   const xf = xb + xt * (cr + 2 * ct) / (3 * (cr + ct)) + ((cr + ct) - cr * ct / (cr + ct)) / 6;
   const cnn = 2, xn = N.cp * Ln;
   const cp = (cnn * xn + cnf * xf) / (cnn + cnf);
   const sm = (cp - cg) / D;
-  const cd0 = N.cd + 0.006 * (Lb / D) + 0.16 + 0.035 * nf * (s / 0.03);
-  return { D, R, Ln, Lb, Ltot, cr, ct, xt, s, nf, m: m / 1000, mg: m, cg, cp, sm, cd0, cna: cnn + cnf, Aref: Math.PI * R * R };
+  const cdN = N.cd, cdF = 0.006 * (Lb / D) * SURF[p.surf || 'normal'][2], cdB = 0.16, cdT = nf * (0.02 * fg.area / 0.0011 + 0.012 * tF / 0.002) + 0.0015 * Math.abs(p.cant || 0) * nf;
+  const cd0 = cdN + cdF + cdB + cdT;
+  return { D, R, Ln, Lb, Ltot, cr, ct, xt, s, nf, off, fg, tF, m: m / 1000, mg: m, cg, cp, sm, cd0, cdParts: [['鼻錐 nose', cdN], ['表面摩擦 skin', cdF], ['底部 base', cdB], ['尾翼 fins', cdT]], cna: cnn + cnf, Aref: Math.PI * R * R, mParts: [['箭身', mBody], ['鼻錐', mNose], ['尾翼', mFin * nf], ['配重', mBal], ['膠帶等', mMisc], ['降落傘', mCh]] };
 }
 function flow(pu, tu, pd, A) {
   if (A <= 0 || pu <= pd) return 0;
@@ -517,8 +574,8 @@ function flySim(p, L, td) {
   const wob = g.sm < 1 && !tumble ? (1 - g.sm) * 0.35 : 0;
   const va = new THREE.Vector3(), tmp = new THREE.Vector3();
   out.push([0, pos.x, pos.y, pos.z, d.x, d.y, d.z, 0]);
-  if (L.v <= 0.01) return { pts: out, apo: pos.y, range: 0, time: 0, tumble: false, vmax: 0, tApo: 0 };
-  let vmax = vel.length(), vApo = 0, tApo = 0, open = 0, vDep = null, Fsh = 0, depPos = null, vLand = 0;
+  if (L.v <= 0.01) return { pts: out, apo: pos.y, range: 0, time: 0, tumble: false, vmax: 0, tApo: 0, maxAoa: 0, rpm: 0, vApo: 0, y0: pos.y, lx: pos.x, lz: 0, vLand: 0 };
+  let maxAoa = 0, vmax = vel.length(), vApo = 0, tApo = 0, open = 0, vDep = null, Fsh = 0, depPos = null, vLand = 0;
   const Ach = Math.PI * (p.chuteD / 2) ** 2, CDch = 1.5, useCh = td != null;
   let k = 0;
   while (t < 30) {
@@ -526,7 +583,7 @@ function flySim(p, L, td) {
     if (useCh && t >= td) { if (vDep === null) { vDep = vel.length(); depPos = pos.clone(); } open = Math.min(1, (t - td) / 0.35); d.lerp(new THREE.Vector3(0, 1, 0), Math.min(1, 6 * dt)).normalize(); }
     else if (!tumble) { const w = Math.min(1, 0.9 * g.sm * sp * dt); d.lerp(tmp, w).normalize(); if (wob) { const a = Math.atan2(d.y, d.x) + wob * Math.sin(t * 22) * Math.exp(-t * 0.6) * 0.12; d.set(Math.cos(a), Math.sin(a), d.z).normalize(); } }
     else { spin += 14 * dt; d.set(Math.cos(th + spin), Math.sin(th + spin), 0.15 * Math.sin(spin * 0.7)).normalize(); }
-    const s2 = 1 - Math.pow(d.dot(tmp), 2);
+    const s2 = 1 - Math.pow(d.dot(tmp), 2); if (open === 0 && vel.y > 0 && !tumble) { const ao = Math.asin(Math.sqrt(Math.max(0, s2))) * 180 / Math.PI; if (ao > maxAoa) maxAoa = ao; }
     const cd = g.cd0 + 0.55 * (g.Ltot / g.D) * Math.max(0, s2);
     const drag = 0.5 * RHO * sp * sp * cd * g.Aref / g.m;
     let dch = 0; if (open > 0) { const f = 0.5 * RHO * sp * sp * CDch * Ach * open; dch = f / g.m; if (f > Fsh) Fsh = f; }
@@ -538,7 +595,8 @@ function flySim(p, L, td) {
   }
   pos.y = 0; out.push([t, pos.x, 0, pos.z, d.x, d.y, d.z, open]);
   const vTerm = Math.sqrt(2 * g.m * GRAV / (RHO * (CDch * Ach + g.cd0 * g.Aref)));
-  return { pts: out, apo, y0, vApo, lx: pos.x, lz: pos.z, range: Math.hypot(pos.x, pos.z), time: t, tumble: tumble && !useCh, vmax, tApo, td: useCh ? td : null, vDep, Fsh, vLand, vTerm, drift: depPos ? Math.hypot(pos.x - depPos.x, pos.z - depPos.z) : 0, depAlt: depPos ? depPos.y : null };
+  const reff = g.R + g.s * 0.6, rpm = Math.abs(Math.tan((p.cant || 0) * Math.PI / 180)) * vmax / (2 * Math.PI * reff) * 60;
+  return { maxAoa: tumble ? 90 : maxAoa, rpm, pts: out, apo, y0, vApo, lx: pos.x, lz: pos.z, range: Math.hypot(pos.x, pos.z), time: t, tumble: tumble && !useCh, vmax, tApo, td: useCh ? td : null, vDep, Fsh, vLand, vTerm, drift: depPos ? Math.hypot(pos.x - depPos.x, pos.z - depPos.z) : 0, depAlt: depPos ? depPos.y : null };
 }
 function runAll(p) {
   const L = launchSim(p); let F = flySim(p, L, null), fc = null;
@@ -705,13 +763,14 @@ function buildRocket() {
   const band = mesh(cyl(g.R * 1.01, g.R * 1.01, 0.02, 28, 1, true), M(COL.orange, { side: THREE.DoubleSide }), 'body', 0, g.Lb * 0.62, 0); ROCK.add(band);
   let ng;
   if (P.nose === 'cone') ng = new THREE.ConeGeometry(g.R, g.Ln, 28);
+  else if (P.nose === 'parab') { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(new THREE.Vector2(Math.max(g.R * (1 - u * u), 0.0002), u * g.Ln - g.Ln / 2)); } ng = new THREE.LatheGeometry(pts, 28); }
   else if (P.nose === 'flat') ng = cyl(g.R, g.R, g.Ln, 28);
   else { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; let r; if (P.nose === 'ogive') { const rho = (g.R * g.R + g.Ln * g.Ln) / (2 * g.R); const yy = u * g.Ln; r = Math.sqrt(Math.max(0, rho * rho - yy * yy)) + g.R - rho; } else r = g.R * Math.sqrt(Math.max(0, 1 - u * u)); pts.push(new THREE.Vector2(Math.max(r, 0.0002), u * g.Ln - g.Ln / 2)); } ng = new THREE.LatheGeometry(pts, 28); }
   const nose = mesh(ng, M(COL.orange, { roughness: .5 }), 'nose', 0, g.Lb + g.Ln / 2, 0); ROCK.add(nose);
-  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0, g.cr); sh.lineTo(g.s, g.cr - g.xt); sh.lineTo(g.s, g.cr - g.xt - g.ct); sh.lineTo(0, 0);
-  const fg = new THREE.ExtrudeGeometry(sh, { depth: 0.002, bevelEnabled: false }); fg.translate(0, 0, -0.001);
-  for (let i = 0; i < g.nf; i++) { const f = mesh(fg, M(COL.orange, { roughness: .6 }), 'fins'); f.position.y = 0; const a = i / g.nf * Math.PI * 2 + Math.PI / 2; f.position.x = Math.cos(a) * g.R; f.position.z = Math.sin(a) * g.R; f.rotation.y = -a; ROCK.add(f); }
-  if (P.ballast > 0) { const bh = clamp(P.ballast / 20 * 0.03, 0.006, 0.03); const b = mesh(cyl(g.R * 0.8, g.R * 0.8, bh, 16), M(COL.clay), 'ballast', 0, g.Lb + 0.3 * g.Ln * 0.5 + bh / 2 - 0.004, 0); ROCK.add(b); rockParts.ballast = b; }
+  const sh = new THREE.Shape(); g.fg.pts.forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1])); sh.closePath();
+  const tv = Math.max(0.0008, g.tF), fg = new THREE.ExtrudeGeometry(sh, { depth: tv, bevelEnabled: false }); fg.translate(0, 0, -tv / 2); fg.rotateY(0); 
+  for (let i = 0; i < g.nf; i++) { const f = mesh(fg, M(COL.orange, { roughness: .6 }), 'fins'); f.position.y = g.off; const a = i / g.nf * Math.PI * 2 + Math.PI / 2; f.position.x = Math.cos(a) * g.R; f.position.z = Math.sin(a) * g.R; f.rotation.order = 'YXZ'; f.rotation.y = -a; f.rotation.x = (P.cant || 0) * Math.PI / 180; ROCK.add(f); }
+  if (P.ballast > 0) { const bh = clamp(P.ballast / 20 * 0.03, 0.006, 0.03); const yb = clamp(g.Ltot - P.balPos, bh / 2, g.Ltot - 0.004), rb = yb > g.Lb ? Math.max(0.002, g.R * 0.8 * (1 - (yb - g.Lb) / g.Ln)) : g.R * 0.8; const b = mesh(cyl(rb, rb, bh, 16), M(COL.clay), 'ballast', 0, yb, 0); ROCK.add(b); rockParts.ballast = b; }
   /* cavity gas (shown in cutaway) */
   rockParts.body = body; rockParts.nose = nose; ROCK.userData.g = g;
   applyCut(); applyHi();
@@ -843,6 +902,7 @@ function pick(e) {
   const r = cv.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
   const hits = ray.intersectObjects(allMeshes().filter(m => { let v = m; while (v) { if (!v.visible) return false; v = v.parent; } return true; }), false);
   if (!hits.length) return; let id = hits[0].object.userData.part; if (id === 'ballast' && !PART[id]) id = 'nose';
+  if (stageI === 5) { const gid = { nose: 'g_nose', ballast: 'g_bal', body: 'g_body', fins: 'g_fins' }[id] || 'g_cond', d = document.getElementById(gid); if (d) { d.open = true; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); st.hi = ['nose', 'ballast', 'body', 'fins'].includes(id) ? id : null; applyHi(); } return; }
   if (!PART[id]) return;
   if (stageI <= 1) showPart(id); else setCap('構件 PART', PART[id].zh + ' ' + PART[id].en + ' — ' + PART[id].fn);
 }
@@ -938,7 +998,7 @@ function renderDots() {
 let lastStage = -1, chuteInit = false;
 function render() {
   if (stageI !== lastStage) { const from = lastStage; lastStage = stageI; if (stageI === 4) setCut(true); if (from === 4) setCut(false); if (stageI === 6 && !chuteInit) { chuteInit = true; P.chuteOn = true; } if (stageI >= 5 || from === 3 || stageI === 3) { st.anim = null; buildRocket(); placeRocketOnPad(); if (stageI !== 3) padView(); } }
-  renderDots(); clearTags(); dashSel = null; hideArrows();
+  renderDots(); clearTags(); dashSel = null; hideArrows(); if (!st.anim) setPhase(-1);
   $('#prev').disabled = stageI === 0 && stepI === 0;
   $('#next').textContent = stageI === LAST ? '回到開始 ↺' : '下一步 →';
   [renderSafety, renderParts, renderBuild, renderSOP, renderLab, renderShape, renderChute, renderFC, renderField][stageI]();
@@ -1070,40 +1130,6 @@ function sweepVerdict(E, sw, pr) {
   const pz = { up: '變快', same: '差不多', down: '變慢' }[pr];
   return `模擬結果：${txt}<small>你預測「${pz}」——${hit ? '和模擬一致。想一想為什麼。' : '和模擬不同。這正是實驗有價值的地方：哪個想法要修正？'}</small>`;
 }
-function renderShape() {
-  setVisible(null); st.hi = null; applyHi();
-  const g = geom(P); setCap('5 · 設計工作台 DESIGN', '重心 CG 與壓力中心 CP');
-  pb.innerHTML = `<p class="num">STAGE 5 / 8 · 設計工作台</p>
-  <details class="more" open style="margin-top:0"><summary>① 工程鏡頭 · 任務與取捨 Mission</summary><div class="in">${missionHTML()}</div></details>
-  <article class="card" id="smCard" style="margin-top:14px">${smCard(g)}</article>
-  <div class="ctl" style="margin-top:12px"><h3>鼻錐形狀 · Nose</h3><div class="seg">${Object.keys(NOSE).map(k => `<button type="button" data-nose="${k}" aria-pressed="${P.nose === k}">${NOSE[k].zh}<small>${NOSE[k].en}</small></button>`).join('')}</div>
-  <h3>尾翼片數 · Fins</h3><div class="seg">${[3, 4, 6].map(n => `<button type="button" data-fins="${n}" aria-pressed="${P.fins === n}">${n} 片</button>`).join('')}</div>
-  <h3>尺寸與重量 · Size & weight</h3>${['span', 'bodyL', 'ballast'].map(k => sliderRow(k, '')).join('')}
-  <h3>發射條件 · Conditions</h3>${['psi', 'angle', 'wind'].map(k => sliderRow(k, '')).join('')}
-  <button type="button" class="btn go" id="fireOne" style="width:100%;margin-top:10px">發射 Fire</button>
-  <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">上一發的軌跡會以灰線保留，方便比較。</p>
-  <details class="more"><summary>② 力的時間軸 Forces over time</summary><div class="in" id="tlBox">${timelineHTML()}</div></details>
-  <details class="more"><summary>③ 科學鏡頭 · 能量去哪了 Energy</summary><div class="in" id="enOut"></div></details>
-  <details class="more"><summary>④ 科技鏡頭 · 散布圈 Dispersion</summary><div class="in">${dispHTML()}</div></details>
-  <details class="more" open><summary>⑤ 設計日誌 Design log</summary><div class="in">${logHTML()}</div></details>
-  <button type="button" class="btn pri" id="tplBtn" style="width:100%;margin-top:12px">下載 1:1 放樣圖（A4）Template</button>
-  <p style="font-size:12px;color:var(--ink-3);margin:6px 0 0">依目前的鼻錐、尾翼、箭身長度產生：箭身捲紙、尾翼樣板、定位條、鼻錐展開，並標出 CG／CP 位置。</p>
-  ${dashHTML()}</div>`;
-  showCgCp(g, true); updDash(); updEnergy(); renderDisp(); updMission(); updLog();
-}
-let misT = null;
-function updShape() { const g = geom(P), c = $('#smCard'); if (c) c.innerHTML = smCard(g); showCgCp(g, false); updDashSoon(); updEnergySoon(); clearTimeout(misT); misT = setTimeout(updMission, 150); }
-let enT = null; function updEnergy() { const e = $('#enOut'); if (e) e.innerHTML = energyHTML(runAll(P)); } function updEnergySoon() { clearTimeout(enT); enT = setTimeout(updEnergy, 120); }
-function smCard(g) {
-  const smv = clamp(g.sm, -1, 5), smx = (smv + 1) / 6 * 100;
-  const verdict = g.sm < 0.5 ? ['不穩定 Unstable', '壓力中心太靠前，火箭會翻滾。加大尾翼、或在鼻錐加配重。'] : g.sm < 1 ? ['勉強 Marginal', '還不會翻滾，但飛行中會左右搖擺、浪費能量。一般建議至少 1 cal。'] : g.sm < 2 ? ['剛好 Good', '穩定，而且不會太容易被風吹得轉頭。'] : g.sm <= 4 ? ['穩定 Stable', '很穩；有風時會稍微轉向迎風。'] : ['過度穩定 Over-stable', '太穩了：遇到風會明顯轉頭迎風（風標效應），距離反而變短。'];
-  return `<h2>穩定度<span>Stability margin</span></h2>
-  <p>重心（CG，黑）要在壓力中心（CP，紅）前面。兩者的距離除以箭身直徑，叫做穩定裕度，單位是 cal。</p>
-  <div class="smbar"><i style="left:calc(${smx}% - 1px)"></i></div><div class="smlab"><span>-1</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 cal</span></div>
-  <div class="verdict"><b>${g.sm.toFixed(2)} cal · ${verdict[0]}</b><small>${verdict[1]}</small></div>
-  <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">總重 ${g.mg.toFixed(1)} g · CG 距鼻尖 ${(g.cg * 100).toFixed(1)} cm · CP ${(g.cp * 100).toFixed(1)} cm · 阻力係數 Cd ≈ ${g.cd0.toFixed(2)}</p>`;
-}
-
 /* tags for CG/CP */
 const tags = $('#tags'); let tagList = [];
 function clearTags() { tags.innerHTML = ''; tagList = []; }
@@ -1149,14 +1175,14 @@ function setCut(on) { st.cut = on; document.querySelectorAll('[data-cut]').forEa
 let trail = null, ghostLine = null;
 function fire() {
   if (st.anim && st.anim.k === 'fly') return;
-  buildRocket(); ROCK.visible = true; st.loaded = true; CHUTE.visible = false; clearDisp3D(); hideArrows();
+  buildRocket(); ROCK.visible = true; st.loaded = true; CHUTE.visible = false; clearDisp3D(); hideArrows(); clearTags();
   const res = runAll(P); st.last = res;
   if (trail) { if (ghostLine) { S.remove(ghostLine); ghostLine.geometry.dispose(); } ghostLine = trail; ghostLine.material.color.setHex(0xa39d90); ghostLine.geometry.setDrawRange(0, Infinity); }
   const pts = res.F.pts.map(p => new THREE.Vector3(p[1], p[2], p[3]));
   trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xc8452e })); trail.geometry.setDrawRange(0, 0); S.add(trail);
   st.armed && (led.material.emissive.setHex(0x22cc55));
   setGas(P.psi, 0);
-  st.anim = { k: 'launch', t: 0, res };
+  st.anim = { k: 'launch', t: 0, res }; curPhase = -1; setPhase(0);
   padView();
   $('#hud').hidden = false; ['hv', 'hh', 'hr', 'ht'].forEach(i => $('#' + i).textContent = '…');
   return res;
@@ -1171,13 +1197,13 @@ function frameFlightCam(F) {
   camTo({ tx: Math.sign(F.pts[F.pts.length - 1][1] || 1) * xmax * 0.48, ty: ymax * 0.42, tz: 0, r: span * 1.35, th: 0.12, ph: 1.42 }, 1.0);
 }
 function stepAnim(dt) {
-  const a = st.anim; if (!a) return; a.t += dt;
+  const a = st.anim; if (!a) return; a.t += dt * (a.k === 'fly' || a.k === 'launch' ? playSpeed : 1);
   if (a.k === 'load') { const k = clamp(a.t / 0.8, 0, 1); placeRocketOnPad((1 - k) * 0.25); if (k >= 1) st.anim = null; return; }
   if (a.k === 'pump') { const k = clamp(a.t / 1.6, 0, 1); setGas(a.to * k, 0); pumpRod.position.y = 0.56 + Math.sin(a.t * 12) * 0.05; pumpHandle.position.y = pumpRod.position.y + 0.06; if (k >= 1) { st.anim = null; pumpRod.position.y = 0.56; pumpHandle.position.y = 0.62; } return; }
   if (a.k === 'launch') {
     const res = a.res, L = res.L, D = 1.6, k = clamp(a.t / D, 0, 1), tt = k * L.t;
     let i = 0; while (i < L.ser.length - 1 && L.ser[i + 1][0] < tt) i++;
-    const r = L.ser[i]; setGas((r[2] - PA) / PSI, (r[3] - PA) / PSI); placeRocketOnPad(r[1]);
+    const r = L.ser[i]; setGas((r[2] - PA) / PSI, (r[3] - PA) / PSI); placeRocketOnPad(r[1]); setPhase(tt < (P.valve === 'sol' ? 0.012 : 0.1) && tt < L.t * 0.5 ? 1 : 2);
     setCap('慢動作 ×' + Math.round(D / Math.max(L.t, 1e-3)), (tt * 1000).toFixed(1) + ' ms · 管內 ' + ((r[3] - PA) / PSI).toFixed(1) + ' psi');
     if (k >= 1) {
       if (L.stuck) { st.anim = null; showHud(res); setCap('推不動 STUCK', '管內壓力推不動火箭：閥口太小、間隙漏氣太多，或套得太緊'); return; }
@@ -1192,12 +1218,13 @@ function stepAnim(dt) {
     if (p[2] <= 0.02 && i > 2) ROCK.position.y = Math.max(ROCK.position.y, 0.0);
     if (p[7] > 0) { const dn = new THREE.Vector3(p[4], p[5], p[6]).normalize(); placeChute(new THREE.Vector3(p[1], p[2], p[3]).addScaledVector(dn, g.Ltot * 0.5), p[7]); } else CHUTE.visible = false;
     trail.geometry.setDrawRange(0, i + 1);
+    setPhase(i >= pts.length - 1 ? 7 : t < 0.12 ? 3 : Math.abs(t - F.tApo) < 0.15 ? 5 : t < F.tApo ? 4 : 6);
     const tank = Math.max(0, (a.res.L.Pt - PA) / PSI); setGas(tank, 0);
     setCap('飛行中 FLIGHT', t.toFixed(2) + ' s · 高度 ' + p[2].toFixed(1) + ' m · 距離 ' + Math.hypot(p[1], p[3]).toFixed(1) + ' m');
     if (i >= pts.length - 1) { st.anim = null; showHud(a.res); setCap(F.tumble ? '翻滾落地 TUMBLED' : F.td != null ? '傘降落地 CHUTE LANDING' : '落地 LANDED', '最高 ' + F.apo.toFixed(1) + ' m · 距離 ' + F.range.toFixed(1) + ' m' + (F.td != null ? ' · 落地 ' + F.vLand.toFixed(1) + ' m/s' : '')); if (CHUTE.visible) { canopy.scale.y *= 0.25; } if (stageI === 3) renderSOP(); if (stageI === 5) { const tb = $('#tlBox'); if (tb) tb.innerHTML = timelineHTML(); } }
   }
 }
-function resetPad() { st.anim = null; CHUTE.visible = false; clearDisp3D(); hideArrows(); buildRocket(); placeRocketOnPad(); padView(); setGas(0, 0); clearTags(); if (stageI === 5) showCgCp(geom(P)); }
+function resetPad() { setPhase(-1); st.anim = null; CHUTE.visible = false; clearDisp3D(); hideArrows(); buildRocket(); placeRocketOnPad(); padView(); setGas(0, 0); clearTags(); if (stageI === 5) showCgCp(geom(P)); }
 
 /* =================== dashboard & sensitivity =================== */
 const MET = [
@@ -1212,11 +1239,13 @@ const MET = [
   { k: 'apo', zh: '最高點', en: 'Apogee', u: 'm', d: 1, f: r => r.F.apo, part: 'nose', def: '軌跡的最高高度，從地面算起。比高時看它。' },
   { k: 'rng', zh: '距離', en: 'Range', u: 'm', d: 1, f: r => r.F.range, part: 'nose', def: '落地點到發射台的水平距離。比遠時看它。' },
   { k: 'tof', zh: '滯空時間', en: 'Flight time', u: 's', d: 2, f: r => r.F.time, part: 'nose', def: '從出管到落地的時間。' },
+  { k: 'aoa', zh: '最大攻角', en: 'Max AoA', u: '°', d: 1, f: r => r.F.maxAoa, part: 'fins', def: '爬升時火箭軸線和相對氣流的最大夾角。越小代表飛得越「正」；太大表示在搖擺或被風吹偏，會浪費能量。' },
+  { k: 'rpm', zh: '自旋轉速', en: 'Spin', u: 'rpm', d: 0, f: r => r.F.rpm, part: 'fins', def: '尾翼黏貼偏角造成的自旋。自旋不增加穩定度，但能把製作的不對稱平均掉。' },
   { k: 'sm', g: '火箭 ROCKET', zh: '穩定裕度', en: 'Stability', u: 'cal', d: 2, f: r => r.L.g.sm, part: 'fins', def: '壓力中心在重心後方幾個箭身直徑。1–2 cal 剛好；小於 0.5 會翻滾；太大會迎風轉頭。', eq: 'SM = (X_CP − X_CG) ÷ D' },
   { k: 'cd', zh: '阻力係數', en: 'Drag coeff.', u: '', d: 2, f: r => r.L.g.cd0, part: 'nose', def: '外形造成空氣阻力的程度，鼻錐形狀、箭身長度、尾翼片數與大小都會影響。', eq: 'F阻 = ½ ρ v² Cd A' },
   { k: 'mass', zh: '總重', en: 'Mass', u: 'g', d: 1, f: r => r.L.g.mg, part: 'body', def: '整支火箭的重量。越輕出管越快，但也越容易被阻力和風拖慢。' }
 ];
-const SENS = [['psi', 'r', 0.2, '發射台'], ['tankL', 'r', 0.2], ['orifice', 'r', 0.2], ['stroke', 'r', 0.2], ['gap', 'r', 0.2], ['angle', 'a', 10, '發射條件'], ['wind', 'a', 2], ['span', 'r', 0.2, '火箭'], ['bodyL', 'r', 0.2], ['ballast', 'a', 4]];
+const SENS = [['psi', 'r', 0.2, '發射台'], ['tankL', 'r', 0.2], ['orifice', 'r', 0.2], ['stroke', 'r', 0.2], ['gap', 'r', 0.2], ['angle', 'a', 10, '發射條件'], ['wind', 'a', 2], ['span', 'r', 0.2, '火箭'], ['cr', 'r', 0.2], ['xt', 'a', 0.015], ['finOff', 'a', 0.03], ['bodyL', 'r', 0.2], ['noseM', 'a', 2], ['ballast', 'a', 4], ['balPos', 'a', 0.02]];
 function fixQ(q) { if (q.stroke > q.bodyL - 0.03) q.bodyL = q.stroke + 0.03; return q; }
 function sensOf(base) {
   const r0 = runAll(base), m0 = MET.map(m => m.f(r0)), out = [];
@@ -1240,7 +1269,7 @@ function renderSensTable(base) {
   let h = `<thead><tr><th>參數 ＼ 儀表</th>${MET.map(m => `<th>${esc(m.zh)}<small>${esc(m.u)}</small></th>`).join('')}</tr></thead><tbody>`;
   h += `<tr><td style="font:400 11px var(--mono);color:var(--ink-3)">目前值 now</td>${S.m0.map((v, i) => `<td style="color:var(--ink-3);font-size:11.5px">${v.toFixed(MET[i].d)}</td>`).join('')}</tr>`;
   SENS.forEach((sp, j) => { if (sp[3]) h += `<tr class="grp"><td colspan="${MET.length + 1}">${esc(sp[3])}</td></tr>`;
-    h += `<tr><td>${esc(RANGES[sp[0]][4].split(' ')[0])}<small style="display:block;font:400 10.5px var(--mono);color:var(--ink-3)">${sp[1] === 'r' ? '±20%' : '±' + sp[2] + (sp[0] === 'angle' ? '°' : sp[0] === 'wind' ? ' m/s' : ' g')} · ${esc(RANGES[sp[0]][3](base[sp[0]]).split(' ·')[0])}</small></td>${S.out[j].map(c => `<td class="c${c.s}">${arrow(c)}</td>`).join('')}</tr>`; });
+    h += `<tr><td>${esc(RANGES[sp[0]][4].split(' ')[0])}<small style="display:block;font:400 10.5px var(--mono);color:var(--ink-3)">${sp[1] === 'r' ? '±20%' : ['xt', 'finOff', 'balPos'].includes(sp[0]) ? '±' + (sp[2] * 100).toFixed(1) + ' cm' : '±' + sp[2] + (sp[0] === 'angle' ? '°' : sp[0] === 'wind' ? ' m/s' : ' g')} · ${esc(RANGES[sp[0]][3](base[sp[0]]).split(' ·')[0])}</small></td>${S.out[j].map(c => `<td class="c${c.s}">${arrow(c)}</td>`).join('')}</tr>`; });
   $('#sensTbl').innerHTML = h + '</tbody>';
   $('#sensBase').textContent = '基準：' + P.psi + ' psi、' + (P.tankL * 100).toFixed(0) + ' cm 罐、' + NOSE[P.nose].zh + '鼻錐、' + P.fins + ' 片尾翼';
 }
@@ -1281,16 +1310,16 @@ function templateSVGs() {
       const mark = (pos, lab, cls) => { const yy = pos - y0; if (yy < 0 || yy > H) return ''; return `<line x1="${x}" y1="${y + 8 + yy}" x2="${x + W - 10}" y2="${y + 8 + yy}" class="${cls}"/><text x="${x + 3}" y="${y + 8 + yy - 1.5}" class="s ${cls}t">${lab}</text>`; };
       o += mark(mm(g.cg - g.Ln), '⊗ CG 重心（距箭身頂 ' + f1(mm(g.cg - g.Ln)) + ' mm）', 'cg');
       o += mark(mm(g.cp - g.Ln), '◉ CP 壓力中心（' + f1(mm(g.cp - g.Ln)) + ' mm）', 'cp');
-      o += mark(Lb - mm(g.cr), '↓ 尾翼前緣 fin leading edge', 'fold');
+      o += mark(Lb - mm(g.cr + g.off), '↓ 尾翼前緣 fin leading edge', 'fold'); if (g.off > 0) o += mark(Lb - mm(g.off), '↓ 尾翼後緣 fin trailing edge', 'fold');
       if (k === 0) o += `<text x="${x + 3}" y="${y + 8 + 6}" class="s">↑ 頂端（接鼻錐）top</text>`;
       if (k === nPc - 1) o += `<text x="${x + 3}" y="${y + 8 + H - 2}" class="s">↓ 底端 tail</text>`;
       return o; } });
   }
   /* fin template with glue tab */
-  const cr = mm(g.cr), ct = mm(g.ct), xt = mm(g.xt), sp = mm(g.s), tab = 6;
-  items.push({ w: sp + tab + 4, h: cr + 14, draw: (x, y) => { const X = x + tab, Y = y + 10;
+  const cr = mm(g.cr), ct = mm(g.ct), xt = mm(g.xt), sp = mm(g.s), tab = 6, ext = Math.max(0, mm(g.xt + g.ct - g.cr));
+  items.push({ w: sp + tab + 4, h: cr + ext + 14, draw: (x, y) => { const X = x + tab, Y = y + 10 + ext;
     return `<text x="${x}" y="${y + 5}" class="t">尾翼 Fin × ${g.nf} 片</text>
-    <polygon points="${X},${Y} ${X},${Y + cr} ${X + sp},${Y + cr - xt} ${X + sp},${Y + cr - xt - ct}" class="cut" transform="translate(0 0)"/>
+    <polygon points="${g.fg.pts.map(q => (X + q[0] * 1000).toFixed(2) + ',' + (Y + q[1] * 1000 ).toFixed(2)).join(' ')}" class="cut"/>
     <polygon points="${X},${Y} ${X - tab},${Y + 3} ${X - tab},${Y + cr - 3} ${X},${Y + cr}" class="cut"/><line x1="${X}" y1="${Y}" x2="${X}" y2="${Y + cr}" class="fold"/>
     <text x="${X + 2}" y="${Y + cr + 3.5}" class="s">展長 ${f1(sp)} · 根 ${f1(cr)} · 梢 ${f1(ct)}</text><text x="${X + 2}" y="${Y + 3.5}" class="s">↑ 尾端 tail</text><text x="${X + 2}" y="${Y + cr - 1.5}" class="s">↓ 朝鼻錐 front</text><text x="${X - tab + 1}" y="${Y + cr / 2}" class="s" transform="rotate(-90 ${X - tab + 3.5} ${Y + cr / 2})">黏貼</text>`; } });
   /* fin position strip */
@@ -1324,7 +1353,7 @@ function templateSVGs() {
   items.sort((a, b) => b.h - a.h);
   for (const it of items) { if (cx + it.w > PW - M) { cx = M; cy += rowH + 6; rowH = 0; } if (cy + it.h > PH - M && pages[pages.length - 1].length) { pages.push([]); cx = M; cy = top; rowH = 0; } pages[pages.length - 1].push(it.draw(cx, cy)); cx += it.w + 6; rowH = Math.max(rowH, it.h); }
   const head = (i) => `<text x="${M}" y="14" class="h">空氣火箭放樣圖 · Air Rocket Lab 1:1</text><text x="${PW - M}" y="14" class="s" text-anchor="end">tosaint.com · Work 019 · 第 ${i + 1}/${pages.length} 頁</text>
-    <text x="${M}" y="20.5" class="s">鼻錐 ${NOSE[P.nose].zh}　尾翼 ${g.nf} 片（展長 ${f1(sp)} mm）　箭身 ${f1(Lb)} mm　外徑 ${f1(Dout)} mm　配重 ${P.ballast} g（放鼻錐底部）　總重約 ${g.mg.toFixed(0)} g　穩定裕度 ${g.sm.toFixed(2)} cal</text>
+    <text x="${M}" y="20.5" class="s">鼻錐 ${NOSE[P.nose].zh}　尾翼 ${g.nf} 片（展長 ${f1(sp)} mm）　箭身 ${f1(Lb)} mm　外徑 ${f1(Dout)} mm　配重 ${P.ballast} g（距鼻尖 ${f1(mm(P.balPos))} mm）　尾翼 ${FINSHAPE[P.finShape][0]}、${FINMAT[P.finMat][0]} ${P.finT} mm${P.cant ? '、偏角 ' + P.cant + '°' : ''}　總重約 ${g.mg.toFixed(0)} g　穩定裕度 ${g.sm.toFixed(2)} cal</text>
     <text x="${M}" y="25.5" class="s">發射管外徑 ${f1(mm(P.tubeOD))} mm，箭身先在發射管上墊紙捲出間隙 ${P.gap.toFixed(2)} mm。實線剪、虛線摺、灰色是黏貼邊。CG／CP 線用來檢查：做好後在 CG 線用手指平衡。</text>
     <line x1="${PW - M - 100}" y1="29" x2="${PW - M}" y2="29" stroke="#000" stroke-width=".4"/><line x1="${PW - M - 100}" y1="27.5" x2="${PW - M - 100}" y2="30.5" stroke="#000" stroke-width=".4"/><line x1="${PW - M}" y1="27.5" x2="${PW - M}" y2="30.5" stroke="#000" stroke-width=".4"/><text x="${PW - M - 50}" y="32.6" class="s" text-anchor="middle">印出後量這條應為 100 mm（列印選「實際大小 100%」）</text>`;
   const css = `<style>.cut{fill:none;stroke:#000;stroke-width:.35}.fold{fill:none;stroke:#000;stroke-width:.3;stroke-dasharray:2 1.5}.tab{fill:#ddd;stroke:#000;stroke-width:.3}.cg{stroke:#000;stroke-width:.35;stroke-dasharray:4 1 1 1}.cp{stroke:#c8452e;stroke-width:.35;stroke-dasharray:4 1}.cpt{fill:#c8452e}.t{font:500 3.6px sans-serif}.h{font:500 5px sans-serif}.s{font:400 2.6px sans-serif}</style>`;
@@ -1364,7 +1393,7 @@ function jitter(base, sig, r, only) {
   const q = Object.assign({}, base);
   if (on('psi')) q.psi = Math.max(0.5, q.psi + N() * sig.psi);
   if (on('angle')) q.angle = clamp(q.angle + N() * sig.angle, 20, 90);
-  if (on('yaw')) q.yaw = N() * sig.yaw;
+  if (on('yaw')) q.yaw = N() * sig.yaw / (1 + Math.abs(base.cant || 0) / 2);
   if (on('gap')) q.gap = Math.max(0.04, q.gap + N() * sig.gap);
   if (on('mass')) q.ballast = Math.max(0, q.ballast + N() * sig.mass);
   if (on('gust')) { q.wind = q.wind + N() * gust; q.windZ = N() * gust; }
@@ -1515,6 +1544,172 @@ function saveDesign() {
   const r = runAll(P), m = {}; DMET.forEach(d => m[d[0]] = d[3](r));
   DLOG.push({ why, p: Object.fromEntries(PKEYS.map(k => [k, P[k]])), m, tr: r.F.pts.filter((_, i) => i % 3 === 0).map(p => [+Math.hypot(p[1], p[3]).toFixed(2), +p[2].toFixed(2)]) });
   saveD(); renderShape();
+}
+
+/* =================== phenomenon cards =================== */
+const PHEN = {
+  nose: ['科學', '鼻錐負責切開空氣。在十幾 m/s 的低速下，尖拱、橢圓、拋物線、圓錐差別不大；真正差很多的是「平頭」，阻力大約多出一倍，壓力中心也往前。', '「鼻錐越尖越好」——在這個速度下，尖不尖影響很小，有沒有鼻錐才是關鍵。', '做兩支只差鼻錐的火箭，各發三次比距離。', v => v === 'flat' ? 'ogive' : 'flat'],
+  noseK: ['科學', '鼻錐變長，表面積和重量增加；鼻錐本身的壓力中心往後移一點。整體穩定度變化不大，阻力略增。', '「鼻錐長＝更流線＝飛更遠」——太長反而更重、摩擦更多。', '量鼻錐長度與總重，比較兩支的落點。', v => v > 3 ? v * 0.6 : v * 1.6],
+  noseM: ['工程', '鼻錐在最前面，加重會把重心往前拉，穩定度上升；但總重增加，出管速度、高度、距離都會下降。這是「穩定」和「飛高」最直接的取捨。', '「越重越穩，所以越重越好」——穩夠了（約 1–2 cal）就好，多的重量只會讓它飛不遠。', '用手指在 CG 線上平衡，確認重心位置。', v => v + 3],
+  ballast: ['工程', '配重和鼻錐空重一樣：重心往前、穩定度上升，但每多 1 公克都要從出管速度裡扣。', '「配重是作弊」——它是調整重心最便宜的工具，真火箭也這樣做。', '黏土秤重後塞進鼻錐，比較加之前與之後的飛行姿態。', v => v + 5],
+  balPos: ['科學', '同樣的重量放得越前面，重心移動越多——這是槓桿原理。所以配重要放在鼻尖，不是放在箭身中間。', '「重量一樣，放哪裡都一樣」——位置比重量更重要。', '同一塊黏土分別放在鼻尖與箭身中段，用手指找平衡點並量距離。', v => v > 0.03 ? 0.01 : 0.07],
+  bodyL: ['工程', '箭身變長，尾翼離重心更遠、穩定度通常上升；但紙更多、重量與表面摩擦增加，管內空腔變大也浪費一點氣。', '「越長越穩所以越長越好」——太長太重，高度會掉。', '做 20 cm 和 35 cm 兩支，其他相同。', v => v > 0.28 ? v - 0.08 : v + 0.08],
+  paper: ['科技', '紙越厚越重，出管越慢；但比較硬、比較耐摔，可以多飛幾次。材料的選擇就是性能和耐用度的取捨。', '「越輕越好」——太薄的紙一摔就扁，數據就不能比了。', '秤箭身重量，記錄每次落地後有沒有變形。', v => v === 'thin' ? 'thick' : 'thin'],
+  surf: ['科技', '表面越粗糙，空氣的摩擦阻力越大。不過在這個速度下，摩擦只占總阻力的一小部分。', '「打磨光滑會飛遠很多」——效果存在但很小，先把外型和重量做好。', '同一支火箭貼一層光滑膠帶前後各發三次。', v => v === 'vrough' ? 'smooth' : 'vrough'],
+  tubeOD: ['工程', '管徑越粗，空氣推的面積越大，推力上升；但每推一段需要的空氣也越多，罐內壓力掉得更快，火箭本身也變粗、阻力變大。', '「管越粗推力越大，所以越粗越好」——推力大不等於飛得遠。', '換兩種管徑的發射管，箭身各自捲在管上做。', v => v > 0.022 ? v - 0.004 : v + 0.004],
+  finShape: ['科學', '面積差不多時，外型改變的是壓力中心的位置：後掠讓 CP 往後（更穩），三角形面積小、比較輕。外型也決定好不好做、落地會不會折斷。', '「三角翼一定最帥最好」——好不好看和好不好飛是兩回事。', '剪兩種外型、同樣面積的尾翼，比較穩定度與落地損壞。', v => v === 'swept' ? 'delta' : 'swept'],
+  fins: ['工程', '片數越多，穩定度上升，但阻力和重量也一起上升（每片都會互相干擾，效果遞減）。3～4 片通常最平衡；2 片只在一個平面上穩定。', '「片數加倍，穩定度就加倍」——互相干擾，效果會打折。', '做 3 片與 4 片各一支，比較穩定度和距離。', v => v === 4 ? 3 : 4],
+  finMat: ['科技', '材料決定尾翼的重量與強度。尾巴重會把重心往後拉，穩定度反而下降；珍珠板厚但很輕，西卡紙薄但比較重。', '「越硬越好」——硬但重的材料會讓穩定度變差。', '秤一片尾翼的重量，換材料比較。', v => v === 'foam' ? 'card' : 'foam'],
+  span: ['科學', '展長是影響穩定度最大的一項：翼伸出箭身越遠，越能吃到乾淨的氣流，壓力中心往後移；但迎風面積變大，阻力也上升。', '「展長越大越好」——穩過頭會迎風轉頭，阻力也會吃掉距離。', '做兩組展長不同的尾翼，在有風時比較飛行姿態。', v => v > 0.035 ? v - 0.015 : v + 0.015],
+  cr: ['科學', '根弦是尾翼黏在箭身上的長度。加長等於把尾翼往前長，壓力中心跟著往前移，穩定度反而可能下降。', '「尾翼變大一定更穩」——往前長的那一部分會讓 CP 往前。', '做兩種根弦，量 CG、算 CP，比較裕度。', v => v > 0.06 ? v - 0.025 : v + 0.025],
+  ct: ['科學', '翼梢加寬，面積增加，壓力中心略往後，穩定度小幅上升。', '「梢弦不重要」——它影響面積和重量。', '剪兩種翼梢寬度比較。', v => v > 0.03 ? v - 0.02 : v + 0.02],
+  xt: ['科學', '後掠讓翼梢往後退，壓力中心跟著往後，穩定度上升，幾乎不增加阻力；但退太多翼梢會超出尾端，落地容易折斷。', '「後掠只是好看」——它是增加穩定度最「便宜」的方法之一。', '比較直翼與後掠翼的穩定度和落地損壞。', v => v > 0.03 ? 0.005 : 0.06],
+  finT: ['科技', '厚度主要影響重量和邊緣阻力。薄的西卡紙容易彎、厚的瓦楞紙比較硬但重。', '「越厚越堅固所以越好」——厚度和重量要一起看。', '用游標卡尺量厚度，秤重。', v => v > 2 ? 0.5 : 3],
+  finOff: ['工程', '尾翼往前貼（沒有貼到最尾端），壓力中心往前移，穩定度下降。這是學生最常見的製作誤差之一。', '「尾翼貼在哪都差不多」——差 3 公分，裕度可能差 1 cal 以上。', '用定位條把尾翼後緣對齊箭身尾端。', v => v > 0.02 ? 0 : 0.05],
+  cant: ['科技', '尾翼歪一點點黏，火箭會自旋。自旋不會增加穩定裕度，但能把製作上的不對稱「平均掉」，落點散布會變小（到 ④ 散布圈驗證）；代價是阻力略增。', '「偏角讓火箭更穩」——它讓火箭更「一致」，不是更穩。', '用治具黏出固定偏角，比較 10 發的落點散布。', v => v === 0 ? 4 : 0],
+  psi: ['科學', '壓力越大，罐內存的能量越多，出管速度上升，但不是成正比。壓力大時，設計好壞的差異會被掩蓋——所以先用低壓做實驗。', '「壓力加倍，距離加倍」——不是線性的，還有阻力。', '同一支火箭用 4、6、8 psi 各發三次。', v => v > 8 ? v - 4 : v + 4],
+  angle: ['科學', '角度決定高度和距離怎麼分配。沒有阻力時 45° 最遠；有阻力、又從發射台上方出發時，最遠的角度會偏離 45°。', '「45° 一定最遠」——那是理想狀況。', '用量角弧板 40°、45°、50°、55° 各發三次。', v => v > 50 ? 40 : 60],
+  wind: ['科學', '穩定的火箭會把頭轉向風來的方向（風標效應），越穩轉得越明顯；逆風距離縮短，順風略增。', '「越穩越不怕風」——太穩反而更會迎風轉頭。', '看風旗，記錄風向和落點偏移。', v => v === 0 ? -4 : 0],
+  tankL: ['科學', '罐子越大，推火箭的這幾十毫秒裡壓力掉得越少，所以越快；但大到一定程度就報酬遞減。', '「罐子越大越好」——效率其實會下降。', '換長短不同的儲氣罐。', v => v > 0.3 ? v - 0.15 : v + 0.15],
+  orifice: ['工程', '閥口越小，空氣越來不及進入發射管，火箭已經跑掉了——閥門常常是整台發射台的瓶頸。', '「閥只是開關，大小沒差」——它決定了效率。', '比較電磁閥與手轉球閥。', v => v > 6 ? v - 4 : v + 4],
+  stroke: ['工程', '發射管越長，推的距離越長；但管內空間變大、壓力一直掉，摩擦也一直在，太長反而沒好處。', '「管越長推越久越好」——小罐子配長管會越推越無力。', '同一支火箭換 10、20、30 cm 的管子。', v => v > 0.2 ? v - 0.1 : v + 0.1],
+  gap: ['工程', '太緊，摩擦吃掉推力；太鬆，空氣從縫隙漏掉。中間有一個最好的間隙。', '「越緊越不漏氣，所以越好」——緊到推不動就沒意義了。', '在發射管上墊不同層數的紙再捲箭身。', v => v > 0.3 ? 0.1 : 0.7]
+};
+const PHM = [['sm', '穩定', 'cal', r => r.L.g.sm, 2], ['v0', '出管', 'm/s', r => r.L.v, 1], ['apo', '最高', 'm', r => r.F.apo, 2], ['rng', '距離', 'm', r => r.F.range, 1], ['mg', '總重', 'g', r => r.L.g.mg, 1], ['cd', 'Cd', '', r => r.L.g.cd0, 2]];
+const fmtV = (k, v) => RANGES[k] ? RANGES[k][3](v).split(' ·')[0] : k === 'nose' ? NOSE[v].zh : k === 'finShape' ? FINSHAPE[v][0] : k === 'finMat' ? FINMAT[v][0] : k === 'paper' ? PAPER[v][0] : k === 'surf' ? SURF[v][0] : k === 'fins' ? v + ' 片' : String(v);
+function phenCard(k) {
+  const E = PHEN[k]; let v2 = E[4](P[k]); if (RANGES[k]) v2 = clamp(v2, RANGES[k][0], RANGES[k][1]);
+  const extra = k === 'finMat' ? { finT: FINMAT[v2][3] } : {};
+  const r1 = runAll(P), r2 = runAll(fixQ(Object.assign({}, P, { [k]: v2 }, extra)));
+  const rows = PHM.map(m => { const a = m[3](r1), b = m[3](r2), rel = Math.abs(b - a) / Math.max(Math.abs(a), 1e-6); return { m, a, b, rel }; }).filter(x => x.rel > 0.01);
+  return `<div class="dinfo" style="margin:4px 0 8px"><span style="font:400 10.5px var(--mono);letter-spacing:.1em;color:var(--accent)">${E[0]} · 現象</span><br>${esc(E[1])}
+  <div style="margin-top:6px;font:400 11px var(--mono);letter-spacing:.08em;color:var(--ink-3)">模型即時算：${esc(fmtV(k, P[k]))} → ${esc(fmtV(k, v2))}</div>
+  ${rows.length ? `<div style="display:grid;grid-template-columns:auto 1fr;gap:0 10px;font:400 12px var(--mono)">${rows.map(x => `<span>${x.m[1]}</span><span>${x.a.toFixed(x.m[4])} → <b>${x.b.toFixed(x.m[4])}</b> ${x.b > x.a ? '↑' : '↓'} ${x.m[2]}</span>`).join('')}</div>` : '<div style="font-size:12px">在目前的設計下，幾乎沒有變化（都小於 1%）。</div>'}
+  <div style="margin-top:6px"><b style="font-weight:500">常見誤解</b>：${esc(E[2])}</div><div><b style="font-weight:500">到操場驗證</b>：${esc(E[3])}</div></div>`;
+}
+const qm = k => PHEN[k] ? `<button type="button" class="qm" data-ph="${k}" aria-label="說明">?</button>` : '';
+function segRow(k, label, opts) { return `<div class="row"><span>${label} ${qm(k)}</span></div><div class="seg" style="margin-bottom:6px">${opts.map(o => `<button type="button" data-set="${k}" data-val="${o[0]}" aria-pressed="${String(P[k]) === String(o[0])}">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</button>`).join('')}</div><div id="ph_${k}"></div>`; }
+
+/* =================== automatic design =================== */
+let auto = { goal: 'range', target: 12, minSM: 1.5, nose: 'any', fins: 'any', angle: 'fixed', res: null, busy: false };
+function autoHTML() {
+  const A = auto;
+  return `<p style="font-size:12.5px;color:var(--ink-2);margin:0 0 8px">設定目標和規則，電腦會試 300 組設計。它不是比較聰明，只是試得比較多——這就是「最佳化」。重點是看它選的設計和你的差在哪、為什麼。</p>
+  <div class="seg" style="margin-bottom:6px"><button type="button" data-ag="range" aria-pressed="${A.goal === 'range'}">目標距離</button><button type="button" data-ag="apo" aria-pressed="${A.goal === 'apo'}">目標高度</button></div>
+  <div class="row"><span>目標 Target</span><output id="o_at">${A.target.toFixed(1)} m</output></div><input type="range" id="atgt" min="2" max="30" step="0.5" value="${A.target}">
+  <div class="row"><span>最低穩定裕度</span></div><div class="seg" style="margin-bottom:6px">${[1, 1.5, 2].map(v => `<button type="button" data-asm="${v}" aria-pressed="${A.minSM === v}">${v.toFixed(1)} cal</button>`).join('')}</div>
+  <div class="row"><span>鼻錐</span></div><div class="seg" style="margin-bottom:6px">${[['any', '不限'], ['ogive', '尖拱'], ['cone', '圓錐']].map(o => `<button type="button" data-anose="${o[0]}" aria-pressed="${A.nose === o[0]}">${o[1]}</button>`).join('')}</div>
+  <div class="row"><span>尾翼片數</span></div><div class="seg" style="margin-bottom:6px">${[['any', '3 或 4'], ['3', '3 片'], ['4', '4 片']].map(o => `<button type="button" data-afin="${o[0]}" aria-pressed="${A.fins === o[0]}">${o[1]}</button>`).join('')}</div>
+  <div class="row"><span>發射角度</span></div><div class="seg" style="margin-bottom:6px"><button type="button" data-aang="fixed" aria-pressed="${A.angle === 'fixed'}">固定 ${P.angle}°</button><button type="button" data-aang="auto" aria-pressed="${A.angle === 'auto'}">也讓電腦選</button></div>
+  <p style="font-size:12px;color:var(--ink-3);margin:2px 0 6px">氣壓 ${P.psi} psi、風 ${P.wind} m/s、${P.chuteOn ? '有' : '沒有'}降落傘、總重 ≤ 30 g。</p>
+  <button type="button" class="btn go" id="autoRun" style="width:100%">搜尋 300 組設計 Search</button><div id="autoOut"></div>`;
+}
+function randDesign(r, base) {
+  const pk = a => a[Math.floor(r() * a.length)], q = Object.assign({}, base);
+  q.nose = auto.nose === 'any' ? pk(['ogive', 'cone', 'ellipse', 'parab']) : auto.nose;
+  q.noseK = +(2 + r() * 2.5).toFixed(1); q.noseM = +(2 + r() * 4).toFixed(1); q.ballast = Math.round(r() * 14); q.balPos = +(0.01 + r() * 0.04).toFixed(3);
+  q.bodyL = +Math.max(base.stroke + 0.03, 0.18 + r() * 0.22).toFixed(2);
+  q.finShape = pk(['trap', 'clipped', 'delta', 'swept']); q.fins = auto.fins === 'any' ? pk([3, 4]) : +auto.fins;
+  q.cr = +(0.035 + r() * 0.045).toFixed(3); q.ct = +(q.cr * (0.2 + r() * 0.6)).toFixed(3); q.xt = +(q.cr * (0.2 + r() * 0.8)).toFixed(3); q.span = +(0.02 + r() * 0.04).toFixed(3); q.finOff = 0; q.cant = 0;
+  if (auto.angle === 'auto') q.angle = Math.round(30 + r() * 50);
+  return q;
+}
+const AKEYS = ['nose', 'noseK', 'noseM', 'ballast', 'balPos', 'bodyL', 'finShape', 'fins', 'cr', 'ct', 'xt', 'span', 'finOff', 'cant', 'angle'];
+function runAuto() {
+  if (auto.busy) return; auto.busy = true; const r = rng(Date.now() % 100000), all = []; let n = 0; const out = $('#autoOut');
+  const step = () => {
+    for (let k = 0; k < 15 && n < 300; k++, n++) {
+      const q = randDesign(r, P), res = runAll(q), g = res.L.g, mtr = auto.goal === 'apo' ? res.F.apo : res.F.range;
+      all.push({ q, sm: g.sm, mg: g.mg, mtr, ok: g.sm >= auto.minSM && g.sm <= 5 && g.mg <= 30 && !res.F.tumble && !res.L.stuck, err: Math.abs(mtr - auto.target) });
+    }
+    if (out) out.innerHTML = `<p style="font:400 12px var(--mono);color:var(--ink-3);margin:8px 0 0">已試 ${n} / 300…</p>`;
+    if (n < 300) setTimeout(step, 0); else { auto.busy = false; finishAuto(all); }
+  };
+  step();
+}
+function finishAuto(all) {
+  const ok = all.filter(d => d.ok); const out = $('#autoOut'); if (!out) return;
+  if (!ok.length) { out.innerHTML = '<div class="verdict">300 組裡沒有一組符合規則。試著降低最低穩定裕度，或改變目標。</div>'; return; }
+  ok.sort((a, b) => a.err - b.err); const best = ok[0], tol = Math.max(auto.target * 0.1, best.err * 1.5), near = ok.filter(d => d.err <= tol);
+  const stable = near.slice().sort((a, b) => b.sm - a.sm).find(d => d.sm <= 4) || near[0], light = near.slice().sort((a, b) => a.mg - b.mg)[0];
+  auto.res = { all, picks: [['最接近目標', 'Closest', best], ['最穩', 'Most stable', stable], ['最輕', 'Lightest', light]] };
+  const card = (p, i) => { const d = p[2], q = d.q; return `<div class="dinfo" style="margin-top:6px"><h4>${p[0]}<small>${p[1]} · ${d.mtr.toFixed(1)} m（差 ${d.err.toFixed(2)} m）</small></h4>
+    ${NOSE[q.nose].zh}鼻錐 ${(q.noseK * geom(q).D * 100).toFixed(1)} cm · 箭身 ${(q.bodyL * 100).toFixed(0)} cm · ${FINSHAPE[q.finShape][0]}尾翼 ${q.fins} 片（展長 ${(q.span * 100).toFixed(1)}、根弦 ${(q.cr * 100).toFixed(1)} cm）· 配重 ${q.ballast} g${auto.angle === 'auto' ? ' · 角度 ' + q.angle + '°' : ''}<br>
+    <span style="font:400 11.5px var(--mono)">穩定 ${d.sm.toFixed(2)} cal · 總重 ${d.mg.toFixed(1)} g</span>
+    <button type="button" class="btn" data-apply="${i}" style="display:block;width:100%;margin-top:6px;min-height:32px">套用這個設計 Apply</button></div>`; };
+  out.innerHTML = `<canvas class="plot" id="autoPlot" style="height:170px"></canvas><p style="font-size:12px;color:var(--ink-3);margin:4px 0 0">${all.length} 組中有 ${ok.length} 組符合規則（實心點）。橫軸穩定度、縱軸${auto.goal === 'apo' ? '高度' : '距離'}，紅線是目標。</p>${auto.res.picks.map(card).join('')}
+  <div class="blk info" style="margin-top:8px"><b>想一想 · THINK</b>三個推薦都接近目標，卻長得不一樣——代表「達成目標」的設計不只一種。你會選哪一個？做起來最容易、最耐摔的是哪一個？這就是工程判斷。</div>`;
+  const c = $('#autoPlot'), { x, w, h, cs } = plotBase(c);
+  const sx = all.map(d => clamp(d.sm, -1, 6)), my = Math.max(auto.target * 1.3, ...all.map(d => d.mtr)) || 1;
+  const X = v => 28 + (clamp(v, -1, 6) + 1) / 7 * (w - 36), Y = v => h - 16 - v / my * (h - 24);
+  x.strokeStyle = cs.getPropertyValue('--rule'); x.beginPath(); x.moveTo(28, 6); x.lineTo(28, h - 16); x.lineTo(w - 6, h - 16); x.stroke();
+  x.fillStyle = 'rgba(200,69,46,.12)'; x.fillRect(X(auto.minSM), 6, X(5) - X(auto.minSM), h - 22);
+  x.strokeStyle = cs.getPropertyValue('--accent'); x.setLineDash([4, 3]); x.beginPath(); x.moveTo(28, Y(auto.target)); x.lineTo(w - 6, Y(auto.target)); x.stroke(); x.setLineDash([]);
+  all.forEach(d => { x.beginPath(); x.arc(X(d.sm), Y(d.mtr), 2.2, 0, 7); if (d.ok) { x.fillStyle = cs.getPropertyValue('--ink-2'); x.fill(); } else { x.strokeStyle = cs.getPropertyValue('--ink-3'); x.stroke(); } });
+  auto.res.picks.forEach((p, i) => { x.fillStyle = cs.getPropertyValue('--accent'); x.beginPath(); x.arc(X(p[2].sm), Y(p[2].mtr), 5, 0, 7); x.fill(); x.fillText(String(i + 1), X(p[2].sm) + 6, Y(p[2].mtr) - 5); });
+  x.font = '10px IBM Plex Mono, monospace'; x.fillStyle = cs.getPropertyValue('--ink-3'); x.fillText('穩定裕度 cal →', w - 90, h - 3); x.fillText(my.toFixed(0) + ' m', 2, 12); x.fillText('-1', 24, h - 3); x.fillText('6', w - 10, h - 3);
+}
+
+/* =================== stage 5: design workbench =================== */
+function smCard(g) {
+  const smv = clamp(g.sm, -1, 5), smx = (smv + 1) / 6 * 100;
+  const verdict = g.sm < 0.5 ? ['不穩定 Unstable', '壓力中心太靠前，火箭會翻滾。加大尾翼展長、加後掠，或在鼻尖加配重。'] : g.sm < 1 ? ['勉強 Marginal', '還不會翻滾，但飛行中會搖擺、浪費能量。一般建議至少 1 cal。'] : g.sm < 2 ? ['剛好 Good', '穩定，而且不會太容易被風吹得轉頭。'] : g.sm <= 4 ? ['穩定 Stable', '很穩；有風時會稍微轉向迎風。'] : ['過度穩定 Over-stable', '太穩了：遇到風會明顯轉頭迎風（風標效應），距離反而變短。'];
+  const bar = (parts, tot, cols) => `<div style="display:flex;height:12px;margin-top:3px">${parts.map((p, i) => `<i title="${esc(p[0])}" style="display:block;width:${(p[1] / tot * 100).toFixed(1)}%;background:${cols[i]}"></i>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:var(--ink-3)">${parts.filter(p => p[1] > 0).map((p, i) => `<span><i style="display:inline-block;width:8px;height:8px;background:${cols[parts.indexOf(p)]};margin-right:3px"></i>${esc(p[0])} ${p[1] < 1 ? p[1].toFixed(2) : p[1].toFixed(1)}</span>`).join('')}</div>`;
+  const C = ['#c8452e', '#d9a46b', '#8b877e', '#3b7fc4', '#b9b3a6', '#3c9a5f'];
+  return `<h2>穩定度與重量<span>Stability, drag, mass</span></h2>
+  <p>重心（CG，黑）要在壓力中心（CP，紅）前面。兩者的距離除以箭身直徑，叫做穩定裕度，單位是 cal。點 3D 火箭的任何部位，下方會打開它的參數。</p>
+  <div class="smbar"><i style="left:calc(${smx}% - 1px)"></i></div><div class="smlab"><span>-1</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 cal</span></div>
+  <div class="verdict"><b>${g.sm.toFixed(2)} cal · ${verdict[0]}</b><small>${verdict[1]}</small></div>
+  <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">CG 距鼻尖 ${(g.cg * 100).toFixed(1)} cm · CP ${(g.cp * 100).toFixed(1)} cm · 全長 ${(g.Ltot * 100).toFixed(1)} cm · 直徑 ${(g.D * 1000).toFixed(1)} mm</p>
+  <p style="font:400 11px var(--mono);letter-spacing:.08em;color:var(--ink-3);margin:8px 0 0">阻力分解 Cd ${g.cd0.toFixed(2)}</p>${bar(g.cdParts, g.cd0, C)}
+  <p style="font:400 11px var(--mono);letter-spacing:.08em;color:var(--ink-3);margin:8px 0 0">重量分解 ${g.mg.toFixed(1)} g</p>${bar(g.mParts, g.mg, C)}`;
+}
+function grp(id, title, body, open) { return `<details class="more grp" id="${id}" ${open ? 'open' : ''}><summary>${title}</summary><div class="in ctl">${body}</div></details>`; }
+function sRow(k, mode) { return sliderRow(k, mode).replace(`<span>${esc(RANGES[k][4])}</span>`, `<span>${esc(RANGES[k][4])} ${qm(k)}</span>`) + `<div id="ph_${k}"></div>`; }
+function renderShape() {
+  setVisible(null); st.hi = null; applyHi();
+  const g = geom(P), free = P.finShape === 'trap' || P.finShape === 'swept'; setCap('5 · 設計工作台 DESIGN', '點火箭的部位來調整');
+  pb.innerHTML = `<p class="num">STAGE 5 / 8 · 設計工作台</p>
+  <details class="more" open style="margin-top:0"><summary>① 工程鏡頭 · 任務與取捨 Mission</summary><div class="in">${missionHTML()}</div></details>
+  <article class="card" id="smCard" style="margin-top:14px">${smCard(g)}</article>
+  <p style="font:400 11px var(--mono);letter-spacing:.12em;color:var(--ink-3);margin:14px 0 0">火箭參數 · 按 ? 看現象與模型即時算出的變化</p>
+  ${grp('g_nose', '鼻錐 Nose', segRow('nose', '形狀 Shape', Object.keys(NOSE).map(k => [k, NOSE[k].zh, NOSE[k].en])) + (P.nose === 'flat' ? '' : sRow('noseK', '')) + sRow('noseM', ''), true)}
+  ${grp('g_bal', '配重 Weight', sRow('ballast', '') + sRow('balPos', ''))}
+  ${grp('g_body', '箭身 Body', sRow('bodyL', '') + segRow('paper', '紙材 Paper', Object.keys(PAPER).map(k => [k, PAPER[k][0]])) + segRow('surf', '表面 Finish', Object.keys(SURF).map(k => [k, SURF[k][0]])) + sRow('tubeOD', '') + '<p style="font-size:11.5px;color:var(--ink-3);margin:2px 0 0">箭身捲在發射管上，所以管徑和箭身內徑一起變。</p>')}
+  ${grp('g_fins', '尾翼 Fins', segRow('finShape', '外型 Shape', Object.keys(FINSHAPE).map(k => [k, FINSHAPE[k][0]])) + segRow('fins', '片數 Count', [2, 3, 4, 5, 6, 8].map(n => [n, n + ''])) + segRow('finMat', '材料 Material', Object.keys(FINMAT).map(k => [k, FINMAT[k][0]]))
+    + sRow('span', '') + sRow('cr', '') + sRow('ct', free ? '' : 'lock') + sRow('xt', free ? '' : 'lock') + sRow('finT', '') + sRow('finOff', '') + sRow('cant', ''), true)}
+  ${grp('g_cond', '發射條件 Conditions', ['psi', 'angle', 'wind'].map(k => sRow(k, '')).join(''))}
+  <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:10px"><button type="button" class="btn go" id="fireOne">發射 Fire</button><button type="button" class="btn" id="spd2">播放 ${playSpeed}×</button></div>
+  <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">上一發的軌跡會以灰線保留。飛行時上方會標出現在是哪一個環節。</p>
+  <details class="more"><summary>② 力的時間軸 Forces over time</summary><div class="in" id="tlBox">${timelineHTML()}</div></details>
+  <details class="more"><summary>③ 科學鏡頭 · 能量去哪了 Energy</summary><div class="in" id="enOut"></div></details>
+  <details class="more"><summary>④ 科技鏡頭 · 散布圈 Dispersion</summary><div class="in">${dispHTML()}</div></details>
+  <details class="more"><summary>⑤ 自動化設計 Auto design</summary><div class="in ctl" id="autoBox">${autoHTML()}</div></details>
+  <details class="more" open><summary>⑥ 設計日誌 Design log</summary><div class="in">${logHTML()}</div></details>
+  <button type="button" class="btn pri" id="tplBtn" style="width:100%;margin-top:12px">下載 1:1 放樣圖（A4）Template</button>
+  <p style="font-size:12px;color:var(--ink-3);margin:6px 0 0">依目前的設計產生：箭身捲紙、尾翼樣板、定位條、鼻錐展開，並標出 CG／CP 位置。</p>
+  ${dashHTML()}`;
+  showCgCp(g, true); updDash(); updEnergy(); renderDisp(); updMission(); updLog();
+}
+
+let misT = null, enT = null;
+function updShape() { const g = geom(P), c = $('#smCard'); if (c) c.innerHTML = smCard(g); showCgCp(g, false); updDashSoon(); updEnergySoon(); clearTimeout(misT); misT = setTimeout(updMission, 150); }
+function updEnergy() { const e = $('#enOut'); if (e) e.innerHTML = energyHTML(runAll(P)); } function updEnergySoon() { clearTimeout(enT); enT = setTimeout(updEnergy, 120); }
+
+/* =================== flight phases =================== */
+const PHASES = [['儲能', 'Store', '打氣筒把空氣壓進儲氣罐，能量存在被壓縮的空氣裡。', '氣壓、儲氣量'],
+  ['開閥', 'Valve', '電磁閥打開，空氣衝進發射管。閥越小、開得越慢，損失越多。', '閥口、閥門種類'],
+  ['管內加速', 'In the tube', '管內壓力推著火箭頂端，火箭沿管加速，壓力一路下降。', '行程、管徑、間隙、重量'],
+  ['出管', 'Exit', '火箭離開管口，推力消失；之後只剩重力和空氣。', '出管速度、角度'],
+  ['爬升', 'Climb', '重力讓它減速、阻力消耗能量；尾翼讓頭保持朝前，有風時會迎風轉頭。', '外型、穩定度、風'],
+  ['頂點', 'Apogee', '垂直速度變成零，只剩水平速度，位能最大。飛行電腦在這裡開傘。', '角度、出管速度、阻力'],
+  ['下降', 'Descent', '有傘：很快達到固定的終端速度；沒傘：越掉越快。', '傘大小、開傘時機、風'],
+  ['落地', 'Landing', '落地速度決定火箭能不能再用；落點決定比遠、比準的成績。', '落地速度、散布']];
+let curPhase = -1, playSpeed = 1;
+function setPhase(i) {
+  const el = $('#phase'); if (!el) return; if (i === curPhase) return; curPhase = i;
+  if (i < 0) { el.hidden = true; return; } el.hidden = false;
+  el.innerHTML = `<div class="pchips">${PHASES.map((p, k) => `<span class="${k === i ? 'on' : k < i ? 'done' : ''}">${k + 1} ${p[0]}</span>`).join('')}</div><div class="pdesc"><b>${PHASES[i][0]} ${PHASES[i][1]}</b>${PHASES[i][2]}<small>主導參數：${PHASES[i][3]}</small></div>`;
 }
 
 /* =================== stage 6: recovery =================== */
@@ -1713,6 +1908,16 @@ document.addEventListener('click', e => {
   if (b.dataset.met) { showMet(b.dataset.met, true); return; }
   if (b.dataset.chon !== undefined) { P.chuteOn = b.dataset.chon === '1'; buildRocket(); placeRocketOnPad(); renderChute(); return; }
   if (b.dataset.dep) { P.dep = b.dataset.dep; renderChute(); return; }
+  if (b.dataset.ph) { const k = b.dataset.ph, box = $('#ph_' + k), on = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(!on)); if (box) box.innerHTML = on ? '' : phenCard(k); return; }
+  if (b.dataset.set) { const k = b.dataset.set, v = b.dataset.val; P[k] = ['fins'].includes(k) ? +v : v; if (k === 'finMat') P.finT = FINMAT[v][3]; disp = null; clearDisp3D(); layout(); buildRocket(); placeRocketOnPad(); const op = [...document.querySelectorAll('details.grp')].filter(d => d.open).map(d => d.id), sc = pb.scrollTop; renderShape(); op.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }); pb.scrollTop = sc; const box = $('#ph_' + k); if (box && P[k] !== undefined) { const q = document.querySelector('[data-ph="' + k + '"]'); } return; }
+  if (b.id === 'spd2') { playSpeed = playSpeed === 1 ? 0.5 : playSpeed === 0.5 ? 0.25 : 1; b.textContent = '播放 ' + playSpeed + '×'; return; }
+  if (b.dataset.ag) { auto.goal = b.dataset.ag; $('#autoBox').innerHTML = autoHTML(); return; }
+  if (b.dataset.asm) { auto.minSM = +b.dataset.asm; $('#autoBox').innerHTML = autoHTML(); return; }
+  if (b.dataset.anose) { auto.nose = b.dataset.anose; $('#autoBox').innerHTML = autoHTML(); return; }
+  if (b.dataset.afin) { auto.fins = b.dataset.afin; $('#autoBox').innerHTML = autoHTML(); return; }
+  if (b.dataset.aang) { auto.angle = b.dataset.aang; $('#autoBox').innerHTML = autoHTML(); return; }
+  if (b.id === 'autoRun') { runAuto(); return; }
+  if (b.dataset.apply !== undefined && auto.res) { const q = auto.res.picks[+b.dataset.apply][2].q; AKEYS.forEach(k => P[k] = q[k]); disp = null; clearDisp3D(); layout(); buildRocket(); placeRocketOnPad(); renderShape(); return; }
   if (b.dataset.mis) { mission = b.dataset.mis; P.chuteOn = mission === 'safe'; disp = null; clearDisp3D(); buildRocket(); placeRocketOnPad(); const d = b.closest('.in'); d.innerHTML = missionHTML(); updMission(); return; }
   if (b.id === 'dSave') { saveDesign(); return; }
   if (b.dataset.dload !== undefined) { Object.assign(P, DLOG[+b.dataset.dload].p); disp = null; clearDisp3D(); layout(); buildRocket(); placeRocketOnPad(); renderShape(); return; }
@@ -1740,6 +1945,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { if (e.target.id === 'csvIn' && e.target.files[0]) { e.target.files[0].text().then(t => { const n = csvIn(t); renderField(); $('#fitOut').innerHTML = '<div class="verdict">匯入 ' + n + ' 筆。</div>'; }); } });
 document.addEventListener('input', e => {
+  if (e.target.id === 'atgt') { auto.target = +e.target.value; $('#o_at').textContent = auto.target.toFixed(1) + ' m'; return; }
   if (e.target.id === 'tl') { const t = +e.target.value; $('#o_tl').textContent = t.toFixed(2) + ' s'; scrub(t); return; }
   if (e.target.id === 'tgt') { target = +e.target.value; $('#o_tgt').textContent = target.toFixed(1) + ' m'; clearTimeout(misT); misT = setTimeout(updMission, 100); return; }
   if (e.target.id === 'dWhy') { e.target.style.borderColor = ''; return; }
@@ -1749,7 +1955,8 @@ document.addEventListener('input', e => {
   if (k === 'bodyL' && P.stroke > P.bodyL - 0.03) { P.stroke = Math.max(0.05, +(P.bodyL - 0.03).toFixed(2)); }
   const o = $('#o_' + k); o && (o.textContent = RANGES[k][3](P[k]));
   if (['tankL', 'stroke', 'angle', 'gap'].includes(k)) layout();
-  if (['span', 'bodyL', 'ballast', 'stroke', 'gap'].includes(k)) { buildRocket(); placeRocketOnPad(); }
+  if (['span', 'bodyL', 'ballast', 'stroke', 'gap', 'noseK', 'noseM', 'balPos', 'cr', 'ct', 'xt', 'finT', 'finOff', 'cant', 'tubeOD'].includes(k)) { if (k === 'tubeOD') layout(); buildRocket(); placeRocketOnPad(); }
+  { const bx = $('#ph_' + k), qb = document.querySelector('[data-ph="' + k + '"]'); if (bx && qb && qb.getAttribute('aria-pressed') === 'true') { clearTimeout(bx._t); bx._t = setTimeout(() => { bx.innerHTML = phenCard(k); }, 200); } }
   if (stageI === 4) { const E = EXPS[expI]; if (k !== E.v && sweep[E.id]) { /* settings changed: keep table but it may be stale */ } }
   if (stageI === 5) updShape();
   if (k === 'wind') flagWind = P.wind;
@@ -1791,6 +1998,15 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && app.classList.conta
 $('#loop').innerHTML = LOOP.map((l, i) => `<li><div class="li"><span class="n">${pad2(i + 1)}</span><span class="t">${esc(l[0])}<small>${esc(l[1])}</small></span><span class="r">${esc(l[2])}<small>${esc(l[3])}</small></span></div></li>`).join('')
   + `<li><div class="li"><span class="n">×4</span><span class="t">四次審查<small>Four reviews</small></span><span class="r">構想審查（畫圖加預測）→ 設計審查（用模擬數據支撐）→ 發射前審查（SOP 檢核）→ 飛行後檢討。對應大學與 NASA 學生火箭競賽的 PDR、CDR、FRR、PLAR。<small>Concept (sketch and prediction) → design (backed by simulation) → flight readiness (procedure check) → post-flight. The school-sized version of the PDR, CDR, FRR and PLAR that university teams pass.</small></span></div></li>`;
 renderSensTable(Object.assign({}, DEF));
+const USP = [
+  ['從發射台開始', 'Starts at the launcher', '別的模擬器從出管速度開始算；這裡把開閥後的 30 毫秒剖開、放慢，看壓力怎麼從罐子推到火箭。', 'The cutaway slows the 30 ms after the valve opens, where others start from the exit speed.', 'stage:4'],
+  ['安全是練出來的', 'Safety is practised', '發射 SOP 一步步演練，選錯就擋下並說明原因；鑰匙、保險、發射鈕三道關卡。', 'The launch drill stops each wrong step and says why; key, arm and fire are three gates.', 'stage:3'],
+  ['每個數字都是現算的', 'Every number is computed', '現象卡的例子、參數影響表、儀表板，都依你目前的設計即時算出，不是寫死的表格。', 'Phenomenon cards, the sensitivity table and the dashboard are worked out for your design, not printed tables.', 'stage:5'],
+  ['三個鏡頭看同一支火箭', 'Three lenses', '工程：任務、限制與取捨；科學：能量流向、力的時間軸；科技：量測、散布與工藝。', 'Engineering: mission and trade-offs. Science: energy and forces. Technology: measurement, scatter and craft.', 'stage:5'],
+  ['誤差也是設計的一部分', 'Error is part of design', '同一設計發射 30 次，看落點散成多大、哪個誤差最大；讓尾翼帶一點偏角自旋，散布就變小。', 'Thirty launches of one design show the spread and its top cause; a little fin cant shrinks it.', 'stage:5'],
+  ['先預測，再模擬', 'Predict first', '實驗要先下注才能跑；設計日誌要寫下理由才能存。自動化設計給答案，也給比較。', 'Experiments need a prediction, versions need a reason; auto design gives answers to compare, not to copy.', 'stage:4'],
+  ['從螢幕到操場', 'Screen to field', '1:1 放樣圖做出實物，飛行電腦附 Arduino 程式，實測數據回來校正模型。', 'A 1:1 template, an Arduino flight-computer sketch, and field data that calibrates the model.', 'stage:8']];
+$('#usp').innerHTML = USP.map((u, i) => `<li><button type="button" data-go="${u[4]}"><span class="n">${pad2(i + 1)}</span><span class="t">${esc(u[0])}<small>${esc(u[1])}</small></span><span class="r">${esc(u[2])}<small>${esc(u[3])}</small></span></button></li>`).join('');
 $('#canList').innerHTML = CAN.map(c => `<li>${esc(c[0])}<small>${esc(c[1])}</small></li>`).join('');
 $('#noList').innerHTML = NO.map(c => `<li>${esc(c[0])}<small>${esc(c[1])}</small></li>`).join('');
 $('#partTbl').innerHTML = PART_ORDER.map(id => { const p = PART[id]; return `<tr><td><button type="button" data-go="part:${id}" style="border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px">${esc(p.zh)}</button><small>${esc(p.en)}</small></td><td>${esc(p.fn)}<small>${esc(p.fe)}</small></td><td class="hm">${esc(p.spec)}</td></tr>`; }).join('');
@@ -1801,7 +2017,7 @@ $('#labList').innerHTML = EXPS.map((E, i) => `<li><button type="button" data-go=
   <li><button type="button" data-go="stage:8"><span class="n">F</span><span class="t">實測與校正<small>Field</small></span><span class="r">記錄每一發的實測值，和模擬並排比較，算出校正係數；可匯出 CSV 或送到 Google 試算表。<small>Log each launch beside its prediction, fit a correction factor, export CSV or send to Google Sheets.</small></span></button></li>`;
 /* table of contents */
 (function () {
-  const TOC = [['app', '', '模擬器'], ['why', '01', '為什麼'], ['research', '02', '研究'], ['rules', '03', '能與不能'], ['parts', '04', '構件'], ['labs', '05', '實驗'], ['sens', '06', '影響表'], ['model', '07', '模型']];
+  const TOC = [['app', '', '模擬器'], ['why', '01', '為什麼'], ['diff', '02', '特色'], ['research', '03', '研究'], ['rules', '04', '能與不能'], ['parts', '05', '構件'], ['labs', '06', '實驗'], ['sens', '07', '影響表'], ['model', '08', '模型']];
   $('#tocMain').innerHTML = TOC.map(t => `<li><a href="#${t[0]}">${t[1] ? `<b>${t[1]}</b>` : ''}${esc(t[2])}</a></li>`).join('');
   const top = $('#toTop');
   const go = id => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); try { history.replaceState(history.state, '', '#' + id); } catch (e) {} };
