@@ -969,7 +969,7 @@ function passes(s, from) {
 }
 function nextPass(now) { return SKY.passes.find(p => p.los > now && p.max >= 10); }
 function renderPasses() {
-  $('#passList').innerHTML = SKY.passes.length ? SKY.passes.slice(0, 8).map(p => `<li class="${p.max >= 10 ? '' : 'low'}"><span class="num2">${esc(tpe(new Date(p.aos), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span><span>最高 ${p.max.toFixed(0)}° · ${Math.round((p.los - p.aos) / 60000)} 分</span><span>${p.vis ? '<b class="vis">可目視</b>' : p.max < 10 ? '太低' : ''}</span></li>`).join('') : '<li class="low">24 小時內不會經過中壢上空。<span></span><span></span></li>';
+  $('#passList').innerHTML = SKY.passes.length ? SKY.passes.slice(0, 8).map(p => `<li class="${p.max >= 10 ? '' : 'low'}"><span class="num2">${esc(tpe(new Date(p.aos), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span><span>最高 ${p.max.toFixed(0)}° · ${Math.round((p.los - p.aos) / 60000)} 分</span><span>${p.max < 10 ? '太低' : p.vis ? '<b class="vis">可目視</b>' : ''}</span></li>`).join('') : '<li class="low">24 小時內不會經過中壢上空。<span></span><span></span></li>';
 }
 function polar(L, now) {
   const c = $('#polar'), w = c.clientWidth, h = c.clientHeight; if (!w) return; const dpr = devicePixelRatio || 1; c.width = w * dpr; c.height = h * dpr;
