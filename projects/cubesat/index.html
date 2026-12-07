@@ -189,6 +189,11 @@ details.lab .t small { font: 400 11.5px var(--mono); color: var(--ink-3); margin
   body.printlabs .rec { display: grid; }
   body.printlabs details.lab summary::after { content: ""; }
 }
+.batch { margin: 34px 0 4px; font: 300 20px/1.4 var(--serif); letter-spacing: .08em; }
+.batch:first-child { margin-top: 8px; }
+.batch small { display: block; font: 400 11px var(--mono); letter-spacing: .1em; color: var(--ink-3); }
+table.buy { margin: 10px 0 6px; }
+@media print { body.printlabs .batch { break-before: page; } body.printlabs .batch:first-child { break-before: auto; } }
 </style>
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
@@ -362,8 +367,8 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>05 · Classroom labs</small>教室實驗卡</h2>
       <div class="prose">
-        <p>第一學期的 25 個實驗，全部用教室版衛星本來就有的零件，或只需要模擬器和計算機。照子系統排成七個單元，每張卡只練一個概念：目的、器材、步驟、記錄，再用一個問題接回太空。點「看模擬器」會跳到對應的組裝步驟或軌道畫面。</p>
-        <p class="e">Twenty-five labs for the first semester, using only the classroom satellite’s own parts, the simulator or a calculator. Seven units follow the subsystems; each card trains one idea — aim, kit, steps, record — and ends with a question that leads back to orbit. “Open in simulator” jumps to the matching build step or the orbit view.</p>
+        <p>40 個實驗分兩批。第一批 25 個只用教室版衛星本來就有的零件，或只需要模擬器和計算機；第二批 15 個要加購一些小零件，像溫度感測器、GNSS 模組、蓋革計數器。每張卡只練一個概念：目的、器材、步驟、記錄，再用一個問題接回太空。點「看模擬器」會跳到對應的組裝步驟或軌道畫面。</p>
+        <p class="e">Forty labs in two batches. The first twenty-five need only the classroom satellite’s own parts, the simulator or a calculator; the next fifteen add a few small parts such as temperature sensors, GNSS modules and a Geiger counter. Units follow the subsystems; each card trains one idea — aim, kit, steps, record — and ends with a question that leads back to orbit. “Open in simulator” jumps to the matching build step or the orbit view.</p>
       </div>
     </div>
     <div class="labbar"><button type="button" class="btn" id="labOpen">全部展開 Expand all</button><button type="button" class="btn" id="labPrint">列印實驗卡 Print</button></div>
@@ -472,7 +477,7 @@ const STEPS = [
    warn: ['頻率、頻寬、展頻係數、同步字只要有一個不同就收不到。Web Serial 只能在桌面版 Chrome 或 Edge 使用。', 'One mismatch in frequency, bandwidth, spreading factor or sync word and nothing arrives. Web Serial works only in desktop Chrome or Edge.'],
    real: ['真衛星一天只飛過同一個地面站幾次，每次幾分鐘，下傳要排程、搶時間。按「發射」到軌道上試試。', 'A real satellite passes one ground station only a few times a day, minutes at a time, so downlinks are scheduled and rushed. Press Launch and try it in orbit.'] }
 ];
-const UNITS = [['結構與發射', 'Structure and launch'], ['展開', 'Deployment'], ['電源', 'Power'], ['姿態', 'Attitude'], ['主控與通訊', 'Computer and radio'], ['酬載', 'Payload'], ['軌道與天空', 'Orbit and sky']];
+const UNITS = [['結構與發射', 'Structure and launch'], ['展開', 'Deployment'], ['電源', 'Power'], ['姿態', 'Attitude'], ['主控與通訊', 'Computer and radio'], ['酬載', 'Payload'], ['軌道與天空', 'Orbit and sky'], ['發射與展開機構', 'Launch and mechanisms'], ['熱控', 'Thermal'], ['定位與時間', 'Position and time'], ['通訊與太空環境', 'Radio and space weather']];
 const LABS = [
  { u: 0, zh: '外型與導軌公差', en: 'Outline and rails', idea: '尺寸標準化，衛星才裝得進同一種彈射器。', kit: '游標卡尺、列印好的 1U 框架', steps: ['量外型的長、寬、高。', '量四根導軌的寬度和兩端腳的長度。', '和規格 100 × 100 × 113.5 mm 比較，算出誤差。'], rec: '量測值、規格值、誤差（mm）', think: '差 1 mm 會發生什麼事？為什麼列印件常常偏大？', go: 1 },
  { u: 0, zh: '重心量測', en: 'Centre of mass', idea: '重心偏離中心，衛星彈出時會翻滾。', kit: '組好的衛星、細線、手機', steps: ['從一個角用細線吊起來，拍照，沿細線畫一條垂直線。', '換一個角再吊一次、再畫一條。', '兩條線的交點就是重心，量它離幾何中心多遠。'], rec: '兩張照片、重心偏移量（mm）', think: '哪個零件最影響重心？要怎麼調整位置？', go: 4 },
@@ -498,8 +503,24 @@ const LABS = [
  { u: 6, zh: '目視國際太空站', en: 'Spot the station', idea: '天黑以後，高空的衛星仍然照得到陽光。', kit: '手機 app，例如 NASA Spot the Station', steps: ['查出下一次可見過境的時間和方向。', '到戶外觀測，記錄出現和消失的位置與時間。', '思考它為什麼會在半空中突然消失。'], rec: '時間、方位、仰角', think: '為什麼只有清晨和傍晚看得到？', go: 'orb' },
  { u: 6, zh: '月光與光學感測器', en: 'Moonlight', idea: '月光也會被光學感測器讀到。', kit: '衛星上的光敏電阻', steps: ['滿月的晚上，在戶外讀 A0 到 A3。', '沒有月亮的晚上再讀一次。', '記錄當天的月相。'], rec: '月相與四個讀值', think: '星追蹤儀為什麼要避開月亮？', go: 9 },
  { u: 6, zh: '潮汐與地球赤道隆起', en: 'Tides versus the bulge', idea: '學會分辨哪個因素真的重要。', kit: '資料與計算機', steps: ['查出地球赤道半徑與極半徑的差，大約 21 公里。', '比較月球潮汐力和地球赤道隆起（J2）對衛星軌道的影響大小（數據由教師提供）。', '討論太陽同步軌道如何利用 J2。'], rec: '兩個因素的比較', think: '為什麼潮汐對海洋影響很大，對衛星卻很小？', go: 'orb' },
- { u: 6, zh: '太空 GPS 的限制', en: 'Why space GPS is special', idea: '一般的 GPS 晶片到了太空會停止工作。', kit: '資料與計算機', steps: ['查一般接收機的出口管制限制：大約時速 1900 公里或高度 18 公里以上就停止輸出。', '用 v ＝ √(μ ÷ a) 算出 420 公里高的衛星速度，約每秒 7.66 公里。', '比較兩者。'], rec: '限制值與衛星速度', think: '那衛星怎麼知道自己在哪裡？', go: 'orb' }
+ { u: 6, zh: '太空 GPS 的限制', en: 'Why space GPS is special', idea: '一般的 GPS 晶片到了太空會停止工作。', kit: '資料與計算機', steps: ['查一般接收機的出口管制限制：大約時速 1900 公里或高度 18 公里以上就停止輸出。', '用 v ＝ √(μ ÷ a) 算出 420 公里高的衛星速度，約每秒 7.66 公里。', '比較兩者。'], rec: '限制值與衛星速度', think: '那衛星怎麼知道自己在哪裡？', go: 'orb' },
+ { u: 7, zh: '彈射器出射速度', en: 'Deployer exit speed', idea: '彈簧把衛星推出去，速度太快或太慢都不好。', kit: 'PVC 方管或列印的導軌管、壓縮彈簧、手機慢動作、捲尺', steps: ['管口旁貼一把尺。', '壓緊彈簧放進衛星，放開，用手機 240 fps 慢動作錄影。', '數出衛星移動一段距離用了幾格，速度 ＝ 距離 ÷（格數 ÷ 240）。', '換一根彈簧或改變壓縮量，再做一次。'], rec: '壓縮量、格數、速度', think: '彈出後，衛星為什麼一定要慢慢離開火箭，而不是停在原地？', go: 1 },
+ { u: 7, zh: '振動測試', en: 'Shake test', idea: '發射時的劇烈震動會讓螺絲鬆脫、零件掉落。', kit: '小喇叭、PAM8403 功放模組、手機訊號產生器 app、油性筆', steps: ['每顆螺絲用油性筆畫一條橫跨螺帽與板子的線。', '把衛星固定在喇叭上，播放 20 到 200 Hz 的掃頻音。', '用 ICM-20948 記錄加速度，找出晃得最厲害的頻率。', '檢查哪些螺絲的線錯開了。'], rec: '頻率與加速度、鬆脫的位置', think: '為什麼真衛星的螺絲要畫線、上螺絲膠？共振頻率代表什麼？', go: 1 },
+ { u: 7, zh: '太陽板彈簧鉸鍊', en: 'Spring hinges', idea: '展開要夠力，但不能太猛。', kit: '扭力彈簧鉸鍊 ×2、多一片太陽能板、量角器', steps: ['鉸鍊裝在框架側面，把板子折起來用線綁住。', '剪斷線，錄影記錄展開的角度和回彈次數。', '換一種彈簧，或在止擋處貼毛氈，再比較一次。'], rec: '最終角度、回彈次數', think: '展開太猛會發生什麼事？真衛星展開後為什麼要鎖住？', go: 9 },
+ { u: 8, zh: '向陽與背陽溫差', en: 'Sun side, shade side', idea: '向陽面和背陽面的溫度可以差很多。', kit: 'DS18B20 防水溫度感測器 ×2、檯燈', steps: ['兩顆感測器分別貼在衛星的向光面和背光面。', '開燈 20 分鐘，每分鐘記錄一次。', '關燈後再記錄 20 分鐘。'], rec: '時間與兩面溫度的曲線', think: '地球上有空氣對流都差這麼多，到了沒有空氣的太空，溫差會更大還是更小？', go: 9 },
+ { u: 8, zh: '急救毯隔熱', en: 'Space blanket', idea: '多層隔熱材料可以擋住輻射熱。', kit: '急救毯（鋁箔保溫毯）、DS18B20 ×2、兩個相同的紙盒', steps: ['一個紙盒包上急救毯，另一個不包。', '兩個盒子一起放在燈下照 20 分鐘。', '記錄兩個盒子裡的溫度。'], rec: '兩個盒子的溫度曲線', think: '真衛星外面那層金色或銀色的箔是什麼？為什麼不把整顆都包起來？', go: 9 },
+ { u: 8, zh: '表面顏色與吸熱', en: 'Surface finish', idea: '在太空中，表面顏色決定吸多少熱、散多少熱。', kit: '四片相同的鋁片（漆黑、漆白、原色、貼鋁箔）、DS18B20 ×4', steps: ['每片鋁片背面貼一顆溫度感測器。', '一起放在同一盞燈下照 10 分鐘，記錄升溫。', '關燈，記錄誰降溫最快。'], rec: '四種表面的升溫與降溫', think: '太空中只能靠輻射散熱，衛星的散熱面應該漆成什麼顏色？', go: 9 },
+ { u: 9, zh: '數一數導航衛星', en: 'Counting constellations', idea: '天上同時有好幾套導航衛星系統。', kit: '多系統 GNSS 模組（例如 u-blox M10 系列或 ATGM336H）與天線、Nano ESP32', steps: ['模組接 UART，讀出 NMEA 語句。', '解析 GSV 語句，依開頭分類：GP 是 GPS、GB 或 BD 是北斗、GA 是 Galileo、GL 是 GLONASS、GQ 是 QZSS。', '到操場記錄 10 分鐘。'], rec: '每個系統的衛星數與平均訊號強度', think: '為什麼在台灣也看得到日本的 QZSS？', go: null },
+ { u: 9, zh: '定點的飄移', en: 'Drift of a fixed point', idea: '同一個地方，量出來的位置會一直飄。', kit: '同上', steps: ['模組放在操場一個固定點，記錄 1 小時，每秒一筆經緯度。', '畫成散佈圖。', '算出最大偏移量，並記錄 HDOP。'], rec: '散佈圖、最大偏移、HDOP', think: '誤差從哪裡來？電離層延遲是其中之一，見 E38。', go: null },
+ { u: 9, zh: '遮蔽與收訊', en: 'Sky view', idea: '導航衛星的訊號非常微弱，很容易被擋住。', kit: '同上', steps: ['分別在室內、窗邊、走廊、操場各待 5 分鐘。', '每個地點記錄可用衛星數、第一次定位所需時間、HDOP。'], rec: '地點、衛星數、定位時間、HDOP', think: '在太空中的衛星接收 GPS，會有遮蔽嗎？', go: null },
+ { u: 9, zh: '相對位置', en: 'Relative positioning', idea: '兩台接收機的誤差很像，相減後可以抵消一部分。', kit: 'GNSS 模組 ×2、捲尺', steps: ['用捲尺量出兩個相距 10 公尺的點，各放一台。', '同時記錄 10 分鐘。', '比較單台位置的飄移，和兩台算出來的距離變化。'], rec: '兩台各自的飄移、兩台之間距離的變化', think: '這就是差分定位的概念。兩顆衛星編隊飛行時，為什麼更在意相對位置？', go: null },
+ { u: 9, zh: '用導航衛星對時', en: 'GNSS time', idea: '導航衛星上有原子鐘，可以幫衛星校正時間。', kit: '有 PPS 腳的 GNSS 模組、Nano ESP32', steps: ['讀出 NMEA 裡的 UTC 時間。', 'PPS 腳每秒送一個脈衝，用中斷記錄 Nano 的 micros()。', '算出 Nano 的時鐘每秒快或慢了多少（ppm）。'], rec: '時鐘誤差（ppm）', think: '衛星每秒飛 7.66 公里，照片時間差 1 秒，地面位置會差多少？', go: null },
+ { u: 10, zh: '都卜勒效應', en: 'Doppler', idea: '聲源靠近時頻率變高，遠離時變低。', kit: '有源蜂鳴器、小電池盒、細繩、手機頻譜 app', steps: ['蜂鳴器和電池綁在繩子上，在空曠處甩圈。', '用手機頻譜 app 看頻率的起伏。', '量出最高和最低頻率，用 v ＝ 340 ×（最高 − 最低）÷（2 × 原頻率）推算速度。'], rec: '原頻率、最高與最低頻率、推算的速度', think: '衛星通過時頻率先高後低，在 437 MHz 最多偏移大約 ±10 kHz。地面站要怎麼追？', go: 'orb' },
+ { u: 10, zh: 'AM 廣播與電離層', en: 'AM radio at night', idea: '電離層白天和晚上不一樣。', kit: '可以收 AM 的收音機', steps: ['白天記錄收得到的 AM 電台：頻率與清晰度。', '晚上 9 點以後，在同一個地方再記錄一次。', '比較晚上多出了哪些遠方電台。'], rec: '白天與晚上的電台表', think: '白天 D 層會吸收中波，晚上消失，訊號就被更高的電離層反射回來。這層電離層也會讓導航衛星的訊號延遲。', go: null },
+ { u: 10, zh: '背景輻射', en: 'Background radiation', idea: '輻射無所不在，越高越強。', kit: '蓋革計數器模組', steps: ['在教室、一樓、頂樓各計數 10 分鐘。', '把計數器靠近花崗岩石材，再計一次。', '換算成每分鐘的計數（CPM）。'], rec: '地點與 CPM', think: '太空中的輻射會讓記憶體的位元翻轉，衛星要怎麼保護自己？', go: 6 },
+ { u: 10, zh: '收到真的衛星訊號', en: 'A real satellite signal', idea: '用一塊 ESP32 收到太空中立方衛星傳下來的封包。', kit: 'TinyGS 支援清單上標明 433 MHz 的 ESP32 LoRa 板、433 MHz 天線、Wi-Fi', steps: ['依 TinyGS 官網的說明燒錄韌體、設定地面站位置。', '天線放到窗外或頂樓。', '等衛星過境，到 TinyGS 網站查看自己收到的封包。'], rec: '衛星名稱、時間、RSSI、仰角', think: '你收到的是哪一顆衛星、哪個團隊做的？它在傳些什麼？', go: 'orb' }
 ];
+const BUY = [['壓縮彈簧、PVC 方管', 'E26'], ['小喇叭、PAM8403 功放模組', 'E27'], ['扭力彈簧鉸鍊 ×2、一片太陽能板', 'E28'], ['DS18B20 防水溫度感測器 ×4', 'E29–E31'], ['急救毯、鋁片 ×4、黑白噴漆', 'E30–E31'], ['多系統 GNSS 模組 ×2（有 PPS 腳）與天線', 'E32–E36'], ['有源蜂鳴器、小電池盒', 'E37'], ['AM 收音機', 'E38'], ['蓋革計數器模組', 'E39'], ['433 MHz ESP32 LoRa 板與天線（對照 TinyGS 硬體清單）', 'E40']];
 
 /* ---------- 材質與貼圖 ---------- */
 const T3 = THREE, V = T3.Vector3;
@@ -735,6 +756,8 @@ $('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pre
 {
   let h = '', n = 0;
   UNITS.forEach((un, ui) => {
+    if (ui === 0) h += `<h3 class="batch">第一批・只用現有零件<small>Batch 1 · Parts already on the satellite · E01–E25</small></h3>`;
+    if (ui === 7) h += `<h3 class="batch">第二批・加購零件<small>Batch 2 · A few extra parts · E26–E40</small></h3><table class="buy"><thead><tr><th>加購 To buy</th><th>用於 For</th></tr></thead><tbody>${BUY.map(b => `<tr><td>${esc(b[0])}</td><td class="p">${b[1]}</td></tr>`).join('')}</tbody></table>`;
     h += `<p class="unit"><b>${ui + 1}　${esc(un[0])}</b>${esc(un[1])}</p>`;
     for (const L of LABS.filter(x => x.u === ui)) {
       n++; const id = 'E' + String(n).padStart(2, '0');
@@ -742,7 +765,7 @@ $('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pre
       h += `<details class="lab" id="lab-${id}"><summary><span class="n">${id}</span><span class="t">${esc(L.zh)}<small>${esc(L.en)}</small></span></summary><div class="lb"><div>
         <p class="idea">${esc(L.idea)}</p>
         <dl><dt>器材 KIT</dt><dd>${esc(L.kit)}</dd><dt>步驟 STEPS</dt><dd><ol>${L.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></dd><dt>記錄 RECORD</dt><dd>${esc(L.rec)}<span class="rec">${'<i></i>'.repeat(16)}</span></dd><dt>想一想 THINK</dt><dd class="q">${esc(L.think)}</dd></dl>
-        <button type="button" class="btn go" data-go="${L.go}">${go} →</button></div></div></details>`;
+        ${L.go == null ? '' : `<button type="button" class="btn go" data-go="${L.go}">${go} →</button>`}</div></div></details>`;
     }
   });
   $('#labList').innerHTML = h;
