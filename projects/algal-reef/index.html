@@ -54,10 +54,11 @@ h1 { margin: 0; font: 300 clamp(36px, 5.4vw, 64px)/1.15 var(--serif); letter-spa
 .reef-wrap { display: flex; flex-direction: column; }
 .reef-bar { display: none; }
 .reef { position: relative; width: 100%; aspect-ratio: 480 / 800; background: var(--stage); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.reef-open { position: absolute; inset: 0; z-index: 6; border: 0; padding: 0 0 18px; background: linear-gradient(transparent 62%, #0009); color: #fff; cursor: pointer;
-  display: flex; align-items: flex-end; justify-content: center; font: 400 13px var(--mono); letter-spacing: .14em; }
-.reef-open span { border: 1px solid #fff9; padding: 7px 16px; background: #0006; }
-.reef-open:hover span { background: #000a; }
+.reef-hit { position: absolute; inset: 0; z-index: 6; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.reef-open { display: flex; justify-content: center; align-items: center; gap: .6em; width: 100%; border: 0; border-top: 1px solid #ffffff26; padding: 13px 16px;
+  background: var(--stage); color: #e8ecec; cursor: pointer; font: 400 13px var(--mono); letter-spacing: .14em; }
+.reef-open:hover { background: #22292b; }
+.reef-wrap:not(.open) #stage #spk { display: none; }
 .reef-fig figcaption { margin-top: 10px; font: 400 12px var(--mono); letter-spacing: .06em; color: var(--ink-3); }
 
 .reef-wrap.open { position: fixed; inset: 0; z-index: 50; background: #14181a; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
@@ -66,7 +67,7 @@ h1 { margin: 0; font: 300 clamp(36px, 5.4vw, 64px)/1.15 var(--serif); letter-spa
 .reef-wrap.open .reef-bar button { background: none; border: 0; padding: 10px 6px 10px 0; cursor: pointer; }
 .reef-wrap.open .reef-bar button:hover { color: #fff; }
 .reef-wrap.open .reef { flex: 1; min-height: 0; aspect-ratio: auto; background: #14181a; }
-.reef-wrap.open .reef-open { display: none; }
+.reef-wrap.open .reef-open, .reef-wrap.open .reef-hit { display: none; }
 html.reef-lock, html.reef-lock body { overflow: hidden; }
 
 .note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(20px, 6vw, 80px); padding-block: clamp(28px, 5vw, 56px); border-top: 1px solid var(--rule); }
@@ -112,7 +113,8 @@ mark.q { background: none; color: #b0562a; font: inherit; }
 
 @media (max-width: 760px) {
   .head, .note { grid-template-columns: 1fr; }
-  .reef-fig { justify-self: start; width: min(100%, 300px); }
+  .reef-fig { justify-self: stretch; width: 100vw; margin-left: calc(50% - 50vw); }
+  .reef-fig figcaption { padding: 0 max(16px, env(safe-area-inset-left, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
@@ -140,10 +142,11 @@ mark.q { background: none; color: #b0562a; font: inherit; }
           <span>藻礁健行趣 · 2015</span>
         </div>
         <div class="reef" id="reef">
-          <button type="button" class="reef-open" id="reef-open" aria-label="展開 App，全螢幕操作"><span>展開 ⤢</span></button>
+          <button type="button" class="reef-hit" id="reef-hit" tabindex="-1" aria-hidden="true"></button>
         </div>
+        <button type="button" class="reef-open" id="reef-open">展開 App <span aria-hidden="true">⤢</span></button>
       </div>
-      <figcaption>點「展開」全螢幕操作，左上角「縮小」回到這一頁。有聲音。</figcaption>
+      <figcaption>展開後全螢幕操作，左上角「縮小」回到這一頁。有聲音。</figcaption>
     </figure>
   </section>
 
@@ -352,8 +355,17 @@ mark.q { background: none; color: #b0562a; font: inherit; }
     wrap.classList.toggle("open", open);
     document.documentElement.classList.toggle("reef-lock", open);
     app.fit();
-    if (open) { app.wake(); closeBtn.focus(); } else { app.sleep(); openBtn.focus(); }
+    if (open) { pauseAll(); app.wake(); closeBtn.focus(); } else { app.sleep(); openBtn.focus(); }
   }
+  // Recordings on the page: one plays at a time, closing an entry stops it, and opening the app stops them all.
+  // A paused recording keeps its place, so reopening it carries on where it stopped.
+  var recs = [].slice.call(document.querySelectorAll(".rec audio"));
+  function pauseAll(except) { recs.forEach(function (a) { if (a !== except && !a.paused) a.pause(); }); }
+  recs.forEach(function (a) { a.addEventListener("play", function () { pauseAll(a); }); });
+  [].forEach.call(document.querySelectorAll("details.rec"), function (d) {
+    d.addEventListener("toggle", function () { if (!d.open) { var a = d.querySelector("audio"); if (a && !a.paused) a.pause(); } });
+  });
+  document.getElementById("reef-hit").addEventListener("click", function () { openBtn.click(); });
   openBtn.addEventListener("click", function () {
     set(true);
     try { history.pushState({ reef: 1 }, ""); pushed = true; } catch (e) {}
