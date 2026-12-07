@@ -42,7 +42,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <header class="top"><div class="wrap">
   <a href="https://tosaint.com/portfolio/">← tosaint</a>
   <span>Work 017 · 2026</span>
-</div><nav class="tocbar" id="tocBar" aria-label="本頁目錄 On this page" hidden><div class="wrap"><ol id="tocMain"></ol><ol class="subl" id="tocSub" hidden></ol></div></nav></header>
+</div><nav class="tocbar" id="tocBar" aria-label="本頁目錄 On this page"><div class="wrap"><ol id="tocMain"></ol><ol class="subl" id="tocSub" hidden></ol></div></nav></header>
 
 <style>
 .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
@@ -155,7 +155,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
 .app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; background: var(--mat); }
 @media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
   .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
-  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 46px)); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
   .panel { border-left: 0; display: block; }
   .pbody { overflow: visible; padding: 18px 16px 20px; }
   .pnav { position: sticky; bottom: 0; z-index: 4; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
@@ -261,8 +261,6 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
       </div>
     </div>
   </section>
-
-  <nav class="toc" aria-label="目錄 Contents"><ol id="tocIn"></ol><ol class="subl" id="tocInSub"></ol></nav>
   <button type="button" class="toTop" id="toTop" hidden>↑ 模擬器 Simulator</button>
 
 <style>
@@ -890,19 +888,20 @@ const PIT = [['L298N 的 ENA、ENB 跳線帽要先拔掉。', '不拔的話 ENA 
   const SUB = [['fig-us', '超音波'], ['fig-hb', 'H 橋'], ['fig-ir', '紅外線'], ['fig-dg', '三顆判斷'], ['fig-wa', '加權平均'], ['fig-pid', 'Kp／Kd'], ['fig-pd', 'P 與 PD'], ['fig-tune', '調參'], ['fig-jc', '路口']];
   const li = t => `<li><a href="#${t[0]}">${t[1] ? `<b>${t[1]}</b>` : ''}${esc(t[2] || t[1])}</a></li>`;
   const sl = t => `<li><a href="#${t[0]}">${esc(t[1])}</a></li>`;
-  $('#tocIn').innerHTML = TOC.map(li).join(''); $('#tocMain').innerHTML = TOC.map(li).join('');
-  $('#tocInSub').innerHTML = '<li><span>06 圖解</span></li>' + SUB.map(sl).join(''); $('#tocSub').innerHTML = SUB.map(sl).join('');
+  $('#tocMain').innerHTML = TOC.map(li).join('');
+  $('#tocSub').innerHTML = SUB.map(sl).join('');
   const bar = $('#tocBar'), top = $('#toTop'), app = document.getElementById('app');
   const go = id => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); try { history.replaceState(history.state, '', '#' + id); } catch (e) {} };
-  document.addEventListener('click', e => { const a = e.target.closest('.toc a, .tocbar a'); if (!a) return; e.preventDefault(); go(a.getAttribute('href').slice(1)); });
+  document.addEventListener('click', e => { const a = e.target.closest('.tocbar a'); if (!a) return; e.preventDefault(); go(a.getAttribute('href').slice(1)); });
   top.addEventListener('click', () => go('app'));
   /* keep the current link in view inside the bar without moving the page */
   const reveal = x => { const ol = x.closest('ol'), l = x.offsetLeft - ol.offsetLeft; if (l < ol.scrollLeft + 8 || l + x.offsetWidth > ol.scrollLeft + ol.clientWidth - 8) ol.scrollLeft = l - 24; };
   let cur = '', curSub = '', tick = false;
   function update() {
     tick = false;
-    const hb = document.querySelector('.top').getBoundingClientRect().bottom, past = app.getBoundingClientRect().bottom < hb + 40;
-    bar.hidden = !past; top.hidden = !past || app.classList.contains('full');
+    const hdr = document.querySelector('.top'); document.documentElement.style.setProperty('--hdr', (hdr.offsetHeight) + 'px');
+    const hb = hdr.getBoundingClientRect().bottom, past = app.getBoundingClientRect().bottom < hb + 40;
+    top.hidden = !past || app.classList.contains('full');
     const line = hb + 120; let a = 'app';
     for (const t of TOC) { const el = document.getElementById(t[0]); if (el && el.getBoundingClientRect().top <= line) a = t[0]; }
     let sb = ''; if (a === 'howto') for (const t of SUB) { const el = document.getElementById(t[0]); if (el && el.getBoundingClientRect().top <= line) sb = t[0]; }
