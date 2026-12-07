@@ -123,8 +123,12 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
 .serial header button { border: 1px solid #3a3935; background: none; color: #cfcabf; font: 400 10.5px var(--mono); padding: 2px 8px; cursor: pointer; }
 #ser { height: 150px; overflow-y: auto; margin: 0; padding: 8px 10px; font: 400 11.5px/1.55 var(--mono); white-space: pre-wrap; }
 .keys { margin-top: 12px; font: 400 11px var(--mono); color: var(--ink-3); line-height: 1.7; }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #2b2a27; background: #2b2a27; color: #f3f1ec; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.fullx small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .75; margin-left: 5px; }
+.app.full .tr { display: none; }
+@media (max-height: 520px) and (pointer: coarse) { .pnav .dots { flex-basis: auto; flex: 1; order: 0; } .pnav .btn.pri { flex: none; } }
 .app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; background: var(--mat); }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
   .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
   .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
   .panel { border-left: 0; display: block; }
@@ -148,6 +152,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
         <button type="button" data-view="asm" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-view="drv" aria-pressed="false">試車<small>Drive</small></button>
       </div>
       <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
+      <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
       <div class="ov cap" id="cap"><b id="capn">01 / 12</b><span id="capt"></span></div>
       <div class="ov hud" id="hud" hidden><span>HC-SR04</span><b id="hd">-- cm</b><span id="hs"></span></div>
       <div class="ov pad" id="pad" hidden aria-label="方向鍵">
@@ -939,8 +944,14 @@ for (const b of document.querySelectorAll('.pad [data-k]')) { const k = b.datase
 $('#padStop').addEventListener('click', () => setMode('stop'));
 
 const app = $('#app');
-function setFull(on) { app.classList.toggle('full', on); document.body.classList.toggle('lock', on); resize(); R.render(S, cam); if (!on) app.scrollIntoView({ block: 'start' }); const b = $('#full'); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '收合<small>Close</small>' : '展開<small>Expand</small>'; }
+function setFull(on, fromHistory) {
+  if (on === app.classList.contains('full')) return;
+  app.classList.toggle('full', on); document.body.classList.toggle('lock', on); $('#fullX').hidden = !on; resize(); R.render(S, cam);
+  if (on) { try { history.pushState({ roverFull: 1 }, ''); } catch (e) {} }
+  else { if (!fromHistory) { try { if (history.state && history.state.roverFull) history.back(); } catch (e) {} } app.scrollIntoView({ block: 'start' }); } const b = $('#full'); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '收合<small>Close</small>' : '展開<small>Expand</small>'; }
 $('#full').addEventListener('click', () => setFull(!app.classList.contains('full')));
+$('#fullX').addEventListener('click', () => setFull(false));
+addEventListener('popstate', () => { if (app.classList.contains('full')) setFull(false, true); });
 
 const km = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
 let appVisible = true;
