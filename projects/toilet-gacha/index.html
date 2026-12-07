@@ -14,7 +14,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 header{position:fixed;left:0;right:0;top:0;padding:12px 14px 0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;pointer-events:none}
 header::before{content:"";position:absolute;left:0;right:0;top:0;height:112px;z-index:-1;background:linear-gradient(to bottom,color-mix(in srgb,var(--paper) 30%,transparent) 20%,transparent);transition:opacity .5s}
 body.rev header::before{opacity:0}
-header .l{display:flex;flex-direction:row;gap:0;align-items:baseline;flex-wrap:wrap}
+header .l{display:flex;flex-direction:row;gap:0;align-items:baseline;flex-wrap:nowrap;white-space:nowrap;min-width:0}#hdSt{font-size:12px;letter-spacing:.12em;line-height:1.5;pointer-events:none}#hdSt:not(:empty)::before{content:"·";margin:0 .75em;color:var(--soft)}
 header .home{pointer-events:auto;font:400 12px "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);text-decoration:none;padding:2px 0}
 header .home:hover,header .home:focus-visible{color:var(--ink);text-decoration:underline}
 /* 標題和回目錄連結排成同一排小字：同樣大小、粗細、字距，中間一個間隔點；標題用墨色分主次 */
@@ -84,13 +84,14 @@ body.rev #map{opacity:0}
 #opts button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 body.rev #opts{opacity:0;pointer-events:none}
 .nav{display:none;position:fixed;top:38%;transform:translateY(-50%);width:44px;height:72px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);opacity:.5;transition:opacity .3s;z-index:4}.nav:hover{opacity:1}.nav svg{display:block;margin:auto;width:16px;height:40px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}#navL{left:14px}#navR{right:14px}body.navoff .nav{opacity:0;pointer-events:none}@media (min-aspect-ratio:1/1){.nav{display:block}}
-#sel{position:fixed;left:0;right:0;top:50px;text-align:center;pointer-events:none;transition:opacity .4s;letter-spacing:.16em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper)}
+#sel{display:none!important;position:fixed;left:0;right:0;top:50px;text-align:center;pointer-events:none;transition:opacity .4s;letter-spacing:.16em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper)}
 #sel b{font-size:15px;font-weight:400;letter-spacing:.2em}#sel small{display:block;font-size:12px;color:var(--soft);letter-spacing:.1em}
+.pk{display:none}@media (max-aspect-ratio:999/1000){#sel{top:60.5%;left:16px;right:auto;max-width:54%;text-align:left;letter-spacing:.08em}#sel .pk{display:block;font-size:11.5px;color:var(--soft);letter-spacing:.06em;margin-bottom:3px}#sel .pk i{margin-right:.6em}#sel b{font-size:14px;letter-spacing:.12em}}
 #sel i{font-style:normal;font-size:12px;margin-right:.8em;color:var(--soft)}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 </style></head><body>
 <canvas id="cv" aria-label="白色扭蛋機，罩子裡有 17 顆扭蛋"></canvas>
-<header><div class="l"><a class="home" href="../../" aria-label="回到 tosaint 作品目錄">← tosaint</a><h1 lang="ja">東京公共トイレ</h1></div>
+<header><div class="l"><a class="home" href="../../" aria-label="回到 tosaint 作品目錄">← tosaint</a><h1 lang="ja">東京公共トイレ</h1><span id="hdSt" lang="ja"></span></div>
  <div class="r"><button id="bSun" aria-pressed="false" aria-label="切換白天與夜晚"></button></div></header>
 <div id="hint" aria-live="polite"></div>
 <div id="tune" hidden><div class="row"><button data-t="prev">◀</button><b id="tuName"></b><button data-t="next">▶</button></div>
@@ -197,8 +198,12 @@ var agit=new THREE.Group();agit.position.y=FLOOR+.02;body.add(agit);
  var h=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.16,20),mMetal);h.position.y=.1;agit.add(h);})();                             /* 頂部燈箱 */
 /* 燈箱的字 */
 var signC=document.createElement("canvas");signC.width=2048;signC.height=80;var signT=new THREE.CanvasTexture(signC);
-function drawSign(){var g=signC.getContext("2d"),tx=JN[sel]||"";g.fillStyle="#fff7e0";g.fillRect(0,0,2048,80);g.fillStyle="#2b2a26";g.textAlign="center";g.textBaseline="middle";
- [.111,.364,.611,.864].forEach(function(u){var x=u*2048,fs=40;if(g.letterSpacing!==undefined)g.letterSpacing="4px";do{g.font="600 "+fs+"px "+SERIF;fs-=2;}while(g.measureText(tx).width>410&&fs>14);g.fillText(tx,x,42);});signT.needsUpdate=true;}
+/* 招牌寫這一間的創作者；太長就縮小，再不行就在「／」分兩行 */
+function drawSign(){var g=signC.getContext("2d"),tx=(CRD[sel]&&CRD[sel][0])||"";g.fillStyle="#fff7e0";g.fillRect(0,0,2048,80);g.fillStyle="#2b2a26";g.textAlign="center";g.textBaseline="middle";
+ function fit(t,f0,lo){var fs=f0;do{g.font="600 "+fs+"px "+SERIF;if(g.measureText(t).width<=410)break;fs-=2;}while(fs>lo);return fs;}
+ [.111,.364,.611,.864].forEach(function(u){var x=u*2048;if(g.letterSpacing!==undefined)g.letterSpacing="4px";var fs=fit(tx,40,14),k=tx.indexOf("／");
+  if(fs<28&&k>0){var a=tx.slice(0,k+1),b=tx.slice(k+1),f2=Math.min(fit(a,30,14),fit(b,30,14));g.font="600 "+f2+"px "+SERIF;g.fillText(a,x,24);g.fillText(b,x,60);}
+  else{g.font="600 "+fs+"px "+SERIF;g.fillText(tx,x,42);}});signT.needsUpdate=true;}
 
 var sign=new THREE.Mesh(strip(ringPts(BW,BD,CR,.012),TOP+.1,TOP+.52),new THREE.MeshBasicMaterial({map:signT,side:THREE.DoubleSide}));edged(sign,40);body.add(sign);
 /* 陣容卡：一圈十七格 */
@@ -429,14 +434,15 @@ function measure(s){var tu=tuneOf(s.n);s.rot=s.r.userData.r0+tu[3]*PI/180;s.r.ro
  for(var i=0;i<P.length;i+=3){var x=P[i]*cs+P[i+2]*sn;if(x>mx)mx=x;if(x<nx)nx=x;if(P[i+1]>my)my=P[i+1];var z=-P[i]*sn+P[i+2]*cs;if(z>mz)mz=z;}
  if(mx<-1e8){mx=0;mz=0;nx=0;}s.mx=mx;s.nx=nx;s.mz=mz;s.my=my;}
 function corner(s){if(!s.cornered)return;measure(s);var tu=tuneOf(s.n),hw=45*TAN*asp,ph=asp<1,w=Math.max(1,s.mx-s.nx),sc=(ph?3.8:1.8)*hw/w;sc=Math.min(sc,(ph?31:29)/Math.max(1,s.my),9)*tu[2];s.sc=sc;
- s.o.position.set(-s.mx+((ph?.9:.62)*hw-park.position.x+tu[0]*hw)/sc,0,-s.mz+tu[1]*hw/sc);}
+ s.o.position.set(-s.mx+((ph?.9:.62)*hw-park.position.x+tu[0]*hw)/sc,0,-s.mz+(ph?PHB:tu[1])*hw/sc);}
+var PHB=window.__PHB!=null?window.__PHB:.5;   /* 手機：17 間的前緣都落在同一條地面線上（不再用 TUNE 的「下移」） */
 function ensure(s){var kind=isNight?"night":"day";if(s.kind!==kind){while(s.h.children.length)s.h.remove(s.h.children[0]);try{var bg0=bgBuild(s.n,kind);
    if(!s.cornered){if(bg0.parent)bg0.parent.remove(bg0);bg0.updateMatrixWorld(true);var v=new V3(),P=[];
     bg0.traverse(function(o){var pa=o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position;if(!pa)return;var st=Math.max(1,Math.floor(pa.count/400));
      for(var i=0;i<pa.count;i+=st){v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);P.push(v.x,v.y,v.z);}});
     s.pts=P;s.cornered=true;corner(s);}
    s.h.add(bg0);}catch(e){}s.kind=kind;}
- var mk=groundMode===2?kind:"";if(s.mk!==mk){while(s.m.children.length)s.m.remove(s.m.children[0]);if(mk){try{s.m.add(bgBuild(s.n,kind,true));}catch(e){}}s.mk=mk;}}
+ var mk=groundMode===2&&asp>=1?kind:"";   /* 手機不放倒影 */if(s.mk!==mk){while(s.m.children.length)s.m.remove(s.m.children[0]);if(mk){try{s.m.add(bgBuild(s.n,kind,true));}catch(e){}}s.mk=mk;}}
 /* ---------- 樹的四種試作：1 跟模型裡的樹同一種畫法　2 剪紙　3 線稿　4 不畫樹，只留樹影 ---------- */
 var trees=[],gTrunk=new THREE.CylinderGeometry(.14,.22,3.2,7),gLeaf=new THREE.IcosahedronGeometry(1,1),gCone=new THREE.ConeGeometry(1,1,7),gDisc=new THREE.ConeGeometry(1,.6,8);
 function leafM(c){return new THREE.MeshLambertMaterial({color:c,flatShading:true});}
@@ -477,8 +483,11 @@ function parkApply(){park.rotation.y=phi;var f=((-phi/STEP)%17+17)%17,n=(Math.ro
  for(i=0;i<trees.length;i++)trees[i].g.visible=treeMode!==4&&Math.abs(wrap(trees[i].a+phi))<1.25;
  for(i=0;i<17;i++)slots[i].ring.visible=groundMode===1&&slots[i].g.visible;
  bandT.offset.x=(f+.5)/17-.111;
- if(n!==sel){if(sel>0)snd.tick(.5);sel=n;showSel();}}
-function showSel(){mapMark();drawSign();$("sel").innerHTML='<b lang="ja">'+CRD[sel][0]+"</b>";}
+ if(n!==sel){if(sel>0){snd.tick(.5);if(state==='idle')chose=true;}sel=n;showSel();}}
+/* 上方一行放不下時，整行一起縮小（最小 9px），不折行也不切字 */
+function fitHd(){var l=document.querySelector("header .l"),r=document.querySelector("header .r"),els=[document.querySelector("header .home"),document.querySelector("header h1"),$("hdSt")];if(!l)return;
+ var room=window.innerWidth-28-10-(r?r.offsetWidth:0),f=12;function set(v){els.forEach(function(e){e.style.fontSize=v?v+"px":"";});}set(0);while(l.scrollWidth>room&&f>9){f-=.5;set(f);}}
+function showSel(){mapMark();drawSign();$("hdSt").textContent=JN[sel]||"";fitHd();$("sel").innerHTML='<span class="pk"><i>'+(sel<10?"0":"")+sel+'</i><span lang="ja">'+JN[sel]+'</span></span><b lang="ja">'+CRD[sel][0]+"</b>";}
 /* 左下的地圖：十七個點照實際位置（座標取自巡禮那一頁），點一下可以選 */
 var GEO=[0,[35.673191,139.667007],[35.679115,139.674866],[35.677704,139.670563],[35.677738,139.679749],[35.683819,139.691437],[35.672371,139.691147],[35.671425,139.687927],[35.669537,139.690674],[35.680344,139.704117],
  [35.672417,139.708023],[35.664566,139.702072],[35.659473,139.691727],[35.649097,139.709076],[35.647289,139.707108],[35.647549,139.709305],[35.648121,139.711319],[35.653099,139.721466]];
@@ -573,7 +582,7 @@ function onPlane(x,y){holdPlane.constant=-(mach.position.z+(FZ+.75)*MSC);rc.setF
 var mrotTw=0;
 var MHOME=-PI/18;mach.rotation.y=MHOME;   /* 機器平常順時鐘側 10 度 */
 function faceFront(){var r0=mach.rotation.y,r1=Math.round((r0-MHOME)/(PI*2))*PI*2+MHOME;if(Math.abs(r1-r0)<.01){mach.rotation.y=r1;return;}var id=++mrotTw;tw(.35,function(k){if(id===mrotTw)mach.rotation.y=r0+(r1-r0)*k;});}
-function size(){W=window.innerWidth;H=window.innerHeight;asp=W/H;R.setSize(W,H,false);cam.aspect=asp;cam.updateProjectionMatrix();layout();if(!camBusy)setCam(curView());}
+function size(){W=window.innerWidth;H=window.innerHeight;asp=W/H;R.setSize(W,H,false);cam.aspect=asp;cam.updateProjectionMatrix();layout();if(typeof fitHd==='function'&&sel)fitHd();if(typeof slots!=='undefined')slots.forEach(function(s){if(s.g.visible)ensure(s);});if(!camBusy)setCam(curView());}
 
 /* ---------- 流程 ---------- */
 var state="idle",drawn=null,knobAcc=0,knobStep=0,dragKnob=false,lastA=0,lastKT=0,spin=true,dragM=false,dragO=false,lx=0,ly=0,kWob=0,turnAcc=0,held=null,heldTo=new V3();
@@ -593,10 +602,10 @@ function fillInfo(){var n=curN,I=INFO[n],c=CRD[n],h="",nn=(n<10?"0":"")+n;
  var inf=$("infoIn");inf.innerHTML=h;inf.scrollTop=0;
  inf.querySelector("img").onclick=function(){var z=$("zoom");z.firstChild.src=this.src;z.classList.add("on");};}
 $("zoom").onclick=function(){this.classList.remove("on");};
-var IDLE="拖公廁或點地圖選一間<small>再拿起硬幣，投進機器</small>";
+var IDLE="拖公廁或點地圖選一間<small>再拿起硬幣，投進機器</small>",IDLE2="拿起硬幣，投進機器",chose=false;   /* 提示只出現到用不著為止 */
 function refreshIdle(){if(state!=="idle")return;hint.style.pointerEvents="none";var left=17-Object.keys(have).length;
  if(!left){say("17 間都收下了");addAgain();return;}
- if(have[sel]){say("這一間已經收下了");addAgain();}else say(IDLE);}
+ if(have[sel]){say("這一間已經收下了");addAgain();}else say(Object.keys(have).length?"":chose?IDLE2:IDLE);}
 function addAgain(){var b=document.createElement("button");b.textContent="再看一次";b.onclick=review;hint.appendChild(b);hint.style.pointerEvents="auto";}
 
 /* 投幣：拿著硬幣拖到投幣孔 */
