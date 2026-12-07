@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arduino 接線實驗室 · Arduino Wiring Lab</title>
-<meta name="description" content="Arduino 接線實驗室：六個 Arduino 單元的 3D 接線步驟（序列埠、LED、按鈕、伺服、超音波、TT 馬達），接好之後在同一個畫面執行同一支程式，看每一行程式讓哪一條線、哪一個零件動起來。A 3D wiring guide for the ultrasonic lessons 5-0 to 5-4 on an UNO R4 WiFi: wire it step by step, then run the same sketch line by line and watch which wire and part each line moves.">
+<meta name="description" content="Arduino 接線實驗室：七個 Arduino 單元的 3D 接線步驟與延伸挑戰（序列埠、LED、按鈕、伺服、超音波、TT 馬達、光敏電阻與可變電阻），接好之後在同一個畫面執行同一支程式，看每一行程式讓哪一條線、哪一個零件動起來。A 3D wiring guide for the ultrasonic lessons 5-0 to 5-4 on an UNO R4 WiFi: wire it step by step, then run the same sketch line by line and watch which wire and part each line moves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
@@ -113,6 +113,26 @@ h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1
 .dots button.done { background: var(--rule); color: var(--ink-2); }
 .dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .runcta { width: 100%; margin-top: 4px; }
+.chbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 14px; padding: 10px 12px; background: var(--warn-bg); }
+.chbar span { flex-basis: 100%; font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--accent); }
+.chbar b { font: 500 16px var(--serif); letter-spacing: .04em; margin-right: auto; }
+.chbar .btn { min-height: 32px; font-size: 11px; }
+.chgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.ch { border: 1px solid var(--rule); background: var(--mat); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+.ch header { display: flex; justify-content: space-between; font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); }
+.ch header b { font-weight: 400; color: var(--accent); }
+.ch .lv { color: var(--accent); letter-spacing: .2em; }
+.ch h3 { margin: 0; font: 500 19px/1.4 var(--serif); letter-spacing: .05em; }
+.ch h3 small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+.ch .parts { margin: 0; }
+.ch p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.ch p .e { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.ch p b { display: block; font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--ink-3); font-weight: 400; }
+.ch .hint { background: var(--ok-bg); padding: 8px 10px; }
+.ch details { border-top: 1px solid var(--rule); padding-top: 6px; }
+.ch summary { cursor: pointer; font: 400 12px var(--mono); letter-spacing: .06em; color: var(--ink-2); padding: 4px 0; }
+.ch pre { margin: 6px 0 0; padding: 10px; background: #1b1b19; color: #d9d4c8; font: 400 11.5px/1.55 var(--mono); overflow-x: auto; max-height: 360px; }
+.ch .btn { margin-top: auto; }
 /* run panel */
 .ctl h3 { margin: 16px 0 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .ctl h3:first-child { margin-top: 0; }
@@ -251,7 +271,7 @@ footer.src p { margin: 0 0 1em; }
       <p class="eyebrow">Work 020 · 實作 Making · 2026</p>
       <h1>Arduino 接線實驗室<small>Arduino Wiring Lab</small></h1>
     </div>
-    <p class="lede">課堂上的小單元，一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。六個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達。<span>Class lessons wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Six units: serial, breadboard and LEDs, button, servo, ultrasonic, and sonar with a TT motor.</span></p>
+    <p class="lede">課堂上的小單元，一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。七個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Class lessons wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Seven units: serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, and light and knob. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
   </section>
   <ul class="units" id="units" aria-label="單元 Units"></ul>
 
@@ -287,6 +307,8 @@ footer.src p { margin: 0 0 1em; }
           <button type="button" class="btn acc runcta" id="runCta" hidden>▶ 執行這支程式 Run it</button>
         </article>
         <div class="ctl" id="pRun" hidden>
+          <div class="chbar" id="chBanner" hidden><span>延伸挑戰 · CHALLENGE</span><b id="chName"></b><button type="button" class="btn" id="chBack">← 回到單元 Back</button></div>
+          <div id="dinoBox" hidden><h3>螢幕 · Screen <small>伺服按空白鍵 servo presses SPACE</small></h3><canvas id="dinoCv" width="360" height="120" style="width:100%;border:1px solid var(--rule);display:block"></canvas></div>
           <h3>執行 · Run <small id="vt">t = 0.000 s</small></h3>
           <div class="tbar">
             <button type="button" class="btn pri" id="play">❚❚ 暫停 Pause</button>
@@ -308,6 +330,8 @@ footer.src p { margin: 0 0 1em; }
           <h3>變數與腳位 · Variables and pins</h3>
           <div class="watch"><div><b>變數 VARIABLES</b><div class="vars" id="vars"></div></div><div><b>腳位 PINS</b><div class="pins" id="pins"></div></div></div>
           <div id="btnBox" hidden><h3>按鈕 · Button</h3><button type="button" class="btn pri" id="btnB" aria-pressed="false" style="width:100%">按住這裡＝按下按鈕 Hold to press</button><p class="note">也可以直接按住 3D 畫面裡的按鈕。 Or hold the button in the 3D view.</p></div>
+          <div id="lightBox" hidden><h3>光線 · Light <output id="lightV">70%</output></h3><input type="range" id="light" min="0" max="100" value="70" aria-label="光線"><button type="button" class="btn" id="shadeB" aria-pressed="false" style="width:100%">按住＝用手遮住光敏電阻 Hold to cover</button></div>
+          <div id="knobBox" hidden><h3>旋鈕 · Knob <output id="knobV">0°</output></h3><input type="range" id="knob" min="0" max="100" value="50" aria-label="旋鈕"></div>
           <div id="obsBox"><h3>擋板 · Obstacle <output id="dv">20 cm</output></h3>
           <input type="range" id="dist" min="2" max="100" step="0.5" value="20" aria-label="擋板距離">
           <div class="two"><button type="button" class="btn" id="noObs" aria-pressed="false">移走擋板 Remove</button><button type="button" class="btn" id="handB">靠近 3 cm Near</button></div></div>
@@ -341,6 +365,17 @@ footer.src p { margin: 0 0 1em; }
     <ol class="order" id="lessonList"></ol>
   </section>
 
+  <section class="sec" id="chs">
+    <div class="sechead">
+      <h2><small data-k="Challenges">02 · Challenges</small>延伸挑戰</h2>
+      <div class="prose">
+        <p>用這個單元（和前面單元）已經接好的零件，加一點程式，組合出好玩的東西。每題附參考答案，按「在實驗室試跑」可以直接在上面的 3D 實驗室執行，也能改數字、改程式。</p>
+        <p class="e">Small builds that combine parts already on the board with a little more code. Each comes with a reference answer; “Try it in the lab” runs it in the 3D lab above, where the numbers and code can be changed.</p>
+      </div>
+    </div>
+    <div class="chgrid" id="chList"></div>
+  </section>
+
   <section class="sec" id="wiring">
     <div class="sechead" id="sh2">
       <h2><small>02 · Wiring</small>接線表</h2>
@@ -354,7 +389,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="sonar">
     <div class="sechead">
-      <h2><small>03 · How it measures</small>超音波怎麼量距離</h2>
+      <h2><small data-k="How it measures">03 · How it measures</small>超音波怎麼量距離</h2>
       <div class="prose">
         <p>Trig 收到 10 微秒的 HIGH，模組就發出 8 個 40 kHz 的聲波，同時把 Echo 拉成 HIGH，等回聲回來才放開。Echo 維持 HIGH 的時間，就是聲音來回一趟的時間。聲速約 0.034 cm/µs，來回要除以 2：d = 時間 × 0.034 ÷ 2。</p>
         <p class="e">A 10 µs HIGH on Trig makes the module send eight 40 kHz pulses and hold Echo HIGH until the echo comes back. How long Echo stays HIGH is the round trip. Sound covers about 0.034 cm per µs, and the trip is there and back, so d = time × 0.034 ÷ 2.</p>
@@ -368,7 +403,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="driver">
     <div class="sechead">
-      <h2><small>04 · Motor driver</small>L298N 怎麼控制馬達</h2>
+      <h2><small data-k="Motor driver">04 · Motor driver</small>L298N 怎麼控制馬達</h2>
       <div class="prose">
         <p>IN1、IN2 決定電流往哪個方向流過馬達，ENA 決定開或關。ENA 用 analogWrite 給 0–255，就是調整「開」的時間比例（PWM），馬達跟著變快變慢。</p>
         <p class="e">IN1 and IN2 choose which way current flows through the motor; ENA switches it on or off. Give ENA 0–255 with analogWrite and it switches on for that fraction of the time (PWM), so the motor speeds up or slows down.</p>
@@ -385,7 +420,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="trouble">
     <div class="sechead">
-      <h2><small>05 · When it doesn’t work</small>常見狀況</h2>
+      <h2><small data-k="When it doesn’t work">05 · When it doesn’t work</small>常見狀況</h2>
       <div class="prose">
         <p>這些在模擬器裡大多重現得出來：勾「Echo 線鬆脫」、移走擋板，或直接改程式。</p>
         <p class="e">Most of these can be reproduced in the lab: tick “loose Echo wire”, remove the board, or edit the sketch.</p>
@@ -405,7 +440,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="sketch">
     <div class="sechead">
-      <h2><small>06 · Sketch</small>程式</h2>
+      <h2><small data-k="Sketch">06 · Sketch</small>程式</h2>
       <div class="prose">
         <p>各單元的程式以課堂投影片和學習單為準（超音波第一行註解的 Trig 拼字已修正）。「改良版」只多兩件事：pulseIn 最多等 30 ms，判斷前先排除 0。</p>
         <p class="e">Each unit’s sketches follow the class slides and worksheets, with the spelling of Trig fixed in the ultrasonic one. The improved versions change two things: pulseIn waits at most 30 ms, and 0 is ruled out before the test.</p>
@@ -1091,7 +1126,7 @@ class Machine {
     switch (nm) {
       case 'pinMode': this.need(e, 2, nm); hw.pinMode(a[0] | 0, a[1] | 0); return 0;
       case 'digitalWrite': this.need(e, 2, nm); hw.digitalWrite(a[0] | 0, a[1] ? 1 : 0); this.t += 1; return 0;
-      case 'digitalRead': this.need(e, 1, nm); return hw.digitalRead(a[0] | 0);
+      case 'digitalRead': this.need(e, 1, nm); this.t += 3; return hw.digitalRead(a[0] | 0);
       case 'analogRead': this.need(e, 1, nm); this.t += 20; return hw.analogRead(a[0] | 0);
       case 'analogWrite': this.need(e, 2, nm); hw.analogWrite(a[0] | 0, Math.max(0, Math.min(255, a[1] | 0))); return 0;
       case 'delay': {
@@ -1679,6 +1714,39 @@ function buildButton(spec) {
   for (const h of hs) { stick(V(h.x, BB.h - .2, h.z), V(h.x + Math.sign(cx - h.x) * .8, BB.h + 1.2, h.z + Math.sign(cz - h.z) * .3), .3, M.tin, g); }
   return { group: g, cap, capY: BB.h + 4.6, pins: { A1: spec.a1, A2: spec.a2, B1: spec.b1, B2: spec.b2 }, top: V(cx, BB.h + 8, cz) };
 }
+/* ---------- photoresistor (LDR) and rotary potentiometer ---------- */
+function buildLDR(spec) {
+  const g = new THREE.Group();
+  const a = holePos(spec.a), b = holePos(spec.b);
+  const cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, y = BB.h + 6;
+  const tex = canvasTex(256, 256, (c) => {
+    c.fillStyle = '#e9dfc9'; c.beginPath(); c.arc(128, 128, 128, 0, 7); c.fill();
+    c.strokeStyle = '#c4532b'; c.lineWidth = 16; c.beginPath(); c.moveTo(60, 50);
+    for (let i = 0; i < 5; i++) { c.lineTo(196, 50 + i * 32); c.lineTo(60, 66 + i * 32); }
+    c.stroke(); c.fillStyle = '#b7b9bd'; c.fillRect(30, 20, 196, 20); c.fillRect(30, 216, 196, 20);
+  }, 4);
+  const body = cyl(2.6, 2.2, new THREE.MeshPhysicalMaterial({ color: 0xf2ead8, roughness: .2, clearcoat: .8, transparent: true, opacity: .95 }), 28, g);
+  body.position.set(cx, y, cz);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(2.55, 28), new THREE.MeshStandardMaterial({ map: tex, roughness: .3 }));
+  top.rotation.x = -Math.PI / 2; top.position.set(cx, y + 1.12, cz); g.add(top);
+  for (const h of [a, b]) stick(V(h.x, BB.h - .2, h.z), V(cx + (h.x - cx) * .3, y - 1, cz + (h.z - cz) * .3), .25, M.tin, g);
+  const shade = new THREE.Mesh(new THREE.SphereGeometry(5, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1b1b1b, transparent: true, opacity: 0, depthWrite: false }));
+  shade.position.set(cx, y + 1, cz); g.add(shade);
+  return { group: g, shade, pins: { 1: spec.a, 2: spec.b }, top: V(cx, y + 6, cz) };
+}
+function buildPot(spec) {
+  const g = new THREE.Group();
+  const hs = [spec.a, spec.w, spec.b].map(holePos);
+  const cx = hs[1].x, cz = hs[1].z;
+  box(11, 6, 9.5, new THREE.MeshStandardMaterial({ color: 0x2c63b8, roughness: .45 }), cx, BB.h + 4.2, cz, g);
+  cyl(3.4, 2.4, M.metal, 20, g).position.set(cx, BB.h + 8.4, cz);
+  const knob = new THREE.Group(); knob.position.set(cx, BB.h + 9.6, cz); g.add(knob);
+  const kn = cyl(6, 7, new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: .5 }), 28, knob); kn.position.y = 3.5;
+  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; const r = box(.6, 6.4, .9, M.chip, Math.cos(a) * 6, 3.5, Math.sin(a) * 6, knob); r.rotation.y = -a; r.castShadow = false; }
+  box(1, .3, 4.6, M.white, 0, 7.05, -2.7, knob);
+  for (const h of hs) { stick(V(h.x, BB.h - .2, h.z), V(h.x, BB.h + 1.5, h.z), .35, M.tin, g); }
+  return { group: g, knob, pins: { A: spec.a, W: spec.w, B: spec.b }, top: V(cx, BB.h + 20, cz) };
+}
 /* ---------- L298N, TT gear motor, battery holder ---------- */
 function xf(spec) {
   const pos = V(spec.x, 0, spec.z), rot = spec.rot || 0, ax = V(0, 1, 0);
@@ -2018,7 +2086,7 @@ S.ray = function (e) {
 };
 S.orb = orb; S.V = V;
 const lin = f => (...a) => { const o = f(...a); linearize(o.group); return o; };
-S.build = { hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), btn: lin(buildButton), drv: lin(buildL298N), mot: lin(buildMotor), bat: lin(buildBattery), wire: lin(buildWire) };
+S.build = { hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), btn: lin(buildButton), ldr: lin(buildLDR), pot: lin(buildPot), drv: lin(buildL298N), mot: lin(buildMotor), bat: lin(buildBattery), wire: lin(buildWire) };
 S.setWireGrow = setWireGrow;
 S.marker = function (pos, color = 0xc8452e) {
   const m = new THREE.Mesh(new THREE.RingGeometry(1.25, 2.1, 28), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthTest: false }));
@@ -2103,7 +2171,33 @@ class HW {
     if (this.mode[p] === 2) return 1;
     return Math.random() < .5 ? 0 : 1;       // floating input
   }
-  analogRead(p) { const l = this.digitalRead(p); return l ? 1023 : 0; }
+  /* analog input: one node, fed by resistors / a photoresistor to 5V or GND, or a potentiometer's wiper */
+  analogRead(p) {
+    const n = this.netOfPin(p), m = this.c.members.get(n) || [];
+    if (!this.powered()) return 0;
+    if (m.includes('U:5V')) return 1023;
+    if (m.includes('U:GND')) return 0;
+    const volt = net => { const mm = this.c.members.get(net) || []; return mm.includes('U:5V') ? 5 : mm.includes('U:GND') ? 0 : null; };
+    const noise = () => Math.round((Math.random() - .5) * 4);
+    for (const q of this.c.parts) if (q.type === 'pot') {
+      const k = this.c.pk[q.id];
+      if (this.c.net(k.W) === n) {
+        const va = volt(this.c.net(k.A)), vb = volt(this.c.net(k.B));
+        if (va !== null && vb !== null) { const f = this.o.knob ? this.o.knob() : .5; return Math.max(0, Math.min(1023, Math.round((va + (vb - va) * f) / 5 * 1023) + noise())); }
+      }
+    }
+    let G = 0, GV = 0;
+    for (const q of this.c.parts) if (q.type === 'res' || q.type === 'ldr') {
+      const k = this.c.pk[q.id]; const a = this.c.net(k[1]), b = this.c.net(k[2]);
+      const o = a === n ? b : b === n ? a : null; if (o === null) continue;
+      const v = volt(o); if (v === null) continue;
+      let R = q.ohm || 220;
+      if (q.type === 'ldr') { const L = Math.max(0, Math.min(1, this.o.light ? this.o.light() : .7)); R = 1000 * Math.pow(100, 1 - L); }
+      G += 1 / R; GV += v / R;
+    }
+    if (G > 0) return Math.max(0, Math.min(1023, Math.round(GV / G / 5 * 1023) + noise()));
+    return 200 + Math.floor(Math.random() * 300);     // floating input wanders
+  }
   analogWrite(p, v) {
     this.mode[p] = 1;
     const prev = this.out[p] || 0; this.out[p] = v > 0 ? 1 : 0; this.pwm[p] = v;
@@ -2168,7 +2262,9 @@ class HW {
       const k = this.c.pk[p.id];
       if (p.type === 'led') {
         const hi = this.sideHigh(this.c.net(k.A)), lo = this.sideLow(this.c.net(k.K));
-        r[p.id] = { on: !!(hi && lo), noRes: hi === 'direct' && lo === 'direct', b: hi && lo ? 1 : 0, kn: this.c.net(k.K), shared: hi === 'res' || lo === 'res', color: p.color };
+        let duty = 1;
+        if (hi) { const an = this.c.net(k.A); if (hi === 'direct') duty = this.netDuty(an); else for (const [a, b] of this.c.res) { const o = a === an ? b : b === an ? a : null; if (o !== null && this.level(o) === 1) duty = this.netDuty(o); } }
+        r[p.id] = { on: !!(hi && lo), noRes: hi === 'direct' && lo === 'direct', b: hi && lo ? Math.max(.04, duty) : 0, kn: this.c.net(k.K), shared: hi === 'res' || lo === 'res', color: p.color };
       } else if (p.type === 'buzzer') {
         const hi = this.sideHigh(this.c.net(k['+'])), lo = this.sideLow(this.c.net(k['-']));
         r[p.id] = { on: !!(hi && lo) };
@@ -3271,6 +3367,820 @@ const LESSONS_U4 = [
 Object.assign(UNIT_LESSONS, { U1: LESSONS_U1, U2: LESSONS_U2, U3: LESSONS_U3, U4: LESSONS_U4 });
 UNITS.forEach(u => { u.soon = false; });
 
+/* ================= U7 光敏電阻與可變電阻 ================= */
+Object.assign(PARTS, {
+  ldr: { type: 'ldr', a: 'e24', b: 'f24' },
+  r10k: { type: 'res', a: 'c24', b: 'c28', ohm: 10000 },
+  pot: { type: 'pot', a: 'f10', w: 'f12', b: 'f14' },
+});
+Object.assign(WIRES, {
+  ldr5: { from: 'j24', to: 'B+24', color: 'red' },
+  ldrg: { from: 'e28', to: 'B-28', color: 'blue' },
+  a0: { from: 'U:A0', to: 'b24', color: 'white', lift: 6 },
+  pot5: { from: 'j14', to: 'B+14', color: 'red' },
+  potg: { from: 'j10', to: 'B-10', color: 'blue' },
+  a1: { from: 'U:A1', to: 'j12', color: 'yellow', lift: 4 },
+  d6l: { from: 'U:D6', to: 'b4', color: 'purple', lift: 6 },
+});
+Object.assign(CODE, {
+'7-1': `void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  int v = analogRead(A0);   // 0～1023：越亮越大
+  Serial.println(v);
+  delay(200);
+}`,
+'7-2': `// 自動夜燈：變暗就開燈
+void setup() {
+  Serial.begin(9600);
+  pinMode(7, OUTPUT);       // LED
+}
+void loop() {
+  int v = analogRead(A0);
+  Serial.println(v);
+  if (v < 400) digitalWrite(7, HIGH);   // 暗：開燈
+  else digitalWrite(7, LOW);            // 亮：關燈
+  delay(200);
+}`,
+'7-3': `void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  int k = analogRead(A1);   // 旋鈕：0～1023
+  Serial.println(k);
+  delay(200);
+}`,
+'7-4': `// 旋鈕控制伺服：把 0～1023 換成 0～180 度
+#include <Servo.h>
+Servo clhs;
+void setup() {
+  Serial.begin(9600);
+  clhs.attach(3);
+}
+void loop() {
+  int k = analogRead(A1);
+  int angle = map(k, 0, 1023, 0, 180);
+  Serial.println(angle);
+  clhs.write(angle);
+  delay(20);
+}`,
+});
+const LESSONS_U7 = [
+{ id: '7-1', t: '光敏電阻讀值', te: 'Read a photoresistor', tag: '例題', pts: '',
+  goal: '用 analogRead 讀光線：越亮數字越大。', goale: 'Read light with analogRead: the brighter, the bigger.',
+  steps: [
+  { t: '插上光敏電阻', te: 'Plug in the photoresistor',
+    p: [['光敏電阻 LDR', 'photoresistor', 1]],
+    d: '光敏電阻跨在溝槽上：一腳 e24、一腳 f24。它沒有方向，光越強電阻越小。', de: 'Straddle the groove: one leg in e24, the other in f24. It has no polarity; the more light, the lower its resistance.',
+    c: '兩支腳在溝槽兩邊。', ce: 'The legs sit on opposite sides of the groove.',
+    w: '它是「電阻」，不是開關：要配一顆固定電阻做「分壓」，Arduino 才量得到電壓變化。', we: 'It is a resistor, not a switch: it needs a fixed resistor beside it (a divider) for the Arduino to see a voltage change.',
+    add: ['ldr'], mk: ['e24', 'f24'], cam: [[60, 10, 0], 130, -.2, .72] },
+  { t: '10kΩ 電阻和電源', te: '10 kΩ resistor and power',
+    p: [['10kΩ 電阻', '10 kΩ resistor', 1], ['杜邦線', 'jumpers', 4]],
+    d: '10kΩ（棕黑橙金）從 c24 接到 c28；e28 接 － 軌，j24 接 ＋ 軌；UNO 的 5V、GND 接電源軌。', de: 'The 10 kΩ (brown, black, orange, gold) from c24 to c28; e28 to the − rail, j24 to the + rail; UNO 5V and GND to the rails.',
+    c: '5V → 光敏電阻 → 第 24 欄 → 10kΩ → GND。', ce: '5V → photoresistor → column 24 → 10 kΩ → GND.',
+    w: '光敏電阻和 10kΩ 位置對調，數值會變成「越暗越大」。', we: 'Swap the photoresistor and the 10 kΩ and the reading becomes “darker, bigger”.',
+    add: ['r10k', 'ldr5', 'ldrg', 'p5v', 'pg'], mk: ['c24', 'c28', 'B+24', 'B-28'], cam: [[40, 10, 6], 260, -.1, .76] },
+  { t: 'A0 接中間點', te: 'A0 to the middle',
+    p: [['白色杜邦線', 'white jumper', 1]],
+    d: '白線從 b24（光敏電阻和 10kΩ 相接的那一欄）接到 UNO 下方的 A0。', de: 'A white wire from b24, where the photoresistor meets the 10 kΩ, to A0 on the UNO’s lower header.',
+    c: 'A0 在 ANALOG IN 那排的第一個。', ce: 'A0 is the first pin of ANALOG IN.',
+    w: 'analogRead 只能用 A0～A5；數位腳位讀不到中間值。', we: 'analogRead works on A0–A5 only; digital pins can’t read in-between values.',
+    add: ['a0'], mk: ['b24', 'U:A0'], lab: { 'U:A0': 'A0' }, code: ['analogRead\\(A0'], cam: [[0, 12, 10], 330, 0, .76] },
+  { t: '上傳 7-1', te: 'Upload 7-1',
+    p: [['USB-C 傳輸線', 'USB-C cable', 1]],
+    d: '拖動「光線」，或按住「用手遮住」，看序列埠的數字。', de: 'Drag Light, or hold Cover, and watch the numbers on Serial.',
+    c: '亮處約 800～900，遮住降到 100 以下。', ce: 'About 800–900 in light, under 100 when covered.',
+    w: '實際數字看環境光而定，先記下你教室「亮」和「暗」各是多少。', we: 'The real numbers depend on the room: note what “light” and “dark” read in yours.',
+    usb: true, cam: [[20, 12, 0], 330, 0, .76], run: true },
+  ] },
+{ id: '7-2', t: '自動夜燈', te: 'Night light', tag: '練習', pts: '',
+  goal: '變暗就開燈，變亮就關燈。', goale: 'Light on when it gets dark, off when it gets light.',
+  steps: [
+  { t: '插上 LED', te: 'Add the LED',
+    p: [['LED', '', 1], ['220Ω 電阻', 'resistor', 1], ['杜邦線', 'jumpers', 2]],
+    d: '和之前一樣：LED c4／c5，220Ω e5–f5，j5 接 － 軌，D7 接 b4。', de: 'As before: LED c4/c5, 220 Ω e5–f5, j5 to the − rail, D7 to b4.',
+    c: 'D7 → LED → 電阻 → GND。', ce: 'D7 → LED → resistor → GND.',
+    w: '門檻 400 要依照教室的亮度調整。', we: 'Tune the threshold of 400 to your room.',
+    add: ['led', 'r1', 'ledg', 'd7'], mk: ['c4', 'U:D7'], lab: { 'U:D7': 'D7' }, cam: [[10, 12, 0], 300, 0, .76] },
+  { t: '上傳 7-2', te: 'Upload 7-2',
+    p: [],
+    d: '讀值小於 400（變暗）就亮燈。', de: 'Below 400 (dark), the LED comes on.',
+    c: '按住「用手遮住」，LED 亮；放開，LED 熄。', ce: 'Hold Cover: on. Let go: off.',
+    w: '亮暗交界附近燈會閃個不停，可以用兩個門檻（例如 350 開、450 關）解決。', we: 'Right at the threshold it flickers; two thresholds (on at 350, off at 450) fix that.',
+    code: ['if \\(v < 400'], cam: [[10, 12, 0], 300, 0, .76], run: true },
+  ] },
+{ id: '7-3', t: '可變電阻讀值', te: 'Read a potentiometer', tag: '例題', pts: '',
+  goal: '轉旋鈕，讀到 0～1023。', goale: 'Turn the knob and read 0–1023.',
+  steps: [
+  { t: '插上可變電阻', te: 'Plug in the potentiometer',
+    p: [['10kΩ 可變電阻', 'potentiometer', 1]],
+    d: '三支腳插 f10、f12、f14：兩邊是電阻的兩端，中間是會移動的「滑臂」。', de: 'Three legs in f10, f12 and f14: the outer two are the ends of the track, the middle is the moving wiper.',
+    c: '三支腳在同一排、相隔一欄。', ce: 'The legs are in one row, a column apart.',
+    w: '中間腳接 A1，兩邊接 5V 和 GND；接錯成中間接電源，轉到底可能短路。', we: 'Middle to A1, outer legs to 5V and GND; with power on the middle, turning to the end can short it.',
+    add: ['pot'], mk: ['f10', 'f12', 'f14'], cam: [[20, 10, 6], 140, -.1, .7] },
+  { t: '兩端接電源，中間接 A1', te: 'Ends to power, wiper to A1',
+    p: [['杜邦線', 'jumpers', 3]],
+    d: 'j10 接 － 軌、j14 接 ＋ 軌，黃線從 j12 接 A1。', de: 'j10 to the − rail, j14 to the + rail, and a yellow wire from j12 to A1.',
+    c: '電源軌已經接在 UNO 的 5V 和 GND。', ce: 'The rails already come from the UNO’s 5V and GND.',
+    w: '兩端對調，旋鈕的方向就反過來。', we: 'Swap the ends and the knob works the other way.',
+    add: ['pot5', 'potg', 'a1'], mk: ['j10', 'j14', 'j12', 'U:A1'], lab: { 'U:A1': 'A1' }, code: ['analogRead\\(A1'], cam: [[0, 12, 10], 320, 0, .76] },
+  { t: '上傳 7-3', te: 'Upload 7-3',
+    p: [],
+    d: '拖動「旋鈕」，看數字從 0 變到 1023。', de: 'Drag Knob and watch 0 climb to 1023.',
+    c: '轉到一半約 512。', ce: 'Halfway reads about 512.',
+    w: '數字會小小跳動（雜訊），這是正常的。', we: 'The last digit jitters a little: noise, and normal.',
+    code: ['analogRead\\(A1'], cam: [[10, 12, 0], 320, 0, .76], run: true },
+  ] },
+{ id: '7-4', t: '旋鈕控制伺服', te: 'Knob drives the servo', tag: '練習', pts: '',
+  goal: '用 map 把 0～1023 換成 0～180 度。', goale: 'Use map to turn 0–1023 into 0–180 degrees.',
+  steps: [
+  { t: '接上伺服馬達', te: 'Connect the servo',
+    p: [['SG90 伺服馬達', 'servo', 1], ['杜邦線', 'jumpers', 3]],
+    d: '和伺服單元一樣：訊號 D3、紅 ＋ 軌、咖啡 － 軌。', de: 'As in the servo unit: signal D3, red to +, brown to −.',
+    c: '伺服、光敏電阻、可變電阻都從同一組電源軌取電。', ce: 'The servo, photoresistor and potentiometer share the rails.',
+    w: '伺服起動電流大，USB 供電不夠時讀值會亂跳。', we: 'The servo’s surge can make the analog readings jump on weak USB power.',
+    add: ['sv', 'sig', 'sv5', 'svg'], cam: [[50, 14, -10], 440, 0, .78] },
+  { t: '上傳 7-4', te: 'Upload 7-4',
+    p: [],
+    d: 'map(k, 0, 1023, 0, 180) 把旋鈕的範圍換成角度範圍，伺服跟著旋鈕轉。', de: 'map(k, 0, 1023, 0, 180) turns the knob’s range into an angle; the servo follows the knob.',
+    c: '旋鈕轉到底，伺服到 180°。', ce: 'Knob fully turned: the servo at 180°.',
+    w: '把 180 改成 90，旋鈕轉完整圈伺服只轉一半。', we: 'Change 180 to 90 and the full knob turn moves the servo halfway.',
+    code: ['map\\(k'], cam: [[40, 14, -10], 460, 0, .8], run: true },
+  ] },
+];
+UNIT_LESSONS.U7 = LESSONS_U7;
+UNITS.push({ id: 'U7', t: '光敏電阻＋可變電阻', te: 'Light and knob', soon: false });
+
+/* ================= 延伸挑戰 Challenges ================= */
+const RIG = {
+  U2: ['lr', 'lg', 'ly', 'r2', 'g20', 'w8', 'w7', 'w6', 'bz2', 'w9', 'bzg2'],
+  U3: ['btn', 'pg', 'bg', 'b2w', 'led', 'r1', 'ledg', 'd7', 'bz', 'bzg', 'd8'],
+  U4: ['p5v', 'pg', 'sv', 'sig', 'sv5', 'svg', 'btn', 'bg', 'b2w', 'led', 'r1', 'ledg', 'd7', 'bz', 'bzg', 'd8'],
+  U5: ['us', 'vcc', 'gnd', 'trig', 'echo', 'p5v', 'pg', 'bz', 'd8', 'bzg', 'led', 'r1', 'ledg', 'd7', 'sv', 'sig', 'sv5', 'svg'],
+  U6: ['drv', 'mot', 'bat', 'ma', 'mb', 'bp', 'bn', 'pg', 'cg', 'ena', 'in1', 'in2', 'p5v', 'led', 'r1', 'ledg', 'd7', 'bz', 'bzg', 'd8'],
+  LDR: ['ldr', 'r10k', 'ldr5', 'ldrg', 'a0', 'p5v', 'pg'],
+  POT: ['pot', 'pot5', 'potg', 'a1', 'p5v', 'pg'],
+  SV: ['sv', 'sig', 'sv5', 'svg'],
+  LED: ['led', 'r1', 'ledg', 'd7'], BZ: ['bz', 'bzg', 'd8'],
+};
+const DIST = `long dist() {                   // 量一次距離（cm），量不到是 0
+  digitalWrite(10, LOW);
+  delayMicroseconds(2);
+  digitalWrite(10, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(10, LOW);
+  return pulseIn(9, HIGH, 30000) * 0.034 / 2;
+}`;
+const US_SETUP = `  pinMode(10, OUTPUT);           // Trig
+  pinMode(9, INPUT);             // Echo`;
+const CAM_U5 = [[30, 16, -70], 560, .06, .82];
+const CHALLENGES = {
+U1: [
+{ id: 'C1-1', lv: 1, t: '電子骰子', te: 'Electronic dice', parts: ['UNO'], concept: 'random(1, 7) 隨機數', rig: [],
+  d: '每秒擲一次骰子並印出點數，同時統計擲出 6 的次數。', de: 'Roll a die every second and print it, counting how many sixes come up.',
+  hint: 'random(1, 7) 會得到 1～6；用一個變數記錄 6 出現幾次。', hinte: 'random(1, 7) gives 1–6; keep a variable for the sixes.',
+  code: `int total = 0;   // 總共擲幾次
+int six = 0;     // 擲到 6 的次數
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int n = random(1, 7);          // 1～6
+  total = total + 1;
+  if (n == 6) six = six + 1;
+
+  Serial.print("第 ");
+  Serial.print(total);
+  Serial.print(" 次：");
+  Serial.print(n);
+  Serial.print("　6 出現了 ");
+  Serial.print(six);
+  Serial.println(" 次");
+  delay(1000);
+}` },
+{ id: 'C1-2', lv: 2, t: '分：秒 計時器', te: 'A mm:ss timer', parts: ['UNO'], concept: '/ 整數除法、% 取餘數', rig: [],
+  d: '把經過的秒數印成「分:秒」，例如 01:05。', de: 'Print elapsed seconds as minutes and seconds, such as 01:05.',
+  hint: '分 = 秒 / 60，秒 = 秒 % 60；小於 10 時先印一個 0。', hinte: 'Minutes = s / 60, seconds = s % 60; print a 0 first when under 10.',
+  code: `int sec = 55;    // 從 55 秒開始，馬上看得到進位
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int m = sec / 60;              // 幾分
+  int s = sec % 60;              // 剩下幾秒
+  if (m < 10) Serial.print("0");
+  Serial.print(m);
+  Serial.print(":");
+  if (s < 10) Serial.print("0");
+  Serial.println(s);
+  sec = sec + 1;
+  delay(1000);
+}` },
+{ id: 'C1-3', lv: 2, t: '文字進度條', te: 'Text progress bar', parts: ['UNO'], concept: 'for 迴圈', rig: [],
+  d: '每一行多印一顆 *，到 10 顆再從 1 顆開始，序列埠看起來像進度條。', de: 'Print one more * each line, back to one after ten, like a progress bar.',
+  hint: 'for (int i = 0; i < n; i++) 會重複 n 次。', hinte: 'for (int i = 0; i < n; i++) repeats n times.',
+  code: `int n = 0;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  n = n + 1;
+  if (n > 10) n = 1;
+  for (int i = 0; i < n; i++) {
+    Serial.print("*");
+  }
+  Serial.println();
+  delay(300);
+}` },
+],
+U2: [
+{ id: 'C2-1', lv: 1, t: '霹靂燈', te: 'Scanner lights', parts: ['紅 綠 黃 LED'], concept: '順序與節奏', rig: RIG.U2, cam: [[0, 12, -6], 280, 0, .76],
+  d: '紅 → 綠 → 黃 → 綠 → 紅，燈光來回跑。', de: 'Red → green → yellow → green → red: the light runs back and forth.',
+  hint: '一次只亮一顆，亮 150 ms 就換下一顆。', hinte: 'One LED at a time, 150 ms each.',
+  code: `void setup() {
+  pinMode(8, OUTPUT);   // 紅
+  pinMode(7, OUTPUT);   // 綠
+  pinMode(6, OUTPUT);   // 黃
+}
+
+void loop() {
+  digitalWrite(8, HIGH); delay(150); digitalWrite(8, LOW);
+  digitalWrite(7, HIGH); delay(150); digitalWrite(7, LOW);
+  digitalWrite(6, HIGH); delay(150); digitalWrite(6, LOW);
+  digitalWrite(7, HIGH); delay(150); digitalWrite(7, LOW);
+}` },
+{ id: 'C2-2', lv: 2, t: 'SOS 摩斯密碼', te: 'SOS in Morse', parts: ['紅 LED', '蜂鳴器'], concept: '自己寫函式', rig: RIG.U2, cam: [[0, 12, -6], 280, 0, .76],
+  d: '紅燈和蜂鳴器一起送出 SOS：短短短、長長長、短短短。', de: 'The red LED and the buzzer send SOS together: three short, three long, three short.',
+  hint: '寫一個 blink(時間) 函式，短是 200 ms、長是 600 ms。', hinte: 'Write a blink(time) function: 200 ms short, 600 ms long.',
+  code: `void blink(int t) {               // 亮＋響 t 毫秒，再停 200 毫秒
+  digitalWrite(8, HIGH);
+  digitalWrite(9, HIGH);
+  delay(t);
+  digitalWrite(8, LOW);
+  digitalWrite(9, LOW);
+  delay(200);
+}
+
+void setup() {
+  pinMode(8, OUTPUT);   // 紅燈
+  pinMode(9, OUTPUT);   // 蜂鳴器
+}
+
+void loop() {
+  blink(200); blink(200); blink(200);   // S
+  delay(300);
+  blink(600); blink(600); blink(600);   // O
+  delay(300);
+  blink(200); blink(200); blink(200);   // S
+  delay(1500);
+}` },
+{ id: 'C2-3', lv: 2, t: '呼吸燈', te: 'Breathing light', parts: ['黃 LED（D6，有 ~）'], concept: 'analogWrite 0～255', rig: RIG.U2, cam: [[0, 12, -6], 280, 0, .76],
+  d: '黃燈慢慢變亮、再慢慢變暗，像在呼吸。', de: 'The yellow LED brightens and dims slowly, like breathing.',
+  hint: 'D6 有 ~，可以用 analogWrite(6, 亮度)；用 for 從 0 加到 255。', hinte: 'D6 has a ~, so analogWrite(6, level) works; count 0 to 255 with for.',
+  code: `void setup() {
+  pinMode(6, OUTPUT);   // 黃燈（PWM）
+}
+
+void loop() {
+  for (int b = 0; b <= 255; b = b + 5) {     // 漸亮
+    analogWrite(6, b);
+    delay(20);
+  }
+  for (int b = 255; b >= 0; b = b - 5) {     // 漸暗
+    analogWrite(6, b);
+    delay(20);
+  }
+}` },
+{ id: 'C2-4', lv: 2, t: 'LED 骰子', te: 'LED dice', parts: ['紅 綠 黃 LED'], concept: 'random、if else if', rig: RIG.U2, cam: [[0, 12, -6], 280, 0, .76],
+  d: '亂閃一陣之後停下來，亮 1～3 顆代表點數。', de: 'Flicker, then settle on one to three LEDs as the roll.',
+  hint: '先快速亂閃 10 次，再用 random(1, 4) 決定亮幾顆。', hinte: 'Flicker ten times, then random(1, 4) picks how many light.',
+  code: `void show(int n) {                 // 亮 n 顆
+  digitalWrite(8, n >= 1);
+  digitalWrite(7, n >= 2);
+  digitalWrite(6, n >= 3);
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(8, OUTPUT);
+  pinMode(7, OUTPUT);
+  pinMode(6, OUTPUT);
+}
+
+void loop() {
+  for (int i = 0; i < 10; i++) {   // 搖骰子
+    show(random(1, 4));
+    delay(80);
+  }
+  int n = random(1, 4);
+  show(n);
+  Serial.print("點數 ");
+  Serial.println(n);
+  delay(2000);
+}` },
+],
+U3: [
+{ id: 'C3-1', lv: 2, t: '反應力測驗', te: 'Reaction test', parts: ['按鈕', 'LED', '蜂鳴器'], concept: 'millis() 計時、while 等待', rig: RIG.U3, cam: [[20, 12, 0], 320, 0, .76],
+  d: 'LED 在隨機 2～5 秒後亮起，看到就按按鈕，序列埠印出反應時間。偷跑會被抓到。', de: 'The LED lights after a random 2–5 s; press as soon as you see it and Serial prints your reaction time. Jumping the gun is caught.',
+  hint: '燈亮時記下 millis()，按下時再減一次。', hinte: 'Note millis() when the LED lights and subtract when the button goes down.',
+  code: `void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);   // 按鈕
+  pinMode(7, OUTPUT);         // LED
+  pinMode(8, OUTPUT);         // 蜂鳴器
+  Serial.println("燈亮就按！");
+}
+
+void loop() {
+  digitalWrite(7, LOW);
+  delay(random(2000, 5000));            // 隨機等 2～5 秒
+  if (digitalRead(2) == LOW) {          // 還沒亮就按：偷跑
+    Serial.println("太早按了！");
+    digitalWrite(8, HIGH); delay(500); digitalWrite(8, LOW);
+    return;
+  }
+  digitalWrite(7, HIGH);
+  unsigned long t0 = millis();
+  while (digitalRead(2) == HIGH) { }    // 等按下
+  unsigned long t = millis() - t0;
+  digitalWrite(7, LOW);
+  Serial.print("反應時間 ");
+  Serial.print(t);
+  Serial.println(" ms");
+  delay(1500);
+}` },
+{ id: 'C3-2', lv: 2, t: '按一下開、再按一下關', te: 'Press on, press off', parts: ['按鈕', 'LED'], concept: '偵測「剛按下」的瞬間', rig: RIG.U3, cam: [[20, 12, 0], 320, 0, .76],
+  d: '按一下燈亮，再按一下燈熄，像電燈開關。', de: 'One press turns the LED on, the next turns it off, like a light switch.',
+  hint: '記住上一次讀到的狀態，只在「上次 HIGH、這次 LOW」時切換。', hinte: 'Remember the last reading and switch only when it goes from HIGH to LOW.',
+  code: `int last = HIGH;    // 上一次讀到的按鈕狀態
+bool on = false;    // 燈現在是不是亮的
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(7, OUTPUT);
+}
+
+void loop() {
+  int now = digitalRead(2);
+  if (last == HIGH && now == LOW) {   // 剛按下的那一瞬間
+    on = !on;                         // 切換
+    digitalWrite(7, on);
+  }
+  last = now;
+  delay(20);                          // 避開按鈕彈跳
+}` },
+{ id: 'C3-3', lv: 2, t: '10 秒連打', te: 'Ten-second tapping', parts: ['按鈕', '蜂鳴器'], concept: 'millis() 倒數、計數', rig: RIG.U3, cam: [[20, 12, 0], 320, 0, .76],
+  d: '10 秒內按越多下越好，時間到嗶一聲並公布次數。', de: 'Press as many times as you can in ten seconds; a beep ends it and shows the count.',
+  hint: '開始時記下 millis()，每圈檢查是否超過 10000 ms。', hinte: 'Note millis() at the start and check each loop for 10000 ms.',
+  code: `int last = HIGH;
+int count = 0;
+unsigned long start;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(8, OUTPUT);
+  Serial.println("開始連打！");
+  start = millis();
+}
+
+void loop() {
+  int now = digitalRead(2);
+  if (last == HIGH && now == LOW) count = count + 1;
+  last = now;
+
+  if (millis() - start >= 10000) {      // 10 秒到了
+    digitalWrite(8, HIGH); delay(300); digitalWrite(8, LOW);
+    Serial.print("10 秒按了 ");
+    Serial.print(count);
+    Serial.println(" 下");
+    delay(3000);
+    count = 0;
+    Serial.println("再來一次！");
+    start = millis();
+  }
+  delay(10);
+}` },
+{ id: 'C3-4', lv: 3, t: '摩斯發報機', te: 'Morse key', parts: ['按鈕', '蜂鳴器'], concept: '量按住多久', rig: RIG.U3, cam: [[20, 12, 0], 320, 0, .76],
+  d: '短按印「.」、長按印「-」，停一秒換行。按住時蜂鳴器一起響。', de: 'A short press prints “.”, a long one “-”, and a one-second pause starts a new line. The buzzer sounds while held.',
+  hint: '按下時記時間，放開時算差：小於 300 ms 是點。', hinte: 'Time the press: under 300 ms is a dot.',
+  code: `unsigned long idle = 0;     // 上次放開的時間
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    unsigned long t0 = millis();
+    digitalWrite(8, HIGH);
+    while (digitalRead(2) == LOW) { }    // 等放開
+    digitalWrite(8, LOW);
+    if (millis() - t0 < 300) Serial.print(".");
+    else Serial.print("-");
+    idle = millis();
+  }
+  if (idle > 0 && millis() - idle > 1000) {   // 停一秒：換下一個字
+    Serial.println();
+    idle = 0;
+  }
+}` },
+],
+U4: [
+{ id: 'C4-1', lv: 3, t: '打靶機', te: 'Target practice', parts: ['伺服（靶）', '按鈕（靶後感應）', 'LED', '蜂鳴器'], concept: 'while 限時等待、break、計分', rig: RIG.U4, gate: true, cam: [[40, 14, -10], 480, 0, .8],
+  d: '伺服把靶立起來 2 秒，靶後的按鈕被打中就亮燈、嗶一聲、得分，靶倒下；隨機幾秒後再出現。', de: 'The servo raises the target for two seconds; a hit on the button behind it lights the LED, beeps and scores, and the target drops. It pops up again after a random wait.',
+  hint: '用 while (millis() - t0 < 2000) 等，打中就 break。', hinte: 'Wait with while (millis() - t0 < 2000) and break on a hit.',
+  code: `#include <Servo.h>
+Servo clhs;
+int score = 0, shots = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);    // 靶後面的按鈕
+  pinMode(7, OUTPUT);          // LED
+  pinMode(8, OUTPUT);          // 蜂鳴器
+  clhs.attach(3);
+  clhs.write(0);               // 靶倒下
+}
+
+void loop() {
+  delay(random(1000, 3000));   // 隨機時間後出現
+  clhs.write(90);              // 靶立起來
+  unsigned long t0 = millis();
+  bool hit = false;
+  while (millis() - t0 < 2000) {         // 給 2 秒
+    if (digitalRead(2) == LOW) { hit = true; break; }
+  }
+  shots = shots + 1;
+  if (hit) {
+    score = score + 1;
+    digitalWrite(7, HIGH);
+    digitalWrite(8, HIGH); delay(150); digitalWrite(8, LOW);
+  }
+  clhs.write(0);               // 靶倒下
+  Serial.print("命中 ");
+  Serial.print(score);
+  Serial.print(" / ");
+  Serial.println(shots);
+  delay(300);
+  digitalWrite(7, LOW);
+}` },
+{ id: 'C4-2', lv: 2, t: '猜拳機', te: 'Rock, paper, scissors', parts: ['伺服（指針）', '按鈕'], concept: 'random 選一個、陣列', rig: RIG.U4, gate: true, cam: [[40, 14, -10], 480, 0, .8],
+  d: '按一下，伺服指針隨機指向卡片上的剪刀、石頭或布。', de: 'One press and the servo points at scissors, rock or paper on a card.',
+  hint: '把三個角度放進陣列 int pos[] = {30, 90, 150};', hinte: 'Keep the three angles in an array: int pos[] = {30, 90, 150};',
+  code: `#include <Servo.h>
+Servo clhs;
+int pos[] = {30, 90, 150};     // 剪刀、石頭、布 的角度
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  clhs.attach(3);
+  clhs.write(90);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    for (int i = 0; i < 6; i++) {        // 先晃一晃
+      clhs.write(pos[i % 3]);
+      delay(150);
+    }
+    int n = random(0, 3);
+    clhs.write(pos[n]);
+    if (n == 0) Serial.println("剪刀");
+    else if (n == 1) Serial.println("石頭");
+    else Serial.println("布");
+    delay(800);
+  }
+}` },
+{ id: 'C4-3', lv: 2, t: '指針儀表', te: 'Dial gauge', parts: ['伺服（指針）', '按鈕', 'LED'], concept: 'map() 換算範圍', rig: RIG.U4, gate: true, cam: [[40, 14, -10], 480, 0, .8],
+  d: '每按一下，指針往前一格；按滿 10 下指到 180°，LED 亮，再按就歸零。', de: 'Each press moves the needle one step; at ten presses it reaches 180° and the LED lights, and the next press resets it.',
+  hint: 'map(count, 0, 10, 0, 180) 把次數換成角度。', hinte: 'map(count, 0, 10, 0, 180) turns presses into an angle.',
+  code: `#include <Servo.h>
+Servo clhs;
+int count = 0;
+int last = HIGH;
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(7, OUTPUT);
+  clhs.attach(3);
+  clhs.write(0);
+}
+
+void loop() {
+  int now = digitalRead(2);
+  if (last == HIGH && now == LOW) {
+    count = count + 1;
+    if (count > 10) count = 0;           // 第 11 下歸零
+    clhs.write(map(count, 0, 10, 0, 180));
+    digitalWrite(7, count == 10);        // 滿格亮燈
+  }
+  last = now;
+  delay(20);
+}` },
+{ id: 'C4-4', lv: 1, t: '定時餵魚器', te: 'Timed feeder', parts: ['伺服', '蜂鳴器'], concept: 'millis() 定時', rig: RIG.U4, gate: true, cam: [[40, 14, -10], 480, 0, .8],
+  d: '每隔一段時間（示範用 5 秒），伺服轉過去倒飼料再轉回來，倒之前嗶一聲。', de: 'Every so often (five seconds for the demo) the servo tips the food and returns, with a beep first.',
+  hint: '用 millis() 判斷時間到了沒，比 delay 更方便加其他功能。', hinte: 'Check millis() for the time rather than delay, so other features can run too.',
+  code: `#include <Servo.h>
+Servo clhs;
+unsigned long lastFeed = 0;
+const long EVERY = 5000;       // 示範 5 秒；真的餵魚改成好幾小時
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(8, OUTPUT);
+  clhs.attach(3);
+  clhs.write(0);
+}
+
+void loop() {
+  if (millis() - lastFeed >= EVERY) {
+    digitalWrite(8, HIGH); delay(100); digitalWrite(8, LOW);
+    clhs.write(120); delay(600);         // 倒飼料
+    clhs.write(0);
+    Serial.println("餵食！");
+    lastFeed = millis();
+  }
+}` },
+],
+U5: [
+{ id: 'C5-1', lv: 1, t: '感應式垃圾桶', te: 'Touch-free bin', parts: ['超音波', '伺服（蓋子）'], concept: '離開後延遲關閉', rig: RIG.U5, gate: true, cam: CAM_U5,
+  d: '手靠近 15 cm 內就開蓋，手離開 3 秒後才關上。', de: 'A hand within 15 cm opens the lid; it closes three seconds after the hand leaves.',
+  hint: '手在的時候不斷更新「最後看到的時間」，超過 3 秒沒看到才關。', hinte: 'Keep updating “last seen” while the hand is there; close after 3 s unseen.',
+  code: `#include <Servo.h>
+Servo clhs;
+unsigned long lastSeen = 0;
+
+${DIST}
+
+void setup() {
+${US_SETUP}
+  clhs.attach(3);
+  clhs.write(0);
+}
+
+void loop() {
+  long d = dist();
+  if (d > 0 && d < 15) {
+    clhs.write(100);             // 開蓋
+    lastSeen = millis();
+  } else if (millis() - lastSeen > 3000) {
+    clhs.write(0);               // 3 秒沒人：關蓋
+  }
+  delay(60);
+}` },
+{ id: 'C5-2', lv: 2, t: '超音波量尺', te: 'Distance dial', parts: ['超音波', '伺服（指針）'], concept: 'constrain、map', rig: RIG.U5, gate: true, cam: CAM_U5,
+  d: '伺服當指針，0～50 cm 對應 0～180°，做一個看得到的距離錶。', de: 'The servo is a needle: 0–50 cm maps to 0–180°, a distance meter you can read.',
+  hint: '先用 constrain 把距離限制在 0～50，再 map。', hinte: 'constrain the distance to 0–50 first, then map.',
+  code: `#include <Servo.h>
+Servo clhs;
+
+${DIST}
+
+void setup() {
+  Serial.begin(9600);
+${US_SETUP}
+  clhs.attach(3);
+}
+
+void loop() {
+  long d = dist();
+  if (d == 0) d = 50;                    // 量不到：當成最遠
+  d = constrain(d, 0, 50);
+  clhs.write(map(d, 0, 50, 0, 180));
+  Serial.println(d);
+  delay(80);
+}` },
+{ id: 'C5-3', lv: 3, t: '人數計數閘門', te: 'People counter', parts: ['超音波', 'LED', '蜂鳴器'], concept: '狀態：從「沒人」變「有人」', rig: RIG.U5, gate: true, cam: CAM_U5,
+  d: '有人經過（距離從遠變近）就算一個人，LED 閃一下、嗶一聲，序列埠印出人數。拖擋板靠近再拉遠試試。', de: 'Someone passing (far, then near) counts once: the LED flashes, it beeps and Serial shows the total. Drag the board in and out to try it.',
+  hint: '用 bool near 記住現在有沒有人，只在 false → true 時加一。', hinte: 'Keep bool near and count only when it flips from false to true.',
+  code: `int people = 0;
+bool near = false;          // 現在前面有沒有人
+
+${DIST}
+
+void setup() {
+  Serial.begin(9600);
+${US_SETUP}
+  pinMode(7, OUTPUT);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  long d = dist();
+  bool now = (d > 0 && d < 20);
+  if (now && !near) {                    // 剛有人走到前面
+    people = people + 1;
+    Serial.print("人數 ");
+    Serial.println(people);
+    digitalWrite(7, HIGH); digitalWrite(8, HIGH);
+    delay(100);
+    digitalWrite(7, LOW); digitalWrite(8, LOW);
+  }
+  near = now;
+  delay(60);
+}` },
+{ id: 'C5-4', lv: 2, t: '隔空節奏器', te: 'Air rhythm', parts: ['超音波', '蜂鳴器', 'LED'], concept: '距離換成節奏', rig: RIG.U5, gate: true, cam: CAM_U5,
+  d: '手（擋板）越近，嗶聲和燈光的節奏越快，像一台空氣樂器。40 cm 外安靜。', de: 'The closer the hand (board), the faster the beeps and flashes, like an air instrument. Silent beyond 40 cm.',
+  hint: '停頓時間 = 距離 × 10 毫秒。', hinte: 'Pause = distance × 10 ms.',
+  code: `${DIST}
+
+void setup() {
+${US_SETUP}
+  pinMode(7, OUTPUT);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  long d = dist();
+  if (d > 0 && d < 40) {
+    digitalWrite(7, HIGH); digitalWrite(8, HIGH);
+    delay(30);
+    digitalWrite(7, LOW); digitalWrite(8, LOW);
+    delay(d * 10);                       // 越近停越短
+  } else {
+    delay(60);
+  }
+}` },
+],
+U6: [
+{ id: 'C6-1', lv: 2, t: '三段風扇', te: 'Three-speed fan', parts: ['TT 馬達', '按鈕', 'LED'], concept: '陣列、analogWrite 調速', rig: RIG.U6.concat(['btn', 'bg', 'b2w']), enaOff: true, cam: [[58, 14, -18], 600, .05, .8],
+  d: '每按一下切換一段：停 → 慢 → 中 → 快 → 停。LED 在轉動時亮。', de: 'Each press steps the speed: off → low → medium → high → off. The LED shows it is running.',
+  hint: '把四段速度放在陣列裡，按一下 level 加一、到 4 歸零。', hinte: 'Put the four speeds in an array; each press adds one to level, wrapping at 4.',
+  code: `int speeds[] = {0, 110, 170, 255};   // 停、慢、中、快
+int level = 0;
+int last = HIGH;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);     // 按鈕
+  pinMode(11, OUTPUT);          // ENA
+  pinMode(6, OUTPUT);           // IN1
+  pinMode(5, OUTPUT);           // IN2
+  pinMode(7, OUTPUT);           // LED
+  digitalWrite(6, LOW);         // 一律正轉
+  digitalWrite(5, HIGH);
+}
+
+void loop() {
+  int now = digitalRead(2);
+  if (last == HIGH && now == LOW) {
+    level = level + 1;
+    if (level > 3) level = 0;
+    analogWrite(11, speeds[level]);
+    digitalWrite(7, level > 0);
+    Serial.print("第 ");
+    Serial.print(level);
+    Serial.println(" 段");
+  }
+  last = now;
+  delay(20);
+}` },
+{ id: 'C6-2', lv: 3, t: '跟隨模式', te: 'Follow me', parts: ['TT 馬達', '超音波'], concept: '比例控制：差越多、轉越快', rig: RIG.U6.concat(['us', 'vcc', 'gnd', 'trig', 'echo']), enaOff: true, car: true, cam: [[50, 16, -70], 640, .06, .8],
+  d: '讓車子保持在擋板前 15 cm：太遠就往前、太近就後退，差越多轉越快。打開「想像成車子」試試。', de: 'Keep 15 cm from the board: too far, drive on; too close, back off, faster the bigger the gap. Turn on “as a car”.',
+  hint: '速度 = (距離 − 15) × 20，再限制在 −255～255。這就是 P（比例）控制。', hinte: 'Speed = (distance − 15) × 20, limited to −255…255. That is P (proportional) control.',
+  code: `${DIST}
+
+void setup() {
+  Serial.begin(9600);
+${US_SETUP}
+  pinMode(11, OUTPUT);   // ENA
+  pinMode(6, OUTPUT);    // IN1
+  pinMode(5, OUTPUT);    // IN2
+}
+
+void loop() {
+  long d = dist();
+  if (d == 0) d = 100;                   // 量不到：當成很遠
+  int err = d - 15;                      // 和 15 cm 差多少
+  int sp = constrain(err * 20, -255, 255);
+  if (abs(err) <= 1) {                   // 夠接近：停
+    digitalWrite(6, LOW); digitalWrite(5, LOW);
+  } else if (sp > 0) {                   // 太遠：前進
+    digitalWrite(6, LOW); digitalWrite(5, HIGH);
+    analogWrite(11, sp);
+  } else {                               // 太近：後退
+    digitalWrite(6, HIGH); digitalWrite(5, LOW);
+    analogWrite(11, -sp);
+  }
+  Serial.println(d);
+  delay(50);
+}` },
+{ id: 'C6-3', lv: 2, t: '陀螺發射器', te: 'Spinning-top launcher', parts: ['TT 馬達', '按鈕', 'LED', '蜂鳴器'], concept: '倒數、依序動作', rig: RIG.U6.concat(['btn', 'bg', 'b2w']), enaOff: true, cam: [[58, 14, -18], 600, .05, .8],
+  d: '按下按鈕：倒數 3、2、1（每秒嗶一聲），馬達全速帶動陀螺 3 秒後「發射」停止。', de: 'Press: count down 3, 2, 1 with a beep each second, then the motor spins the top at full speed for three seconds and stops to launch it.',
+  hint: '倒數用 for (int i = 3; i > 0; i--)。', hinte: 'Count down with for (int i = 3; i > 0; i--).',
+  code: `void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(11, OUTPUT); pinMode(6, OUTPUT); pinMode(5, OUTPUT);
+  pinMode(7, OUTPUT); pinMode(8, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    for (int i = 3; i > 0; i--) {       // 3、2、1
+      Serial.println(i);
+      digitalWrite(8, HIGH); delay(150); digitalWrite(8, LOW);
+      delay(850);
+    }
+    Serial.println("發射！");
+    digitalWrite(7, HIGH);
+    analogWrite(11, 255);
+    digitalWrite(6, LOW); digitalWrite(5, HIGH);
+    delay(3000);
+    digitalWrite(6, LOW); digitalWrite(5, LOW);   // 停：陀螺脫離
+    digitalWrite(7, LOW);
+  }
+}` },
+],
+U7: [
+{ id: 'C7-1', lv: 3, t: '跳恐龍', te: 'Dino jumper', parts: ['光敏電阻（貼在螢幕上）', '伺服（按空白鍵）'], concept: '感測器＋動作：看到就反應', rig: RIG.LDR.concat(RIG.SV), dino: true, cam: [[40, 14, -10], 440, 0, .8],
+  d: 'Chrome 離線時的小恐龍遊戲：把光敏電阻用杜邦線延長貼在螢幕上、恐龍前方。仙人掌經過時變暗，伺服就按一下空白鍵讓恐龍跳。執行時會出現遊戲畫面。', de: 'The offline Chrome dinosaur game: the photoresistor, on long jumpers, is taped to the screen just ahead of the dinosaur. A cactus darkens it and the servo taps the space bar to jump. The game appears when it runs.',
+  hint: '先印出亮、暗各是多少，門檻取中間；按下要快、放開也要快。', hinte: 'Print the light and dark readings first and set the threshold between them; press quickly and release quickly.',
+  code: `#include <Servo.h>
+Servo clhs;
+
+void setup() {
+  Serial.begin(9600);
+  clhs.attach(3);
+  clhs.write(0);               // 不按
+}
+
+void loop() {
+  int v = analogRead(A0);      // 螢幕白：數字大；仙人掌經過：變小
+  if (v < 500) {
+    clhs.write(35);            // 按下空白鍵
+    delay(150);
+    clhs.write(0);             // 放開
+    delay(150);
+  }
+}` },
+{ id: 'C7-2', lv: 2, t: '旋鈕調光燈', te: 'Dimmer', parts: ['可變電阻', 'LED（改接 D6）'], concept: 'analogRead → map → analogWrite', rig: RIG.POT.concat(['led', 'r1', 'ledg', 'd6l']), cam: [[10, 12, 0], 320, 0, .76],
+  d: '轉旋鈕，LED 亮度跟著變。LED 改接有 ~ 的 D6。', de: 'Turn the knob and the LED dims and brightens. The LED moves to D6, which has a ~.',
+  hint: '讀到 0～1023，map 成 0～255 再 analogWrite。', hinte: 'Read 0–1023, map to 0–255, then analogWrite.',
+  code: `void setup() {
+  pinMode(6, OUTPUT);           // LED 接 D6（PWM）
+}
+
+void loop() {
+  int k = analogRead(A1);
+  analogWrite(6, map(k, 0, 1023, 0, 255));
+  delay(10);
+}` },
+{ id: 'C7-3', lv: 1, t: '光控警報', te: 'Light alarm', parts: ['光敏電阻', '蜂鳴器', 'LED'], concept: '門檻判斷', rig: RIG.LDR.concat(RIG.LED, RIG.BZ), cam: [[20, 12, 0], 330, 0, .76],
+  d: '有人用手遮住（或開抽屜時有光照進來）就嗶嗶叫、燈閃。這裡做「遮住就叫」。', de: 'Cover it with a hand (or, reversed, let light into a drawer) and it beeps and flashes. This one sounds when covered.',
+  hint: '暗了就讓蜂鳴器和 LED 一起閃。', hinte: 'When dark, flash the buzzer and LED together.',
+  code: `void setup() {
+  Serial.begin(9600);
+  pinMode(7, OUTPUT);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  int v = analogRead(A0);
+  Serial.println(v);
+  if (v < 300) {                         // 被遮住
+    digitalWrite(7, HIGH); digitalWrite(8, HIGH);
+    delay(120);
+    digitalWrite(7, LOW); digitalWrite(8, LOW);
+    delay(120);
+  } else {
+    delay(100);
+  }
+}` },
+{ id: 'C7-4', lv: 2, t: '旋鈕節拍器', te: 'Knob metronome', parts: ['可變電阻', '蜂鳴器', 'LED'], concept: '旋鈕控制時間', rig: RIG.POT.concat(RIG.LED, RIG.BZ), cam: [[10, 12, 0], 320, 0, .76],
+  d: '旋鈕決定拍子快慢：每分鐘 40～200 拍，燈和嗶聲一起打拍子。', de: 'The knob sets the tempo, 40–200 beats a minute, with a flash and a beep on each beat.',
+  hint: '每拍的時間 = 60000 ÷ 每分鐘拍數。', hinte: 'Time per beat = 60000 ÷ beats per minute.',
+  code: `void setup() {
+  Serial.begin(9600);
+  pinMode(7, OUTPUT);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  int bpm = map(analogRead(A1), 0, 1023, 40, 200);
+  int beat = 60000 / bpm;
+  Serial.print(bpm);
+  Serial.println(" BPM");
+  digitalWrite(7, HIGH); digitalWrite(8, HIGH);
+  delay(40);
+  digitalWrite(7, LOW); digitalWrite(8, LOW);
+  delay(beat - 40);
+}` },
+],
+};
+
 /* ================= 頁面 App ================= */
 (function () {
 'use strict';
@@ -3279,16 +4189,18 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const S3 = Scene3D;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-let L = 0, SI = 0, mode = 'build', UNIT = 'U1';
+let L = 0, SI = 0, mode = 'build', UNIT = 'U1', CH = null;
+const ckey = () => CH ? 'CH:' + CH.id : LESSONS[L].id;
 let LESSONS = UNIT_LESSONS.U1;
 const edits = {};            // lesson id → edited code
 const built = new Map();     // id → { kind, obj, spec }
 let anims = [];
 let fault = false;
-const R = { batOn: true, car: true, motV: 0, m: null, hw: null, running: true, speed: 1, err: null, dist: 20, noObs: false, ser: '', ts: true, vPrev: 0, lastLine: 0, stepFlash: 0 };
+const R = { light: .7, knob: .5, dinoLight: .9, batOn: true, car: true, motV: 0, m: null, hw: null, running: true, speed: 1, err: null, dist: 20, noObs: false, ser: '', ts: true, vPrev: 0, lastLine: 0, stepFlash: 0 };
 
 /* ---------- which items exist at lesson l, step s ---------- */
 function stateAt(l, s) {
+  if (CH) return { ids: CH.rig.slice(), usb: true, gate: !!CH.gate, enaOff: !!CH.enaOff, car: !!CH.car, variant: null };
   const ids = [], st = { usb: false, gate: false, variant: null, enaOff: false, car: false };
   for (let i = 0; i <= l; i++) {
     const steps = LESSONS[i].steps, last = i < l ? steps.length - 1 : s;
@@ -3306,6 +4218,7 @@ function stateAt(l, s) {
   st.ids = ids; return st;
 }
 function lessonCode(l = L, s = SI) {
+  if (CH) return edits[ckey()] !== undefined ? edits[ckey()] : CH.code;
   const id = LESSONS[l].id;
   if (edits[id] !== undefined) return edits[id];
   const st = stateAt(l, s);
@@ -3360,6 +4273,7 @@ function sync(animate) {
   const dv = built.get('drv'); if (dv) dv.obj.jumperA.visible = !st.enaOff;
   document.querySelectorAll('.u6only').forEach(e => e.hidden = !built.has('mot'));
   $('#spdNote').hidden = !built.has('us');
+  $('#lightBox').hidden = !built.has('ldr') || !!(CH && CH.dino); $('#knobBox').hidden = !built.has('pot'); $('#dinoBox').hidden = !(CH && CH.dino);
   $('#faultRow').hidden = !built.has('us'); $('#obsBox').hidden = !built.has('us'); $('#btnBox').hidden = !built.has('btn');
   S3.uno.userData.usb = st.usb;
   const showObs = st.usb && built.has('us');
@@ -3379,7 +4293,7 @@ function makeCircuit() {
     if (b.kind === 'part') {
       const pins = Object.assign({}, b.obj.pins);
       if (b.obj.sockets) for (const n in b.obj.sockets) pins[n] = 'P:' + id + '.' + n;
-      parts.push({ id, type: b.spec.type, pins, color: b.spec.color, pressed: id === 'btn' && R.btnDown });
+      parts.push({ id, type: b.spec.type, pins, color: b.spec.color, ohm: b.spec.ohm, pressed: id === 'btn' && R.btnDown });
     } else wires.push({ from: b.spec.from, to: b.spec.to, loose: !!b.spec.loose });
   }
   const keyOf = id => id.startsWith('P:') ? id : holePos(id).key;
@@ -3472,6 +4386,7 @@ $('#next').addEventListener('click', () => { if (SI < LESSONS[L].steps.length - 
 $('#runCta').addEventListener('click', () => setMode('run'));
 
 function go(l, s, animate) {
+  CH = null; $('#chBanner').hidden = true;
   const lessonChanged = l !== L;
   if ((l !== L || s !== SI) && LESSONS[l].steps[s].variant) delete edits[LESSONS[l].id];
   L = l; SI = s;
@@ -3496,6 +4411,13 @@ function setMode(m) {
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === m)));
   $('#pBuild').hidden = m !== 'build'; $('#pRun').hidden = m !== 'run'; $('#pnav').hidden = m !== 'build';
   $('#cap').hidden = m !== 'build'; $('#hud').hidden = m !== 'run';
+  if (m === 'run' && CH) {
+    initAudio(); sync(false); stepMarks(); upload(lessonCode()); renderTry(); setRunning(true);
+    $('#chBanner').hidden = false; $('#chName').textContent = `${CH.id} · ${CH.t}`;
+    const c = CH.cam || [[30, 14, -20], 480, 0, .8]; S3.focus(V(...c[0]), c[1], c[2], c[3]);
+    $('#pbody').scrollTop = 0;
+    return;
+  }
   if (m === 'run') {
     initAudio();
     const steps = LESSONS[L].steps;
@@ -3506,7 +4428,7 @@ function setMode(m) {
     $('#pbody').scrollTop = 0;
   } else {
     stopRun();
-    go(L, SI, false);
+    go(Math.max(0, L), SI, false);
   }
 }
 
@@ -3543,12 +4465,12 @@ function upload(code) {
   }
   R.serLines = []; R.serPend = ''; R.serDirty = true;
   const circ = makeCircuit();
-  R.hw = new Circuit.HW(circ, { usb: stateAt(L, SI).usb, onSerial: serialOut, distance: () => (R.noObs ? null : R.dist), battery: () => R.batOn, enaJumper: () => !stateAt(L, SI).enaOff });
+  R.hw = new Circuit.HW(circ, { usb: stateAt(L, SI).usb, onSerial: serialOut, distance: () => (R.noObs ? null : R.dist), battery: () => R.batOn, light: () => (CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light), knob: () => R.knob, enaJumper: () => !stateAt(L, SI).enaOff });
   R.m = new Interp.Machine(prog, R.hw);
   R.vPrev = 0; R.lastLine = 0;
   for (const p of circ.parts) if (p.type === 'servo') R.hw.servo[p.id].angle = R.hw.servo[p.id].target = 0;
   renderCode(code);
-  $('#codeName').textContent = LESSONS[L].id + '.ino' + (edits[LESSONS[L].id] !== undefined ? ' · 已修改 edited' : '');
+  $('#codeName').textContent = (CH ? CH.id + ' ' + CH.t : LESSONS[L].id + '.ino') + (edits[ckey()] !== undefined ? ' · 已修改 edited' : '');
   return true;
 }
 function setRunning(on) { R.running = on; $('#play').textContent = on ? '❚❚ 暫停 Pause' : '▶ 繼續 Play'; }
@@ -3593,7 +4515,7 @@ let shownCode = '';
 function renderCode(code) {
   shownCode = code;
   const lines = code.split('\n'); let off = 0; const out = [];
-  const link = new Set(linkedLines(code, LESSONS[L].steps[SI].code));
+  const link = new Set(linkedLines(code, CH ? CH.link : LESSONS[L].steps[SI].code));
   lines.forEach((ln, i) => {
     out.push(`<span class="ln${link.has(i + 1) ? ' lk' : ''}${R.err && R.err.line === i + 1 ? ' err' : ''}" data-l="${i + 1}"><i>${i + 1}</i>${hlLine(ln, off) || ' '}</span>`);
     off += ln.length + 1;
@@ -3621,7 +4543,7 @@ function endScrub() {
   if (!scrub) return; const s = scrub; scrub = null; s.n.classList.remove('drag');
   if (!s.moved) return;
   const code = shownCode.slice(0, s.pos) + s.n.textContent + shownCode.slice(s.pos + s.len);
-  edits[LESSONS[L].id] = code; upload(code); setRunning(true);
+  edits[ckey()] = code; upload(code); setRunning(true);
 }
 $('#codeView').addEventListener('pointerup', endScrub); $('#codeView').addEventListener('pointercancel', endScrub);
 $('#editB').addEventListener('click', () => {
@@ -3631,7 +4553,7 @@ $('#editB').addEventListener('click', () => {
   if (on) { $('#codeEdit').value = shownCode; $('#codeEdit').focus(); }
 });
 $('#upB').addEventListener('click', () => {
-  const code = $('#codeEdit').value; edits[LESSONS[L].id] = code;
+  const code = $('#codeEdit').value; edits[ckey()] = code;
   if (upload(code)) { $('#editB').click(); setRunning(true); }
   else { $('#codeView').hidden = true; }
 });
@@ -3639,8 +4561,8 @@ $('#codeEdit').addEventListener('keydown', e => {
   if (e.key === 'Tab') { e.preventDefault(); const t = e.target, a = t.selectionStart; t.value = t.value.slice(0, a) + '  ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = a + 2; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'u') { e.preventDefault(); $('#upB').click(); }
 });
-$('#origB').addEventListener('click', () => { delete edits[LESSONS[L].id]; if ($('#editB').getAttribute('aria-pressed') === 'true') $('#editB').click(); upload(lessonCode()); setRunning(true); });
-$('#impB').addEventListener('click', () => { const id = LESSONS[L].id; delete edits[id]; edits[id] = improve(lessonCode()); if ($('#editB').getAttribute('aria-pressed') === 'true') $('#editB').click(); upload(edits[id]); setRunning(true); });
+$('#origB').addEventListener('click', () => { delete edits[ckey()]; if ($('#editB').getAttribute('aria-pressed') === 'true') $('#editB').click(); upload(lessonCode()); setRunning(true); });
+$('#impB').addEventListener('click', () => { const id = ckey(); delete edits[id]; edits[id] = improve(lessonCode()); if ($('#editB').getAttribute('aria-pressed') === 'true') $('#editB').click(); upload(edits[id]); setRunning(true); });
 
 /* obstacle */
 function setDist(d, quiet) { R.dist = Math.max(2, Math.min(100, d)); $('#dist').value = R.dist; $('#dv').textContent = R.dist.toFixed(1) + ' cm'; placeObstacle(); }
@@ -3654,6 +4576,13 @@ bb.addEventListener('pointerdown', e => { e.preventDefault(); bb.setPointerCaptu
 bb.addEventListener('pointerup', () => setBtn(false)); bb.addEventListener('pointercancel', () => setBtn(false));
 bb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setBtn(true); } });
 bb.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') setBtn(false); });
+$('#light').addEventListener('input', e => { R.light = e.target.value / 100; $('#lightV').textContent = e.target.value + '%'; });
+$('#knob').addEventListener('input', e => { R.knob = e.target.value / 100; $('#knobV').textContent = Math.round(R.knob * 270 - 135) + '°'; });
+const sh = $('#shadeB');
+sh.addEventListener('pointerdown', e => { e.preventDefault(); sh.setPointerCapture(e.pointerId); R.shadeDown = true; sh.setAttribute('aria-pressed', 'true'); });
+const unshade = () => { R.shadeDown = false; sh.setAttribute('aria-pressed', 'false'); };
+sh.addEventListener('pointerup', unshade); sh.addEventListener('pointercancel', unshade);
+$('#chBack').addEventListener('click', () => { CH = null; $('#chBanner').hidden = true; setMode('build'); });
 $('#carB').addEventListener('change', e => { R.car = e.target.checked; });
 $('#fault').addEventListener('change', e => { fault = e.target.checked; sync(false); if (mode === 'run' && R.hw) R.hw.c = makeCircuit(); });
 $('#tsB').addEventListener('click', () => { R.ts = !R.ts; $('#tsB').setAttribute('aria-pressed', String(R.ts)); R.serDirty = true; });
@@ -3717,6 +4646,11 @@ function renderOutputs(out, vt0, vt1) {
       b.obj.mat.emissiveIntensity = 6 * br; b.obj.spr.material.opacity = br; b.obj.light.intensity = 2.2 * br;
     } else if (b.spec.type === 'buzzer') {
       b.obj.on = !!o.on;
+    } else if (b.spec.type === 'ldr') {
+      const lt = CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light;
+      b.obj.shade.material.opacity = (1 - lt) * .75;
+    } else if (b.spec.type === 'pot') {
+      b.obj.knob.rotation.y = -(R.knob - .5) * 1.5 * Math.PI;
     } else if (b.spec.type === 'drv') {
       b.obj.pled.emissiveIntensity = o.power ? 3 : 0;
     } else if (b.spec.type === 'servo') {
@@ -3844,6 +4778,72 @@ function renderPing(vt) {
     m.visible = true; m.scale.setScalar(r); m.material.opacity = [.34, .16, .07][i];
   }
 }
+/* ---------- 跳恐龍：螢幕上的小遊戲，光敏電阻貼在恐龍前方 ---------- */
+const DZ = { W: 360, H: 120, gy: 98, dx: 36, dw: 18, dh: 22, spot: 108, v: .22 };
+const dino = { y: 0, vy: 0, cacti: [], next: 300, score: 0, best: 0, over: 0, pressed: false, jumps: 0 };
+function dinoReset() { dino.y = 0; dino.vy = 0; dino.cacti = []; dino.next = 260; dino.score = 0; dino.over = 0; }
+function dinoStep(ms) {
+  const steps = Math.ceil(ms / 4);
+  for (let i = 0; i < steps; i++) {
+    const dt = ms / steps;
+    if (dino.over > 0) { dino.over -= dt; if (dino.over <= 0) dinoReset(); continue; }
+    for (const c of dino.cacti) c.x -= DZ.v * dt;
+    dino.next -= DZ.v * dt;
+    if (dino.next <= 0) { dino.cacti.push({ x: DZ.W + 4, w: 9 + Math.random() * 7, h: 18 + Math.random() * 12 }); dino.next = 230 + Math.random() * 190; }
+    dino.cacti = dino.cacti.filter(c => { if (c.x + c.w < 0) { dino.score++; dino.best = Math.max(dino.best, dino.score); return false; } return true; });
+    // the servo presses the space bar when its arm passes 25°
+    const sv = R.hw && R.hw.servo.sv ? R.hw.servo.sv.angle : 0;
+    const press = sv > 25;
+    if (press && !dino.pressed && dino.y === 0) { dino.vy = .36; dino.jumps++; }
+    dino.pressed = press;
+    if (dino.y > 0 || dino.vy > 0) { dino.y += dino.vy * dt; dino.vy -= .0012 * dt; if (dino.y <= 0) { dino.y = 0; dino.vy = 0; } }
+    for (const c of dino.cacti) if (c.x < DZ.dx + DZ.dw - 2 && c.x + c.w > DZ.dx + 3 && dino.y < c.h - 2) { dino.over = 900; break; }
+  }
+  R.dinoLight = dino.cacti.some(c => c.x <= DZ.spot + 3 && c.x + c.w >= DZ.spot - 3) ? .1 : .9;
+  drawDino();
+}
+function drawDino() {
+  const cv = $('#dinoCv'); const g = cv.getContext('2d');
+  g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, DZ.W, DZ.H);
+  g.strokeStyle = '#7a766c'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, DZ.gy + .5); g.lineTo(DZ.W, DZ.gy + .5); g.stroke();
+  g.fillStyle = '#3a3935';
+  for (const c of dino.cacti) { g.fillRect(c.x, DZ.gy - c.h, c.w, c.h); g.fillRect(c.x - 3, DZ.gy - c.h * .65, 3, 6); g.fillRect(c.x + c.w, DZ.gy - c.h * .5, 3, 6); }
+  const dy = DZ.gy - DZ.dh - dino.y;
+  g.fillStyle = dino.over > 0 ? '#c8452e' : '#3a3935';
+  g.fillRect(DZ.dx, dy + 6, DZ.dw - 4, DZ.dh - 10); g.fillRect(DZ.dx + 6, dy, DZ.dw, 9); g.fillRect(DZ.dx + 2, dy + DZ.dh - 4, 4, 4); g.fillRect(DZ.dx + 10, dy + DZ.dh - 4, 4, 4);
+  g.fillStyle = '#fbfaf6'; g.fillRect(DZ.dx + 18, dy + 2, 2, 2);
+  g.strokeStyle = '#c8452e'; g.lineWidth = 1.5; g.beginPath(); g.arc(DZ.spot, DZ.gy - 10, 6, 0, 7); g.stroke();
+  g.fillStyle = '#c8452e'; g.font = '10px "IBM Plex Mono", monospace'; g.fillText('光敏電阻 LDR', DZ.spot - 26, DZ.gy + 14);
+  g.fillStyle = dino.pressed ? '#c8452e' : '#d9d5cc'; g.fillRect(DZ.W - 74, DZ.gy + 5, 66, 12);
+  g.fillStyle = dino.pressed ? '#fff' : '#5f5b54'; g.fillText('SPACE', DZ.W - 56, DZ.gy + 14);
+  g.fillStyle = '#5f5b54'; g.fillText(`SCORE ${dino.score}   BEST ${dino.best}`, 10, 14);
+  if (dino.over > 0) { g.fillStyle = '#c8452e'; g.fillText('GAME OVER', DZ.W / 2 - 28, 46); }
+}
+
+/* ---------- 延伸挑戰 ---------- */
+function renderChallenges() {
+  const list = CHALLENGES[UNIT] || [];
+  $('#chs').hidden = !list.length;
+  $('#chList').innerHTML = list.map((c, i) => `<article class="ch">
+    <header><b>${esc(c.id)}</b><span class="lv" aria-label="難度 ${c.lv}">${'★'.repeat(c.lv)}${'☆'.repeat(3 - c.lv)}</span></header>
+    <h3>${esc(c.t)}<small>${esc(c.te)}</small></h3>
+    <ul class="parts">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+    <p class="cc"><b>新觀念 · NEW</b>${esc(c.concept)}</p>
+    <p>${esc(c.d)}<span class="e">${esc(c.de)}</span></p>
+    <p class="hint"><b>提示 · HINT</b>${esc(c.hint)}<span class="e">${esc(c.hinte)}</span></p>
+    <details><summary>參考答案 Reference answer</summary><pre>${esc(c.code)}</pre></details>
+    <button type="button" class="btn acc" data-ch="${i}">▶ 在實驗室試跑 Try it in the lab</button>
+  </article>`).join('');
+}
+$('#chList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ch]'); if (!b) return;
+  const c = (CHALLENGES[UNIT] || [])[+b.dataset.ch]; if (!c) return;
+  if (mode === 'run') stopRun();
+  CH = c; if (c.dino) dinoReset();
+  mode = 'build'; setMode('run');
+  $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 /* ---------- loop ---------- */
 let lastT = performance.now();
 function frame(now) {
@@ -3863,7 +4863,14 @@ function frame(now) {
       // in slow motion a delay() would take minutes: let it pass at normal speed
       const ff = R.speed < .05 && $('#ff').checked && R.m.waitUntil > R.m.t && R.m.waitKind === 'delay';
       const target = ff ? Math.min(R.m.t + dt * 1e6, R.m.waitUntil) : R.m.t + dt * 1e6 * R.speed;
-      R.m.run(target, { maxSteps: 250000 });
+      if (CH && CH.dino) {
+        // the sketch, the servo and the game move together in 4 ms slices, so the sensor sees each cactus
+        while (R.m.t < target && !R.m.done) {
+          const t0 = R.m.t; R.m.run(Math.min(target, t0 + 4000), { maxSteps: 250000 });
+          const d = Math.max(0, R.m.t - t0); R.hw.outputs(d); dinoStep(d / 1000);
+        }
+        vt0 = R.m.t;
+      } else R.m.run(target, { maxSteps: 250000 });
     }
     vt1 = R.m.t;
     const dtv = Math.max(0, vt1 - vt0) / 1e6;
@@ -3894,7 +4901,7 @@ function frame(now) {
 }
 
 /* ---------- units, sections ---------- */
-const PIN_LABELS = { U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
+const PIN_LABELS = { U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
 let cIdx = 0, cImp = false;
 const SECT = {
   U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
@@ -3905,12 +4912,20 @@ const SECT = {
     p2: ['按鈕跨在溝槽上，23 欄接地、25 欄接 D2。', 'The button straddles the groove: column 23 to ground, column 25 to D2.'] },
   U4: { h1: ['01 · Lessons', '伺服馬達單元'], p1: ['SG90 轉到指定角度，再加上按鈕：按下轉動、按一下加 10°，最後組成有倒數、LED 和蜂鳴器的出入閘門。', 'Point the SG90 at an angle, then add a button: press to turn, press to add 10°, and finally an entry gate with a countdown, an LED and a buzzer.'],
     p2: ['4-4 接完的樣子。伺服 D3、按鈕 D2、LED D7、蜂鳴器 D8。', 'The finished 4-4. Servo D3, button D2, LED D7, buzzer D8.'] },
+  U7: { h1: ['01 · Lessons', '光敏電阻＋可變電阻單元'], p1: ['兩個「類比」零件：光敏電阻感光、可變電阻當旋鈕，用 analogRead 讀到 0～1023 之間的數字，再拿去控制 LED 和伺服。跳恐龍就在這個單元的延伸挑戰。', 'Two analog parts: a photoresistor that senses light and a potentiometer as a knob. analogRead gives 0–1023, which then drives the LED and the servo. The dinosaur jumper is among this unit’s challenges.'],
+    p2: ['7-4 接完的樣子。光敏電阻和 10kΩ 分壓接 A0，可變電阻中間腳接 A1。', 'The finished 7-4. The photoresistor and 10 kΩ divider feed A0; the potentiometer’s wiper feeds A1.'] },
   U5: { h1: ['01 · Lessons', '超音波單元'], p1: ['五課用同一組接線一路往上加：5-0 只有超音波，5-1 加蜂鳴器，5-2 加 LED，5-3 只改程式，5-4 加伺服馬達。每一課只多一個新觀念，前一課接好的線都不用拆。', 'The five lessons build on one breadboard: 5-0 is the sensor alone, 5-1 adds a buzzer, 5-2 an LED, 5-3 changes only the code and 5-4 adds a servo. Each lesson brings one new idea, and nothing wired earlier has to come out.'],
     p2: ['5-4 接完的樣子。腳位和課堂投影片一致：Trig D10、Echo D9、蜂鳴器 D8、LED D7、伺服 D3。電源都從麵包板前方的電源軌取。', 'The finished 5-4 board. Pins match the class slides: Trig D10, Echo D9, buzzer D8, LED D7, servo D3. Power for everything comes from the rails at the front of the breadboard.'] },
   U6: { h1: ['01 · Lessons', '超音波＋TT 馬達單元'], p1: ['四課從讓馬達轉起來開始，加上反轉和警示，再接上超音波做避障。課堂用 L293D 晶片，這裡改用更耐用的 L298N 模組，腳位相同：ENA D11、IN1 D6、IN2 D5。', 'Four lessons: get the motor turning, add reverse and warnings, then the sonar for obstacle avoidance. Class uses the L293D chip; here it is the sturdier L298N module, on the same pins: ENA D11, IN1 D6, IN2 D5.'],
     p2: ['6-4 接完的樣子。馬達的電來自電池，不是 Arduino；L298N 的 GND 要同時接電池負極和 Arduino 的 GND。', 'The finished 6-4 board. The motor runs from the battery, not the Arduino; the L298N’s GND joins both the battery minus and the Arduino’s GND.'] },
 };
 const WT = {
+  U7: [
+    ['光敏電阻 LDR', '兩腳', 'e24 / f24', 'j24 → ＋ 軌', 'red'], ['10kΩ 電阻', '—', 'c24 – c28', 'e28 → － 軌', 'blue'], ['', '中間點', '第 24 欄', 'b24 → A0', 'white'],
+    ['可變電阻 pot', '兩端', 'f10 / f14', 'j10 → － 軌，j14 → ＋ 軌', 'red'], ['', '中間腳 wiper', 'f12', 'j12 → A1', 'yellow'],
+    ['LED', '長腳 ＋', 'c4', 'b4 → D7，220Ω e5–f5 → － 軌', 'purple'], ['SG90', '訊號 / 紅 / 咖啡', '—', 'D3 / ＋ 軌 / － 軌', 'orange'],
+    ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
+  ],
   U1: [['UNO R4 WiFi', 'USB-C', '—', '電腦 computer', 'grey']],
   U2: [
     ['紅 LED red', '長腳 ＋ / 短腳 －', 'a5 / － 軌', 'b5 → D8', 'red'], ['綠 LED green', '長腳 ＋ / 短腳 －', 'a10 / － 軌', 'b10 → D7', 'green'], ['黃 LED yellow', '長腳 ＋ / 短腳 －', 'a15 / － 軌', 'b15 → D6', 'yellow'],
@@ -3951,9 +4966,12 @@ function renderSections() {
   $('#wt').innerHTML = WT[UNIT].map(r => `<tr><td>${esc(r[0])}</td><td class="p">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td><i class="sw" style="background:${SW[r[4]]}"></i>${r[4]}</td></tr>`).join('');
   cIdx = 0; renderCodeTabs();
   $('#sonar').hidden = !(UNIT === 'U5' || UNIT === 'U6'); $('#driver').hidden = UNIT !== 'U6';
+  renderChallenges();
+  let k = 0; document.querySelectorAll('.sec').forEach(sec => { const sm = sec.querySelector('h2 small'); if (!sm || sec.hidden) return; k++; sm.textContent = String(k).padStart(2, '0') + ' · ' + (sm.dataset.k || sm.textContent.replace(/^\d+ · /, '')); });
 }
 function setUnit(u) {
   if (u === UNIT || !UNIT_LESSONS[u]) return;
+  CH = null;
   if (mode === 'run') setMode('build');
   UNIT = u; LESSONS = UNIT_LESSONS[u];
   for (const id of [...built.keys()]) dropItem(id);
@@ -3996,13 +5014,17 @@ const TRY = {
   '4-2': [['按住、放開按鈕。', 'Hold and release.'], ['把 90 拖成 180。', 'Drag 90 to 180.'], ['把 == LOW 改成 == HIGH，邏輯反過來。', 'Change == LOW to == HIGH to invert it.']],
   '4-3': [['一直按到超過 180。', 'Keep pressing past 180.'], ['打開到 170 回 0 的那一行。', 'Uncomment the wrap-around line.'], ['把 delay(100) 改大，按住時加得比較慢。', 'Raise delay(100) for slower steps.']],
   '4-4': [['按一下，看序列埠倒數。', 'Press once and watch the countdown.'], ['倒數時再按按鈕：沒有反應。', 'Press during the countdown: nothing.'], ['+3：加第二個按鈕當關門鍵。', 'For +3: a second button to close.']],
+  '7-1': [['拖動「光線」，看數字變化。', 'Drag Light and watch the number.'], ['按住「用手遮住」。', 'Hold Cover.'], ['記下亮、暗各是多少，之後當門檻。', 'Note the light and dark readings for a threshold.']],
+  '7-2': [['遮住：燈亮；放開：燈熄。', 'Cover: on. Uncover: off.'], ['把 400 拖成 600，更容易亮。', 'Drag 400 to 600 so it lights sooner.'], ['光線拖到 400 附近，看燈閃個不停。', 'Set the light near 400 and watch it flicker.']],
+  '7-3': [['拖動「旋鈕」，0 到 1023。', 'Drag Knob from 0 to 1023.'], ['轉到一半，約 512。', 'Halfway is about 512.'], ['數字最後一位會小小跳動：雜訊。', 'The last digit jitters: noise.']],
+  '7-4': [['旋鈕轉到底，伺服到 180°。', 'Turn the knob fully: 180°.'], ['把 180 改成 90。', 'Change 180 to 90.'], ['把 0, 180 對調，旋鈕方向相反。', 'Swap 0 and 180 to reverse it.']],
   '6-1': [['看「腳位」：IN1 LOW、IN2 HIGH 時輪子正轉。', 'Watch the pins: IN1 LOW and IN2 HIGH turn the wheel forward.'], ['按「編輯」打開反轉那兩行，再上傳。', 'Edit, uncomment the two reverse lines and upload.'], ['關掉「電池開關」：Arduino 還亮著，馬達卻停了。', 'Switch the battery off: the Arduino stays on but the motor stops.']],
   '6-2': [['拖動 delay(2000)，改變正轉的時間。', 'Drag delay(2000) to change how long it runs forward.'], ['把停止的兩行都改成 HIGH，還是停止嗎？', 'Make both stop lines HIGH: does it still stop?'], ['+3：加上自己的倒車提醒節奏。', 'For +3: your own reversing rhythm.']],
   '6-3': [['打開「想像成車子」，看它在 10 cm 附近來回。', 'Turn on “as a car” and watch it shuffle around 10 cm.'], ['把 10 拖成 25，提早倒車。', 'Drag 10 to 25 to back off earlier.'], ['勾「Echo 線鬆脫」，比較原版和改良版。', 'Tick “loose Echo” and compare the original with the improved version.']],
   '6-4': [['把擋板慢慢推近，看三段變化。', 'Push the board in slowly and watch the three zones.'], ['拖動 analogWrite(11, 130) 的 130，速度跟著變。', 'Drag the 130 in analogWrite(11, 130).'], ['把 millis() / 300 改小，閃得更快。', 'Make millis() / 300 smaller to blink faster.']],
   '5-4': [['擋板推到 5 cm：閘門、LED、蜂鳴器一起動。', 'Push the board to 5 cm: gate, LED and buzzer together.'], ['把 write(90) 拖成 180，閘門開更大。', 'Drag write(90) to 180.'], ['+3：用「編輯」加上自己的警示聲，例如開門前嗶三聲。', 'For +3: add your own warning, three beeps before opening, say.']],
 };
-function renderTry() { $('#try').innerHTML = (TRY[LESSONS[L].id] || []).map(t => `<li>${esc(t[0])}<small>${esc(t[1])}</small></li>`).join(''); }
+function renderTry() { if (CH) { $('#try').innerHTML = `<li>${esc(CH.d)}<small>${esc(CH.de)}</small></li><li>提示：${esc(CH.hint)}<small>Hint: ${esc(CH.hinte)}</small></li>`; return; } $('#try').innerHTML = (TRY[LESSONS[L].id] || []).map(t => `<li>${esc(t[0])}<small>${esc(t[1])}</small></li>`).join(''); }
 
 /* fullscreen */
 function setFull(on) {
