@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>飛翼姿態實驗室 · Flying Wing Attitude Lab</title>
+<meta name="description" content="飛翼姿態實驗室：一台桌上的珍珠板飛翼，裝上 MPU6050 和兩顆 SG90。在 3D 裡一步一步組裝；在模擬裡傾斜機身，看感測器、濾波和混控怎麼決定兩片舵面；接上 Arduino Nano 或 ESP32-S3 之後，手上的飛機和畫面同步。A foam-board flying wing for the desk, with an MPU6050 and two SG90 servos: build it step by step in 3D, tilt it in simulation to see how sensing, filtering and elevon mixing move the two control surfaces, then connect an Arduino Nano or ESP32-S3 and watch the real wing and the screen move together.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout follows Work 017 and 020: the lab is the first screen — 3D on the left, the card or the controls on the right
+   (stacked on phones, 3D pinned on top). The 3D stage keeps its paper colour in dark mode. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) 14px; }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
+h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+.lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+.lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+.boards { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.boards > span { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); margin-right: 6px; }
+.boards button { border: 1px solid var(--rule); background: none; padding: 4px 12px; min-height: 34px; font: 400 12.5px var(--sans); color: var(--ink-2); cursor: pointer; }
+.boards button small { font: 400 10.5px var(--mono); margin-left: 5px; color: var(--ink-3); }
+.boards button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.boards button[aria-pressed="true"] small { color: var(--paper); opacity: .7; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 10px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+
+/* ---------- lab ---------- */
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: min(calc(100svh - 64px), 880px); min-height: 560px; border: 1px solid var(--rule); background: var(--mat); }
+.stage { position: relative; background: #ebe4d6; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.ov { position: absolute; z-index: 3; }
+.tl { left: 10px; top: 10px; } .tr { right: 10px; top: 10px; } .bl2 { right: 10px; top: 54px; }
+.seg { display: inline-flex; gap: 1px; background: #c9c5ba; border: 1px solid #c9c5ba; }
+.seg button { border: 0; background: rgba(250,249,245,.94); color: #2b2a27; padding: 6px 12px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; min-height: 34px; }
+.seg button small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .7; margin-left: 4px; }
+.seg button[aria-pressed="true"] { background: #2b2a27; color: #f3f1ec; }
+.cap { left: 12px; bottom: 12px; max-width: calc(100% - 24px); color: #2b2a27; pointer-events: none; }
+.cap b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: #7a746a; }
+.cap span { font: 500 clamp(16px, 1.8vw, 21px)/1.35 var(--serif); letter-spacing: .06em; text-shadow: 0 0 6px #ebe4d6, 0 0 2px #ebe4d6; }
+.cap em { display: block; font: 400 12.5px/1.55 var(--sans); font-style: normal; color: #5f5b54; max-width: 30em; text-shadow: 0 0 6px #ebe4d6; }
+.hud { right: 10px; bottom: 10px; background: rgba(250,249,245,.94); border: 1px solid #c9c5ba; padding: 6px 12px 8px; color: #2b2a27; font: 400 11px var(--mono); letter-spacing: .04em; pointer-events: none; min-width: 200px; }
+.hud .r { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
+.hud b { font: 300 22px/1.15 var(--serif); letter-spacing: .02em; }
+.hud .sv { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin-top: 4px; padding-top: 4px; border-top: 1px solid #d9d5cc; }
+.hud .sv span { display: flex; justify-content: space-between; gap: 6px; }
+.hud small { display: block; color: #7a746a; font-size: 10.5px; }
+.hud .bad { color: #c8452e; }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.lb { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 12px)); font: 500 11px/1 var(--mono); padding: 4px 7px; background: #2b2a27; color: #fff; white-space: nowrap; }
+.lb::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 12px; background: #2b2a27; }
+.lb.hi { background: #c8452e; } .lb.hi::after { background: #c8452e; }
+.lb.ax { background: rgba(43,42,39,.72); font-weight: 400; }
+.panel { border-left: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; background: var(--mat); }
+.pbody { flex: 1; overflow: auto; padding: 18px 22px 22px; }
+.pnav { border-top: 1px solid var(--rule); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mat); }
+.pnav .dots { flex-basis: 100%; order: -1; }
+.btn { border: 1px solid var(--rule); background: none; padding: 0 14px; min-height: 40px; font: 400 12px var(--mono); letter-spacing: .06em; cursor: pointer; color: var(--ink); }
+.btn:hover { border-color: var(--ink-3); }
+.btn.pri { background: var(--ink); color: var(--paper); border-color: var(--ink); flex: 1; }
+.btn.acc { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.num { margin: 0 0 4px; font: 400 11px var(--mono); letter-spacing: .16em; color: var(--ink-3); }
+.card h2 { margin: 0 0 12px; font: 500 22px/1.4 var(--serif); letter-spacing: .06em; }
+.card h2 span { display: block; font: 400 12px var(--mono); letter-spacing: .04em; color: var(--ink-3); margin-top: 2px; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.parts li { border: 1px solid var(--rule); padding: 2px 9px; font-size: 12px; line-height: 1.6; }
+.blk { margin: 0 0 10px; padding: 10px 12px; font-size: 14px; line-height: 1.75; }
+.blk b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); margin-bottom: 2px; font-weight: 400; }
+.blk .e { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+.blk.how { padding-inline: 0; }
+.blk.ok { background: var(--ok-bg); }
+.blk.warn { background: var(--warn-bg); }
+.blk.warn b { color: var(--accent); }
+.dots { display: grid; gap: 3px; }
+.dots button { border: 1px solid var(--rule); background: none; padding: 0; height: 26px; font: 400 10px var(--mono); color: var(--ink-3); cursor: pointer; }
+.dots button.done { background: var(--rule); color: var(--ink-2); }
+.dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ctl h3 { margin: 18px 0 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ctl h3:first-child { margin-top: 0; }
+.ctl h3 small { font-size: 10.5px; letter-spacing: .04em; text-transform: none; }
+.ctl .seg { display: flex; } .ctl .seg button { flex: 1; min-height: 38px; padding-inline: 6px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink-2); gap: 10px; }
+.row output { font: 400 12px var(--mono); color: var(--ink); white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; margin: 0; }
+label.ck { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 13px; cursor: pointer; }
+label.ck input { width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+label.ck small { color: var(--ink-3); font-size: 11.5px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mix { border: 1px solid var(--rule); padding: 8px 10px; font: 400 12px/1.8 var(--mono); color: var(--ink-2); }
+.mix b { color: var(--ink); font-weight: 400; }
+.mix .w { color: var(--accent); }
+.mix.bad { border-color: var(--accent); background: var(--warn-bg); }
+.chart { width: 100%; height: 150px; display: block; border: 1px solid var(--rule); background: var(--paper); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 400 10.5px var(--mono); color: var(--ink-3); margin-top: 4px; }
+.legend i { display: inline-block; width: 14px; height: 2px; vertical-align: 3px; margin-right: 4px; }
+.status { font: 400 12px/1.6 var(--mono); color: var(--ink-2); border: 1px solid var(--rule); padding: 8px 10px; margin-top: 6px; word-break: break-all; }
+.status b { color: var(--ink); font-weight: 400; }
+.status .err { color: var(--accent); }
+.try { margin: 0; padding: 0 0 0 1.2em; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.try li { margin-bottom: 6px; }
+.try small { display: block; color: var(--ink-3); font-size: 12px; }
+.note { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; line-height: 1.6; }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #2b2a27; background: #2b2a27; color: #f3f1ec; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; }
+.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); background: var(--mat); }
+.app.full .tr { display: none; }
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
+  .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .panel { border-left: 0; display: block; }
+  .pbody { overflow: visible; padding: 16px 16px 20px; }
+  .pnav { position: sticky; bottom: 0; z-index: 4; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 50fr) minmax(0, 50fr); }
+  .app.full .pnav { position: static; }
+  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+  .app.full .panel { display: flex; flex-direction: column; min-height: 0; }
+  .app.full .pbody { overflow: auto; }
+  .seg button { padding: 5px 9px; }
+  .hud { min-width: 0; padding: 4px 8px 6px; }
+  .hud b { font-size: 17px; }
+  .hud .sv { font-size: 10px; }
+  .cap span { font-size: 15px; } .cap em { display: none; }
+}
+/* ---------- sections ---------- */
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+.formula { margin: 6px 0 18px; padding: 14px 16px; border: 1px solid var(--rule); background: var(--mat); font: 400 15px/2 var(--mono); }
+.formula small { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; font-weight: 400; }
+td.p { font: 400 13px var(--mono); white-space: nowrap; color: var(--accent); }
+td small { display: block; color: var(--ink-3); font-size: 12px; }
+td i.sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+tr.pick { cursor: pointer; } tr.pick:hover td:first-child { color: var(--accent); }
+.tscroll { overflow-x: auto; }
+.labs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin: 0 0 26px; padding: 0; list-style: none; }
+.labs li { border: 1px solid var(--rule); background: var(--mat); padding: 14px 16px 16px; display: flex; flex-direction: column; }
+.labs .lv { font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--accent); }
+.labs h4 { margin: 2px 0 8px; font: 500 17px/1.45 var(--serif); letter-spacing: .04em; }
+.labs h4 small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+.labs p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.labs p.e { font-size: 12px; color: var(--ink-3); }
+.labs ol { margin: 0 0 10px; padding-left: 1.3em; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+.labs .rec { font: 400 11.5px/1.6 var(--mono); color: var(--ink-3); border-top: 1px dashed var(--rule); padding-top: 8px; margin-top: auto; }
+.labs button { margin-top: 10px; align-self: flex-start; }
+.subh { font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+.pit { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: p; }
+.pit li { padding: 10px 12px 10px 40px; background: var(--warn-bg); position: relative; font-size: 14px; line-height: 1.7; }
+.pit li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 12px; top: 11px; font: 400 11px var(--mono); color: var(--accent); }
+.pit li b { font-weight: 500; }
+.pit li small { display: block; color: var(--ink-3); font-size: 12.5px; }
+details.code { border: 1px solid var(--rule); background: var(--mat); }
+details.code summary { padding: 12px 16px; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .08em; display: flex; justify-content: space-between; align-items: center; list-style: none; }
+details.code summary::-webkit-details-marker { display: none; }
+details.code summary::after { content: "+"; font-size: 16px; color: var(--ink-3); }
+details.code[open] summary::after { content: "−"; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 10px; }
+.tabs button { border: 1px solid var(--rule); background: none; padding: 3px 10px; min-height: 32px; font: 400 11.5px var(--mono); cursor: pointer; color: var(--ink-2); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+details.code .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 12px 8px; font-size: 13px; color: var(--ink-2); }
+details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); overflow-x: auto; font: 400 12.5px/1.6 var(--mono); max-height: 620px; }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding: 40px 0 70px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); font-size: 13px; color: var(--ink-2); }
+footer.src h2 { margin: 0 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; }
+footer.src p { margin: 0 0 1em; }
+@media (max-width: 860px) {
+  .sechead { grid-template-columns: 1fr; }
+  footer.src { grid-template-columns: 1fr; }
+  table { font-size: 13px; }
+}
+/* line-art render for the portfolio thumbnail (?line) */
+body.lineart > *:not(main) { display: none !important; }
+body.lineart main > *:not(#app) { display: none !important; }
+body.lineart main { display: block !important; max-width: none; padding: 0; }
+body.lineart .app { position: fixed; inset: 0; height: auto; border: 0; display: block; }
+body.lineart .stage { position: absolute; inset: 0; background: #fff; box-shadow: none; height: auto; }
+body.lineart .stage > :not(canvas), body.lineart .panel { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a href="https://tosaint.com/portfolio/">← tosaint</a>
+  <span>Work 021 · 2026</span>
+</div></header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 021 · 實作 Making · 2026</p>
+      <h1>飛翼姿態實驗室<small>Flying Wing Attitude Lab</small></h1>
+    </div>
+    <p class="lede">一台放在桌上的珍珠板飛翼，裝一塊 MPU6050 和兩顆 SG90。先在 3D 裡照順序組裝；再到模擬裡傾斜機身，看感測器、濾波和混控怎麼決定兩片舵面；最後接上 Arduino Nano 或 ESP32-S3，手上的飛機一轉，畫面跟著轉。它不會飛，是用來看懂「飛機怎麼知道自己歪了、又怎麼修回來」。<span>A foam-board flying wing for the desk, with an MPU6050 and two SG90 servos. Build it in order in 3D; tilt it in simulation to see how sensing, filtering and mixing decide the two control surfaces; then connect an Arduino Nano or ESP32-S3 and the screen follows the wing in your hands. It does not fly — it is for seeing how an aircraft knows it is tilted, and how it corrects.</span></p>
+  </section>
+  <div class="boards" id="boards" role="group" aria-label="控制板 Board">
+    <span>控制板 BOARD</span>
+    <button type="button" data-board="nano" aria-pressed="true">Arduino Nano<small>USB</small></button>
+    <button type="button" data-board="esp" aria-pressed="false">ESP32-S3 DevKitC-1<small>USB · 藍牙</small></button>
+  </div>
+
+  <section class="app" id="app" aria-label="實驗室 Lab">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="3D 飛翼"></canvas>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <div class="ov tl seg" role="group" aria-label="模式 Mode">
+        <button type="button" data-mode="build" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-mode="sim" aria-pressed="false">模擬<small>Sim</small></button><button type="button" data-mode="live" aria-pressed="false">實機<small>Live</small></button>
+      </div>
+      <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
+      <div class="ov bl2 seg" id="dragSeg" role="group" aria-label="拖曳 Drag" hidden>
+        <button type="button" data-drag="tilt" aria-pressed="true">拖曳＝傾斜<small>Tilt</small></button><button type="button" data-drag="orbit" aria-pressed="false">轉視角<small>View</small></button>
+      </div>
+      <button type="button" class="fullx" id="fullX" hidden>✕ 收合</button>
+      <div class="ov cap" id="cap"><b id="capn"></b><span id="capt"></span><em id="capi"></em></div>
+      <div class="ov hud" id="hud" hidden>
+        <div class="r"><span>Roll 滾轉</span><b id="hR">0.0°</b></div>
+        <div class="r"><span>Pitch 俯仰</span><b id="hP">0.0°</b></div>
+        <div class="r"><span>Yaw 偏航</span><b id="hY">0.0°</b></div>
+        <div class="sv"><span>左舵 L<em id="hL" style="font-style:normal">0°</em></span><span>右舵 R<em id="hRR" style="font-style:normal">0°</em></span>
+        <span>write L<em id="hWL" style="font-style:normal">90</em></span><span>write R<em id="hWR" style="font-style:normal">90</em></span></div>
+        <small id="hFs" hidden></small>
+        <small id="hNote"></small>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="pbody" id="pbody">
+        <article class="card" id="pBuild">
+          <p class="num" id="sn"></p>
+          <h2 id="st"></h2>
+          <ul class="parts" id="sp"></ul>
+          <div class="blk how"><b>做法 · HOW</b><span id="sd"></span></div>
+          <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
+          <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
+          <button type="button" class="btn acc" id="toSim" style="width:100%;margin-top:4px" hidden>到模擬試試 Try it in the simulator →</button>
+        </article>
+
+        <div class="ctl" id="pSim" hidden>
+          <h3>機身姿態 · Attitude <small>真實的角度 true angle</small></h3>
+          <div class="row"><span>滾轉 Roll（右翼往下為正）</span><output id="oR">0°</output></div>
+          <input type="range" id="aR" min="-80" max="80" step="1" value="0" aria-label="滾轉">
+          <div class="row"><span>俯仰 Pitch（機頭抬起為正）</span><output id="oP">0°</output></div>
+          <input type="range" id="aP" min="-60" max="60" step="1" value="0" aria-label="俯仰">
+          <div class="row"><span>偏航 Yaw（機頭往右為正）</span><output id="oY">0°</output></div>
+          <input type="range" id="aY" min="-180" max="180" step="1" value="0" aria-label="偏航">
+          <div class="two"><button type="button" class="btn" id="lvl">放平 Level</button><button type="button" class="btn" id="auto" aria-pressed="false">自動搖擺 Sway</button></div>
+          <p class="note">也可以直接在 3D 畫面上拖曳機身。 Or drag the wing in the 3D view.</p>
+
+          <h3>控制 · Control</h3>
+          <div class="seg" id="ctrlSeg" role="group" aria-label="控制方式">
+            <button type="button" data-ctrl="off" aria-pressed="false">不動<small>Off</small></button><button type="button" data-ctrl="stab" aria-pressed="true">自穩<small>Stabilize</small></button><button type="button" data-ctrl="stick" aria-pressed="false">搖桿<small>Stick</small></button>
+          </div>
+          <div id="stickBox" hidden>
+            <div class="row"><span>滾轉指令 R（往右滾為正）</span><output id="osR">0</output></div>
+            <input type="range" id="sR" min="-30" max="30" step="1" value="0" aria-label="滾轉指令">
+            <div class="row"><span>俯仰指令 P（抬頭為正）</span><output id="osP">0</output></div>
+            <input type="range" id="sP" min="-30" max="30" step="1" value="0" aria-label="俯仰指令">
+          </div>
+          <div id="gainBox">
+            <div class="row"><span>滾轉增益 Kr</span><output id="okR">1.0</output></div>
+            <input type="range" id="kR" min="0" max="4" step="0.1" value="1" aria-label="滾轉增益">
+            <div class="row"><span>俯仰增益 Kp</span><output id="okP">1.0</output></div>
+            <input type="range" id="kP" min="0" max="4" step="0.1" value="1" aria-label="俯仰增益">
+          </div>
+          <h3>混控 · Mixing <small>上翹為正 up is +</small></h3>
+          <div class="mix" id="mix"></div>
+          <div class="two" style="margin-top:6px"><label class="ck"><input type="checkbox" id="revL">左伺服裝反<small>L reversed</small></label><label class="ck"><input type="checkbox" id="revR">右伺服裝反<small>R reversed</small></label></div>
+
+          <h3>感測 · Sensing</h3>
+          <div class="seg" id="sensSeg" role="group" aria-label="姿態估計">
+            <button type="button" data-sens="ideal" aria-pressed="false">理想<small>Ideal</small></button><button type="button" data-sens="acc" aria-pressed="false">加速度計<small>Acc</small></button><button type="button" data-sens="gyro" aria-pressed="false">陀螺儀<small>Gyro</small></button><button type="button" data-sens="comp" aria-pressed="true">互補<small>Comp</small></button>
+          </div>
+          <div class="row" style="margin-top:8px"><span>互補濾波 α</span><output id="oA">0.980</output></div>
+          <input type="range" id="alpha" min="0.8" max="0.999" step="0.001" value="0.98" aria-label="α">
+          <div class="row"><span>陀螺儀零點誤差 bias</span><output id="oB">1.0 °/s</output></div>
+          <input type="range" id="bias" min="0" max="4" step="0.1" value="1" aria-label="bias">
+          <div class="two"><label class="ck"><input type="checkbox" id="vib">震動<small>vibration</small></label><button type="button" class="btn" id="reint">重設積分 Reset</button></div>
+          <canvas class="chart" id="chart" width="760" height="300"></canvas>
+          <div class="legend"><span><i style="background:#2b2a27"></i>真實 true</span><span><i style="background:#b9b4a8"></i>加速度計 acc</span><span><i style="background:#3d6fb6"></i>陀螺儀積分 gyro</span><span><i style="background:#c8452e"></i>板子以為的 estimate</span></div>
+          <p class="note">圖是最近 6 秒的滾轉角。 Roll over the last six seconds.</p>
+          <h3>延伸 · Extension</h3>
+          <label class="ck"><input type="checkbox" id="fsOn">顯示鳳山模式的搖桿值<small>show the joystick values sent in 鳳山 mode</small></label>
+          <h3>試試看 · Try</h3>
+          <ol class="try" id="try"></ol>
+        </div>
+
+        <div class="ctl" id="pLive" hidden>
+          <h3>連線 · Connect</h3>
+          <div class="seg" id="linkSeg" role="group" aria-label="連線方式">
+            <button type="button" data-link="usb" aria-pressed="true">USB 序列埠<small>Web Serial</small></button><button type="button" data-link="ble" aria-pressed="false">藍牙<small>Web Bluetooth</small></button>
+          </div>
+          <div class="two" style="margin-top:6px"><button type="button" class="btn acc" id="conn">連線 Connect</button><button type="button" class="btn" id="demo" aria-pressed="false">播放範例 Demo</button></div>
+          <div class="status" id="lstat">尚未連線。Not connected.</div>
+          <p class="note" id="lnote"></p>
+          <h3>校正 · Calibrate</h3>
+          <div class="two"><button type="button" class="btn" id="zero">此刻當水平 Zero</button><button type="button" class="btn" id="zclr">取消 Clear</button></div>
+          <button type="button" class="btn" id="yawZ" style="width:100%;margin-top:6px">偏航歸零（傳 Z 給板子）Reset yaw</button>
+          <h3>增益 · Gains <small>傳 K,Kr,Kp</small></h3>
+          <div class="row"><span>Kr</span><output id="olkR">1.0</output></div>
+          <input type="range" id="lkR" min="0" max="4" step="0.1" value="1" aria-label="Kr">
+          <div class="row"><span>Kp</span><output id="olkP">1.0</output></div>
+          <input type="range" id="lkP" min="0" max="4" step="0.1" value="1" aria-label="Kp">
+          <button type="button" class="btn" id="sendK" style="width:100%">傳給板子 Send</button>
+          <h3>即時曲線 · Live chart</h3>
+          <canvas class="chart" id="chart2" width="760" height="300"></canvas>
+          <div class="legend"><span><i style="background:#c8452e"></i>roll</span><span><i style="background:#3d6fb6"></i>pitch</span><span><i style="background:#b9b4a8"></i>左舵 L</span></div>
+          <h3>紀錄 · Record</h3>
+          <div class="two"><button type="button" class="btn" id="rec" aria-pressed="false">● 開始紀錄 Rec</button><button type="button" class="btn" id="recDl" disabled>下載 CSV</button></div>
+          <p class="note">板子每秒送 50 行：<code>A,roll,pitch,yaw,writeL,writeR</code>。程式在下方「06 程式」的第 5 支。<br>The board sends 50 lines a second; the sketch is no. 5 in section 06.</p>
+        </div>
+      </div>
+      <div class="pnav" id="pnav">
+        <button type="button" class="btn" id="prev" aria-label="上一步">←</button>
+        <div class="dots" id="dots" aria-label="步驟"></div>
+        <button type="button" class="btn pri" id="next">下一步 Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="parts-sec">
+    <div class="sechead">
+      <h2><small>01 · Parts</small>零件</h2>
+      <div class="prose">
+        <p>先叫得出名字，才說得清楚哪裡壞了。點一列，3D 裡的那個零件會亮起來；在 3D 裡點零件也會顯示名稱。</p>
+        <p class="e">Knowing the names comes first: it is how you say what went wrong. Tap a row to light that part up in 3D, or tap a part in 3D to see its name.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table id="partTable"><thead><tr><th>零件 Part</th><th>數量</th><th>做什麼 What it does</th></tr></thead><tbody></tbody></table></div>
+    <p class="subh" style="margin-top:28px">機翼尺寸 · Wing size（5 mm 珍珠板）</p>
+    <div class="tscroll"><table>
+      <thead><tr><th>部位 Part</th><th>尺寸 Size</th><th>說明 Note</th></tr></thead>
+      <tbody>
+        <tr><td>翼展 Span</td><td class="p">420 mm</td><td>一張 A3 放得下半邊，左右各畫一次。<small>Half a wing fits on A3; draw each side once.</small></td></tr>
+        <tr><td>翼根弦長 Root chord</td><td class="p">220 mm</td><td>機頭尖端到後緣。<small>From the nose to the trailing edge.</small></td></tr>
+        <tr><td>翼尖弦長 Tip chord</td><td class="p">85 mm</td><td>前緣後掠約 33°，後緣是直的。<small>Leading edge swept about 33°; straight trailing edge.</small></td></tr>
+        <tr><td>升降副翼 Elevon</td><td class="p">160 × 40 mm</td><td>從中心線外 35 mm 開始，到翼尖前 15 mm。<small>From 35 mm off the centreline to 15 mm short of the tip.</small></td></tr>
+        <tr><td>垂直安定面 Fin</td><td class="p">32 × 35 mm</td><td>立在中央後緣。<small>Stands on the centre of the trailing edge.</small></td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="wiring">
+    <div class="sechead">
+      <h2><small>02 · Wiring</small>接線表</h2>
+      <div class="prose">
+        <p id="wireIntro"></p>
+        <p class="e" id="wireIntroE"></p>
+      </div>
+    </div>
+    <div class="tscroll"><table id="wireTable"><thead><tr><th>從 From</th><th>到 To</th><th>線色 Colour</th><th>為什麼 Why</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="sec" id="mixing">
+    <div class="sechead">
+      <h2><small>03 · Mixing</small>兩片舵面，兩件事</h2>
+      <div class="prose">
+        <p>一般飛機有副翼管滾轉、升降舵管俯仰。飛翼沒有尾巴，只有兩片舵面，所以每一片都要同時做兩件事：兩片一起上翹，機頭抬起；一上一下，飛機滾轉。這叫做混控（elevon mixing）。</p>
+        <p class="e">A normal aircraft has ailerons for roll and an elevator for pitch. A flying wing has no tail, only two surfaces, so each one does both jobs: both up raises the nose; one up and one down rolls the aircraft. This is elevon mixing.</p>
+        <div class="formula">左舵 L = 俯仰 P − 滾轉 R<br>右舵 R = 俯仰 P + 滾轉 R<small>上翹為正；P 是「想抬頭多少」，R 是「想往右滾多少」。正負號取決於你怎麼定義，重要的是全班用同一套。<br>Up is positive; P is how much nose-up is wanted, R how much roll to the right. The signs depend on your convention — what matters is that the whole class uses the same one.</small></div>
+        <p>自穩就是把「現在歪多少」變成「想修多少」：往右歪 20°，就下一個往左滾的指令 R = −Kr × 20。Kr 是增益，越大修得越用力。板子算完以後，兩顆伺服鏡像安裝，所以寫給左邊的是 90 + 角度，寫給右邊的是 90 − 角度。</p>
+        <p class="e">Stabilising turns “how far it leans” into “how much to correct”: leaning 20° right gives a roll-left command R = −Kr × 20. Kr is the gain; the larger it is, the harder it corrects. The two servos are mounted as mirror images, so the left one gets 90 + angle and the right one 90 − angle.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table>
+      <thead><tr><th>機身 Wing does</th><th>板子想要 Wants</th><th>左舵 L</th><th>右舵 R</th></tr></thead>
+      <tbody>
+        <tr><td>右翼往下 20° <small>rolls right 20°</small></td><td>往左滾 R = −20<small>roll left</small></td><td class="p">上 +20</td><td class="p">下 −20</td></tr>
+        <tr><td>機頭抬起 10° <small>nose up 10°</small></td><td>低頭 P = −10<small>nose down</small></td><td class="p">下 −10</td><td class="p">下 −10</td></tr>
+        <tr><td>右傾 20° 又抬頭 10° <small>both</small></td><td>R = −20, P = −10</td><td class="p">上 +10</td><td class="p">下 −30</td></tr>
+        <tr><td>右傾 40° <small>rolls right 40°</small></td><td>R = −40</td><td class="p">上 +30 <small>頂到上限 limited</small></td><td class="p">下 −30</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="attitude">
+    <div class="sechead">
+      <h2><small>04 · Attitude</small>板子怎麼知道自己歪了</h2>
+      <div class="prose">
+        <p>MPU6050 裡有兩種感測器，各有一個毛病。加速度計量得到重力往哪裡，所以靜止時角度很準，可是一晃動、一震動，數字就跳。陀螺儀量的是「轉得多快」，把它一直加起來就是角度，又快又平滑，可是零點只要差一點點，加久了就慢慢漂走。</p>
+        <p class="e">The MPU6050 holds two sensors, each with a flaw. The accelerometer feels which way gravity points, so it is accurate when still but jumps whenever the wing shakes. The gyroscope measures how fast it turns; adding that up gives an angle that is quick and smooth, but the slightest zero error makes it drift away over time.</p>
+        <div class="formula">角度 = α × (上一次角度 + 陀螺儀 × dt) + (1 − α) × 加速度計角度<small>互補濾波：短時間相信陀螺儀，長時間讓加速度計慢慢拉回來。α = 0.98 時，每次只聽加速度計 2%。<br>Complementary filter: trust the gyro over short times and let the accelerometer pull it back slowly. With α = 0.98, each update listens to the accelerometer only 2%.</small></div>
+        <p>偏航（yaw）沒有東西可以拉回來：加速度計感覺不到水平轉動，所以只能靠陀螺儀積分，一定會漂。真的飛機會再加磁力計或 GPS。這一點在模擬裡選「陀螺儀」、靜止一分鐘就看得到。</p>
+        <p class="e">Nothing pulls yaw back: the accelerometer cannot feel a level turn, so yaw comes only from the gyro and always drifts. Real aircraft add a magnetometer or GPS. Choose “Gyro” in the simulator and leave it still for a minute to see it.</p>
+        <button type="button" class="btn" data-preset="B2">到模擬比較四種方法 Compare in the simulator →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="labs">
+    <div class="sechead">
+      <h2><small>05 · Lab cards</small>實驗卡</h2>
+      <div class="prose">
+        <p>每張卡只改一件事。先在模擬裡做一次、寫下預測，再到實機上驗證。初階不用多買零件；進階要 ESP32-S3 或要用到鳳山科技中心的模擬器。</p>
+        <p class="e">Each card changes one thing. Do it once in the simulator and write down a prediction, then check it on the real wing. Basic cards need no extra parts; advanced ones need an ESP32-S3 or the 鳳山 science centre’s simulator.</p>
+      </div>
+    </div>
+    <p class="subh">初階 · Basic</p>
+    <ul class="labs" id="labsA"></ul>
+    <p class="subh">進階 · Advanced</p>
+    <ul class="labs" id="labsB"></ul>
+  </section>
+
+  <section class="sec" id="sketch">
+    <div class="sechead">
+      <h2><small>06 · Sketch</small>程式</h2>
+      <div class="prose">
+        <p>五支程式，一支只多一個觀念：讀原始值 → 算角度 → 互補濾波 → 混控與伺服 → 和網頁連線。每一支都會自己判斷是 Nano 還是 ESP32，不用改腳位。ESP32 要先在程式庫管理員裝 ESP32Servo。</p>
+        <p class="e">Five sketches, one new idea each: raw values → angles → complementary filter → mixing and servos → talking to this page. Each one detects Nano or ESP32 by itself, so no pins need changing. On an ESP32, install ESP32Servo from the Library Manager first.</p>
+        <p>第 5 支最上面有兩個開關：<code>USE_BLE 1</code> 讓 ESP32-S3 改用藍牙；<code>OUT_MODE 1</code> 改送鳳山模擬器要的「左X,左Y,右X,右Y」。</p>
+        <p class="e">Sketch 5 has two switches at the top: <code>USE_BLE 1</code> moves the ESP32-S3 to Bluetooth; <code>OUT_MODE 1</code> sends the “LX,LY,RX,RY” lines the 鳳山 simulator expects.</p>
+      </div>
+    </div>
+    <details class="code" open><summary><span id="cName">程式 Code</span></summary><div class="tabs" id="cTabs"></div><div class="bar"><span id="cNote"></span><span><button type="button" class="btn" id="cDl" style="margin-right:6px">下載 .ino</button><button type="button" class="btn" id="cCopy">複製 Copy</button></span></div><pre id="cPre"></pre></details>
+  </section>
+
+  <section class="sec" id="trouble">
+    <div class="sechead">
+      <h2><small>07 · Trouble</small>常見問題</h2>
+      <div class="prose"><p>課堂上最常遇到的狀況，先從這裡找。</p><p class="e">What goes wrong most often in class. Start here.</p></div>
+    </div>
+    <ol class="pit">
+      <li><b>序列埠一直印 0 或 −1。</b>MPU6050 沒回應：SDA、SCL 接反，或 VCC 沒電。用 I2C Scanner 找 0x68。<small>All zeros or −1: the MPU6050 is not answering. SDA and SCL swapped, or no power. Run an I2C scanner and look for 0x68.</small></li>
+      <li><b>畫面和手上的飛機方向相反。</b>MPU6050 轉了 90° 或 180° 貼。照板子上的 X 箭頭朝機頭重貼，不要在程式裡亂加負號。<small>Screen and wing disagree: the MPU6050 is mounted turned. Re-stick it with the printed X arrow toward the nose rather than adding minus signs.</small></li>
+      <li><b>一接上伺服，板子就重開。</b>兩顆 SG90 同時起動可以吃到 500 mA 以上。換一條好的 USB 線、接到電腦後面的孔，或給分電板另接 5V。<small>The board resets when the servos move: two SG90s can draw over 500 mA at once. Use a better cable, a rear USB port, or a separate 5 V supply to the power board.</small></li>
+      <li><b>舵面一邊高一邊低。</b>舵臂是在伺服沒置中時裝上的。上傳程式讓它停在 90，拆下舵臂重新裝成垂直。<small>One surface sits higher: the arm was fitted before centring. Let the sketch hold 90, then refit the arm upright.</small></li>
+      <li><b>ESP32-S3 序列埠沒有東西。</b>工具選單打開 USB CDC On Boot，或改插另一個 USB-C 孔（UART）。<small>No serial output on the ESP32-S3: enable USB CDC On Boot in the Tools menu, or use the other USB-C port (UART).</small></li>
+      <li><b>網頁按「連線」沒有反應。</b>Web Serial 只有電腦版 Chrome、Edge；藍牙也不能用 iPhone。先把 Arduino IDE 的序列埠監控視窗關掉，一個埠只能給一個程式。<small>Connect does nothing: Web Serial needs desktop Chrome or Edge; iPhones cannot use Bluetooth here either. Close the Arduino Serial Monitor first — a port can serve only one program.</small></li>
+    </ol>
+  </section>
+
+  <footer class="src">
+    <div>
+      <h2>Note · 說明</h2>
+      <p>模擬用每秒 100 次更新：加速度計加上雜訊和晃動造成的誤差，陀螺儀加上零點誤差，伺服每 60° 約 0.1 秒。舵臂和舵角一樣長時，伺服轉幾度、舵面大約轉幾度。這是桌上實驗機，沒有推進器，不要拿去飛或丟。</p>
+      <p>The simulation updates 100 times a second: the accelerometer gets noise and motion error, the gyro a zero offset, and the servo moves about 60° per 0.1 s. With arm and horn of equal length the surface turns about as far as the servo. This is a desk model with no motor; do not fly or throw it.</p>
+    </div>
+    <div>
+      <h2>Inspiration · 靈感</h2>
+      <p>起點是一段網路影片：手上拿著一台裝了陀螺儀的飛翼，螢幕上的 3D 模型跟著轉。版面延續 Work 017 與 020。延伸玩法接到 <a href="https://fustyles.github.io/drone_soccer_game/Blockly/index.html" target="_blank" rel="noopener">鳳山科技中心的無人機足球模擬器</a>，用它公開的搖桿資料格式。</p>
+      <p>It began with a short online video of a hand-held flying wing with a gyro, its 3D model turning on the screen. The layout follows Works 017 and 020. The extension drives the 鳳山 science centre’s drone-soccer simulator through its published joystick format.</p>
+    </div>
+    <div>
+      <h2>Credit · 製作</h2>
+      <p>余致賢 ChihHsien Yu · 2026</p>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+const T3 = THREE, V = T3.Vector3, D2R = Math.PI / 180;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const LINEART = new URLSearchParams(location.search).has('line');
+if (LINEART) document.body.classList.add('lineart');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const DIR_L = 1, DIR_R = -1;
+
+/* ================= 狀態 State ================= */
+const S = { board: 'nano', mode: 'build', step: 0, drag: 'tilt', pick: null };
+
+/* ================= 零件與接線資料 Parts and nets ================= */
+const BOARD = {
+  nano: { zh: 'Arduino Nano', short: 'Nano', sda: 'A4', scl: 'A5', l: 'D9', r: 'D10', v: '5V' },
+  esp: { zh: 'ESP32-S3 DevKitC-1', short: 'ESP32-S3', sda: 'GPIO 8', scl: 'GPIO 9', l: 'GPIO 4', r: 'GPIO 5', v: '3V3' }
+};
+const PARTS = {
+  wing: { zh: '機翼', en: 'Wing', n: '1', fn: '5 mm 珍珠板（KT 板）切成三角飛翼，所有零件都黏在上面。', fe: '5 mm foam board cut as a delta; everything is mounted on it.' },
+  elev: { zh: '升降副翼', en: 'Elevons', n: '2', fn: '後緣兩片會動的舵面，同時管滾轉和俯仰。', fe: 'The two moving surfaces on the trailing edge; they handle both roll and pitch.' },
+  hinge: { zh: '膠帶鉸鏈', en: 'Tape hinge', n: '2', fn: '上下各貼一條透明膠帶，讓舵面能彎。', fe: 'Clear tape on both faces lets the surface bend.' },
+  fin: { zh: '垂直安定面', en: 'Fin', n: '1', fn: '中央後緣的小三角，讓機頭保持朝前。', fe: 'Small triangle on the centre trailing edge that keeps the nose pointing forward.' },
+  servo: { zh: 'SG90 伺服馬達', en: 'SG90 servo', n: '2', fn: '收到 0–180 的角度就轉到那裡，推動舵面。', fe: 'Turns to the angle it is sent (0–180) and pushes a surface.' },
+  arm: { zh: '舵臂', en: 'Servo arm', n: '2', fn: '裝在伺服轉軸上的小臂，伺服附件。', fe: 'The small lever on the servo shaft; comes with the servo.' },
+  horn: { zh: '舵角', en: 'Control horn', n: '2', fn: '黏在舵面上，讓連桿可以推拉。', fe: 'Glued to the surface so the pushrod can push and pull it.' },
+  rod: { zh: '連桿', en: 'Pushrod', n: '2', fn: '1 mm 鋼線兩端彎 Z 字，連接舵臂和舵角。', fe: '1 mm steel wire with Z-bends, joining arm and horn.' },
+  mpu: { zh: 'MPU6050（GY-521）', en: 'MPU6050 (GY-521)', n: '1', fn: '六軸感測器：三軸加速度計＋三軸陀螺儀，用 I2C 傳資料。', fe: 'Six-axis sensor: 3-axis accelerometer plus 3-axis gyro, over I2C.' },
+  board: { zh: '控制板', en: 'Board', n: '1', fn: '讀感測器、算角度、決定兩顆伺服的角度、把資料送給電腦。', fe: 'Reads the sensor, works out the angles, sets both servos and sends data to the computer.' },
+  perf: { zh: '分電板', en: 'Servo power board', n: '1', fn: '洞洞板焊排針：把 5V、GND 分給兩顆伺服和 MPU6050。', fe: 'Perfboard with headers that shares 5 V and GND with both servos and the MPU6050.' },
+  wire: { zh: '杜邦線（母對母）', en: 'Dupont wires (F–F)', n: '8', fn: '把排針接到排針。顏色有規則，見接線表。', fe: 'Join header to header. Colours follow a rule; see the wiring table.' },
+  usb: { zh: 'USB 資料線', en: 'USB data cable', n: '1', fn: '供電、上傳程式、傳資料給網頁。要能傳資料，不是只能充電的線。', fe: 'Power, uploads and data to this page. It must carry data, not charge only.' }
+};
+const WC = { v5: 0xd23a2a, gnd: 0x1e1e1e, v33: 0xe07a1f, sda: 0x2f6fd0, scl: 0xe2b21b, sl: 0x3a9a4a, sr: 0x8a4fc0 };
+const WCN = { v5: '紅 red', gnd: '黑 black', v33: '橘 orange', sda: '藍 blue', scl: '黃 yellow', sl: '綠 green', sr: '紫 purple' };
+/* nets: [from, to, colour, step, why zh, why en] — pin names resolved by pinPos */
+function nets() {
+  if (S.board === 'nano') return [
+    ['B:5V', 'P:5Vi', 'v5', 9, '板子的 5V 送到分電板', 'Board 5 V to the power board'],
+    ['B:GND2', 'P:GNDi', 'gnd', 9, '共地：所有零件的 GND 要接在一起', 'Common ground: every GND must meet'],
+    ['B:D9', 'P:SL', 'sl', 9, '左伺服訊號', 'Left servo signal'],
+    ['B:D10', 'P:SR', 'sr', 9, '右伺服訊號', 'Right servo signal'],
+    ['M:VCC', 'P:5Vo', 'v5', 8, 'GY-521 板上有穩壓，可以吃 5V', 'The GY-521 has a regulator and takes 5 V'],
+    ['M:GND', 'P:GNDo', 'gnd', 8, 'MPU6050 的地', 'MPU6050 ground'],
+    ['M:SCL', 'B:A5', 'scl', 8, 'I2C 時脈：Nano 固定是 A5', 'I2C clock: always A5 on a Nano'],
+    ['M:SDA', 'B:A4', 'sda', 8, 'I2C 資料：Nano 固定是 A4', 'I2C data: always A4 on a Nano']
+  ];
+  return [
+    ['B:5V', 'P:5Vi', 'v5', 9, 'USB 的 5V 送到分電板給伺服', 'USB 5 V to the power board for the servos'],
+    ['B:G', 'P:GNDi', 'gnd', 9, '共地：所有零件的 GND 要接在一起', 'Common ground: every GND must meet'],
+    ['B:4', 'P:SL', 'sl', 9, '左伺服訊號（3.3V 訊號 SG90 讀得到）', 'Left servo signal (SG90 reads 3.3 V logic)'],
+    ['B:5', 'P:SR', 'sr', 9, '右伺服訊號', 'Right servo signal'],
+    ['M:VCC', 'B:3V3', 'v33', 8, '接 3V3，讓 I2C 和 ESP32 一樣是 3.3V', '3V3, so I2C runs at the ESP32’s 3.3 V'],
+    ['M:GND', 'B:G0', 'gnd', 8, 'MPU6050 的地', 'MPU6050 ground'],
+    ['M:SCL', 'B:9', 'scl', 8, 'I2C 時脈：程式裡 Wire.begin(8, 9)', 'I2C clock: Wire.begin(8, 9) in the sketch'],
+    ['M:SDA', 'B:8', 'sda', 8, 'I2C 資料', 'I2C data']
+  ];
+}
+
+/* ================= 組裝步驟 Build steps ================= */
+function steps() {
+  const B = BOARD[S.board], nano = S.board === 'nano';
+  return [
+    { t: '先看完成品', e: 'The finished wing', parts: ['wing', 'servo', 'mpu', 'board'], cam: [[3.4, 3.9, 5.2], [0, .6, .15]],
+      how: '這台飛翼不會飛，它是桌上的姿態實驗機：手拿著傾斜，MPU6050 量出角度，' + B.short + ' 算出兩片舵面該怎麼動，同時把數字送到這個網頁。點任何零件看名稱。', he: 'This wing does not fly; it is a desk model for attitude. Tilt it by hand: the MPU6050 measures the angle, the ' + B.short + ' decides how the two surfaces should move and sends the numbers to this page. Tap any part for its name.',
+      chk: '你能指出哪一個零件負責「感覺」、哪一個「決定」、哪兩個「動作」嗎？', ce: 'Can you point to the part that senses, the one that decides, and the two that act?',
+      warn: '沒有推進器，也不要拿去丟或飛。上面的板子可以切換 Nano 和 ESP32-S3，接線和步驟會跟著改。', we: 'There is no motor; do not throw or fly it. Switch between Nano and ESP32-S3 above; the wiring and steps follow.' },
+    { t: '切機翼', e: 'Cut the wing', parts: ['wing'], cam: [[0, 5.6, 2.2], [0, .6, .1]], show: ['wing'],
+      how: '在 5 mm 珍珠板畫出三角形：翼展 420 mm、翼根 220 mm、翼尖 85 mm（尺寸表在下方 01）。鋼尺壓住，新刀片沿線輕劃三次，不要一次切斷。', he: 'Draw the delta on 5 mm foam board: 420 mm span, 220 mm root, 85 mm tip (sizes in section 01). Hold a steel rule and score three light passes with a fresh blade rather than one hard cut.',
+      chk: '左右對摺，兩邊翼尖的位置差不到 2 mm。', ce: 'Fold it in half: the tips match within 2 mm.',
+      warn: '刀片鈍會把表面的紙撕破。底下墊切割墊，手放在尺的另一側。', we: 'A blunt blade tears the paper skin. Use a cutting mat and keep your hand on the far side of the rule.' },
+    { t: '割舵面、做鉸鏈', e: 'Cut the elevons and hinge them', parts: ['elev', 'hinge'], cam: [[2.3, 1.7, 2.5], [1.1, .6, .75]], show: ['elev', 'hinge'], anim: 'flap',
+      how: '在後緣量出 160 × 40 mm 的舵面割下來，下面那一側斜切 45°。放回原位，上面貼一條透明膠帶當鉸鏈，翻過來再貼一條。', he: 'Measure a 160 × 40 mm surface on each trailing edge and cut it free, bevelling the lower edge at 45°. Put it back, run clear tape along the top as a hinge, then turn it over and tape the underside.',
+      chk: '舵面上下都能彎 30° 以上，放手時不會自己垂下去。', ce: 'Each surface bends more than 30° both ways and does not droop when released.',
+      warn: '斜切切在上面，舵面就只能往一邊彎。膠帶只貼一面，用幾次就會鬆。', we: 'Bevel the wrong face and the surface bends one way only. Tape on one face alone loosens after a few uses.' },
+    { t: '立垂直安定面', e: 'Fit the fin', parts: ['fin'], cam: [[-1.4, 1.3, 2.2], [0, .8, .85]], show: ['fin'],
+      how: '切一片 32 × 35 mm 的小三角，用低溫熱熔膠立在中央後緣，三角板靠著確認垂直。', he: 'Cut a 32 × 35 mm triangle and stand it on the centre of the trailing edge with low-temperature hot glue, checking against a set square.',
+      chk: '從正後方看，它和機翼成 90°。', ce: 'From straight behind, it stands at 90° to the wing.',
+      warn: '高溫熱熔膠會把珍珠板融出一個坑。', we: 'High-temperature glue melts a pit in the foam.' },
+    { t: '伺服先置中再安裝', e: 'Centre the servos, then fit them', parts: ['servo', 'arm'], cam: [[1.6, 1.4, 1.3], [.7, .65, .25]], show: ['servo', 'arm'],
+      how: '先把伺服接上板子跑一次 write(90)，再把舵臂裝成垂直朝上。在機翼上挖一個剛好的洞，伺服側躺、轉軸朝翼尖，用熱熔膠固定。', he: 'Plug each servo in and run write(90) once, then fit the arm pointing straight up. Cut a snug pocket in the wing, lay the servo on its side with the shaft toward the tip, and hot-glue it.',
+      chk: '兩支舵臂都朝正上方，兩個轉軸都朝向翼尖。', ce: 'Both arms point straight up; both shafts face the tips.',
+      warn: '先裝舵臂再置中，最後兩片舵面會一邊高一邊低——這是最常見的錯。', we: 'Fit the arm before centring and the two surfaces end up at different heights — the commonest mistake.' },
+    { t: '舵角與連桿', e: 'Horns and pushrods', parts: ['horn', 'rod'], cam: [[1.75, 1.15, 1.5], [.82, .72, .42]], show: ['horn', 'rod'],
+      how: '舵角黏在舵面上方，孔要在鉸鏈線正上方。1 mm 鋼線兩端彎成 Z 字，一端勾舵臂、一端勾舵角，長度讓舵面剛好和機翼齊平。', he: 'Glue each horn on top of its surface with the hole right above the hinge line. Bend Z-ends on 1 mm wire, hook one to the arm and one to the horn, sized so the surface sits flush with the wing.',
+      chk: '舵臂孔和舵角孔一樣高（都是 14 mm），連桿和機翼平行。這樣伺服轉幾度，舵面就轉幾度。', ce: 'Arm hole and horn hole are the same height (14 mm) and the rod lies parallel to the wing, so the surface turns as far as the servo.',
+      warn: '兩邊孔高不一樣，角度就不是 1 : 1。這是實驗卡 A2 會遇到的問題。', we: 'Unequal hole heights break the 1 : 1 ratio — you will meet this in lab card A2.' },
+    { t: '貼 MPU6050', e: 'Mount the MPU6050', parts: ['mpu'], cam: [[.55, 1.25, -1.4], [0, .66, -.55]], show: ['mpu'],
+      how: '用雙面泡棉膠貼在中心線上，晶片朝上，板子上印的 X 箭頭朝機頭，排針朝機尾。', he: 'Stick it on the centreline with foam tape, chip up, the printed X arrow toward the nose and the header toward the tail.',
+      chk: '從側面看和機翼平行；從上面看箭頭對準機頭。', ce: 'Level with the wing from the side; the arrow points at the nose from above.',
+      warn: '轉了 90° 貼，滾轉和俯仰就會對調。泡棉膠也順便吸收震動。', we: 'Turned 90°, roll and pitch swap. The foam tape also soaks up vibration.' },
+    { t: '貼控制板與分電板', e: 'Mount the board and power board', parts: ['board', 'perf'], cam: [[.5, 1.9, 1.3], [.12, .68, .15]], show: ['board', 'perf'],
+      how: (nano ? 'Nano 排針朝上' : 'ESP32-S3 天線朝機頭、USB 朝機尾') + '，用泡棉膠貼在 MPU6050 後面。分電板是一小塊洞洞板：焊兩排 3P 排針給伺服，再焊一排 6P 排針（GND、5V、左訊號、右訊號、5V、GND），背面用焊錫連好。', he: (nano ? 'With the Nano pins facing up' : 'With the ESP32-S3 antenna toward the nose and USB toward the tail') + ', stick it behind the MPU6050. The power board is a scrap of perfboard: two 3-pin headers for the servos and a 6-pin row (GND, 5V, L signal, R signal, 5V, GND), bridged on the back.',
+      chk: '用三用電表確認分電板的 5V 和 GND 沒有短路。', ce: 'Use a multimeter to check 5 V and GND on the power board are not shorted.',
+      warn: '伺服插座的順序是 GND、5V、訊號（棕、紅、橘），焊之前先畫在板子上。', we: 'The servo headers run GND, 5V, signal (brown, red, orange); mark them on the board before soldering.' },
+    { t: '接 MPU6050', e: 'Wire the MPU6050', parts: ['wire'], cam: [[-.95, 1.65, -.55], [0, .72, -.2]], show: ['w8'],
+      how: nano ? 'VCC 和 GND 接到分電板，SCL 接 A5、SDA 接 A4。Nano 的 I2C 固定在這兩隻腳。' : 'VCC 接 3V3、GND 接 G，SCL 接 GPIO 9、SDA 接 GPIO 8。ESP32 的 I2C 腳位在程式裡指定。',
+      he: nano ? 'VCC and GND to the power board, SCL to A5, SDA to A4. A Nano’s I2C lives on those two pins.' : 'VCC to 3V3, GND to G, SCL to GPIO 9, SDA to GPIO 8. On an ESP32 the I2C pins are set in the sketch.',
+      chk: '藍色是 SDA、黃色是 SCL，兩條沒有對調。', ce: 'Blue is SDA, yellow is SCL, and they are not swapped.',
+      warn: nano ? 'SDA、SCL 接反不會燒壞，但讀到的全是 0 或 −1。' : '3.3V 板子不要接 5V 給 MPU6050，I2C 會被拉到 5V。', we: nano ? 'Swapping SDA and SCL burns nothing, but every reading is 0 or −1.' : 'Do not feed the MPU6050 5 V on a 3.3 V board; it pulls I2C up to 5 V.' },
+    { t: '接電源與訊號線', e: 'Power and signal wires', parts: ['wire'], cam: [[.95, 1.7, 1.15], [.15, .72, .2]], show: ['w9'],
+      how: '板子的 5V 和 GND 接到分電板，' + B.l + ' 接左訊號、' + B.r + ' 接右訊號。', he: 'Board 5 V and GND to the power board, ' + B.l + ' to the left signal and ' + B.r + ' to the right.',
+      chk: '所有的 GND 都接在一起（共地）。沒有共地，伺服會亂抖。', ce: 'Every GND is joined (common ground). Without it the servos jitter.',
+      warn: nano ? '紅線一定接 5V，接到 3V3 伺服會沒力。' : 'ESP32 的 3V3 推不動伺服，一定接 5V 腳。', we: nano ? 'The red wire goes to 5 V; on 3V3 the servos are weak.' : 'The ESP32’s 3V3 cannot drive servos; use the 5V pin.' },
+    { t: '插伺服插頭', e: 'Plug in the servos', parts: ['servo'], cam: [[-.2, 2.15, 1.7], [.1, .7, .2]], show: ['lead'],
+      how: '左伺服插 L 座，右伺服插 R 座，棕色線對 GND。多餘的線用膠帶貼平。', he: 'Left servo into L, right into R, brown wire on GND. Tape any spare lead flat.',
+      chk: '兩個插頭的棕線都在同一側。', ce: 'Both brown wires are on the same side.',
+      warn: '插反 180° 伺服不會動。插錯左右，舵面會跟模擬相反——實驗卡 A3。', we: 'Turned 180° the servo will not move. Swap left and right and the surfaces oppose the simulation — lab card A3.' },
+    { t: '上傳程式、校正零點', e: 'Upload and zero', parts: ['usb'], cam: [[1.9, 1.6, 2.7], [0, .62, .45]], show: ['usb'],
+      how: '用能傳資料的 USB 線接電腦。Arduino IDE 選 ' + (nano ? '「Arduino Nano」（舊款選 ATmega328P Old Bootloader）' : '「ESP32S3 Dev Module」並裝好 ESP32Servo') + '，上傳下方第 5 支程式。上傳完平放不要動 2 秒：板子在量陀螺儀的零點。', he: 'Connect with a data USB cable. In the Arduino IDE choose ' + (nano ? '“Arduino Nano” (older clones: ATmega328P Old Bootloader)' : '“ESP32S3 Dev Module” with ESP32Servo installed') + ' and upload sketch 5 below. Then leave it flat and still for 2 seconds while it measures the gyro’s zero.',
+      chk: '序列埠監控視窗設 115200，看得到 A,0.1,-0.3,0.0,90,90 一直跑。', ce: 'At 115200 the Serial Monitor shows lines like A,0.1,-0.3,0.0,90,90 streaming.',
+      warn: nano ? '上傳時伺服可能抖一下，正常。' : '看不到序列埠：工具選單打開 USB CDC On Boot。', we: nano ? 'The servos may twitch during upload; that is normal.' : 'No serial port? Enable USB CDC On Boot in the Tools menu.' },
+    { t: '檢查方向', e: 'Check the directions', parts: ['elev'], cam: [[3.3, 2.6, 4.6], [0, .6, .1]], anim: 'rock', cta: true,
+      how: '往右傾（右翼往下）：左舵面應該上翹、右舵面往下，因為板子要把飛機滾回來。機頭抬起：兩片一起往下。接著切到上方「實機」連線，畫面應該跟著手轉。', he: 'Roll right (right wing down): the left surface should rise and the right one drop, because the board is trying to roll back. Nose up: both drop together. Then switch to Live above; the screen should follow your hand.',
+      chk: '傾斜方向、舵面方向、畫面方向三個都對。', ce: 'Tilt, surfaces and screen all agree.',
+      warn: '舵面方向錯了，改程式裡的 DIR_L 或 DIR_R，不要把線或伺服對調。', we: 'If a surface moves the wrong way, change DIR_L or DIR_R in the sketch rather than swapping wires or servos.' }
+  ];
+}
+
+/* ================= 3D ================= */
+const stage = $('#stage'), cv = $('#cv');
+const ren = new T3.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: LINEART });
+ren.setPixelRatio(Math.min(devicePixelRatio, LINEART ? 3 : 2));
+const scene = new T3.Scene(); scene.background = new T3.Color(LINEART ? 0xffffff : 0xebe4d6);
+const cam = new T3.PerspectiveCamera(38, 1, .01, 100);
+cam.position.set(2.7, 3.0, 4.0);
+const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.target.set(0, .6, .15); ctl.minDistance = .5; ctl.maxDistance = 12;
+scene.add(new T3.HemisphereLight(0xffffff, 0xa89f8e, .5));
+{ const k = new T3.DirectionalLight(0xffffff, .55); k.position.set(3, 6, 4); scene.add(k); const f = new T3.DirectionalLight(0xfff4e0, .35); f.position.set(-4, 2, -3); scene.add(f); }
+const ground = new T3.Mesh(new T3.PlaneGeometry(12, 9), new T3.MeshBasicMaterial({ color: 0xe1d8c5 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const shadow = new T3.Mesh(new T3.CircleGeometry(1, 48), new T3.MeshBasicMaterial({ color: 0x8a7f6c, transparent: true, opacity: .16 }));
+shadow.rotation.x = -Math.PI / 2; shadow.position.y = .002; shadow.scale.set(2.2, 1.4, 1); scene.add(shadow);
+if (LINEART) { ground.visible = false; shadow.visible = false; }
+
+const att = new T3.Group(); att.rotation.order = 'YXZ'; att.position.set(0, .6, 0); scene.add(att);
+let root = null, REF = null;
+
+const std = (c, r = .8, m = 0) => new T3.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+const MAT = {
+  foam: std(0xdcd5c6, .95), elev: std(0xd3cbb9, .95), tape: new T3.MeshStandardMaterial({ color: 0xcfe0ea, roughness: .25, transparent: true, opacity: .6 }),
+  fin: std(0xd8d0c0, .95), servo: std(0x2e4fc2, .45), servoD: std(0x223a92, .5), white: std(0xf7f6f1, .6), steel: std(0x8d8f92, .35, .7),
+  pcbN: std(0x1e57a0, .6), pcbE: std(0x1b1b1b, .6), pcbM: std(0x2056a8, .6), shield: std(0xc9c9c5, .3, .8), chip: std(0x151515, .5),
+  hdr: std(0x161616, .7), pin: std(0xd8b25a, .3, .8), perf: std(0xc39a5c, .8), usb: std(0x2a2a2a, .6), ftape: std(0x9a958a, .9), red: std(0xe03a2a, .5), arrow: std(0xffffff, .6)
+};
+function mesh(geo, mat, part) { const m = new T3.Mesh(geo, mat.clone()); m.userData.part = part; return m; }
+const EDGE = new T3.LineBasicMaterial({ color: 0x9c937f });
+function edged(m) { if (!LINEART) m.add(new T3.LineSegments(new T3.EdgesGeometry(m.geometry, 20), EDGE)); return m; }
+function box(w, h, d, mat, part) { return mesh(new T3.BoxGeometry(w, h, d), mat, part); }
+function put(parent, obj, x, y, z) { obj.position.set(x, y, z); parent.add(obj); return obj; }
+
+/* pin geometry: each header pin top in mm, plane-local */
+const PIN = {};
+const NANO_A = ['D13', '3V3', 'REF', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', '5V', 'RST', 'GND', 'VIN'];
+const NANO_B = ['D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'GND2', 'RST2', 'RX0', 'TX1'];
+const ESP_J1 = ['3V3', '3V3b', 'RST', '4', '5', '6', '7', '15', '16', '17', '18', '8', '3', '46', '9', '10', '11', '12', '13', '14', '5V', 'G'];
+const ESP_J3 = ['G0', 'TX', 'RX', '1', '2', '42', '41', '40', '39', '38', '37', '36', '35', '0', '45', '48', '47', '21', '20', '19', 'G20', 'G21'];
+const MPU_P = ['VCC', 'GND', 'SCL', 'SDA', 'XDA', 'XCL', 'AD0', 'INT'];
+const PERF_P = ['GNDi', '5Vi', 'SL', 'SR', '5Vo', 'GNDo'];
+const PIN_TOP = 17;
+
+function header(parent, pts, part) {
+  /* pts: array of [x, z]; a black base strip under each pin plus the gold pin */
+  for (const [x, z] of pts) { put(parent, box(2.5, 2.5, 2.5, MAT.hdr, part), x, 9.85, z); put(parent, box(.64, 8, .64, MAT.pin, part), x, 13, z); }
+}
+
+function buildPlane() {
+  if (root) { att.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  root = new T3.Group(); root.scale.setScalar(.01); root.position.z = -.1; att.add(root);
+  const G = {}; const grp = (key, step) => { const g = new T3.Group(); g.userData.step = step; g.userData.key = key; root.add(g); G[key] = g; return g; };
+  const ref = { G, elev: {}, arm: {}, rod: {} };
+
+  /* wing: shape in (x, -z), extruded 5 mm upward */
+  const W = grp('wing', 1);
+  const pts = [[0, -120], [210, 15], [210, 100], [195, 100], [195, 60], [35, 60], [35, 100], [0, 100]];
+  const sh = new T3.Shape(); const full = pts.concat(pts.slice(1, -1).reverse().map(([x, z]) => [-x, z]));
+  full.forEach(([x, z], i) => i ? sh.lineTo(x, -z) : sh.moveTo(x, -z)); sh.closePath();
+  const wg = new T3.ExtrudeGeometry(sh, { depth: 5, bevelEnabled: false }); wg.rotateX(-Math.PI / 2);
+  W.add(edged(mesh(wg, MAT.foam, 'wing')));
+
+  /* elevons on hinge pivots */
+  const E = grp('elev', 2), H = grp('hinge', 2), HR = grp('horn', 5);
+  for (const s of [1, -1]) {
+    const pv = new T3.Group(); pv.position.set(s * 115, 5, 60); E.add(pv);
+    put(pv, edged(box(160, 5, 40, MAT.elev, 'elev')), 0, -2.5, 20);
+    const ht = new T3.Group(); ht.position.copy(pv.position); H.add(ht);
+    put(ht, box(160, .4, 8, MAT.tape, 'hinge'), 0, .2, 0);
+    /* horn rides with the elevon, so it lives in a second pivot synced each frame */
+    const hp = new T3.Group(); hp.position.copy(pv.position); HR.add(hp);
+    const hx = s * 83.5 - s * 115;
+    put(hp, box(1.5, 15, 10, MAT.white, 'horn'), hx, 7.5, 2.5);
+    put(hp, box(8, 1.4, 12, MAT.white, 'horn'), hx, .7, 3);
+    ref.elev[s] = [pv, hp];
+  }
+  /* fin */
+  const F = grp('fin', 3);
+  { const fs = new T3.Shape(); fs.moveTo(70, 5); fs.lineTo(102, 5); fs.lineTo(102, 40); fs.lineTo(93, 40); fs.closePath();
+    const fg = new T3.ExtrudeGeometry(fs, { depth: 4, bevelEnabled: false }); fg.rotateY(-Math.PI / 2); fg.translate(2, 0, 0); F.add(edged(mesh(fg, MAT.fin, 'fin'))); }
+
+  /* servos (shaft at x = ±80, z = 20, y = 5), mirrored with scale.x */
+  const SV = grp('servo', 4), AR = grp('arm', 4);
+  for (const s of [1, -1]) {
+    const g = new T3.Group(); g.position.set(s * 80, 5, 20); g.scale.x = s; SV.add(g);
+    put(g, box(22.5, 12, 23, MAT.servo, 'servo'), -11.25, 0, 5);
+    put(g, box(2.2, 12, 32, MAT.servoD, 'servo'), -4.6, 0, 5);
+    const boss = mesh(new T3.CylinderGeometry(5.8, 5.8, 4, 20), MAT.servo, 'servo'); boss.rotation.z = Math.PI / 2; put(g, boss, 1.5, 0, 0);
+    const sp = mesh(new T3.CylinderGeometry(2.4, 2.4, 3, 12), MAT.white, 'servo'); sp.rotation.z = Math.PI / 2; put(g, sp, 4.5, 0, 0);
+    const a = new T3.Group(); a.position.set(s * 83.5, 5, 20); AR.add(a);
+    put(a, box(1.6, 18, 5.5, MAT.white, 'arm'), 0, 6, 0);
+    ref.arm[s] = a;
+  }
+  /* pushrods */
+  const RD = grp('rod', 5);
+  for (const s of [1, -1]) { const r = mesh(new T3.CylinderGeometry(.55, .55, 40, 6), MAT.steel, 'rod'); r.rotation.x = Math.PI / 2; r.position.set(s * 83.5, 19, 40); RD.add(r); ref.rod[s] = r; }
+
+  /* MPU6050 (GY-521) */
+  const M = grp('mpu', 6);
+  put(M, box(18, 2, 12, MAT.ftape, 'mpu'), 0, 6, -52);
+  put(M, box(21, 1.6, 16, MAT.pcbM, 'mpu'), 0, 7.8, -52);
+  put(M, box(4, 1, 4, MAT.chip, 'mpu'), 0, 9.1, -54);
+  put(M, box(.6, .3, 6, MAT.arrow, 'mpu'), -6.5, 8.75, -54);
+  { const c = mesh(new T3.ConeGeometry(1.4, 2.8, 3), MAT.arrow, 'mpu'); c.rotation.x = -Math.PI / 2; c.scale.y = .3; put(M, c, -6.5, 8.75, -58); }
+  header(M, MPU_P.map((n, i) => [-8.89 + i * 2.54, -45.8]), 'mpu');
+  MPU_P.forEach((n, i) => PIN['M:' + n] = new V(-8.89 + i * 2.54, PIN_TOP, -45.8));
+
+  /* board */
+  const Bd = grp('board', 7);
+  if (S.board === 'nano') {
+    put(Bd, box(15, 2, 36, MAT.ftape, 'board'), 0, 6, 16.5);
+    put(Bd, box(18, 1.6, 43, MAT.pcbN, 'board'), 0, 7.8, 16.5);
+    { const c = box(7, 1.2, 7, MAT.chip, 'board'); c.rotation.y = Math.PI / 4; put(Bd, c, 0, 9.2, 12); }
+    put(Bd, box(8, 4, 9, MAT.shield, 'board'), 0, 10.6, 35.5);
+    put(Bd, box(1.4, .8, 1, MAT.red, 'board'), 3, 9, 26);
+    const zA = i => 33 - i * 2.54;
+    header(Bd, NANO_A.map((n, i) => [7.62, zA(i)]), 'board'); header(Bd, NANO_B.map((n, i) => [-7.62, zA(i)]), 'board');
+    NANO_A.forEach((n, i) => PIN['B:' + n] = new V(7.62, PIN_TOP, zA(i)));
+    NANO_B.forEach((n, i) => PIN['B:' + n] = new V(-7.62, PIN_TOP, zA(i)));
+    ref.usbAt = new V(0, 10.6, 40);
+  } else {
+    put(Bd, box(20, 2, 56, MAT.ftape, 'board'), 0, 6, 19.5);
+    put(Bd, box(25.4, 1.6, 63, MAT.pcbE, 'board'), 0, 7.8, 19.5);
+    put(Bd, box(18, .8, 25.5, MAT.chip, 'board'), 0, 9, -1);
+    put(Bd, box(15.8, 2.6, 17.5, MAT.shield, 'board'), 0, 10.4, 1.5);
+    for (const x of [-6, 6]) put(Bd, box(9, 3.2, 7.5, MAT.shield, 'board'), x, 10.2, 48.5);
+    put(Bd, box(2.6, 1.2, 2.6, MAT.white, 'board'), 0, 9.2, 38);
+    header(Bd, ESP_J1.map((n, i) => [-11.43, -8 + i * 2.54]), 'board'); header(Bd, ESP_J3.map((n, i) => [11.43, -8 + i * 2.54]), 'board');
+    ESP_J1.forEach((n, i) => PIN['B:' + n] = new V(-11.43, PIN_TOP, -8 + i * 2.54));
+    ESP_J3.forEach((n, i) => PIN['B:' + n] = new V(11.43, PIN_TOP, -8 + i * 2.54));
+    ref.usbAt = new V(-6, 10.2, 52);
+  }
+  /* power board */
+  const P = grp('perf', 7);
+  put(P, box(22, 2, 22, MAT.ftape, 'perf'), 32, 6, 18);
+  put(P, box(24, 1.6, 24, MAT.perf, 'perf'), 32, 7.8, 18);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) put(P, box(.9, .1, .9, MAT.pin, 'perf'), 23.1 + i * 2.54, 8.65, 9.1 + j * 2.54);
+  header(P, PERF_P.map((n, i) => [25.65 + i * 2.54, 27]), 'perf');
+  PERF_P.forEach((n, i) => PIN['P:' + n] = new V(25.65 + i * 2.54, PIN_TOP, 27));
+  const hdrRow = z => [[29.46, z], [32, z], [34.54, z]];
+  header(P, hdrRow(11).concat(hdrRow(17.5)), 'perf');
+
+  /* wires by net (step 8: MPU, step 9: power and signal) */
+  const W8 = grp('w8', 8), W9 = grp('w9', 9);
+  const tube = (pts, col, r) => { const c = new T3.CatmullRomCurve3(pts); return mesh(new T3.TubeGeometry(c, 48, r, 6), std(col, .55), 'wire'); };
+  const dupont = (g, p) => put(g, box(2.6, 14, 2.6, MAT.hdr, 'wire'), p.x, p.y + 1, p.z);
+  for (const [a, b, c, st] of nets()) {
+    const pa = PIN[a], pb = PIN[b]; if (!pa || !pb) continue; const g = st === 8 ? W8 : W9;
+    dupont(g, pa); dupont(g, pb);
+    const A = pa.clone().add(new V(0, 8, 0)), B = pb.clone().add(new V(0, 8, 0)), d = A.distanceTo(B);
+    const mid = A.clone().lerp(B, .5).add(new V(0, 10 + d * .22, 0));
+    g.add(tube([A, A.clone().add(new V(0, 6, 0)), mid, B.clone().add(new V(0, 6, 0)), B], WC[c], .75));
+  }
+  /* servo leads and plugs (step 10) */
+  const L = grp('lead', 10); const LC = [0x6b3e1e, 0xd23a2a, 0xe8892a];
+  for (const s of [1, -1]) {
+    const z = s === 1 ? 11 : 17.5;
+    put(L, box(8, 13, 2.8, MAT.hdr, 'servo'), 32, 17.5, z);
+    const st = new V(s * 57, 7, 27), en = new V(32, 24, z);
+    const mid = st.clone().lerp(en, .5).add(new V(0, s === 1 ? 12 : 32, 8));
+    for (let k = 0; k < 3; k++) {
+      const o = (k - 1) * 1.2;
+      L.add(tube([st.clone().add(new V(0, 0, o)), st.clone().add(new V(-s * 6, 3, o + 4)), mid.clone().add(new V(o, 0, 0)), en.clone().add(new V((k - 1) * 2.54, 8, 0)), en.clone().add(new V((k - 1) * 2.54, 0, 0))], LC[k], .55));
+    }
+  }
+  /* USB cable (step 11) */
+  const U = grp('usb', 11);
+  { const a = ref.usbAt; put(U, box(10, 6, 14, MAT.usb, 'usb'), a.x, a.y, a.z + 7);
+    U.add(tube([a.clone().add(new V(0, 0, 14)), a.clone().add(new V(0, -2, 40)), new V(a.x + 10, -15, 140), new V(a.x + 30, -50, 230), new V(a.x + 40, -58, 320)], 0x2a2a2a, 1.8)); }
+
+  REF = ref;
+  if (LINEART) lineArt();
+  applyStep();
+}
+
+function lineArt() {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = new T3.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const e = new T3.LineSegments(new T3.EdgesGeometry(o.geometry, 24), new T3.LineBasicMaterial({ color: 0x000000 }));
+    o.add(e);
+  });
+}
+
+/* elevon deflection in degrees, trailing edge UP positive (as in the mixing formula) */
+const surf = { L: 0, R: 0 };
+function poseSurfaces() {
+  if (!REF) return;
+  for (const s of [1, -1]) {
+    const up = s === 1 ? surf.R : surf.L, a = -up * D2R; /* TE down = +x rotation */
+    REF.elev[s][0].rotation.x = a; REF.elev[s][1].rotation.x = a; REF.arm[s].rotation.x = a;
+    REF.rod[s].position.y = 5 + 14 * Math.cos(a); REF.rod[s].position.z = 40 + 14 * Math.sin(a);
+  }
+}
+
+/* ================= 組裝模式 Build ================= */
+let STEPS = steps();
+function visibleSet(i) {
+  if (i === 0 || i === STEPS.length - 1) return null; /* everything */
+  return i;
+}
+function applyStep() {
+  if (!REF) return;
+  const i = S.step, st = STEPS[i], vs = S.mode === 'build' ? visibleSet(i) : null;
+  const cur = new Set(st.show || []);
+  for (const [k, g] of Object.entries(REF.G)) {
+    g.visible = vs === null ? true : g.userData.step <= vs;
+    const hi = S.mode === 'build' && i > 0 && cur.has(k) && k !== 'w8' && k !== 'w9';
+    const pk = S.pick && (S.pick === k || (S.pick === 'wire' && (k === 'w8' || k === 'w9')) || (S.pick === 'servo' && k === 'lead'));
+    g.traverse(o => { if (o.isMesh && o.material.emissive) { o.material.emissive.setHex(pk ? 0xc8452e : hi ? 0x7a2a1a : 0); o.material.emissiveIntensity = pk ? .55 : hi ? .45 : 0; } });
+  }
+}
+function setStep(i, fly = true) {
+  S.step = clamp(i, 0, STEPS.length - 1); const st = STEPS[S.step];
+  $('#sn').textContent = 'STEP ' + String(S.step).padStart(2, '0') + ' / ' + String(STEPS.length - 1).padStart(2, '0');
+  $('#st').innerHTML = st.t + '<span>' + st.e + '</span>';
+  $('#sp').innerHTML = st.parts.map(k => '<li>' + PARTS[k].zh + (k === 'board' ? ' · ' + BOARD[S.board].short : '') + '</li>').join('');
+  $('#sd').innerHTML = st.how + '<span class="e">' + st.he + '</span>';
+  $('#sc').innerHTML = st.chk + '<span class="e">' + st.ce + '</span>';
+  $('#sw').innerHTML = st.warn + '<span class="e">' + st.we + '</span>';
+  $('#toSim').hidden = !st.cta;
+  $$('#dots button').forEach((b, k) => { b.classList.toggle('done', k < S.step); if (k === S.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('#prev').disabled = S.step === 0; $('#next').textContent = S.step === STEPS.length - 1 ? '到模擬 Sim →' : '下一步 Next →';
+  if (S.mode === 'build') { setCap('STEP ' + String(S.step).padStart(2, '0'), st.t, ''); if (fly) flyTo(st.cam); }
+  applyStep(); buildLabels();
+}
+function buildDots() {
+  const d = $('#dots'); d.style.gridTemplateColumns = 'repeat(' + STEPS.length + ', minmax(0, 1fr))';
+  d.innerHTML = STEPS.map((s, k) => '<button type="button" aria-label="' + s.t + '">' + k + '</button>').join('');
+  $$('#dots button').forEach((b, k) => b.onclick = () => setStep(k));
+}
+let tween = null;
+function flyTo(c) { if (!c) return; tween = { p0: cam.position.clone(), t0: ctl.target.clone(), p1: new V(...c[0]), t1: new V(...c[1]), k: 0 }; }
+
+/* ================= 標籤 Labels ================= */
+let LBL = [];
+function buildLabels() {
+  const host = $('#labels'); host.innerHTML = ''; LBL = [];
+  const add = (p, text, cls) => { const el = document.createElement('div'); el.className = 'lb ' + (cls || ''); el.textContent = text; host.appendChild(el); LBL.push({ p, el }); };
+  const bs = BOARD[S.board].short;
+  if (S.mode === 'build') {
+    const all = { wing: [[150, 5, 30], '機翼 Wing'], elev: [[150, 5, 92], '升降副翼 Elevon'], fin: [[0, 40, 96], '垂直安定面 Fin'], servo: [[69, 12, 22], 'SG90'],
+      rod: [[83.5, 20, 40], '連桿 Pushrod'], mpu: [[0, 10, -54], 'MPU6050'], board: [[0, 12, S.board === 'nano' ? 12 : 2], bs], perf: [[32, 18, 22], '分電板'],
+      horn: [[-83.5, 22, 62], '舵角 Horn'], usb: [[0, 12, 60], 'USB'] };
+    const st = STEPS[S.step]; let keys;
+    if (S.step === 0) keys = ['wing', 'elev', 'fin', 'servo', 'mpu', 'board', 'perf'];
+    else keys = st.parts.filter(k => all[k]);
+    if (S.step === 8 || S.step === 9) { const nn = nets().filter(n => n[3] === S.step); for (const n of nn) { const p = PIN[n[0]]; if (p) add(p.clone().add(new V(0, 10, 0)), n[0].split(':')[1].replace(/^(\d+)$/, 'GPIO $1').replace('GND2', 'GND').replace('G0', 'G'), 'hi'); } }
+    for (const k of keys) add(new V(...all[k][0]), all[k][1], S.step > 0 ? 'hi' : '');
+  } else {
+    add(new V(0, 6, -150), 'Roll 軸 · 機頭', 'ax'); add(new V(215, 6, 60), 'Pitch 軸 · 翼尖', 'ax'); add(new V(0, 42, 98), 'Yaw 軸 · 往上', 'ax');
+  }
+  if (S.pick && PICK_AT[S.pick]) add(new V(...PICK_AT[S.pick]), PARTS[S.pick].zh, 'hi');
+}
+const PICK_AT = { wing: [150, 5, 30], elev: [-150, 5, 92], hinge: [150, 5, 60], fin: [0, 40, 96], servo: [-69, 12, 22], arm: [83.5, 24, 20], horn: [-83.5, 22, 62], rod: [83.5, 20, 40], mpu: [0, 10, -54], board: [0, 12, 14], perf: [32, 18, 22], wire: [0, 30, -20], usb: [0, 12, 60] };
+function placeLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight; root.updateMatrixWorld();
+  for (const L of LBL) {
+    const p = root.localToWorld(L.p.clone()).project(cam);
+    if (p.z > 1) { L.el.style.display = 'none'; continue; }
+    L.el.style.display = ''; L.el.style.left = ((p.x + 1) / 2 * w) + 'px'; L.el.style.top = ((1 - p.y) / 2 * h) + 'px';
+  }
+}
+function setCap(n, t, i) { $('#capn').textContent = n; $('#capt').textContent = t; $('#capi').textContent = i || ''; }
+
+/* ================= 模擬 Simulation ================= */
+const SIM = {
+  tgt: { r: 0, p: 0, y: 0 }, tru: { r: 0, p: 0, y: 0 }, rate: { r: 0, p: 0, y: 0 }, acc: { r: 0, p: 0 },
+  gI: { r: 0, p: 0, y: 0 }, cmp: { r: 0, p: 0 }, est: { r: 0, p: 0, y: 0 },
+  ctrl: 'stab', sens: 'comp', alpha: .98, bias: 1, vib: false, Kr: 1, Kp: 1, lim: 30, revL: false, revR: false, stick: { r: 0, p: 0 }, auto: false,
+  cmd: { L: 0, R: 0, Rc: 0, Pc: 0 }, write: { L: 90, R: 90 }, t: 0, hist: [], acc0: 0, fs: false
+};
+const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function simReset() { const s = SIM; s.gI = { ...s.tru }; s.cmp = { r: s.tru.r, p: s.tru.p }; s.hist = []; }
+function control(estR, estP, s) {
+  let Rc = 0, Pc = 0;
+  if (s.ctrl === 'stab') { Rc = -s.Kr * estR; Pc = -s.Kp * estP; }
+  else if (s.ctrl === 'stick') { Rc = s.stick.r; Pc = s.stick.p; }
+  const L = clamp(Pc - Rc, -s.lim, s.lim), R = clamp(Pc + Rc, -s.lim, s.lim);
+  return { L, R, Rc, Pc };
+}
+function simStep(h) {
+  const s = SIM; s.t += h;
+  if (s.auto) { s.tgt.r = 30 * Math.sin(s.t * .9); s.tgt.p = 14 * Math.sin(s.t * .55 + 1); }
+  const k = 1 - Math.exp(-h / .12), prev = { ...s.rate };
+  for (const a of ['r', 'p', 'y']) { const nv = s.tru[a] + (s.tgt[a] - s.tru[a]) * k; s.rate[a] = (nv - s.tru[a]) / h; s.tru[a] = nv; }
+  const vib = s.vib ? 1 : 0;
+  const aR = (s.rate.r - prev.r) / h, aP = (s.rate.p - prev.p) / h;
+  s.acc.r = s.tru.r + gauss() * (.6 + 7 * vib) - .004 * aR;
+  s.acc.p = s.tru.p + gauss() * (.6 + 7 * vib) - .004 * aP;
+  const g = { r: s.rate.r + s.bias * 1.2 + gauss() * (.25 + .8 * vib), p: s.rate.p - s.bias * .8 + gauss() * (.25 + .8 * vib), y: s.rate.y + s.bias * .9 + gauss() * .25 };
+  s.gI.r += g.r * h; s.gI.p += g.p * h; s.gI.y += g.y * h;
+  const A = s.alpha;
+  s.cmp.r = A * (s.cmp.r + g.r * h) + (1 - A) * s.acc.r;
+  s.cmp.p = A * (s.cmp.p + g.p * h) + (1 - A) * s.acc.p;
+  const E = s.sens === 'ideal' ? { r: s.tru.r, p: s.tru.p, y: s.tru.y } : s.sens === 'acc' ? { r: s.acc.r, p: s.acc.p, y: s.gI.y } : s.sens === 'gyro' ? { ...s.gI } : { r: s.cmp.r, p: s.cmp.p, y: s.gI.y };
+  s.est = E;
+  s.cmd = control(E.r, E.p, s);
+  s.write.L = Math.round(90 + DIR_L * s.cmd.L); s.write.R = Math.round(90 + DIR_R * s.cmd.R);
+  /* servo slew ~600°/s toward what the surface will physically do */
+  const tL = s.revL ? -s.cmd.L : s.cmd.L, tR = s.revR ? -s.cmd.R : s.cmd.R, mx = 600 * h;
+  surf.L += clamp(tL - surf.L, -mx, mx); surf.R += clamp(tR - surf.R, -mx, mx);
+  if ((s.acc0 = (s.acc0 + 1) % 2) === 0) { s.hist.push([s.tru.r, s.acc.r, s.gI.r, E.r]); if (s.hist.length > 300) s.hist.shift(); }
+}
+const fsVals = (r, p) => [127, 128, clamp(Math.round(127 + r * 3), 0, 255), clamp(Math.round(128 - p * 3), 0, 255)];
+
+/* ================= 實機 Live ================= */
+const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e', NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e', NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const LIVE = { link: 'usb', conn: null, buf: '', last: null, cnt: 0, hz: 0, tHz: 0, off: { r: 0, p: 0 }, rec: null, recData: [], demo: null, hist: [], raw: '', fsLine: '' };
+function feed(text) {
+  LIVE.buf += text; let i;
+  while ((i = LIVE.buf.indexOf('\n')) >= 0) { const line = LIVE.buf.slice(0, i).trim(); LIVE.buf = LIVE.buf.slice(i + 1); if (line) onLine(line); }
+  if (LIVE.buf.length > 400) LIVE.buf = '';
+}
+function onLine(line) {
+  LIVE.raw = line; const p = line.split(',');
+  if (p[0] === 'A' && p.length >= 6) {
+    const v = p.slice(1).map(Number); if (v.some(x => !isFinite(x))) return;
+    LIVE.last = { r: v[0], p: v[1], y: v[2], wl: v[3], wr: v[4] }; LIVE.cnt++;
+    if (LIVE.rec) LIVE.recData.push([((performance.now() - LIVE.rec) / 1000).toFixed(3), ...v]);
+  } else if (p.length === 4 && p.every(x => /^-?\d+$/.test(x))) { LIVE.fsLine = line; LIVE.cnt++; }
+}
+async function send(s) {
+  try {
+    if (!LIVE.conn) return false;
+    if (LIVE.conn.kind === 'serial') await LIVE.conn.writer.write(new TextEncoder().encode(s));
+    else if (LIVE.conn.kind === 'ble') await LIVE.conn.rx.writeValue(new TextEncoder().encode(s));
+    return true;
+  } catch (e) { lstat('傳送失敗 Send failed: ' + e.message, true); return false; }
+}
+function lstat(msg, err) { $('#lstat').innerHTML = err ? '<span class="err">' + msg + '</span>' : msg; }
+async function connect() {
+  if (LIVE.conn) return disconnect();
+  stopDemo();
+  try {
+    if (LIVE.link === 'usb') {
+      if (!('serial' in navigator)) return lstat('這個瀏覽器不支援 Web Serial。請用電腦版 Chrome 或 Edge。<br>This browser has no Web Serial; use desktop Chrome or Edge.', true);
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      const dec = new TextDecoderStream(); const closed = port.readable.pipeTo(dec.writable).catch(() => {});
+      const reader = dec.readable.getReader(), writer = port.writable.getWriter();
+      LIVE.conn = { kind: 'serial', port, reader, writer, closed };
+      (async () => { try { for (;;) { const { value, done } = await reader.read(); if (done) break; feed(value); } } catch (e) {} if (LIVE.conn && LIVE.conn.kind === 'serial') dropped(); })();
+    } else {
+      if (!navigator.bluetooth) return lstat('這個瀏覽器不支援 Web Bluetooth（iPhone 不行）。請用電腦或 Android 的 Chrome。<br>No Web Bluetooth here (not on iPhone); use Chrome on a computer or Android.', true);
+      const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [NUS] }, { namePrefix: 'FWing' }], optionalServices: [NUS] });
+      const gatt = await dev.gatt.connect(); const svc = await gatt.getPrimaryService(NUS);
+      const tx = await svc.getCharacteristic(NUS_TX), rx = await svc.getCharacteristic(NUS_RX);
+      await tx.startNotifications(); const dec = new TextDecoder();
+      tx.addEventListener('characteristicvaluechanged', e => feed(dec.decode(e.target.value)));
+      dev.addEventListener('gattserverdisconnected', dropped);
+      LIVE.conn = { kind: 'ble', dev, rx };
+    }
+    LIVE.hist = []; $('#conn').textContent = '中斷 Disconnect'; lstat('已連線，等待資料… Connected, waiting for data…');
+  } catch (e) { if (e && e.name !== 'NotFoundError') lstat('連線失敗 Could not connect: ' + (e.message || e), true); else lstat('沒有選擇裝置。 No device chosen.'); }
+}
+async function disconnect() {
+  const c = LIVE.conn; LIVE.conn = null;
+  try {
+    if (c.kind === 'serial') { await c.reader.cancel(); await c.closed; c.writer.releaseLock(); await c.port.close(); }
+    else c.dev.gatt.disconnect();
+  } catch (e) {}
+  $('#conn').textContent = '連線 Connect'; lstat('已中斷。 Disconnected.');
+}
+function dropped() { LIVE.conn = null; $('#conn').textContent = '連線 Connect'; lstat('連線中斷了：檢查 USB 線或藍牙距離。 The link dropped: check the cable or Bluetooth range.', true); }
+function stopDemo() { if (LIVE.demo) { clearInterval(LIVE.demo); LIVE.demo = null; $('#demo').setAttribute('aria-pressed', 'false'); } }
+function startDemo() {
+  if (LIVE.conn) disconnect();
+  let t = 0, yaw = 0; const s = { Kr: +$('#lkR').value, Kp: +$('#lkP').value, lim: 30, ctrl: 'stab' };
+  LIVE.hist = []; $('#demo').setAttribute('aria-pressed', 'true'); lstat('播放範例資料（不是真的板子）。 Playing demo data, not a real board.');
+  LIVE.demo = setInterval(() => {
+    t += .02; s.Kr = +$('#lkR').value; s.Kp = +$('#lkP').value;
+    const r = 32 * Math.sin(t * .8) + 6 * Math.sin(t * 2.3) + gauss() * .4, p = 15 * Math.sin(t * .5 + 1) + gauss() * .3; yaw += .02 * (1.1 + 20 * Math.cos(t * .3));
+    const c = control(r, p, s);
+    onLine('A,' + r.toFixed(1) + ',' + p.toFixed(1) + ',' + yaw.toFixed(1) + ',' + Math.round(90 + DIR_L * c.L) + ',' + Math.round(90 + DIR_R * c.R));
+  }, 20);
+}
+
+/* ================= 曲線 Charts ================= */
+function drawChart(cvs, rows, series) {
+  const c = cvs.getContext('2d'), w = cvs.width, h = cvs.height, dark = false;
+  c.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement);
+  c.strokeStyle = css.getPropertyValue('--rule'); c.lineWidth = 1; c.fillStyle = css.getPropertyValue('--ink-3'); c.font = '20px IBM Plex Mono, monospace';
+  const Y = v => h / 2 - v / 50 * (h / 2 - 10);
+  for (const v of [-45, -30, 0, 30, 45]) { c.beginPath(); c.moveTo(0, Y(v)); c.lineTo(w, Y(v)); c.setLineDash(v ? [4, 6] : []); c.stroke(); }
+  c.setLineDash([]); c.fillText('+45°', 6, Y(45) - 4); c.fillText('−45°', 6, Y(-45) + 20);
+  const n = 300, dx = w / (n - 1), off = n - rows.length;
+  for (const [idx, col, lw, dash] of series) {
+    c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath();
+    rows.forEach((r, i) => { const x = (i + off) * dx, y = Y(clamp(r[idx], -50, 50)); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.stroke();
+  }
+  c.setLineDash([]);
+}
+
+/* ================= UI ================= */
+function setMode(m) {
+  S.mode = m; $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('#pBuild').hidden = m !== 'build'; $('#pSim').hidden = m !== 'sim'; $('#pLive').hidden = m !== 'live'; $('#pnav').hidden = m !== 'build';
+  $('#hud').hidden = m === 'build'; $('#dragSeg').hidden = m !== 'sim';
+  ctl.enabled = !(m === 'sim' && S.drag === 'tilt');
+  if (m !== 'live') stopDemo();
+  if (m === 'build') { att.rotation.set(0, 0, 0); surf.L = surf.R = 0; setStep(S.step); }
+  else {
+    att.position.y = .9; flyTo([[3.2, 2.8, 5.0], [0, .85, 0]]);
+    setCap(m === 'sim' ? 'SIM · 模擬' : 'LIVE · 實機', '', '');
+    applyStep(); buildLabels();
+  }
+  if (m === 'build') att.position.y = .6;
+  document.body.scrollTop = document.body.scrollTop;
+}
+function setBoard(b) {
+  S.board = b; $$('[data-board]').forEach(x => x.setAttribute('aria-pressed', x.dataset.board === b));
+  STEPS = steps(); buildPlane(); setStep(S.step, false); renderWireTable(); if (S.mode !== 'build') buildLabels();
+  if (b === 'nano' && LIVE.link === 'ble') setLink('usb');
+  $('#lnote').textContent = linkNote();
+}
+function linkNote() {
+  if (LIVE.link === 'ble' && S.board === 'nano') return 'Nano 沒有藍牙；請改用 ESP32-S3。 The Nano has no Bluetooth.';
+  return LIVE.link === 'usb' ? 'USB：電腦版 Chrome / Edge。先關掉 Arduino IDE 的序列埠監控視窗。 Desktop Chrome or Edge; close the Arduino Serial Monitor first.'
+    : '藍牙：程式設 USE_BLE 1，裝置名稱 FWing。電腦或 Android 的 Chrome。 Set USE_BLE 1; the device is called FWing.';
+}
+function setLink(l) { LIVE.link = l; $$('[data-link]').forEach(b => b.setAttribute('aria-pressed', b.dataset.link === l)); $('#lnote').textContent = linkNote(); }
+
+function syncSimUI() {
+  const s = SIM;
+  $('#aR').value = Math.round(s.tgt.r); $('#aP').value = Math.round(s.tgt.p); $('#aY').value = Math.round(s.tgt.y);
+  $('#oR').textContent = Math.round(s.tgt.r) + '°'; $('#oP').textContent = Math.round(s.tgt.p) + '°'; $('#oY').textContent = Math.round(s.tgt.y) + '°';
+  $$('[data-ctrl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ctrl === s.ctrl));
+  $$('[data-sens]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sens === s.sens));
+  $('#stickBox').hidden = s.ctrl !== 'stick'; $('#gainBox').hidden = s.ctrl !== 'stab';
+  $('#kR').value = s.Kr; $('#kP').value = s.Kp; $('#okR').textContent = s.Kr.toFixed(1); $('#okP').textContent = s.Kp.toFixed(1);
+  $('#sR').value = s.stick.r; $('#sP').value = s.stick.p; $('#osR').textContent = s.stick.r; $('#osP').textContent = s.stick.p;
+  $('#alpha').value = s.alpha; $('#oA').textContent = s.alpha.toFixed(3); $('#bias').value = s.bias; $('#oB').textContent = s.bias.toFixed(1) + ' °/s';
+  $('#vib').checked = s.vib; $('#revL').checked = s.revL; $('#revR').checked = s.revR; $('#auto').setAttribute('aria-pressed', s.auto); $('#fsOn').checked = s.fs;
+}
+function bindUI() {
+  $$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $$('[data-board]').forEach(b => b.onclick = () => setBoard(b.dataset.board));
+  $$('[data-link]').forEach(b => b.onclick = () => setLink(b.dataset.link));
+  $$('[data-drag]').forEach(b => b.onclick = () => { S.drag = b.dataset.drag; $$('[data-drag]').forEach(x => x.setAttribute('aria-pressed', x.dataset.drag === S.drag)); ctl.enabled = !(S.mode === 'sim' && S.drag === 'tilt'); });
+  $('#prev').onclick = () => setStep(S.step - 1);
+  $('#next').onclick = () => S.step === STEPS.length - 1 ? setMode('sim') : setStep(S.step + 1);
+  $('#toSim').onclick = () => setMode('sim');
+  const rng = (id, fn) => $(id).addEventListener('input', e => { fn(+e.target.value); syncSimUI(); });
+  rng('#aR', v => { SIM.tgt.r = v; SIM.auto = false; }); rng('#aP', v => { SIM.tgt.p = v; SIM.auto = false; }); rng('#aY', v => SIM.tgt.y = v);
+  rng('#kR', v => SIM.Kr = v); rng('#kP', v => SIM.Kp = v); rng('#sR', v => SIM.stick.r = v); rng('#sP', v => SIM.stick.p = v);
+  rng('#alpha', v => SIM.alpha = v); rng('#bias', v => SIM.bias = v);
+  $('#lvl').onclick = () => { SIM.tgt = { r: 0, p: 0, y: SIM.tgt.y }; SIM.auto = false; syncSimUI(); };
+  $('#auto').onclick = () => { SIM.auto = !SIM.auto; syncSimUI(); };
+  $('#reint').onclick = () => simReset();
+  $('#vib').onchange = e => SIM.vib = e.target.checked; $('#revL').onchange = e => SIM.revL = e.target.checked; $('#revR').onchange = e => SIM.revR = e.target.checked;
+  $('#fsOn').onchange = e => SIM.fs = e.target.checked;
+  $$('[data-ctrl]').forEach(b => b.onclick = () => { SIM.ctrl = b.dataset.ctrl; syncSimUI(); });
+  $$('[data-sens]').forEach(b => b.onclick = () => { SIM.sens = b.dataset.sens; simReset(); syncSimUI(); });
+  /* live */
+  $('#conn').onclick = connect;
+  $('#demo').onclick = () => LIVE.demo ? (stopDemo(), lstat('範例已停止。 Demo stopped.')) : startDemo();
+  $('#zero').onclick = () => { if (LIVE.last) LIVE.off = { r: LIVE.last.r, p: LIVE.last.p }; };
+  $('#zclr').onclick = () => LIVE.off = { r: 0, p: 0 };
+  $('#yawZ').onclick = async () => { if (!(await send('Z\n')) && !LIVE.demo) lstat('還沒連線。 Not connected.', true); };
+  const lr = (id, out) => $(id).addEventListener('input', e => $(out).textContent = (+e.target.value).toFixed(1));
+  lr('#lkR', '#olkR'); lr('#lkP', '#olkP');
+  $('#sendK').onclick = async () => { const s = 'K,' + (+$('#lkR').value).toFixed(1) + ',' + (+$('#lkP').value).toFixed(1) + '\n'; if (await send(s)) lstat('已傳送 Sent ' + s.trim()); else if (!LIVE.demo) lstat('還沒連線。 Not connected.', true); };
+  $('#rec').onclick = () => {
+    if (LIVE.rec) { LIVE.rec = null; $('#rec').setAttribute('aria-pressed', 'false'); $('#rec').textContent = '● 開始紀錄 Rec'; $('#recDl').disabled = !LIVE.recData.length; }
+    else { LIVE.rec = performance.now(); LIVE.recData = []; $('#rec').setAttribute('aria-pressed', 'true'); $('#rec').textContent = '■ 停止 Stop'; $('#recDl').disabled = true; }
+  };
+  $('#recDl').onclick = () => { const txt = 't,roll,pitch,yaw,writeL,writeR\n' + LIVE.recData.map(r => r.join(',')).join('\n'); dl('flying-wing-log.csv', txt, 'text/csv'); };
+  /* expand */
+  const full = on => { $('#app').classList.toggle('full', on); $('#fullX').hidden = !on; $('#full').setAttribute('aria-pressed', on); document.body.style.overflow = on ? 'hidden' : ''; resize(); };
+  $('#full').onclick = () => full(true); $('#fullX').onclick = () => full(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('#app').classList.contains('full')) full(false); });
+  /* presets */
+  document.addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (b) preset(b.dataset.preset); });
+}
+function dl(name, txt, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+
+/* drag to tilt, tap to pick */
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: false, r: SIM.tgt.r, p: SIM.tgt.p }; if (S.mode === 'sim' && S.drag === 'tilt') cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
+  if (S.mode === 'sim' && S.drag === 'tilt' && drag.moved) { SIM.auto = false; SIM.tgt.r = clamp(drag.r + dx * .3, -80, 80); SIM.tgt.p = clamp(drag.p - dy * .3, -60, 60); syncSimUI(); }
+});
+cv.addEventListener('pointerup', e => { if (drag && !drag.moved) pick(e); drag = null; });
+cv.addEventListener('pointercancel', () => drag = null);
+const ray = new T3.Raycaster();
+function pick(e) {
+  const r = cv.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
+  const hit = ray.intersectObject(root, true).find(h => h.object.visible && h.object.userData.part && isShown(h.object));
+  selectPart(hit ? hit.object.userData.part : null);
+}
+function isShown(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+function selectPart(k) {
+  S.pick = k === S.pick ? null : k; applyStep(); buildLabels();
+  $$('#partTable tr.pick').forEach(tr => tr.style.background = tr.dataset.k === S.pick ? 'var(--warn-bg)' : '');
+  if (S.pick) { const P = PARTS[S.pick]; setCap('PART · 零件', P.zh + (S.pick === 'board' ? ' · ' + BOARD[S.board].zh : '') + '　' + P.en, P.fn); }
+  else if (S.mode === 'build') setCap('STEP ' + String(S.step).padStart(2, '0'), STEPS[S.step].t, '');
+  else setCap(S.mode === 'sim' ? 'SIM · 模擬' : 'LIVE · 實機', '', '');
+}
+
+/* ================= 內容 Sections ================= */
+function renderParts() {
+  $('#partTable tbody').innerHTML = Object.entries(PARTS).map(([k, p]) => '<tr class="pick" data-k="' + k + '"><td>' + p.zh + (k === 'board' ? '<small>Arduino Nano 或 ESP32-S3 DevKitC-1</small>' : '') + '<small>' + p.en + '</small></td><td class="p">' + p.n + '</td><td>' + p.fn + '<small>' + p.fe + '</small></td></tr>').join('')
+    + '<tr><td>雙面泡棉膠、熱熔膠、透明膠帶<small>Foam tape, hot glue, clear tape</small></td><td class="p">—</td><td>固定和做鉸鏈。<small>For mounting and hinges.</small></td></tr>';
+  $$('#partTable tr.pick').forEach(tr => tr.onclick = () => { if (S.mode === 'live') setMode('build'); selectPart(tr.dataset.k); document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+}
+function renderWireTable() {
+  const nano = S.board === 'nano', B = BOARD[S.board];
+  $('#wireIntro').textContent = nano ? 'Arduino Nano 版：I2C 固定在 A4、A5，伺服用 D9、D10。Nano 只有一個 5V 腳，所以 5V 和 GND 先送到分電板，再從分電板分給 MPU6050 和兩顆伺服。'
+    : 'ESP32-S3 DevKitC-1 版：用到的腳全部在左排（J1），只有 MPU6050 的 GND 接右排最前面的 G。MPU6050 吃 3V3，伺服吃 5V，訊號是 3.3V，SG90 讀得到。';
+  $('#wireIntroE').textContent = nano ? 'Nano: I2C is fixed on A4 and A5; the servos use D9 and D10. A Nano has only one 5V pin, so 5V and GND go to the power board first and are shared from there.'
+    : 'ESP32-S3 DevKitC-1: every pin used is on the left row (J1), apart from the MPU6050’s GND on the first G of the right row. The MPU6050 runs on 3V3, the servos on 5V, and the 3.3 V signal is enough for an SG90.';
+  const nm = s => { const [d, p] = s.split(':'); const who = d === 'B' ? B.short : d === 'M' ? 'MPU6050' : '分電板'; let pin = p.replace('GND2', 'GND').replace('G0', 'G').replace(/^(\d+)$/, 'GPIO $1').replace(/^5Vi$|^5Vo$/, '5V').replace(/^GNDi$|^GNDo$/, 'GND'); if (p === 'SL') pin = 'L 訊號'; if (p === 'SR') pin = 'R 訊號'; return who + ' · ' + pin; };
+  const hx = c => '#' + WC[c].toString(16).padStart(6, '0');
+  $('#wireTable tbody').innerHTML = nets().map(n => '<tr><td>' + nm(n[0]) + '</td><td>' + nm(n[1]) + '</td><td><i class="sw" style="background:' + hx(n[2]) + '"></i>' + WCN[n[2]] + '</td><td>' + n[4] + '<small>' + n[5] + '</small></td></tr>').join('')
+    + '<tr><td>左伺服 Left servo</td><td>分電板 L 座</td><td>棕紅橘 servo lead</td><td>棕 GND、紅 5V、橘 訊號<small>Brown GND, red 5V, orange signal</small></td></tr>'
+    + '<tr><td>右伺服 Right servo</td><td>分電板 R 座</td><td>棕紅橘 servo lead</td><td>同上<small>The same</small></td></tr>';
+}
+const LABS = {
+  A1: { lv: '初階 A1', t: '三個軸', e: 'Three axes', p: '一次只轉一個方向：右翼往下、機頭抬起、機頭往右。哪一個數字在變？正還是負？', pe: 'Turn one way at a time — right wing down, nose up, nose right. Which number changes, and which sign?', s: ['在模擬只拉一個滑桿，看 HUD', '實機做同樣三個動作', '寫下三條規則，全班對一次'], rec: '紀錄：動作 → Roll / Pitch / Yaw 的變化', btn: 'A1' },
+  A2: { lv: '初階 A2', t: '傾斜角和舵面角', e: 'Tilt against surface angle', p: '自穩、Kr = 1，傾斜 0、10、20、30、40°，記下右舵面的角度。畫成圖，為什麼 30° 以後就平了？', pe: 'Stabilise with Kr = 1 and tilt to 0, 10, 20, 30 and 40°; record the right surface. Plot it: why does it flatten after 30°?', s: ['先預測，再做', '用量角器量實機的舵面', '把模擬和實機畫在同一張圖'], rec: '紀錄：傾斜角 | 預測 | 模擬 | 實機', btn: 'A2' },
+  A3: { lv: '初階 A3', t: '哪一顆裝反了？', e: 'Which servo is reversed?', p: '模擬裡已經偷偷讓一顆伺服裝反。只用「傾斜」和「看舵面」，找出是哪一顆，並說出你的證據。', pe: 'One servo has secretly been reversed. Using only tilting and watching the surfaces, find which one, and give your evidence.', s: ['先不要看下面的勾選框', '往右傾、再抬頭，各看一次', '在實機上改 DIR_L 或 DIR_R 修好'], rec: '紀錄：我的證據是……', btn: 'A3' },
+  A4: { lv: '初階 A4', t: '只用加速度計', e: 'Accelerometer only', p: '感測選「加速度計」、打開震動。舵面為什麼一直抖？如果這是真的飛機會怎樣？', pe: 'Choose the accelerometer and switch on vibration. Why do the surfaces keep twitching? What would that do to a real aircraft?', s: ['先靜止看曲線', '打開震動', '換成「互補」比較'], rec: '紀錄：抖動大約 ±__ 度', btn: 'A4' },
+  B1: { lv: '進階 B1', t: '陀螺儀會漂', e: 'Gyro drift', p: '感測選「陀螺儀」，完全不動 60 秒。滾轉漂了幾度？偏航呢？把 bias 改成 0 再試。', pe: 'Choose the gyro and keep perfectly still for 60 s. How far does roll drift? And yaw? Try again with bias at 0.', s: ['按「重設積分」再開始計時', '每 10 秒記一次', '算出每秒漂幾度，和 bias 比較'], rec: '紀錄：時間 | roll | yaw', btn: 'B1' },
+  B2: { lv: '進階 B2', t: '找最好的 α', e: 'Find the best α', p: 'α = 0.90、0.98、0.995，各做一次「快速傾斜＋震動」。α 大有什麼好處、什麼代價？', pe: 'With α at 0.90, 0.98 and 0.995, tilt quickly with vibration on. What does a large α buy, and what does it cost?', s: ['看紅線跟黑線差多少', '看紅線有多抖', '選一個 α，寫下理由'], rec: '紀錄：α | 延遲 | 抖動 | 我的選擇', btn: 'B2' },
+  B3: { lv: '進階 B3', t: '增益與飽和', e: 'Gain and saturation', p: 'Kr = 0.5、1、2、4：傾斜幾度時舵面就頂到 ±30°？增益越大越靈敏，可是真的飛機會發生什麼事？', pe: 'With Kr at 0.5, 1, 2 and 4, at what tilt do the surfaces hit ±30°? A higher gain is more responsive — what would happen in real flight?', s: ['算：30 ÷ Kr', '在模擬驗證', '討論過度修正和振盪（這台不會飛，只能討論）'], rec: '紀錄：Kr | 飽和角', btn: 'B3' },
+  B4: { lv: '進階 B4', t: '拔掉線：藍牙', e: 'Cut the cable: Bluetooth', p: 'ESP32-S3 設 USE_BLE 1，用藍牙連線。和 USB 比，每秒幾筆？快速搖動時畫面跟得上嗎？', pe: 'Set USE_BLE 1 on the ESP32-S3 and connect over Bluetooth. Lines per second compared with USB? Does the screen keep up with quick shakes?', s: ['看連線狀態的 Hz', '錄 10 秒 CSV 比較', '離電腦 1、3、5 公尺各試一次'], rec: '紀錄：連線方式 | Hz | 距離', btn: 'live' },
+  B5: { lv: '進階 B5', t: '鳳山模式', e: '鳳山 mode', p: '程式設 OUT_MODE 1，板子改送「左X,左Y,右X,右Y」。打開鳳山科技中心的無人機足球模擬器連線，傾斜機身來開那台無人機。', pe: 'Set OUT_MODE 1 so the board sends “LX,LY,RX,RY”. Open the 鳳山 drone-soccer simulator, connect, and fly its drone by tilting the wing.', s: ['先在本頁模擬打開「顯示鳳山搖桿值」', '方向相反就把程式裡的 + 改成 −', '鮑率以鳳山的教學指引為準'], rec: '紀錄：我改了哪些正負號', btn: 'fs' }
+};
+function renderLabs() {
+  const card = (k, L) => '<li><span class="lv">' + L.lv + '</span><h4>' + L.t + '<small>' + L.e + '</small></h4><p>' + L.p + '</p><p class="e">' + L.pe + '</p><ol>' + L.s.map(x => '<li>' + x + '</li>').join('') + '</ol><div class="rec">' + L.rec + '</div>'
+    + (L.btn === 'fs' ? '<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px;align-self:flex-start" href="https://fustyles.github.io/drone_soccer_game/Blockly/index.html" target="_blank" rel="noopener">開啟鳳山模擬器 Open ↗</a>' : '<button type="button" class="btn" data-preset="' + L.btn + '">' + (L.btn === 'live' ? '到實機 Go live →' : '在模擬打開 Open in sim →') + '</button>') + '</li>';
+  $('#labsA').innerHTML = ['A1', 'A2', 'A3', 'A4'].map(k => card(k, LABS[k])).join('');
+  $('#labsB').innerHTML = ['B1', 'B2', 'B3', 'B4', 'B5'].map(k => card(k, LABS[k])).join('');
+}
+function preset(k) {
+  const s = SIM; if (k === 'live') { setMode('live'); if (S.board !== 'esp') setBoard('esp'); setLink('ble'); }
+  else {
+    Object.assign(s, { ctrl: 'stab', sens: 'comp', alpha: .98, bias: 1, vib: false, Kr: 1, Kp: 1, revL: false, revR: false, auto: false, fs: false }); s.tgt = { r: 0, p: 0, y: 0 };
+    if (k === 'A1') { s.ctrl = 'off'; s.sens = 'ideal'; }
+    if (k === 'A2') { s.sens = 'ideal'; s.tgt.r = 20; }
+    if (k === 'A3') { if (Math.random() < .5) s.revL = true; else s.revR = true; }
+    if (k === 'A4') { s.sens = 'acc'; s.vib = true; }
+    if (k === 'B1') { s.sens = 'gyro'; s.ctrl = 'stab'; }
+    if (k === 'B2') { s.vib = true; s.auto = true; }
+    if (k === 'B3') { s.Kr = 3; s.tgt.r = 15; }
+    if (k === 'fs') { s.fs = true; s.auto = true; }
+    simReset(); setMode('sim'); syncSimUI();
+    if (k === 'A3') { $('#revL').closest('.two').style.visibility = 'hidden'; setTimeout(() => $('#revL').closest('.two').style.visibility = '', 120000); }
+    else $('#revL').closest('.two').style.visibility = '';
+  }
+  $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+const TRY = [
+  ['往右傾 30°，左舵上翹、右舵往下，對嗎？', 'Roll right 30°: left up, right down?'],
+  ['同時抬頭和右傾，哪一片先頂到 ±30°？', 'Nose up and roll right together: which surface hits ±30° first?'],
+  ['勾一個「裝反」，再傾斜一次，舵面在幫忙還是在搗亂？', 'Tick a “reversed” box and tilt again: is that surface helping or fighting?'],
+  ['選「陀螺儀」不動 30 秒，看紅線怎麼離開黑線。', 'Choose Gyro and wait 30 s: watch red leave black.']
+];
+
+/* ================= 程式 Sketches ================= */
+const HEAD_I2C = `#include <Wire.h>
+const uint8_t MPU = 0x68;
+
+void mpuBegin() {
+#if defined(ARDUINO_ARCH_ESP32)
+  Wire.begin(8, 9);          // ESP32-S3：SDA = GPIO 8，SCL = GPIO 9
+#else
+  Wire.begin();              // Nano：SDA = A4，SCL = A5
+#endif
+  Wire.beginTransmission(MPU);
+  Wire.write(0x6B); Wire.write(0);   // 喚醒 MPU6050（預設在睡覺）
+  Wire.endTransmission();
+}
+
+// 一次讀 14 個 byte：加速度 X Y Z、溫度、陀螺儀 X Y Z
+void readMPU(int16_t v[7]) {
+  Wire.beginTransmission(MPU);
+  Wire.write(0x3B);
+  Wire.endTransmission(false);
+  Wire.requestFrom(MPU, (uint8_t)14);
+  for (int i = 0; i < 7; i++) {
+    int hi = Wire.read();
+    int lo = Wire.read();
+    v[i] = (int16_t)((hi << 8) | lo);
+  }
+}
+`;
+const SK = [
+  { f: 'wing1_raw.ino', zh: '1 讀原始值', en: '1 Raw values', note: '新觀念：I2C 讀暫存器。轉動板子，看哪一欄在變。 New idea: reading registers over I2C.', code: `// 飛翼 1：讀 MPU6050 的原始值  Flying wing 1: raw MPU6050 values
+${HEAD_I2C}
+void setup() {
+  Serial.begin(115200);
+  mpuBegin();
+}
+
+void loop() {
+  int16_t v[7];
+  readMPU(v);
+  // ax ay az（約 16384 = 1 g）  gx gy gz（約 131 = 1 °/s）
+  Serial.print(v[0]); Serial.print('\\t');
+  Serial.print(v[1]); Serial.print('\\t');
+  Serial.print(v[2]); Serial.print('\\t');
+  Serial.print(v[4]); Serial.print('\\t');
+  Serial.print(v[5]); Serial.print('\\t');
+  Serial.println(v[6]);
+  delay(50);
+}
+` },
+  { f: 'wing2_angle.ino', zh: '2 加速度算角度', en: '2 Angles', note: '新觀念：用重力的方向算角度（atan2）。用序列埠繪圖家看。 New idea: angles from the direction of gravity.', code: `// 飛翼 2：用加速度計算滾轉、俯仰  Flying wing 2: roll and pitch from the accelerometer
+${HEAD_I2C}
+void setup() {
+  Serial.begin(115200);
+  mpuBegin();
+}
+
+void loop() {
+  int16_t v[7];
+  readMPU(v);
+  float ax = v[0] / 16384.0, ay = v[1] / 16384.0, az = v[2] / 16384.0;   // 單位 g
+
+  float roll  = atan2(ay, az) * 180 / PI;                        // 右翼往下為正
+  float pitch = atan2(ax, sqrt(ay * ay + az * az)) * 180 / PI;   // 機頭抬起為正
+
+  Serial.print("roll:");  Serial.print(roll);
+  Serial.print(" pitch:"); Serial.println(pitch);
+  delay(20);
+}
+` },
+  { f: 'wing3_filter.ino', zh: '3 互補濾波', en: '3 Filter', note: '新觀念：陀螺儀積分＋加速度計修正。比較 rollAcc 和 roll 兩條線。 New idea: gyro integration corrected by the accelerometer.', code: `// 飛翼 3：互補濾波  Flying wing 3: complementary filter
+${HEAD_I2C}
+const float A = 0.98;              // α：越大越相信陀螺儀
+float roll = 0, pitch = 0;
+float gxB = 0, gyB = 0;            // 陀螺儀零點
+unsigned long tPrev;
+
+void setup() {
+  Serial.begin(115200);
+  mpuBegin();
+  // 平放不要動：量 2 秒陀螺儀的零點
+  int16_t v[7];
+  for (int i = 0; i < 400; i++) {
+    readMPU(v);
+    gxB += v[4] / 131.0; gyB += v[5] / 131.0;
+    delay(5);
+  }
+  gxB /= 400; gyB /= 400;
+  tPrev = micros();
+}
+
+void loop() {
+  int16_t v[7];
+  readMPU(v);
+  unsigned long now = micros();
+  float dt = (now - tPrev) / 1000000.0;
+  tPrev = now;
+
+  float ax = v[0] / 16384.0, ay = v[1] / 16384.0, az = v[2] / 16384.0;
+  float gx = v[4] / 131.0 - gxB, gy = v[5] / 131.0 - gyB;     // °/s
+
+  float rollAcc  = atan2(ay, az) * 180 / PI;
+  float pitchAcc = atan2(ax, sqrt(ay * ay + az * az)) * 180 / PI;
+
+  roll  = A * (roll  + gx * dt) + (1 - A) * rollAcc;
+  pitch = A * (pitch - gy * dt) + (1 - A) * pitchAcc;   // 陀螺儀 Y 軸和俯仰方向相反
+
+  Serial.print("rollAcc:"); Serial.print(rollAcc);
+  Serial.print(" roll:");   Serial.println(roll);
+  delay(5);
+}
+` },
+  { f: 'wing4_mix.ino', zh: '4 混控與伺服', en: '4 Mixing', note: '新觀念：自穩、混控、鏡像安裝的 DIR。 New idea: stabilising, mixing, and DIR for mirrored servos.', code: `// 飛翼 4：自穩與混控  Flying wing 4: stabilise and mix
+// ESP32 請先安裝程式庫 ESP32Servo
+${HEAD_I2C}
+#if defined(ARDUINO_ARCH_ESP32)
+  #include <ESP32Servo.h>
+  const int PIN_L = 4, PIN_R = 5;
+#else
+  #include <Servo.h>
+  const int PIN_L = 9, PIN_R = 10;
+#endif
+
+Servo sL, sR;
+const int DIR_L = 1, DIR_R = -1;   // 兩顆鏡像安裝，所以一正一負；方向錯就改這裡
+float KR = 1.0, KP = 1.0;          // 增益
+const float LIM = 30;              // 舵面最多 ±30°
+const float A = 0.98;
+float roll = 0, pitch = 0, gxB = 0, gyB = 0;
+unsigned long tPrev;
+
+void setup() {
+  Serial.begin(115200);
+  mpuBegin();
+  sL.attach(PIN_L); sR.attach(PIN_R);
+  sL.write(90); sR.write(90);       // 先置中，再裝舵臂
+  int16_t v[7];
+  for (int i = 0; i < 400; i++) { readMPU(v); gxB += v[4] / 131.0; gyB += v[5] / 131.0; delay(5); }
+  gxB /= 400; gyB /= 400;
+  tPrev = micros();
+}
+
+void loop() {
+  int16_t v[7];
+  readMPU(v);
+  unsigned long now = micros();
+  float dt = (now - tPrev) / 1000000.0;
+  tPrev = now;
+  float ax = v[0] / 16384.0, ay = v[1] / 16384.0, az = v[2] / 16384.0;
+  roll  = A * (roll  + (v[4] / 131.0 - gxB) * dt) + (1 - A) * atan2(ay, az) * 180 / PI;
+  pitch = A * (pitch - (v[5] / 131.0 - gyB) * dt) + (1 - A) * atan2(ax, sqrt(ay * ay + az * az)) * 180 / PI;
+
+  // 自穩：往哪邊歪，就往反方向修
+  float r = -KR * roll;              // 滾轉指令（往右滾為正）
+  float p = -KP * pitch;             // 俯仰指令（抬頭為正）
+
+  // 混控：上翹為正
+  float upL = constrain(p - r, -LIM, LIM);   // 左 = 俯仰 − 滾轉
+  float upR = constrain(p + r, -LIM, LIM);   // 右 = 俯仰 + 滾轉
+
+  sL.write(90 + (int)(DIR_L * upL));
+  sR.write(90 + (int)(DIR_R * upR));
+  delay(5);
+}
+` },
+  { f: 'wing5_link.ino', zh: '5 完整版（連線）', en: '5 Full (link)', note: '傳 A,roll,pitch,yaw,writeL,writeR 給本頁；收 Z（偏航歸零）和 K,Kr,Kp。 Talks to this page; accepts Z and K,Kr,Kp.', code: `// 飛翼姿態實驗室 5：完整版  Flying Wing Attitude Lab 5: full sketch
+// 板子自動判斷：Arduino Nano 或 ESP32-S3（DevKitC-1）
+// ESP32 請先安裝程式庫 ESP32Servo；工具選單打開 USB CDC On Boot
+#include <Wire.h>
+
+#define USE_BLE   0   // 1 = ESP32-S3 用藍牙傳資料（Nano 沒有藍牙）
+#define OUT_MODE  0   // 0 = 傳給本頁　1 = 鳳山模式（左X,左Y,右X,右Y）
+
+#if defined(ARDUINO_ARCH_ESP32)
+  #include <ESP32Servo.h>
+  const int PIN_SDA = 8, PIN_SCL = 9, PIN_L = 4, PIN_R = 5;
+#else
+  #include <Servo.h>
+  const int PIN_L = 9, PIN_R = 10;   // SDA = A4, SCL = A5
+#endif
+
+#if USE_BLE && defined(ARDUINO_ARCH_ESP32)
+  #include <BLEDevice.h>
+  #include <BLEServer.h>
+  #include <BLE2902.h>
+  #define NUS_SVC "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
+  #define NUS_RX  "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
+  #define NUS_TX  "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
+  BLECharacteristic *txChr;
+  bool bleOn = false;
+#endif
+
+const uint8_t MPU = 0x68;
+Servo sL, sR;
+const int DIR_L = 1, DIR_R = -1;   // 兩顆鏡像安裝：一正一負
+float KR = 1.0, KP = 1.0;          // 自穩增益，網頁可以用 K,Kr,Kp 改
+const float LIM = 30;              // 舵面最多 ±30°
+const float A = 0.98;              // 互補濾波 α
+
+float roll = 0, pitch = 0, yaw = 0;
+float gxB = 0, gyB = 0, gzB = 0;   // 陀螺儀零點
+unsigned long tPrev, tSend = 0;
+String inLine = "";
+
+void handleCmd(String s) {
+  s.trim();
+  if (s.startsWith("Z")) yaw = 0;                    // Z：偏航歸零
+  else if (s.startsWith("K,")) {                     // K,1.0,1.0：改增益
+    int c = s.indexOf(',', 2);
+    if (c > 0) { KR = s.substring(2, c).toFloat(); KP = s.substring(c + 1).toFloat(); }
+  }
+}
+
+#if USE_BLE && defined(ARDUINO_ARCH_ESP32)
+class SrvCB : public BLEServerCallbacks {
+  void onConnect(BLEServer *s) { bleOn = true; }
+  void onDisconnect(BLEServer *s) { bleOn = false; s->startAdvertising(); }
+};
+class RxCB : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *c) { handleCmd(String(c->getValue().c_str())); }
+};
+#endif
+
+void mpuWrite(uint8_t reg, uint8_t val) {
+  Wire.beginTransmission(MPU); Wire.write(reg); Wire.write(val); Wire.endTransmission();
+}
+
+void readMPU(float &ax, float &ay, float &az, float &gx, float &gy, float &gz) {
+  Wire.beginTransmission(MPU);
+  Wire.write(0x3B);
+  Wire.endTransmission(false);
+  Wire.requestFrom(MPU, (uint8_t)14);
+  int16_t v[7];
+  for (int i = 0; i < 7; i++) { int hi = Wire.read(); int lo = Wire.read(); v[i] = (int16_t)((hi << 8) | lo); }
+  ax = v[0] / 16384.0; ay = v[1] / 16384.0; az = v[2] / 16384.0;   // g
+  gx = v[4] / 131.0;   gy = v[5] / 131.0;   gz = v[6] / 131.0;     // °/s
+}
+
+void sendLine(const String &s) {
+#if USE_BLE && defined(ARDUINO_ARCH_ESP32)
+  if (bleOn) {                                       // 藍牙一次最多 20 byte，切段送
+    for (unsigned int i = 0; i < s.length(); i += 20) {
+      String part = s.substring(i, i + 20);
+      txChr->setValue((uint8_t *)part.c_str(), part.length());
+      txChr->notify();
+    }
+  }
+#endif
+  Serial.print(s);
+}
+
+void setup() {
+  Serial.begin(115200);
+#if defined(ARDUINO_ARCH_ESP32)
+  Wire.begin(PIN_SDA, PIN_SCL);
+#else
+  Wire.begin();
+#endif
+  mpuWrite(0x6B, 0);       // 喚醒
+  mpuWrite(0x1A, 3);       // 內建低通濾波，約 44 Hz
+  sL.attach(PIN_L); sR.attach(PIN_R);
+  sL.write(90); sR.write(90);
+
+  // 平放不要動：量 2 秒陀螺儀零點
+  float ax, ay, az, gx, gy, gz;
+  for (int i = 0; i < 400; i++) {
+    readMPU(ax, ay, az, gx, gy, gz);
+    gxB += gx; gyB += gy; gzB += gz;
+    delay(5);
+  }
+  gxB /= 400; gyB /= 400; gzB /= 400;
+  readMPU(ax, ay, az, gx, gy, gz);
+  roll  = atan2(ay, az) * 180 / PI;
+  pitch = atan2(ax, sqrt(ay * ay + az * az)) * 180 / PI;
+
+#if USE_BLE && defined(ARDUINO_ARCH_ESP32)
+  BLEDevice::init("FWing");
+  BLEServer *srv = BLEDevice::createServer();
+  srv->setCallbacks(new SrvCB());
+  BLEService *svc = srv->createService(NUS_SVC);
+  txChr = svc->createCharacteristic(NUS_TX, BLECharacteristic::PROPERTY_NOTIFY);
+  txChr->addDescriptor(new BLE2902());
+  BLECharacteristic *rx = svc->createCharacteristic(NUS_RX, BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR);
+  rx->setCallbacks(new RxCB());
+  svc->start();
+  BLEAdvertising *adv = BLEDevice::getAdvertising();
+  adv->addServiceUUID(NUS_SVC);
+  adv->start();
+#endif
+  tPrev = micros();
+}
+
+void loop() {
+  float ax, ay, az, gx, gy, gz;
+  readMPU(ax, ay, az, gx, gy, gz);
+  unsigned long now = micros();
+  float dt = (now - tPrev) / 1000000.0;
+  tPrev = now;
+
+  float rollAcc  = atan2(ay, az) * 180 / PI;
+  float pitchAcc = atan2(ax, sqrt(ay * ay + az * az)) * 180 / PI;
+  roll  = A * (roll  + (gx - gxB) * dt) + (1 - A) * rollAcc;
+  pitch = A * (pitch - (gy - gyB) * dt) + (1 - A) * pitchAcc;
+  yaw  -= (gz - gzB) * dt;            // 沒有指北針，只能積分，會慢慢漂
+
+  // 自穩：往哪邊歪，就往反方向修
+  float r = -KR * roll, p = -KP * pitch;
+  float upL = constrain(p - r, -LIM, LIM);   // 混控：左 = 俯仰 − 滾轉
+  float upR = constrain(p + r, -LIM, LIM);   //       右 = 俯仰 + 滾轉
+  int wL = 90 + (int)(DIR_L * upL);
+  int wR = 90 + (int)(DIR_R * upR);
+  sL.write(wL); sR.write(wR);
+
+  while (Serial.available()) {                // 收網頁傳來的指令
+    char c = Serial.read();
+    if (c == '\\n') { handleCmd(inLine); inLine = ""; }
+    else if (inLine.length() < 40) inLine += c;
+  }
+
+  if (millis() - tSend >= 20) {               // 每秒 50 筆
+    tSend = millis();
+#if OUT_MODE == 1
+    // 鳳山模式：左搖桿置中（127,128），右搖桿 X = 滾轉（平移）、Y = 俯仰（前後）
+    // 方向相反就把 + 和 − 對調；鮑率以鳳山的教學指引為準
+    int RX = constrain(127 + roll * 3, 0, 255);
+    int RY = constrain(128 - pitch * 3, 0, 255);
+    sendLine("127,128," + String(RX) + "," + String(RY) + "\\n");
+#else
+    sendLine("A," + String(roll, 1) + "," + String(pitch, 1) + "," + String(yaw, 1) + ","
+             + String(wL) + "," + String(wR) + "\\n");
+#endif
+  }
+  delay(4);
+}
+` }
+];
+let curSk = 4;
+function renderCode() {
+  $('#cTabs').innerHTML = SK.map((s, i) => '<button type="button" aria-pressed="' + (i === curSk) + '" data-sk="' + i + '">' + s.zh + '</button>').join('');
+  $$('#cTabs button').forEach(b => b.onclick = () => { curSk = +b.dataset.sk; renderCode(); });
+  const s = SK[curSk]; $('#cName').textContent = s.f + ' · 程式 Code'; $('#cNote').textContent = s.note; $('#cPre').textContent = s.code;
+}
+$('#cCopy').onclick = async () => { try { await navigator.clipboard.writeText(SK[curSk].code); $('#cCopy').textContent = '已複製 Copied'; setTimeout(() => $('#cCopy').textContent = '複製 Copy', 1500); } catch (e) {} };
+$('#cDl').onclick = () => dl(SK[curSk].f, SK[curSk].code, 'text/plain');
+
+/* ================= 迴圈 Loop ================= */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+let tPrev = performance.now(), acc = 0, tChart = 0, rockT = 0;
+function hud(r, p, y, L, R, wl, wr, extra) {
+  $('#hR').textContent = r.toFixed(1) + '°'; $('#hP').textContent = p.toFixed(1) + '°'; $('#hY').textContent = y.toFixed(1) + '°';
+  $('#hL').textContent = (L >= 0 ? '+' : '') + L.toFixed(0) + '°'; $('#hRR').textContent = (R >= 0 ? '+' : '') + R.toFixed(0) + '°';
+  $('#hWL').textContent = wl; $('#hWR').textContent = wr; $('#hNote').innerHTML = extra || '';
+}
+function frame(now) {
+  const dt = Math.min(.1, (now - tPrev) / 1000); tPrev = now;
+  if (tween) { tween.k = Math.min(1, tween.k + dt / .7); const e = 1 - Math.pow(1 - tween.k, 3); cam.position.lerpVectors(tween.p0, tween.p1, e); ctl.target.lerpVectors(tween.t0, tween.t1, e); if (tween.k >= 1) tween = null; }
+  if (S.mode === 'build') {
+    const st = STEPS[S.step]; rockT += dt;
+    if (st.anim === 'flap') { surf.L = surf.R = 25 * Math.sin(rockT * 2); att.rotation.set(0, 0, 0); }
+    else if (st.anim === 'rock') { const r = 25 * Math.sin(rockT * 1.1), p = 10 * Math.sin(rockT * .7 + 1); att.rotation.set(p * D2R, 0, -r * D2R); const c = control(r, p, { ctrl: 'stab', Kr: 1, Kp: 1, lim: 30 }); surf.L = c.L; surf.R = c.R; }
+    else { surf.L = surf.R = 0; att.rotation.set(0, 0, 0); }
+  } else if (S.mode === 'sim') {
+    acc += dt; while (acc >= .01) { simStep(.01); acc -= .01; }
+    const s = SIM; att.rotation.set(s.tru.p * D2R, -s.tru.y * D2R, -s.tru.r * D2R);
+    const bad = (s.revL || s.revR) && $('#revL').closest('.two').style.visibility !== 'hidden';
+    hud(s.est.r, s.est.p, s.est.y, surf.L, surf.R, s.write.L, s.write.R, s.sens !== 'ideal' ? '真實 true ' + s.tru.r.toFixed(1) + '° / ' + s.tru.p.toFixed(1) + '°' : '');
+    const f = fsVals(s.est.r, s.est.p); $('#hFs').hidden = !s.fs; $('#hFs').textContent = '鳳山 → ' + f.join(',');
+    const mx = $('#mix');
+    mx.classList.toggle('bad', bad && (Math.abs(s.cmd.L) > 2 || Math.abs(s.cmd.R) > 2));
+    mx.innerHTML = 'R = <b>' + s.cmd.Rc.toFixed(1) + '</b>　P = <b>' + s.cmd.Pc.toFixed(1) + '</b><br>左 L = P − R = <b>' + s.cmd.L.toFixed(1) + '°</b> → write(<span class="w">' + s.write.L + '</span>)<br>右 R = P + R = <b>' + s.cmd.R.toFixed(1) + '°</b> → write(<span class="w">' + s.write.R + '</span>)'
+      + (Math.abs(s.cmd.L) >= s.lim - .05 || Math.abs(s.cmd.R) >= s.lim - .05 ? '<br><span class="w">已頂到 ±30° saturated</span>' : '')
+      + (mx.classList.contains('bad') ? '<br><span class="w">' + (s.revL ? '左' : '右') + '舵面的方向和算出來的相反！</span>' : '');
+    tChart += dt; if (tChart > .05) { tChart = 0; drawChart($('#chart'), s.hist, s.sens === 'ideal' ? [[0, '#2b2a27', 2], [3, '#c8452e', 3, [8, 6]]] : [[1, '#b9b4a8', 1.5], [2, '#3d6fb6', 2, [8, 6]], [0, '#2b2a27', 2], [3, '#c8452e', 3]]); }
+  } else {
+    const L = LIVE.last;
+    if (L) {
+      const r = L.r - LIVE.off.r, p = L.p - LIVE.off.p;
+      att.rotation.set(p * D2R, -L.y * D2R, -r * D2R);
+      const upL = (L.wl - 90) * DIR_L, upR = (L.wr - 90) * DIR_R; surf.L = upL; surf.R = upR;
+      if (now - LIVE.tHz > 1000) { LIVE.hz = LIVE.cnt * 1000 / (now - LIVE.tHz || 1000); LIVE.cnt = 0; LIVE.tHz = now; }
+      hud(r, p, L.y, upL, upR, L.wl, L.wr, LIVE.hz.toFixed(0) + ' Hz');
+      const f = fsVals(r, p); $('#hFs').hidden = false; $('#hFs').textContent = '鳳山 → ' + f.join(',');
+      tChart += dt; if (tChart > .04) { tChart = 0; LIVE.hist.push([r, p, upL]); if (LIVE.hist.length > 300) LIVE.hist.shift(); drawChart($('#chart2'), LIVE.hist, [[2, '#b9b4a8', 1.5], [1, '#3d6fb6', 2], [0, '#c8452e', 2.5]]); }
+      if (LIVE.conn || LIVE.demo) $('#lstat').innerHTML = (LIVE.demo ? '範例 Demo' : '已連線 Connected') + ' · <b>' + LIVE.hz.toFixed(0) + ' Hz</b><br>' + LIVE.raw.replace(/</g, '&lt;');
+    } else if (LIVE.fsLine) {
+      if (now - LIVE.tHz > 1000) { LIVE.hz = LIVE.cnt * 1000 / (now - LIVE.tHz || 1000); LIVE.cnt = 0; LIVE.tHz = now; }
+      $('#lstat').innerHTML = '收到鳳山格式 · <b>' + LIVE.hz.toFixed(0) + ' Hz</b><br>' + LIVE.fsLine + '<br>這是 OUT_MODE 1：請改到鳳山模擬器連線。 This is OUT_MODE 1; connect it to the 鳳山 simulator instead.';
+    }
+  }
+  shadow.rotation.z = -att.rotation.y; shadow.position.x = 0;
+  poseSurfaces(); ctl.update(); ren.render(scene, cam); placeLabels();
+  requestAnimationFrame(frame);
+}
+
+/* ================= 開始 Start ================= */
+bindUI(); renderParts(); renderLabs(); renderCode();
+$('#try').innerHTML = TRY.map(t => '<li>' + t[0] + '<small>' + t[1] + '</small></li>').join('');
+buildDots(); buildPlane(); renderWireTable(); setStep(0, false); syncSimUI(); setLink('usb');
+cam.position.set(3.4, 3.9, 5.2); ctl.target.set(0, .6, .15); resize();
+if (LINEART) { REF.G.usb.visible = false; REF.G.usb.userData.step = 99; cam.position.set(-3.3, 3.6, 4.9); ctl.target.set(.05, .5, .05); cam.fov = 30; cam.updateProjectionMatrix(); $('#labels').hidden = true; }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
