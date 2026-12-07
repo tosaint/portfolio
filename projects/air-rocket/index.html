@@ -198,6 +198,13 @@ details.more .in { padding: 0 10px 10px; }
 details.grp summary { font-size: 12.5px; color: var(--ink); }
 details.grp .seg button { font-size: 11.5px; padding-inline: 4px; }
 
+/* importance badges, guided mode */
+.imp { display: inline-block; margin-left: 5px; padding: 0 5px; font: 500 10px/16px var(--sans); border-radius: 3px; vertical-align: 1px; cursor: help; }
+.imp.l3 { background: #c8452e; color: #fff; } .imp.l2 { background: #e9a98f; color: #2b2a27; } .imp.l1 { background: #e8e4da; color: #5f5b54; } .imp.l0 { background: none; color: #a39d90; border: 1px dashed #c9c5ba; }
+.implegend { font-size: 11.5px; color: var(--ink-3); margin: 6px 0 0; line-height: 1.7; } .implegend .imp { margin: 0 3px 0 0; }
+.guided .pr.adv { display: none; }
+.dots button[data-lock] { opacity: .45; }
+
 /* dashboard */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .tiles button { text-align: left; border: 1px solid var(--rule); background: var(--paper); padding: 5px 7px 6px; cursor: pointer; color: var(--ink); min-height: 52px; }
@@ -335,7 +342,7 @@ footer.src p { margin: 0 0 1em; }
       <div class="ov cap" id="cap"><b id="capn"></b><span id="capt"></span></div>
       <div class="ov hud" id="hud" hidden>
         <span>出管速度 v₀<b id="hv">–</b></span><span>最高 Apogee<b id="hh">–</b></span>
-        <span>距離 Range<b id="hr">–</b></span><span>滯空 Time<b id="ht">–</b></span>
+        <span>距離 Range<b id="hr">–</b></span><span>滯空 Time<b id="ht">–</b></span><span id="hunc" style="grid-column:1/-1;color:#7a746a;font-size:9.5px"></span>
       </div>
     </div>
     <div class="panel">
@@ -1051,16 +1058,17 @@ const pb = $('#pbody');
 function setCap(n, t) { $('#capn').textContent = n; $('#capt').textContent = t; }
 function setVisible(ids) { for (const k in groups) groups[k].visible = !ids || ids.includes(k); ROCK.visible = !ids || ids.includes('rocket'); applyCut(); }
 function renderDots() {
-  $('#dots').innerHTML = [['認識 Learn', 4], ['探究 Inquire', 1], ['設計與驗證 Design & test', 4]].map(a => `<span class="act" style="grid-column:span ${a[1]}">${a[0]}</span>`).join('') + STAGES.map((s, i) => `<button type="button" data-st="${i}" class="${i < stageI ? 'done' : ''}" ${i === stageI ? 'aria-current="step"' : ''}>${i} ${esc(s.zh)}<small>${esc(s.en)}</small></button>`).join('');
+  $('#dots').innerHTML = [['認識 Learn', 4], ['探究 Inquire', 1], ['設計與驗證 Design & test', 4]].map(a => `<span class="act" style="grid-column:span ${a[1]}">${a[0]}</span>`).join('') + STAGES.map((s, i) => `<button type="button" data-st="${i}" class="${i < stageI ? 'done' : ''}" ${i === stageI ? 'aria-current="step"' : ''} ${stageLocked(i) ? 'data-lock="1" title="先完成第 4 關的一次探究"' : ''}>${stageLocked(i) ? '🔒' : i} ${esc(s.zh)}<small>${esc(s.en)}</small></button>`).join('');
 }
 let lastStage = -1, chuteInit = false;
 function render() {
   if (stageI !== lastStage) { const from = lastStage; lastStage = stageI; if (stageI >= 4 && from < 4) setMap(true); if (stageI < 4 && from >= 4) setMap(false); document.querySelectorAll('.mn').forEach(g => g.classList.remove('var', 'resp', 'ctrl')); mapFocus(null); mapInfo(); if (stageI === 4) setCut(true); if (from === 4) setCut(false); if (stageI === 6 && !chuteInit) { chuteInit = true; P.chuteOn = true; } if (stageI >= 5 || from === 3 || stageI === 3) { st.anim = null; buildRocket(); placeRocketOnPad(); if (stageI !== 3) padView(); } }
-  renderDots(); clearTags(); dashSel = null; hideArrows(); if (!st.anim) setPhase(-1);
+  pb.classList.remove('guided'); renderDots(); clearTags(); dashSel = null; hideArrows(); if (!st.anim) setPhase(-1);
   $('#prev').disabled = stageI === 0 && stepI === 0;
   $('#next').textContent = stageI === LAST ? '回到開始 ↺' : '下一步 →';
   [renderSafety, renderParts, renderBuild, renderSOP, renderLab, renderShape, renderChute, renderFC, renderField][stageI]();
   if (typeof updFigsSoon === 'function' && $('#figs') && $('#figs').childNodes.length) updFigsSoon();
+  updImp(); if (!Object.keys(IMP).length) updImpSoon();
   pb.scrollTop = 0;
 }
 function renderSafety() {
@@ -1070,6 +1078,7 @@ function renderSafety() {
   <p class="e">There is no fuel and no flame, but the tank stores real energy and the rocket leaves at over ten metres a second. Rules first.</p>
   <div class="blk warn"><b>三條鐵律 · THREE RULES</b><ul><li>任何時候都不站在發射管前方。</li><li>有壓力的發射台不碰、不修、不調整。</li><li>鑰匙在指揮手上，倒數後才發射。</li></ul><span class="e">Never in front of the tube. Never touch a pressurised launcher. The officer holds the key; fire only after the count.</span></div>
   <div class="blk info"><b>為什麼先用 6 psi · WHY 6 PSI</b>本設計可以打到 50 psi，但上課先用 6 psi。壓力小的時候，設計上的差異才看得出來；壓力大時，亂做的火箭也能飛很遠，就失去了探究的意義。<span class="e">The launcher takes 50 psi, but class starts at 6: at low pressure design differences show; at high pressure even a careless rocket flies far.</span></div>
+  <div class="blk" style="border:1px solid var(--rule)"><b>學習模式 · MODE</b><div class="seg" style="display:flex;margin:4px 0 6px"><button type="button" data-guide="1" aria-pressed="${GUIDED}" style="flex:1">引導模式<small>Guided</small></button><button type="button" data-guide="0" aria-pressed="${!GUIDED}" style="flex:1">完整模式<small>Full</small></button></div><span class="e">引導模式：先完成第 4 關的一次探究，才打開設計與後面的關卡；設計時先只看關鍵參數。完整模式：全部打開（適合老師備課或已經學過的學生）。</span></div>
   <div class="blk ok"><b>這個模擬器怎麼用 · HOW TO USE</b>上方 3D 可以拖曳旋轉、滾輪或雙指縮放，點任何構件看說明。「剖面」看罐內與管內的壓力。下方共六關，由淺入深。<span class="e">Drag to orbit, scroll or pinch to zoom, tap any part. Cutaway shows the pressure inside. Six stages below, easy to hard.</span></div></article>`;
 }
 function partCard(id) {
@@ -1147,7 +1156,7 @@ function animPump(to) { st.anim = { k: 'pump', t: 0, to }; }
 
 function sliderRow(k, mode) {
   const r = RANGES[k], v = P[k];
-  return `<div class="row ${mode === 'lock' ? 'lock' : mode === 'var' ? 'var' : ''}"><span>${esc(r[4])}</span><output id="o_${k}">${esc(r[3](v))}</output></div>
+  return `<div class="row ${mode === 'lock' ? 'lock' : mode === 'var' ? 'var' : ''}"><span>${esc(r[4])}${impBadge(k)}</span><output id="o_${k}">${esc(r[3](v))}</output></div>
   <input type="range" data-k="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${v}" ${mode === 'lock' ? 'disabled' : ''}>`;
 }
 /* tags for CG/CP */
@@ -1208,8 +1217,8 @@ function fire() {
   return res;
 }
 function showHud(res) {
-  $('#hv').textContent = res.L.stuck ? '推不動' : res.L.v.toFixed(1) + ' m/s';
-  $('#hh').textContent = res.F.apo.toFixed(1) + ' m'; $('#hr').textContent = res.F.range.toFixed(1) + ' m'; $('#ht').textContent = res.F.time.toFixed(2) + ' s';
+  $('#hv').textContent = res.L.stuck ? '推不動' : rangeFmt(res.L.v, 0, 'm/s');
+  $('#hh').textContent = rangeFmt(res.F.apo, 1, 'm'); $('#hr').textContent = rangeFmt(res.F.range, 0, 'm'); $('#ht').textContent = rangeFmt(res.F.time, 1, 's'); $('#hunc').textContent = '模型估計 · ' + uncNote();
 }
 function frameFlightCam(F) {
   let xmax = 1, ymax = 1; for (const p of F.pts) { xmax = Math.max(xmax, Math.abs(p[1])); ymax = Math.max(ymax, p[2]); }
@@ -1467,9 +1476,9 @@ function renderDisp() {
 
 /* =================== engineering lens: mission and trade-off =================== */
 const MISSION = {
-  high: { zh: '比高', en: 'Altitude', score: r => r.F.apo, fmt: v => '最高 ' + v.toFixed(2) + ' m', better: 'max',
+  high: { zh: '比高', en: 'Altitude', score: r => r.F.apo, fmt: v => '最高約 ' + rangeFmt(v, 1, 'm') + '（' + uncNote() + '）', better: 'max',
     tv: 'ballast', vals: [0, 2, 4, 6, 8, 10, 14, 20], xf: r => r.L.g.sm, xl: '穩定裕度 cal', yl: '最高 m', note: '配重讓火箭更穩（不會翻滾浪費能量），但也更重、出管更慢。穩定和高度之間有一個平衡點。' },
-  far: { zh: '比遠', en: 'Range', score: r => r.F.range, fmt: v => '距離 ' + v.toFixed(2) + ' m', better: 'max',
+  far: { zh: '比遠', en: 'Range', score: r => r.F.range, fmt: v => '距離約 ' + rangeFmt(v, 1, 'm') + '（' + uncNote() + '）', better: 'max',
     tv: 'angle', vals: [30, 35, 40, 45, 50, 55, 60, 70, 80], xf: (r, q) => q.angle, xl: '發射角度 °', yl: '距離 m', note: '課本說 45° 最遠，那是沒有空氣阻力、從地面發射的情況。有阻力、有發射台高度時，最佳角度會偏離 45°——模擬和實測都可以驗證。' },
   acc: { zh: '比準', en: 'Accuracy', score: r => Math.abs(r.F.range - target), fmt: v => '離目標 ' + v.toFixed(2) + ' m', better: 'min',
     tv: 'psi', vals: [3, 4, 5, 6, 7, 8, 10, 12], xf: (r, q) => q.psi, xl: '氣壓 psi', yl: '距離 m', note: '比準要先用模擬找出「幾 psi 剛好到目標」，再看散布圈：誤差太大，算得再準也會偏。準確（平均對準）和精密（每發都很集中）是兩回事。' },
@@ -1608,7 +1617,7 @@ function phenCard(k) {
   <div style="margin-top:6px"><b style="font-weight:500">常見誤解</b>：${esc(E[2])}</div><div><b style="font-weight:500">到操場驗證</b>：${esc(E[3])}</div></div>`;
 }
 const qm = k => PHEN[k] ? `<button type="button" class="qm" data-ph="${k}" aria-label="說明">?</button>` : '';
-function segRow(k, label, opts) { return `<div class="row"><span>${label} ${qm(k)}</span></div><div class="seg" style="margin-bottom:6px">${opts.map(o => `<button type="button" data-set="${k}" data-val="${o[0]}" aria-pressed="${String(P[k]) === String(o[0])}">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</button>`).join('')}</div><div id="ph_${k}"></div>`; }
+function segRow(k, label, opts) { return `<div class="pr${ADV.has(k) ? ' adv' : ''}"><div class="row"><span>${label}${impBadge(k)} ${qm(k)}</span></div><div class="seg" style="margin-bottom:6px">${opts.map(o => `<button type="button" data-set="${k}" data-val="${o[0]}" aria-pressed="${String(P[k]) === String(o[0])}">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</button>`).join('')}</div><div id="ph_${k}"></div></div>`; }
 
 /* =================== automatic design =================== */
 let auto = { goal: 'range', target: 12, minSM: 1.5, nose: 'any', fins: 'any', angle: 'fixed', res: null, busy: false };
@@ -1685,14 +1694,16 @@ function smCard(g) {
   <p style="font:400 11px var(--mono);letter-spacing:.08em;color:var(--ink-3);margin:8px 0 0">重量分解 ${g.mg.toFixed(1)} g</p>${bar(g.mParts, g.mg, C)}`;
 }
 function grp(id, title, body, open) { return `<details class="more grp" id="${id}" ${open ? 'open' : ''}><summary>${title}</summary><div class="in ctl">${body}</div></details>`; }
-function sRow(k, mode) { return sliderRow(k, mode).replace(`<span>${esc(RANGES[k][4])}</span>`, `<span>${esc(RANGES[k][4])} ${qm(k)}</span>`) + `<div id="ph_${k}"></div>`; }
+function sRow(k, mode) { return `<div class="pr${ADV.has(k) ? ' adv' : ''}">` + sliderRow(k, mode).replace(`${impBadge(k)}</span>`, `${impBadge(k)} ${qm(k)}</span>`) + `<div id="ph_${k}"></div></div>`; }
 function renderShape() {
-  setVisible(null); st.hi = null; applyHi();
+  setVisible(null); st.hi = null; applyHi(); pb.classList.toggle('guided', GUIDED && !showAdv);
   const g = geom(P), free = P.finShape === 'trap' || P.finShape === 'swept'; setCap('5 · 設計工作台 DESIGN', '點火箭的部位來調整');
   pb.innerHTML = `<p class="num">STAGE 5 / 8 · 設計工作台</p>
   <details class="more" open style="margin-top:0"><summary>① 工程鏡頭 · 任務與取捨 Mission</summary><div class="in">${missionHTML()}</div></details>
   <article class="card" id="smCard" style="margin-top:14px">${smCard(g)}</article>
   <p style="font:400 11px var(--mono);letter-spacing:.12em;color:var(--ink-3);margin:14px 0 0">火箭參數 · 按 ? 看現象與模型即時算出的變化</p>
+  <div class="implegend">影響：<span class="imp l3">大</span><span class="imp l2">中</span><span class="imp l1">小</span><span class="imp l0">微</span>　依你目前的設計，看它對高度、距離或穩定度的影響，由模型算出。標「微」的參數在這個速度下幾乎沒差——不必花力氣，但可能影響好不好做、耐不耐摔。</div>
+  ${GUIDED ? `<div class="blk info" style="margin:8px 0 0"><b>引導模式 · GUIDED</b>${showAdv ? '目前顯示全部參數。' : '先用最關鍵的參數設計；熟悉後再打開進階參數。'}<button type="button" class="btn" id="advBtn" style="display:block;margin-top:6px;min-height:32px">${showAdv ? '只看關鍵參數' : '顯示全部參數（進階）'}</button></div>` : ''}
   ${grp('g_nose', '鼻錐 Nose', segRow('nose', '形狀 Shape', Object.keys(NOSE).map(k => [k, NOSE[k].zh, NOSE[k].en])) + (P.nose === 'flat' ? '' : sRow('noseK', '')) + sRow('noseM', ''), true)}
   ${grp('g_bal', '配重 Weight', sRow('ballast', '') + sRow('balPos', ''))}
   ${grp('g_body', '箭身 Body', sRow('bodyL', '') + segRow('paper', '紙材 Paper', Object.keys(PAPER).map(k => [k, PAPER[k][0]])) + segRow('surf', '表面 Finish', Object.keys(SURF).map(k => [k, SURF[k][0]])) + sRow('tubeOD', '') + '<p style="font-size:11.5px;color:var(--ink-3);margin:2px 0 0">箭身捲在發射管上，所以管徑和箭身內徑一起變。</p>')}
@@ -1808,7 +1819,7 @@ function computeSens() {
 }
 function updMap(animate) {
   if (!mapOn()) return; const cur = nodeVals(P);
-  for (const id in MN) { const t = document.getElementById('v_' + id); if (!t) continue; t.textContent = MN[id][5] ? cur[id].toFixed(MN[id][4]) + (MN[id][3] ? ' ' + MN[id][3] : '') : fmtV(id, P[id]).replace(' psi', '').replace(' · ', ' '); }
+  for (const id in MN) { const t = document.getElementById('v_' + id); if (!t) continue; t.textContent = MN[id][5] ? (['apo', 'rng', 'tof', 'vland', 'v0'].includes(id) ? rangeFmt(cur[id], MN[id][4] > 1 ? 1 : 0, MN[id][3]) : cur[id].toFixed(id === 'imp' ? 3 : id === 'cd' ? 2 : Math.min(MN[id][4], 1)) + (MN[id][3] ? ' ' + MN[id][3] : '')) : fmtV(id, P[id]).replace(' psi', '').replace(' · ', ' '); }
   if (animate && mapPrev) {
     const ch = {}; for (const id in cur) { const a = mapPrev[id], b = cur[id], rel = Math.abs(b - a) / Math.max(Math.abs(a), id === 'sm' ? 1 : 1e-6); if (rel > 0.005) ch[id] = b > a ? 'up' : 'dn'; }
     if (animate.k) ch[animate.k] = 'src';
@@ -1952,6 +1963,7 @@ function renderLab() {
   if (['psi', 'tankL', 'orifice', 'stroke', 'gap', 'tubeOD'].includes(lab.v)) setCut(true);
 }
 function runLab() {
+  if (!INQ) { INQ = true; try { localStorage.setItem('airInq', '1'); } catch (e) {} renderDots(); }
   const vals = LVALS(lab.v), L = labCtrl(), order = [...L.path].filter(id => MN[id][5]).sort((a, b) => MN[a][0] - MN[b][0]);
   const base = Object.assign({}, P); if (lab.v === 'chuteD' || lab.r === 'vland') base.chuteOn = true;
   const rows = vals.map(v => { const q = fixQ(Object.assign({}, base, { [lab.v]: v })), nv = nodeVals(q); return { x: v, nv }; });
@@ -1965,7 +1977,7 @@ function showLabRes() {
   const o = $('#labOut'); if (!o || !lab.res) return; const R = lab.res, rows = R.rows, ord = R.order, Lc = labCtrl();
   const tz = { up: '↑ 變大', down: '↓ 變小', same: '— 差不多', peak: '∧ 先升後降' }, rt = trendOf(rows.map(r => r.nv[lab.r]));
   o.innerHTML = `<table class="tbl" style="margin-top:8px"><thead><tr><th>${esc(MN[lab.v][1])}</th>${ord.map(id => `<th style="${id === lab.r ? 'color:var(--accent)' : ''}">${MN[id][1]}<br>${MN[id][3]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(fmtV(lab.v, r.x))}</td>${ord.map(id => `<td>${r.nv[id].toFixed(MN[id][4])}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  <canvas class="plot" id="labPlot"></canvas>
+  <p style="font-size:11.5px;color:var(--ink-3);margin:4px 0 0">表中是模型估計（${uncNote()}）：看趨勢與方向，不要看小數點。</p><canvas class="plot" id="labPlot"></canvas>
   <div class="verdict"><b>${esc(MN[lab.r][1])}：${tz[rt]}</b>　你預測「${{ up: '變大', same: '差不多', down: '變小', peak: '先升後降' }[lab.pred]}」——${lab.pred === rt ? '和模擬一致。' : '和模擬不同。這正是實驗有價值的地方：哪一段的想法要修正？'}
   <small>沿著路徑看每一格怎麼變：${Lc.paths.map(pp => pp.slice(1).map(id => MN[id][1] + ' ' + tz[trendOf(rows.map(r => r.nv[id]))].split(' ')[0]).join(' → ')).join('　｜　')}</small></div>
   <div class="blk how" style="margin-top:8px"><b>⑤ 為什麼 · WHY（沿著箭頭讀）</b>${ME.filter(e => R.order.concat([lab.v]).includes(e[0]) && R.order.includes(e[1])).map(e => `<div style="margin:4px 0"><span style="font:400 11.5px var(--mono);color:var(--accent)">${MN[e[0]][1]} → ${MN[e[1]][1]}</span>　${esc(EDGE[e[0] + '>' + e[1]] || (PHEN[e[0]] ? PHEN[e[0]][1] : ''))}</div>`).join('')}</div>
@@ -2172,6 +2184,36 @@ function updFigs() {
 }
 let figT = null; function updFigsSoon() { clearTimeout(figT); figT = setTimeout(updFigs, 120); }
 
+/* =================== honesty: how much each knob matters, how sure the model is =================== */
+let CAL_RMS = null, IMP = {}, impT = null, GUIDED = true, INQ = false, showAdv = false;
+try { GUIDED = localStorage.getItem('airGuided') !== '0'; INQ = localStorage.getItem('airInq') === '1'; } catch (e) {}
+const ADV = new Set(['noseK', 'noseM', 'balPos', 'paper', 'surf', 'tubeOD', 'finShape', 'finMat', 'cr', 'ct', 'xt', 'finT', 'finOff', 'cant']);
+const IMPK = ['psi', 'tankL', 'orifice', 'stroke', 'gap', 'tubeOD', 'nose', 'noseK', 'noseM', 'ballast', 'balPos', 'bodyL', 'paper', 'surf', 'finShape', 'fins', 'finMat', 'span', 'cr', 'ct', 'xt', 'finT', 'finOff', 'cant', 'angle', 'wind', 'chuteD'];
+const IMPL = [['微', 'tiny', '在這個速度下幾乎沒差（小於 1%）'], ['小', 'small', '影響 1–3%'], ['中', 'mid', '影響 3–10%'], ['大', 'big', '影響超過 10%']];
+function unc() { return P.calOn && CAL_RMS != null ? Math.max(0.05, CAL_RMS) : 0.15; }
+function rangeFmt(v, d, unit) { const U = unc(); return `${(v * (1 - U)).toFixed(d)}–${(v * (1 + U)).toFixed(d)}${unit ? ' ' + unit : ''}`; }
+function uncNote() { return P.calOn && CAL_RMS != null ? `已用實測校正 ±${Math.round(unc() * 100)}%` : '未校正 ±15%'; }
+function computeImp() {
+  const base = Object.assign({}, P), r0 = runAll(base), out = {};
+  for (const k of IMPK) {
+    let v2 = PHEN[k] ? PHEN[k][4](P[k]) : paramStep(k, P[k]); if (RANGES[k]) v2 = clamp(v2, RANGES[k][0], RANGES[k][1]);
+    if (!['nose', 'paper', 'surf', 'finShape', 'finMat', 'fins'].includes(k) && RANGES[k]) { const step = paramStep(k, P[k]); v2 = clamp(step, RANGES[k][0], RANGES[k][1]); }
+    const q = fixQ(Object.assign({}, base, { [k]: v2 }, k === 'chuteD' ? { chuteOn: true } : {}, k === 'finMat' ? { finT: FINMAT[v2][3] } : {})), r = runAll(q);
+    const rb = k === 'chuteD' ? runAll(Object.assign({}, base, { chuteOn: true })) : r0;
+    const rel = k === 'chuteD' ? Math.abs(r.F.vLand - rb.F.vLand) / Math.max(rb.F.vLand, 1e-6) : Math.max(Math.abs(r.F.range - rb.F.range) / Math.max(rb.F.range, 0.1), Math.abs(r.F.apo - rb.F.apo) / Math.max(rb.F.apo, 0.1));
+    const dsm = Math.abs(r.L.g.sm - rb.L.g.sm), lvo = rel >= 0.10 ? 3 : rel >= 0.03 ? 2 : rel >= 0.01 ? 1 : 0, lvs = dsm >= 1 ? 3 : dsm >= 0.4 ? 2 : dsm >= 0.15 ? 1 : 0;
+    out[k] = { rel, dsm, lv: Math.max(lvo, lvs), alt: v2 };
+  }
+  return out;
+}
+function impBadge(k) { return IMPK.includes(k) ? `<span class="imp" data-imp="${k}"></span>` : ''; }
+function updImp() {
+  document.querySelectorAll('[data-imp]').forEach(el => { const o = IMP[el.dataset.imp]; if (!o) return; const L = IMPL[o.lv]; el.className = 'imp l' + o.lv; el.textContent = L[0]; el.title = `影響${L[0]}：依目前設計，把它改成 ${fmtV(el.dataset.imp, o.alt)}，${el.dataset.imp === 'chuteD' ? '落地速度' : '最高點或距離'}最多變 ${(o.rel * 100).toFixed(1)}%，穩定裕度變 ${o.dsm.toFixed(2)} cal`; });
+}
+function updImpSoon() { clearTimeout(impT); impT = setTimeout(() => { IMP = computeImp(); updImp(); }, 450); }
+function stageLocked(i) { return GUIDED && !INQ && i >= 5; }
+function lockMsg() { setCap('🔒 引導模式', '先在第 4 關完成一次探究，再進入設計'); const n = $('#next'); if (n) { n.textContent = '先完成一次探究 🔒'; setTimeout(() => { n.textContent = '下一步 →'; }, 1600); } }
+
 /* =================== stage 6: recovery =================== */
 const DEPN = { apo: ['頂點（理想）', 'Apogee'], time: ['計時器', 'Timer'], fc: ['飛行電腦', 'Flight computer'] };
 function chuteVerdict(F) {
@@ -2325,7 +2367,7 @@ function renderField() {
 }
 function updField() {
   const pn = predict(Object.fromEntries(PKEYS.map(k => [k, P[k]])), P.calOn ? P.kcal : null);
-  const el = $('#predNow'); if (el) el.textContent = `最高 ${pn.apo.toFixed(1)} m · 距離 ${pn.range.toFixed(1)} m · 滯空 ${pn.time.toFixed(2)} s`;
+  const el = $('#predNow'); if (el) el.textContent = `最高 ${rangeFmt(pn.apo, 1, 'm')} · 距離 ${rangeFmt(pn.range, 1, 'm')} · 滯空 ${rangeFmt(pn.time, 1, 's')}（${uncNote()}）`;
   const t = $('#logTbl'); if (!t) return;
   if (!LOG.length) { t.innerHTML = '<p style="font-size:12.5px;color:var(--ink-3);margin:0">還沒有紀錄。</p>'; return; }
   const pe = (pr, m) => m ? `<small style="display:block;color:${Math.abs(pr - m) / m < 0.1 ? 'var(--ink-3)' : 'var(--accent)'}">${(pr - m >= 0 ? '+' : '') + ((pr - m) / m * 100).toFixed(0)}%</small>` : '';
@@ -2351,7 +2393,7 @@ function csvIn(text) {
 /* =================== events =================== */
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.st !== undefined) { stageI = +b.dataset.st; stepI = 0; render(); return; }
+  if (b.dataset.st !== undefined) { if (stageLocked(+b.dataset.st)) { lockMsg(); return; } stageI = +b.dataset.st; stepI = 0; render(); return; }
   if (b.dataset.part) { showPart(b.dataset.part); return; }
   if (b.dataset.step !== undefined) { stepI = +b.dataset.step; render(); return; }
   if (b.dataset.sop !== undefined) { sopAct(+b.dataset.sop); return; }
@@ -2364,13 +2406,15 @@ document.addEventListener('click', e => {
   if (b.dataset.met) { showMet(b.dataset.met, true); return; }
   if (b.dataset.chon !== undefined) { P.chuteOn = b.dataset.chon === '1'; buildRocket(); placeRocketOnPad(); renderChute(); return; }
   if (b.dataset.dep) { P.dep = b.dataset.dep; renderChute(); return; }
+  if (b.id === 'advBtn') { showAdv = !showAdv; const sc = pb.scrollTop; renderShape(); pb.scrollTop = sc; return; }
+  if (b.dataset.guide !== undefined) { GUIDED = b.dataset.guide === '1'; try { localStorage.setItem('airGuided', GUIDED ? '1' : '0'); } catch (e) {} renderSafety(); renderDots(); return; }
   if (b.id === 'snBtn') { setSensors(!snOn); return; }
   if (b.id === 'mapBtn') { setMap(!mapOn()); if (stageI === 4) renderLab(); return; }
   if (b.dataset.lp) { const [v, r] = b.dataset.lp.split('>'); lab = { v, r, pred: null, res: null }; renderLab(); return; }
   if (b.dataset.lpred) { lab.pred = b.dataset.lpred; renderLab(); return; }
   if (b.id === 'labRun') { runLab(); return; }
   if (b.dataset.ph) { const k = b.dataset.ph, box = $('#ph_' + k), on = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(!on)); if (box) box.innerHTML = on ? '' : phenCard(k); return; }
-  if (b.dataset.set) { const k = b.dataset.set, v = b.dataset.val; P[k] = ['fins'].includes(k) ? +v : v; updFigsSoon(); updMap({ k }); if (k === 'finMat') P.finT = FINMAT[v][3]; disp = null; clearDisp3D(); layout(); buildRocket(); placeRocketOnPad(); const op = [...document.querySelectorAll('details.grp')].filter(d => d.open).map(d => d.id), sc = pb.scrollTop; renderShape(); op.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }); pb.scrollTop = sc; const box = $('#ph_' + k); if (box && P[k] !== undefined) { const q = document.querySelector('[data-ph="' + k + '"]'); } return; }
+  if (b.dataset.set) { const k = b.dataset.set, v = b.dataset.val; P[k] = ['fins'].includes(k) ? +v : v; updFigsSoon(); updImpSoon(); updMap({ k }); if (k === 'finMat') P.finT = FINMAT[v][3]; disp = null; clearDisp3D(); layout(); buildRocket(); placeRocketOnPad(); const op = [...document.querySelectorAll('details.grp')].filter(d => d.open).map(d => d.id), sc = pb.scrollTop; renderShape(); op.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }); pb.scrollTop = sc; const box = $('#ph_' + k); if (box && P[k] !== undefined) { const q = document.querySelector('[data-ph="' + k + '"]'); } return; }
   if (b.id === 'spd2') { playSpeed = playSpeed === 1 ? 0.5 : playSpeed === 0.5 ? 0.25 : 1; b.textContent = '播放 ' + playSpeed + '×'; return; }
   if (b.dataset.ag) { auto.goal = b.dataset.ag; $('#autoBox').innerHTML = autoHTML(); return; }
   if (b.dataset.asm) { auto.minSM = +b.dataset.asm; $('#autoBox').innerHTML = autoHTML(); return; }
@@ -2393,7 +2437,7 @@ document.addEventListener('click', e => {
   if (b.dataset.del !== undefined) { LOG.splice(+b.dataset.del, 1); saveLog(); renderField(); return; }
   if (b.id === 'logClr') { if (LOG.length && confirm('清除全部 ' + LOG.length + ' 筆紀錄？')) { LOG = []; saveLog(); renderField(); } return; }
   if (b.id === 'csvOut') { csvOut(); return; }
-  if (b.id === 'doFit') { const r = fitK(); $('#fitOut').innerHTML = r ? `<div class="verdict"><b>k = ${r.k.toFixed(2)}</b>：模型的出管速度要乘上 ${r.k.toFixed(2)} 才最接近實測${r.k < 1 ? '（模型高估了 ' + Math.round((1 - r.k) * 100) + '%）' : r.k > 1 ? '（模型低估了 ' + Math.round((r.k - 1) * 100) + '%）' : ''}。<small>校正後平均誤差約 ${(r.rms * 100).toFixed(0)}%。按「套用校正」讓所有關卡都用這個係數。</small></div>` : '<div class="verdict">先加入至少一筆有實測值的紀錄。</div>'; if (r) { P.kcal = r.k; $('#calOn').textContent = '套用校正 k = ' + r.k.toFixed(2); } return; }
+  if (b.id === 'doFit') { const r = fitK(); $('#fitOut').innerHTML = r ? `<div class="verdict"><b>k = ${r.k.toFixed(2)}</b>：模型的出管速度要乘上 ${r.k.toFixed(2)} 才最接近實測${r.k < 1 ? '（模型高估了 ' + Math.round((1 - r.k) * 100) + '%）' : r.k > 1 ? '（模型低估了 ' + Math.round((r.k - 1) * 100) + '%）' : ''}。<small>校正後平均誤差約 ${(r.rms * 100).toFixed(0)}%。按「套用校正」讓所有關卡都用這個係數。</small></div>` : '<div class="verdict">先加入至少一筆有實測值的紀錄。</div>'; if (r) { P.kcal = r.k; CAL_RMS = r.rms; $('#calOn').textContent = '套用校正 k = ' + r.k.toFixed(2); } return; }
   if (b.id === 'calOn') { P.calOn = !P.calOn; b.setAttribute('aria-pressed', P.calOn); updField(); return; }
   if (b.id === 'gasSend') { const u = $('#gasUrl').value.trim(); if (!/^https:\/\/script\.google\.com\//.test(u)) { $('#gasUrl').focus(); return; } try { localStorage.setItem('airRocketGAS', u); } catch (e) {}
     b.disabled = true; b.textContent = '送出中…'; Promise.all(LOG.map(r => fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(flat(r)) }))).then(() => { b.textContent = '已送出 ' + LOG.length + ' 筆（請到試算表確認）'; }).catch(() => { b.textContent = '送出失敗，請檢查網址'; }).finally(() => { b.disabled = false; }); return; }
@@ -2401,7 +2445,7 @@ document.addEventListener('click', e => {
   if (b.id === 'sensRe') { renderSensTable(P); return; }
   if (b.id === 'resetP') { Object.assign(P, DEF); layout(); buildRocket(); if (stageI === 4) renderLab(); else render(); updMap(false); return; }
   if (b.id === 'prev') { if (stageI === 2 && stepI > 0) stepI--; else if (stageI > 0) { stageI--; stepI = stageI === 2 ? STEPS.length - 1 : 0; } render(); return; }
-  if (b.id === 'next') { if (stageI === 2 && stepI < STEPS.length - 1) stepI++; else if (stageI < LAST) { stageI++; stepI = 0; } else { stageI = 0; stepI = 0; } render(); return; }
+  if (b.id === 'next') { if (stageLocked(stageI + 1) && stageI === 4) { lockMsg(); return; } if (stageI === 2 && stepI < STEPS.length - 1) stepI++; else if (stageI < LAST) { stageI++; stepI = 0; } else { stageI = 0; stepI = 0; } render(); return; }
   const lb = b.closest('[data-go]'); if (lb) { goSim(lb.dataset.go); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'csvIn' && e.target.files[0]) { e.target.files[0].text().then(t => { const n = csvIn(t); renderField(); $('#fitOut').innerHTML = '<div class="verdict">匯入 ' + n + ' 筆。</div>'; }); } });
@@ -2423,7 +2467,7 @@ document.addEventListener('input', e => {
   if (stageI === 4 && lab.res) { lab.res = null; const o = $('#labOut'); if (o) o.innerHTML = '<p style="font-size:12px;color:var(--ink-3);margin:6px 0 0">參數改了，再掃描一次。</p>'; }
   if (stageI === 5) updShape();
   if (k === 'wind') flagWind = P.wind;
-  updFigsSoon();
+  updFigsSoon(); updImpSoon();
   if (stageI === 4) { updEnergySoon(); }
   if (stageI === 5 && disp) { disp = null; clearDisp3D(); const d = $('#dispOut'); if (d) d.innerHTML = '<p style="font-size:12px;color:var(--ink-3);margin:6px 0 0">設計改了，再跑一次 30 發。</p>'; }
   if (stageI === 6) { clearTimeout(dashT); dashT = setTimeout(updChute, 90); }
