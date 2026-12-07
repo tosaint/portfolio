@@ -250,6 +250,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
           <label class="ck"><input type="checkbox" id="snd" checked>蜂鳴聲 Sound</label>
           <h3>場地 · Arena</h3>
           <div class="two"><button type="button" class="btn" id="rst">回起點 Reset</button><button type="button" class="btn" id="obs">重擺障礙 Shuffle</button></div>
+          <button type="button" class="btn" id="share" style="width:100%;margin-top:8px">複製這個設定的網址 Copy link to this setup</button>
           <div class="serial"><header><span>SERIAL MONITOR · 9600</span><button type="button" id="clr">清除 Clear</button></header><pre id="ser"></pre></div>
           <p class="keys">WASD / ↑↓←→ 駕駛 drive · SPACE 停止 stop · 1 2 3 模式 mode · L LED · B 蜂鳴器 buzzer · C 跟車 chase · 拖曳旋轉、滾輪縮放 drag to orbit, scroll to zoom</p>
         </div>
@@ -396,6 +397,7 @@ details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); 
 .dgt td, .dgt th { padding: 4px 10px 4px 0; }
 .dgt tr.cur td { color: var(--accent); }
 @media (max-width: 860px) { .dg { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .dg svg text[font-size="10"], .dg svg text[font-size="11"], .dg svg text[font-size="12"] { font-size: 16px; } .dg svg text[font-size="12.5"], .dg svg text[font-size="13"], .dg svg text[font-size="14"] { font-size: 17px; } }
 footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding: 40px 0 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); font-size: 13px; color: var(--ink-2); }
 footer.src h2 { margin: 0 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 footer.src p { margin: 0 0 1em; }
@@ -599,7 +601,7 @@ footer.src p { margin: 0 0 1em; }
         <p class="e">The simulator's auto mode runs the matching sketch. Avoid: drive on, stop under 25 cm, back up, look both ways, turn toward the clearer side. Line following and line-plus-avoid each have a tab.</p>
       </div>
     </div>
-    <details class="code"><summary><span><span id="codeName">rover_avoid.ino</span> · 程式與解說 Code + notes</span></summary><div class="tabs" id="codeTabs"></div><div class="bar"><button type="button" class="btn" id="xp" aria-pressed="true" style="margin-right:6px">解說 Notes</button><button type="button" class="btn" id="cp">複製 Copy</button></div><div class="primer" id="primer"></div><pre id="code"></pre></details>
+    <details class="code"><summary><span><span id="codeName">rover_avoid.ino</span> · 程式與解說 Code + notes</span></summary><div class="tabs" id="codeTabs"></div><div class="bar"><button type="button" class="btn" id="xp" aria-pressed="true" style="margin-right:6px">解說 Notes</button><button type="button" class="btn" id="cp">複製 Copy</button><button type="button" class="btn" id="dl" style="margin-left:6px">下載 .ino</button></div><div class="primer" id="primer"></div><pre id="code"></pre></details>
   </section>
 
   <footer class="src">
@@ -1055,7 +1057,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const g = sv('g', { transform: `rotate(${ang} 320 ${My})` }, svg); sv('line', { x1: 320, y1: My - 22, x2: 320, y2: My + 22, stroke: PINK, 'stroke-width': 3 }, g); sv('line', { x1: 298, y1: My, x2: 342, y2: My, stroke: PINK, 'stroke-width': 3 }, g);
     sv('text', { x: 320, y: My + 52, 'text-anchor': 'middle', 'font-size': 12, fill: PINK }, svg, S.dir > 0 ? '馬達 正轉 ↻' : S.dir < 0 ? '馬達 反轉 ↺' : S.mode === 'brake' ? '煞車 brake' : '停（滑行）coast');
     if (S.dir) { const ax = S.dir > 0 ? 255 : 385; sv('text', { x: ax, y: My - 8, 'text-anchor': 'middle', 'font-size': 16, fill: ACC }, svg, S.dir > 0 ? '→' : '←'); }
-    sv('text', { x: 470, y: 72, 'font-size': 11, fill: GREY }, svg, 'IN1 控制左邊 S1／S3'); sv('text', { x: 470, y: 88, 'font-size': 11, fill: GREY }, svg, 'IN2 控制右邊 S2／S4'); sv('text', { x: 470, y: 104, 'font-size': 11, fill: GREY }, svg, 'ENA 控制全部開關');
+    sv('text', { x: 470, y: 66, 'font-size': 11, fill: GREY }, svg, 'IN1 控制左邊 S1／S3'); sv('text', { x: 470, y: 88, 'font-size': 11, fill: GREY }, svg, 'IN2 控制右邊 S2／S4'); sv('text', { x: 470, y: 110, 'font-size': 11, fill: GREY }, svg, 'ENA 控制全部開關');
     const X0 = 80, W = 520, per = 65, duty = en / 255; let dpath = `M${X0} 316`;
     for (let x = X0; x < X0 + W; x += per) { const hi = per * duty; dpath += hi > 0 ? ` V290 H${x + hi} V316 H${x + per}` : ` H${x + per}`; }
     sv('text', { x: 20, y: 308, 'font-size': 12, fill: PINK }, svg, 'ENA'); sv('path', { d: dpath, fill: 'none', stroke: ACC, 'stroke-width': 2 }, svg);
@@ -1088,7 +1090,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     svg.innerHTML = ''; sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
     sv('rect', { x: 20, y: 18, width: 600, height: 70, fill: '#f4f0e6', stroke: '#cfc5b1' }, svg);
     sv('rect', { x: C + (x - half) * U, y: 18, width: 1.27 * U, height: 70, fill: '#1c1c1e' }, svg);
-    sv('text', { x: 26, y: 34, 'font-size': 11, fill: GREY }, svg, '地板與黑線（從上往下看）');
+    sv('text', { x: 26, y: 34, 'font-size': 11, fill: GREY }, svg, '從上往下看');
     d.forEach((v, k) => { const px = C + (k - 2) * U;
       sv('circle', { cx: px, cy: 53, r: spot * U, fill: 'none', stroke: ACC, 'stroke-width': 2 }, svg);
       sv('rect', { x: px - 22, y: 190 - 80 * v, width: 44, height: 80 * v, fill: ACC, opacity: .85 }, svg);
@@ -1132,7 +1134,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const k = Math.min(1, Math.exp(-(h - 2.5) / 7)), ref = (1 - .92 * t) * k;
     sv('line', { x1: 149, y1: by, x2: 185, y2: Y, stroke: ACC, 'stroke-width': 3 }, svg);
     sv('line', { x1: 185, y1: Y, x2: 221, y2: by, stroke: ACC, 'stroke-width': .6 + 4 * ref, opacity: .15 + .85 * ref }, svg);
-    sv('line', { x1: 300, y1: by, x2: 300, y2: Y, stroke: GREY }, svg); sv('text', { x: 306, y: (by + Y) / 2 + 4, 'font-size': 11, fill: GREY }, svg, `${h} mm`);
+    sv('line', { x1: 76, y1: by, x2: 76, y2: Y, stroke: GREY }, svg); sv('text', { x: 70, y: (by + Y) / 2 + 4, 'text-anchor': 'end', 'font-size': 11, fill: GREY }, svg, `${h} mm`);
     // gauge
     const GX = 400, GT = 30, GB = 290, gy = val => GB - (GB - GT) * val / 1023;
     sv('rect', { x: GX, y: GT, width: 34, height: GB - GT, fill: '#f4f0e6', stroke: '#cfc5b1' }, svg);
@@ -1141,11 +1143,11 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     sv('text', { x: GX - 12, y: gy(500) + 4, 'text-anchor': 'end', 'font-size': 11, fill: PINK }, svg, '門檻 500');
     sv('text', { x: GX + 17, y: GT - 10, 'text-anchor': 'middle', 'font-size': 11, fill: GREY }, svg, 'analogRead');
     sv('text', { x: GX + 17, y: gy(v) - 6, 'text-anchor': 'middle', 'font-size': 13, fill: ACC }, svg, v);
-    for (const [val, lab] of [[LO, 'lo 白'], [HI, 'hi 黑']]) { sv('line', { x1: GX + 34, y1: gy(val), x2: GX + 56, y2: gy(val), stroke: GREY }, svg); sv('text', { x: GX + 60, y: gy(val) + 4, 'font-size': 11, fill: GREY }, svg, `${lab} ${val}`); }
-    sv('text', { x: 520, y: 60, 'font-size': 11, fill: GREY }, svg, '數位 digitalRead');
+    for (const [val, lab] of [[LO, '白 lo'], [HI, '黑 hi']]) { sv('line', { x1: GX - 20, y1: gy(val), x2: GX, y2: gy(val), stroke: GREY }, svg); sv('text', { x: GX - 24, y: gy(val) + 4, 'text-anchor': 'end', 'font-size': 11, fill: GREY }, svg, `${lab} ${val}`); }
+    sv('text', { x: 520, y: 60, 'font-size': 11, fill: GREY }, svg, '數位 0／1');
     sv('rect', { x: 520, y: 70, width: 44, height: 44, fill: bit ? '#2b2a27' : '#f6f3ec', stroke: PINK }, svg);
     sv('text', { x: 542, y: 99, 'text-anchor': 'middle', 'font-size': 20, fill: bit ? '#fff' : PINK }, svg, bit);
-    sv('text', { x: 520, y: 160, 'font-size': 11, fill: GREY }, svg, '類比換算 d（0 白～1 黑）');
+    sv('text', { x: 520, y: 160, 'font-size': 11, fill: GREY }, svg, 'd：0 白～1 黑');
     sv('rect', { x: 520, y: 170, width: 100, height: 14, fill: '#f4f0e6', stroke: '#cfc5b1' }, svg); sv('rect', { x: 520, y: 170, width: 100 * d, height: 14, fill: ACC }, svg);
     sv('text', { x: 520, y: 204, 'font-size': 13, fill: ACC }, svg, `d = ${d.toFixed(2)}`);
     if (fb) sv('text', { x: 520, y: 226, 'font-size': 11, fill: ACC }, svg, '黑白差 < 200：用預設範圍');
@@ -1283,7 +1285,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rTxt = !isFinite(Rr) ? '直走' : (L > 0) !== (Rw > 0) ? '原地打轉' : `轉彎半徑約 ${Math.round(Math.abs(Rr) * 100)} cm，${w > 0 ? '向右' : '向左'}`;
     sv('text', { x: 255, y: 258, 'font-size': 15, fill: ACC }, svg, rTxt);
     if (sat) sv('text', { x: 255, y: 282, 'font-size': 12, fill: ACC }, svg, '超過 255：被截在最大值，轉向不會再更多');
-    sv('text', { x: 255, y: 312, 'font-size': 11, fill: GREY }, svg, 'e 的單位是感測器間距（2 cm）；PWM 255 約 0.5 m/s');
+    sv('text', { x: 255, y: 312, 'font-size': 11, fill: GREY }, svg, 'e：1 格 = 2 cm；PWM 255 ≈ 0.5 m/s');
     $('#pidEv').textContent = (e > 0 ? '+' : '') + e.toFixed(2); $('#pidDev').textContent = (de > 0 ? '+' : '') + de.toFixed(2); $('#pidKpv').textContent = kp; $('#pidKdv').textContent = kd;
     const back = e * de < 0, away = e * de > 0;
     $('#pidTx').innerHTML = `程式每 10 ms 跑一次。<b>e</b> 是加權平均算出的「線在哪裡」，1 代表偏一個感測器間距（2 cm）；<b>Δe</b> 是這次 e 減掉上一次的 e。<br><b>Kp</b> 把「偏多少」換成「兩輪差多少」：Kp = ${kp} 時，線偏 1 格，左右輪就差 ${2 * kp}。<b>Kd</b> 看的是「正在往哪邊變」：${back ? `現在 e 和 Δe 一正一負，代表車<b>正在回到線上</b>，D 和 P 方向相反，先把方向回正一點，免得衝過頭。` : away ? `現在 e 和 Δe 同號，代表車<b>越偏越遠</b>，D 和 P 同方向，加大修正。` : `Δe 是 0，代表偏移沒有在變，D 不出力。`}<small>The loop runs every 10 ms. e is where the line is (1 = one sensor spacing, 2 cm); Δe is this e minus the last. Kp turns “how far off” into “how much the wheels differ”: at Kp ${kp}, one spacing means a difference of ${2 * kp}. Kd reacts to which way e is moving: ${back ? 'heading back to the line, D opposes P and eases the steering early so it does not overshoot.' : away ? 'drifting further off, D adds to P and steers harder.' : 'no change, so D adds nothing.'}</small>`;
@@ -1364,6 +1366,11 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 })();
 $('#codeTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showCode(b.dataset.code); });
 showCode('avoid');
+$('#dl').addEventListener('click', () => {
+  const name = CODE_TABS.find(t => t[0] === codeKey)[2];
+  const url = URL.createObjectURL(new Blob([SKETCHES[codeKey].replace(/\n/g, '\r\n') + '\r\n'], { type: 'text/plain' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
 $('#cp').addEventListener('click', () => {
   const b = $('#cp');
   const done = t => { b.textContent = t; setTimeout(() => { b.textContent = '複製 Copy'; }, 1600); };
@@ -1799,7 +1806,7 @@ function buildSub(i) {
       const post = /^BB/.test(c[3]) ? [[-.04, .079, .03], [-.012, .076, .022], [b[0], .069, b[2]], b] : [[b[0], .077, .03], [b[0], .075, b[2]], b];
       W(pre.concat(post), c[4], '循線 ' + c[1], lab(c)); });
   }
-  WG[i] = { g, ends };
+  WG[i] = { g, ends, p: old ? old.p : null };   /* keep the part record when the line wires are rebuilt */
   return g;
 }
 for (let i = 0; i < WSUB.length; i++) { const g = buildSub(i); tag(g, 11); WG[i].p = parts[parts.length - 1]; }
@@ -2367,7 +2374,8 @@ function pinLabels(now) {
   const es = on ? (focus != null && WG[sub].ends[focus] ? [WG[sub].ends[focus]] : WG[sub].ends) : [];
   const W = stage.clientWidth, H = stage.clientHeight; let n = 0;
   const seen = new Set();
-  es.forEach((e, k) => [[e[2], e[3] + ' ← ' + e[1].replace(/^(L298N|HC-SR04|SG90|循線) /, ''), 'u'], [e[0], e[1].split(' ')[0], '']].forEach(([q, t, cls], j) => {
+  const compact = es.length > 3;   /* many wires side by side: short labels at the UNO end, names at the module end */
+  es.forEach((e, k) => [[e[2], compact ? e[3] : e[3] + ' ← ' + e[1].replace(/^(L298N|HC-SR04|SG90|循線) /, ''), 'u'], [e[0], compact ? e[1].replace(/^(L298N|HC-SR04|SG90) /, '') : e[1].split(' ')[0], '']].forEach(([q, t, cls], j) => {
     const showT = j === 0 || !seen.has(t); if (j === 1) seen.add(t);
     pv.set(q[0], q[1] + .004, q[2]); car.localToWorld(pv);
     let r = rings[n]; if (!r) { r = new THREE.Mesh(new THREE.SphereGeometry(.0024, 14, 10), ringMat); r.renderOrder = 9; S.add(r); rings.push(r); }
@@ -2472,6 +2480,33 @@ window.__lineart = function (W, H) {
 log('UNO ready · Serial.begin(9600)');
 syncLineUI(); renderStep(); setView('asm');
 window.__rover = () => ({ x: st.x, z: st.z, th: st.th, d: LS.d.slice(), a: LS.a.slice(), e: LS.e, mode: st.mode, cal: LS.cal, u: LS.u, wait: LS.wait });
+/* settings in the address: ?task=line&lv=4&track=12&n=5&kp=60&kd=300&route=SLSR&mode=auto */
+function shareURL() {
+  const q = new URLSearchParams(); q.set('task', task);
+  if (task !== 'avoid') { q.set('track', track); q.set('lv', level); q.set('n', nSens); if (level >= 3) q.set('kp', Kp); if (level === 4) q.set('kd', Kd); if (level === 5) q.set('route', route); }
+  q.set('mode', 'auto');
+  return location.origin + location.pathname + '?' + q.toString();
+}
+$('#share').addEventListener('click', () => {
+  const u = shareURL(), b = $('#share'), done = t => { b.textContent = t; setTimeout(() => { b.textContent = '複製這個設定的網址 Copy link to this setup'; }, 1800); };
+  try { navigator.clipboard.writeText(u).then(() => done('已複製網址 Link copied'), () => prompt('網址 Link', u)); } catch (e) { prompt('網址 Link', u); }
+});
+(function fromURL() {
+  const q = new URLSearchParams(location.search); if (!q.toString()) return;
+  const t = q.get('task'); if (!['avoid', 'line', 'both'].includes(t)) return;
+  task = t;
+  if (t !== 'avoid') {
+    const tr = +q.get('track'); if (Number.isInteger(tr) && tr >= 0 && tr < TRACKS.length) track = tr;
+    const lv = +q.get('lv'); if (lv >= 1 && lv <= 5) level = lv;
+    nSens = +q.get('n') === 5 ? 5 : +q.get('n') === 3 ? 3 : level >= 3 ? 5 : 3;
+    const kp = +q.get('kp'), kd = +q.get('kd'); if (kp > 0 && kp <= 300) Kp = kp; if (kd >= 0 && kd <= 1500 && q.has('kd')) Kd = kd;
+    $('#kp').value = Kp; $('#kpv').textContent = Kp; $('#kd').value = Kd; $('#kdv').textContent = Kd;
+    if (q.get('route')) { route = q.get('route').toUpperCase().replace(/[^SLR]/g, ''); $('#route').value = route; }
+    resetCal();
+  }
+  setView('drv'); setupArena();
+  if (q.get('mode') === 'auto') setMode('auto');
+})();
 requestAnimationFrame(frame);
 })();
 </script>
