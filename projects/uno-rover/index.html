@@ -234,6 +234,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
           </div>
           <h3>模式 · Mode</h3>
           <div class="seg"><button type="button" data-mode="man" aria-pressed="true">手動<small>Manual</small></button><button type="button" data-mode="auto" aria-pressed="false">自動<small>Auto</small></button><button type="button" data-mode="stop" aria-pressed="false">停止<small>Stop</small></button></div>
+          <details class="live" id="liveBox" open><summary>看程式在做什麼 · LIVE CODE</summary><pre id="live"></pre></details>
           <h3>速度 · Speed</h3>
           <div class="row"><span>PWM <output id="pv">180</output> / 255</span><output id="mv">0.35 m/s</output></div>
           <input type="range" id="pwm" min="60" max="255" value="180" aria-label="速度 PWM">
@@ -288,6 +289,39 @@ details.code summary::after { content: "+"; font-size: 16px; color: var(--ink-3)
 details.code[open] summary::after { content: "−"; }
 details.code .bar { display: flex; justify-content: flex-end; padding: 0 12px 8px; }
 details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); overflow-x: auto; font: 400 12.5px/1.6 var(--mono); max-height: 560px; }
+/* live code, explain mode, diagrams */
+.live { margin-top: 10px; border: 1px solid var(--rule); }
+.live summary { padding: 7px 10px; cursor: pointer; font: 400 11px var(--mono); letter-spacing: .1em; color: var(--ink-2); list-style: none; }
+.live summary::-webkit-details-marker { display: none; }
+.live summary::after { content: " +"; } .live[open] summary::after { content: " −"; }
+#live { margin: 0; padding: 8px 0; background: #1b1b19; color: #a9a497; font: 400 11.5px/1.6 var(--mono); white-space: pre-wrap; }
+#live .ll { padding-left: 2.2em !important; text-indent: -1.4em; }
+#live .ll { display: block; padding: 0 10px; }
+#live .ll.on { background: rgba(200,69,46,.42); color: #fff; }
+#live em { font-style: normal; color: #f2c2b4; }
+#live .ll.on em { color: #fff; }
+.primer { border-top: 1px solid var(--rule); padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 18px; font-size: 13px; line-height: 1.6; }
+.primer b { display: block; font: 400 11px var(--mono); letter-spacing: .1em; color: var(--accent); }
+.primer small { display: block; color: var(--ink-3); font-size: 12px; }
+#code .cl { display: block; }
+#code .note { display: block; white-space: normal; margin: 3px 0 10px; padding: 8px 12px; background: var(--ok-bg); border-left: 2px solid var(--accent); font: 400 13px/1.65 var(--sans); color: var(--ink); max-width: 72ch; }
+#code .note small { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+#code .note a { font: 400 11px var(--mono); color: var(--accent); }
+.figs { display: grid; gap: 28px; }
+.fgh { margin: 14px 0 -8px; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--accent); border-top: 1px solid var(--rule); padding-top: 14px; }
+.dg { margin: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px 28px; align-items: start; scroll-margin-top: 70px; }
+.dg svg { width: 100%; height: auto; display: block; background: #ebe4d6; border: 1px solid var(--rule); touch-action: none; }
+.dg figcaption b { display: block; font: 500 19px/1.4 var(--serif); letter-spacing: .05em; }
+.dg figcaption span { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); margin-bottom: 10px; }
+.dgc { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 6px 0 10px; font-size: 13px; }
+.dgc input[type=range] { flex: 1; min-width: 140px; }
+.dgc output { font: 400 13px var(--mono); min-width: 5em; }
+.dgt { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.dgt small { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
+.dgt table { margin-top: 8px; font-size: 12.5px; }
+.dgt td, .dgt th { padding: 4px 10px 4px 0; }
+.dgt tr.cur td { color: var(--accent); }
+@media (max-width: 860px) { .dg { grid-template-columns: 1fr; } }
 footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding: 40px 0 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); font-size: 13px; color: var(--ink-2); }
 footer.src h2 { margin: 0 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 footer.src p { margin: 0 0 1em; }
@@ -344,15 +378,91 @@ footer.src p { margin: 0 0 1em; }
     <ol class="levels" id="levels"></ol>
   </section>
 
+  <section class="sec" id="howto">
+    <div class="sechead">
+      <h2><small>05 · How it works</small>圖解</h2>
+      <div class="prose">
+        <p>程式裡最常讓人卡住的地方，拆成七張可以拖拉、切換的圖：避障用到的超音波和馬達驅動板，以及循線從「感測器怎麼看到線」、「三顆怎麼判斷」、「五顆怎麼算位置」、「P 和 PD 差在哪」到「路口怎麼數」。動一動，看數字怎麼跟著變。</p>
+        <p class="e">The places where people most often get stuck, as seven diagrams to drag and switch: the sonar and motor driver used for avoiding, then line following from how a sensor sees the line, how three sensors decide, how five work out the position and what D adds to P, to how junctions are counted.</p>
+      </div>
+    </div>
+    <div class="figs">
+      <div class="fgh" style="border-top:0;padding-top:0">避障 · AVOIDING</div>
+      <figure class="dg" id="fig-us">
+        <svg id="usSvg" viewBox="0 0 640 330" aria-label="超音波測距圖解"></svg>
+        <div>
+          <figcaption><b>超音波怎麼量距離</b><span>How the sonar measures distance</span></figcaption>
+          <div class="dgc"><span>距離 Distance</span><input type="range" id="usD" min="5" max="200" value="60" aria-label="距離"><output id="usDv">60 cm</output></div>
+          <p class="dgt" id="usT"></p>
+        </div>
+      </figure>
+      <figure class="dg" id="fig-hb">
+        <svg id="hbSvg" viewBox="0 0 640 330" aria-label="H 橋圖解"></svg>
+        <div>
+          <figcaption><b>L298N：方向和速度</b><span>The H-bridge: direction and speed</span></figcaption>
+          <div class="dgc"><button type="button" class="btn" id="hbIn1" aria-pressed="true">IN1 HIGH</button><button type="button" class="btn" id="hbIn2" aria-pressed="false">IN2 LOW</button></div>
+          <div class="dgc"><span>ENA (PWM)</span><input type="range" id="hbEn" min="0" max="255" value="180" aria-label="ENA"><output id="hbEnv">180</output></div>
+          <div class="dgt" id="hbT"></div>
+        </div>
+      </figure>
+      <div class="fgh">循線 · LINE FOLLOWING</div>
+      <figure class="dg" id="fig-ir">
+        <svg id="irSvg" viewBox="0 0 640 330" aria-label="紅外線循線感測器圖解"></svg>
+        <div>
+          <figcaption><b>紅外線感測器怎麼「看到」黑線</b><span>How an IR sensor sees the line</span></figcaption>
+          <div class="dgc"><span>地面 Surface</span><input type="range" id="irT" min="0" max="1" step=".01" value="0" aria-label="地面顏色"><output id="irTv"></output></div>
+          <div class="dgc"><span>離地高度 Height</span><input type="range" id="irH" min="2" max="15" step=".5" value="3" aria-label="離地高度"><output id="irHv"></output></div>
+          <div class="dgt" id="irTx"></div>
+        </div>
+      </figure>
+      <figure class="dg" id="fig-dg">
+        <svg id="dgSvg" viewBox="0 0 640 330" aria-label="三顆數位感測器判斷圖解"></svg>
+        <div>
+          <figcaption><b>三顆感測器：if 怎麼決定方向</b><span>Three digital sensors: which if wins</span></figcaption>
+          <div class="dgc"><span>黑線位置 Line</span><input type="range" id="dgX" min="-2.6" max="2.6" step=".02" value="0" aria-label="黑線位置"><output id="dgXv"></output></div>
+          <div class="dgc"><button type="button" class="btn" id="dgL1" aria-pressed="false">第 1 階 沒記憶</button><button type="button" class="btn" id="dgL2" aria-pressed="true">第 2 階 有記憶</button></div>
+          <div class="dgt" id="dgTx"></div>
+        </div>
+      </figure>
+      <figure class="dg" id="fig-wa">
+        <svg id="waSvg" viewBox="0 0 640 330" aria-label="加權平均圖解"></svg>
+        <div>
+          <figcaption><b>五顆感測器怎麼算出「線在哪裡」</b><span>Weighted average: where is the line?</span></figcaption>
+          <div class="dgc"><span>黑線位置 Line</span><input type="range" id="waX" min="-3" max="3" step=".02" value=".6" aria-label="黑線位置"><output id="waXv"></output></div>
+          <div class="dgt" id="waT"></div>
+        </div>
+      </figure>
+      <figure class="dg" id="fig-pd">
+        <svg id="pdSvg" viewBox="0 0 640 330" aria-label="P 與 PD 控制圖解"></svg>
+        <div>
+          <figcaption><b>P 和 PD：為什麼會左右擺</b><span>P versus PD: why it weaves</span></figcaption>
+          <div class="dgc"><span>Kp</span><input type="range" id="pdKp" min="10" max="200" step="5" value="60" aria-label="Kp"><output id="pdKpv">60</output></div>
+          <div class="dgc"><span>Kd</span><input type="range" id="pdKd" min="0" max="800" step="20" value="300" aria-label="Kd"><output id="pdKdv">300</output></div>
+          <div class="dgc"><button type="button" class="btn" id="pdGo">重新出發 Replay</button></div>
+          <div class="dgt" id="pdTx"></div>
+        </div>
+      </figure>
+      <figure class="dg" id="fig-jc">
+        <svg id="jcSvg" viewBox="0 0 640 330" aria-label="路口判斷圖解"></svg>
+        <div>
+          <figcaption><b>路口怎麼數：只算「剛進去」那一下</b><span>Counting junctions on the rising edge</span></figcaption>
+          <div class="dgc"><span>車往前 Drive</span><input type="range" id="jcP" min="0" max="1" step=".002" value="0" aria-label="車的位置"><output id="jcPv"></output></div>
+          <div class="dgc"><button type="button" class="btn" id="jcGo">播放 Play</button></div>
+          <div class="dgt" id="jcTx"></div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
   <section class="sec">
     <div class="sechead">
-      <h2><small>05 · Sketch</small>程式</h2>
+      <h2><small>06 · Sketch</small>程式</h2>
       <div class="prose">
         <p>模擬器的自動模式照對應的程式跑。避障：前進，小於 25 cm 停車、後退、左右看、轉向比較空的那邊。循線與循線＋避障各有分頁。</p>
         <p class="e">The simulator's auto mode runs the matching sketch. Avoid: drive on, stop under 25 cm, back up, look both ways, turn toward the clearer side. Line following and line-plus-avoid each have a tab.</p>
       </div>
     </div>
-    <details class="code"><summary><span id="codeName">rover_avoid.ino</span> · 展開程式 Show sketch</summary><div class="tabs" id="codeTabs"></div><div class="bar"><button type="button" class="btn" id="cp">複製 Copy</button></div><pre id="code"></pre></details>
+    <details class="code"><summary><span><span id="codeName">rover_avoid.ino</span> · 程式與解說 Code + notes</span></summary><div class="tabs" id="codeTabs"></div><div class="bar"><button type="button" class="btn" id="xp" aria-pressed="true" style="margin-right:6px">解說 Notes</button><button type="button" class="btn" id="cp">複製 Copy</button></div><div class="primer" id="primer"></div><pre id="code"></pre></details>
   </section>
 
   <footer class="src">
@@ -499,7 +609,366 @@ $('#order').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-i="$
 $('#levels').innerHTML = LEVELS.map((l, i) => `<li><span class="n">${pad2(i + 1)}</span><span class="t">${esc(l[0])}<small>${esc(l[1])}</small></span><span class="r">${esc(l[2])}<small>${esc(l[3])}</small></span></li>`).join('');
 let codeKey = 'avoid';
 $('#codeTabs').innerHTML = CODE_TABS.map(t => `<button type="button" data-code="${t[0]}" aria-pressed="${t[0] === 'avoid'}">${esc(t[1])}</button>`).join('');
-function showCode(k) { codeKey = k; $('#code').textContent = SKETCHES[k]; $('#codeName').textContent = CODE_TABS.find(t => t[0] === k)[2]; for (const b of $('#codeTabs').children) b.setAttribute('aria-pressed', b.dataset.code === k); }
+/* notes for explain mode: [text to find on a line, 中文, English, diagram] */
+const N_DRIVE = [
+ ['void drive(int l, int r)', '函式 drive(左, 右)：一次設定兩個輪子。正數往前、負數往後，數字大小就是速度（最大 255）。', 'drive(left, right) sets both wheels at once: positive forward, negative back, the size is the speed (up to 255).', 'hb'],
+ ['digitalWrite(IN1, l > 0)', 'IN1、IN2 一個高一個低，馬達就朝一個方向轉；高低對調就反轉；兩個一樣就停。', 'IN1 and IN2: one high and one low turns the motor one way, swapped turns it back, the same stops it.', 'hb'],
+ ['analogWrite(ENA, abs(l))', 'ENA 用 PWM 調速度：0 停、255 全速。abs() 拿掉負號，因為方向已經交給 IN1、IN2 決定。', 'ENA sets the speed by PWM: 0 stops, 255 is full. abs() drops the sign, since IN1 and IN2 already set the direction.', 'hb']];
+const N_SONAR = [
+ ['long readCm()', '函式 readCm()：量一次前方的距離，傳回公分。', 'readCm() measures the distance ahead once and returns centimetres.', 'us'],
+ ['digitalWrite(TRIG, HIGH); delayMicroseconds(10)', '讓 Trig 腳高電位 10 微秒：這是「開始量」的訊號，模組就發出一串超音波。', 'Hold Trig high for 10 µs: the signal to start, so the module sends a burst of ultrasound.', 'us'],
+ ['pulseIn(ECHO, HIGH', 'pulseIn 量 Echo 腳保持高電位多久（微秒），也就是聲音去、回一趟的時間。最後的數字是等多久沒回音就放棄。', 'pulseIn times how long Echo stays high in µs: the sound’s trip there and back. The last number is how long to wait before giving up.', 'us'],
+ ['t / 58', '聲音走 1 公分再回來約 58 微秒，所以時間 ÷ 58 = 公分。量不到回音（0）就當成 400，代表「很遠」。', 'Sound takes about 58 µs to go 1 cm and back, so time ÷ 58 = cm. No echo (0) counts as 400: far away.', 'us']];
+const N_AVOID = [
+ ['#include <Servo.h>', '載入 Servo 函式庫：別人寫好的伺服馬達工具，直接拿來用。', 'Loads the Servo library: ready-made code for the servo.'],
+ ['const int ENA = 5', 'const int：給腳位取名字。之後寫 ENA 就是第 5 腳，改接線時只要改這一行。', 'const int names the pins: ENA now means pin 5, so rewiring means changing one line.'],
+ ['const int SAFE = 25', '安全距離（公分）。改小，車會靠得更近才停。', 'The safe distance in cm; smaller lets it get closer before stopping.'],
+ ['int spd = 180', '變數 spd 存速度，0 到 255。int 代表整數。', 'The variable spd holds the speed, 0 to 255; int means a whole number.'],
+ ['long look(int angle)', '函式 look(角度)：把頭轉到指定角度，等 0.4 秒讓伺服轉到位，再量距離。', 'look(angle) turns the head, waits 0.4 s for the servo to arrive, then measures.'],
+ ['void setup()', 'setup() 只在開機時跑一次：設定腳位、伺服歸中、打開序列埠。', 'setup() runs once at power-up: pins, servo centred, serial on.'],
+ ['void loop()', 'loop() 會一直重複，一秒跑很多次，車子的「大腦」就在這裡。', 'loop() repeats forever, many times a second: the car’s brain.'],
+ ['if (d > SAFE)', 'if／else：如果前方距離大於安全距離就前進；否則（else）做下面的避障步驟。', 'if/else: if the way is clear, drive on; otherwise (else) do the avoiding steps below.'],
+ ['long L = look(150)', '往左看，把距離存進 L；下一行往右看，存進 R。', 'Look left and keep the distance in L; the next line looks right into R.'],
+ ['if (L > R) drive(-spd, spd)', '比較左右：左邊比較空，就左輪倒轉、右輪前進，原地左轉。', 'Compare: if the left is clearer, left wheel back and right forward spins it left.']];
+const N_LINE = [
+ ['const bool WHITE_LINE', '黑線白底填 false；Robotrace 那種白線黑底填 true，程式會把讀值反過來判斷。', 'false for a black line on white; true for a white line on black (Robotrace), which flips the readings.', 'ir'],
+ ['void setup()', 'setup() 只在開機時跑一次；loop() 之後一直重複。', 'setup() runs once at power-up; loop() then repeats forever.']];
+const N_DIGI = [
+ ['int l = digitalRead(SL)', '讀左、中、右三顆：看到線是 1，沒看到是 0。^ WHITE_LINE 是「需要時把 0 和 1 對調」。', 'Read left, centre and right: 1 on the line, 0 off. ^ WHITE_LINE swaps 0 and 1 when needed.', 'ir'],
+ ['bool l = seen(0) || seen(1)', '兩顆合成一邊：最左兩顆任何一顆看到線，就算「線在左邊」。|| 是「或」。', 'Pairs make a side: either of the two left sensors counts as line on the left. || means or.'],
+ ['if (l)', '線在左邊 → 左輪慢、右輪快，車往左修正。條件由上往下檢查，順序會影響結果。', 'Line on the left → left wheel slow, right fast, so it steers left. Conditions are checked top to bottom, and order matters.', 'dg'],
+ ['else        drive(0, 0)', '三顆都沒看到線：第 1 階就直接停車。', 'None sees the line: stage 1 simply stops.'],
+ ['int last = 0', '記憶：最後一次在哪邊看到線（−1 左、0 中、1 右）。', 'Memory: where the line was last seen (−1 left, 0 middle, 1 right).', 'dg'],
+ ['else if (last < 0)', '線不見了，但記得它最後在左邊 → 原地往左轉，把線找回來。', 'Lost, but it was last on the left → spin left to find it again.', 'dg'],
+ ['else drive(spd * 4 / 5', '最後是在中間看不到的，多半是斷線，直走過去。', 'Lost from the middle: probably a gap, so carry straight on.']];
+const N_ANALOG = [
+ ['int lo[N], hi[N]', '陣列：每顆感測器各自的「白」和「黑」讀值，校正時記下來。lo[0] 是第 1 顆看到白的數值。', 'Arrays: each sensor’s own white and black readings, filled in by calibration. lo[0] is the first sensor’s white.'],
+ ['void calibrate()', '校正：開機先原地左右轉，讓每顆都掃過線和地板，記下最小值和最大值。', 'Calibration: turn left and right at start-up so every sensor sees line and floor, keeping the lowest and highest.', 'ir'],
+ ['float d = (analogRead(S[i]) - lo[i])', '把 0 到 1023 的讀值換成 0 到 1：0 是白、1 是黑。這樣每顆感測器才能公平比較。', 'Turn the 0–1023 reading into 0–1, white to black, so the sensors compare fairly.', 'wa'],
+ ['sum += d; wsum += d * (i - (N - 1) / 2.0)', '加權平均：每顆感測器有自己的位置（−2、−1、0、1、2）。看到越多線的那顆，說話越大聲。', 'Weighted average: each sensor has a position (−2 … 2), and the more line it sees, the more it counts.', 'wa'],
+ ['if (best < 0.35)', '最像線的那顆都不夠黑 → 脫線了，就往最後看到的那邊大轉。', 'Even the darkest sensor is too pale → lost, so steer hard toward where it was last.'],
+ ['return wsum / sum', '結果就是「線在哪裡」：0 在正中間，負數偏左、正數偏右。', 'The result is where the line is: 0 dead centre, negative left, positive right.', 'wa'],
+ ['float turn = Kp * e', '比例控制：偏越多就轉越多。Kp 決定力道，太小轉不過彎，太大會左右擺。', 'Proportional control: the further off, the harder it turns. Kp sets how hard: too small misses bends, too big swings.', 'pd'],
+ ['float d = (abs(e) > lim', '微分：看偏移量變化得多快。變化越快，越早反向煞住，左右擺動就變小。', 'Derivative: how fast the error is changing. The faster, the sooner it brakes, so the swing shrinks.', 'pd'],
+ ['drive(base + turn, base - turn)', '線偏右（e 是正的）→ 左輪加速、右輪減速，車就往右轉回線上。', 'Line to the right (e positive) → left wheel faster, right slower, turning back onto it.']];
+const N_BOTH = [['if (readCm() < 20)', '前方 20 cm 內有東西就停，等到 25 cm 以上才再走。兩個數字不一樣，車才不會在邊界一停一走。', 'Stop under 20 cm and go again only over 25: two different numbers stop it stuttering at the edge.']];
+const N_JUNC = [
+ ['const char route[] = "SLSR"', '路線：依序寫下每個路口要怎麼走，S 直走、L 左轉、R 右轉。', 'The route: what to do at each junction in turn — S straight, L left, R right.'],
+ ['bool cross = cnt >= 4', '5 顆裡有 4 顆以上看到線 → 這裡是路口。', 'Four or more of five on the line → this is a junction.', 'jc'],
+ ['if (cross && !wasCross)', '只在「剛進路口」那一瞬間算一次；少了 !wasCross，一個路口會被數很多次。', 'Count only the moment it enters a junction; without !wasCross one junction would count many times.', 'jc'],
+ ['drive(spd, spd); delay(450)', '感測器在車頭前 12 cm，先往前開一點，讓車軸對準路口中心再轉。', 'The sensors sit 12 cm ahead, so roll forward until the axle is over the junction before turning.']];
+const NOTES = { avoid: [...N_AVOID, ...N_SONAR, ...N_DRIVE], l1: [...N_LINE, ...N_DRIVE, ...N_DIGI], l2: [...N_LINE, ...N_DRIVE, ...N_DIGI], l3: [...N_LINE, ...N_DRIVE, ...N_ANALOG], l4: [...N_LINE, ...N_DRIVE, ...N_ANALOG], l5: [...N_LINE, ...N_DRIVE, ...N_DIGI, ...N_JUNC], both: [...N_LINE, ...N_DRIVE, ...N_ANALOG, ...N_SONAR, ...N_BOTH] };
+const PRIMER = [['由上往下讀', 'Top to bottom', '程式一行一行執行。setup() 開機跑一次，loop() 之後一直重複。', 'Code runs line by line. setup() runs once; loop() then repeats.'],
+ ['變數', 'Variables', '有名字的盒子。int spd = 180; 是一個叫 spd、裝著 180 的整數盒子。', 'A named box: int spd = 180; is a whole-number box called spd holding 180.'],
+ ['if / else', 'if / else', '如果……就……，否則……。條件成立才執行大括號 { } 裡的程式。', 'If … then …, otherwise …. The code in { } runs only when the condition holds.'],
+ ['函式', 'Functions', '一段有名字、可以重複呼叫的程式，例如 drive(左, 右)、readCm()。', 'A named piece of code you can call again and again, like drive(left, right) or readCm().'],
+ ['註解', 'Comments', '// 後面是寫給人看的說明，電腦不會執行。', 'Text after // is for people; the board ignores it.']];
+let explain = true;
+$('#primer').innerHTML = PRIMER.map(p => `<div><b>${esc(p[0])} · ${esc(p[1])}</b>${esc(p[2])}<small>${esc(p[3])}</small></div>`).join('');
+const FIGN = { us: '超音波', hb: 'H 橋', wa: '加權平均', ir: '紅外線感測器', dg: '三顆判斷', pd: 'P 和 PD', jc: '路口' };
+function renderCode() {
+  const lines = SKETCHES[codeKey].split('\n'), notes = {};
+  if (explain) for (const n of NOTES[codeKey] || []) { const i = lines.findIndex(l => l.includes(n[0])); if (i >= 0) (notes[i] = notes[i] || []).push(n); }
+  $('#code').innerHTML = lines.map((l, i) => `<span class="cl">${esc(l) || ' '}</span>` + (notes[i] || []).map(n => `<span class="note">${esc(n[1])}<small>${esc(n[2])}</small>${n[3] ? `<a href="#fig-${n[3]}">看圖解：${FIGN[n[3]]} →</a>` : ''}</span>`).join('')).join('');
+  $('#primer').hidden = !explain; $('#xp').setAttribute('aria-pressed', explain);
+}
+function showCode(k) { codeKey = k; renderCode(); $('#codeName').textContent = CODE_TABS.find(t => t[0] === k)[2]; for (const b of $('#codeTabs').children) b.setAttribute('aria-pressed', b.dataset.code === k); }
+$('#xp').addEventListener('click', () => { explain = !explain; renderCode(); });
+document.addEventListener('click', e => { const a = e.target.closest('#code .note a'); if (!a) return; e.preventDefault(); const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+/* ================= diagrams ================= */
+const SVGNS = 'http://www.w3.org/2000/svg', PINK = '#2b2a27', ACC = '#c8452e', GREY = '#8b877e', PAPER = '#ebe4d6';
+function sv(tag, a, parent, text) { const e = document.createElementNS(SVGNS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 1. sonar */
+(function () {
+  const svg = $('#usSvg'), slider = $('#usD'); let d = 60, t0 = performance.now();
+  function draw(now) {
+    const ph = reduceMotion ? .25 : ((now - t0) / 1600) % 1;
+    svg.innerHTML = '';
+    const sx = 70, wx = 100 + d * 2.45, y = 110;
+    sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
+    sv('rect', { x: 20, y: 70, width: 40, height: 80, fill: '#1f4c9e', rx: 3 }, svg);
+    for (const cy of [92, 128]) { sv('circle', { cx: 60, cy, r: 14, fill: '#c6cacf', stroke: PINK, 'stroke-width': 1 }, svg); sv('circle', { cx: 60, cy, r: 9, fill: '#2b2a27' }, svg); }
+    sv('rect', { x: wx, y: 40, width: 14, height: 150, fill: '#d4b382', stroke: PINK, 'stroke-width': 1 }, svg);
+    sv('text', { x: wx + 7, y: 32, 'text-anchor': 'middle', 'font-size': 12, fill: PINK }, svg, '障礙物');
+    const go = ph < .5, f = go ? ph / .5 : (ph - .5) / .5, px = go ? sx + (wx - sx) * f : wx - (wx - sx) * f;
+    for (let k = 0; k < 3; k++) { const r = 16 + k * 9; sv('path', { d: go ? `M${px - 4} ${y - r} A ${r} ${r} 0 0 1 ${px - 4} ${y + r}` : `M${px + 4} ${y - r} A ${r} ${r} 0 0 0 ${px + 4} ${y + r}`, fill: 'none', stroke: ACC, 'stroke-width': 2, opacity: 1 - k * .3 }, svg); }
+    sv('line', { x1: sx, y1: 205, x2: wx, y2: 205, stroke: PINK, 'stroke-width': 1 }, svg);
+    sv('text', { x: (sx + wx) / 2, y: 222, 'text-anchor': 'middle', 'font-size': 13, fill: PINK }, svg, `${d} cm`);
+    const t = d * 58, maxT = 200 * 58, X0 = 110, W = 500, tx = X0 + W * (t / maxT);
+    sv('text', { x: 20, y: 262, 'font-size': 12, fill: PINK }, svg, 'Trig'); sv('text', { x: 20, y: 307, 'font-size': 12, fill: PINK }, svg, 'Echo');
+    sv('path', { d: `M${X0 - 40} 266 H${X0 - 10} V250 H${X0} V266 H${X0 + W}`, fill: 'none', stroke: PINK, 'stroke-width': 1.5 }, svg);
+    sv('text', { x: X0 - 6, y: 245, 'text-anchor': 'middle', 'font-size': 10, fill: GREY }, svg, '10 µs');
+    sv('path', { d: `M${X0 - 40} 311 H${X0} V293 H${tx} V311 H${X0 + W}`, fill: 'none', stroke: ACC, 'stroke-width': 2 }, svg);
+    sv('text', { x: (X0 + tx) / 2, y: 288, 'text-anchor': 'middle', 'font-size': 11, fill: ACC }, svg, `t = ${t} µs`);
+    const mk = X0 + (tx - X0) * ph; if (!reduceMotion) sv('line', { x1: mk, y1: 286, x2: mk, y2: 316, stroke: GREY, 'stroke-width': 1, 'stroke-dasharray': '2 2' }, svg);
+  }
+  function text() {
+    const t = d * 58;
+    $('#usDv').textContent = d + ' cm';
+    $('#usT').innerHTML = `障礙物在 <b>${d} cm</b>，聲音要走 ${d * 2} cm（去、回）。聲速約每秒 343 公尺，走 1 cm 約 29 微秒，去回就是 58 微秒。所以 Echo 腳會高電位 <b>${d} × 58 = ${t} µs</b>，程式再用 <code>t / 58</code> 換回 ${d} cm。<small>The obstacle is ${d} cm away, so the sound travels ${d * 2} cm there and back. At about 343 m/s, 1 cm takes about 29 µs, 58 µs round trip, so Echo stays high for ${d} × 58 = ${t} µs and the sketch divides by 58 to get ${d} cm back. Beyond about 4 m, or off a soft or slanted surface, no echo returns and pulseIn gives 0.</small>`;
+  }
+  slider.addEventListener('input', () => { d = +slider.value; text(); });
+  text(); let vis = false; new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(svg);
+  (function loop(now) { if (vis) draw(now); requestAnimationFrame(loop); })(performance.now()); draw(performance.now());
+})();
+/* 2. H-bridge */
+(function () {
+  const svg = $('#hbSvg'); let in1 = 1, in2 = 0, en = 180, ang = 0, last = performance.now();
+  const sw = (x, y1, y2, on, label) => {
+    sv('line', { x1: x, y1, x2: x, y2: y1 + 14, stroke: PINK, 'stroke-width': 2 }, svg); sv('line', { x1: x, y1: y2 - 14, x2: x, y2, stroke: PINK, 'stroke-width': 2 }, svg);
+    sv('line', { x1: x, y1: y2 - 14, x2: on ? x : x + 16, y2: y1 + 14, stroke: on ? ACC : PINK, 'stroke-width': on ? 3 : 2 }, svg);
+    sv('circle', { cx: x, cy: y1 + 14, r: 3, fill: PINK }, svg); sv('circle', { cx: x, cy: y2 - 14, r: 3, fill: PINK }, svg);
+    sv('text', { x: x - 10, y: (y1 + y2) / 2 + 4, 'text-anchor': 'end', 'font-size': 12, fill: on ? ACC : GREY }, svg, label);
+  };
+  function state() {
+    const on = en > 0, s1 = on && in1, s3 = on && !in1, s2 = on && in2, s4 = on && !in2;
+    const dir = !on ? 0 : in1 && !in2 ? 1 : !in1 && in2 ? -1 : 0;
+    const mode = !on ? 'coast' : dir ? (dir > 0 ? 'fwd' : 'rev') : 'brake';
+    return { s1, s2, s3, s4, dir, mode };
+  }
+  function draw(now) {
+    const S = state(), dt = Math.min(.05, (now - last) / 1000); last = now; ang += S.dir * (en / 255) * dt * 540;
+    svg.innerHTML = ''; sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
+    const L = 210, Rx = 430, T = 40, Bm = 250, My = 145;
+    sv('line', { x1: 80, y1: T, x2: Rx, y2: T, stroke: S.dir ? ACC : PINK, 'stroke-width': 2 }, svg); sv('line', { x1: 80, y1: Bm, x2: Rx, y2: Bm, stroke: S.dir ? ACC : PINK, 'stroke-width': 2 }, svg);
+    sv('line', { x1: 80, y1: T, x2: 80, y2: 125, stroke: PINK, 'stroke-width': 2 }, svg); sv('line', { x1: 80, y1: 165, x2: 80, y2: Bm, stroke: PINK, 'stroke-width': 2 }, svg);
+    sv('line', { x1: 62, y1: 125, x2: 98, y2: 125, stroke: PINK, 'stroke-width': 3 }, svg); sv('line', { x1: 70, y1: 165, x2: 90, y2: 165, stroke: PINK, 'stroke-width': 3 }, svg);
+    sv('text', { x: 104, y: 129, 'font-size': 12, fill: PINK }, svg, '+ 電池'); sv('text', { x: 104, y: 170, 'font-size': 12, fill: PINK }, svg, '−');
+    sw(L, T, My, S.s1, 'S1'); sw(L, My, Bm, S.s3, 'S3'); sw(Rx, T, My, S.s2, 'S2'); sw(Rx, My, Bm, S.s4, 'S4');
+    sv('line', { x1: L, y1: My, x2: 290, y2: My, stroke: S.dir ? ACC : PINK, 'stroke-width': S.dir ? 3 : 2 }, svg); sv('line', { x1: 350, y1: My, x2: Rx, y2: My, stroke: S.dir ? ACC : PINK, 'stroke-width': S.dir ? 3 : 2 }, svg);
+    sv('circle', { cx: 320, cy: My, r: 30, fill: '#f6f3ec', stroke: PINK, 'stroke-width': 2 }, svg);
+    const g = sv('g', { transform: `rotate(${ang} 320 ${My})` }, svg); sv('line', { x1: 320, y1: My - 22, x2: 320, y2: My + 22, stroke: PINK, 'stroke-width': 3 }, g); sv('line', { x1: 298, y1: My, x2: 342, y2: My, stroke: PINK, 'stroke-width': 3 }, g);
+    sv('text', { x: 320, y: My + 52, 'text-anchor': 'middle', 'font-size': 12, fill: PINK }, svg, S.dir > 0 ? '馬達 正轉 ↻' : S.dir < 0 ? '馬達 反轉 ↺' : S.mode === 'brake' ? '煞車 brake' : '停（滑行）coast');
+    if (S.dir) { const ax = S.dir > 0 ? 255 : 385; sv('text', { x: ax, y: My - 8, 'text-anchor': 'middle', 'font-size': 16, fill: ACC }, svg, S.dir > 0 ? '→' : '←'); }
+    sv('text', { x: 470, y: 72, 'font-size': 11, fill: GREY }, svg, 'IN1 控制左邊 S1／S3'); sv('text', { x: 470, y: 88, 'font-size': 11, fill: GREY }, svg, 'IN2 控制右邊 S2／S4'); sv('text', { x: 470, y: 104, 'font-size': 11, fill: GREY }, svg, 'ENA 控制全部開關');
+    const X0 = 80, W = 520, per = 65, duty = en / 255; let dpath = `M${X0} 316`;
+    for (let x = X0; x < X0 + W; x += per) { const hi = per * duty; dpath += hi > 0 ? ` V290 H${x + hi} V316 H${x + per}` : ` H${x + per}`; }
+    sv('text', { x: 20, y: 308, 'font-size': 12, fill: PINK }, svg, 'ENA'); sv('path', { d: dpath, fill: 'none', stroke: ACC, 'stroke-width': 2 }, svg);
+    sv('text', { x: 600, y: 284, 'text-anchor': 'end', 'font-size': 11, fill: ACC }, svg, `PWM ${en} / 255 = ${Math.round(duty * 100)}%`);
+  }
+  function text() {
+    const S = state();
+    $('#hbIn1').textContent = 'IN1 ' + (in1 ? 'HIGH' : 'LOW'); $('#hbIn1').setAttribute('aria-pressed', !!in1);
+    $('#hbIn2').textContent = 'IN2 ' + (in2 ? 'HIGH' : 'LOW'); $('#hbIn2').setAttribute('aria-pressed', !!in2);
+    $('#hbEnv').textContent = en;
+    const rows = [['1', '0', '正轉', 'forward', 'fwd'], ['0', '1', '反轉', 'reverse', 'rev'], ['0', '0', '煞車', 'brake', 'b00'], ['1', '1', '煞車', 'brake', 'b11']];
+    const cur = S.mode === 'brake' ? (in1 ? 'b11' : 'b00') : S.mode;
+    $('#hbT').innerHTML = `四個開關排成「H」，馬達在中間的橫線上。<b>S1、S4</b> 一起接通，電流由左往右流過馬達，就正轉；<b>S2、S3</b> 接通，電流反過來，就反轉。ENA 是總開關，用 PWM 一秒開關很多次：開的時間越長，平均電壓越高、轉得越快。<small>Four switches form an H with the motor on the crossbar. S1 and S4 together send current left to right: forward. S2 and S3 send it back: reverse. ENA is the master switch, flicked on and off many times a second by PWM: the longer it is on, the higher the average voltage and the faster the motor.</small>
+      <table><thead><tr><th>IN1</th><th>IN2</th><th>ENA &gt; 0</th></tr></thead><tbody>${rows.map(r => `<tr class="${cur === r[4] && en > 0 ? 'cur' : ''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]} ${r[3]}</td></tr>`).join('')}<tr class="${en === 0 ? 'cur' : ''}"><td>—</td><td>—</td><td>ENA = 0：停（滑行）coast</td></tr></tbody></table>
+      <small>程式裡的 <code>drive(0, 0)</code> 讓 ENA 變 0，所以車是滑行停下，不是急煞。 In the sketch, drive(0, 0) sets ENA to 0, so the car coasts to a stop rather than braking.</small>`;
+  }
+  $('#hbIn1').addEventListener('click', () => { in1 ^= 1; text(); }); $('#hbIn2').addEventListener('click', () => { in2 ^= 1; text(); });
+  $('#hbEn').addEventListener('input', e => { en = +e.target.value; text(); });
+  text(); let vis = false; new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(svg);
+  (function loop(now) { if (vis) draw(now); requestAnimationFrame(loop); })(performance.now()); draw(performance.now());
+})();
+/* 3. weighted average */
+(function () {
+  const svg = $('#waSvg'), slider = $('#waX'); let x = .6;
+  const U = 92, C = 320, half = 1.27 / 2, spot = .35;
+  const cover = i => { const a = Math.max(i - spot, x - half), b = Math.min(i + spot, x + half); return clamp((b - a) / (2 * spot), 0, 1); };
+  function draw() {
+    const d = [-2, -1, 0, 1, 2].map(cover), sum = d.reduce((p, v) => p + v, 0), ws = d.reduce((p, v, k) => p + v * (k - 2), 0), best = Math.max(...d);
+    const lost = best < .35, e = lost ? null : ws / sum;
+    svg.innerHTML = ''; sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
+    sv('rect', { x: 20, y: 18, width: 600, height: 70, fill: '#f4f0e6', stroke: '#cfc5b1' }, svg);
+    sv('rect', { x: C + (x - half) * U, y: 18, width: 1.27 * U, height: 70, fill: '#1c1c1e' }, svg);
+    sv('text', { x: 26, y: 34, 'font-size': 11, fill: GREY }, svg, '地板與黑線（從上往下看）');
+    d.forEach((v, k) => { const px = C + (k - 2) * U;
+      sv('circle', { cx: px, cy: 53, r: spot * U, fill: 'none', stroke: ACC, 'stroke-width': 2 }, svg);
+      sv('rect', { x: px - 22, y: 190 - 80 * v, width: 44, height: 80 * v, fill: ACC, opacity: .85 }, svg);
+      sv('line', { x1: px - 26, y1: 190, x2: px + 26, y2: 190, stroke: PINK }, svg);
+      sv('text', { x: px, y: 182 - 80 * v, 'text-anchor': 'middle', 'font-size': 12, fill: PINK }, svg, v.toFixed(2));
+      sv('text', { x: px, y: 208, 'text-anchor': 'middle', 'font-size': 12, fill: GREY }, svg, `位置 ${k - 2 > 0 ? '+' : ''}${k - 2}`);
+      sv('text', { x: px, y: 224, 'text-anchor': 'middle', 'font-size': 11, fill: GREY }, svg, `${v.toFixed(2)}×${k - 2}`); });
+    sv('text', { x: 26, y: 112, 'font-size': 11, fill: GREY }, svg, '每顆看到多少黑（0 到 1）');
+    sv('line', { x1: C - 2.5 * U, y1: 270, x2: C + 2.5 * U, y2: 270, stroke: PINK, 'stroke-width': 1.5 }, svg);
+    for (let k = -2; k <= 2; k++) { sv('line', { x1: C + k * U, y1: 264, x2: C + k * U, y2: 276, stroke: PINK }, svg); }
+    sv('text', { x: C, y: 296, 'text-anchor': 'middle', 'font-size': 11, fill: GREY }, svg, '線在哪裡 e：−2 偏左 … 0 正中 … +2 偏右');
+    if (lost) sv('text', { x: C, y: 258, 'text-anchor': 'middle', 'font-size': 14, fill: ACC }, svg, '脫線 lost：往最後看到的那邊找');
+    else { const ex = C + e * U; sv('path', { d: `M${ex} 268 l-8 -16 h16 z`, fill: ACC }, svg); sv('text', { x: ex, y: 246, 'text-anchor': 'middle', 'font-size': 13, fill: ACC }, svg, `e = ${e.toFixed(2)}`);
+      sv('text', { x: 600, y: 320, 'text-anchor': 'end', 'font-size': 12, fill: PINK }, svg, Math.abs(e) < .15 ? '直走' : e > 0 ? '往右修正 →' : '← 往左修正'); }
+    $('#waXv').textContent = (x > 0 ? '+' : '') + x.toFixed(2);
+    $('#waT').innerHTML = lost
+      ? `五顆都幾乎看不到黑（最大只有 ${best.toFixed(2)}，小於 0.35），程式判定<b>脫線</b>，往最後看到線的那一邊大轉。<small>None of the five sees enough black (best ${best.toFixed(2)} &lt; 0.35), so the sketch calls it lost and steers hard toward the side it was last seen.</small>`
+      : `每顆感測器先換成 0 到 1（看到多少黑），再乘上自己的位置：<br><code>e = Σ(d × 位置) ÷ Σd = ${ws.toFixed(2)} ÷ ${sum.toFixed(2)} = ${e.toFixed(2)}</code><br>就像蹺蹺板：看到越多線的那一邊，平均點就往那邊移。第 3 階再用 <code>turn = Kp × e = 60 × ${e.toFixed(2)} = ${Math.round(60 * e)}</code> 決定兩輪的速度差。<small>Each sensor becomes 0 to 1 (how much black it sees) and is multiplied by its own position; the sum divided by the total gives where the line is. Like a seesaw, the average shifts toward the side that sees more line. Stage 3 then turns by Kp × e = 60 × ${e.toFixed(2)} = ${Math.round(60 * e)}.</small>`;
+  }
+  slider.addEventListener('input', () => { x = +slider.value; draw(); });
+  let drag = false; const toX = ev => { const r = svg.getBoundingClientRect(); return clamp(((ev.clientX - r.left) / r.width * 640 - C) / U, -3, 3); };
+  svg.addEventListener('pointerdown', ev => { drag = true; try { svg.setPointerCapture(ev.pointerId); } catch (_) {} x = toX(ev); slider.value = x; draw(); });
+  svg.addEventListener('pointermove', ev => { if (!drag) return; x = toX(ev); slider.value = x; draw(); });
+  svg.addEventListener('pointerup', () => { drag = false; });
+  draw();
+})();
+/* 4. IR sensor */
+(function () {
+  const svg = $('#irSvg'); let t = 0, h = 3;
+  const read = (tt, hh) => { const k = Math.exp(-(hh - 2.5) / 7), r = 1 - .92 * tt; return Math.round(clamp(1000 - 910 * r * Math.min(1, k), 0, 1023)); };
+  function draw() {
+    const v = read(t, h), lo = read(0, h), hi = read(1, h), fb = hi - lo < 200, LO = fb ? 100 : lo, HI = fb ? 900 : hi, d = clamp((v - LO) / Math.max(HI - LO, 1), 0, 1), bit = v > 500 ? 1 : 0;
+    svg.innerHTML = ''; sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
+    const g = Math.round(244 - 216 * t), col = `rgb(${g},${g - 4},${g - 12})`, Y = 268, by = Y - h * 12;
+    sv('rect', { x: 20, y: Y, width: 330, height: 26, fill: col, stroke: '#cfc5b1' }, svg);
+    sv('text', { x: 26, y: Y + 44, 'font-size': 11, fill: GREY }, svg, '地面（側面看）');
+    sv('rect', { x: 90, y: by - 70, width: 190, height: 52, fill: '#1f4c9e', rx: 3 }, svg);
+    sv('text', { x: 185, y: by - 40, 'text-anchor': 'middle', 'font-size': 12, fill: '#fff' }, svg, 'TCRT5000');
+    sv('rect', { x: 140, y: by - 18, width: 18, height: 18, fill: '#7fb0e0', stroke: PINK }, svg); sv('rect', { x: 212, y: by - 18, width: 18, height: 18, fill: '#2b2a27', stroke: PINK }, svg);
+    sv('text', { x: 149, y: by - 78, 'text-anchor': 'middle', 'font-size': 11, fill: PINK }, svg, '發射 IR'); sv('text', { x: 221, y: by - 78, 'text-anchor': 'middle', 'font-size': 11, fill: PINK }, svg, '接收');
+    const k = Math.min(1, Math.exp(-(h - 2.5) / 7)), ref = (1 - .92 * t) * k;
+    sv('line', { x1: 149, y1: by, x2: 185, y2: Y, stroke: ACC, 'stroke-width': 3 }, svg);
+    sv('line', { x1: 185, y1: Y, x2: 221, y2: by, stroke: ACC, 'stroke-width': .6 + 4 * ref, opacity: .15 + .85 * ref }, svg);
+    sv('line', { x1: 300, y1: by, x2: 300, y2: Y, stroke: GREY }, svg); sv('text', { x: 306, y: (by + Y) / 2 + 4, 'font-size': 11, fill: GREY }, svg, `${h} mm`);
+    // gauge
+    const GX = 400, GT = 30, GB = 290, gy = val => GB - (GB - GT) * val / 1023;
+    sv('rect', { x: GX, y: GT, width: 34, height: GB - GT, fill: '#f4f0e6', stroke: '#cfc5b1' }, svg);
+    sv('rect', { x: GX, y: gy(v), width: 34, height: GB - gy(v), fill: ACC, opacity: .85 }, svg);
+    sv('line', { x1: GX - 8, y1: gy(500), x2: GX + 46, y2: gy(500), stroke: PINK, 'stroke-dasharray': '4 3' }, svg);
+    sv('text', { x: GX - 12, y: gy(500) + 4, 'text-anchor': 'end', 'font-size': 11, fill: PINK }, svg, '門檻 500');
+    sv('text', { x: GX + 17, y: GT - 10, 'text-anchor': 'middle', 'font-size': 11, fill: GREY }, svg, 'analogRead');
+    sv('text', { x: GX + 17, y: gy(v) - 6, 'text-anchor': 'middle', 'font-size': 13, fill: ACC }, svg, v);
+    for (const [val, lab] of [[LO, 'lo 白'], [HI, 'hi 黑']]) { sv('line', { x1: GX + 34, y1: gy(val), x2: GX + 56, y2: gy(val), stroke: GREY }, svg); sv('text', { x: GX + 60, y: gy(val) + 4, 'font-size': 11, fill: GREY }, svg, `${lab} ${val}`); }
+    sv('text', { x: 520, y: 60, 'font-size': 11, fill: GREY }, svg, '數位 digitalRead');
+    sv('rect', { x: 520, y: 70, width: 44, height: 44, fill: bit ? '#2b2a27' : '#f6f3ec', stroke: PINK }, svg);
+    sv('text', { x: 542, y: 99, 'text-anchor': 'middle', 'font-size': 20, fill: bit ? '#fff' : PINK }, svg, bit);
+    sv('text', { x: 520, y: 160, 'font-size': 11, fill: GREY }, svg, '類比換算 d（0 白～1 黑）');
+    sv('rect', { x: 520, y: 170, width: 100, height: 14, fill: '#f4f0e6', stroke: '#cfc5b1' }, svg); sv('rect', { x: 520, y: 170, width: 100 * d, height: 14, fill: ACC }, svg);
+    sv('text', { x: 520, y: 204, 'font-size': 13, fill: ACC }, svg, `d = ${d.toFixed(2)}`);
+    if (fb) sv('text', { x: 520, y: 226, 'font-size': 11, fill: ACC }, svg, '黑白差 < 200：用預設範圍');
+    $('#irTv').textContent = t < .15 ? '白 white' : t > .85 ? '黑 black' : '灰 grey'; $('#irHv').textContent = h + ' mm';
+    const whiteBad = read(0, h) > 500;
+    $('#irTx').innerHTML = `感測器底下有一顆紅外線 LED 和一顆接收器。白色地面把紅外線反射回來，接收器收到很多光，讀值就<b>低</b>；黑線把光吸掉，收到的少，讀值就<b>高</b>（這個模組的接法是這樣，有些模組相反）。數位輸出是拿讀值和門檻比：超過 500 就是 1，代表「看到線」。<br>${whiteBad ? `<b style="color:var(--accent)">離地 ${h} mm 太高了：連白色都讀到 ${read(0, h)}，超過門檻，車會以為到處都是線。</b>` : `現在離地 ${h} mm，白 ${lo}、黑 ${hi}，差距夠大。`}類比版本會先校正，記下每顆的白（lo）和黑（hi），再把讀值換成 0 到 1，所以高度、燈光不同也能比較。白線黑底的賽道，把 WHITE_LINE 設成 true，程式會把 0 和 1 對調。<small>Under the sensor sit an IR LED and a receiver. White floor reflects the light back, so the reading is low; a black line absorbs it, so the reading is high (on this module — some are the other way round). The digital output compares the reading with a threshold: over 500 is 1, line seen. Too high above the floor and even white reads over the threshold. The analog sketches calibrate first, keeping each sensor’s white (lo) and black (hi), then turn readings into 0 to 1. For white-on-black tracks, WHITE_LINE = true swaps 0 and 1.</small>`;
+  }
+  $('#irT').addEventListener('input', e => { t = +e.target.value; draw(); }); $('#irH').addEventListener('input', e => { h = +e.target.value; draw(); });
+  draw();
+})();
+/* 5. three digital sensors */
+(function () {
+  const svg = $('#dgSvg'), slider = $('#dgX'); let x = 0, last = 0, lv = 2;
+  const U = 92, C = 320, half = .95 / 2, spot = .35, spd = 150;
+  const sees = i => { const a = Math.max(i - spot, x - half), b = Math.min(i + spot, x + half); return (b - a) / (2 * spot) > .5 ? 1 : 0; };
+  function draw(update) {
+    const l = sees(-1), c = sees(0), r = sees(1);
+    let br, L, Rw;
+    if (l) { br = 0; L = spd / 4; Rw = spd; if (update) last = -1; }
+    else if (r) { br = 1; L = spd; Rw = spd / 4; if (update) last = 1; }
+    else if (c) { br = 2; L = spd; Rw = spd; if (update) last = 0; }
+    else if (lv === 1) { br = 3; L = 0; Rw = 0; }
+    else if (last < 0) { br = 4; L = -spd / 2; Rw = spd / 2; }
+    else if (last > 0) { br = 5; L = spd / 2; Rw = -spd / 2; }
+    else { br = 6; L = spd * .8; Rw = spd * .8; }
+    svg.innerHTML = ''; sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
+    sv('rect', { x: 20, y: 18, width: 600, height: 70, fill: '#f4f0e6', stroke: '#cfc5b1' }, svg);
+    sv('rect', { x: C + (x - half) * U, y: 18, width: .95 * U, height: 70, fill: '#1c1c1e' }, svg);
+    sv('text', { x: 22, y: 114, 'font-size': 11, fill: GREY }, svg, '上圖可拖拉 drag');
+    [l, c, r].forEach((bt, k) => { const px = C + (k - 1) * U; sv('circle', { cx: px, cy: 53, r: spot * U, fill: 'none', stroke: ACC, 'stroke-width': 2 }, svg);
+      sv('rect', { x: px - 15, y: 96, width: 30, height: 26, fill: bt ? '#2b2a27' : '#f6f3ec', stroke: PINK }, svg);
+      sv('text', { x: px, y: 115, 'text-anchor': 'middle', 'font-size': 15, fill: bt ? '#fff' : PINK }, svg, bt); });
+    const code = ['if (l)      → 左慢右快，往左修', 'else if (r) → 左快右慢，往右修', 'else if (c) → 直走', 'else        → 停車（第 1 階）', 'else if (last < 0) → 原地左轉找線', 'else if (last > 0) → 原地右轉找線', 'else        → 直走過斷線'];
+    code.forEach((t, k) => { if (lv === 1 && k > 3) return; if (lv === 2 && k === 3) return; const yy = 150 + (lv === 2 && k > 3 ? k - 1 : k) * 24;
+      if (k === br) sv('rect', { x: 20, y: yy - 16, width: 380, height: 22, fill: ACC, opacity: .9 }, svg);
+      sv('text', { x: 28, y: yy, 'font-size': 12.5, 'font-family': 'IBM Plex Mono, monospace', fill: k === br ? '#fff' : PINK }, svg, t); });
+    if (lv === 2) sv('text', { x: 28, y: 312, 'font-size': 12, fill: GREY }, svg, `記憶 last = ${last}（${last < 0 ? '最後在左' : last > 0 ? '最後在右' : '最後在中間'}）`);
+    const wheel = (wx, val, lab) => { const len = val / spd * 70, y0 = 230;
+      sv('rect', { x: wx - 14, y: 160, width: 28, height: 140, fill: '#f6f3ec', stroke: '#cfc5b1' }, svg);
+      if (Math.abs(len) > 1) { sv('line', { x1: wx, y1: y0, x2: wx, y2: y0 - len, stroke: ACC, 'stroke-width': 6 }, svg); sv('path', { d: len > 0 ? `M${wx - 9} ${y0 - len + 2} L${wx} ${y0 - len - 10} L${wx + 9} ${y0 - len + 2}z` : `M${wx - 9} ${y0 - len - 2} L${wx} ${y0 - len + 10} L${wx + 9} ${y0 - len - 2}z`, fill: ACC }, svg); }
+      sv('text', { x: wx, y: 152, 'text-anchor': 'middle', 'font-size': 12, fill: PINK }, svg, `${lab} ${Math.round(val)}`); };
+    wheel(480, L, '左輪'); wheel(580, Rw, '右輪');
+    $('#dgXv').textContent = (x > 0 ? '+' : '') + x.toFixed(2);
+    $('#dgL1').setAttribute('aria-pressed', lv === 1); $('#dgL2').setAttribute('aria-pressed', lv === 2);
+    const none = !l && !c && !r;
+    $('#dgTx').innerHTML = `if／else if 由上往下檢查，<b>第一個成立的就執行，後面的不看</b>。所以 l 和 c 同時是 1 時，車會往左修，不是直走。${none ? (lv === 1 ? '<br><b style="color:var(--accent)">三顆都是 0：第 1 階沒有記憶，只能停車。</b>' : `<br><b style="color:var(--accent)">三顆都是 0：第 2 階記得線最後在${last < 0 ? '左邊，就原地左轉' : last > 0 ? '右邊，就原地右轉' : '中間，多半是斷線，就直走'}。</b>`) : ''}<small>if / else if is checked top to bottom: the first true branch runs and the rest are skipped, so with l and c both 1 the car steers left rather than going straight. Note the spots between sensors where none sees the line — that is where stage 1 stops and stage 2 uses its memory, last.</small>`;
+  }
+  slider.addEventListener('input', () => { x = +slider.value; draw(true); });
+  $('#dgL1').addEventListener('click', () => { lv = 1; draw(true); }); $('#dgL2').addEventListener('click', () => { lv = 2; draw(true); });
+  let drag = false; const toX = ev => { const r = svg.getBoundingClientRect(); return clamp(((ev.clientX - r.left) / r.width * 640 - C) / U, -2.6, 2.6); };
+  svg.addEventListener('pointerdown', ev => { const r = svg.getBoundingClientRect(); if ((ev.clientY - r.top) / r.height * 330 > 130) return; drag = true; try { svg.setPointerCapture(ev.pointerId); } catch (_) {} x = toX(ev); slider.value = x; draw(true); });
+  svg.addEventListener('pointermove', ev => { if (!drag) return; x = toX(ev); slider.value = x; draw(true); });
+  svg.addEventListener('pointerup', () => { drag = false; });
+  draw(true);
+})();
+/* 6. P vs PD */
+(function () {
+  const svg = $('#pdSvg'); let Kp = 60, Kd = 300, t0 = performance.now();
+  const T = 4, DT = .01, V = 150 / 255 * .5;
+  function sim(kp, kd) {
+    let y = .04, th = 0, w = 0, lastE = 0, x = 0; const out = [];
+    for (let k = 0; k <= T / DT; k++) {
+      out.push([x, y]);
+      const e = clamp((y + .12 * Math.sin(th)) / .02, -3, 3), d = Math.abs(e) > 2 || Math.abs(lastE) > 2 ? 0 : e - lastE;
+      const turn = clamp(kp * e + kd * d, -150, 150), wt = -(2 * turn / 255 * .5) / .3;
+      w += (wt - w) * DT / .4; th += w * DT; x += V * Math.cos(th) * DT; y += V * Math.sin(th) * DT; lastE = e;
+    }
+    return out;
+  }
+  let P, PD;
+  const X0 = 30, SX = 600 / (V * T), CY = 130, SY = 1800; // 1 cm = 18 px
+  const path = a => a.map((p, i) => `${i ? 'L' : 'M'}${(X0 + p[0] * SX).toFixed(1)} ${(CY - p[1] * SY).toFixed(1)}`).join('');
+  const stats = a => { let over = 0, late = 0; a.forEach((p, i) => { if (p[1] < 0) over = Math.max(over, -p[1]); if (i > 250) late = Math.max(late, Math.abs(p[1])); }); return [over * 100, late * 100]; };
+  function compute() {
+    P = sim(Kp, 0); PD = sim(Kp, Kd);
+    const [o1, l1] = stats(P), [o2, l2] = stats(PD);
+    $('#pdKpv').textContent = Kp; $('#pdKdv').textContent = Kd;
+    $('#pdTx').innerHTML = `車子從線的左邊 4 cm 出發。只用 P（灰色虛線）時，偏越多轉越多，但車子有慣性、馬達也要時間反應，等感測器看到回到線上時已經轉過頭，就衝到另一邊，一直左右擺。加上 D（紅色）之後，程式看的是「偏移量變得多快」：快要回到線上時 e 正在快速變小，D 就先往反方向煞，擺動很快消失。<br>現在：只有 P 衝過頭 <b>${o1.toFixed(1)} cm</b>，2.5 秒後仍擺 ${l1.toFixed(1)} cm；PD 衝過頭 <b>${o2.toFixed(1)} cm</b>，之後擺 ${l2.toFixed(1)} cm。<small>The car starts 4 cm left of the line. With P alone (grey dashes) it turns harder the further off it is, but the car has momentum and the motors take time to respond, so it overshoots and weaves. Adding D (red) reacts to how fast the error is changing, braking before it reaches the line, so the weave dies out. A simple model: 0.29 m/s, sensors 12 cm ahead, about 0.4 s motor lag. Try Kp 200 with Kd 0, then raise Kd.</small>`;
+  }
+  function draw(now) {
+    svg.innerHTML = ''; sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
+    sv('rect', { x: X0, y: CY - 17, width: 600, height: 34, fill: '#1c1c1e', opacity: .85 }, svg);
+    sv('text', { x: X0, y: 24, 'font-size': 11, fill: GREY }, svg, '從上往下看，車由左往右開（上下放大約 3.5 倍）');
+    sv('path', { d: path(P), fill: 'none', stroke: GREY, 'stroke-width': 2, 'stroke-dasharray': '6 4' }, svg);
+    sv('path', { d: path(PD), fill: 'none', stroke: ACC, 'stroke-width': 2.5 }, svg);
+    const f = reduceMotion ? 1 : Math.min(1, (now - t0) / 4000), i = Math.round(f * (PD.length - 1));
+    for (const [a, c] of [[P, GREY], [PD, ACC]]) { const p = a[Math.min(i, a.length - 1)]; sv('circle', { cx: X0 + p[0] * SX, cy: CY - p[1] * SY, r: 6, fill: c }, svg); }
+    sv('line', { x1: X0, y1: 250, x2: X0 + 30, y2: 250, stroke: GREY, 'stroke-width': 2, 'stroke-dasharray': '6 4' }, svg); sv('text', { x: X0 + 38, y: 254, 'font-size': 12, fill: PINK }, svg, `只有 P（Kp ${Kp}）`);
+    sv('line', { x1: X0, y1: 276, x2: X0 + 30, y2: 276, stroke: ACC, 'stroke-width': 2.5 }, svg); sv('text', { x: X0 + 38, y: 280, 'font-size': 12, fill: PINK }, svg, `P + D（Kp ${Kp}、Kd ${Kd}）`);
+    sv('text', { x: 620, y: 254, 'text-anchor': 'end', 'font-size': 11, fill: GREY }, svg, '線的上方 = 車在線左邊');
+    sv('text', { x: 620, y: 304, 'text-anchor': 'end', 'font-size': 11, fill: GREY }, svg, `${(f * T).toFixed(1)} s`);
+  }
+  $('#pdKp').addEventListener('input', e => { Kp = +e.target.value; compute(); t0 = performance.now() - 4000; });
+  $('#pdKd').addEventListener('input', e => { Kd = +e.target.value; compute(); t0 = performance.now() - 4000; });
+  $('#pdGo').addEventListener('click', () => { t0 = performance.now(); });
+  compute(); let vis = false; new IntersectionObserver(es => { if (es[0].isIntersecting && !vis) t0 = performance.now(); vis = es[0].isIntersecting; }).observe(svg);
+  (function loop(now) { if (vis) draw(now); requestAnimationFrame(loop); })(performance.now()); draw(performance.now());
+})();
+/* 7. junction counting */
+(function () {
+  const svg = $('#jcSvg'), slider = $('#jcP'); let pos = 0, playing = false, last = 0;
+  const MM = 1.2, VX = 150, LW = 19, YT = 18, YB = 312, J = [230, 110], ROUTE = 'SL', SP = 20, SPOT = 4;
+  const barY = p => YB - (YB - YT) * p;
+  const bits = y => [-2, -1, 0, 1, 2].map(k => { const sx = VX + k * SP * MM; const onV = Math.abs(sx - VX) < (LW / 2 + SPOT) * MM; const onH = J.some(j => Math.abs(y - j) < (LW / 2 + SPOT) * MM); return onV || onH ? 1 : 0; });
+  const STEPS = 400, cr = []; for (let k = 0; k <= STEPS; k++) cr.push(bits(barY(k / STEPS)).reduce((a, b) => a + b, 0) >= 4);
+  const loopsPerStep = (YB - YT) / MM / STEPS / 2.5; // 0.25 m/s, 10 ms → 2.5 mm per loop
+  function draw() {
+    const y = barY(pos), b = bits(y), cnt = b.reduce((a, c) => a + c, 0), cross = cnt >= 4, upto = Math.round(pos * STEPS);
+    let n = 0, raw = 0; for (let k = 0; k <= upto; k++) { if (cr[k] && (k === 0 || !cr[k - 1])) n++; if (cr[k]) raw += loopsPerStep; }
+    svg.innerHTML = ''; sv('rect', { x: 0, y: 0, width: 640, height: 330, fill: PAPER }, svg);
+    sv('rect', { x: 20, y: YT, width: 260, height: YB - YT, fill: '#f4f0e6', stroke: '#cfc5b1' }, svg);
+    sv('rect', { x: VX - LW / 2 * MM, y: YT, width: LW * MM, height: YB - YT, fill: '#1c1c1e' }, svg);
+    J.forEach((j, k) => { sv('rect', { x: 20, y: j - LW / 2 * MM, width: 260, height: LW * MM, fill: '#1c1c1e' }, svg); sv('text', { x: 274, y: j - 16, 'text-anchor': 'end', 'font-size': 11, fill: GREY }, svg, `路口 ${k + 1}：${ROUTE[k] === 'L' ? '左轉' : '直走'}`); });
+    sv('rect', { x: VX - 62, y: y - 6, width: 124, height: 120, fill: 'rgba(31,76,158,.18)', stroke: '#1f4c9e', rx: 6 }, svg);
+    b.forEach((v, k) => sv('circle', { cx: VX + (k - 2) * SP * MM, cy: y, r: 6, fill: v ? ACC : '#fff', stroke: PINK }, svg));
+    // timeline
+    const GX = 330, GW = 280, gy0 = 72, gy1 = 42;
+    sv('text', { x: GX, y: 20, 'font-size': 11, fill: GREY }, svg, 'cross（cnt ≥ 4）隨距離變化');
+    let dpath = ''; cr.forEach((c, k) => { const px = GX + GW * k / STEPS, py = c ? gy1 : gy0; dpath += (k ? 'L' : 'M') + px.toFixed(1) + ' ' + py; });
+    sv('path', { d: dpath, fill: 'none', stroke: PINK, 'stroke-width': 1.5 }, svg);
+    cr.forEach((c, k) => { if (c && k && !cr[k - 1]) sv('path', { d: `M${GX + GW * k / STEPS} ${gy1 - 4} l-5 -9 h10 z`, fill: ACC }, svg); });
+    sv('line', { x1: GX + GW * pos, y1: 26, x2: GX + GW * pos, y2: 80, stroke: ACC, 'stroke-dasharray': '3 2' }, svg);
+    sv('text', { x: GX, y: 108, 'font-size': 13, fill: PINK }, svg, `cnt = ${cnt}　cross = ${cross}`);
+    sv('text', { x: GX, y: 150, 'font-size': 12, fill: GREY }, svg, '有寫 if (cross && !wasCross)');
+    sv('text', { x: GX, y: 178, 'font-size': 22, fill: ACC }, svg, `路口 n = ${n}`);
+    sv('text', { x: GX, y: 222, 'font-size': 12, fill: GREY }, svg, '如果只寫 if (cross)：每 10 ms 算一次');
+    sv('text', { x: GX, y: 250, 'font-size': 22, fill: PINK }, svg, `會數成 ${Math.round(raw)} 次`);
+    sv('text', { x: GX, y: 290, 'font-size': 11, fill: GREY }, svg, '▲ = 剛進路口（上升邊緣）');
+    $('#jcPv').textContent = Math.round(pos * (YB - YT) / MM) + ' mm';
+    $('#jcTx').innerHTML = `5 顆裡有 4 顆以上同時看到線，就是路口（cross = true）。但車經過一條 19 mm 寬的橫線要好幾十毫秒，loop() 每 10 ms 跑一次，所以 cross 會<b>連續好幾次</b>都是 true。只在「上一次不是、這一次是」的那一下（上升邊緣）才算，所以要記住上一次的狀態 wasCross。<small>Four or more of five sensors on the line means a junction. Crossing a 19 mm line takes tens of milliseconds, and loop() runs every 10 ms, so cross stays true for several loops in a row. Count only the moment it changes from false to true — the rising edge — which is why the sketch remembers wasCross.</small>`;
+  }
+  slider.addEventListener('input', () => { pos = +slider.value; playing = false; $('#jcGo').textContent = '播放 Play'; draw(); });
+  $('#jcGo').addEventListener('click', () => { playing = !playing; if (playing && pos >= 1) pos = 0; $('#jcGo').textContent = playing ? '暫停 Pause' : '播放 Play'; last = performance.now(); });
+  (function loop(now) { if (playing) { pos = Math.min(1, pos + (now - last) / 6000); slider.value = pos; draw(); if (pos >= 1) { playing = false; $('#jcGo').textContent = '播放 Play'; } } last = now; requestAnimationFrame(loop); })(performance.now());
+  draw();
+})();
 $('#codeTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showCode(b.dataset.code); });
 showCode('avoid');
 $('#cp').addEventListener('click', () => {
@@ -1014,7 +1483,7 @@ const st = { x: START.x, z: START.z, th: START.th, mode: 'man', pwm: 180, servo:
 let view = 'asm', cur = 0, stepStart = performance.now(), ledMan = false;
 /* line following */
 let task = 'avoid', track = 0, level = 1, nSens = 3, react = 'wait', obsOn = true, Kp = 60, Kd = 300, route = 'SLSR';
-const LS = { a: [], d: [], lo: [], hi: [], cal: 0, last: 0, lastE: 0, e: 0, wait: false, u: 0, th0: 0, hist: [] };
+const LS = { a: [], d: [], lo: [], hi: [], cal: 0, last: 0, lastE: 0, e: 0, wait: false, u: 0, th0: 0, hist: [], br: '', turn: 0, cmd: [0, 0] };
 const ser = $('#ser'), lines = [];
 function log(s) { lines.push(`${(performance.now() / 1000).toFixed(1).padStart(6)}  ${s}`); if (lines.length > 160) lines.shift(); ser.textContent = lines.join('\n'); ser.scrollTop = ser.scrollHeight; }
 const fmt = d => d >= 400 ? 'out of range' : d + ' cm';
@@ -1103,13 +1572,13 @@ function lineCtl(dt) {
   }
   if (level <= 2 || level === 5) {
     const Lh = n === 5 ? (LS.d[0] || LS.d[1]) : LS.d[0], Rh = n === 5 ? (LS.d[3] || LS.d[4]) : LS.d[2], Cc = LS.d[mid];
-    if (Lh) { LS.last = -1; return [b / 4, b]; }
-    if (Rh) { LS.last = 1; return [b, b / 4]; }
-    if (Cc) { LS.last = 0; return [b, b]; }
-    if (level === 1) return [0, 0];
-    if (LS.last < 0) return [-b / 2, b / 2];
-    if (LS.last > 0) return [b / 2, -b / 2];
-    return [b * .8, b * .8];
+    if (Lh) { LS.last = -1; LS.br = 'L'; return [b / 4, b]; }
+    if (Rh) { LS.last = 1; LS.br = 'R'; return [b, b / 4]; }
+    if (Cc) { LS.last = 0; LS.br = 'C'; return [b, b]; }
+    if (level === 1) { LS.br = 'stop'; return [0, 0]; }
+    if (LS.last < 0) { LS.br = 'mL'; return [-b / 2, b / 2]; }
+    if (LS.last > 0) { LS.br = 'mR'; return [b / 2, -b / 2]; }
+    LS.br = 'mS'; return [b * .8, b * .8];
   }
   let sum = 0, ws = 0, best = 0;
   const white = isWhite();
@@ -1117,8 +1586,8 @@ function lineCtl(dt) {
   const e = best < .35 ? (LS.lastE > 0 ? mid + 1 : -(mid + 1)) : ws / sum;
   const de = Math.abs(e) > mid || Math.abs(LS.lastE) > mid ? 0 : (e - LS.lastE) * (.01 / Math.max(dt, .001));   /* no D kick when the line is lost or just found */
   const turn = Kp * e + (level === 4 ? Kd * de : 0);
-  LS.lastE = e; LS.e = e;
-  return [clamp(b + turn, -255, 255), clamp(b - turn, -255, 255)];
+  LS.lastE = e; LS.e = e; LS.turn = turn; LS.cmd = [clamp(b + turn, -255, 255), clamp(b - turn, -255, 255)];
+  return LS.cmd;
 }
 function lineAuto(dt) {
   const b = st.pwm;
@@ -1312,6 +1781,57 @@ const io = new IntersectionObserver(es => { appVisible = es[0].isIntersecting; }
 
 /* ================= loop ================= */
 const MN = { man: 'manual', auto: 'auto', stop: 'stop' };
+function liveLines() {
+  const A = st.mode === 'auto', L = [], add = (t, on, v) => L.push([t, !!on, v || '']);
+  if (!A) add(st.mode === 'man' ? '// 手動：你在開，程式沒有在控制 (manual)' : '// 停止：按「自動」讓程式開車 (stopped)', false);
+  if (task === 'avoid') {
+    const s = F.s, after = ['lookR', 'ctr', 'turn'];
+    add('long d = readCm();', A && s === 'fwd', fmt(st.dist));
+    add('if (d > SAFE) {', A && s === 'fwd', A && s === 'fwd' ? `${st.dist} > 25 ✓` : '');
+    add('  drive(spd, spd);              // 前進', A && s === 'fwd');
+    add('} else {', A && s !== 'fwd');
+    add('  drive(0, 0);                  // 停車', A && s === 'stop');
+    add('  drive(-spd, -spd);            // 後退', A && s === 'back');
+    add('  long L = look(150);           // 往左看', A && s === 'lookL', A && s === 'lookL' ? fmt(st.dist) : A && after.includes(s) ? `L = ${fmt(F.L)}` : '');
+    add('  long R = look(30);            // 往右看', A && s === 'lookR', A && s === 'lookR' ? fmt(st.dist) : A && (s === 'ctr' || s === 'turn') ? `R = ${fmt(F.R)}` : '');
+    add('  if (L > R) drive(-spd, spd);  // 左轉', A && s === 'turn' && F.dir > 0, A && (s === 'ctr' || s === 'turn') ? `${F.L} > ${F.R} ${F.L > F.R ? '✓' : '✗'}` : '');
+    add('  else       drive(spd, -spd);  // 右轉', A && s === 'turn' && F.dir < 0);
+    add('}');
+    return L;
+  }
+  if (task === 'both') {
+    add('if (readCm() < 20) {', A && (LS.wait || LS.u), fmt(st.dist));
+    add(react === 'wait' ? '  while (readCm() < 25) delay(50); // 等待' : '  掉頭，轉到中間那顆再看到線     // U-turn', A && (LS.wait || LS.u));
+    add('}');
+  }
+  if (level === 3 || level === 4) {
+    const cal = LS.cal > 0;
+    add('calibrate();                     // 開機校正', A && cal, A && cal ? '左右掃描中…' : '');
+    add('float e = readLine();', A && !cal && !LS.wait && !LS.u, `e = ${LS.e.toFixed(2)}`);
+    if (level === 3) add('float turn = Kp * e;', A && !cal && !LS.wait && !LS.u, `${Kp} × ${LS.e.toFixed(2)} = ${Math.round(LS.turn)}`);
+    else add('float turn = Kp * e + Kd * d;', A && !cal && !LS.wait && !LS.u, (() => { const p = Math.round(Kp * LS.e), q = Math.round(LS.turn - Kp * LS.e); return `${p} ${q < 0 ? '−' : '+'} ${Math.abs(q)} = ${Math.round(LS.turn)}`; })());
+    add('drive(base + turn, base - turn);', A && !cal && !LS.wait && !LS.u, `左 ${Math.round(LS.cmd[0])} · 右 ${Math.round(LS.cmd[1])}`);
+    return L;
+  }
+  const n = LS.d.length, mid = n >> 1, Lh = n === 5 ? (LS.d[0] || LS.d[1]) : LS.d[0], Rh = n === 5 ? (LS.d[3] || LS.d[4]) : LS.d[n - 1], Cc = LS.d[mid];
+  const go = A && !LS.act && !LS.wait && !LS.u;
+  if (level === 5) {
+    add('cnt = 看到線的顆數; cross = cnt >= 4;', A, `cnt = ${LS.d.reduce((p, v) => p + v, 0)}`);
+    add('if (cross && !wasCross) → 照路線走', A && !!LS.act, LS.n ? `路口 ${LS.n}：${{ S: '直走', L: '左轉', R: '右轉' }[route[LS.n - 1] || 'S']}` : '');
+  }
+  add(n === 5 ? 'bool l = …, c = …, r = …;         // 讀感測器' : 'int l = …, c = …, r = …;          // 讀感測器', go, `l=${Lh ? 1 : 0} c=${Cc ? 1 : 0} r=${Rh ? 1 : 0}`);
+  add('if (l)      drive(spd / 4, spd);  // 左轉', go && LS.br === 'L');
+  add('else if (r) drive(spd, spd / 4);  // 右轉', go && LS.br === 'R');
+  add('else if (c) drive(spd, spd);      // 直走', go && LS.br === 'C');
+  if (level === 1) add('else        drive(0, 0);        // 停車', go && LS.br === 'stop');
+  else {
+    add('else if (last < 0) 原地左轉找線', go && LS.br === 'mL', go && /^m/.test(LS.br) ? `last = ${LS.last}` : '');
+    add('else if (last > 0) 原地右轉找線', go && LS.br === 'mR');
+    add('else 直走過斷線', go && LS.br === 'mS');
+  }
+  return L;
+}
+function renderLive() { $('#live').innerHTML = liveLines().map(([t, on, v]) => `<span class="ll${on ? ' on' : ''}">${esc(t.replace(/ {2,}\/\//, '  //'))}${v ? ` <em>▸ ${esc(v)}</em>` : ''}</span>`).join(''); }
 const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const qm = new THREE.Quaternion(), pm = new V3();
 let last = performance.now(), serT = 0, hudT = 0, wasBump = false, demoT = 0;
@@ -1373,7 +1893,8 @@ function frame(now) {
       $('#sv').textContent = (st.mode === 'auto' ? Math.round(st.servo) : $('#servo').value) + '°';
       if (lineT) { $('#hsens').innerHTML = LS.a.map((v, i) => `<i class="${LS.d[i] ? 'on' : ''}">${level <= 2 || level === 5 ? LS.d[i] : v}</i>`).join(''); }
       if (lineT && (level === 3 || level === 4)) { $('#ev').textContent = LS.e.toFixed(2); drawChart(); }
-      if (lineT && level === 5) $('#xn').textContent = `${LS.n || 0} / ${route.length || 0}`; }
+      if (lineT && level === 5) $('#xn').textContent = `${LS.n || 0} / ${route.length || 0}`;
+      if ($('#liveBox').open) renderLive(); }
   }
   MAT.led.emissiveIntensity = st.led ? 2.4 : 0; ledLight.intensity = st.led ? .6 : 0;
   st.bzT = Math.max(0, st.bzT - dt); MAT.buz.emissiveIntensity = (st.buz || st.bzT > 0) ? .8 : 0;
