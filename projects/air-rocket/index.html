@@ -76,6 +76,7 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
 .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .dots { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; }
 .dots button { font-size: 10.5px !important; }
+.dots .act { font: 400 9.5px var(--mono); letter-spacing: .08em; color: var(--ink-3); border-bottom: 1px solid var(--rule); padding-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dots button { border: 1px solid var(--rule); background: none; padding: 2px 0; min-height: 34px; font: 400 11px/1.2 var(--sans); color: var(--ink-3); cursor: pointer; }
 .dots button small { display: block; font: 400 9.5px var(--mono); }
 .dots button.done { background: var(--rule); color: var(--ink-2); }
@@ -152,6 +153,31 @@ details.more .in { padding: 0 10px 10px; }
   .hud { grid-template-columns: repeat(2, auto); font-size: 9.5px; } .hud b { font-size: 15px; }
   .gaugeov { min-width: 120px; } .gaugeov b { font-size: 15px; }
 }
+
+/* causal map beside the 3D view */
+.mapwrap { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; z-index: 4; background: #f6f4ef; border-left: 1px solid #c9c5ba; display: flex; flex-direction: column; color: #2b2a27; }
+.stage.withmap canvas { right: 50%; width: 50%; }
+.stage.withmap .tr { right: calc(50% + 10px); } .stage.withmap .hud { right: calc(50% + 10px); } .stage.withmap .phase { right: calc(50% + 10px); left: 10px; top: 54px; } .stage.withmap .pdesc small { display: none; } .stage.withmap .pchips span { font-size: 9px; }
+.stage.withmap .gaugeov { display: none; }
+.maphd { padding: 8px 12px 6px; font: 400 12px var(--sans); border-bottom: 1px solid #ddd8cd; } .maphd b { font: 500 14px var(--serif); letter-spacing: .08em; margin-right: 6px; } .maphd span { float: right; font: 400 10.5px var(--mono); color: #8b877e; padding-top: 2px; }
+.mapsc { flex: 1; overflow: auto; min-height: 0; } .mapsc svg { display: block; width: 100%; height: auto; min-width: 440px; }
+.mapinfo { border-top: 1px solid #ddd8cd; padding: 8px 12px; font: 400 12px/1.6 var(--sans); min-height: 58px; max-height: 34%; overflow: auto; background: #faf9f5; }
+#mapSvg .mh { font: 400 9.5px var(--mono); letter-spacing: .1em; fill: #8b877e; } #mapSvg .mg { font: 400 8.5px var(--mono); letter-spacing: .08em; fill: #a39d90; }
+#mapSvg .mn { cursor: pointer; transition: opacity .25s; } #mapSvg .mn rect { fill: #fff; stroke: #c9c5ba; stroke-width: 1; }
+#mapSvg .mn.par rect { fill: #faf9f5; } #mapSvg .mn.phy rect { fill: #fff; stroke: #8b877e; }
+#mapSvg .ml { font: 400 10.5px var(--sans); fill: #2b2a27; } #mapSvg .mv { font: 400 9px var(--mono); fill: #5f5b54; }
+#mapSvg .me { fill: none; stroke: #b9b3a6; stroke-width: 1.6; transition: opacity .25s, stroke .3s; } #mapSvg .mhit { fill: none; stroke: transparent; stroke-width: 9; cursor: pointer; }
+#mapSvg .dim { opacity: .12; } #mapSvg .me.dim { opacity: .06; }
+#mapSvg .me.hot { stroke: #c8452e; animation: flow 1.6s ease-out; stroke-dasharray: 6 4; }
+@keyframes flow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+#mapSvg .mn.up rect, #mapSvg .mn.dn rect { stroke: #c8452e; stroke-width: 1.6; animation: blink 1.4s ease-out; } #mapSvg .mn.up .mv, #mapSvg .mn.dn .mv { fill: #c8452e; }
+#mapSvg .mn.src rect { fill: #c8452e; stroke: #c8452e; } #mapSvg .mn.src .ml, #mapSvg .mn.src .mv { fill: #fff; }
+@keyframes blink { 0% { fill: #f6d6cd; } 100% { fill: #fff; } }
+#mapSvg .mn.var rect { fill: #c8452e; stroke: #c8452e; } #mapSvg .mn.var .ml, #mapSvg .mn.var .mv { fill: #fff; }
+#mapSvg .mn.resp rect { stroke: #c8452e; stroke-width: 2.4; }
+#mapSvg .mn.ctrl rect { fill: #e8e4da; stroke: #8b877e; stroke-dasharray: 3 2; } #mapSvg .mn.ctrl .mv { fill: #8b877e; }
+#mapSvg .mn.ph rect { stroke: #3b7fc4; stroke-width: 2; }
+@media (max-width: 860px) { .mapwrap { width: 100%; border-left: 0; } .stage.withmap canvas { visibility: hidden; } .stage.withmap .tr { right: 10px; } .stage.withmap .ov:not(.tr):not(.tl) { display: none; } .stage.withmap .tl { display: none; } .mapwrap { top: 46px; } .stage.withmap .tr { top: 8px; } }
 
 /* flight phases, phenomenon buttons */
 .phase { left: 175px; right: 10px; top: 54px; max-width: 620px; pointer-events: none; color: #2b2a27; }
@@ -276,11 +302,12 @@ footer.src p { margin: 0 0 1em; }
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
       <canvas id="cv" aria-label="3D 發射台"></canvas>
+      <div class="mapwrap" id="mapWrap" hidden><div class="maphd"><b>因果地圖</b> Causal map<span>參數 → 物理量 → 表現</span></div><div class="mapsc"><svg id="mapSvg" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="mapinfo" id="mapInfo"></div></div>
       <div id="tags" aria-hidden="true"></div>
       <div class="ov tl seg" role="group" aria-label="檢視">
         <button type="button" data-cut="0" aria-pressed="true">外觀<small>Look</small></button><button type="button" data-cut="1" aria-pressed="false">剖面<small>Cutaway</small></button><button type="button" id="home" aria-pressed="false">發射台<small>Pad</small></button>
       </div>
-      <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
+      <div class="ov tr seg"><button type="button" id="mapBtn" aria-pressed="false">地圖<small>Map</small></button><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
       <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
       <div class="ov gaugeov" id="gov"><span>儲氣罐 TANK</span> <b id="gpsi">0.0</b> psi<div class="bar"><i id="gbar" style="width:0"></i></div><span id="gsub">管內 TUBE 0.0 psi</span></div>
       <div class="ov count" id="count" hidden>3</div>
@@ -973,7 +1000,7 @@ const EXPS = [
 ];
 const STAGES_X = [{ zh: '回收', en: 'Chute' }, { zh: '飛控', en: 'FC' }, { zh: '實測', en: 'Field' }];
 const STAGES = [
-  { zh: '安全', en: 'Safety' }, { zh: '構件', en: 'Parts' }, { zh: '組裝', en: 'Build' }, { zh: 'SOP', en: 'Launch' }, { zh: '實驗', en: 'Lab' }, { zh: '設計', en: 'Design' }
+  { zh: '安全', en: 'Safety' }, { zh: '構件', en: 'Parts' }, { zh: '組裝', en: 'Build' }, { zh: 'SOP', en: 'Launch' }, { zh: '探究', en: 'Inquiry' }, { zh: '設計', en: 'Design' }
 ];
 STAGES.push(...STAGES_X); const LAST = STAGES.length - 1;
 const LOOP = [
@@ -993,11 +1020,11 @@ const pb = $('#pbody');
 function setCap(n, t) { $('#capn').textContent = n; $('#capt').textContent = t; }
 function setVisible(ids) { for (const k in groups) groups[k].visible = !ids || ids.includes(k); ROCK.visible = !ids || ids.includes('rocket'); applyCut(); }
 function renderDots() {
-  $('#dots').innerHTML = STAGES.map((s, i) => `<button type="button" data-st="${i}" class="${i < stageI ? 'done' : ''}" ${i === stageI ? 'aria-current="step"' : ''}>${i} ${esc(s.zh)}<small>${esc(s.en)}</small></button>`).join('');
+  $('#dots').innerHTML = [['認識 Learn', 4], ['探究 Inquire', 1], ['設計與驗證 Design & test', 4]].map(a => `<span class="act" style="grid-column:span ${a[1]}">${a[0]}</span>`).join('') + STAGES.map((s, i) => `<button type="button" data-st="${i}" class="${i < stageI ? 'done' : ''}" ${i === stageI ? 'aria-current="step"' : ''}>${i} ${esc(s.zh)}<small>${esc(s.en)}</small></button>`).join('');
 }
 let lastStage = -1, chuteInit = false;
 function render() {
-  if (stageI !== lastStage) { const from = lastStage; lastStage = stageI; if (stageI === 4) setCut(true); if (from === 4) setCut(false); if (stageI === 6 && !chuteInit) { chuteInit = true; P.chuteOn = true; } if (stageI >= 5 || from === 3 || stageI === 3) { st.anim = null; buildRocket(); placeRocketOnPad(); if (stageI !== 3) padView(); } }
+  if (stageI !== lastStage) { const from = lastStage; lastStage = stageI; if (stageI >= 4 && from < 4) setMap(true); if (stageI < 4 && from >= 4) setMap(false); document.querySelectorAll('.mn').forEach(g => g.classList.remove('var', 'resp', 'ctrl')); mapFocus(null); mapInfo(); if (stageI === 4) setCut(true); if (from === 4) setCut(false); if (stageI === 6 && !chuteInit) { chuteInit = true; P.chuteOn = true; } if (stageI >= 5 || from === 3 || stageI === 3) { st.anim = null; buildRocket(); placeRocketOnPad(); if (stageI !== 3) padView(); } }
   renderDots(); clearTags(); dashSel = null; hideArrows(); if (!st.anim) setPhase(-1);
   $('#prev').disabled = stageI === 0 && stepI === 0;
   $('#next').textContent = stageI === LAST ? '回到開始 ↺' : '下一步 →';
@@ -1091,45 +1118,6 @@ function sliderRow(k, mode) {
   return `<div class="row ${mode === 'lock' ? 'lock' : mode === 'var' ? 'var' : ''}"><span>${esc(r[4])}</span><output id="o_${k}">${esc(r[3](v))}</output></div>
   <input type="range" data-k="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${v}" ${mode === 'lock' ? 'disabled' : ''}>`;
 }
-function renderLab() {
-  setVisible(null); st.hi = null; applyHi(); const E = EXPS[expI];
-  setCap('4 · 實驗 ' + E.id, E.t + ' ' + E.te);
-  const sw = sweep[E.id], pr = pred[E.id];
-  pb.innerHTML = `<p class="num">STAGE 4 / 8 · 發射台實驗</p>
-  <div class="ctl"><div class="seg" id="expSeg">${EXPS.map((x, i) => `<button type="button" data-exp="${i}" aria-pressed="${i === expI}">${x.id}<small>${esc(x.t)}</small></button>`).join('')}</div></div>
-  <article class="card" style="margin-top:14px"><h2>${E.id} ${esc(E.t)}<span>${esc(E.te)}</span></h2>
-  <div class="blk info"><b>問題 · QUESTION</b>${esc(E.q)}<span class="e">${esc(E.qe)}</span></div>
-  <div class="ctl"><h3>① 先下注 · Predict</h3>
-  <div class="pred">${[['up', '變快'], ['same', '差不多'], ['down', '變慢']].map(o => `<button type="button" class="btn" data-pred="${o[0]}" aria-pressed="${pr === o[0]}">${o[1]}</button>`).join('')}</div>
-  <p style="font-size:12px;color:var(--ink-3);margin:4px 0 0">當 ${esc(RANGES[E.v][4].split(' ')[0])} 變大時，出管速度會…</p>
-  <h3>② 變因表 · Variables</h3>
-  <p style="font-size:12px;color:var(--ink-2);margin:0 0 4px"><b style="color:var(--accent)">操作變因</b> 一個；<b>控制變因</b> 固定；<b>應變變因</b> 出管速度、飛行距離。</p>
-  ${sliderRow(E.v, 'var')}
-  ${E.id === 'E3' ? `<div class="seg" id="valveSeg" style="margin:6px 0 4px"><button type="button" data-valve="sol" aria-pressed="${P.valve === 'sol'}">電磁閥<small>12 ms</small></button><button type="button" data-valve="ball" aria-pressed="${P.valve === 'ball'}">手轉球閥<small>100 ms</small></button></div>` : ''}
-  ${E.ctrl.map(k => sliderRow(k, 'lock')).join('')}
-  <h3>③ 模擬 · Simulate</h3>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="btn go" id="fireOne" ${pr ? '' : 'disabled'}>發射一次 Fire</button><button type="button" class="btn pri" id="doSweep" ${pr ? '' : 'disabled'}>掃 ${E.vals.length} 個值 Sweep</button></div>
-  ${pr ? '' : '<p style="font-size:12px;color:var(--accent);margin:6px 0 0">先下注，才能開始模擬。Predict first.</p>'}
-  <canvas class="plot" id="pxPlot" ${st.last ? '' : 'hidden'}></canvas>
-  ${sw ? `<table class="tbl"><thead><tr><th>${esc(RANGES[E.v][4].split(' ')[0])}</th><th>v₀ m/s</th><th>距離 m</th><th>效率</th></tr></thead><tbody>${sw.rows.map(r => `<tr><td>${esc(RANGES[E.v][3](r.x))}</td><td>${r.v.toFixed(1)}</td><td>${r.r.toFixed(1)}</td><td>${(r.eff * 100).toFixed(0)}%</td></tr>`).join('')}</tbody></table><canvas class="plot" id="swPlot"></canvas>
-  <div class="verdict">${sweepVerdict(E, sw, pr)}</div>
-  <div class="blk how" style="margin-top:10px"><b>④ 為什麼 · WHY</b>${esc(E.why)}</div>
-  <div class="blk ok"><b>⑤ 到操場實測 · ON THE FIELD</b>${esc(E.real)} 每個值發射三次取平均，結果和模擬比一比。</div>` : ''}
-  </div></article>
-  <details class="more"><summary>全部參數 All settings</summary><div class="in ctl">${['psi', 'tankL', 'orifice', 'stroke', 'gap', 'angle', 'wind'].map(k => sliderRow(k, '')).join('')}<button type="button" class="btn" id="resetP" style="margin-top:8px;width:100%">回復預設 Reset</button></div></details><details class="more"><summary>科學鏡頭 · 能量去哪了 Energy</summary><div class="in" id="enOut"></div></details>${dashHTML()}`;
-  if (st.last) drawPx(); if (sw) drawSweep(E, sw); updDash(); updEnergy();
-}
-function sweepVerdict(E, sw, pr) {
-  const vs = sw.rows.map(r => r.v), first = vs[0], last = vs[vs.length - 1], mx = Math.max(...vs), imx = vs.indexOf(mx);
-  let trend, txt;
-  if (imx > 0 && imx < vs.length - 1 && mx > first * 1.05 && mx > last * 1.05) { trend = 'peak'; txt = '先變快、再變慢：中間有一個最好的值（約 ' + RANGES[E.v][3](sw.rows[imx].x) + '）。'; }
-  else if (last > first * 1.05) { trend = 'up'; const d1 = vs[1] - vs[0], d2 = vs[vs.length - 1] - vs[vs.length - 2]; txt = '越大越快' + (d2 < d1 * 0.5 ? '，但越到後面增加得越少（報酬遞減）。' : '。'); }
-  else if (last < first * 0.95) { trend = 'down'; txt = '越大越慢。'; }
-  else { trend = 'same'; txt = '幾乎沒有差別。'; }
-  const hit = pr === trend || (trend === 'peak' && pr === 'up');
-  const pz = { up: '變快', same: '差不多', down: '變慢' }[pr];
-  return `模擬結果：${txt}<small>你預測「${pz}」——${hit ? '和模擬一致。想一想為什麼。' : '和模擬不同。這正是實驗有價值的地方：哪個想法要修正？'}</small>`;
-}
 /* tags for CG/CP */
 const tags = $('#tags'); let tagList = [];
 function clearTags() { tags.innerHTML = ''; tagList = []; }
@@ -1140,7 +1128,7 @@ function showCgCp(g, moveCam) {
   if (moveCam) camTo({ tx: c.x, ty: c.y, tz: c.z, r: 1.0, th: 0.05, ph: 1.4 }, 0.6);
 }
 function updTags() {
-  if (!tagList.length) return; const r = stage.getBoundingClientRect();
+  if (!tagList.length) return; const r = cv.getBoundingClientRect();
   for (const t of tagList) { const v = new THREE.Vector3(0, t.y - (ROCK.userData.g ? 0 : 0), 0); ROCK.localToWorld(v); v.project(cam); t.el.style.left = ((v.x + 1) / 2 * r.width) + 'px'; t.el.style.top = ((1 - v.y) / 2 * r.height) + 'px'; t.el.style.display = v.z < 1 && ROCK.visible ? '' : 'none'; }
 }
 
@@ -1688,7 +1676,7 @@ function renderShape() {
   <details class="more" open><summary>⑥ 設計日誌 Design log</summary><div class="in">${logHTML()}</div></details>
   <button type="button" class="btn pri" id="tplBtn" style="width:100%;margin-top:12px">下載 1:1 放樣圖（A4）Template</button>
   <p style="font-size:12px;color:var(--ink-3);margin:6px 0 0">依目前的設計產生：箭身捲紙、尾翼樣板、定位條、鼻錐展開，並標出 CG／CP 位置。</p>
-  ${dashHTML()}`;
+`;
   showCgCp(g, true); updDash(); updEnergy(); renderDisp(); updMission(); updLog();
 }
 
@@ -1707,9 +1695,197 @@ const PHASES = [['儲能', 'Store', '打氣筒把空氣壓進儲氣罐，能量�
   ['落地', 'Landing', '落地速度決定火箭能不能再用；落點決定比遠、比準的成績。', '落地速度、散布']];
 let curPhase = -1, playSpeed = 1;
 function setPhase(i) {
-  const el = $('#phase'); if (!el) return; if (i === curPhase) return; curPhase = i;
+  const el = $('#phase'); if (!el) return; if (i === curPhase) return; curPhase = i; mapPhase(i);
   if (i < 0) { el.hidden = true; return; } el.hidden = false;
   el.innerHTML = `<div class="pchips">${PHASES.map((p, k) => `<span class="${k === i ? 'on' : k < i ? 'done' : ''}">${k + 1} ${p[0]}</span>`).join('')}</div><div class="pdesc"><b>${PHASES[i][0]} ${PHASES[i][1]}</b>${PHASES[i][2]}<small>主導參數：${PHASES[i][3]}</small></div>`;
+}
+
+/* =================== causal map =================== */
+/* columns: 0 parameters · 1 first effects · 2 second · 3 third · 4 outcomes */
+const MN = {
+  psi: [0, '發射氣壓', 'tank'], tankL: [0, '儲氣量', 'tank'], orifice: [0, '閥口', 'valve'], stroke: [0, '發射管長', 'tube'], gap: [0, '間隙', 'tube'], tubeOD: [0, '管徑', 'tube'],
+  nose: [0, '鼻錐形狀', 'nose'], noseM: [0, '鼻錐空重', 'nose'], ballast: [0, '配重', 'nose'], bodyL: [0, '箭身長', 'body'], span: [0, '尾翼展長', 'fins'], cr: [0, '根弦', 'fins'], fins: [0, '尾翼片數', 'fins'], finOff: [0, '尾翼位置', 'fins'],
+  chuteD: [0, '傘徑', null], angle: [0, '角度', 'pivot'], wind: [0, '風速', null],
+  W: [1, '罐內能量', 'tank', 'J', 2, r => r.L.W], mass: [1, '總重', 'body', 'g', 1, r => r.L.g.mg], cg: [1, '重心 CG', 'body', 'cm', 1, r => r.L.g.cg * 100], cp: [1, '壓力中心 CP', 'fins', 'cm', 1, r => r.L.g.cp * 100], cd: [1, '阻力係數', 'nose', '', 2, r => r.L.g.cd0],
+  imp: [2, '推力衝量', 'tube', 'N·s', 3, r => r.L.imp], sm: [2, '穩定裕度', 'fins', 'cal', 2, r => r.L.g.sm],
+  v0: [3, '出管速度', 'tube', 'm/s', 1, r => r.L.v], aoa: [3, '攻角', 'fins', '°', 1, r => r.F.maxAoa],
+  apo: [4, '最高點', null, 'm', 2, r => r.F.apo], rng: [4, '距離', null, 'm', 1, r => r.F.range], tof: [4, '滯空', null, 's', 2, r => r.F.time], vland: [4, '落地速度', null, 'm/s', 1, r => r.F.vLand]
+};
+const MGRP = [['發射台 LAUNCHER', ['psi', 'tankL', 'orifice', 'stroke', 'gap', 'tubeOD']], ['火箭 ROCKET', ['nose', 'noseM', 'ballast', 'bodyL', 'span', 'cr', 'fins', 'finOff']], ['回收 RECOVERY', ['chuteD']], ['條件 CONDITIONS', ['angle', 'wind']]];
+const ME = [['psi', 'W'], ['tankL', 'W'], ['orifice', 'imp'], ['gap', 'imp'], ['stroke', 'imp'], ['tubeOD', 'imp'],
+  ['nose', 'cp'], ['nose', 'cd'], ['noseM', 'mass'], ['noseM', 'cg'], ['ballast', 'mass'], ['ballast', 'cg'], ['bodyL', 'mass'], ['bodyL', 'cg'], ['bodyL', 'cp'], ['bodyL', 'cd'],
+  ['span', 'cp'], ['span', 'cd'], ['cr', 'cp'], ['fins', 'cp'], ['fins', 'cd'], ['fins', 'mass'], ['finOff', 'cp'], ['chuteD', 'mass'], ['chuteD', 'vland'],
+  ['angle', 'apo'], ['angle', 'rng'], ['wind', 'aoa'], ['wind', 'rng'],
+  ['W', 'imp'], ['cg', 'sm'], ['cp', 'sm'], ['imp', 'v0'], ['mass', 'v0'], ['sm', 'aoa'],
+  ['v0', 'apo'], ['v0', 'rng'], ['v0', 'tof'], ['aoa', 'rng'], ['cd', 'apo'], ['cd', 'rng'], ['mass', 'vland']];
+const EDGE = {
+  'W>imp': '罐內能量越多，管內壓力撐得越久，推火箭的總量（衝量）越大。',
+  'cg>sm': '重心越往前，離壓力中心越遠，穩定裕度越大。',
+  'cp>sm': '壓力中心越往後，離重心越遠，穩定裕度越大。',
+  'imp>v0': '衝量就是「推一把」的總量：衝量 = 質量 × 速度變化，所以衝量越大，出管越快。',
+  'mass>v0': '同樣的推力，越重加速越慢（F = m a）。',
+  'sm>aoa': '越穩，越快把頭轉回氣流方向，攻角越小；但太穩遇到風，會整支轉向迎風。',
+  'v0>apo': '出管速度是飛行的起點；動能和速度的平方成正比，速度多一點，高度多很多。',
+  'v0>rng': '出管速度越快飛越遠，但阻力也和速度平方成正比，增加會被吃掉一部分。',
+  'v0>tof': '出管越快，爬得越高，飛行時間越長。',
+  'aoa>rng': '攻角大代表火箭側著飛，迎風面積暴增，阻力把距離吃掉。',
+  'cd>apo': '阻力係數越大，爬升時被空氣吃掉的能量越多，高度下降。',
+  'cd>rng': '阻力係數越大，整段飛行都在減速，距離縮短。',
+  'mass>vland': '越重，傘要越大才能降得一樣慢：終端速度和重量的平方根成正比。',
+  'chuteD>vland': '傘越大，空氣阻力越大，終端速度越慢；面積變 4 倍速度才減半。',
+  'chuteD>mass': '傘越大，傘布越重，也讓重心往前。',
+  'angle>apo': '角度越陡，越多速度用在往上，高度越高。',
+  'angle>rng': '角度決定高度和距離怎麼分配；有阻力時最遠的角度不一定是 45°。',
+  'wind>aoa': '有風時，火箭感受到的氣流是斜的，攻角變大；穩的火箭會轉頭迎風。',
+  'wind>rng': '逆風把距離吹短，順風略增。'
+};
+const mapEl = $('#mapWrap'), mapSvg = $('#mapSvg');
+const MW = 500, NH = 24, PH = 32, colX = [4, 126, 236, 330, 424], colW = [110, 96, 82, 82, 74];
+const nh = id => MN[id][0] === 0 ? NH : PH;
+let MPOS = {}, MH = 0, mapSel = null, mapPrev = null, mapSens = null, mapT = null;
+const mapOn = () => stage.classList.contains('withmap');
+function buildMap() {
+  /* parameter column with group headers */
+  let y = 34; const pos = {}; const heads = [];
+  for (const [g, ks] of MGRP) { heads.push([g, y]); y += 16; for (const k of ks) { pos[k] = y; y += NH + 6; } y += 4; }
+  MH = y + 34;
+  const place = (ids, col) => { const n = ids.length, gap = (MH - 70) / n; ids.forEach((k, i) => pos[k] = 44 + gap * (i + 0.5) - PH / 2); };
+  place(['W', 'mass', 'cg', 'cp', 'cd'], 1); place(['imp', 'sm'], 2); place(['v0', 'aoa'], 3); place(['apo', 'rng', 'tof', 'vland'], 4);
+  pos.W = pos.psi + 14; pos.imp = pos.stroke; pos.v0 = pos.tubeOD + 10;
+  MPOS = pos;
+  const P2 = id => ({ x: colX[MN[id][0]], y: MPOS[id], w: colW[MN[id][0]], h: nh(id) });
+  let h = `<defs><marker id="arw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#8b877e"/></marker></defs>`;
+  h += `<text x="6" y="16" class="mh">參數 PARAMETERS</text><text x="${colX[1]}" y="16" class="mh">物理量 PHYSICS</text><text x="${colX[4]}" y="16" class="mh">表現 RESULT</text>`;
+  heads.forEach(([g, yy]) => h += `<text x="6" y="${yy + 10}" class="mg">${g}</text>`);
+  for (const [a, b] of ME) { const A = P2(a), B = P2(b), x1 = A.x + A.w, y1 = A.y + A.h / 2, x2 = B.x - 2, y2 = B.y + B.h / 2, mx = (x1 + x2) / 2;
+    const d = B.x > A.x ? `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}` : `M${A.x + A.w / 2},${A.y + A.h} C${A.x + A.w / 2},${(A.y + B.y) / 2 + 30} ${B.x + B.w / 2},${(A.y + B.y) / 2 + 30} ${B.x + B.w / 2},${B.y}`;
+    h += `<path class="me" id="e_${a}_${b}" d="${d}" marker-end="url(#arw)"/><path class="mhit" data-edge="${a}>${b}" d="${d}"/>`; }
+  for (const id in MN) { const p = P2(id), par = MN[id][0] === 0;
+    h += par ? `<g class="mn par" id="n_${id}" data-node="${id}" transform="translate(${p.x},${p.y})"><rect width="${p.w}" height="${NH}" rx="3"/><text x="5" y="16" class="ml">${MN[id][1]}</text><text x="${p.w - 4}" y="16" class="mv" text-anchor="end" id="v_${id}"></text></g>`
+      : `<g class="mn phy" id="n_${id}" data-node="${id}" transform="translate(${p.x},${p.y})"><rect width="${p.w}" height="${PH}" rx="3"/><text x="5" y="13" class="ml">${MN[id][1]}</text><text x="5" y="26" class="mv" id="v_${id}"></text></g>`; }
+  mapSvg.setAttribute('viewBox', `0 0 ${MW} ${MH}`); mapSvg.innerHTML = h;
+}
+function nodeVals(p) { const r = runAll(p), o = {}; for (const id in MN) if (MN[id][5]) o[id] = MN[id][5](r); return o; }
+function paramStep(k, v) { if (k === 'nose') return v === 'flat' ? 'ogive' : 'flat'; if (k === 'fins') return v >= 6 ? v - 1 : v + 1; const R = RANGES[k], add = { angle: 10, wind: 2, ballast: 4, noseM: 2, finOff: 0.03 }[k]; return clamp(add !== undefined ? v + add : v === 0 ? R[1] * 0.2 : v * 1.2, R[0], R[1]); }
+function computeSens() {
+  const q0 = Object.assign({}, P, { chuteOn: P.chuteOn }), v0 = nodeVals(q0), S = {};
+  for (const [a, b] of ME) { if (MN[a][0] !== 0) continue; if (!S[a]) { const q = fixQ(Object.assign({}, q0, { [a]: paramStep(a, P[a]) })); S[a] = nodeVals(q); }
+    const den = Math.max(Math.abs(v0[b]), b === 'sm' ? 1 : 1e-6); S[a + '>' + b] = (S[a][b] - v0[b]) / den; }
+  return { v0, S };
+}
+function updMap(animate) {
+  if (!mapOn()) return; const cur = nodeVals(P);
+  for (const id in MN) { const t = document.getElementById('v_' + id); if (!t) continue; t.textContent = MN[id][5] ? cur[id].toFixed(MN[id][4]) + (MN[id][3] ? ' ' + MN[id][3] : '') : fmtV(id, P[id]).replace(' psi', '').replace(' · ', ' '); }
+  if (animate && mapPrev) {
+    const ch = {}; for (const id in cur) { const a = mapPrev[id], b = cur[id], rel = Math.abs(b - a) / Math.max(Math.abs(a), id === 'sm' ? 1 : 1e-6); if (rel > 0.005) ch[id] = b > a ? 'up' : 'dn'; }
+    if (animate.k) ch[animate.k] = 'src';
+    document.querySelectorAll('.mn').forEach(g => { g.classList.remove('up', 'dn', 'src'); const c = ch[g.dataset.node]; if (c) { void g.getBBox(); g.classList.add(c); } });
+    for (const [a, b] of ME) { const e = document.getElementById('e_' + a + '_' + b); if (!e) continue; e.classList.remove('hot'); if (ch[a] && ch[b]) { void e.getBBox(); e.classList.add('hot'); } }
+    for (const id in ch) { if (ch[id] === 'src') continue; const t = document.getElementById('v_' + id); if (t) t.textContent += ch[id] === 'up' ? ' ↑' : ' ↓'; }
+  }
+  mapPrev = cur;
+  clearTimeout(mapT); mapT = setTimeout(() => { mapSens = computeSens(); for (const [a, b] of ME) { const e = document.getElementById('e_' + a + '_' + b); const s = mapSens.S[a + '>' + b]; e.style.strokeWidth = s === undefined ? 1.6 : (0.6 + Math.min(4, Math.abs(s) * 18)).toFixed(2); e.style.opacity = s !== undefined && Math.abs(s) < 0.003 ? 0.25 : ''; } }, 250);
+}
+function upstream(id, acc) { acc = acc || new Set([id]); for (const [a, b] of ME) if (b === id && !acc.has(a)) { acc.add(a); upstream(a, acc); } return acc; }
+function downstream(id, acc) { acc = acc || new Set([id]); for (const [a, b] of ME) if (a === id && !acc.has(b)) { acc.add(b); downstream(b, acc); } return acc; }
+function pathNodes(src, dst) { const dn = downstream(src), up = upstream(dst); return new Set([...dn].filter(x => up.has(x))); }
+function mapFocus(set, cls) {
+  if (!mapSvg.childNodes.length) return;
+  document.querySelectorAll('.mn').forEach(g => { g.classList.toggle('dim', !!set && !set.has(g.dataset.node)); });
+  for (const [a, b] of ME) document.getElementById('e_' + a + '_' + b).classList.toggle('dim', !!set && !(set.has(a) && set.has(b)));
+}
+function mapInfo(html) { if (!$('#mapInfo')) return; $('#mapInfo').innerHTML = html || '<span style="color:#8b877e">點任何一格，看它影響誰、被誰影響。拉參數時，變化會沿著箭頭傳下去（↑↓）。線越粗，影響越大。</span>'; }
+function nodeInfo(id) {
+  const ins = ME.filter(e => e[1] === id).map(e => MN[e[0]][1]), outs = ME.filter(e => e[0] === id).map(e => MN[e[1]][1]);
+  const ph = PHEN[id];
+  return `<b>${MN[id][1]}</b>${ph ? '　' + esc(ph[1]) : ''}<br><span style="color:#7a746a">${ins.length ? '被影響：' + ins.join('、') + '　' : ''}${outs.length ? '影響：' + outs.join('、') : ''}</span>`;
+}
+function edgeInfo(key) { const [a, b] = key.split('>'); const t = EDGE[key] || (PHEN[a] ? PHEN[a][1] : ''); const s = mapSens && mapSens.S[key]; return `<b>${MN[a][1]} → ${MN[b][1]}</b>${s !== undefined ? `<span style="font:400 11px var(--mono);color:#7a746a">　${MN[a][1]}調大一點，${MN[b][1]} ${s >= 0 ? '+' : ''}${(s * 100).toFixed(1)}%</span>` : ''}<br>${esc(t)}`; }
+mapSvg.addEventListener('click', e => {
+  const ed = e.target.closest('[data-edge]'); if (ed) { const [a, b] = ed.dataset.edge.split('>'); mapFocus(new Set([a, b])); mapInfo(edgeInfo(ed.dataset.edge)); return; }
+  const g = e.target.closest('[data-node]'); if (!g) { mapSel = null; mapFocus(null); mapInfo(); return; }
+  const id = g.dataset.node;
+  if (stageI === 4) { labPick(id); return; }
+  mapSel = id; const set = new Set([...upstream(id), ...downstream(id)]); mapFocus(set); mapInfo(nodeInfo(id));
+  const part = MN[id][2]; st.hi = part === 'pivot' ? 'pivot' : part; applyHi();
+});
+function setMap(on) {
+  stage.classList.toggle('withmap', on); $('#mapBtn').setAttribute('aria-pressed', on); mapEl.hidden = !on;
+  if (on) { if (!mapSvg.childNodes.length) buildMap(); mapPrev = null; updMap(false); mapInfo(); }
+  resize();
+}
+/* light up the chain for the current flight phase */
+const PHN = [['psi', 'tankL', 'W'], ['orifice', 'W', 'imp'], ['orifice', 'gap', 'stroke', 'tubeOD', 'imp', 'mass', 'v0'], ['v0'], ['cg', 'cp', 'sm', 'aoa', 'cd', 'wind', 'v0'], ['apo', 'angle', 'v0', 'cd'], ['chuteD', 'mass', 'vland'], ['rng', 'tof', 'vland']];
+function mapPhase(i) { if (!mapOn()) return; document.querySelectorAll('.mn').forEach(g => g.classList.toggle('ph', i >= 0 && PHN[i].includes(g.dataset.node))); }
+
+/* =================== stage 4: inquiry on the map =================== */
+const LABP = [['tankL', 'v0', '儲氣量 → 出管速度'], ['stroke', 'v0', '管長 → 出管速度'], ['orifice', 'v0', '閥口 → 出管速度'], ['gap', 'v0', '間隙 → 出管速度'], ['span', 'rng', '展長 → 距離'], ['ballast', 'apo', '配重 → 最高點'], ['angle', 'rng', '角度 → 距離'], ['bodyL', 'sm', '箭身長 → 穩定'], ['chuteD', 'vland', '傘徑 → 落地速度']];
+let lab = { v: 'tankL', r: 'v0', pred: null, res: null };
+const LVALS = k => k === 'nose' ? Object.keys(NOSE) : k === 'fins' ? [2, 3, 4, 5, 6, 8] : (() => { const R = RANGES[k], a = []; for (let i = 0; i < 6; i++) a.push(+(R[0] + (R[1] - R[0]) * i / 5).toFixed(4)); return a; })();
+function labPick(id) { if (MN[id][0] === 0) { lab.v = id; } else lab.r = id; lab.pred = null; lab.res = null; renderLab(); }
+function labCtrl() {
+  const path = pathNodes(lab.v, lab.r), ctrl = new Set();
+  for (const n of path) for (const u of upstream(n)) if (MN[u][0] === 0 && u !== lab.v && !path.has(u)) ctrl.add(u);
+  const paths = [], walk = (n, acc) => { if (n === lab.r) { paths.push(acc); return; } for (const [a, b] of ME) if (a === n && path.has(b)) walk(b, acc.concat(b)); };
+  walk(lab.v, [lab.v]);
+  const near = [...ctrl].filter(k => ME.some(e => e[0] === k && path.has(e[1]))), far = [...ctrl].filter(k => !near.includes(k));
+  return { path, ctrl: [...ctrl], near, far, paths };
+}
+function renderLab() {
+  setVisible(null); st.hi = MN[lab.v][2]; applyHi();
+  const L = labCtrl(), ok = L.path.size > 1, vName = MN[lab.v][1], rName = MN[lab.r][1];
+  setCap('4 · 探究 INQUIRY', vName + ' → ' + rName);
+  const order = [...L.path].sort((a, b) => MN[a][0] - MN[b][0]);
+  pb.innerHTML = `<p class="num">STAGE 4 / 8 · 探究：在地圖上做實驗</p>
+  <article class="card"><h2>${esc(vName)} 會怎麼影響 ${esc(rName)}？<span>One variable, one question</span></h2>
+  <p>在因果地圖上（桌機在 3D 右邊，手機按「地圖」切換），點<b>左欄的參數</b>當操作變因，點<b>右側的物理量或表現</b>當應變變因。地圖會畫出中間經過的路徑，並自動找出要固定的控制變因。</p>
+  <div class="chips">${LABP.map(p => `<button type="button" data-lp="${p[0]}>${p[1]}" aria-pressed="${lab.v === p[0] && lab.r === p[1]}">${esc(p[2])}</button>`).join('')}</div></article>
+  ${ok ? `<div class="blk info"><b>① 路徑 · PATH（${L.paths.length} 條）</b>${L.paths.map(pp => `<div>${pp.map(id => `<span style="${id === lab.v || id === lab.r ? 'color:var(--accent);font-weight:500' : ''}">${MN[id][1]}</span>`).join(' → ')}</div>`).join('')}<span class="e">${L.paths.length > 1 ? '同一個參數可能走好幾條路影響結果，方向還可能相反——所以結果不一定單純變大或變小。' : '箭頭經過的每一格，都是「為什麼」的一部分。'}</span></div>
+  <div class="blk"><b>② 變因表 · VARIABLES</b>
+  <span style="color:var(--accent)">操作變因</span>：${esc(vName)}（只改它）<br>
+  <span>控制變因</span>：${L.near.length ? L.near.map(k => MN[k][1] + ' ' + esc(fmtV(k, P[k]))).join('、') : '無'}${L.far.length ? `<details style="margin-top:2px"><summary style="cursor:pointer;font-size:12.5px;color:var(--ink-3)">以及間接相關的 ${L.far.length} 項（透過其他物理量影響）</summary><span style="font-size:12.5px">${L.far.map(k => MN[k][1] + ' ' + esc(fmtV(k, P[k]))).join('、')}</span></details>` : ''}<span class="e">這些參數也會影響路徑上的某一格，所以必須固定，否則你分不出是誰造成的變化。</span>
+  <br><span>應變變因</span>：${esc(rName)}（要量的）</div>
+  <div class="ctl"><h3>③ 先下注 · Predict</h3><p style="font-size:12.5px;color:var(--ink-2);margin:0 0 6px">${esc(vName)} 變大時，${esc(rName)} 會…</p>
+  <div class="pred" style="grid-template-columns:repeat(4,1fr)">${[['up', '變大'], ['same', '差不多'], ['down', '變小'], ['peak', '先升後降']].map(o => `<button type="button" class="btn" data-lpred="${o[0]}" aria-pressed="${lab.pred === o[0]}">${o[1]}</button>`).join('')}</div>
+  <h3>④ 模擬 · Sweep</h3>
+  <button type="button" class="btn pri" id="labRun" style="width:100%" ${lab.pred ? '' : 'disabled'}>掃描 ${esc(vName)} 的 ${LVALS(lab.v).length} 個值</button>
+  ${lab.pred ? '' : '<p style="font-size:12px;color:var(--accent);margin:6px 0 0">先下注，才能開始模擬。</p>'}
+  <div id="labOut"></div></div>`
+  : `<div class="verdict">${esc(vName)} 和 ${esc(rName)} 之間沒有箭頭相連：在這個模型裡，改它不會影響它。<small>換一個應變變因，或想一想為什麼它們沒有關係。</small></div>`}
+  <details class="more"><summary>目前所有參數 All settings</summary><div class="in ctl">${['psi', 'tankL', 'orifice', 'stroke', 'gap', 'angle', 'wind'].map(k => sRow(k, '')).join('')}<button type="button" class="btn" id="resetP" style="margin-top:8px;width:100%">回復預設 Reset</button></div></details>
+  <details class="more"><summary>科學鏡頭 · 能量去哪了 Energy</summary><div class="in" id="enOut"></div></details>`;
+  /* mark the map */
+  document.querySelectorAll('.mn').forEach(g => { const id = g.dataset.node; g.classList.toggle('var', id === lab.v); g.classList.toggle('resp', id === lab.r); g.classList.toggle('ctrl', L.ctrl.includes(id)); });
+  mapFocus(ok ? new Set([...L.path, ...L.ctrl]) : null); mapInfo(ok ? `<b>路徑</b>：${L.paths.map(pp => pp.map(id => MN[id][1]).join(' → ')).join('　｜　')}<br><span style="color:#7a746a">紅底＝操作變因　紅框＝應變變因　灰色虛框＝控制變因（要固定）</span>` : '');
+  updEnergy(); if (lab.res) showLabRes();
+  if (['psi', 'tankL', 'orifice', 'stroke', 'gap', 'tubeOD'].includes(lab.v)) setCut(true);
+}
+function runLab() {
+  const vals = LVALS(lab.v), L = labCtrl(), order = [...L.path].filter(id => MN[id][5]).sort((a, b) => MN[a][0] - MN[b][0]);
+  const base = Object.assign({}, P); if (lab.v === 'chuteD' || lab.r === 'vland') base.chuteOn = true;
+  const rows = vals.map(v => { const q = fixQ(Object.assign({}, base, { [lab.v]: v })), nv = nodeVals(q); return { x: v, nv }; });
+  lab.res = { rows, order }; showLabRes();
+  if (base.chuteOn !== P.chuteOn) { P.chuteOn = true; buildRocket(); placeRocketOnPad(); }
+  fire();
+}
+function trendOf(vs) { const f = vs[0], l = vs[vs.length - 1], mx = Math.max(...vs), mn = Math.min(...vs), i = vs.indexOf(mx), sc = Math.max(Math.abs(mx), Math.abs(mn), 1e-9);
+  if (i > 0 && i < vs.length - 1 && (mx - f) / sc > 0.03 && (mx - l) / sc > 0.03) return 'peak'; if ((l - f) / sc > 0.03) return 'up'; if ((f - l) / sc > 0.03) return 'down'; return 'same'; }
+function showLabRes() {
+  const o = $('#labOut'); if (!o || !lab.res) return; const R = lab.res, rows = R.rows, ord = R.order, Lc = labCtrl();
+  const tz = { up: '↑ 變大', down: '↓ 變小', same: '— 差不多', peak: '∧ 先升後降' }, rt = trendOf(rows.map(r => r.nv[lab.r]));
+  o.innerHTML = `<table class="tbl" style="margin-top:8px"><thead><tr><th>${esc(MN[lab.v][1])}</th>${ord.map(id => `<th style="${id === lab.r ? 'color:var(--accent)' : ''}">${MN[id][1]}<br>${MN[id][3]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(fmtV(lab.v, r.x))}</td>${ord.map(id => `<td>${r.nv[id].toFixed(MN[id][4])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <canvas class="plot" id="labPlot"></canvas>
+  <div class="verdict"><b>${esc(MN[lab.r][1])}：${tz[rt]}</b>　你預測「${{ up: '變大', same: '差不多', down: '變小', peak: '先升後降' }[lab.pred]}」——${lab.pred === rt ? '和模擬一致。' : '和模擬不同。這正是實驗有價值的地方：哪一段的想法要修正？'}
+  <small>沿著路徑看每一格怎麼變：${Lc.paths.map(pp => pp.slice(1).map(id => MN[id][1] + ' ' + tz[trendOf(rows.map(r => r.nv[id]))].split(' ')[0]).join(' → ')).join('　｜　')}</small></div>
+  <div class="blk how" style="margin-top:8px"><b>⑤ 為什麼 · WHY（沿著箭頭讀）</b>${ME.filter(e => R.order.concat([lab.v]).includes(e[0]) && R.order.includes(e[1])).map(e => `<div style="margin:4px 0"><span style="font:400 11.5px var(--mono);color:var(--accent)">${MN[e[0]][1]} → ${MN[e[1]][1]}</span>　${esc(EDGE[e[0] + '>' + e[1]] || (PHEN[e[0]] ? PHEN[e[0]][1] : ''))}</div>`).join('')}</div>
+  <div class="blk ok"><b>⑥ 到操場驗證 · ON THE FIELD</b>${esc(PHEN[lab.v] ? PHEN[lab.v][3] : '')} 每個值發射三次取平均，把結果記到第 8 關，和模擬比一比。</div>`;
+  const c = $('#labPlot'), { x, w, h, cs } = plotBase(c), ys = rows.map(r => r.nv[lab.r]), ymn = Math.min(0, ...ys), ymx = Math.max(...ys) * 1.1 || 1, n = rows.length;
+  const X = i => 34 + i / (n - 1) * (w - 46), Y = v => h - 18 - (v - ymn) / (ymx - ymn) * (h - 30);
+  x.strokeStyle = cs.getPropertyValue('--rule'); x.beginPath(); x.moveTo(34, 6); x.lineTo(34, h - 18); x.lineTo(w - 8, h - 18); x.stroke();
+  x.strokeStyle = cs.getPropertyValue('--accent'); x.lineWidth = 2; x.beginPath(); ys.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.stroke();
+  x.fillStyle = cs.getPropertyValue('--accent'); ys.forEach((v, i) => { x.beginPath(); x.arc(X(i), Y(v), 3, 0, 7); x.fill(); });
+  x.font = '10px IBM Plex Mono, monospace'; x.fillStyle = cs.getPropertyValue('--ink-3'); x.fillText(MN[lab.r][1] + ' ' + MN[lab.r][3], 38, 14); x.fillText(ymx.toFixed(1), 2, 14);
+  rows.forEach((r, i) => { if (i === 0 || i === n - 1) x.fillText(fmtV(lab.v, r.x).split(' ')[0], X(i) - 10, h - 4); });
 }
 
 /* =================== stage 6: recovery =================== */
@@ -1896,18 +2072,18 @@ document.addEventListener('click', e => {
   if (b.dataset.step !== undefined) { stepI = +b.dataset.step; render(); return; }
   if (b.dataset.sop !== undefined) { sopAct(+b.dataset.sop); return; }
   if (b.dataset.sopreset) { sopDone = 0; sopMsg = null; st.armed = st.key = st.coverOpen = false; syncRemote(); resetPad(); renderSOP(); return; }
-  if (b.dataset.exp !== undefined) { expI = +b.dataset.exp; renderLab(); return; }
-  if (b.dataset.pred) { pred[EXPS[expI].id] = b.dataset.pred; renderLab(); return; }
-  if (b.dataset.valve) { P.valve = b.dataset.valve; delete sweep[EXPS[expI].id]; renderLab(); return; }
   if (b.dataset.nose) { disp = null; clearDisp3D(); P.nose = b.dataset.nose; buildRocket(); placeRocketOnPad(); renderShape(); return; }
   if (b.dataset.fins) { disp = null; clearDisp3D(); P.fins = +b.dataset.fins; buildRocket(); placeRocketOnPad(); renderShape(); return; }
   if (b.dataset.cut !== undefined) { setCut(b.dataset.cut === '1'); return; }
   if (b.id === 'home') { resetPad(); return; }
-  if (b.id === 'fireOne') { fire(); setTimeout(() => { if (stageI === 4) { drawPx(); const c = $('#pxPlot'); c && (c.hidden = false); } }, 50); return; }
-  if (b.id === 'doSweep') { doSweep(); return; }
+  if (b.id === 'fireOne') { fire(); return; }
   if (b.dataset.met) { showMet(b.dataset.met, true); return; }
   if (b.dataset.chon !== undefined) { P.chuteOn = b.dataset.chon === '1'; buildRocket(); placeRocketOnPad(); renderChute(); return; }
   if (b.dataset.dep) { P.dep = b.dataset.dep; renderChute(); return; }
+  if (b.id === 'mapBtn') { setMap(!mapOn()); if (stageI === 4) renderLab(); return; }
+  if (b.dataset.lp) { const [v, r] = b.dataset.lp.split('>'); lab = { v, r, pred: null, res: null }; renderLab(); return; }
+  if (b.dataset.lpred) { lab.pred = b.dataset.lpred; renderLab(); return; }
+  if (b.id === 'labRun') { runLab(); return; }
   if (b.dataset.ph) { const k = b.dataset.ph, box = $('#ph_' + k), on = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(!on)); if (box) box.innerHTML = on ? '' : phenCard(k); return; }
   if (b.dataset.set) { const k = b.dataset.set, v = b.dataset.val; P[k] = ['fins'].includes(k) ? +v : v; if (k === 'finMat') P.finT = FINMAT[v][3]; disp = null; clearDisp3D(); layout(); buildRocket(); placeRocketOnPad(); const op = [...document.querySelectorAll('details.grp')].filter(d => d.open).map(d => d.id), sc = pb.scrollTop; renderShape(); op.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }); pb.scrollTop = sc; const box = $('#ph_' + k); if (box && P[k] !== undefined) { const q = document.querySelector('[data-ph="' + k + '"]'); } return; }
   if (b.id === 'spd2') { playSpeed = playSpeed === 1 ? 0.5 : playSpeed === 0.5 ? 0.25 : 1; b.textContent = '播放 ' + playSpeed + '×'; return; }
@@ -1938,7 +2114,7 @@ document.addEventListener('click', e => {
     b.disabled = true; b.textContent = '送出中…'; Promise.all(LOG.map(r => fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(flat(r)) }))).then(() => { b.textContent = '已送出 ' + LOG.length + ' 筆（請到試算表確認）'; }).catch(() => { b.textContent = '送出失敗，請檢查網址'; }).finally(() => { b.disabled = false; }); return; }
   if (b.id === 'tplBtn') { openTemplate(); return; }
   if (b.id === 'sensRe') { renderSensTable(P); return; }
-  if (b.id === 'resetP') { Object.assign(P, DEF); sweep = {}; layout(); buildRocket(); renderLab(); return; }
+  if (b.id === 'resetP') { Object.assign(P, DEF); layout(); buildRocket(); if (stageI === 4) renderLab(); else render(); updMap(false); return; }
   if (b.id === 'prev') { if (stageI === 2 && stepI > 0) stepI--; else if (stageI > 0) { stageI--; stepI = stageI === 2 ? STEPS.length - 1 : 0; } render(); return; }
   if (b.id === 'next') { if (stageI === 2 && stepI < STEPS.length - 1) stepI++; else if (stageI < LAST) { stageI++; stepI = 0; } else { stageI = 0; stepI = 0; } render(); return; }
   const lb = b.closest('[data-go]'); if (lb) { goSim(lb.dataset.go); }
@@ -1957,26 +2133,18 @@ document.addEventListener('input', e => {
   if (['tankL', 'stroke', 'angle', 'gap'].includes(k)) layout();
   if (['span', 'bodyL', 'ballast', 'stroke', 'gap', 'noseK', 'noseM', 'balPos', 'cr', 'ct', 'xt', 'finT', 'finOff', 'cant', 'tubeOD'].includes(k)) { if (k === 'tubeOD') layout(); buildRocket(); placeRocketOnPad(); }
   { const bx = $('#ph_' + k), qb = document.querySelector('[data-ph="' + k + '"]'); if (bx && qb && qb.getAttribute('aria-pressed') === 'true') { clearTimeout(bx._t); bx._t = setTimeout(() => { bx.innerHTML = phenCard(k); }, 200); } }
-  if (stageI === 4) { const E = EXPS[expI]; if (k !== E.v && sweep[E.id]) { /* settings changed: keep table but it may be stale */ } }
+  updMap({ k });
+  if (stageI === 4 && lab.res) { lab.res = null; const o = $('#labOut'); if (o) o.innerHTML = '<p style="font-size:12px;color:var(--ink-3);margin:6px 0 0">參數改了，再掃描一次。</p>'; }
   if (stageI === 5) updShape();
   if (k === 'wind') flagWind = P.wind;
-  if (stageI === 4) { updDashSoon(); updEnergySoon(); }
+  if (stageI === 4) { updEnergySoon(); }
   if (stageI === 5 && disp) { disp = null; clearDisp3D(); const d = $('#dispOut'); if (d) d.innerHTML = '<p style="font-size:12px;color:var(--ink-3);margin:6px 0 0">設計改了，再跑一次 30 發。</p>'; }
   if (stageI === 6) { clearTimeout(dashT); dashT = setTimeout(updChute, 90); }
   if (stageI === 7) { clearTimeout(dashT); dashT = setTimeout(updFC, 60); }
 });
-function doSweep() {
-  const E = EXPS[expI], base = Object.assign({}, P), rows = [];
-  for (const v of E.vals) {
-    const q = Object.assign({}, base); q[E.v] = v; if (q.stroke > q.bodyL - 0.03) q.bodyL = q.stroke + 0.03;
-    const r = runAll(q); rows.push({ x: v, v: r.L.v, r: r.F.range, eff: r.L.eff, h: r.F.apo });
-  }
-  sweep[E.id] = { rows }; renderLab(); fire();
-  setTimeout(drawPx, 30);
-}
 function goSim(tag) {
   const [k, v] = tag.split(':');
-  if (k === 'part') { showPart(v); } else if (k === 'step') { stageI = 2; stepI = +v; render(); } else if (k === 'exp') { stageI = 4; expI = +v; render(); } else if (k === 'stage') { stageI = +v; render(); }
+  if (k === 'part') { showPart(v); } else if (k === 'step') { stageI = 2; stepI = +v; render(); } else if (k === 'exp') { stageI = 4; const pr = [['tankL', 'v0'], ['stroke', 'v0'], ['orifice', 'v0'], ['gap', 'v0']][+v] || ['tankL', 'v0']; lab = { v: pr[0], r: pr[1], pred: null, res: null }; render(); } else if (k === 'stage') { stageI = +v; render(); }
   if (app.classList.contains('full')) return; app.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -2036,7 +2204,7 @@ $('#labList').innerHTML = EXPS.map((E, i) => `<li><button type="button" data-go=
 
 /* =================== loop =================== */
 let flagWind = P.wind;
-function resize() { const r = stage.getBoundingClientRect(); R.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
+function resize() { const r = cv.getBoundingClientRect(); R.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
 let lastT = performance.now();
 function frame(now) {
