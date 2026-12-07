@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UNO 避障小車 · Obstacle Rover</title>
+<meta name="description" content="UNO 避障小車：照實際組裝順序分成 12 步的 3D 組裝與試車模擬，每一步附檢查點與常見狀況。An Arduino UNO obstacle-avoiding car built in twelve steps in the order a real build needs, then driven in a 3 × 3 m arena.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout: the simulator is the page's first screen — 3D on the left, the step card on the right (stacked on phones, 3D pinned on top).
+   Below it, the text sections in the same style as the other works. The 3D stage is a print and keeps its paper in dark mode. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 60px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+body.lock { overflow: hidden; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a href="https://tosaint.com/portfolio/">← tosaint</a>
+  <span>Work 018 · 2026</span>
+</div></header>
+
+<style>
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
+h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+.lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+.lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 12px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+</style>
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 018 · 實作 Making · 2026</p>
+      <h1>UNO 避障小車<small>Obstacle Rover</small></h1>
+    </div>
+    <p class="lede">一台 Arduino UNO 避障小車，照實際組裝的順序分成 12 步，每一步附上檢查點和常見狀況。組好後開進 3 × 3 m 的場地，自己開，或讓它用超音波左右張望、自己避開障礙。<span>An Arduino UNO obstacle-avoiding car in twelve steps, in the order a real build needs, each with a check and the usual pitfalls. Then drive it in a 3 × 3 m arena, or let it look left and right with its sonar and find its own way.</span></p>
+  </section>
+
+<style>
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: min(calc(100svh - 64px), 860px); min-height: 540px; border: 1px solid var(--rule); background: var(--mat); }
+.stage { position: relative; background: #ebe4d6; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.ov { position: absolute; z-index: 3; }
+.tl { left: 10px; top: 10px; } .tr { right: 10px; top: 10px; }
+.seg { display: inline-flex; gap: 1px; background: #c9c5ba; border: 1px solid #c9c5ba; }
+.seg button { border: 0; background: rgba(250,249,245,.94); color: #2b2a27; padding: 6px 12px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; min-height: 34px; }
+.seg button small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .7; margin-left: 4px; }
+.seg button[aria-pressed="true"] { background: #2b2a27; color: #f3f1ec; }
+.cap { left: 12px; bottom: 12px; max-width: calc(100% - 24px); color: #2b2a27; pointer-events: none; }
+.cap b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: #7a746a; }
+.cap span { font: 500 clamp(16px, 1.8vw, 21px)/1.35 var(--serif); letter-spacing: .06em; text-shadow: 0 0 6px #ebe4d6, 0 0 2px #ebe4d6; }
+.hud { left: 10px; bottom: 10px; background: rgba(250,249,245,.94); border: 1px solid #c9c5ba; padding: 6px 12px 8px; color: #2b2a27; font: 400 11px var(--mono); letter-spacing: .06em; pointer-events: none; }
+.hud b { display: block; font: 300 30px/1.1 var(--serif); letter-spacing: .02em; }
+.hud b.near { color: #c8452e; }
+.pad { right: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 46px); gap: 4px; }
+.pad button { border: 1px solid #c9c5ba; background: rgba(250,249,245,.94); color: #2b2a27; font: 400 17px var(--sans); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; }
+.pad button:active { background: #2b2a27; color: #f3f1ec; }
+.pad .u { grid-column: 2; } .pad .l { grid-column: 1; grid-row: 2; } .pad .d { grid-column: 2; grid-row: 2; } .pad .r { grid-column: 3; grid-row: 2; }
+.pad .x { grid-column: 1; grid-row: 1; font: 400 11px var(--mono); }
+.panel { border-left: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; background: var(--mat); }
+.pbody { flex: 1; overflow: auto; padding: 20px 22px 24px; }
+.pnav { border-top: 1px solid var(--rule); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mat); }
+.pnav .dots { flex-basis: 100%; order: -1; }
+.btn { border: 1px solid var(--rule); background: none; padding: 0 14px; min-height: 40px; font: 400 12px var(--mono); letter-spacing: .08em; cursor: pointer; color: var(--ink); }
+.btn:hover { border-color: var(--ink-3); }
+.btn.pri { background: var(--ink); color: var(--paper); border-color: var(--ink); flex: 1; }
+.btn:disabled { opacity: .35; cursor: default; }
+.num { margin: 0 0 4px; font: 400 11px var(--mono); letter-spacing: .16em; color: var(--ink-3); }
+.card h2 { margin: 0 0 12px; font: 500 22px/1.4 var(--serif); letter-spacing: .06em; }
+.card h2 span { display: block; font: 400 12px var(--mono); letter-spacing: .04em; color: var(--ink-3); margin-top: 2px; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.parts li { border: 1px solid var(--rule); padding: 2px 9px; font-size: 12px; line-height: 1.6; }
+.parts li small { color: var(--ink-3); margin-left: 4px; font-size: 11px; }
+.blk { margin: 0 0 10px; padding: 10px 12px; font-size: 14px; line-height: 1.75; }
+.blk b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); margin-bottom: 2px; }
+.blk .e { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+.blk.how { padding-inline: 0; }
+.blk.ok { background: var(--ok-bg); }
+.blk.warn { background: var(--warn-bg); }
+.blk.warn b { color: var(--accent); }
+.dots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+.dots button { border: 1px solid var(--rule); background: none; padding: 0; height: 26px; font: 400 10px var(--mono); color: var(--ink-3); cursor: pointer; }
+.dots button.done { background: var(--rule); color: var(--ink-2); }
+.dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ctl h3 { margin: 18px 0 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.ctl h3:first-child { margin-top: 0; }
+.ctl .seg { display: flex; } .ctl .seg button { flex: 1; min-height: 40px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink-2); }
+.row output { font: 400 12px var(--mono); color: var(--ink); white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.two .btn { flex: none; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+label.ck { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 13px; cursor: pointer; }
+label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
+.serial { margin-top: 14px; background: #1b1b19; color: #cfe3d6; border: 1px solid #2c2b28; }
+.serial header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 10px; font: 400 10.5px var(--mono); letter-spacing: .08em; color: #9a968c; border-bottom: 1px solid #2c2b28; }
+.serial header button { border: 1px solid #3a3935; background: none; color: #cfcabf; font: 400 10.5px var(--mono); padding: 2px 8px; cursor: pointer; }
+#ser { height: 150px; overflow-y: auto; margin: 0; padding: 8px 10px; font: 400 11.5px/1.55 var(--mono); white-space: pre-wrap; }
+.keys { margin-top: 12px; font: 400 11px var(--mono); color: var(--ink-3); line-height: 1.7; }
+.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; }
+@media (max-width: 860px) {
+  .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .panel { border-left: 0; display: block; }
+  .pbody { overflow: visible; padding: 18px 16px 20px; }
+  .pnav { position: sticky; bottom: 0; z-index: 4; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .app.full { display: grid; grid-template-rows: 50dvh minmax(0, 1fr); background: var(--mat); }
+  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+  .app.full .panel { display: flex; min-height: 0; }
+  .app.full .pbody { overflow: auto; }
+  .seg button { padding: 5px 9px; }
+  .pad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 42px); }
+  .hud b { font-size: 24px; }
+}
+</style>
+  <section class="app" id="app" aria-label="模擬器 Simulator">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="3D 小車"></canvas>
+      <div class="ov tl seg" role="group" aria-label="模式">
+        <button type="button" data-view="asm" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-view="drv" aria-pressed="false">試車<small>Drive</small></button>
+      </div>
+      <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
+      <div class="ov cap" id="cap"><b id="capn">01 / 12</b><span id="capt"></span></div>
+      <div class="ov hud" id="hud" hidden><span>HC-SR04</span><b id="hd">-- cm</b><span id="hs"></span></div>
+      <div class="ov pad" id="pad" hidden aria-label="方向鍵">
+        <button class="x" id="padStop" type="button">STOP</button>
+        <button class="u" data-k="f" type="button" aria-label="前進">↑</button>
+        <button class="l" data-k="l" type="button" aria-label="左轉">←</button>
+        <button class="d" data-k="b" type="button" aria-label="後退">↓</button>
+        <button class="r" data-k="r" type="button" aria-label="右轉">→</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="pbody">
+        <article class="card" id="pAsm">
+          <p class="num" id="sn">STEP 01 / 12</p>
+          <h2 id="st"></h2>
+          <ul class="parts" id="sp"></ul>
+          <div class="blk how"><b>做法 · HOW</b><span id="sd"></span></div>
+          <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
+          <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
+        </article>
+        <div class="ctl" id="pDrv" hidden>
+          <h3>模式 · Mode</h3>
+          <div class="seg"><button type="button" data-mode="man" aria-pressed="true">手動<small>Manual</small></button><button type="button" data-mode="auto" aria-pressed="false">自動<small>Auto</small></button><button type="button" data-mode="stop" aria-pressed="false">停止<small>Stop</small></button></div>
+          <h3>速度 · Speed</h3>
+          <div class="row"><span>PWM <output id="pv">180</output> / 255</span><output id="mv">0.35 m/s</output></div>
+          <input type="range" id="pwm" min="60" max="255" value="180" aria-label="速度 PWM">
+          <h3>致動器 · Actuators</h3>
+          <div class="two"><button type="button" class="btn" id="ledB" aria-pressed="false">LED</button><button type="button" class="btn" id="buzB" aria-pressed="false">蜂鳴器 Buzzer</button></div>
+          <div class="row" style="margin-top:10px"><span>伺服 SG90 Servo</span><output id="sv">90°</output></div>
+          <input type="range" id="servo" min="0" max="180" value="90" aria-label="伺服角度">
+          <h3>顯示 · View</h3>
+          <label class="ck"><input type="checkbox" id="beam" checked>超音波光束 Sonar beam</label>
+          <label class="ck"><input type="checkbox" id="chase">跟車鏡頭 Chase camera</label>
+          <label class="ck"><input type="checkbox" id="snd" checked>蜂鳴聲 Sound</label>
+          <h3>場地 · Arena</h3>
+          <div class="two"><button type="button" class="btn" id="rst">回起點 Reset</button><button type="button" class="btn" id="obs">重擺障礙 Shuffle</button></div>
+          <div class="serial"><header><span>SERIAL MONITOR · 9600</span><button type="button" id="clr">清除 Clear</button></header><pre id="ser"></pre></div>
+          <p class="keys">WASD / ↑↓←→ 駕駛 drive · SPACE 停止 stop · 1 2 3 模式 mode · L LED · B 蜂鳴器 buzzer · C 跟車 chase · 拖曳旋轉、滾輪縮放 drag to orbit, scroll to zoom</p>
+        </div>
+      </div>
+      <div class="pnav" id="pnav">
+        <button type="button" class="btn" id="prev" aria-label="上一步">←</button>
+        <div class="dots" id="dots" aria-label="步驟"></div>
+        <button type="button" class="btn pri" id="next">下一步 Next →</button>
+      </div>
+    </div>
+  </section>
+
+<style>
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+.order { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.order li { border-bottom: 1px solid var(--rule); }
+.order button { width: 100%; display: grid; grid-template-columns: 3.2em minmax(0, 13em) minmax(0, 1fr); gap: 4px 18px; text-align: left; background: none; border: 0; padding: 14px 0; cursor: pointer; color: var(--ink); }
+.order button:hover .t { color: var(--accent); }
+.order .n { font: 400 12px var(--mono); color: var(--ink-3); padding-top: 3px; }
+.order .t { font: 500 16px/1.5 var(--serif); letter-spacing: .04em; }
+.order .t small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+.order .r { font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.order .r small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+td.p { font: 400 13px var(--mono); white-space: nowrap; color: var(--accent); }
+td small { display: block; color: var(--ink-3); font-size: 12px; }
+details.code { border: 1px solid var(--rule); background: var(--mat); }
+details.code summary { padding: 12px 16px; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .08em; display: flex; justify-content: space-between; align-items: center; list-style: none; }
+details.code summary::-webkit-details-marker { display: none; }
+details.code summary::after { content: "+"; font-size: 16px; color: var(--ink-3); }
+details.code[open] summary::after { content: "−"; }
+details.code .bar { display: flex; justify-content: flex-end; padding: 0 12px 8px; }
+details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); overflow-x: auto; font: 400 12.5px/1.6 var(--mono); max-height: 560px; }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding: 40px 0 70px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); font-size: 13px; color: var(--ink-2); }
+footer.src h2 { margin: 0 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+footer.src p { margin: 0 0 1em; }
+@media (max-width: 860px) {
+  .sechead { grid-template-columns: 1fr; }
+  .order button { grid-template-columns: 2.6em minmax(0, 1fr); }
+  .order .r { grid-column: 2; }
+  footer.src { grid-template-columns: 1fr; }
+  table { font-size: 13px; }
+}
+</style>
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>01 · Why</small>為什麼做</h2>
+      <div class="prose">
+        <p>網路上有不少做得很漂亮的小車組裝教學，直觀、可以互動，每一步看起來都很清楚。可是照著接線、實際動手時，常會遇到教學沒提到的狀況：沒有共地、電池電壓被驅動板吃掉、伺服馬達沒先歸中、腳位互相衝突。</p>
+        <p class="e">Polished, interactive build guides for robot cars are easy to find, and every step looks clear. Follow the wiring with real parts, though, and problems the guides leave out appear: no shared ground, battery voltage lost in the driver, a servo never centred, pins that clash.</p>
+        <p>這件作品把每一步拆成「做法、檢查、常見狀況」三塊，讓學生在動手前就拿不同來源互相對照。練習的不只是組一台車，而是資料的多方驗證：教學怎麼說、規格書怎麼寫、實物又怎麼反應。</p>
+        <p class="e">Here every step is split into how, check and watch-out, so students compare sources before they build. The exercise is less about assembling a car than about verifying information: what the guide says, what the datasheet says, and what the parts actually do.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>02 · Build order</small>安裝順序</h2>
+      <div class="prose">
+        <p>順序依實作的限制來排：裝上車之前先焊馬達線，伺服馬達先通電歸中才裝舵角，輪子最後才裝。點任一步回到上方的模擬器。</p>
+        <p class="e">The order follows what the build allows: solder the motor leads before mounting, power and centre the servo before fitting the horn, wheels last. Tap a step to open it in the simulator above.</p>
+      </div>
+    </div>
+    <ol class="order" id="order"></ol>
+  </section>
+
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>03 · Wiring</small>接線表</h2>
+      <div class="prose">
+        <p>ENA、ENB 接 D5、D6：Servo 函式庫佔用 D9、D10 的 PWM，tone() 會干擾 D3、D11。L298N 的 GND 一定要和 UNO 的 GND 接在一起。</p>
+        <p class="e">ENA and ENB use D5 and D6 because the Servo library takes PWM from D9 and D10 and tone() disturbs D3 and D11. The L298N's GND must be joined to the UNO's GND.</p>
+      </div>
+    </div>
+    <table><thead><tr><th>元件 Part</th><th>腳位 Pin</th><th>接到 UNO</th></tr></thead><tbody id="wt"></tbody></table>
+  </section>
+
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>04 · Sketch</small>自動避障程式</h2>
+      <div class="prose">
+        <p>模擬器的自動模式照這份程式的流程跑：前進，小於 25 cm 停車，後退，往左看、往右看，轉向比較空的那邊。</p>
+        <p class="e">The simulator's auto mode follows this sketch: drive on, stop under 25 cm, back up, look left and right, turn toward the clearer side.</p>
+      </div>
+    </div>
+    <details class="code"><summary>rover_avoid.ino · 展開程式 Show sketch</summary><div class="bar"><button type="button" class="btn" id="cp">複製 Copy</button></div><pre id="code"></pre></details>
+  </section>
+
+  <footer class="src">
+    <div>
+      <h2>Note · 說明</h2>
+      <p>模擬中的馬達速度、打滑與超音波反射都經過簡化，實車的停車距離與轉向時間要再微調。零件尺寸依常見規格估計，各廠牌可能不同。</p>
+      <p>Motor speed, wheel slip and sonar reflection are simplified; tune the stopping distance and turn time on the real car. Part sizes follow common specifications and vary between makers.</p>
+    </div>
+    <div>
+      <h2>Inspiration · 靈感</h2>
+      <p>靈感來自 Dilum Sanjaya 的 <a href="https://roverkit.vercel.app/">RoverKit</a>，一個直觀的 3D 小車組裝與模擬網站。本作品重新安排零件配置與安裝順序，並加入實作時的檢查點。</p>
+      <p>Inspired by <a href="https://roverkit.vercel.app/">RoverKit</a> by Dilum Sanjaya, a 3D build-and-drive guide for a robot car. This work redraws the parts layout and build order and adds hands-on checks.</p>
+    </div>
+    <div>
+      <h2>Credit · 製作</h2>
+      <p>余致賢 ChihHsien Yu · 2026</p>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const DEG = Math.PI / 180;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ================= 文字資料 Text ================= */
+const STEPS = [
+{ t: '點料、撕保護膜', te: 'Lay out the parts',
+  p: [['壓克力板', 'acrylic plates', 2], ['TT 馬達', 'TT motors', 4], ['輪子', 'wheels', 4], ['T 型支架', 'T-brackets', 8], ['M3×30 螺絲', 'screws', 8], ['30 mm 銅柱', 'standoffs', 6], ['18650 電池盒', 'battery holder', 1], ['L298N', '', 1], ['Arduino UNO', '', 1], ['SG90', '', 1], ['HC-SR04', '', 1], ['LED、220Ω、蜂鳴器', 'LED, resistor, buzzer', 0], ['杜邦線', 'jumper wires', 0]],
+  d: '把零件攤在切割墊上，照清單一項一項點齊，再撕掉壓克力板兩面的保護膜。', de: 'Spread the parts on the mat and tick them off against the list, then peel the protective film from both sides of the acrylic plates.',
+  c: '數量對、孔位對得上；壓克力板撕完膜是透明的。', ce: 'Counts match, the holes line up, and the plates are clear once peeled.',
+  w: '每家套件的板子孔位都不同，網路教學的照片不一定和你手上的一樣，要以實物為準。', we: 'Every kit drills its plates differently. A guide’s photos may not match what is on your desk, so trust the parts.',
+  r: '先點料，缺零件才不會做到一半才發現。', re: 'Checking first means a missing part shows up now, not halfway through.' },
+{ t: '馬達焊線、逐顆測試', te: 'Solder and test each motor',
+  p: [['TT 馬達', 'TT motors', 4], ['紅、黑導線', 'red and black leads', 8], ['烙鐵、焊錫', 'iron and solder', 0]],
+  d: '在每顆馬達的兩個端子焊上紅、黑導線，四顆的焊法一致。把導線直接碰電池兩極，看輪軸會不會轉。', de: 'Solder a red and a black lead to the two tabs of each motor, the same way on all four. Touch the leads to the battery and watch the shaft.',
+  c: '四顆都會轉；紅線接正極時，轉向都一樣。', ce: 'All four turn, and in the same direction with red on plus.',
+  w: '端子很細，焊太久會把塑膠座燙軟；拉扯導線也容易把端子扯斷。焊好後點一點熱熔膠固定。', we: 'The tabs are thin: too much heat softens the plastic and a tug can snap them off. A dab of hot glue relieves the strain.',
+  r: '馬達裝上車後，端子會夾在支架之間，烙鐵伸不進去。', re: 'Once mounted, the tabs sit between the brackets where an iron can’t reach.' },
+{ t: '馬達鎖上底板', te: 'Mount the motors',
+  p: [['底板', 'bottom plate', 1], ['TT 馬達', 'TT motors', 4], ['T 型支架', 'T-brackets', 8], ['M3×30 螺絲、螺帽', 'screws and nuts', 8]],
+  d: '兩片 T 型支架夾住一顆馬達，插進底板的槽孔，長螺絲穿過馬達鎖緊。左右各兩顆，輪軸朝外、導線朝內。', de: 'Two T-brackets sandwich each motor and drop into the plate’s slots; a long screw through the motor clamps them. Two per side, shafts out, leads in.',
+  c: '四根輪軸在同一條線上，用手推馬達不會晃。', ce: 'The four shafts line up and no motor wobbles when pushed.',
+  w: '左右兩側的馬達是鏡像安裝，同樣的接法會一邊正轉、一邊反轉，之後要在接線或程式裡修正。螺絲鎖太緊會壓裂壓克力。', we: 'The two sides are mirror images, so identical wiring spins one side backwards; fix it later in the wiring or the code. Overtightening cracks the acrylic.',
+  r: '底板是整台車的基準，馬達先定位，後面的零件才知道還剩多少空間。', re: 'The bottom plate is the datum. With the motors placed, everything else knows how much room is left.' },
+{ t: '電池盒與開關', te: 'Battery holder and switch',
+  p: [['18650 雙槽電池盒', '2 × 18650 holder', 1], ['18650 電池', 'cells', 2], ['開關', 'switch', 1]],
+  d: '電池盒固定在底板中央、兩側馬達之間；開關串在正極線上，裝在車尾手摸得到的地方。', de: 'Fix the holder in the middle of the bottom plate between the motors, with the switch on the positive lead at the rear where a finger can reach it.',
+  c: '用三用電表量輸出：兩顆充飽約 8.4 V，關掉開關讀到 0 V。', ce: 'Measure it: two full cells read about 8.4 V, and 0 V with the switch off.',
+  w: '4 顆 AA 只有約 6 V，經過 L298N 會再掉約 2 V，馬達只剩 4 V 左右，跑起來很無力。2 顆 18650（標稱 7.4 V）好很多。', we: 'Four AAs give about 6 V; the L298N drops roughly 2 V more, leaving the motors near 4 V and sluggish. Two 18650s (7.4 V nominal) do much better.',
+  r: '電池最重，放在下層中央，重心低、前後平衡。', re: 'The battery is the heaviest part; low and central keeps the car balanced.' },
+{ t: 'L298N 與動力線', te: 'L298N and power wiring',
+  p: [['L298N', 'motor driver', 1], ['延長線', 'extension leads', 8]],
+  d: 'L298N 裝在下層車頭。左側兩顆馬達並聯接 OUT1／OUT2，右側接 OUT3／OUT4；電池正極經開關接 12V 端子，負極接 GND。', de: 'Mount the L298N on the lower deck at the front. The left pair of motors goes in parallel to OUT1/OUT2, the right pair to OUT3/OUT4; battery plus through the switch to 12V, minus to GND.',
+  c: '5V 跳帽保留；打開開關，電源燈會亮。', ce: 'Leave the 5V jumper on; the power LED lights when you switch on.',
+  w: '同一側的兩顆馬達要同極性並聯，接反會互相抵抗、發燙。端子螺絲要鎖緊，線頭鬆脫是車子時好時壞最常見的原因。', we: 'The two motors on a side must be paralleled with matching polarity, or they fight and heat up. Tighten the screw terminals: a loose strand is the usual cause of a car that works only sometimes.',
+  r: '動力線又粗又硬，要趁上層板還沒蓋上時接好。', re: 'The power leads are stiff; connect them while the deck is still open.' },
+{ t: '銅柱、上層板、UNO', te: 'Standoffs, top plate, UNO',
+  p: [['30 mm 銅柱', 'standoffs', 6], ['上層板', 'top plate', 1], ['Arduino UNO', '', 1], ['10 mm 銅柱', 'short standoffs', 4]],
+  d: '鎖上 6 根 30 mm 銅柱，蓋上上層板；UNO 用短銅柱固定在車尾，USB 孔朝後。', de: 'Screw in six 30 mm standoffs and fit the top plate; mount the UNO on short standoffs at the rear, USB facing back.',
+  c: '先只接 USB，上傳 Blink 範例，確認板子和傳輸線都正常。', ce: 'With USB alone, upload Blink to prove the board and the cable.',
+  w: '銅柱要高過散熱片，不然上層板會壓到 L298N。D0、D1 是 USB 序列埠用的，接了東西可能讓程式上傳失敗。', we: 'The standoffs must clear the heat sink or the plate presses on the L298N. D0 and D1 belong to USB serial; anything on them can break uploads.',
+  r: '下一步要上傳程式讓伺服馬達歸中，所以 UNO 要先裝好。', re: 'The next step uploads code to centre the servo, so the UNO goes in first.' },
+{ t: '伺服歸中後再裝', te: 'Centre the servo, then fit it',
+  p: [['SG90 伺服馬達', 'servo', 1], ['舵角', 'horn', 1]],
+  d: 'SG90 先暫時接到 UNO（訊號 D10、5V、GND），上傳 scan.write(90) 讓它轉到中間；舵角裝成和車身垂直，再把 SG90 固定在車頭。', de: 'Wire the SG90 to the UNO for now (signal D10, 5V, GND) and upload scan.write(90) to park it at centre. Fit the horn square to the body, then fix the servo at the front.',
+  c: '舵角指向正前方，左右各轉 90° 不會卡到線。', ce: 'The horn points dead ahead and swings 90° each way without snagging.',
+  w: '沒先歸中就裝舵角，超音波會歪一邊，左右掃描的角度也跟著錯。伺服起動電流大，可能讓 UNO 重開機。', we: 'Fit the horn before centring and the sensor looks askew, throwing off both side readings. The servo’s surge current can reset the UNO.',
+  r: '舵角要對準中心，一定要先通電歸中。', re: 'The horn can only be aligned once power has parked the servo.' },
+{ t: '裝上 HC-SR04', te: 'Fit the HC-SR04',
+  p: [['HC-SR04 超音波', 'sonar', 1], ['支架', 'bracket', 1]],
+  d: '用支架把超音波模組固定在舵角上，兩個探頭朝前、與地面平行。', de: 'Clip the sensor into its bracket on the horn, both transducers forward and level.',
+  c: '序列埠顯示合理的距離，用手遮住時數字會變小。', ce: 'Serial shows sensible distances that shrink when a hand covers it.',
+  w: 'Trig 和 Echo 接反，會一直逾時（程式回傳 400，「超出範圍」）。探頭往下傾，會量到地板。', we: 'Swap Trig and Echo and every reading times out (the sketch returns 400, out of range). Tilt it down and it measures the floor.',
+  r: '它裝在舵角上才能左右轉頭看，所以排在伺服之後。', re: 'It rides on the horn to look left and right, so it follows the servo.' },
+{ t: 'LED 與蜂鳴器', te: 'LED and buzzer',
+  p: [['LED', '', 1], ['220Ω 電阻', 'resistor', 1], ['蜂鳴器', 'buzzer', 1]],
+  d: 'LED 長腳經 220Ω 電阻接 A0，短腳接 GND；蜂鳴器正極接 A1，負極接 GND。', de: 'LED long leg through 220 Ω to A0, short leg to GND; buzzer plus to A1, minus to GND.',
+  c: '用 digitalWrite 測試：LED 會亮、蜂鳴器會響。', ce: 'A quick digitalWrite lights the LED and sounds the buzzer.',
+  w: 'LED 沒串電阻容易燒掉。有源蜂鳴器通電就響，tone() 改不了它的音高；要改音高得用無源蜂鳴器。', we: 'Skip the resistor and the LED burns out. An active buzzer sounds on plain DC and ignores tone()’s pitch; for pitch, use a passive one.',
+  r: '小零件最後放，才不會被大零件擋住位置。', re: 'Small parts last, so the big ones don’t crowd them out.' },
+{ t: '訊號線接線、整線', te: 'Signal wiring',
+  p: [['杜邦線', 'jumper wires', 0], ['束線帶', 'cable ties', 0]],
+  d: '照接線表把 L298N、超音波、伺服、LED、蜂鳴器接到 UNO，最後用束線帶整理，避開輪子和舵角。', de: 'Follow the wiring table from the L298N, sonar, servo, LED and buzzer to the UNO, then tie the bundle clear of the wheels and the horn.',
+  c: 'L298N 的 GND 和 UNO 的 GND 接在一起；每一條都對照接線表打勾。', ce: 'The L298N’s GND is joined to the UNO’s GND; tick every wire against the table.',
+  w: '沒有共地，訊號沒有共同的參考點，馬達會亂轉或不轉，不少接線圖漏畫這一條。Servo 函式庫讓 D9、D10 不能用 analogWrite，tone() 會干擾 D3、D11，所以 ENA、ENB 接 D5、D6。', we: 'Without a shared ground the signals have no common reference and the motors misbehave; many diagrams leave this wire out. The Servo library takes PWM from D9 and D10 and tone() disturbs D3 and D11, so ENA and ENB use D5 and D6.',
+  r: '所有零件定位之後再接線，每條線的長度才剛好。', re: 'Wire once everything is in place, so each lead is the right length.' },
+{ t: '架空上傳測試', te: 'Bench test on a block',
+  p: [['木塊或紙盒', 'block or box', 1]],
+  d: '把車墊高、先不裝輪子，上傳避障程式、打開開關，用手靠近超音波看反應。', de: 'Prop the car on a block with the wheels still off, upload the avoidance sketch, switch on and bring a hand toward the sensor.',
+  c: '輪軸往前轉；手靠近時會停、倒轉，伺服左右看，再往一邊轉。', ce: 'The shafts run forward; with a hand close they stop, reverse, the servo looks both ways, then they turn.',
+  w: '某一側轉向和預期相反，就對調那一側馬達的兩條線。USB 和電池同時接沒問題，但只靠 USB 推不動馬達。', we: 'If one side runs backwards, swap that side’s motor leads. USB and battery together is fine, but USB alone can’t drive the motors.',
+  r: '沒裝輪子，測試時車子不會自己衝下桌。', re: 'Without wheels the car can’t drive itself off the table mid-test.' },
+{ t: '裝輪子、落地試車', te: 'Wheels on, onto the floor',
+  p: [['輪子', 'wheels', 4]],
+  d: '輪子對準 D 型軸壓到底，放到地上試跑。', de: 'Press the wheels fully onto the D-shafts and set the car down.',
+  c: '直走不偏，遇到障礙會停下、轉向。', ce: 'It runs straight, then stops and turns at obstacles.',
+  w: '輪子沒壓到底會偏一邊，常被誤以為是程式出錯。', we: 'A wheel not fully home makes the car pull to one side, easily mistaken for a code bug.',
+  r: '測試過才裝輪子，問題都在桌上解決。', re: 'Wheels go on after the bench test, so problems get solved on the table.' }
+];
+const WIRES = [
+ ['L298N', 'ENA（左輪速度）', 'left speed', 'D5'], ['L298N', 'IN1 / IN2', 'left direction', 'D7 / D8'], ['L298N', 'ENB（右輪速度）', 'right speed', 'D6'], ['L298N', 'IN3 / IN4', 'right direction', 'D4 / D2'],
+ ['L298N', 'GND（共地）', 'common ground', 'GND'], ['HC-SR04', 'Trig / Echo', '', 'D11 / D12'], ['HC-SR04', 'VCC / GND', '', '5V / GND'], ['SG90', '訊號（橘線）', 'signal, orange', 'D10'],
+ ['SG90', '紅 / 棕', 'red / brown', '5V / GND'], ['LED', '長腳，串 220Ω', 'anode via 220 Ω', 'A0'], ['蜂鳴器 Buzzer', '正極', 'plus', 'A1']
+];
+const SKETCH = `#include <Servo.h>
+
+const int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left
+const int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right
+const int TRIG = 11, ECHO = 12;
+const int LED = A0, BUZ = A1;
+const int SAFE = 25;                   // 安全距離 cm
+int spd = 180;                         // PWM 速度
+Servo scan;
+
+long readCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long t = pulseIn(ECHO, HIGH, 25000);
+  return t == 0 ? 400 : t / 58;        // 逾時 = 超出範圍
+}
+
+// l, r: -255 ~ 255，負數倒轉
+void drive(int l, int r) {
+  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0);
+  analogWrite(ENA, abs(l));
+  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0);
+  analogWrite(ENB, abs(r));
+}
+
+long look(int angle) {
+  scan.write(angle);
+  delay(400);
+  long d = readCm();
+  Serial.print("angle "); Serial.print(angle);
+  Serial.print(": "); Serial.print(d); Serial.println(" cm");
+  return d;
+}
+
+void setup() {
+  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4, TRIG, LED, BUZ};
+  for (int p : outs) pinMode(p, OUTPUT);
+  pinMode(ECHO, INPUT);
+  scan.attach(10);
+  scan.write(90);
+  Serial.begin(9600);
+}
+
+void loop() {
+  long d = readCm();
+  Serial.print("distance: "); Serial.print(d); Serial.println(" cm");
+
+  if (d > SAFE) {
+    digitalWrite(LED, LOW);
+    drive(spd, spd);                   // 前進
+  } else {
+    digitalWrite(LED, HIGH);
+    tone(BUZ, 1000, 150);
+    drive(0, 0);       delay(300);     // 停車
+    drive(-spd, -spd); delay(400);     // 後退
+    drive(0, 0);
+    long L = look(150);                // 往左看
+    long R = look(30);                 // 往右看
+    scan.write(90); delay(300);
+    if (L > R) drive(-spd, spd);       // 左轉
+    else       drive(spd, -spd);       // 右轉
+    delay(450);
+  }
+  delay(60);
+}`;
+
+const pad2 = n => String(n).padStart(2, '0');
+$('#wt').innerHTML = WIRES.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}${r[2] ? `<small>${esc(r[2])}</small>` : ''}</td><td class="p">${esc(r[3])}</td></tr>`).join('');
+$('#order').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-i="${i}"><span class="n">${pad2(i + 1)}</span><span class="t">${esc(s.t)}<small>${esc(s.te)}</small></span><span class="r">${esc(s.r)}<small>${esc(s.re)}</small></span></button></li>`).join('');
+$('#code').textContent = SKETCH;
+$('#cp').addEventListener('click', () => {
+  const b = $('#cp');
+  const done = t => { b.textContent = t; setTimeout(() => { b.textContent = '複製 Copy'; }, 1600); };
+  try { navigator.clipboard.writeText(SKETCH).then(() => done('已複製 Copied'), () => selectCode()); } catch (e) { selectCode(); }
+  function selectCode() { const r = document.createRange(); r.selectNodeContents($('#code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('已選取 Selected'); }
+});
+
+/* ================= 3D ================= */
+if (!window.THREE) { $('#stage').insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:auto 0 45% 0;text-align:center;color:#5f5b54;font-size:14px">3D 無法載入 · 3D could not load</p>'); return; }
+const V3 = THREE.Vector3;
+const stage = $('#stage'), cv = $('#cv');
+let R;
+try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); }
+catch (e) { stage.insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:auto 0 45% 0;text-align:center;color:#5f5b54;font-size:14px">此裝置不支援 WebGL · WebGL unavailable</p>'); return; }
+R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.outputEncoding = THREE.sRGBEncoding;
+R.toneMapping = THREE.NoToneMapping;
+const S = new THREE.Scene();
+const BG = 0xebe4d6;
+S.background = new THREE.Color(BG).convertSRGBToLinear();
+const cam = new THREE.PerspectiveCamera(36, 1, .01, 40);
+const hemi = new THREE.HemisphereLight(0xffffff, 0xbfb39d, .72); S.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff6e8, .95); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .002;
+S.add(sun); S.add(sun.target);
+function shadowBox(cx, cz, half, h) {
+  sun.position.set(cx + .9 * h, 1.8 * h, cz + .6 * h); sun.target.position.set(cx, 0, cz);
+  Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: .05, far: 4 * h });
+  sun.shadow.camera.updateProjectionMatrix();
+}
+
+const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .6, metalness: 0 }, o || {}));
+const MAT = {
+  acr: std(0xeaf6fa, { roughness: .08, transparent: true, opacity: .3 }),
+  yel: std(0xf0bd2e, { roughness: .5 }), can: std(0xc6cacf, { metalness: .8, roughness: .28 }), cream: std(0xf1e8d2, { roughness: .5 }),
+  dark: std(0x1c1c1e, { roughness: .75 }), tire: std(0x18181a, { roughness: .92, side: THREE.DoubleSide }), brass: std(0xc9a14a, { metalness: .85, roughness: .32 }),
+  steel: std(0xb9bdc3, { metalness: .85, roughness: .3 }), teal: std(0x0c7c86, { roughness: .45 }), red: std(0xbf2a1f, { roughness: .45 }), blueT: std(0x2a64c7, { roughness: .5 }),
+  sg: std(0x3561cf, { roughness: .35, transparent: true, opacity: .93 }), hc: std(0x1f4c9e, { roughness: .45 }), gold: std(0xd8b34e, { metalness: .8, roughness: .3 }),
+  white: std(0xf6f4ef, { roughness: .5 }), cell: std(0x2c7fd8, { roughness: .35 }), chip: std(0x151517, { roughness: .4 }), wood: std(0xd8bd8c, { roughness: .85 }),
+  kraft: std(0xd4b382, { roughness: .9 }), tape: std(0xc49a5e, { roughness: .6 }), board: std(0xfbfaf6, { roughness: .8 }), res: std(0xd9c49a, { roughness: .5 }), led: std(0xe0281c, { roughness: .2, transparent: true, opacity: .9, emissive: 0xff2a1a, emissiveIntensity: 0 }),
+  buz: std(0x1c1c1e, { roughness: .6, emissive: 0xffc93c, emissiveIntensity: 0 }), grey: std(0x8f8b84, { roughness: .6 })
+};
+function mesh(geo, mat, x, y, z, p) { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true; if (p) p.add(m); return m; }
+const B = (w, h, d, mat, x, y, z, p) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, p);
+function C(r, h, mat, x, y, z, p, axis, seg) { const m = mesh(new THREE.CylinderGeometry(r, r, h, seg || 20), mat, x, y, z, p); if (axis === 'x') m.rotation.z = Math.PI / 2; else if (axis === 'z') m.rotation.x = Math.PI / 2; return m; }
+function rrect(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+function hole(s, x, y, r) { const h = new THREE.Path(); h.absarc(x, y, r, 0, Math.PI * 2, true); s.holes.push(h); }
+function slot(s, x, y, w, h) { const p = new THREE.Path(); p.moveTo(x - w / 2, y - h / 2); p.lineTo(x - w / 2, y + h / 2); p.lineTo(x + w / 2, y + h / 2); p.lineTo(x + w / 2, y - h / 2); p.closePath(); s.holes.push(p); }
+/* shape in plan (shape x → x, shape y → -z), thickness along y, centred */
+function slab(shape, t, mat, p) { const g = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 8 }); g.rotateX(-Math.PI / 2); g.translate(0, -t / 2, 0); return mesh(g, mat, 0, 0, 0, p); }
+/* shape in the XY plane, extruded along z, centred */
+function prism(shape, d, mat, p) { const g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 10 }); g.translate(0, 0, -d / 2); return mesh(g, mat, 0, 0, 0, p); }
+function flatCircle(r, c) { const s = new THREE.Shape(), t = Math.acos(c / r); s.absarc(0, 0, r, t, Math.PI - t, false); s.absarc(0, 0, r, Math.PI + t, 2 * Math.PI - t, false); s.closePath(); return s; }
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }
+function wire(pts, color, parent, opt) {
+  opt = opt || {};
+  const cu = new THREE.CatmullRomCurve3(pts.map(p => new V3(p[0], p[1], p[2])));
+  const g = new THREE.Group();
+  const tm = mesh(new THREE.TubeGeometry(cu, Math.max(16, pts.length * 10), opt.r || .00075, 6), std(color, { roughness: .55 }), 0, 0, 0, g);
+  tm.castShadow = false;
+  if (opt.dupont !== false) for (const t of [0, 1]) {
+    const pt = cu.getPoint(t), tg = cu.getTangent(t);
+    const h = B(.0025, .0025, .011, MAT.dark, 0, 0, 0, g);
+    h.quaternion.setFromUnitVectors(new V3(0, 0, 1), tg); h.position.copy(pt).addScaledVector(tg, t ? -.0045 : .0045);
+  }
+  parent.add(g); return g;
+}
+
+/* ---------- parts registry: each part knows its step and where it waits on the mat ---------- */
+const car = new THREE.Group(); S.add(car);
+const parts = [];
+function tag(o, s, tray, rot) {
+  const p = { o, s, home: o.position.clone(), homeQ: o.quaternion.clone(), tray: null, trayQ: null };
+  if (tray) {
+    const t = new V3(tray[0], tray[1], tray[2]);
+    if (o.parent && o.parent !== car) t.sub(o.parent.position);
+    p.tray = t; p.trayQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(rot ? rot[0] : 0, rot ? rot[1] : 0, rot ? rot[2] : 0)).multiply(o.quaternion);
+  }
+  parts.push(p); return o;
+}
+
+/* plates: 250 × 115 × 3 mm, holes for standoffs, slots for the T-brackets, a wire slot */
+const PL = .25, PW = .115, PT = .003;
+const POSTS = [[.112, .045], [.112, -.045], [0, .045], [0, -.045], [-.112, .045], [-.112, -.045]];
+function plateShape(top) {
+  const s = rrect(PL, PW, .014);
+  for (const p of POSTS) hole(s, p[0], -p[1], .0017);
+  if (!top) for (const sx of [1, -1]) for (const sz of [1, -1]) { slot(s, sx * .058, -sz * .0379, .02, .0032); slot(s, sx * .058, -sz * .0609, .02, .0032); }
+  else { slot(s, .025, 0, .012, .03); for (const p of [[-.0927, .024], [-.0927, -.024], [-.0274, .0189], [-.0274, -.0189]]) hole(s, p[0], -p[1], .0016); slot(s, .1, 0, .013, .024); }
+  hole(s, -.07, 0, .004); hole(s, .07, 0, .004);
+  return s;
+}
+const plateBot = slab(plateShape(false), PT, MAT.acr, car); plateBot.position.y = .02; plateBot.castShadow = false;
+const plateTop = slab(plateShape(true), PT, MAT.acr, car); plateTop.position.y = .053; plateTop.castShadow = false;
+
+/* TT motor: origin on the output axle; gearbox 45 × 22.5 × 18.8 mm, flattened can, double-D shaft */
+const motors = [], shafts = [], stubEnds = [];
+function makeMotor(sx, sz) {
+  const g = new THREE.Group();
+  const L = .045, H = .0225, T = .0188;
+  const gb = prism(rrect(L, H, .0055), T, MAT.yel, g); gb.position.x = -sx * (L / 2 - .012);
+  for (const hy of [-.006, .006]) C(.0017, T + .0004, MAT.dark, -sx * .03, hy, 0, g, 'z', 12);
+  C(.0046, T + .0024, MAT.yel, 0, 0, 0, g, 'z', 24);
+  B(.008, .006, T + .0004, MAT.cream, -sx * .0045, -.0105, 0, g);
+  const cg = new THREE.ExtrudeGeometry(flatCircle(.0105, .0094), { depth: .025, bevelEnabled: false, curveSegments: 16 }); cg.rotateY(Math.PI / 2);
+  const can = mesh(cg, MAT.can, sx > 0 ? -.058 : .033, 0, 0, g);
+  const cap = C(.0086, .0024, MAT.dark, -sx * .0592, 0, 0, g, 'x', 20);
+  for (const ty of [-.0055, .0055]) B(.0022, .0022, .0035, MAT.brass, -sx * .061, ty, 0, g);
+  const sg = new THREE.ExtrudeGeometry(flatCircle(.0027, .0019), { depth: .037, bevelEnabled: false, curveSegments: 12 }); sg.translate(0, 0, -.0185);
+  const sh = mesh(sg, MAT.cream, 0, 0, 0, g);
+  shafts.push(sh);
+  g.position.set(sx * .088, .033, sz * .05);
+  car.add(g); motors.push({ g, sx, sz });
+  /* step 2: short leads soldered on the tabs */
+  const xe = -sx * .061, lead = new THREE.Group(); g.add(lead);
+  wire([[xe, .0055, 0], [xe - sx * .007, .0085, 0], [xe - sx * .017, .004, -sz * .002]], 0xc93225, lead, { dupont: false, r: .0008 });
+  wire([[xe, -.0055, 0], [xe - sx * .007, -.008, 0], [xe - sx * .017, -.003, -sz * .002]], 0x222222, lead, { dupont: false, r: .0008 });
+  tag(lead, 2);
+  stubEnds.push({ sx, sz, red: new V3(xe - sx * .017, .004, -sz * .002).add(g.position), blk: new V3(xe - sx * .017, -.003, -sz * .002).add(g.position) });
+  return g;
+}
+/* T-brackets and screws, one set per motor */
+function makeMount(sx, sz) {
+  const g = new THREE.Group(); g.position.set(sx * .058, 0, sz * .05); car.add(g);
+  for (const dz of [-.0109, .0109]) {
+    B(.02, .028, .003, MAT.acr, 0, .0215 + .014, dz, g).castShadow = false;
+    B(.012, .004, .003, MAT.acr, 0, .0195, dz, g).castShadow = false;
+  }
+  for (const dy of [.027, .039]) { C(.0014, .029, MAT.steel, 0, dy, 0, g, 'z', 10); C(.003, .0025, MAT.steel, 0, dy, .0135 * (sz > 0 ? 1 : -1) + sz * .002, g, 'z', 6); C(.0028, .002, MAT.steel, 0, dy, -sz * .0145, g, 'z', 16); }
+  return g;
+}
+/* wheel: origin at hub centre, axis z; tread lugs as instances */
+const wheels = [];
+function makeWheel(sx, sz) {
+  const g = new THREE.Group();
+  const prof = [[.0212, -.0122], [.0298, -.013], [.0322, -.0116], [.033, -.0085], [.033, .0085], [.0322, .0116], [.0298, .013], [.0212, .0122]].map(p => new THREE.Vector2(p[0], p[1]));
+  const tg = new THREE.LatheGeometry(prof, 48); tg.rotateX(Math.PI / 2);
+  mesh(tg, MAT.tire, 0, 0, 0, g);
+  const lugs = new THREE.InstancedMesh(new THREE.BoxGeometry(.0055, .0024, .0092), MAT.tire, 44); lugs.castShadow = true;
+  const d = new THREE.Object3D();
+  for (let i = 0; i < 44; i++) { const row = i % 2, a = (Math.floor(i / 2) + row * .5) * Math.PI * 2 / 22; d.position.set(Math.cos(a) * .0336, Math.sin(a) * .0336, row ? .0055 : -.0055); d.rotation.set(0, 0, a); d.updateMatrix(); lugs.setMatrixAt(i, d.matrix); }
+  g.add(lugs); g.userData.lugs = lugs;
+  const bg = new THREE.CylinderGeometry(.0212, .0212, .024, 36, 1, true); bg.rotateX(Math.PI / 2);
+  mesh(bg, std(0xf0bd2e, { roughness: .5, side: THREE.DoubleSide }), 0, 0, 0, g);
+  const face = new THREE.Shape(); face.absarc(0, 0, .0212, 0, Math.PI * 2, false);
+  for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 + .3; hole(face, Math.cos(a) * .0128, Math.sin(a) * .0128, .0052); }
+  hole(face, 0, 0, .0029);
+  const f = prism(face, .003, MAT.yel, g); f.position.z = sz * .0085;
+  C(.0062, .021, MAT.yel, 0, 0, 0, g, 'z', 20);
+  g.position.set(sx * .088, .033, sz * .077); car.add(g); wheels.push({ g, side: sz });
+  return g;
+}
+/* 18650 holder with two cells */
+function makeBattery() {
+  const g = new THREE.Group(); g.position.set(0, .0215, 0); car.add(g);
+  B(.077, .002, .041, MAT.dark, 0, .001, 0, g);
+  for (const z of [-.0195, .0195]) B(.077, .016, .0015, MAT.dark, 0, .008, z, g);
+  for (const x of [-.0378, .0378]) B(.0015, .019, .041, MAT.dark, x, .0095, 0, g);
+  B(.077, .012, .0012, MAT.dark, 0, .007, 0, g);
+  for (const z of [-.0098, .0098]) {
+    C(.0091, .065, MAT.cell, 0, .0112, z, g, 'x', 24);
+    C(.0089, .003, MAT.steel, .0335, .0112, z, g, 'x', 20); C(.0089, .003, MAT.steel, -.0335, .0112, z, g, 'x', 20);
+    C(.0032, .0015, MAT.steel, .0355, .0112, z, g, 'x', 12);
+  }
+  return g;
+}
+function makeSwitch() {
+  const g = new THREE.Group(); g.position.set(-.105, .0215, 0); car.add(g);
+  B(.012, .007, .008, MAT.dark, 0, .0035, 0, g); B(.0035, .004, .003, MAT.steel, 0, .009, 0, g).rotation.z = .4;
+  return g;
+}
+/* L298N */
+function makeL298() {
+  const g = new THREE.Group(); g.position.set(.0665, .0253, 0); car.add(g);
+  const s = rrect(.043, .043, .0015); for (const p of [[.0185, .0185], [-.0185, .0185], [.0185, -.0185], [-.0185, -.0185]]) hole(s, p[0], p[1], .0016);
+  slab(s, .0016, MAT.red, g);
+  for (const p of [[.0185, .0185], [-.0185, .0185], [.0185, -.0185], [-.0185, -.0185]]) C(.0024, .0031, MAT.brass, p[0], -.0024, p[1], g, null, 6);
+  B(.016, .003, .023, MAT.dark, -.001, .0023, 0, g);
+  for (let i = 0; i < 8; i++) B(.016, .021, .0011, MAT.dark, -.001, .0145, -.0105 + i * .003, g);
+  for (const sz of [-1, 1]) { B(.0105, .01, .0075, MAT.blueT, .002, .0058, sz * .0175, g); for (const dx of [-.0026, .0026]) C(.0017, .0012, MAT.steel, .002 + dx, .0112, sz * .0175, g, null, 12); }
+  B(.0075, .01, .0155, MAT.blueT, .0175, .0058, 0, g); for (const dz of [-.005, 0, .005]) C(.0016, .0012, MAT.steel, .0175, .0112, dz, g, null, 12);
+  for (const p of [[.012, .012], [.012, -.012]]) C(.0038, .009, MAT.dark, p[0], .0053, p[1], g, null, 16);
+  B(.0045, .006, .008, MAT.chip, -.012, .0035, -.013, g);
+  for (let i = 0; i < 6; i++) B(.0007, .006, .0007, MAT.gold, -.0185, .0038, -.00635 + i * .00254, g);
+  for (const dz of [-.00635, .00635]) B(.0026, .0045, .0052, MAT.dark, -.0185, .0035, dz, g);
+  B(.0026, .0045, .0052, MAT.dark, .0105, .0035, .0005, g);
+  return g;
+}
+/* Arduino UNO R3 */
+function makeUNO() {
+  const g = new THREE.Group(); g.position.set(-.06, .0613, 0); car.add(g);
+  const s = rrect(.0686, .0534, .0012); for (const p of [[.0333, .0256], [-.0182, .0256], [.0333, -.0024], [-.0332, -.0254]]) hole(s, p[0] - .0067, p[1] * .9, .0016);
+  slab(s, .0016, MAT.teal, g);
+  for (const p of [[-.0327, .024], [-.0327, -.024], [.0326, .0189], [.0326, -.0189]]) C(.0024, .0068, MAT.brass, p[0], -.0042, p[1], g, null, 6);
+  B(.016, .011, .012, MAT.steel, -.0305, .0063, .0105, g);
+  B(.014, .011, .009, MAT.dark, -.029, .0063, -.0185, g);
+  B(.045, .0085, .0025, MAT.dark, .004, .005, .0245, g); B(.036, .0085, .0025, MAT.dark, .011, .005, -.0245, g);
+  B(.035, .0035, .0095, MAT.chip, .012, .0026, -.006, g);
+  const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(.0006, .0022, .0014), MAT.steel, 28); const d = new THREE.Object3D();
+  for (let i = 0; i < 28; i++) { d.position.set(-.0055 + (i % 14) * .00254, .0015, -.006 + (i < 14 ? -.0055 : .0055)); d.updateMatrix(); pins.setMatrixAt(i, d.matrix); } g.add(pins);
+  B(.006, .002, .006, MAT.chip, -.019, .0018, .006, g);
+  B(.0032, .0022, .0011, MAT.steel, -.004, .0019, .006, g);
+  B(.006, .0035, .006, MAT.dark, -.026, .0025, -.006, g); C(.0016, .0012, MAT.red, -.026, .0045, -.006, g, null, 12);
+  B(.0052, .0085, .0076, MAT.dark, .031, .005, -.006, g);
+  for (const z of [.004, .007, .01]) B(.0018, .0008, .001, MAT.white, .018, .0012, z + .006, g);
+  return g;
+}
+/* SG90 body; the horn and the sonar sit on a pivot that turns */
+function makeServo() {
+  const g = new THREE.Group(); g.position.set(.1, .0545, 0); car.add(g);
+  B(.0122, .0225, .0228, MAT.sg, 0, .01125, 0, g);
+  B(.0122, .0025, .0322, MAT.sg, 0, .0165, 0, g);
+  for (const z of [-.0141, .0141]) C(.001, .0028, MAT.steel, 0, .0172, z, g, null, 8);
+  C(.006, .004, MAT.sg, 0, .0245, .0055, g, null, 20);
+  C(.0024, .003, MAT.white, 0, .0275, 0, g, null, 14);
+  return g;
+}
+const piv = new THREE.Group(); piv.position.set(.1, .0835, 0); car.add(piv);
+function makeHorn() {
+  const g = new THREE.Group(); piv.add(g);
+  C(.0036, .0034, MAT.white, 0, 0, 0, g, null, 16);
+  const s = new THREE.Shape(); s.moveTo(0, -.0036); s.lineTo(.0155, -.0018); s.absarc(.0155, 0, .0018, -Math.PI / 2, Math.PI / 2, false); s.lineTo(0, .0036); s.closePath();
+  const a = slab(s, .0014, MAT.white, g); a.position.y = .001; a.rotation.y = Math.PI;
+  return g;
+}
+function makeSonar() {
+  const g = new THREE.Group(); piv.add(g);
+  B(.016, .002, .026, MAT.dark, -.002, .003, 0, g);
+  B(.002, .026, .046, MAT.dark, -.0015, .016, 0, g);
+  const bd = rrect(.045, .02, .001); for (const p of [[.0205, .0085], [-.0205, .0085], [.0205, -.0085], [-.0205, -.0085]]) hole(bd, p[0], p[1], .0009);
+  const b = prism(bd, .0016, MAT.hc, g); b.rotation.y = Math.PI / 2; b.position.set(.0011, .0155, 0);
+  for (const z of [-.013, .013]) { C(.008, .012, MAT.steel, .0079, .0155, z, g, 'x', 28); C(.0068, .0006, MAT.dark, .0139, .0155, z, g, 'x', 24); }
+  B(.0018, .0038, .0092, MAT.steel, .0024, .0228, 0, g);
+  for (let i = 0; i < 4; i++) B(.006, .0007, .0007, MAT.gold, -.0022, .0068, -.0038 + i * .00254, g);
+  return g;
+}
+function makeLED() {
+  const g = new THREE.Group(); g.position.set(.112, .0545, .045); car.add(g);
+  C(.0025, .005, MAT.led, 0, .0085, 0, g, null, 16);
+  const tip = mesh(new THREE.SphereGeometry(.0025, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), MAT.led, 0, .011, 0, g);
+  C(.0029, .001, MAT.led, 0, .0062, 0, g, null, 16);
+  for (const z of [-.0013, .0013]) B(.0005, .006, .0005, MAT.steel, 0, .003, z, g);
+  C(.0009, .006, MAT.res, -.008, .0025, .0, g, 'x', 10);
+  for (const x of [-.0055, -.0026]) C(.00095, .0006, MAT.dark, -.008 + x + .0041, .0025, 0, g, 'x', 10);
+  g.userData.tip = tip;
+  return g;
+}
+function makeBuzzer() {
+  const g = new THREE.Group(); g.position.set(.112, .0545, -.045); car.add(g);
+  C(.006, .0085, MAT.buz, 0, .00425, 0, g, null, 24); C(.0012, .0003, MAT.white, 0, .0087, 0, g, null, 10);
+  return g;
+}
+
+/* ---------- assemble, with each part's step and its spot on the mat ---------- */
+tag(plateBot, 3, [-.02, .0015, -.205]);
+tag(plateTop, 6, [-.02, .0046, -.205]);
+const MOTOR_TRAY = { '1,-1': [.24, -.15], '1,1': [.34, -.15], '-1,-1': [.2, -.1], '-1,1': [.3, -.1] };
+[[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(([sx, sz]) => {
+  const m = makeMotor(sx, sz); const t = MOTOR_TRAY[sx + ',' + sz]; tag(m, 3, [t[0], .01125, t[1]]);
+});
+[[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => tag(makeMount(sx, sz), 3, [.375, -.0185, -.25 + i * .022]));
+const battery = tag(makeBattery(), 4, [.37, 0, .07]);
+tag(makeSwitch(), 4, [.395, 0, .005]);
+const l298 = tag(makeL298(), 5, [.21, .0039, -.245]);
+POSTS.forEach((p, i) => tag(C(.0028, .03, MAT.brass, p[0], .0215 + .015, p[1], car, null, 6), 6, [.355 + (i % 3) * .01, .015, -.035 + Math.floor(i / 3) * .012]));
+const uno = tag(makeUNO(), 6, [.3, .0068, -.245]);
+tag(makeServo(), 7, [.2, 0, -.04]);
+tag(makeHorn(), 7, [.225, .0017, -.012]);
+const sonar = tag(makeSonar(), 8, [.255, 0, -.04]);
+const led = tag(makeLED(), 9, [.29, 0, -.02]);
+tag(makeBuzzer(), 9, [.31, 0, -.045]);
+[[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => tag(makeWheel(sx, sz), 12, [.21 + (i % 2) * .08, .013, .03 + Math.floor(i / 2) * .075], [Math.PI / 2, 0, 0]));
+
+/* step 5: motor extensions to the L298N terminals, battery to the power terminal */
+(function () {
+  const g5 = new THREE.Group(); car.add(g5);
+  for (const e of stubEnds) {
+    const tz = e.sz * .0175, tx = .0665 + (e.sx > 0 ? .002 : -.002);
+    for (const [pt, col, dx] of [[e.red, 0xc93225, -.0026], [e.blk, 0x222222, .0026]]) {
+      wire([[pt.x, pt.y, pt.z], [pt.x + e.sx * .006, .029, e.sz * .043], [.03, .03, e.sz * .034], [tx + dx - .006, .036, tz], [tx + dx, .0365, tz]], col, g5, { dupont: false, r: .0008 });
+    }
+  }
+  wire([[-.0378, .0335, .012], [-.07, .031, .014], [-.1, .03, .004]], 0xc93225, g5, { dupont: false, r: .0009 });
+  wire([[-.1, .03, -.004], [-.075, .033, -.03], [.02, .034, -.03], [.06, .04, -.014], [.0835, .0365, -.005]], 0xc93225, g5, { dupont: false, r: .0009 });
+  wire([[.0378, .0335, -.012], [.05, .036, -.014], [.074, .039, -.012], [.0835, .0365, 0]], 0x222222, g5, { dupont: false, r: .0009 });
+  tag(g5, 5);
+})();
+/* step 10: signal wires (dupont) */
+(function () {
+  const g = new THREE.Group(); car.add(g);
+  const D = d => -.033 - d * .0026;
+  const top = (x, z) => [x, .0668, z];
+  const toL = [[5, 0, 0x7d4cc2], [7, 1, 0xf08a24], [8, 2, 0xf2cf2a], [4, 3, 0x2fa84f], [2, 4, 0x2d6fd6], [6, 5, 0x8a8a8a]];
+  for (const [d, i, col] of toL) {
+    const zi = -.00635 + i * .00254;
+    wire([top(D(d), .0245), [D(d), .077, .022], [-.01, .079, .01 + zi], [.022, .07, zi * 1.6], [.025, .046, zi], [.04, .038, zi], [.048, .0335, zi]], col, g);
+  }
+  wire([[.0835, .0375, 0], [.07, .045, .006], [.03, .046, .006], [.027, .07, .008], [-.03, .08, -.012], [-.0646, .077, -.024], [-.0646, .0668, -.0245]], 0x222222, g);
+  wire([[.094, .062, -.009], [.072, .07, -.012], [.01, .076, .012], [-.05, .077, .028], [D(10), .0668, .0245]], 0xf08a24, g);
+  wire([[.094, .061, -.007], [.07, .069, -.016], [.0, .075, -.02], [-.062, .076, -.026], [-.062, .0668, -.0245]], 0xd23a2a, g);
+  wire([[.094, .06, -.005], [.07, .068, -.02], [.0, .074, -.024], [-.0646, .075, -.028], [-.0655, .0668, -.0245]], 0x6b4226, g);
+  const sc = [[D(11), .0245, 0x2fa84f], [D(12), .0245, 0x2d6fd6], [-.0595, -.0245, 0xd23a2a], [-.067, -.0245, 0x222222]];
+  sc.forEach(([x, z, col], i) => {
+    const zz = -.0038 + i * .00254;
+    wire([[.098 - .006, .081, zz], [.085, .082, zz * 2], [.02, .084, zz * 3 + .004], [x + .01, .08, z], [x, .0668, z]], col, g);
+  });
+  const hs = new THREE.Group(); piv.add(hs);
+  for (let i = 0; i < 4; i++) { const zz = -.0038 + i * .00254; wire([[-.0052, .0068, zz], [-.007, .0, zz], [-.008, -.0025, zz]], [0x2fa84f, 0x2d6fd6, 0xd23a2a, 0x222222][i], hs, { dupont: false, r: .0007 }); }
+  wire([[.104, .0575, .045], [.09, .067, .05], [.0, .076, .02], [-.03, .075, -.02], [-.034, .0668, -.0245]], 0xd23a2a, g);
+  wire([[.112, .063, -.045], [.09, .07, -.048], [.0, .075, -.03], [-.0366, .0668, -.0245]], 0xf2cf2a, g);
+  tag(g, 10); tag(hs, 10);
+})();
+
+/* ---------- the workbench (assembly) and the arena (drive) ---------- */
+const ground = mesh(new THREE.PlaneGeometry(30, 30), std(0xe7e0d1, { roughness: 1 }), 0, -.0005, 0, S); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+const bench = new THREE.Group(); S.add(bench);
+const MATW = .64, MATD = .42, MATC = [.105, -.075];
+const matTex = canvasTex(1280, 840, (x, w, h) => {
+  x.fillStyle = '#2f6a55'; x.fillRect(0, 0, w, h);
+  const s = w / (MATW * 100);
+  for (let i = 0; i <= MATW * 100; i++) { x.strokeStyle = i % 5 ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.38)'; x.lineWidth = i % 5 ? 1 : 1.6; x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s, h); x.stroke(); }
+  for (let j = 0; j <= MATD * 100; j++) { x.strokeStyle = j % 5 ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.38)'; x.lineWidth = j % 5 ? 1 : 1.6; x.beginPath(); x.moveTo(0, j * s); x.lineTo(w, j * s); x.stroke(); }
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '18px monospace';
+  for (let i = 5; i < MATW * 100; i += 5) x.fillText(String(i), i * s + 3, h - 8);
+});
+const matM = mesh(new THREE.BoxGeometry(MATW, .002, MATD), [std(0x2a5f4c), std(0x2a5f4c), std(0xffffff, { map: matTex, roughness: .9 }), std(0x2a5f4c), std(0x2a5f4c), std(0x2a5f4c)], MATC[0], -.001, MATC[1], bench);
+matM.castShadow = false;
+const block = B(.07, .0535, .06, MAT.wood, 0, .02675, 0, bench);
+
+const arena = new THREE.Group(); S.add(arena);
+const A = 1.5;
+const floorTex = canvasTex(1024, 1024, (x, w, h) => {
+  x.fillStyle = '#f4f0e6'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i <= 30; i++) { const p = i * w / 30; x.strokeStyle = i % 5 ? 'rgba(43,42,39,.10)' : 'rgba(43,42,39,.24)'; x.lineWidth = i % 5 ? 1 : 2; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, h); x.stroke(); x.beginPath(); x.moveTo(0, p); x.lineTo(w, p); x.stroke(); }
+});
+const floor = mesh(new THREE.PlaneGeometry(3, 3), std(0xffffff, { map: floorTex, roughness: .95 }), 0, .0002, 0, arena); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+const solids = []; let rayTargets = [];
+function solid(x, z, w, d, h, mat, kind) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); arena.add(g);
+  const m = B(w, h, d, mat, 0, h / 2, 0, g);
+  if (kind === 'box') { B(w + .001, .002, Math.min(.05, d * .3), MAT.tape, 0, h + .0005, 0, g); B(Math.min(.05, w * .3), h * .6, d + .001, MAT.tape, 0, h * .7, 0, g); }
+  solids.push({ g, m, x, z, hw: w / 2, hd: d / 2 }); return m;
+}
+const T = .012, WH = .12;
+solid(0, -A - T / 2, 3 + 2 * T, T, WH, MAT.board); solid(0, A + T / 2, 3 + 2 * T, T, WH, MAT.board);
+solid(-A - T / 2, 0, T, 3, WH, MAT.board); solid(A + T / 2, 0, T, 3, WH, MAT.board);
+const NW = 4, START = { x: -1.1, z: 0, th: 0 };
+const PRESET = [[.25, 0, .22, .22], [.75, -.65, .32, .3], [-.5, .75, .46, .14], [.85, .75, .14, .46], [-.55, -.7, .26, .26], [.2, .95, .22, .22]];
+function layout(rand) {
+  while (solids.length > NW) { const s = solids.pop(); arena.remove(s.g); }
+  let list = PRESET;
+  if (rand) { list = []; let n = 0; while (list.length < 6 && n++ < 400) { const w = .14 + Math.random() * .3, d = .14 + Math.random() * .3, x = (Math.random() * 2 - 1) * 1.2, z = (Math.random() * 2 - 1) * 1.2;
+    if (Math.hypot(x - START.x, z - START.z) < .5) continue;
+    if (list.some(o => Math.abs(o[0] - x) < (o[2] + w) / 2 + .3 && Math.abs(o[1] - z) < (o[3] + d) / 2 + .3)) continue; list.push([x, z, w, d]); } }
+  for (const o of list) solid(o[0], o[1], o[2], o[3], .16 + (o[2] * 7 % .08), MAT.kraft, 'box');
+  rayTargets = solids.map(s => s.m); S.updateMatrixWorld(true);
+}
+layout(false);
+
+/* sonar beam */
+const beamMat = new THREE.MeshBasicMaterial({ color: 0xc8452e, transparent: true, opacity: .14, depthWrite: false, side: THREE.DoubleSide });
+const cone = new THREE.Mesh(new THREE.ConeGeometry(Math.tan(15 * DEG), 1, 32, 1, true), beamMat); cone.rotation.z = Math.PI / 2; piv.add(cone);
+const dot = new THREE.Mesh(new THREE.SphereGeometry(.01, 14, 10), new THREE.MeshBasicMaterial({ color: 0xc8452e })); S.add(dot);
+const ledLight = new THREE.PointLight(0xff3020, 0, .5); ledLight.position.set(.118, .07, .045); car.add(ledLight);
+const hb = new THREE.Box3(), hbh = new THREE.Box3Helper(hb, 0xc8452e); S.add(hbh);
+
+/* ================= state ================= */
+const st = { x: START.x, z: START.z, th: START.th, mode: 'man', pwm: 180, servo: 90, servoT: 90, led: false, buz: false, beam: true, chase: false, snd: true, dist: 400, bump: false, bzT: 0 };
+let view = 'asm', cur = 0, stepStart = performance.now(), ledMan = false;
+const ser = $('#ser'), lines = [];
+function log(s) { lines.push(`${(performance.now() / 1000).toFixed(1).padStart(6)}  ${s}`); if (lines.length > 160) lines.shift(); ser.textContent = lines.join('\n'); ser.scrollTop = ser.scrollHeight; }
+const fmt = d => d >= 400 ? 'out of range' : d + ' cm';
+$('#clr').addEventListener('click', () => { lines.length = 0; ser.textContent = ''; });
+
+let ac = null, bzOsc = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); return ac; }
+function tone(on) { if (on) { if (bzOsc || !st.snd) return; const a = audio(); if (!a) return; bzOsc = a.createOscillator(); const g = a.createGain(); g.gain.value = .04; bzOsc.type = 'square'; bzOsc.frequency.value = 1000; bzOsc.connect(g).connect(a.destination); bzOsc.start(); } else if (bzOsc) { try { bzOsc.stop(); } catch (e) {} bzOsc = null; } }
+function beep() { st.bzT = .15; if (!st.snd || !ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 1000; g.gain.value = .04; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .15); }
+addEventListener('pointerdown', audio, { capture: true, passive: true });
+
+const rc = new THREE.Raycaster(), tO = new V3(), tQ = new THREE.Quaternion(), tD = new V3();
+function measure() {
+  tO.set(.015, .0155, 0); piv.localToWorld(tO); piv.getWorldQuaternion(tQ);
+  let best = 4, hit = null;
+  for (const a of [-.13, 0, .13]) { tD.set(Math.cos(a), 0, -Math.sin(a)).applyQuaternion(tQ); rc.set(tO, tD); rc.far = 4;
+    const h = rc.intersectObjects(rayTargets, false)[0]; if (h && h.distance < best) { best = h.distance; hit = h.point; } }
+  return { d: best, hit };
+}
+function hits(x, z) { const r = .14; for (const s of solids) { const cx = clamp(x, s.x - s.hw, s.x + s.hw), cz = clamp(z, s.z - s.hd, s.z + s.hd); if ((x - cx) ** 2 + (z - cz) ** 2 < r * r) return true; } return false; }
+
+const F = { s: 'fwd', t: 0, L: 0, R: 0, dir: 1 };
+const go = s => { F.s = s; F.t = 0; };
+function autoStep(dt) { F.t += dt; const d = st.dist;
+  switch (F.s) {
+  case 'fwd': st.servoT = 90; if (d < 25 || st.bump) { st.led = true; beep(); log(st.bump ? 'bump → stop' : `${fmt(d)} < 25 cm → stop`); go('stop'); return [0, 0]; } return [1, 1];
+  case 'stop': if (F.t > .3) { log('back up'); go('back'); } return [0, 0];
+  case 'back': if (F.t > .4) go('lookL'); return [-1, -1];
+  case 'lookL': st.servoT = 150; if (F.t > .45) { F.L = d; log(`angle 150 (left): ${fmt(d)}`); go('lookR'); } return [0, 0];
+  case 'lookR': st.servoT = 30; if (F.t > .6) { F.R = d; log(`angle 30 (right): ${fmt(d)}`); go('ctr'); } return [0, 0];
+  case 'ctr': st.servoT = 90; if (F.t > .3) { F.dir = F.L > F.R ? 1 : -1; log(F.dir > 0 ? 'left is clearer → turn left' : 'right is clearer → turn right'); go('turn'); } return [0, 0];
+  case 'turn': if (F.t > .45) { st.led = false; go('fwd'); } return F.dir > 0 ? [-1, 1] : [1, -1];
+  } return [0, 0]; }
+const K = {};
+function step(dt) {
+  let L = 0, Rr = 0;
+  if (st.mode === 'man') { const f = (K.f ? 1 : 0) - (K.b ? 1 : 0), t = (K.l ? 1 : 0) - (K.r ? 1 : 0);
+    if (f) { L = f - t * .55; Rr = f + t * .55; } else { L = -t; Rr = t; }
+    const m = Math.max(1, Math.abs(L), Math.abs(Rr)); L /= m; Rr /= m; }
+  else if (st.mode === 'auto') [L, Rr] = autoStep(dt);
+  const v = st.pwm / 255 * .5, vl = L * v, vr = Rr * v, lin = (vl + vr) / 2, w = (vr - vl) / .3;
+  st.th += w * dt; const nx = st.x + Math.cos(st.th) * lin * dt, nz = st.z - Math.sin(st.th) * lin * dt;
+  if (!hits(nx, nz)) { st.x = nx; st.z = nz; st.bump = false; } else st.bump = Math.abs(lin) > 1e-4;
+  spin(vl, vr, dt);
+}
+function spin(vl, vr, dt) {
+  for (const wh of wheels) wh.g.rotation.z -= (wh.side > 0 ? vr : vl) * dt / .033;
+  motors.forEach((m, i) => { shafts[i].rotation.z -= (m.sz > 0 ? vr : vl) * dt / .033; });
+}
+
+/* ================= UI ================= */
+const dotsEl = $('#dots');
+dotsEl.innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}. ${esc(s.t)}">${i + 1}</button>`).join('');
+function renderStep() {
+  const s = STEPS[cur];
+  $('#sn').textContent = `STEP ${pad2(cur + 1)} / ${STEPS.length}`;
+  $('#st').innerHTML = `${esc(s.t)}<span>${esc(s.te)}</span>`;
+  $('#sp').innerHTML = s.p.map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? ` ×${p[2]}` : ''}</li>`).join('');
+  $('#sd').innerHTML = `${esc(s.d)}<span class="e">${esc(s.de)}</span>`;
+  $('#sc').innerHTML = `${esc(s.c)}<span class="e">${esc(s.ce)}</span>`;
+  $('#sw').innerHTML = `${esc(s.w)}<span class="e">${esc(s.we)}</span>`;
+  $('#capn').textContent = `${pad2(cur + 1)} / ${STEPS.length}`; $('#capt').textContent = s.t;
+  $('#prev').disabled = cur === 0;
+  $('#next').textContent = cur === STEPS.length - 1 ? '開去試車 Drive →' : '下一步 Next →';
+  for (const b of dotsEl.children) { const i = +b.dataset.i; b.classList.toggle('done', i < cur); if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }
+  stepStart = performance.now(); demoT = 0; camGoalT = 1.2;
+}
+const gotoStep = i => { cur = clamp(i, 0, STEPS.length - 1); renderStep(); };
+dotsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) gotoStep(+b.dataset.i); });
+$('#prev').addEventListener('click', () => gotoStep(cur - 1));
+$('#next').addEventListener('click', () => { if (cur < STEPS.length - 1) gotoStep(cur + 1); else { setView('drv'); setMode('man'); } });
+$('#order').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (view !== 'asm') setView('asm'); gotoStep(+b.dataset.i); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+function setView(v) {
+  view = v; const asm = v === 'asm';
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === v);
+  $('#pAsm').hidden = !asm; $('#pnav').hidden = !asm; $('#cap').hidden = !asm;
+  $('#pDrv').hidden = asm; $('#hud').hidden = asm; $('#pad').hidden = asm;
+  bench.visible = asm; arena.visible = !asm;
+  for (const k in K) K[k] = false;
+  for (const p of parts) { p.o.position.copy(p.home); p.o.quaternion.copy(p.homeQ); p.o.visible = true; }
+  st.chase = false; $('#chase').checked = false;
+  if (asm) { Object.assign(st, { x: 0, z: 0, th: 0 }); st.servoT = 90; st.led = false; tone(false); st.buz = false; $('#buzB').setAttribute('aria-pressed', 'false'); Object.assign(orb, ORB_ASM); fitAsm(); shadowBox(MATC[0], MATC[1], .42, .9); stepStart = performance.now(); }
+  else { Object.assign(st, { x: START.x, z: START.z, th: START.th }); Object.assign(orb, ORB_DRV); shadowBox(0, 0, 2, 2.4); go('fwd'); log('car on the floor · Serial.begin(9600)'); }
+  if (asm) { const c = STEP_CAM(cur); tgt.set(c[0], c[1], c[2]); } else tgt.set(st.x * .35, 0, st.z * .35); snapCam = true;
+}
+for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
+
+function setMode(m) { if (st.mode === m) return; st.mode = m;
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === m);
+  if (m === 'auto') { go('fwd'); st.servoT = 90; log('mode: auto avoid'); } else { st.servoT = +$('#servo').value; st.led = ledMan; log(m === 'man' ? 'mode: manual' : 'mode: stop'); }
+  $('#servo').disabled = $('#ledB').disabled = m === 'auto'; }
+for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode));
+const setPwm = v => { st.pwm = +v; $('#pv').textContent = v; $('#mv').textContent = (v / 255 * .5).toFixed(2) + ' m/s'; };
+$('#pwm').addEventListener('input', e => setPwm(e.target.value));
+$('#servo').addEventListener('input', e => { st.servoT = +e.target.value; });
+function toggleLed() { if (st.mode === 'auto') return; ledMan = !ledMan; st.led = ledMan; log('LED ' + (ledMan ? 'on' : 'off')); }
+function toggleBuz() { audio(); st.buz = !st.buz; $('#buzB').setAttribute('aria-pressed', st.buz); tone(st.buz); log('buzzer ' + (st.buz ? 'on' : 'off')); }
+$('#ledB').addEventListener('click', toggleLed); $('#buzB').addEventListener('click', toggleBuz);
+$('#beam').addEventListener('change', e => { st.beam = e.target.checked; });
+$('#chase').addEventListener('change', e => { st.chase = e.target.checked; });
+$('#snd').addEventListener('change', e => { st.snd = e.target.checked; tone(false); if (st.snd && st.buz) tone(true); });
+$('#rst').addEventListener('click', () => { Object.assign(st, { x: START.x, z: START.z, th: START.th }); go('fwd'); log('back to start'); });
+$('#obs').addEventListener('click', () => { layout(true); if (hits(st.x, st.z)) Object.assign(st, { x: START.x, z: START.z, th: START.th }); log('obstacles shuffled'); });
+for (const b of document.querySelectorAll('.pad [data-k]')) { const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} K[k] = true; setMode('man'); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { K[k] = false; }); }
+$('#padStop').addEventListener('click', () => setMode('stop'));
+
+const app = $('#app');
+function setFull(on) { app.classList.toggle('full', on); document.body.classList.toggle('lock', on); const b = $('#full'); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '收合<small>Close</small>' : '展開<small>Expand</small>'; }
+$('#full').addEventListener('click', () => setFull(!app.classList.contains('full')));
+
+const km = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+let appVisible = true;
+addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Escape' && app.classList.contains('full')) { setFull(false); return; }
+  if (!appVisible && !app.classList.contains('full')) return;
+  if (view === 'asm') { if (e.code === 'ArrowRight') { $('#next').click(); e.preventDefault(); } else if (e.code === 'ArrowLeft') { gotoStep(cur - 1); e.preventDefault(); } return; }
+  audio();
+  const k = km[e.code]; if (k) { K[k] = true; setMode('man'); e.preventDefault(); return; }
+  if (e.repeat) return;
+  if (e.code === 'Space') { setMode('stop'); e.preventDefault(); }
+  else if (e.code === 'Digit1') setMode('man'); else if (e.code === 'Digit2') setMode('auto'); else if (e.code === 'Digit3') setMode('stop');
+  else if (e.code === 'KeyL') toggleLed(); else if (e.code === 'KeyB') toggleBuz(); else if (e.code === 'KeyC') $('#chase').click();
+});
+addEventListener('keyup', e => { const k = km[e.code]; if (k) K[k] = false; });
+addEventListener('blur', () => { for (const k in K) K[k] = false; });
+
+/* camera */
+const ORB_ASM = { yaw: .2, pitch: .78, dist: .8 }, ORB_DRV = { yaw: -.75, pitch: .85, dist: 3.3 };
+const ASM_T = new V3(.1, .0, -.06);
+const orb = Object.assign({}, ORB_ASM), tgt = ASM_T.clone(), cp = new V3(), tt = new V3();
+let snapCam = true;
+const STEP_CAM = i => i < 2 ? [.1, 0, -.06, 1] : i < 10 ? [.05, .02, -.04, .86] : [0, .04, 0, .6];
+let camGoalT = 0;
+function asmDist() { const a = cam.aspect || 1.4; return STEP_CAM(cur)[3] * (a < 1.1 ? 1.22 : a < 1.4 ? 1.08 : 1); }
+function fitAsm() { orb.dist = asmDist(); }
+const P = new Map(); let pd = 0;
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} P.set(e.pointerId, [e.clientX, e.clientY]); if (st.chase) { st.chase = false; $('#chase').checked = false; } });
+cv.addEventListener('pointermove', e => { const p = P.get(e.pointerId); if (!p) return;
+  if (P.size === 1) { orb.yaw -= (e.clientX - p[0]) * .008; orb.pitch = clamp(orb.pitch + (e.clientY - p[1]) * .006, .1, 1.45); }
+  P.set(e.pointerId, [e.clientX, e.clientY]);
+  if (P.size === 2) { const [a, b] = [...P.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) orb.dist = clamp(orb.dist * pd / d, .25, 7); pd = d; } });
+const pup = e => { P.delete(e.pointerId); pd = 0; }; cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
+cv.addEventListener('wheel', e => { e.preventDefault(); orb.dist = clamp(orb.dist * (1 + e.deltaY * .001), .25, 7); }, { passive: false });
+function camUpdate(dt) { const k = snapCam ? 1 : 1 - Math.exp(-dt * 6); snapCam = false;
+  if (view === 'drv' && st.chase) { const fx = Math.cos(st.th), fz = -Math.sin(st.th);
+    cp.set(st.x - fx * .6, .34, st.z - fz * .6); tt.set(st.x + fx * .4, .04, st.z + fz * .4); cam.position.lerp(cp, k); tgt.lerp(tt, k); }
+  else { if (view === 'asm') { const c = STEP_CAM(cur); tt.set(c[0], c[1], c[2]); if (camGoalT > 0) { camGoalT -= dt; orb.dist += (asmDist() - orb.dist) * Math.min(1, dt * 4); } } else tt.set(st.x * .35, 0, st.z * .35); tgt.lerp(tt, snapCam ? 1 : Math.min(1, dt * 4));
+    cam.position.set(tgt.x + orb.dist * Math.cos(orb.pitch) * Math.sin(orb.yaw), tgt.y + orb.dist * Math.sin(orb.pitch), tgt.z + orb.dist * Math.cos(orb.pitch) * Math.cos(orb.yaw)); }
+  cam.lookAt(tgt); }
+let lastAspect = 0;
+const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (view === 'asm' && Math.abs(cam.aspect - lastAspect) > .2) fitAsm(); lastAspect = cam.aspect; });
+ro.observe(stage);
+const io = new IntersectionObserver(es => { appVisible = es[0].isIntersecting; }, { threshold: .05 }); io.observe(app);
+
+/* ================= loop ================= */
+const MN = { man: 'manual', auto: 'auto', stop: 'stop' };
+const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const qm = new THREE.Quaternion(), pm = new V3();
+let last = performance.now(), serT = 0, hudT = 0, wasBump = false, demoT = 0;
+function demo(dt) { /* step 11: the bench test, looping */
+  demoT = (demoT + dt) % 4.8; const t = demoT; let l = 0, r = 0;
+  if (t < 1.6) { l = r = 1; st.servoT = 90; st.led = false; }
+  else if (t < 1.9) { st.led = true; if (t - dt < 1.6) beep(); }
+  else if (t < 2.3) { l = r = -1; }
+  else if (t < 2.8) st.servoT = 150; else if (t < 3.5) st.servoT = 30; else if (t < 3.9) st.servoT = 90;
+  else if (t < 4.4) { l = -1; r = 1; } else st.led = false;
+  spin(l * .35, r * .35, dt);
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  requestAnimationFrame(frame);
+  if (!appVisible && !app.classList.contains('full')) return;
+  const asm = view === 'asm';
+  if (asm) {
+    const e = ease(clamp((now - stepStart) / 900, 0, 1)), sc = cur + 1;
+    for (const p of parts) {
+      const k = p.s - sc;
+      if (k < 0) { p.o.visible = true; p.o.position.copy(p.home); if (p.s !== 12) p.o.quaternion.copy(p.homeQ); }
+      else if (k === 0) { p.o.visible = true;
+        if (p.tray) { p.o.position.lerpVectors(p.tray, p.home, e); p.o.position.y += Math.sin(Math.PI * e) * .07; p.o.quaternion.copy(p.trayQ).slerp(p.homeQ, e); }
+        else { p.o.position.copy(p.home); p.o.position.y += (1 - e) * .1; } }
+      else if (p.tray) { p.o.visible = true; p.o.position.copy(p.tray); p.o.quaternion.copy(p.trayQ); }
+      else p.o.visible = false;
+    }
+    MAT.acr.color.setHex(cur === 0 ? 0xcdb98d : 0xeaf6fa); MAT.acr.opacity = cur === 0 ? .85 : .3;
+    block.visible = cur === 10;
+    const lift = cur === 10 ? .0355 * e : 0; car.position.set(0, lift, 0); car.rotation.y = 0;
+    if (cur === 10) demo(dt); else { st.servoT = 90; if (cur !== 10) st.led = false; }
+    st.servo += clamp(st.servoT - st.servo, -400 * dt, 400 * dt); piv.rotation.y = (st.servo - 90) * DEG;
+    car.updateMatrixWorld(true);
+    hbh.visible = true; hb.makeEmpty(); for (const p of parts) if (p.s === sc && p.o.visible) hb.expandByObject(p.o);
+    if (hb.isEmpty()) hbh.visible = false; else hb.expandByScalar(.004);
+    cone.visible = dot.visible = false;
+  } else {
+    hbh.visible = false; MAT.acr.color.setHex(0xeaf6fa); MAT.acr.opacity = .3;
+    st.servo += clamp(st.servoT - st.servo, -400 * dt, 400 * dt); piv.rotation.y = (st.servo - 90) * DEG;
+    car.position.set(st.x, 0, st.z); car.rotation.y = st.th; car.updateMatrixWorld(true);
+    const m = measure(); st.dist = m.hit ? Math.max(2, Math.round(m.d * 100)) : 400;
+    step(dt);
+    car.position.set(st.x, 0, st.z); car.rotation.y = st.th;
+    if (st.bump && !wasBump && st.mode === 'man') log('bump!'); wasBump = st.bump;
+    const len = m.hit ? Math.max(.02, m.d) : 4, near = st.dist < 25;
+    cone.visible = st.beam; cone.scale.setScalar(len); cone.position.set(.015 + len / 2, .0155, 0);
+    beamMat.opacity = near ? .26 : .14; dot.visible = st.beam && !!m.hit; if (m.hit) dot.position.copy(m.hit);
+    serT += dt; if (serT > (st.mode === 'auto' ? .25 : .5)) { serT = 0; if (st.mode !== 'auto' || F.s === 'fwd') log('distance: ' + fmt(st.dist)); }
+    hudT += dt; if (hudT > .1) { hudT = 0; const hd = $('#hd'); hd.textContent = st.dist >= 400 ? '— cm' : st.dist + ' cm'; hd.className = near ? 'near' : '';
+      $('#hs').textContent = `${MN[st.mode]} · servo ${Math.round(st.servo)}° · PWM ${st.pwm}`;
+      $('#sv').textContent = (st.mode === 'auto' ? Math.round(st.servo) : $('#servo').value) + '°'; }
+  }
+  MAT.led.emissiveIntensity = st.led ? 2.4 : 0; ledLight.intensity = st.led ? .6 : 0;
+  st.bzT = Math.max(0, st.bzT - dt); MAT.buz.emissiveIntensity = (st.buz || st.bzT > 0) ? .8 : 0;
+  $('#ledB').setAttribute('aria-pressed', st.led);
+  camUpdate(dt); R.render(S, cam);
+}
+
+/* line drawing for the portfolio card (called by the build script) */
+window.__lineart = function (W, H) {
+  W = W || 1500; H = H || 1000;
+  const r2 = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r2.setPixelRatio(1); r2.setSize(W, H); r2.setClearColor(0xffffff, 1);
+  const sc2 = new THREE.Scene(), white = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const lineM = new THREE.LineBasicMaterial({ color: 0x000000 });
+  const hull = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { w: { value: .00055 } },
+    vertexShader: 'uniform float w; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'void main(){ gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); }' });
+  for (const p of parts) { p.o.visible = true; p.o.position.copy(p.home); p.o.quaternion.copy(p.homeQ); }
+  car.position.set(0, 0, 0); car.rotation.y = 0; piv.rotation.y = 0; car.updateMatrixWorld(true);
+  car.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.visible) return;
+    let v = o, ok = true; while (v && v !== car) { if (!v.visible) ok = false; v = v.parent; } if (!ok) return;
+    const geo = o.geometry, mw = o.matrixWorld;
+    const a = new THREE.Mesh(geo, white); a.matrixAutoUpdate = false; a.matrix.copy(mw); sc2.add(a);
+    const b = new THREE.Mesh(geo, hull); b.matrixAutoUpdate = false; b.matrix.copy(mw); sc2.add(b);
+    const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 32), lineM); l.matrixAutoUpdate = false; l.matrix.copy(mw); sc2.add(l);
+  });
+  const oc = new THREE.OrthographicCamera(-.2 * W / H, .2 * W / H, .2, -.2, -5, 5);
+  oc.position.set(.55, .5, .7); oc.lookAt(0, .045, 0); oc.zoom = 1.4; oc.updateProjectionMatrix();
+  r2.render(sc2, oc); const url = r2.domElement.toDataURL('image/png'); r2.dispose(); return url;
+};
+
+log('UNO ready · Serial.begin(9600)');
+renderStep(); setView('asm');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
