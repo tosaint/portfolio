@@ -1,7 +1,7 @@
 // Fetches orbital elements for Work 019 (Classroom CubeSat) from CelesTrak
 // and writes projects/cubesat/data/tle.json. Run daily by .github/workflows/tle.yml.
 // CelesTrak updates each group about every two hours; please do not run this more often.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const OUT = 'projects/cubesat/data/tle.json';
 const QUERIES = [
@@ -39,5 +39,6 @@ for (const [group, q, keep] of QUERIES) {
   }
 }
 if (!ok || !sats.length) { console.error('Nothing fetched; leaving the file as it is.'); process.exit(0); }
+await mkdir('projects/cubesat/data', { recursive: true });
 await writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), source: 'CelesTrak', sats }, null, 0).replace(/\},\{/g, '},\n{') + '\n');
 console.log(`Wrote ${sats.length} objects.`);
