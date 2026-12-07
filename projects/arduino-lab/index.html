@@ -1,0 +1,2948 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arduino 接線實驗室 · Arduino Wiring Lab</title>
+<meta name="description" content="Arduino 接線實驗室：把超音波單元 5-0 到 5-4 做成 3D 接線步驟，接好之後在同一個畫面執行同一支程式，看每一行程式讓哪一條線、哪一個零件動起來。A 3D wiring guide for the ultrasonic lessons 5-0 to 5-4 on an UNO R4 WiFi: wire it step by step, then run the same sketch line by line and watch which wire and part each line moves.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout follows Work 017: the lab is the page's first screen — 3D on the left, the step card or the running sketch on the right
+   (stacked on phones, 3D pinned on top). The 3D stage is a print and keeps its paper in dark mode. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) 14px; }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
+h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+.lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+.lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+.units { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+@media (max-width: 860px) { .units { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); } .units::-webkit-scrollbar { display: none; } .units button { white-space: nowrap; } }
+.units button { border: 1px solid var(--rule); background: none; padding: 4px 10px; min-height: 34px; font: 400 12.5px var(--sans); color: var(--ink-2); cursor: pointer; }
+.units button b { font: 400 10.5px var(--mono); color: var(--ink-3); margin-right: 5px; font-weight: 400; }
+.units button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.units button[aria-pressed="true"] b { color: var(--paper); opacity: .7; }
+.units button:disabled { cursor: default; opacity: .55; border-style: dashed; }
+.units button small { font: 400 10px var(--mono); margin-left: 5px; color: var(--ink-3); }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 10px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+
+/* ---------- lab ---------- */
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: min(calc(100svh - 64px), 880px); min-height: 560px; border: 1px solid var(--rule); background: var(--mat); }
+.stage { position: relative; background: #ebe4d6; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.ov { position: absolute; z-index: 3; }
+.tl { left: 10px; top: 10px; } .tr { right: 10px; top: 10px; }
+.seg { display: inline-flex; gap: 1px; background: #c9c5ba; border: 1px solid #c9c5ba; }
+.seg button { border: 0; background: rgba(250,249,245,.94); color: #2b2a27; padding: 6px 12px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; min-height: 34px; }
+.seg button small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .7; margin-left: 4px; }
+.seg button[aria-pressed="true"] { background: #2b2a27; color: #f3f1ec; }
+.cap { left: 12px; bottom: 12px; max-width: calc(100% - 24px); color: #2b2a27; pointer-events: none; }
+.cap b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: #7a746a; }
+.cap span { font: 500 clamp(16px, 1.8vw, 21px)/1.35 var(--serif); letter-spacing: .06em; text-shadow: 0 0 6px #ebe4d6, 0 0 2px #ebe4d6; }
+.hud { left: 10px; bottom: 10px; background: rgba(250,249,245,.94); border: 1px solid #c9c5ba; padding: 6px 12px 8px; color: #2b2a27; font: 400 11px var(--mono); letter-spacing: .04em; pointer-events: none; min-width: 190px; }
+.hud .r { display: flex; justify-content: space-between; gap: 14px; }
+.hud b { font: 300 28px/1.1 var(--serif); letter-spacing: .02em; }
+.hud b.near { color: #c8452e; }
+.hud small { display: block; color: #7a746a; font-size: 10.5px; }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.lb { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 12px)); font: 500 11px/1 var(--mono); padding: 4px 7px; background: #2b2a27; color: #fff; white-space: nowrap; }
+.lb::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--o, 12px); background: #2b2a27; }
+.lb.u { background: #c8452e; } .lb.u::after { background: #c8452e; }
+.lb.hi { background: #c8452e; }
+.panel { border-left: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; background: var(--mat); }
+.ltabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
+.ltabs button { border: 0; background: var(--mat); padding: 7px 4px 6px; cursor: pointer; text-align: center; color: var(--ink-2); line-height: 1.25; }
+.ltabs button b { display: block; font: 400 12.5px var(--mono); color: var(--ink); font-weight: 400; }
+.ltabs button span { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ltabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.ltabs button[aria-pressed="true"] b { color: var(--paper); }
+.pbody { flex: 1; overflow: auto; padding: 18px 22px 22px; }
+.pnav { border-top: 1px solid var(--rule); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mat); }
+.pnav .dots { flex-basis: 100%; order: -1; }
+.btn { border: 1px solid var(--rule); background: none; padding: 0 14px; min-height: 40px; font: 400 12px var(--mono); letter-spacing: .06em; cursor: pointer; color: var(--ink); }
+.btn:hover { border-color: var(--ink-3); }
+.btn.pri { background: var(--ink); color: var(--paper); border-color: var(--ink); flex: 1; }
+.btn.acc { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.num { margin: 0 0 4px; font: 400 11px var(--mono); letter-spacing: .16em; color: var(--ink-3); }
+.goal { margin: 0 0 14px; padding: 0 0 12px; border-bottom: 1px solid var(--rule); font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.goal b { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--accent); margin-right: 6px; font-weight: 400; }
+.goal span { display: block; font-size: 12px; color: var(--ink-3); }
+.card h2 { margin: 0 0 12px; font: 500 22px/1.4 var(--serif); letter-spacing: .06em; }
+.card h2 span { display: block; font: 400 12px var(--mono); letter-spacing: .04em; color: var(--ink-3); margin-top: 2px; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.parts li { border: 1px solid var(--rule); padding: 2px 9px; font-size: 12px; line-height: 1.6; }
+.parts li small { color: var(--ink-3); margin-left: 4px; font-size: 11px; }
+.blk { margin: 0 0 10px; padding: 10px 12px; font-size: 14px; line-height: 1.75; }
+.blk b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); margin-bottom: 2px; font-weight: 400; }
+.blk .e { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+.blk.how { padding-inline: 0; }
+.blk.ok { background: var(--ok-bg); }
+.blk.warn { background: var(--warn-bg); }
+.blk.warn b { color: var(--accent); }
+.snip { margin: 0 0 10px; background: #1b1b19; color: #b9b4a8; font: 400 11.5px/1.6 var(--mono); padding: 6px 0; overflow-x: auto; }
+.snip > b { display: block; padding: 0 10px 4px; font: 400 10.5px var(--mono); letter-spacing: .14em; color: #8e8a82; font-weight: 400; }
+.snip div { white-space: pre; padding: 0 10px; }
+.snip i { font-style: normal; color: #6f6b63; display: inline-block; width: 2.2em; }
+.dots { display: grid; gap: 3px; }
+.dots button { border: 1px solid var(--rule); background: none; padding: 0; height: 26px; font: 400 10px var(--mono); color: var(--ink-3); cursor: pointer; }
+.dots button.done { background: var(--rule); color: var(--ink-2); }
+.dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.runcta { width: 100%; margin-top: 4px; }
+/* run panel */
+.ctl h3 { margin: 16px 0 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ctl h3:first-child { margin-top: 0; }
+.ctl h3 small { font-size: 10.5px; letter-spacing: .04em; text-transform: none; }
+.ctl .seg { display: flex; } .ctl .seg button { flex: 1; min-height: 38px; padding-inline: 6px; }
+.tbar { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink-2); gap: 10px; }
+.row output { font: 400 12px var(--mono); color: var(--ink); white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
+label.ck { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 13px; cursor: pointer; }
+label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
+label.ck small { color: var(--ink-3); font-size: 11.5px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.codebox { border: 1px solid #2c2b28; background: #1b1b19; }
+.codebox header { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; align-items: center; padding: 5px 6px 5px 10px; border-bottom: 1px solid #2c2b28; font: 400 10.5px var(--mono); letter-spacing: .06em; color: #9a968c; }
+.codebox header span { margin-right: auto; }
+.codebox header button { border: 1px solid #3a3935; background: none; color: #cfcabf; font: 400 10.5px var(--mono); padding: 3px 8px; cursor: pointer; }
+.codebox header button[aria-pressed="true"] { background: #cfcabf; color: #1b1b19; }
+#codeView { max-height: 340px; overflow: auto; padding: 6px 0; font: 400 11.5px/1.62 var(--mono); color: #c9c4b8; }
+#codeView .ln { display: block; white-space: pre; padding: 0 10px 0 0; }
+#codeView .ln i { display: inline-block; width: 2.6em; padding-right: .7em; text-align: right; color: #5f5b54; font-style: normal; user-select: none; }
+#codeView .ln.cur { background: rgba(200,69,46,.45); color: #fff; }
+#codeView .ln.cur i { color: #f3d3c9; }
+#codeView .ln.err { background: rgba(214,40,30,.55); }
+#codeView .ln.lk { background: rgba(240,190,60,.16); }
+#codeView .cm { color: #77736b; } #codeView .kw { color: #e39a6e; } #codeView .fn { color: #9cc9a3; } #codeView .st { color: #d7c27a; }
+#codeView .nm { color: #f0b9ff; cursor: ew-resize; border-bottom: 1px dotted rgba(240,185,255,.5); touch-action: none; }
+#codeView .nm:hover, #codeView .nm.drag { background: rgba(240,185,255,.18); }
+#codeView .ln.cur .cm { color: #f0d9d2; }
+#codeEdit { display: block; width: 100%; height: 340px; border: 0; padding: 8px 10px; background: #111110; color: #e8e5de; font: 400 12px/1.6 var(--mono); resize: vertical; white-space: pre; tab-size: 2; }
+.waitln { padding: 5px 10px; border-top: 1px solid #2c2b28; font: 400 11px var(--mono); color: #9a968c; min-height: 26px; }
+.cerr { margin: 8px 0 0; padding: 8px 10px; background: #5b1f17; color: #ffd9cf; font: 400 12px/1.6 var(--mono); }
+.cerr small { display: block; color: #f0b3a5; }
+.watch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.watch > div { border: 1px solid var(--rule); padding: 6px 8px; min-height: 52px; }
+.watch b { display: block; font: 400 10.5px var(--mono); letter-spacing: .1em; color: var(--ink-3); font-weight: 400; }
+.vars, .pins { font: 400 12px/1.7 var(--mono); }
+.vars span, .pins span { display: flex; justify-content: space-between; gap: 6px; }
+.pins em { font-style: normal; padding: 0 5px; font-size: 11px; }
+.pins em.h { background: var(--accent); color: #fff; } .pins em.l { background: var(--rule); color: var(--ink-2); } .pins em.f { color: var(--ink-3); }
+.serial { background: #1b1b19; color: #cfe3d6; border: 1px solid #2c2b28; }
+.serial header { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; font: 400 10.5px var(--mono); letter-spacing: .06em; color: #9a968c; border-bottom: 1px solid #2c2b28; }
+.serial header span { margin-right: auto; }
+.serial header button { border: 1px solid #3a3935; background: none; color: #cfcabf; font: 400 10.5px var(--mono); padding: 2px 8px; cursor: pointer; }
+.serial header button[aria-pressed="true"] { background: #cfcabf; color: #1b1b19; }
+#ser { height: 150px; overflow-y: auto; margin: 0; padding: 8px 10px; font: 400 11.5px/1.55 var(--mono); white-space: pre-wrap; }
+#ser .ts { color: #7f8f86; }
+.try { margin: 0; padding: 0 0 0 1.2em; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.try li { margin-bottom: 6px; }
+.try small { display: block; color: var(--ink-3); font-size: 12px; }
+.note { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; line-height: 1.6; }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #2b2a27; background: #2b2a27; color: #f3f1ec; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; }
+.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); background: var(--mat); }
+.app.full .tr { display: none; }
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
+  .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .panel { border-left: 0; display: block; }
+  .pbody { overflow: visible; padding: 16px 16px 20px; }
+  .pnav { position: sticky; bottom: 0; z-index: 4; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 50fr) minmax(0, 50fr); }
+  .app.full .pnav { position: static; }
+  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+  .app.full .panel { display: flex; min-height: 0; }
+  .app.full .pbody { overflow: auto; }
+  .seg button { padding: 5px 9px; }
+  .hud b { font-size: 22px; }
+  .ltabs button span { font-size: 10.5px; }
+  #codeView { max-height: none; }
+}
+/* ---------- sections ---------- */
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+.order { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.order li { border-bottom: 1px solid var(--rule); }
+.order button { width: 100%; display: grid; grid-template-columns: 5.6em minmax(0, 14em) minmax(0, 1fr); gap: 4px 18px; text-align: left; background: none; border: 0; padding: 14px 0; cursor: pointer; color: var(--ink); }
+.order button:hover .t { color: var(--accent); }
+.order .n { font: 400 12px var(--mono); color: var(--ink-3); padding-top: 3px; }
+.order .n small { display: block; color: var(--accent); }
+.order .t { font: 500 16px/1.5 var(--serif); letter-spacing: .04em; }
+.order .t small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+.order .r { font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.order .r small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; font-weight: 400; }
+td.p { font: 400 13px var(--mono); white-space: nowrap; color: var(--accent); }
+td small { display: block; color: var(--ink-3); font-size: 12px; }
+td i.sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+.calc { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 14px 0 6px; font-size: 14px; }
+.calc input[type=range] { flex: 1; min-width: 180px; }
+.calcout { font: 400 14px/1.9 var(--mono); margin: 6px 0 0; color: var(--ink-2); }
+.calcout b { font: 500 20px var(--serif); color: var(--ink); }
+.pit { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: p; }
+.pit li { padding: 10px 12px 10px 40px; background: var(--warn-bg); position: relative; font-size: 14px; line-height: 1.7; }
+.pit li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 12px; top: 11px; font: 400 11px var(--mono); color: var(--accent); }
+.pit li b { font-weight: 500; }
+.pit li small { display: block; color: var(--ink-3); font-size: 12.5px; }
+details.code { border: 1px solid var(--rule); background: var(--mat); }
+details.code summary { padding: 12px 16px; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .08em; display: flex; justify-content: space-between; align-items: center; list-style: none; }
+details.code summary::-webkit-details-marker { display: none; }
+details.code summary::after { content: "+"; font-size: 16px; color: var(--ink-3); }
+details.code[open] summary::after { content: "−"; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 10px; }
+.tabs button { border: 1px solid var(--rule); background: none; padding: 3px 10px; min-height: 32px; font: 400 11.5px var(--mono); cursor: pointer; color: var(--ink-2); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+details.code .bar { display: flex; justify-content: flex-end; padding: 0 12px 8px; }
+details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); overflow-x: auto; font: 400 12.5px/1.6 var(--mono); max-height: 560px; }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding: 40px 0 70px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); font-size: 13px; color: var(--ink-2); }
+footer.src h2 { margin: 0 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; }
+footer.src p { margin: 0 0 1em; }
+@media (max-width: 860px) {
+  .sechead { grid-template-columns: 1fr; }
+  .order button { grid-template-columns: 3.4em minmax(0, 1fr); }
+  .order .r { grid-column: 2; }
+  footer.src { grid-template-columns: 1fr; }
+  table { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a href="https://tosaint.com/portfolio/">← tosaint</a>
+  <span>Work 020 · 2026</span>
+</div></header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 020 · 實作 Making · 2026</p>
+      <h1>Arduino 接線實驗室<small>Arduino Wiring Lab</small></h1>
+    </div>
+    <p class="lede">課堂上的小單元，一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。第一個完成的是超音波單元 5-0 到 5-4。<span>Class lessons wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. The ultrasonic unit, 5-0 to 5-4, is the first one finished.</span></p>
+  </section>
+  <ul class="units" id="units" aria-label="單元 Units"></ul>
+
+  <section class="app" id="app" aria-label="實驗室 Lab">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="3D 接線"></canvas>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <div class="ov tl seg" role="group" aria-label="模式">
+        <button type="button" data-view="build" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-view="run" aria-pressed="false">執行<small>Run</small></button>
+      </div>
+      <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
+      <button type="button" class="fullx" id="fullX" hidden>✕ 收合</button>
+      <div class="ov cap" id="cap"><b id="capn"></b><span id="capt"></span></div>
+      <div class="ov hud" id="hud" hidden>
+        <div class="r"><span>擋板距離 actual</span><span id="hReal">-- cm</span></div>
+        <div class="r"><span>程式算出 d</span><b id="hD">--</b></div>
+        <small id="hNote"></small>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ltabs" id="ltabs" role="group" aria-label="課 Lessons"></div>
+      <div class="pbody" id="pbody">
+        <article class="card" id="pBuild">
+          <p class="goal" id="goal"></p>
+          <p class="num" id="sn"></p>
+          <h2 id="st"></h2>
+          <ul class="parts" id="sp"></ul>
+          <div class="blk how"><b>做法 · HOW</b><span id="sd"></span></div>
+          <div class="snip" id="snip" hidden></div>
+          <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
+          <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
+          <button type="button" class="btn acc runcta" id="runCta" hidden>▶ 執行這支程式 Run it</button>
+        </article>
+        <div class="ctl" id="pRun" hidden>
+          <h3>執行 · Run <small id="vt">t = 0.000 s</small></h3>
+          <div class="tbar">
+            <button type="button" class="btn pri" id="play">❚❚ 暫停 Pause</button>
+            <button type="button" class="btn" id="stepB">逐行 Step</button>
+            <button type="button" class="btn" id="resetB">↺ 重新開機</button>
+          </div>
+          <div class="seg" id="spdSeg" style="margin-top:6px"><button type="button" data-spd="1" aria-pressed="true">1×</button><button type="button" data-spd=".1" aria-pressed="false">1/10</button><button type="button" data-spd=".01" aria-pressed="false">1/100</button><button type="button" data-spd=".001" aria-pressed="false">1/1000</button></div>
+          <label class="ck"><input type="checkbox" id="ff" checked>慢動作時 delay 用 1× 快轉<small>skip delays in slow motion</small></label>
+          <p class="note" id="spdNote">慢動作看得到程式走到哪一行；1/1000 看得到聲波來回。<br>Slow motion shows the running line; at 1/1000 you can watch the sound go out and back.</p>
+          <h3>程式 · Sketch <small>拖曳紫色數字可以直接改 drag a purple number</small></h3>
+          <div class="codebox">
+            <header><span id="codeName">5-0.ino</span><button type="button" id="editB" aria-pressed="false">編輯 Edit</button><button type="button" id="origB">原版</button><button type="button" id="impB">改良版</button></header>
+            <div id="codeView"></div>
+            <textarea id="codeEdit" spellcheck="false" autocomplete="off" autocapitalize="off" hidden aria-label="程式碼"></textarea>
+            <div class="waitln" id="waitln"></div>
+          </div>
+          <div id="cerr" class="cerr" hidden></div>
+          <button type="button" class="btn acc" id="upB" style="width:100%;margin-top:6px" hidden>上傳 Upload →</button>
+          <h3>變數與腳位 · Variables and pins</h3>
+          <div class="watch"><div><b>變數 VARIABLES</b><div class="vars" id="vars"></div></div><div><b>腳位 PINS</b><div class="pins" id="pins"></div></div></div>
+          <h3>擋板 · Obstacle <output id="dv">20 cm</output></h3>
+          <input type="range" id="dist" min="2" max="100" step="0.5" value="20" aria-label="擋板距離">
+          <div class="two"><button type="button" class="btn" id="noObs" aria-pressed="false">移走擋板 Remove</button><button type="button" class="btn" id="handB">靠近 3 cm Near</button></div>
+          <label class="ck"><input type="checkbox" id="fault">Echo 線鬆脫<small>loose Echo wire</small></label>
+          <label class="ck"><input type="checkbox" id="sig" checked>訊號發光<small>light the wires that are HIGH</small></label>
+          <label class="ck"><input type="checkbox" id="snd" checked>蜂鳴聲<small>sound</small></label>
+          <h3>序列埠監控視窗 · Serial Monitor</h3>
+          <div class="serial"><header><span>9600 baud</span><button type="button" id="tsB" aria-pressed="true">時間 Time</button><button type="button" id="clr">清除 Clear</button></header><pre id="ser"></pre></div>
+          <h3>試試看 · Try</h3>
+          <ol class="try" id="try"></ol>
+        </div>
+      </div>
+      <div class="pnav" id="pnav">
+        <button type="button" class="btn" id="prev" aria-label="上一步">←</button>
+        <div class="dots" id="dots" aria-label="步驟"></div>
+        <button type="button" class="btn pri" id="next">下一步 Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="units-sec">
+    <div class="sechead">
+      <h2><small>01 · Lessons</small>超音波單元</h2>
+      <div class="prose">
+        <p>五課用同一組接線一路往上加：5-0 只有超音波，5-1 加蜂鳴器，5-2 加 LED，5-3 只改程式，5-4 加伺服馬達。每一課只多一個新觀念，前一課接好的線都不用拆。</p>
+        <p class="e">The five lessons build on one breadboard: 5-0 is the sensor alone, 5-1 adds a buzzer, 5-2 an LED, 5-3 changes only the code and 5-4 adds a servo. Each lesson brings one new idea, and nothing wired earlier has to come out.</p>
+      </div>
+    </div>
+    <ol class="order" id="lessonList"></ol>
+  </section>
+
+  <section class="sec" id="wiring">
+    <div class="sechead">
+      <h2><small>02 · Wiring</small>接線表</h2>
+      <div class="prose">
+        <p>5-4 接完的樣子。腳位和課堂投影片一致：Trig D10、Echo D9、蜂鳴器 D8、LED D7、伺服 D3。電源都從麵包板前方的電源軌取。</p>
+        <p class="e">The finished 5-4 board. Pins match the class slides: Trig D10, Echo D9, buzzer D8, LED D7, servo D3. Power for everything comes from the rails at the front of the breadboard.</p>
+      </div>
+    </div>
+    <table><thead><tr><th>零件 Part</th><th>腳 Pin</th><th>麵包板 Hole</th><th>接到 To</th><th>線 Wire</th></tr></thead><tbody id="wt"></tbody></table>
+  </section>
+
+  <section class="sec" id="sonar">
+    <div class="sechead">
+      <h2><small>03 · How it measures</small>超音波怎麼量距離</h2>
+      <div class="prose">
+        <p>Trig 收到 10 微秒的 HIGH，模組就發出 8 個 40 kHz 的聲波，同時把 Echo 拉成 HIGH，等回聲回來才放開。Echo 維持 HIGH 的時間，就是聲音來回一趟的時間。聲速約 0.034 cm/µs，來回要除以 2：d = 時間 × 0.034 ÷ 2。</p>
+        <p class="e">A 10 µs HIGH on Trig makes the module send eight 40 kHz pulses and hold Echo HIGH until the echo comes back. How long Echo stays HIGH is the round trip. Sound covers about 0.034 cm per µs, and the trip is there and back, so d = time × 0.034 ÷ 2.</p>
+        <p>程式把結果存進 long d，小數會被直接捨去。所以擋板在 20.0 cm 時，序列埠常常印出 19。</p>
+        <p class="e">The sketch stores the result in long d, which drops the fraction, so a board at 20.0 cm often prints 19.</p>
+      </div>
+    </div>
+    <div class="calc"><span>擋板 Distance</span><input type="range" id="cD" min="2" max="400" value="20" aria-label="距離"><output id="cDv">20 cm</output></div>
+    <p class="calcout" id="cOut"></p>
+  </section>
+
+  <section class="sec" id="trouble">
+    <div class="sechead">
+      <h2><small>04 · When it doesn’t work</small>常見狀況</h2>
+      <div class="prose">
+        <p>這些在模擬器裡大多重現得出來：勾「Echo 線鬆脫」、移走擋板，或直接改程式。</p>
+        <p class="e">Most of these can be reproduced in the lab: tick “loose Echo wire”, remove the board, or edit the sketch.</p>
+      </div>
+    </div>
+    <ul class="pit">
+      <li><b>距離一直是 0。</b>Echo 線鬆了、Trig 和 Echo 接反，或 VCC、GND 沒接到電源軌。pulseIn 等不到回波，預設等滿 1 秒就回傳 0，所以每一圈還會卡 1 秒。<small>Distance stuck at 0: a loose Echo, Trig and Echo swapped, or VCC/GND off the rails. pulseIn gets no pulse, waits the default second and returns 0, so every loop also stalls for a second.</small></li>
+      <li><b>沒有東西也一直嗶。</b>d = 0 也符合 d &lt; 10。先用 d &gt; 0 排除，再判斷距離。<small>Beeping with nothing there: d = 0 also passes d &lt; 10. Rule out 0 with d &gt; 0 first.</small></li>
+      <li><b>前方很空曠時印出 600 多。</b>沒有回聲時，模組約 38 ms 後自己放開 Echo，算出來約 646 cm。這不是真的距離，HC-SR04 的有效範圍約 2–400 cm。<small>Over 600 in open space: with no echo the module releases Echo after about 38 ms, which works out near 646 cm. It isn’t a real reading; the HC-SR04 is good for about 2–400 cm.</small></li>
+      <li><b>序列埠是亂碼。</b>監控視窗的鮑率和 Serial.begin(9600) 不一樣。<small>Garbage on Serial: the monitor’s baud rate doesn’t match Serial.begin(9600).</small></li>
+      <li><b>蜂鳴器不響或一直響。</b>不響：沒有共地，或 ＋、－ 接反。一直響：程式沒有 LOW 的那一行（5-1 每圈開頭先關掉）。<small>Buzzer silent or never stops: silent means no shared ground or + and − swapped; never stopping means nothing sets it LOW (5-1 switches it off at the top of each loop).</small></li>
+      <li><b>伺服抖動或 Arduino 一直重開。</b>伺服起動電流大，USB 供電不夠。換一條好的線、接到電腦主機後面的 USB，或外接 5V 電源並共地。<small>Servo jitters or the Arduino keeps resetting: the start-up surge is too much for the USB. Try a better cable or port, or a separate 5 V supply with a shared ground.</small></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="sketch">
+    <div class="sechead">
+      <h2><small>05 · Sketch</small>程式</h2>
+      <div class="prose">
+        <p>五支程式和課堂投影片相同（第一行註解的 Trig 拼字已修正）。「改良版」只多兩件事：pulseIn 最多等 30 ms，判斷前先排除 0。</p>
+        <p class="e">The five sketches are the ones on the class slides, with the spelling of Trig fixed in the first comment. The improved versions change two things: pulseIn waits at most 30 ms, and 0 is ruled out before the test.</p>
+      </div>
+    </div>
+    <details class="code"><summary><span id="cName">5-0.ino · 程式 Code</span></summary><div class="tabs" id="cTabs"></div><div class="bar"><button type="button" class="btn" id="cImp" aria-pressed="false" style="margin-right:6px">改良版 Improved</button><button type="button" class="btn" id="cCopy">複製 Copy</button></div><pre id="cPre"></pre></details>
+  </section>
+
+  <footer class="src">
+    <div>
+      <h2>Note · 說明</h2>
+      <p>程式由頁面裡的小型直譯器執行，支援課堂用到的 C/C++ 寫法：變數、if/else、for/while、函式、Serial、pinMode、digitalWrite、pulseIn、delay 與 Servo。時間是模擬的：每行指令約 1.5 µs，聲速 343 m/s。零件尺寸依常見規格估計。</p>
+      <p>The sketch runs in a small interpreter on the page that covers what the lessons use: variables, if/else, loops, functions, Serial, pinMode, digitalWrite, pulseIn, delay and Servo. Time is simulated, about 1.5 µs per statement, with sound at 343 m/s. Part sizes follow common specifications.</p>
+    </div>
+    <div>
+      <h2>Inspiration · 靈感</h2>
+      <p>版面延續 Work 017 Arduino 循線避障車。課堂投影片的接線圖用 Tinkered 與 Wokwi 製作；這裡改成一步一步插線，並讓程式和接線同時看得到。</p>
+      <p>The layout follows Work 017, the Line and Obstacle Rover. The class slides were drawn in Tinkered and Wokwi; here the wiring goes in one jumper at a time, with the code beside it.</p>
+    </div>
+    <div>
+      <h2>Credit · 製作</h2>
+      <p>余致賢 ChihHsien Yu · 2026</p>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================= Arduino 程式直譯器 Sketch interpreter =================
+   A small C/C++ subset that runs the class sketches line by line in virtual time:
+   globals, functions, if/else, for/while/do, int/long/float/bool/char, Servo objects,
+   Serial, pinMode/digitalWrite/digitalRead/analogRead/analogWrite, pulseIn, delay, millis.
+   Every statement yields its line so the page can light it up; time-consuming calls yield waits. */
+const Interp = (function () {
+'use strict';
+
+class CErr extends Error { constructor(line, zh, en) { super(zh); this.line = line; this.zh = zh; this.en = en || zh; } }
+
+const TYPES = new Set(['int', 'long', 'short', 'float', 'double', 'bool', 'boolean', 'byte', 'char', 'void', 'unsigned', 'signed', 'word', 'String', 'size_t',
+  'uint8_t', 'int8_t', 'uint16_t', 'int16_t', 'uint32_t', 'int32_t', 'unsigned long', 'unsigned int']);
+const CONSTS = { HIGH: 1, LOW: 0, INPUT: 0, OUTPUT: 1, INPUT_PULLUP: 2, true: 1, false: 0, LED_BUILTIN: 13,
+  A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19, DEC: 10, HEX: 16, BIN: 2, OCT: 8, PI: Math.PI, NULL: 0 };
+
+/* ---------- tokens ---------- */
+function lex(src) {
+  const T = []; let i = 0, line = 1; const n = src.length;
+  const push = (k, v, extra) => T.push(Object.assign({ k, v, line }, extra));
+  while (i < n) {
+    const c = src[i];
+    if (c === '\n') { line++; i++; continue; }
+    if (c === ' ' || c === '\t' || c === '\r' || c === '　') { i++; continue; }
+    if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '/' && src[i + 1] === '*') { i += 2; while (i < n && !(src[i] === '*' && src[i + 1] === '/')) { if (src[i] === '\n') line++; i++; } i += 2; continue; }
+    if (c === '#') { let j = i; while (j < n && src[j] !== '\n') j++; push('pp', src.slice(i, j)); i = j; continue; }
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1]))) {
+      let j = i, fl = false;
+      if (c === '0' && /[xX]/.test(src[i + 1])) { j += 2; while (/[0-9a-fA-F]/.test(src[j])) j++; push('num', parseInt(src.slice(i + 2, j), 16), { fl: false }); }
+      else if (c === '0' && /[bB]/.test(src[i + 1])) { j += 2; while (/[01]/.test(src[j])) j++; push('num', parseInt(src.slice(i + 2, j), 2), { fl: false }); }
+      else {
+        while (/[0-9]/.test(src[j])) j++;
+        if (src[j] === '.') { fl = true; j++; while (/[0-9]/.test(src[j])) j++; }
+        if (/[eE]/.test(src[j]) && /[-+0-9]/.test(src[j + 1])) { fl = true; j += 2; while (/[0-9]/.test(src[j])) j++; }
+        push('num', parseFloat(src.slice(i, j)), { fl });
+      }
+      while (/[uUlLfF]/.test(src[j] || '')) { if (/[fF]/.test(src[j])) T[T.length - 1].fl = true; j++; }
+      i = j; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) { let j = i; while (j < n && /[A-Za-z0-9_]/.test(src[j])) j++; push('id', src.slice(i, j)); i = j; continue; }
+    if (c === '"') {
+      let j = i + 1, s = '';
+      while (j < n && src[j] !== '"') {
+        if (src[j] === '\n') throw new CErr(line, '字串少了結尾的雙引號 "', 'Missing closing quote "');
+        if (src[j] === '\\') { const e = src[j + 1]; s += e === 'n' ? '\n' : e === 't' ? '\t' : e === 'r' ? '' : e; j += 2; } else { s += src[j]; j++; }
+      }
+      if (j >= n) throw new CErr(line, '字串少了結尾的雙引號 "', 'Missing closing quote "');
+      push('str', s); i = j + 1; continue;
+    }
+    if (c === "'") {
+      let j = i + 1, ch = src[j];
+      if (ch === '\\') { const e = src[j + 1]; ch = e === 'n' ? '\n' : e === 't' ? '\t' : e === '0' ? '\0' : e; j += 2; } else j++;
+      if (src[j] !== "'") throw new CErr(line, "字元少了結尾的單引號 '", "Missing closing quote '");
+      push('num', ch.charCodeAt(0), { fl: false, ch: true }); i = j + 1; continue;
+    }
+    if (c === '"' || c === '“' || c === '”' || c === '；' || c === '（' || c === '）' || c === '，') {
+      throw new CErr(line, `出現全形符號「${c}」，請改用半形`, `Full-width “${c}”: use the half-width one`);
+    }
+    const three = src.substr(i, 3), two = src.substr(i, 2);
+    if (['<<=', '>>='].includes(three)) { push('op', three); i += 3; continue; }
+    if (['==', '!=', '<=', '>=', '&&', '||', '++', '--', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<', '>>', '::', '->'].includes(two)) { push('op', two); i += 2; continue; }
+    if ('+-*/%<>=!&|^~?:;,.(){}[]'.includes(c)) { push('op', c); i++; continue; }
+    throw new CErr(line, `看不懂的符號「${c}」`, `Unexpected character “${c}”`);
+  }
+  T.push({ k: 'eof', v: '', line });
+  return T;
+}
+
+/* ---------- parser ---------- */
+function parse(src) {
+  const T = lex(src); let p = 0; const defines = {};
+  const pk = (o = 0) => T[p + o];
+  const is = (v, o = 0) => { const t = T[p + o]; return t.k !== 'str' && t.k !== 'num' && t.v === v; };
+  const eat = v => { if (is(v)) return T[p++]; return null; };
+  const need = (v, what) => {
+    if (is(v)) return T[p++];
+    const t = pk(), prev = T[p - 1] || t;
+    const ln = v === ';' ? prev.line : t.line;
+    const name = { ';': '分號 ;', ')': '右括號 )', '(': '左括號 (', '}': '右大括號 }', '{': '左大括號 {', ']': '右中括號 ]' }[v] || v;
+    throw new CErr(ln, `少了${name}${what ? '（' + what + '）' : ''}`, `Expected “${v}”`);
+  };
+  const isTypeAt = o => {
+    const t = pk(o); if (t.k !== 'id') return false;
+    if (TYPES.has(t.v) || t.v === 'const' || t.v === 'static' || t.v === 'volatile') return true;
+    return false;
+  };
+  // object declaration such as "Servo clhs;" — an unknown type name followed by a name
+  const isObjDecl = () => pk().k === 'id' && !TYPES.has(pk().v) && pk(1).k === 'id' && (is(';', 2) || is(',', 2) || is('(', 2) && false) && /^[A-Z]/.test(pk().v);
+  function readType() {
+    let mods = [], base = null;
+    while (pk().k === 'id' && ['const', 'static', 'volatile', 'unsigned', 'signed'].includes(pk().v)) mods.push(T[p++].v);
+    if (pk().k === 'id' && TYPES.has(pk().v)) base = T[p++].v;
+    if (base === 'long' && is('long')) p++;
+    if (!base) base = mods.includes('unsigned') || mods.includes('signed') ? 'int' : 'int';
+    const uns = mods.includes('unsigned') || /^uint/.test(base) || base === 'byte' || base === 'word' || base === 'size_t';
+    let ty = 'i';
+    if (base === 'float' || base === 'double') ty = 'f';
+    else if (base === 'String') ty = 's';
+    else if (base === 'void') ty = 'v';
+    else if (base === 'char') ty = 'c';
+    else if (base === 'bool' || base === 'boolean') ty = 'b';
+    const bits = base === 'byte' || base === 'uint8_t' || base === 'int8_t' || base === 'char' ? 8 : base === 'short' || base === 'int16_t' || base === 'uint16_t' || base === 'word' ? 16 : 32;
+    return { ty, uns, bits, name: (uns && !/^uint|byte|word|size_t/.test(base) ? 'unsigned ' : '') + base, cst: mods.includes('const') };
+  }
+
+  function program() {
+    const body = [];
+    while (pk().k !== 'eof') {
+      const t = pk();
+      if (t.k === 'pp') {
+        p++;
+        const m = /^#\s*define\s+([A-Za-z_]\w*)\s+(.+?)\s*$/.exec(t.v.replace(/\/\/.*$/, ''));
+        if (m) { const sub = lex(m[2]); sub.pop(); defines[m[1]] = sub; }
+        continue;
+      }
+      if (is(';')) { p++; continue; }
+      if (isObjDecl()) {
+        const cls = T[p++].v, line = t.line;
+        do { const nm = need_id('物件名稱'); body.push({ k: 'obj', cls, name: nm, line }); } while (eat(','));
+        need(';'); continue;
+      }
+      if (!isTypeAt(0)) {
+        if (pk().k === 'id' && pk(1).k === 'id') throw new CErr(t.line, `不認得的型別「${t.v}」`, `Unknown type “${t.v}”`);
+        throw new CErr(t.line, `這裡應該是宣告或函式，卻看到「${t.v}」（程式要寫在 setup() 或 loop() 的大括號裡）`, `Expected a declaration or function, found “${t.v}” (code goes inside setup() or loop())`);
+      }
+      const ty = readType();
+      const nameTok = pk(); const name = need_id('名稱');
+      if (is('(')) { body.push(funcDef(ty, name, nameTok.line)); continue; }
+      p--; body.push(...declRest(ty, nameTok.line, true));
+    }
+    return body;
+  }
+  function need_id(what) {
+    const t = pk();
+    if (t.k !== 'id') throw new CErr(t.line, `這裡需要${what}，卻看到「${t.v || '結尾'}」`, `Expected a name, found “${t.v}”`);
+    p++; return t.v;
+  }
+  function funcDef(ty, name, line) {
+    need('(');
+    const params = [];
+    if (!is(')')) {
+      if (is('void') && is(')', 1)) p++;
+      else do { const pt = readType(); const pn = need_id('參數名稱'); params.push({ ty: pt, name: pn }); } while (eat(','));
+    }
+    need(')');
+    if (eat(';')) return { k: 'proto', name, line };
+    const b = block();
+    return { k: 'func', ty, name, params, body: b, line, end: T[p - 1].line };
+  }
+  function declRest(ty, line, global) {
+    const out = [];
+    do {
+      const ln = pk().line; const name = need_id('變數名稱');
+      let size = null, init = null;
+      if (eat('[')) { size = is(']') ? -1 : expr(); need(']'); }
+      if (eat('=')) {
+        if (size !== null) { need('{'); const items = []; if (!is('}')) do { items.push(assign()); } while (eat(',') && !is('}')); need('}'); init = { k: 'list', items, line: ln }; }
+        else init = assign();
+      }
+      out.push({ k: 'decl', ty, name, size, init, line: ln, global });
+    } while (eat(','));
+    need(';', '宣告結尾');
+    return out;
+  }
+  function block() {
+    const open = need('{');
+    const body = [];
+    while (!is('}')) {
+      if (pk().k === 'eof') throw new CErr(open.line, '這個 { 沒有對應的 }', 'This { is never closed');
+      body.push(stmt());
+    }
+    const close = T[p++];
+    return { k: 'block', body, line: open.line, end: close.line };
+  }
+  function stmt() {
+    const t = pk();
+    if (is('{')) return block();
+    if (is(';')) { p++; return { k: 'nop', line: t.line }; }
+    if (is('if')) {
+      p++; need('('); const c = expr(); need(')');
+      const th = stmt(); let el = null, elLine = null;
+      if (is('else')) { elLine = pk().line; p++; el = stmt(); }
+      return { k: 'if', c, th, el, elLine, line: t.line };
+    }
+    if (is('while')) { p++; need('('); const c = expr(); need(')'); return { k: 'while', c, body: stmt(), line: t.line }; }
+    if (is('do')) { p++; const body = stmt(); const wl = pk().line; if (!eat('while')) throw new CErr(wl, 'do 後面要接 while', 'do needs a while'); need('('); const c = expr(); need(')'); need(';'); return { k: 'do', c, body, line: t.line, wline: wl }; }
+    if (is('for')) {
+      p++; need('(');
+      let init = null;
+      if (!is(';')) { if (isTypeAt(0)) { const ty = readType(); init = { k: 'decls', list: declRest(ty, t.line, false), line: t.line }; p--; } else init = { k: 'expr', e: expr(), line: t.line }; }
+      need(';');
+      const c = is(';') ? null : expr(); need(';');
+      const step = is(')') ? null : expr(); need(')');
+      return { k: 'for', init, c, step, body: stmt(), line: t.line };
+    }
+    if (is('return')) { p++; const e = is(';') ? null : expr(); need(';'); return { k: 'ret', e, line: t.line }; }
+    if (is('break')) { p++; need(';'); return { k: 'brk', line: t.line }; }
+    if (is('continue')) { p++; need(';'); return { k: 'cont', line: t.line }; }
+    if (isTypeAt(0)) { const ty = readType(); const d = declRest(ty, t.line, false); return d.length === 1 ? d[0] : { k: 'decls', list: d, line: t.line }; }
+    if (pk().k === 'id' && pk(1).k === 'id' && !TYPES.has(pk().v) && /^[A-Z]/.test(pk().v) && !CONSTS.hasOwnProperty(pk().v)) {
+      throw new CErr(t.line, `不認得的型別「${t.v}」`, `Unknown type “${t.v}”`);
+    }
+    const e = expr();
+    need(';', '每一行指令結尾要加分號');
+    return { k: 'expr', e, line: t.line };
+  }
+  /* expressions */
+  function expr() { let e = assign(); while (is(',')) { const line = pk().line; p++; e = { k: 'comma', a: e, b: assign(), line }; } return e; }
+  function assign() {
+    const l = cond();
+    const t = pk();
+    if (t.k === 'op' && ['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>='].includes(t.v)) {
+      p++;
+      if (l.k !== 'var' && l.k !== 'idx') throw new CErr(t.line, '等號左邊要是變數', 'The left of = must be a variable');
+      return { k: 'asg', op: t.v, l, r: assign(), line: t.line };
+    }
+    return l;
+  }
+  function cond() {
+    const c = bin(0);
+    if (is('?')) { const line = pk().line; p++; const a = assign(); need(':'); const b = assign(); return { k: 'tern', c, a, b, line }; }
+    return c;
+  }
+  const PREC = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
+  function bin(lv) {
+    if (lv >= PREC.length) return unary();
+    let l = bin(lv + 1);
+    while (pk().k === 'op' && PREC[lv].includes(pk().v)) {
+      const t = T[p++];
+      l = { k: 'bin', op: t.v, a: l, b: bin(lv + 1), line: t.line };
+    }
+    return l;
+  }
+  function unary() {
+    const t = pk();
+    if (t.k === 'op' && ['-', '+', '!', '~'].includes(t.v)) { p++; return { k: 'un', op: t.v, a: unary(), line: t.line }; }
+    if (t.k === 'op' && (t.v === '++' || t.v === '--')) { p++; const a = unary(); return { k: 'inc', op: t.v, pre: true, a, line: t.line }; }
+    if (is('(') && pk(1).k === 'id' && TYPES.has(pk(1).v) && (is(')', 2) || pk(2).k === 'id' && TYPES.has(pk(2).v))) {
+      p++; const ty = readType(); need(')'); return { k: 'cast', ty, a: unary(), line: t.line };
+    }
+    return postfix();
+  }
+  function postfix() {
+    let e = primary();
+    for (;;) {
+      const t = pk();
+      if (is('(')) {
+        p++; const args = [];
+        if (!is(')')) do { args.push(assign()); } while (eat(','));
+        need(')', '函式呼叫');
+        e = { k: 'call', f: e, args, line: t.line };
+      } else if (is('.') || is('->')) {
+        p++; const m = need_id('成員名稱'); e = { k: 'mem', o: e, m, line: t.line };
+      } else if (is('[')) {
+        p++; const i = expr(); need(']'); e = { k: 'idx', a: e, i, line: t.line };
+      } else if (is('++') || is('--')) {
+        p++; e = { k: 'inc', op: t.v, pre: false, a: e, line: t.line };
+      } else break;
+    }
+    return e;
+  }
+  function primary() {
+    const t = pk();
+    if (t.k === 'num') { p++; return { k: 'num', v: t.v, fl: t.fl, ch: t.ch, line: t.line }; }
+    if (t.k === 'str') { p++; let s = t.v; while (pk().k === 'str') s += T[p++].v; return { k: 'str', v: s, line: t.line }; }
+    if (t.k === 'id') {
+      p++;
+      if (defines[t.v]) { T.splice(p, 0, ...defines[t.v].map(x => Object.assign({}, x, { line: t.line }))); return primary(); }
+      if (t.v === 'String' && is('(')) { p++; const a = is(')') ? { k: 'str', v: '', line: t.line } : assign(); need(')'); return { k: 'tostr', a, line: t.line }; }
+      if (t.v === 'F' && is('(')) { p++; const a = assign(); need(')'); return a; }
+      if (CONSTS.hasOwnProperty(t.v)) return { k: 'num', v: CONSTS[t.v], fl: t.v === 'PI', line: t.line, cname: t.v };
+      return { k: 'var', name: t.v, line: t.line };
+    }
+    if (is('(')) { p++; const e = expr(); need(')'); return e; }
+    if (t.k === 'eof') throw new CErr(t.line, '程式提早結束了，可能少了 }', 'The sketch ends too early: a } may be missing');
+    throw new CErr(t.line, `看不懂「${t.v}」`, `Unexpected “${t.v}”`);
+  }
+  return program();
+}
+
+/* ---------- builtins ---------- */
+const BUILTIN = new Set(['pinMode', 'digitalWrite', 'digitalRead', 'analogRead', 'analogWrite', 'delay', 'delayMicroseconds', 'millis', 'micros',
+  'pulseIn', 'map', 'constrain', 'abs', 'min', 'max', 'random', 'randomSeed', 'sqrt', 'pow', 'sq', 'tone', 'noTone', 'floor', 'ceil', 'round', 'sin', 'cos', 'isnan']);
+const NAME_FIX = { pinmode: 'pinMode', digitalwrite: 'digitalWrite', digitalread: 'digitalRead', Delay: 'delay', DigitalWrite: 'digitalWrite', PinMode: 'pinMode',
+  analogwrite: 'analogWrite', analogread: 'analogRead', pulsein: 'pulseIn', PulseIn: 'pulseIn', serial: 'Serial', delaymicroseconds: 'delayMicroseconds', Println: 'println' };
+
+function fmtFloat(v, d) { if (!isFinite(v)) return isNaN(v) ? 'nan' : v > 0 ? 'inf' : '-inf'; return v.toFixed(d); }
+function toBase(v, b) { v = Math.trunc(v); if (v < 0) v = v >>> 0; return v.toString(b).toUpperCase(); }
+
+/* ---------- compile: check names, collect functions ---------- */
+function compile(src) {
+  const ast = parse(src);
+  const funcs = {}, globals = [], objs = {};
+  for (const n of ast) {
+    if (n.k === 'func') { if (funcs[n.name] && funcs[n.name].k === 'func') throw new CErr(n.line, `函式「${n.name}」重複定義了`, `Function “${n.name}” is defined twice`); funcs[n.name] = n; }
+    else if (n.k === 'obj') { if (n.cls !== 'Servo') throw new CErr(n.line, `這個模擬器只認得 Servo 物件，不認得「${n.cls}」`, `Only Servo objects are simulated, not “${n.cls}”`); objs[n.name] = n; globals.push(n); }
+    else if (n.k === 'decl') globals.push(n);
+  }
+  if (!funcs.setup) throw new CErr(1, '找不到 void setup()', 'void setup() is missing');
+  if (!funcs.loop) throw new CErr(1, '找不到 void loop()', 'void loop() is missing');
+  // static name check so typos show before running, like the compiler
+  const scopes = [new Set(globals.map(g => g.name))];
+  const known = nm => scopes.some(s => s.has(nm));
+  function chkE(e) {
+    if (!e) return;
+    switch (e.k) {
+      case 'var':
+        if (!known(e.name)) {
+          const fix = NAME_FIX[e.name];
+          if (fix) throw new CErr(e.line, `「${e.name}」拼錯了，大小寫要寫成「${fix}」`, `“${e.name}” should be “${fix}” (capitals matter)`);
+          if (funcs[e.name] || BUILTIN.has(e.name)) return;
+          const up = Object.keys(CONSTS).find(c => c.toLowerCase() === e.name.toLowerCase());
+          if (up) throw new CErr(e.line, `「${e.name}」要全部大寫：${up}`, `“${e.name}” must be written ${up}`);
+          throw new CErr(e.line, `「${e.name}」沒有宣告（was not declared in this scope）`, `“${e.name}” was not declared in this scope`);
+        }
+        return;
+      case 'call':
+        if (e.f.k === 'var') {
+          const nm = e.f.name;
+          if (!funcs[nm] && !BUILTIN.has(nm) && !known(nm)) {
+            const fix = NAME_FIX[nm] || [...BUILTIN].find(b => b.toLowerCase() === nm.toLowerCase());
+            if (fix) throw new CErr(e.line, `「${nm}」拼錯了，大小寫要寫成「${fix}」`, `“${nm}” should be “${fix}” (capitals matter)`);
+            throw new CErr(e.line, `「${nm}」沒有宣告（was not declared in this scope）`, `“${nm}” was not declared in this scope`);
+          }
+        } else if (e.f.k === 'mem') {
+          const o = e.f.o;
+          if (o.k === 'var' && o.name !== 'Serial' && !objs[o.name] && !known(o.name)) {
+            if (o.name.toLowerCase() === 'serial') throw new CErr(e.line, `「${o.name}」的 S 要大寫：Serial`, `Write Serial with a capital S`);
+            throw new CErr(e.line, `「${o.name}」沒有宣告`, `“${o.name}” was not declared`);
+          }
+          if (o.k === 'var' && o.name === 'Serial' && !['begin', 'print', 'println', 'write', 'available', 'read', 'flush', 'end', 'parseInt'].includes(e.f.m)) {
+            const fix = ['print', 'println', 'begin'].find(m => m.toLowerCase() === e.f.m.toLowerCase());
+            throw new CErr(e.line, fix ? `Serial.${e.f.m} 要寫成 Serial.${fix}` : `Serial 沒有「${e.f.m}」這個功能`, fix ? `Write Serial.${fix}` : `Serial has no “${e.f.m}”`);
+          }
+          if (o.k === 'var' && objs[o.name] && !['attach', 'write', 'read', 'detach', 'writeMicroseconds', 'attached'].includes(e.f.m)) throw new CErr(e.line, `Servo 沒有「${e.f.m}」這個功能`, `Servo has no “${e.f.m}”`);
+        }
+        e.args.forEach(chkE); if (e.f.k === 'call') chkE(e.f); return;
+      case 'mem': chkE(e.o); return;
+      case 'bin': chkE(e.a); chkE(e.b); return;
+      case 'un': case 'inc': case 'cast': case 'tostr': chkE(e.a); return;
+      case 'asg': chkE(e.l); chkE(e.r); return;
+      case 'tern': chkE(e.c); chkE(e.a); chkE(e.b); return;
+      case 'idx': chkE(e.a); chkE(e.i); return;
+      case 'comma': chkE(e.a); chkE(e.b); return;
+      case 'list': e.items.forEach(chkE); return;
+    }
+  }
+  function chkS(s) {
+    if (!s) return;
+    switch (s.k) {
+      case 'block': scopes.push(new Set()); s.body.forEach(chkS); scopes.pop(); return;
+      case 'decl': chkE(s.init); if (s.size && s.size.k) chkE(s.size); scopes[scopes.length - 1].add(s.name); return;
+      case 'decls': s.list.forEach(chkS); return;
+      case 'expr': chkE(s.e); return;
+      case 'if': chkE(s.c); chkS(s.th); chkS(s.el); return;
+      case 'while': case 'do': chkE(s.c); chkS(s.body); return;
+      case 'for': scopes.push(new Set()); chkS(s.init); chkE(s.c); chkE(s.step); chkS(s.body); scopes.pop(); return;
+      case 'ret': chkE(s.e); return;
+    }
+  }
+  for (const g of globals) if (g.k === 'decl') chkE(g.init);
+  for (const f of Object.values(funcs)) { if (f.k !== 'func') continue; scopes.push(new Set(f.params.map(q => q.name))); chkS(f.body); scopes.pop(); }
+  return { ast, funcs, globals, objs };
+}
+
+/* ---------- machine ---------- */
+const BRK = { brk: 1 }, CONT = { cont: 1 };
+class Ret { constructor(v) { this.v = v; } }
+const STMT_US = 1.5;
+
+function conv(ty, v) {
+  if (ty.ty === 'f') return typeof v === 'string' ? parseFloat(v) || 0 : +v;
+  if (ty.ty === 's') return typeof v === 'string' ? v : String(v);
+  if (ty.ty === 'b') return v ? 1 : 0;
+  if (typeof v === 'string') v = parseInt(v, 10) || 0;
+  if (!isFinite(v)) v = 0;
+  v = Math.trunc(v);
+  if (ty.bits === 8) return ty.ty === 'c' && !ty.uns ? (v << 24 >> 24) : v & 255;
+  if (ty.bits === 16) return ty.uns ? v & 0xffff : (v << 16 >> 16);
+  return ty.uns ? v >>> 0 : v | 0;
+}
+const INT = { ty: 'i', bits: 32, uns: false }, FLT = { ty: 'f' };
+
+class Machine {
+  constructor(prog, hw) {
+    this.prog = prog; this.hw = hw; this.t = 0; this.line = 0; this.steps = 0; this.loops = 0;
+    this.waitUntil = 0; this.done = false; this.error = null;
+    this.globals = new Map(); this.servos = {};
+    this.callDepth = 0; this.where = 'init'; this.watch = new Map();
+    this.gen = this.main();
+  }
+  /* variables: { ty, v } */
+  lookup(env, name, line) {
+    for (let e = env; e; e = e.up) if (e.vars.has(name)) return e.vars.get(name);
+    if (this.globals.has(name)) return this.globals.get(name);
+    throw new CErr(line, `「${name}」沒有宣告`, `“${name}” was not declared`);
+  }
+  *main() {
+    for (const g of this.prog.globals) {
+      if (g.k === 'obj') { this.servos[g.name] = { name: g.name, pin: -1, angle: 90, attached: false }; this.globals.set(g.name, { ty: { ty: 'o' }, v: this.servos[g.name] }); continue; }
+      yield { line: g.line };
+      yield* this.declare(null, g, this.globals);
+    }
+    this.where = 'setup';
+    yield* this.callUser('setup', [], 0);
+    this.where = 'loop';
+    for (;;) {
+      this.loops++;
+      yield* this.callUser('loop', [], 0);
+      yield { line: this.prog.funcs.loop.end, loopEnd: true };
+    }
+  }
+  *declare(env, d, target) {
+    const tgt = target || env.vars;
+    if (d.size !== null) {
+      let n = d.size === -1 ? (d.init ? d.init.items.length : 0) : (yield* this.ev(env, d.size));
+      const arr = new Array(Math.max(0, n | 0)).fill(0);
+      if (d.init) for (let i = 0; i < d.init.items.length && i < arr.length; i++) arr[i] = conv(d.ty, yield* this.ev(env, d.init.items[i]));
+      tgt.set(d.name, { ty: d.ty, v: arr, arr: true });
+      return;
+    }
+    let v = d.ty.ty === 's' ? '' : 0;
+    if (d.init) v = yield* this.ev(env, d.init);
+    tgt.set(d.name, { ty: d.ty, v: conv(d.ty, v) });
+    this.watch.set(d.name, { v: tgt.get(d.name).v, ty: d.ty.ty, t: this.t });
+  }
+  *callUser(name, args, line) {
+    const f = this.prog.funcs[name];
+    if (this.callDepth > 60) throw new CErr(line, '函式一直呼叫自己，記憶體用完了', 'Too much recursion');
+    const env = { vars: new Map(), up: null };
+    f.params.forEach((q, i) => env.vars.set(q.name, { ty: q.ty, v: conv(q.ty, args[i] !== undefined ? args[i] : 0) }));
+    this.callDepth++;
+    try {
+      const r = yield* this.ex(env, f.body);
+      if (r instanceof Ret) return f.ty.ty === 'v' ? 0 : conv(f.ty, r.v);
+      return 0;
+    } finally { this.callDepth--; }
+  }
+  *ex(env, s) {
+    switch (s.k) {
+      case 'block': {
+        const e2 = { vars: new Map(), up: env };
+        for (const x of s.body) { const r = yield* this.ex(e2, x); if (r) return r; }
+        return null;
+      }
+      case 'nop': return null;
+      case 'decl': yield { line: s.line }; this.cost(); yield* this.declare(env, s); return null;
+      case 'decls': yield { line: s.line }; for (const d of s.list) yield* this.declare(env, d); return null;
+      case 'expr': yield { line: s.line }; this.cost(); yield* this.ev(env, s.e); return null;
+      case 'if': {
+        yield { line: s.line }; this.cost();
+        const c = yield* this.ev(env, s.c);
+        if (c) return yield* this.ex(env, s.th);
+        if (s.el) { if (s.elLine && s.elLine !== s.line) yield { line: s.elLine }; return yield* this.ex(env, s.el); }
+        return null;
+      }
+      case 'while':
+        for (;;) {
+          yield { line: s.line }; this.cost();
+          if (!(yield* this.ev(env, s.c))) return null;
+          const r = yield* this.ex(env, s.body);
+          if (r === BRK) return null; if (r instanceof Ret) return r;
+        }
+      case 'do':
+        for (;;) {
+          const r = yield* this.ex(env, s.body);
+          if (r === BRK) return null; if (r instanceof Ret) return r;
+          yield { line: s.wline }; this.cost();
+          if (!(yield* this.ev(env, s.c))) return null;
+        }
+      case 'for': {
+        const e2 = { vars: new Map(), up: env };
+        yield { line: s.line };
+        if (s.init) { if (s.init.k === 'decls') for (const d of s.init.list) yield* this.declare(e2, d); else yield* this.ev(e2, s.init.e); }
+        for (;;) {
+          this.cost();
+          if (s.c && !(yield* this.ev(e2, s.c))) return null;
+          const r = yield* this.ex(e2, s.body);
+          if (r === BRK) return null; if (r instanceof Ret) return r;
+          yield { line: s.line };
+          if (s.step) yield* this.ev(e2, s.step);
+        }
+      }
+      case 'ret': yield { line: s.line }; return new Ret(s.e ? yield* this.ev(env, s.e) : 0);
+      case 'brk': yield { line: s.line }; return BRK;
+      case 'cont': yield { line: s.line }; return CONT;
+    }
+    return null;
+  }
+  cost() { this.t += STMT_US; this.steps++; }
+  tyOf(env, e) {
+    switch (e.k) {
+      case 'num': return e.fl ? 'f' : 'i';
+      case 'str': case 'tostr': return 's';
+      case 'var': { try { const r = this.lookup(env, e.name, e.line); return r.ty.ty === 'f' ? 'f' : r.ty.ty === 's' ? 's' : r.ty.ty === 'c' ? 'c' : 'i'; } catch (x) { return 'i'; } }
+      case 'idx': { const t = this.tyOf(env, e.a); return t; }
+      case 'bin': { if (['==', '!=', '<', '>', '<=', '>=', '&&', '||'].includes(e.op)) return 'i'; const a = this.tyOf(env, e.a), b = this.tyOf(env, e.b); if (a === 's' || b === 's') return 's'; return a === 'f' || b === 'f' ? 'f' : 'i'; }
+      case 'un': return e.op === '!' ? 'i' : this.tyOf(env, e.a);
+      case 'cast': return e.ty.ty === 'f' ? 'f' : e.ty.ty === 'c' ? 'c' : 'i';
+      case 'tern': { const a = this.tyOf(env, e.a), b = this.tyOf(env, e.b); return a === 'f' || b === 'f' ? 'f' : a; }
+      case 'asg': return this.tyOf(env, e.l);
+      case 'inc': return this.tyOf(env, e.a);
+      case 'call': {
+        if (e.f.k === 'var') {
+          const f = this.prog.funcs[e.f.name];
+          if (f && f.ty) return f.ty.ty === 'f' ? 'f' : f.ty.ty === 's' ? 's' : 'i';
+          if (['sqrt', 'pow', 'sin', 'cos'].includes(e.f.name)) return 'f';
+          if (['abs', 'min', 'max', 'constrain', 'sq', 'floor', 'ceil'].includes(e.f.name)) { return e.args.some(a => this.tyOf(env, a) === 'f') ? 'f' : 'i'; }
+        }
+        return 'i';
+      }
+      default: return 'i';
+    }
+  }
+  ref(env, e) {
+    if (e.k === 'var') { const r = this.lookup(env, e.name, e.line); if (r.ty.cst) throw new CErr(e.line, `「${e.name}」是 const，不能改`, `“${e.name}” is const`); return r; }
+    throw new CErr(e.line, '這裡需要變數', 'A variable is needed here');
+  }
+  *setRef(env, e, val) {
+    if (e.k === 'idx') {
+      const r = this.lookup(env, e.a.name, e.line); const i = (yield* this.ev(env, e.i)) | 0;
+      if (i < 0 || i >= r.v.length) throw new CErr(e.line, `陣列「${e.a.name}」的索引 ${i} 超出範圍`, `Index ${i} is outside “${e.a.name}”`);
+      r.v[i] = conv(r.ty, val); return r.v[i];
+    }
+    const r = this.ref(env, e); r.v = conv(r.ty, val); this.watch.set(e.name, { v: r.v, ty: r.ty.ty, t: this.t }); return r.v;
+  }
+  *getRef(env, e) {
+    if (e.k === 'idx') { const r = this.lookup(env, e.a.name, e.line); const i = (yield* this.ev(env, e.i)) | 0; if (i < 0 || i >= r.v.length) throw new CErr(e.line, `陣列「${e.a.name}」的索引 ${i} 超出範圍`, `Index ${i} is outside “${e.a.name}”`); return r.v[i]; }
+    return this.ref(env, e).v;
+  }
+  arith(op, a, b, isF, line) {
+    if (typeof a === 'string' || typeof b === 'string') {
+      if (op === '+') return String(a) + String(b);
+      if (op === '==') return a === b ? 1 : 0; if (op === '!=') return a !== b ? 1 : 0;
+      throw new CErr(line, '文字不能這樣運算', 'Text cannot be used like this');
+    }
+    switch (op) {
+      case '+': return isF ? a + b : (a + b) | 0;
+      case '-': return isF ? a - b : (a - b) | 0;
+      case '*': return isF ? a * b : Math.imul(a, b);
+      case '/': if (isF) return a / b; if (b === 0) return -1; return Math.trunc(a / b) | 0;
+      case '%': if (b === 0) return 0; return isF ? a % b : (a % b) | 0;
+      case '<': return a < b ? 1 : 0; case '>': return a > b ? 1 : 0;
+      case '<=': return a <= b ? 1 : 0; case '>=': return a >= b ? 1 : 0;
+      case '==': return a == b ? 1 : 0; case '!=': return a != b ? 1 : 0;
+      case '&': return a & b; case '|': return a | b; case '^': return a ^ b;
+      case '<<': return a << b; case '>>': return a >> b;
+    }
+    return 0;
+  }
+  *ev(env, e) {
+    switch (e.k) {
+      case 'num': return e.v;
+      case 'str': return e.v;
+      case 'tostr': { const v = yield* this.ev(env, e.a); return this.tyOf(env, e.a) === 'f' ? fmtFloat(v, 2) : String(v); }
+      case 'var': {
+        if (this.servos[e.name]) return this.servos[e.name];
+        const r = this.lookup(env, e.name, e.line); return r.v;
+      }
+      case 'idx': return yield* this.getRef(env, e);
+      case 'comma': yield* this.ev(env, e.a); return yield* this.ev(env, e.b);
+      case 'tern': return (yield* this.ev(env, e.c)) ? yield* this.ev(env, e.a) : yield* this.ev(env, e.b);
+      case 'un': {
+        const v = yield* this.ev(env, e.a);
+        if (e.op === '-') return this.tyOf(env, e.a) === 'f' ? -v : (-v) | 0;
+        if (e.op === '!') return v ? 0 : 1;
+        if (e.op === '~') return ~v;
+        return v;
+      }
+      case 'cast': return conv(e.ty, yield* this.ev(env, e.a));
+      case 'bin': {
+        if (e.op === '&&') return (yield* this.ev(env, e.a)) ? ((yield* this.ev(env, e.b)) ? 1 : 0) : 0;
+        if (e.op === '||') return (yield* this.ev(env, e.a)) ? 1 : ((yield* this.ev(env, e.b)) ? 1 : 0);
+        const a = yield* this.ev(env, e.a), b = yield* this.ev(env, e.b);
+        const isF = this.tyOf(env, e.a) === 'f' || this.tyOf(env, e.b) === 'f';
+        return this.arith(e.op, a, b, isF, e.line);
+      }
+      case 'asg': {
+        const r = yield* this.ev(env, e.r);
+        if (e.op === '=') return yield* this.setRef(env, e.l, r);
+        const cur = yield* this.getRef(env, e.l);
+        const isF = this.tyOf(env, e.l) === 'f' || this.tyOf(env, e.r) === 'f';
+        return yield* this.setRef(env, e.l, this.arith(e.op.slice(0, -1), cur, r, isF, e.line));
+      }
+      case 'inc': {
+        const cur = yield* this.getRef(env, e.a);
+        const nv = yield* this.setRef(env, e.a, cur + (e.op === '++' ? 1 : -1));
+        return e.pre ? nv : cur;
+      }
+      case 'mem': throw new CErr(e.line, `「${e.m}」要加括號呼叫`, `Call “${e.m}” with parentheses`);
+      case 'call': return yield* this.call(env, e);
+      case 'list': throw new CErr(e.line, '大括號清單只能用在陣列宣告', 'A { } list only works when declaring an array');
+    }
+    throw new CErr(e.line, '看不懂這個運算', 'Cannot evaluate this');
+  }
+  *args(env, e) { const out = []; for (const a of e.args) out.push(yield* this.ev(env, a)); return out; }
+  need(e, n, name) { if (e.args.length < n) throw new CErr(e.line, `${name}() 少了參數，需要 ${n} 個`, `${name}() needs ${n} argument${n > 1 ? 's' : ''}`); }
+  printText(env, e, nl) {
+    return function* () {
+      if (!e.args.length) return nl ? '\n' : '';
+      const v = yield* this.ev(env, e.args[0]);
+      const ty = this.tyOf(env, e.args[0]);
+      let s;
+      if (typeof v === 'string') s = v;
+      else if (e.args.length > 1) { const b = yield* this.ev(env, e.args[1]); s = ty === 'f' ? fmtFloat(v, b) : b === 10 ? String(Math.trunc(v)) : toBase(v, b); }
+      else if (ty === 'f') s = fmtFloat(v, 2);
+      else if (ty === 'c') s = String.fromCharCode(v & 255);
+      else s = String(v);
+      return s + (nl ? '\r\n' : '');
+    }.call(this);
+  }
+  *call(env, e) {
+    const hw = this.hw;
+    if (e.f.k === 'mem') {
+      const o = e.f.o, m = e.f.m;
+      if (o.k === 'var' && o.name === 'Serial') {
+        if (m === 'begin') { const a = yield* this.args(env, e); hw.t = this.t; hw.serialBegin(a[0]); return 1; }
+        if (m === 'print' || m === 'println' || m === 'write') {
+          const s = yield* this.printText(env, e, m === 'println');
+          hw.t = this.t; hw.serialWrite(s);
+          this.t += hw.serialCost ? hw.serialCost(s) : 0;
+          return s.length;
+        }
+        if (m === 'available') return 0;
+        if (m === 'read') return -1;
+        if (m === 'parseInt') return 0;
+        return 0;
+      }
+      const sv = o.k === 'var' ? this.servos[o.name] : null;
+      if (sv) {
+        const a = yield* this.args(env, e);
+        hw.t = this.t;
+        if (m === 'attach') { sv.pin = a[0] | 0; sv.attached = true; hw.servoAttach(sv); return 1; }
+        if (m === 'write') { let ang = a[0]; if (ang >= 544) { ang = (ang - 544) / (2400 - 544) * 180; } sv.angle = Math.max(0, Math.min(180, Math.trunc(ang))); hw.servoWrite(sv); return 0; }
+        if (m === 'writeMicroseconds') { sv.angle = Math.max(0, Math.min(180, Math.round((a[0] - 544) / (2400 - 544) * 180))); hw.servoWrite(sv); return 0; }
+        if (m === 'read') return sv.angle;
+        if (m === 'detach') { sv.attached = false; hw.servoDetach(sv); return 0; }
+        if (m === 'attached') return sv.attached ? 1 : 0;
+      }
+      throw new CErr(e.line, `不支援「${m}」`, `“${m}” is not supported`);
+    }
+    if (e.f.k !== 'var') throw new CErr(e.line, '這不是函式', 'Not a function');
+    const nm = e.f.name;
+    if (this.prog.funcs[nm]) {
+      const f = this.prog.funcs[nm];
+      if (f.k !== 'func') throw new CErr(e.line, `函式「${nm}」只有宣告沒有內容`, `Function “${nm}” has no body`);
+      const a = yield* this.args(env, e);
+      if (a.length !== f.params.length) throw new CErr(e.line, `${nm}() 需要 ${f.params.length} 個參數`, `${nm}() takes ${f.params.length} argument(s)`);
+      return yield* this.callUser(nm, a, e.line);
+    }
+    const a = yield* this.args(env, e);
+    hw.t = this.t;
+    switch (nm) {
+      case 'pinMode': this.need(e, 2, nm); hw.pinMode(a[0] | 0, a[1] | 0); return 0;
+      case 'digitalWrite': this.need(e, 2, nm); hw.digitalWrite(a[0] | 0, a[1] ? 1 : 0); this.t += 1; return 0;
+      case 'digitalRead': this.need(e, 1, nm); return hw.digitalRead(a[0] | 0);
+      case 'analogRead': this.need(e, 1, nm); this.t += 20; return hw.analogRead(a[0] | 0);
+      case 'analogWrite': this.need(e, 2, nm); hw.analogWrite(a[0] | 0, Math.max(0, Math.min(255, a[1] | 0))); return 0;
+      case 'delay': {
+        this.need(e, 1, nm);
+        const ms = Math.max(0, a[0]);
+        yield { wait: ms * 1000, kind: 'delay' };
+        return 0;
+      }
+      case 'delayMicroseconds': this.need(e, 1, nm); yield { wait: Math.max(0, a[0]), kind: 'us' }; return 0;
+      case 'millis': return Math.floor(this.t / 1000) >>> 0;
+      case 'micros': return Math.floor(this.t) >>> 0;
+      case 'pulseIn': {
+        this.need(e, 2, nm);
+        const r = hw.pulseIn(a[0] | 0, a[1] ? 1 : 0, a.length > 2 ? a[2] : 1000000);
+        if (r.wait > 0) yield { wait: r.wait, kind: 'pulse', info: r };
+        return r.ret >>> 0;
+      }
+      case 'tone': hw.tone && hw.tone(a[0] | 0, a[1], a[2]); return 0;
+      case 'noTone': hw.noTone && hw.noTone(a[0] | 0); return 0;
+      case 'map': { this.need(e, 5, nm); const [x, i0, i1, o0, o1] = a.map(v => Math.trunc(v)); if (i1 === i0) return o0; return Math.trunc((x - i0) * (o1 - o0) / (i1 - i0) + o0); }
+      case 'constrain': return Math.min(Math.max(a[0], a[1]), a[2]);
+      case 'abs': return Math.abs(a[0]);
+      case 'min': return Math.min(a[0], a[1]);
+      case 'max': return Math.max(a[0], a[1]);
+      case 'sq': return a[0] * a[0];
+      case 'sqrt': return Math.sqrt(a[0]);
+      case 'pow': return Math.pow(a[0], a[1]);
+      case 'sin': return Math.sin(a[0]);
+      case 'cos': return Math.cos(a[0]);
+      case 'floor': return Math.floor(a[0]);
+      case 'ceil': return Math.ceil(a[0]);
+      case 'round': return Math.round(a[0]);
+      case 'isnan': return isNaN(a[0]) ? 1 : 0;
+      case 'random': { const lo = a.length > 1 ? a[0] : 0, hi = a.length > 1 ? a[1] : a[0]; return hi <= lo ? lo : Math.floor(lo + Math.random() * (hi - lo)); }
+      case 'randomSeed': return 0;
+    }
+    throw new CErr(e.line, `「${nm}」沒有宣告`, `“${nm}” was not declared`);
+  }
+  /* run until virtual time target (µs); returns reason */
+  run(target, opts = {}) {
+    const maxSteps = opts.maxSteps || 60000;
+    let n = 0;
+    if (this.done) return 'done';
+    for (;;) {
+      if (this.waitUntil > this.t) {
+        if (this.waitUntil > target) { this.t = Math.max(this.t, target); return 'wait'; }
+        this.t = this.waitUntil;
+      }
+      if (this.t > target) return 'time';
+      let r;
+      try { r = this.gen.next(); }
+      catch (err) { this.done = true; this.error = err instanceof CErr ? err : new CErr(this.line, '執行錯誤：' + err.message, 'Runtime error: ' + err.message); return 'error'; }
+      if (r.done) { this.done = true; return 'done'; }
+      const y = r.value;
+      if (y.wait !== undefined) { this.waitUntil = this.t + y.wait; this.waitKind = y.kind; this.waitInfo = y.info || null; this.waitFrom = this.t; continue; }
+      if (y.line) { this.line = y.line; this.waitKind = null; if (y.loopEnd && opts.onLoop) opts.onLoop(); }
+      if (opts.stepLine && y.line) return 'line';
+      if (++n > maxSteps) return 'budget';
+    }
+  }
+}
+
+return { compile, Machine, CErr, lex };
+})();
+
+
+/* ================= 3D 場景 Scene: board, breadboard, parts, wires ================= */
+const P = 2.54;
+const BB = { cx: 40, cz: 0, w: 82.5, d: 54.6, h: 8.5 };
+const UNO = { cx: -47.5, cz: 0, w: 68.58, d: 53.34, y0: 2.0, t: 1.6 };
+UNO.x0 = UNO.cx - UNO.w / 2; UNO.top = UNO.y0 + UNO.t; UNO.htop = UNO.top + 8.5;
+const ROWS = 'abcdefghij';
+const RAIL_SKIP = new Set([1, 7, 13, 19, 25]);
+const colX = c => BB.cx + (c - 15.5) * P;
+const rowZ = r => { const i = ROWS.indexOf(r); return BB.cz + (i < 5 ? -(5.5 - i) * P : (i - 3.5) * P); };
+const RAILZ = { 'T+': -9 * P, 'T-': -8 * P, 'B+': 8 * P, 'B-': 9 * P };
+const uzb = yb => UNO.cz + UNO.d / 2 - yb;          // board y (from front edge) → world z
+const uxb = xb => UNO.x0 + xb;
+const mil = m => m * 0.0254;
+/* UNO R4 WiFi header pins, board mm (x from USB edge, y from power-header edge) */
+const UNO_PINS = {};
+['D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'GND.1', 'AREF', 'SDA', 'SCL'].forEach((n, i) => UNO_PINS[n] = [mil(1740 - i * 100), mil(2000)]);
+['D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'D0'].forEach((n, i) => UNO_PINS[n] = [mil(1900 + i * 100), mil(2000)]);
+['NC', 'IOREF', 'RESET', '3V3', '5V', 'GND.2', 'GND.3', 'VIN'].forEach((n, i) => UNO_PINS[n] = [mil(1040 + i * 100), mil(100)]);
+['A0', 'A1', 'A2', 'A3', 'A4', 'A5'].forEach((n, i) => UNO_PINS[n] = [mil(2000 + i * 100), mil(100)]);
+const UNO_LABEL = { 'GND.1': 'GND', 'GND.2': 'GND', 'GND.3': 'GND', D3: '~3', D5: '~5', D6: '~6', D9: '~9', D10: '~10', D11: '~11', '3V3': '3.3V' };
+
+function holePos(id) {
+  let m = /^([a-j])(\d+)$/.exec(id);
+  if (m) return { x: colX(+m[2]), y: BB.h, z: rowZ(m[1]), key: 'S:' + (ROWS.indexOf(m[1]) < 5 ? 'T' : 'B') + m[2], kind: 'bb' };
+  m = /^([TB][+-])(\d+)$/.exec(id);
+  if (m) return { x: colX(+m[2]), y: BB.h, z: BB.cz + RAILZ[m[1]], key: 'R:' + m[1], kind: 'rail' };
+  m = /^U:(.+)$/.exec(id);
+  if (m && UNO_PINS[m[1]]) { const [xb, yb] = UNO_PINS[m[1]]; return { x: uxb(xb), y: UNO.htop, z: uzb(yb), key: 'U:' + m[1].replace(/\.\d$/, ''), kind: 'uno' }; }
+  return null;
+}
+function holeName(id) {
+  let m = /^([a-j])(\d+)$/.exec(id); if (m) return m[1] + m[2];
+  m = /^([TB])([+-])(\d+)$/.exec(id); if (m) return (m[2] === '+' ? '＋' : '－') + '軌 ' + m[3];
+  m = /^U:(.+)$/.exec(id); if (m) return UNO_LABEL[m[1]] || m[1];
+  return id;
+}
+
+const Scene3D = (function () {
+const S = {};
+let renderer, scene, camera, root, stageEl, W = 1, H = 1;
+const DEG = Math.PI / 180;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ---------- materials ---------- */
+const M = {};
+function mats() {
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .6, metalness: 0 }, o));
+  M.black = std(0x1b1b1d, { roughness: .55 });
+  M.header = std(0x141416, { roughness: .7 });
+  M.metal = std(0xd8dadc, { metalness: 1, roughness: .28 });
+  M.gold = std(0xd7b35a, { metalness: 1, roughness: .3 });
+  M.tin = std(0xb9bcc0, { metalness: .9, roughness: .35 });
+  M.chip = std(0x202022, { roughness: .45 });
+  M.bbSide = std(0xeeece6, { roughness: .85 });
+  M.pcbSide = std(0x0a5357, { roughness: .6 });
+  M.usPcb = std(0x1f5aa8, { roughness: .55 });
+  M.usSide = std(0x174a8c, { roughness: .6 });
+  M.rubber = std(0x101010, { roughness: .95 });
+  M.white = std(0xf2f0ea, { roughness: .5 });
+  M.servo = std(0x2f6fd0, { roughness: .3, transparent: true, opacity: .9 });
+  M.servoDark = std(0x1d4f9e, { roughness: .4 });
+  M.horn = std(0xf4f2ee, { roughness: .45 });
+  M.stick = std(0xd9b88a, { roughness: .85 });
+  M.cableGrey = std(0x8d8f94, { roughness: .7 });
+  M.smdCap = std(0xa58a63, { roughness: .6 });
+  M.smdRes = std(0x16161a, { roughness: .5 });
+  M.card = std(0xf6f4ef, { roughness: .9, side: THREE.DoubleSide });
+  M.wood = std(0xc9a87a, { roughness: .8 });
+}
+
+/* ---------- canvas textures ---------- */
+function canvasTex(w, h, draw, aniso = 8) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = aniso;
+  return t;
+}
+const SANS = '"Noto Sans TC","Helvetica Neue",Arial,sans-serif';
+const MONO = '"IBM Plex Mono",Menlo,monospace';
+
+function breadboardTexture() {
+  const s = 24, Wp = Math.round(BB.w * s), Hp = Math.round(BB.d * s);
+  return canvasTex(Wp, Hp, (g) => {
+    g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, Wp, Hp);
+    const X = x => (x - (BB.cx - BB.w / 2)) * s, Z = z => (z - (BB.cz - BB.d / 2)) * s;
+    // trench
+    g.fillStyle = '#d9d5cb'; g.fillRect(X(colX(1) - 3), Z(BB.cz - 1.25), X(colX(30) + 3) - X(colX(1) - 3), 2.5 * s);
+    g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(X(colX(1) - 3), Z(BB.cz - 1.25), X(colX(30) + 3) - X(colX(1) - 3), .5 * s);
+    const hole = (x, z) => {
+      const hs = 1.05 * s; const px = X(x) - hs / 2, pz = Z(z) - hs / 2;
+      g.fillStyle = '#c9c5bb'; g.fillRect(px - 2, pz - 2, hs + 4, hs + 4);
+      g.fillStyle = '#26241f'; g.fillRect(px, pz, hs, hs);
+      g.fillStyle = '#4a463e'; g.fillRect(px, pz, hs, hs * .25);
+    };
+    for (let c = 1; c <= 30; c++) for (const r of ROWS) hole(colX(c), rowZ(r));
+    for (const k in RAILZ) for (let c = 1; c <= 30; c++) if (!RAIL_SKIP.has(c)) hole(colX(c), BB.cz + RAILZ[k]);
+    // rail lines
+    const line = (z, col) => { g.strokeStyle = col; g.lineWidth = .45 * s; g.beginPath(); g.moveTo(X(colX(1) - 1), Z(z)); g.lineTo(X(colX(30) + 1), Z(z)); g.stroke(); };
+    line(BB.cz - 9.85 * P, '#d8483b'); line(BB.cz - 7.15 * P, '#3d6fd0');
+    line(BB.cz + 7.15 * P, '#d8483b'); line(BB.cz + 9.85 * P, '#3d6fd0');
+    // labels
+    g.fillStyle = '#8a857a'; g.font = `500 ${1.5 * s}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let c = 1; c <= 30; c++) if (c === 1 || c % 5 === 0) { g.fillText(String(c), X(colX(c)), Z(rowZ('a') - 1.75)); g.fillText(String(c), X(colX(c)), Z(rowZ('j') + 1.75)); }
+    g.font = `500 ${1.45 * s}px ${MONO}`;
+    for (const r of ROWS) { g.fillText(r, X(colX(1) - 2.3), Z(rowZ(r))); g.fillText(r, X(colX(30) + 2.3), Z(rowZ(r))); }
+    g.font = `600 ${2.2 * s}px ${MONO}`;
+    const sign = (t, z, col) => { g.fillStyle = col; g.fillText(t, X(colX(1) - 2.4), Z(z)); g.fillText(t, X(colX(30) + 2.4), Z(z)); };
+    sign('+', BB.cz + RAILZ['T+'], '#d8483b'); sign('−', BB.cz + RAILZ['T-'], '#3d6fd0');
+    sign('+', BB.cz + RAILZ['B+'], '#d8483b'); sign('−', BB.cz + RAILZ['B-'], '#3d6fd0');
+  });
+}
+
+function unoTexture() {
+  const s = 30, Wp = Math.round(UNO.w * s), Hp = Math.round(UNO.d * s);
+  return canvasTex(Wp, Hp, (g) => {
+    const X = xb => xb * s, Y = yb => (UNO.d - yb) * s;   // canvas top = back edge
+    const grad = g.createLinearGradient(0, 0, Wp, Hp); grad.addColorStop(0, '#0a7a80'); grad.addColorStop(1, '#076a70');
+    g.fillStyle = grad; g.fillRect(0, 0, Wp, Hp);
+    // traces
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.strokeStyle = 'rgba(70,190,190,.22)'; g.lineWidth = .32 * s; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 0; i < 70; i++) {
+      let x = rnd() * UNO.w, y = 4 + rnd() * (UNO.d - 8);
+      g.beginPath(); g.moveTo(X(x), Y(y));
+      for (let k = 0; k < 3; k++) { if (k % 2) y += (rnd() - .5) * 18; else x += (rnd() - .5) * 26; x = Math.max(2, Math.min(UNO.w - 2, x)); y = Math.max(4, Math.min(UNO.d - 4, y)); g.lineTo(X(x), Y(y)); }
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(70,190,190,.25)';
+    for (let i = 0; i < 160; i++) { g.beginPath(); g.arc(X(3 + rnd() * (UNO.w - 6)), Y(5 + rnd() * (UNO.d - 10)), .28 * s, 0, 7); g.fill(); }
+    // mounting holes
+    for (const [x, y] of [[13.97, 2.54], [15.24, 50.8], [66.04, 7.62], [66.04, 35.56]]) {
+      g.fillStyle = '#cfb46a'; g.beginPath(); g.arc(X(x), Y(y), 2.2 * s, 0, 7); g.fill();
+      g.fillStyle = '#ebe4d6'; g.beginPath(); g.arc(X(x), Y(y), 1.6 * s, 0, 7); g.fill();
+    }
+    // header silk
+    g.strokeStyle = '#f2f5f4'; g.fillStyle = '#f2f5f4'; g.lineWidth = .22 * s;
+    const box = (x1, x2, y) => g.strokeRect(X(x1) - 1.5 * s, Y(y) - 1.6 * s, X(x2) - X(x1) + 3 * s, 3.2 * s);
+    box(mil(840), mil(1740), 50.8); box(mil(1900), mil(2600), 50.8); box(mil(1040), mil(1740), 2.54); box(mil(2000), mil(2500), 2.54);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const vtext = (t, x, y, size, up) => { g.save(); g.translate(X(x), Y(y)); g.rotate(-Math.PI / 2); g.font = `600 ${size * s}px ${MONO}`; g.textAlign = up ? 'left' : 'right'; g.fillText(t, 0, 0); g.restore(); };
+    for (const n in UNO_PINS) {
+      const [x, y] = UNO_PINS[n]; const lab = (UNO_LABEL[n] || n).replace(/^D(\d+)$/, '$1');
+      if (y > 20) vtext(lab, x, y - 2.0, 1.15, false); else vtext(lab, x, y + 2.0, 1.15, true);
+    }
+    g.font = `600 ${1.3 * s}px ${MONO}`; g.textAlign = 'center';
+    g.fillText('DIGITAL (PWM ~)', X(56), Y(43.4));
+    g.fillText('POWER', X(mil(1390)), Y(10.6)); g.fillText('ANALOG IN', X(mil(2250)), Y(10.6));
+    g.beginPath(); g.moveTo(X(mil(1900)), Y(41.6)); g.lineTo(X(mil(2600)), Y(41.6)); g.stroke();
+    // brand-free model name
+    g.font = `700 ${3.0 * s}px ${SANS}`; g.textAlign = 'left'; g.fillText('UNO', X(18), Y(30.5));
+    g.font = `600 ${1.9 * s}px ${SANS}`; g.fillText('R4 WiFi', X(18.2), Y(26.8));
+    g.font = `600 ${1.0 * s}px ${MONO}`;
+    g.fillText('L', X(32.4), Y(44.2)); g.fillText('TX', X(32.4), Y(41.6)); g.fillText('RX', X(32.4), Y(39.1)); g.fillText('ON', X(57.5), Y(34.4));
+    g.textAlign = 'center'; g.fillText('RESET', X(7.2), Y(46.4)); g.fillText('ICSP', X(64.6), Y(21.6));
+    g.fillText('OFF', X(mil(800)), Y(5.4)); g.fillText('VRTC', X(mil(800)), Y(8.0));
+    // chip pads / footprints
+    g.fillStyle = 'rgba(215,179,90,.85)';
+    for (let i = 0; i < 16; i++) for (let side = 0; side < 4; side++) {
+      const t = 18.6 + i * .6; const c = [23, 19];
+      if (side === 0) g.fillRect(X(t), Y(13.3), .3 * s, .8 * s);
+      if (side === 1) g.fillRect(X(t), Y(25.3), .3 * s, .8 * s);
+      if (side === 2) g.fillRect(X(17.4), Y(t - 4.6), .8 * s, .3 * s);
+      if (side === 3) g.fillRect(X(28.6), Y(t - 4.6), .8 * s, .3 * s);
+      void c;
+    }
+  });
+}
+
+function hcsr04Texture(back) {
+  const s = 20, Wp = 45 * s, Hp = 20 * s;
+  return canvasTex(Wp, Hp, (g) => {
+    g.fillStyle = '#1f5aa8'; g.fillRect(0, 0, Wp, Hp);
+    g.strokeStyle = 'rgba(150,190,240,.25)'; g.lineWidth = .3 * s;
+    for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo((4 + i * 2.8) * s, 3 * s); g.lineTo((4 + i * 2.8) * s, (6 + (i % 4) * 2) * s); g.lineTo((8 + i * 2.2) * s, (12 + (i % 3)) * s); g.stroke(); }
+    g.fillStyle = '#eef3fb'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const labs = ['VCC', 'Trig', 'Echo', 'Gnd'];
+    const order = back ? labs.slice().reverse() : labs;
+    g.font = `600 ${1.25 * s}px ${MONO}`;
+    order.forEach((t, i) => { const x = 22.5 + (i - 1.5) * P; g.save(); g.translate(x * s, 15.6 * s); g.rotate(-Math.PI / 2); g.fillText(t, 0, 0); g.restore(); });
+    if (back) { g.font = `700 ${2.2 * s}px ${SANS}`; g.fillText('HC-SR04', 22.5 * s, 4 * s); }
+    else { g.font = `700 ${1.6 * s}px ${SANS}`; g.fillText('T', 4.5 * s, 3 * s); g.fillText('R', 40.5 * s, 3 * s); }
+    g.fillStyle = '#d7b35a';
+    for (const [x, y] of [[2, 2], [43, 2], [2, 18], [43, 18]]) { g.beginPath(); g.arc(x * s, y * s, .9 * s, 0, 7); g.fill(); }
+  });
+}
+function meshTexture() {
+  return canvasTex(256, 256, (g) => {
+    g.fillStyle = '#7b7d80'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#2c2d30';
+    for (let y = 0; y < 256; y += 9) for (let x = (y / 9) % 2 ? 4 : 0; x < 256; x += 9) { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); }
+    const r = g.createRadialGradient(128, 128, 60, 128, 128, 128); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(1, 'rgba(255,255,255,.25)');
+    g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+  }, 4);
+}
+function headerTopTexture() {
+  return canvasTex(64, 64, (g) => {
+    g.fillStyle = '#18181a'; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = '#050505'; g.fillRect(18, 18, 28, 28);
+    g.fillStyle = '#2a2a2d'; g.fillRect(18, 18, 28, 5);
+  }, 4);
+}
+function matTexture() {
+  // A2 cutting mat, 600 × 450 mm at 4 px/mm: 1 cm grid, 5 cm lines a little stronger
+  return canvasTex(2400, 1800, (g) => {
+    g.fillStyle = '#3d6b55'; g.fillRect(0, 0, 2400, 1800);
+    for (let x = 0; x <= 2400; x += 40) { g.fillStyle = x % 200 === 0 ? 'rgba(225,238,228,.26)' : 'rgba(225,238,228,.09)'; g.fillRect(x - 1, 0, 2, 1800); }
+    for (let y = 0; y <= 1800; y += 40) { g.fillStyle = y % 200 === 0 ? 'rgba(225,238,228,.26)' : 'rgba(225,238,228,.09)'; g.fillRect(0, y - 1, 2400, 2); }
+    g.fillStyle = 'rgba(225,238,228,.45)'; g.font = `500 22px ${MONO}`;
+    for (let x = 200; x < 2400; x += 200) g.fillText(String(x / 40), x + 4, 24);
+  }, 8);
+}
+function rulerTexture() {
+  return canvasTex(4096, 128, (g) => {
+    g.fillStyle = '#f1d65a'; g.fillRect(0, 0, 4096, 128);
+    g.fillStyle = '#222'; g.textAlign = 'center'; g.font = `600 30px ${MONO}`;
+    for (let mm = 0; mm <= 1000; mm++) {
+      const x = mm * 4.096; const L = mm % 10 === 0 ? 46 : mm % 5 === 0 ? 30 : 16;
+      g.fillRect(x - .6, 0, 1.4, L);
+      if (mm % 50 === 0 && mm > 0) g.fillText(String(mm / 10), x, 86);
+    }
+    g.font = `600 22px ${MONO}`; g.fillText('cm', 40, 96);
+  }, 8);
+}
+
+/* ---------- colours: hex values are sRGB, the renderer works in linear ---------- */
+function linearize(root) {
+  root.traverse(o => {
+    const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) {
+      if (m.userData.lin) continue; m.userData.lin = true;
+      if (m.color) m.color.convertSRGBToLinear();
+      if (m.emissive) m.emissive.convertSRGBToLinear();
+    }
+    if (o.isLight && !o.userData.lin) { o.userData.lin = true; o.color.convertSRGBToLinear(); }
+  });
+  return root;
+}
+/* ---------- small helpers ---------- */
+function box(w, h, d, mat, x = 0, y = 0, z = 0, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  if (parent) parent.add(m); return m;
+}
+function cyl(r, h, mat, seg = 24, parent) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat); m.castShadow = true; m.receiveShadow = true; if (parent) parent.add(m); return m; }
+function stick(a, b, r, mat, parent) {
+  const d = b.clone().sub(a), L = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 6), mat);
+  m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); m.castShadow = true;
+  if (parent) parent.add(m); return m;
+}
+
+/* ---------- female header ---------- */
+let headerTex;
+function femaleHeader(n, parent, x, z, rotY = 0) {
+  const t = headerTex.clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.repeat.set(n, 1);
+  const top = new THREE.MeshStandardMaterial({ map: t, roughness: .7 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(n * P, 8.5, P), [M.header, M.header, top, M.header, M.header, M.header]);
+  m.position.set(x, UNO.top + 4.25, z); m.rotation.y = rotY; m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+
+/* ---------- UNO R4 WiFi ---------- */
+function buildUno() {
+  const g = new THREE.Group(); g.name = 'uno';
+  const sh = new THREE.Shape();
+  const pts = [[0, 0], [66.04, 0], [68.58, 2.54], [68.58, 50.8], [66.04, 53.34], [0, 53.34]];
+  sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(p => sh.lineTo(p[0], p[1])); sh.lineTo(0, 0);
+  for (const [x, y] of [[13.97, 2.54], [15.24, 50.8], [66.04, 7.62], [66.04, 35.56]]) { const h = new THREE.Path(); h.absarc(x, y, 1.6, 0, Math.PI * 2, true); sh.holes.push(h); }
+  const ex = new THREE.ExtrudeGeometry(sh, { depth: UNO.t, bevelEnabled: false, curveSegments: 16 });
+  ex.rotateX(-Math.PI / 2);
+  const side = new THREE.Mesh(ex, M.pcbSide); side.position.set(UNO.x0, UNO.y0, UNO.cz + UNO.d / 2); side.castShadow = true; side.receiveShadow = true; g.add(side);
+  const tg = new THREE.ShapeGeometry(sh, 16);
+  const pos = tg.attributes.position, uv = tg.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / UNO.w, pos.getY(i) / UNO.d);
+  tg.rotateX(-Math.PI / 2);
+  const topMat = new THREE.MeshStandardMaterial({ map: unoTexture(), roughness: .42, metalness: .05 });
+  const top = new THREE.Mesh(tg, topMat); top.position.set(UNO.x0, UNO.top + .01, UNO.cz + UNO.d / 2); top.receiveShadow = true; g.add(top);
+  const X = uxb, Z = uzb, T = UNO.top;
+  // headers
+  femaleHeader(10, g, X(mil(1290)), Z(50.8));
+  femaleHeader(8, g, X(mil(2250)), Z(50.8));
+  femaleHeader(8, g, X(mil(1390)), Z(2.54));
+  femaleHeader(6, g, X(mil(2250)), Z(2.54));
+  // USB-C
+  const usb = box(7.6, 3.3, 9.0, M.metal, X(2.6), T + 1.65, Z(41.5), g);
+  box(.6, 2.2, 7.6, M.black, X(-1.05), T + 1.65, Z(41.5), g); void usb;
+  // barrel jack
+  box(14, 11, 9, M.black, X(5.8), T + 5.5, Z(8.3), g);
+  const bj = cyl(2.8, 1.2, M.rubber, 24, g); bj.rotation.z = Math.PI / 2; bj.position.set(X(-1.25), T + 6.3, Z(8.3));
+  const bjp = cyl(1.0, 1.4, M.metal, 12, g); bjp.rotation.z = Math.PI / 2; bjp.position.set(X(-1.4), T + 6.3, Z(8.3));
+  // reset button
+  box(4.2, 1.4, 3.2, M.tin, X(7.2), T + .7, Z(49.2), g);
+  cyl(1.0, 1.0, M.black, 16, g).position.set(X(7.2), T + 1.7, Z(49.2));
+  // ESP32-S3-MINI-1
+  const esp = new THREE.Group(); g.add(esp);
+  box(15.4, .8, 20.5, new THREE.MeshStandardMaterial({ color: 0x1a2a33, roughness: .5 }), X(40.7), T + .4, Z(36.25), esp);
+  const espTop = canvasTex(308, 308, (c) => {
+    c.fillStyle = '#c9cbce'; c.fillRect(0, 0, 308, 308);
+    c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 308; i += 3) c.fillRect(0, i, 308, 1);
+    c.fillStyle = '#4a4c50'; c.font = `600 22px ${MONO}`; c.textAlign = 'left';
+    c.fillText('ESP32-S3-MINI-1', 22, 70); c.font = `500 18px ${MONO}`; c.fillText('Wi-Fi · BLE 5', 22, 104);
+  }, 4);
+  const shieldTop = new THREE.MeshStandardMaterial({ map: espTop, metalness: .85, roughness: .35 });
+  const shM = M.metal;
+  const shield = new THREE.Mesh(new THREE.BoxGeometry(15.0, 1.7, 15.0), [shM, shM, shieldTop, shM, shM, shM]);
+  shield.position.set(X(40.7), T + 1.65, Z(33.7)); shield.castShadow = true; esp.add(shield);
+  const ant = canvasTex(308, 100, (c) => { c.fillStyle = '#1a2a33'; c.fillRect(0, 0, 308, 100); c.strokeStyle = '#c7a24a'; c.lineWidth = 5; c.beginPath(); c.moveTo(20, 80); for (let i = 0; i < 9; i++) { c.lineTo(30 + i * 30, 20); c.lineTo(45 + i * 30, 20); c.lineTo(45 + i * 30, 80); c.lineTo(60 + i * 30, 80); } c.stroke(); });
+  const antM = new THREE.Mesh(new THREE.PlaneGeometry(15.4, 5), new THREE.MeshStandardMaterial({ map: ant, roughness: .5 }));
+  antM.rotation.x = -Math.PI / 2; antM.position.set(X(40.7), T + .82, Z(43.9)); esp.add(antM);
+  // RA4M1 (LQFP64)
+  box(10, 1.4, 10, M.chip, X(23.1), T + .7, Z(19.3), g);
+  const dot = cyl(.5, .1, M.cableGrey, 12, g); dot.position.set(X(19.2), T + 1.45, Z(15.4));
+  const ra = canvasTex(200, 200, (c) => { c.fillStyle = '#202022'; c.fillRect(0, 0, 200, 200); c.fillStyle = '#8a8b8f'; c.font = `600 22px ${MONO}`; c.textAlign = 'center'; c.fillText('RENESAS', 100, 80); c.fillText('RA4M1', 100, 112); c.font = `500 16px ${MONO}`; c.fillText('R7FA4M1AB3CFM', 100, 142); }, 4);
+  const raTop = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 9.6), new THREE.MeshStandardMaterial({ map: ra, roughness: .5 })); raTop.rotation.x = -Math.PI / 2; raTop.position.set(X(23.1), T + 1.41, Z(19.3)); g.add(raTop);
+  for (let i = 0; i < 16; i++) for (const sd of [0, 1, 2, 3]) {
+    const t = 18.6 + i * .6;
+    const pin = box(sd < 2 ? .25 : 1.0, .2, sd < 2 ? 1.0 : .25, M.tin, 0, T + .15, 0, g); pin.castShadow = false;
+    if (sd === 0) pin.position.set(X(t + .15), T + .15, Z(13.8)); if (sd === 1) pin.position.set(X(t + .15), T + .15, Z(24.8));
+    if (sd === 2) pin.position.set(X(17.6), T + .15, Z(t - 4.45)); if (sd === 3) pin.position.set(X(28.6), T + .15, Z(t - 4.45));
+  }
+  // small chips
+  box(5, 1.1, 4, M.chip, X(10.5), T + .55, Z(30), g);
+  box(3, 1.0, 3, M.chip, X(12), T + .5, Z(22), g);
+  box(6.5, 1.2, 3.4, M.chip, X(31.5), T + .6, Z(29.5), g);
+  box(4.2, 1.6, 2.0, M.metal, X(14.5), T + .8, Z(38), g);    // crystal
+  // LED matrix 12 × 8
+  const mg = new THREE.BoxGeometry(.75, .45, 1.15);
+  const ledMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35 });
+  const mat = new THREE.InstancedMesh(mg, ledMat, 96);
+  const dm = new THREE.Object3D(), col = new THREE.Color();
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 12; c++) {
+    dm.position.set(X(39.5 + c * 2.0), T + .3, Z(9.5 + r * 2.0)); dm.updateMatrix(); mat.setMatrixAt(r * 12 + c, dm.matrix);
+    mat.setColorAt(r * 12 + c, col.set(0xd9d2bf).convertSRGBToLinear());
+  }
+  mat.castShadow = false; g.add(mat); S.matrix = mat;
+  // status LEDs
+  const sled = (x, y, c) => { const m = new THREE.MeshStandardMaterial({ color: 0xf3efe2, emissive: c, emissiveIntensity: 0, roughness: .3 }); box(1.6, .7, .8, m, X(x), T + .35, Z(y), g).castShadow = false; return m; };
+  S.ledL = sled(30.6, 44.2, 0xffa21f); S.ledTX = sled(30.6, 41.6, 0xffc93d); S.ledRX = sled(30.6, 39.1, 0xffc93d); S.ledON = sled(55.6, 34.4, 0x39e36b);
+  // ICSP
+  const icsp = new THREE.Group(); g.add(icsp);
+  box(5.08, 2.5, 7.62, M.header, X(64.6), T + 1.25, Z(27.9), icsp);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) box(.64, 6, .64, M.gold, X(63.33 + i * P), T + 3, Z(25.36 + j * P), icsp);
+  // Qwiic
+  box(6, 3, 4.3, M.black, X(58.5), T + 1.5, Z(45.2), g);
+  // passives scattered
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const busy = [[-3, 12, 34, 48], [29, 49, 25, 47.5], [16, 30, 12, 26], [37, 64, 7, 26], [0, 15, 2, 14], [60, 69, 22, 34], [28, 34, 37, 46], [53, 64, 42, 48], [0, 70, 47.5, 54], [8, 46, 0, 5]];
+  const smd = new THREE.InstancedMesh(new THREE.BoxGeometry(1.0, .45, .5), M.smdCap, 70);
+  const smr = new THREE.InstancedMesh(new THREE.BoxGeometry(.9, .3, .45), M.smdRes, 70);
+  let ic = 0, ir = 0;
+  for (let k = 0; k < 600 && (ic < 48 || ir < 48); k++) {
+    const x = 3 + rnd() * 63, y = 6 + rnd() * 41;
+    if (busy.some(b => x > b[0] && x < b[1] && y > b[2] && y < b[3])) continue;
+    dm.position.set(X(x), T + .25, Z(y)); dm.rotation.y = rnd() < .5 ? 0 : Math.PI / 2; dm.updateMatrix();
+    if (rnd() < .5 && ic < 48) smd.setMatrixAt(ic++, dm.matrix); else if (ir < 48) smr.setMatrixAt(ir++, dm.matrix);
+  }
+  smd.count = ic; smr.count = ir; g.add(smd); g.add(smr);
+  // rubber feet
+  for (const [x, y] of [[13.97, 2.54], [15.24, 50.8], [66.04, 7.62], [66.04, 35.56]]) { const f = cyl(2.6, 2, M.rubber, 16, g); f.position.set(X(x), 1, Z(y)); }
+  return g;
+}
+
+/* ---------- breadboard ---------- */
+function buildBreadboard() {
+  const g = new THREE.Group(); g.name = 'bb';
+  const body = box(BB.w, BB.h, BB.d, M.bbSide, BB.cx, BB.h / 2, BB.cz, g);
+  void body;
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(BB.w, BB.d), new THREE.MeshStandardMaterial({ map: breadboardTexture(), roughness: .82 }));
+  top.rotation.x = -Math.PI / 2; top.position.set(BB.cx, BB.h + .02, BB.cz); top.receiveShadow = true; g.add(top);
+  const tr = box(colX(30) - colX(1) + 4, .6, 2.4, new THREE.MeshStandardMaterial({ color: 0xd3cfc4, roughness: .9 }), BB.cx, BB.h - .25, BB.cz, g); tr.castShadow = false;
+  return g;
+}
+
+/* ---------- parts ---------- */
+function legs(parent, list, top) { for (const p of list) stick(V(p.x, BB.h - .2, p.z), V(p.x, top, p.z), .3, M.tin, parent); }
+
+function buildHC(spec) {
+  const g = new THREE.Group();
+  const face = spec.face || -1;      // −1: transducers look toward −z (away from the viewer)
+  const cols = spec.cols, row = spec.row;
+  const cx = (colX(cols[0]) + colX(cols[3])) / 2, z = rowZ(row);
+  const inner = new THREE.Group(); g.add(inner);
+  g.position.set(cx, BB.h, z); g.rotation.y = face < 0 ? Math.PI : 0;
+  box(4 * P, 2.5, 2.5, M.header, 0, 1.25, 0, inner);
+  for (let i = 0; i < 4; i++) { const pin = box(.64, 5.5, .64, M.gold, (i - 1.5) * P, 2.75, 0, inner); pin.castShadow = false; }
+  const front = new THREE.MeshStandardMaterial({ map: hcsr04Texture(false), roughness: .5 });
+  const back = new THREE.MeshStandardMaterial({ map: hcsr04Texture(true), roughness: .5 });
+  const pcb = new THREE.Mesh(new THREE.BoxGeometry(45, 20, 1.6), [M.usSide, M.usSide, M.usSide, M.usSide, front, back]);
+  pcb.position.set(0, 12.5, 0); pcb.castShadow = true; inner.add(pcb);
+  const capMat = new THREE.MeshStandardMaterial({ map: meshTexture(), roughness: .8 });
+  for (const sx of [-13.2, 13.2]) {
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 12, 40, 1, true), M.metal); tr.rotation.x = Math.PI / 2; tr.position.set(sx, 12.6, 6.8); tr.castShadow = true; inner.add(tr);
+    const cap = new THREE.Mesh(new THREE.CircleGeometry(7.6, 40), capMat); cap.position.set(sx, 12.6, 12.75); inner.add(cap);
+    const rim = new THREE.Mesh(new THREE.RingGeometry(7.6, 8, 40), M.metal); rim.position.set(sx, 12.6, 12.8); inner.add(rim);
+  }
+  const xt = box(10.5, 3.6, 3.8, M.metal, 0, 19.6, 2.7, inner); void xt;
+  for (const [x, w] of [[-9, 5], [0, 6], [9, 5]]) box(w, 4, .9, M.chip, x, 13, -1.25, inner);
+  const pins = {};
+  const names = face < 0 ? ['GND', 'Echo', 'Trig', 'VCC'] : ['VCC', 'Trig', 'Echo', 'GND'];
+  names.forEach((n, i) => pins[n] = row + cols[i]);
+  // world position of the transducer face, for the distance
+  const faceZ = z + face * (0.8 + 12);
+  return { group: g, pins, faceZ, cx, sy: BB.h + 12.6 };
+}
+
+function buildBuzzer(spec) {
+  const g = new THREE.Group();
+  const a = holePos(spec.p), b = holePos(spec.n);
+  const cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2;
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x151517, roughness: .4 });
+  const body = cyl(6, 9.5, bodyMat, 40, g); body.position.set(cx, BB.h + 1.2 + 4.75, cz);
+  const topTex = canvasTex(256, 256, (c) => {
+    c.fillStyle = '#161618'; c.fillRect(0, 0, 256, 256);
+    c.fillStyle = '#050505'; c.beginPath(); c.arc(128, 128, 22, 0, 7); c.fill();
+    c.fillStyle = '#e8e4da'; c.font = `700 52px ${SANS}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const ang = Math.atan2(a.z - cz, a.x - cx);
+    c.fillText('+', 128 + Math.cos(ang) * 70, 128 + Math.sin(ang) * 70);
+  }, 4);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(6, 40), new THREE.MeshStandardMaterial({ map: topTex, roughness: .45 }));
+  top.rotation.x = -Math.PI / 2; top.position.set(cx, BB.h + 1.2 + 9.51, cz); g.add(top);
+  legs(g, [a, b], BB.h + 1.3);
+  const waves = [];
+  for (let i = 0; i < 3; i++) {
+    const w = new THREE.Mesh(new THREE.TorusGeometry(7, .25, 6, 48), new THREE.MeshBasicMaterial({ color: 0xc8452e, transparent: true, opacity: 0, depthWrite: false }));
+    w.rotation.x = Math.PI / 2; w.position.set(cx, BB.h + 11.5, cz); g.add(w); waves.push(w);
+  }
+  return { group: g, pins: { '+': spec.p, '-': spec.n }, waves, top: V(cx, BB.h + 11, cz) };
+}
+
+const LED_COL = { red: [0xd62a1e, 0xff3b25], green: [0x1d9a3a, 0x37ff6a], yellow: [0xe0b416, 0xffe14a], blue: [0x2156d6, 0x4b8bff], white: [0xe8e8e8, 0xffffff] };
+let glowTex;
+function buildLED(spec) {
+  const g = new THREE.Group();
+  const a = holePos(spec.a), k = holePos(spec.k);
+  const cx = (a.x + k.x) / 2, cz = (a.z + k.z) / 2, y0 = BB.h + 3.2;
+  const [c0, c1] = LED_COL[spec.color || 'red'];
+  const mat = new THREE.MeshPhysicalMaterial({ color: c0, roughness: .25, transparent: true, opacity: .9, emissive: c1, emissiveIntensity: 0, clearcoat: .6 });
+  const fl = cyl(2.95, 1.0, mat, 32, g); fl.position.set(cx, y0 + .5, cz);
+  const bd = cyl(2.5, 4.6, mat, 32, g); bd.position.set(cx, y0 + 1 + 2.3, cz);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat); dome.position.set(cx, y0 + 5.6, cz); dome.castShadow = true; g.add(dome);
+  stick(V(a.x, BB.h - .2, a.z), V(a.x, y0 + 1, a.z), .25, M.tin, g);
+  stick(V(k.x, BB.h - .2, k.z), V(k.x, y0 + 1, k.z), .25, M.tin, g);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: c1, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  spr.scale.set(34, 34, 1); spr.position.set(cx, y0 + 4.5, cz); spr.renderOrder = 6; g.add(spr);
+  const light = new THREE.PointLight(c1, 0, 60, 2); light.position.set(cx, y0 + 6, cz); g.add(light);
+  return { group: g, pins: { A: spec.a, K: spec.k }, mat, spr, light, top: V(cx, y0 + 8, cz) };
+}
+const BAND = { 0: 0x111111, 1: 0x7a4a22, 2: 0xd42a1e, 3: 0xf0821e, 4: 0xf0d21e, 5: 0x2c9a3c, 6: 0x2a5bd7, 7: 0x8a3fc0, 8: 0x8a8a8a, 9: 0xf5f5f5 };
+function buildRes(spec) {
+  const g = new THREE.Group();
+  const a = holePos(spec.a), b = holePos(spec.b);
+  const pa = V(a.x, BB.h, a.z), pb = V(b.x, BB.h, b.z);
+  const mid = pa.clone().add(pb).multiplyScalar(.5); const y = BB.h + 2.0; mid.y = y;
+  const dir = pb.clone().sub(pa).setY(0).normalize();
+  const bodyL = 6.0;
+  const body = new THREE.Group(); g.add(body); body.position.copy(mid); body.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
+  const bm = new THREE.MeshStandardMaterial({ color: 0xd9c49b, roughness: .55 });
+  cyl(1.0, bodyL - 1.6, bm, 20, body);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(1.2, 20, 12), bm); e.scale.set(1, 1.05, 1); e.position.y = s * (bodyL / 2 - .9); e.castShadow = true; body.add(e); }
+  const ohm = spec.ohm || 220; const dig = String(ohm); const bands = [+dig[0], +(dig[1] || 0), Math.max(0, dig.length - 2)];
+  const bandMat = n => new THREE.MeshStandardMaterial({ color: BAND[n], roughness: .5 });
+  [-1.95, -1.0, -.05].forEach((yy, i) => { const r = cyl(1.04, .55, bandMat(bands[i]), 20, body); r.position.y = yy; });
+  const gb = cyl(1.04, .55, new THREE.MeshStandardMaterial({ color: 0xc9a440, metalness: .8, roughness: .35 }), 20, body); gb.position.y = 1.75;
+  const e1 = mid.clone().addScaledVector(dir, -bodyL / 2 + .2), e2 = mid.clone().addScaledVector(dir, bodyL / 2 - .2);
+  for (const [e, p] of [[e1, pa], [e2, pb]]) {
+    const over = V(p.x, y, p.z);
+    if (e.distanceTo(over) > .3) stick(e, over, .28, M.tin, g);
+    stick(over, V(p.x, BB.h - .2, p.z), .28, M.tin, g);
+  }
+  return { group: g, pins: { 1: spec.a, 2: spec.b }, top: V(mid.x, y + 3, mid.z) };
+}
+
+function buildServo(spec) {
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);
+  body.position.set(spec.x, 0, spec.z); body.rotation.y = spec.rot || 0;
+  box(22.8, 22.7, 12.2, M.servo, 0, 11.35, 0, body);
+  box(32.4, 2.4, 12.2, M.servo, 0, 15.9, 0, body);
+  for (const sx of [-14.2, 14.2]) { const h = cyl(1.0, 2.6, M.rubber, 12, body); h.position.set(sx, 15.9, 0); }
+  const bump = cyl(6.1, 4.2, M.servo, 36, body); bump.position.set(-5.3, 22.7 + 2.1, 0);
+  const bump2 = cyl(2.6, 2.4, M.servo, 20, body); bump2.position.set(1.4, 22.7 + 1.2, 0);
+  const lab = canvasTex(456, 120, (c) => { c.fillStyle = '#e9eef8'; c.fillRect(0, 0, 456, 120); c.fillStyle = '#1d4f9e'; c.font = `700 46px ${SANS}`; c.textAlign = 'center'; c.fillText('SG90', 228, 62); c.font = `500 22px ${MONO}`; c.fillText('9g MICRO SERVO', 228, 98); }, 4);
+  const lb = new THREE.Mesh(new THREE.PlaneGeometry(20, 5.2), new THREE.MeshStandardMaterial({ map: lab, roughness: .6 })); lb.position.set(0, 9, 6.12); body.add(lb);
+  const shaft = cyl(2.3, 3.2, M.horn, 18, body); shaft.position.set(-5.3, 22.7 + 4.2 + 1.6, 0);
+  const horn = new THREE.Group(); horn.position.set(-5.3, 22.7 + 4.2 + 3.2, 0); body.add(horn);
+  cyl(3.6, 2.2, M.horn, 24, horn).position.y = 1.1;
+  const armS = new THREE.Shape(); armS.moveTo(0, -3.2); armS.lineTo(17, -1.6); armS.absarc(17, 0, 1.6, -Math.PI / 2, Math.PI / 2, false); armS.lineTo(0, 3.2); armS.lineTo(-17, 1.6); armS.absarc(-17, 0, 1.6, Math.PI / 2, Math.PI * 1.5, false); armS.lineTo(0, -3.2);
+  const armG = new THREE.ExtrudeGeometry(armS, { depth: 1.5, bevelEnabled: false }); armG.rotateX(-Math.PI / 2);
+  const arm = new THREE.Mesh(armG, M.horn); arm.position.y = .6; arm.castShadow = true; horn.add(arm);
+  const gate = box(76, 2.0, 9.5, M.stick, 0, 0, 0); gate.position.set(36, 3.2, 0); gate.visible = false; horn.add(gate);
+  horn.rotation.y = Math.PI / 2;
+  // pigtail: brown / red / orange to the 3-pin connector
+  const con = new THREE.Group(); g.add(con);
+  con.position.set(spec.cx, 1.35, spec.cz);
+  box(14, 2.6, 7.62, M.black, 0, 0, 0, con);
+  for (let i = 0; i < 3; i++) { const h = box(.4, 1.1, 1.1, M.rubber, -7.0, 0, (i - 1) * P, con); h.castShadow = false; }
+  const exitL = V(spec.x, 6, spec.z).add(V(11.4, 0, 0).applyAxisAngle(V(0, 1, 0), spec.rot || 0));
+  const cols = [0x6b3b1d, 0xc8281e, 0xf08a1c];
+  for (let i = 0; i < 3; i++) {
+    const off = (i - 1) * 1.2;
+    const p0 = exitL.clone().add(V(0, off, 0));
+    const p3 = V(spec.cx + 7, 1.35, spec.cz + (i - 1) * P);
+    const mid1 = p0.clone().add(V(14, -3, 6)), mid2 = p3.clone().add(V(22, 0, 0));
+    const c = new THREE.CatmullRomCurve3([p0, mid1, V((p0.x + p3.x) / 2 + 18, 1.2, (p0.z + p3.z) / 2), mid2, p3]);
+    const t = new THREE.Mesh(new THREE.TubeGeometry(c, 60, .55, 6, false), new THREE.MeshStandardMaterial({ color: cols[i], roughness: .55 })); t.castShadow = true; g.add(t);
+  }
+  const sock = n => ({ x: spec.cx - 7, y: 1.35, z: spec.cz + n * P, dir: V(-1, 0, 0) });
+  return { group: g, horn, gate, angle: 0, target: 0, sockets: { GND: sock(-1), VCC: sock(0), SIG: sock(1) }, top: V(spec.x, 36, spec.z) };
+}
+
+/* ---------- jumper wires ---------- */
+const WIRE_COL = { red: 0xd8281f, black: 0x1c1c1c, blue: 0x2457d6, green: 0x1d9b45, yellow: 0xf1c21b, pink: 0xf25aa7, purple: 0x7e4cc4, orange: 0xf08a1c, brown: 0x6e3d1e, white: 0xeeeeee, grey: 0x8a8a8a };
+function endpointOf(id, parts) {
+  const m = /^P:(\w+)\.(\w+)$/.exec(id);
+  if (m) { const p = parts[m[1]]; const s = p && p.sockets && p.sockets[m[2]]; if (s) return { p: V(s.x, s.y, s.z), dir: s.dir.clone(), key: 'P:' + m[1] + '.' + m[2], kind: 'sock' }; return null; }
+  const h = holePos(id); if (!h) return null;
+  return { p: V(h.x, h.y, h.z), dir: V(0, 1, 0), key: h.key, kind: h.kind };
+}
+function buildWire(w, parts) {
+  const A = endpointOf(w.from, parts), B = endpointOf(w.to, parts);
+  if (!A || !B) throw new Error('bad wire ' + w.from + ' ' + w.to);
+  const g = new THREE.Group();
+  const HL = 14;
+  const color = WIRE_COL[w.color] || w.color;
+  const wm = new THREE.MeshStandardMaterial({ color, roughness: .45, emissive: color, emissiveIntensity: 0 });
+  const housing = (E) => {
+    const hg = new THREE.Group(); g.add(hg);
+    const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), E.dir);
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(2.5, HL, 2.5), M.black); hb.castShadow = true;
+    hb.position.copy(E.p).addScaledVector(E.dir, HL / 2 + (E.kind === 'sock' ? 0 : .05)); hb.quaternion.copy(q); hg.add(hb);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(.95, .95, 2.2, 10), wm); neck.position.copy(E.p).addScaledVector(E.dir, HL + 1.1); neck.quaternion.copy(q); hg.add(neck);
+    if (E.kind === 'sock') { const pin = new THREE.Mesh(new THREE.BoxGeometry(.64, 4, .64), M.gold); pin.position.copy(E.p).addScaledVector(E.dir, -1); pin.quaternion.copy(q); hg.add(pin); }
+    return hg;
+  };
+  const hA = housing(A), hB = housing(B);
+  const s0 = A.p.clone().addScaledVector(A.dir, HL + 2), e0 = B.p.clone().addScaledVector(B.dir, HL + 2);
+  const dist = s0.distanceTo(e0);
+  const k = Math.min(70, Math.max(6, dist * .42)) + (w.lift || 0);
+  const k1 = A.kind === 'sock' ? Math.min(k, 26) : k, k2 = B.kind === 'sock' ? Math.min(k, 26) : k;
+  const curve = new THREE.CubicBezierCurve3(s0, s0.clone().addScaledVector(A.dir, k1).add(w.bend ? V(...w.bend) : V(0, 0, 0)), e0.clone().addScaledVector(B.dir, k2).add(w.bend ? V(...w.bend) : V(0, 0, 0)), e0);
+  const seg = 72, rad = 8;
+  const tg = new THREE.TubeGeometry(curve, seg, .72, rad, false);
+  const tube = new THREE.Mesh(tg, wm); tube.castShadow = true; g.add(tube);
+  return { group: g, tube, hA, hB, mat: wm, curve, A, B, full: tg.index.count, color, mid: curve.getPoint(.5) };
+}
+function setWireGrow(wo, f) {
+  f = Math.max(0, Math.min(1, f));
+  const per = 8 * 6;   // radial segments × 6 indices
+  wo.tube.geometry.setDrawRange(0, Math.round(f * wo.full / per) * per);
+  wo.hB.visible = f >= .999; wo.hA.visible = f > 0;
+  wo.tube.visible = f > 0;
+}
+
+/* ---------- desk, obstacle, ruler, USB cable ---------- */
+function buildDesk() {
+  const g = new THREE.Group();
+  const desk = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshStandardMaterial({ color: 0xe7dfcf, roughness: .95 }));
+  desk.rotation.x = -Math.PI / 2; desk.position.y = -1.6; desk.receiveShadow = true; g.add(desk);
+  const mt = matTexture();
+  const matM = new THREE.Mesh(new THREE.BoxGeometry(600, 1.4, 450), [M.rubber, M.rubber, new THREE.MeshStandardMaterial({ map: mt, roughness: .9 }), M.rubber, M.rubber, M.rubber]);
+  matM.position.set(20, -.72, -40); matM.receiveShadow = true; g.add(matM);
+  return g;
+}
+function buildObstacle() {
+  const g = new THREE.Group();
+  const card = new THREE.Mesh(new THREE.BoxGeometry(100, 72, 2), M.card); card.position.set(0, 36 + 6, 0); card.castShadow = true; card.receiveShadow = true; g.add(card);
+  const ct = canvasTex(600, 450, (c) => { c.fillStyle = '#f6f4ef'; c.fillRect(0, 0, 600, 450); c.strokeStyle = '#c8452e'; c.lineWidth = 6; c.strokeRect(20, 20, 560, 410); c.fillStyle = '#8b877e'; c.font = `500 34px ${SANS}`; c.textAlign = 'center'; c.fillText('擋板 · 拖曳移動', 300, 210); c.font = `500 26px ${MONO}`; c.fillText('drag to move', 300, 256); }, 4);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(96, 68), new THREE.MeshStandardMaterial({ map: ct, roughness: .9 })); face.position.set(0, 42, 1.05); g.add(face);
+  const base = box(116, 6, 22, M.wood, 0, 3, 0, g); void base;
+  g.userData.pick = card;
+  return g;
+}
+function buildRuler() {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1000, 16), new THREE.MeshStandardMaterial({ map: rulerTexture(), roughness: .6 }));
+  m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 2; m.receiveShadow = true;
+  return m;
+}
+function buildUSB() {
+  const g = new THREE.Group();
+  const X = uxb, Z = uzb, T = UNO.top;
+  const plug = box(16, 6.2, 11.5, new THREE.MeshStandardMaterial({ color: 0x3a3b3f, roughness: .6 }), X(-12.8), T + 1.65, Z(41.5), g); void plug;
+  box(6.6, 2.4, 8.2, M.metal, X(-3.6), T + 1.65, Z(41.5), g);
+  const c = new THREE.CatmullRomCurve3([V(X(-20.5), T + 1.65, Z(41.5)), V(X(-45), 2.5, Z(45)), V(X(-80), 1.6, Z(70)), V(X(-110), 1.6, Z(140))]);
+  const t = new THREE.Mesh(new THREE.TubeGeometry(c, 60, 2.0, 10, false), new THREE.MeshStandardMaterial({ color: 0x3a3b3f, roughness: .6 })); t.castShadow = true; g.add(t);
+  return g;
+}
+
+/* ---------- orbit camera ---------- */
+const orb = { target: V(-2, 6, 6), r: 340, th: 0, ph: 0.76, tTarget: null, tR: null, tTh: null, tPh: null };
+function placeCamera() {
+  const sp = Math.sin(orb.ph);
+  camera.position.set(orb.target.x + orb.r * sp * Math.sin(orb.th), orb.target.y + orb.r * Math.cos(orb.ph), orb.target.z + orb.r * sp * Math.cos(orb.th));
+  camera.lookAt(orb.target);
+}
+S.focus = function (t, r, th, ph) { orb.tTarget = t ? t.clone() : null; orb.tR = r || null; orb.tTh = th !== undefined && th !== null ? th : null; orb.tPh = ph || null; };
+function easeOrbit(dt) {
+  const k = 1 - Math.pow(.0025, dt);
+  if (orb.tTarget) { orb.target.lerp(orb.tTarget, k); if (orb.target.distanceTo(orb.tTarget) < .05) orb.tTarget = null; }
+  if (orb.tR) { orb.r += (orb.tR - orb.r) * k; if (Math.abs(orb.tR - orb.r) < .1) orb.tR = null; }
+  if (orb.tTh !== null) { let d = orb.tTh - orb.th; d = Math.atan2(Math.sin(d), Math.cos(d)); orb.th += d * k; if (Math.abs(d) < .002) orb.tTh = null; }
+  if (orb.tPh) { orb.ph += (orb.tPh - orb.ph) * k; if (Math.abs(orb.tPh - orb.ph) < .002) orb.tPh = null; }
+}
+function bindOrbit(el, hooks) {
+  const pts = new Map(); let last = null, lastD = 0, dragHook = null;
+  const stop = () => { orb.tTarget = orb.tR = orb.tPh = null; orb.tTh = null; };
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1 && hooks.down) { dragHook = hooks.down(e); if (dragHook) return; }
+    stop(); last = { x: e.clientX, y: e.clientY, btn: e.button };
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; lastD = Math.hypot(a.x - b.x, a.y - b.y); }
+  });
+  el.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) { if (hooks.hover) hooks.hover(e); return; }
+    const pp = pts.get(e.pointerId); pp.x = e.clientX; pp.y = e.clientY;
+    if (dragHook) { hooks.drag(e); return; }
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (lastD) orb.r = Math.max(60, Math.min(900, orb.r * lastD / d)); lastD = d;
+      const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      if (last && last.cx !== undefined) pan(cx - last.cx, cy - last.cy);
+      last = { cx, cy }; return;
+    }
+    if (!last || last.x === undefined) { last = { x: e.clientX, y: e.clientY, btn: 0 }; return; }
+    const dx = e.clientX - last.x, dy = e.clientY - last.y;
+    if (last.btn === 2 || e.shiftKey) pan(dx, dy);
+    else { orb.th -= dx * .0065; orb.ph = Math.max(.12, Math.min(1.5, orb.ph - dy * .0055)); }
+    last.x = e.clientX; last.y = e.clientY;
+  });
+  const up = e => { pts.delete(e.pointerId); if (dragHook && hooks.up) hooks.up(e); dragHook = null; last = null; lastD = 0; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('wheel', e => { e.preventDefault(); stop(); orb.r = Math.max(60, Math.min(900, orb.r * Math.exp(e.deltaY * .0012))); }, { passive: false });
+  function pan(dx, dy) {
+    const s = orb.r * .0016;
+    const right = V(Math.cos(orb.th), 0, -Math.sin(orb.th)), fwd = V(-Math.sin(orb.th), 0, -Math.cos(orb.th));
+    orb.target.addScaledVector(right, -dx * s).addScaledVector(fwd, dy * s);
+  }
+}
+
+/* ---------- init ---------- */
+S.init = function (canvas, stage) {
+  stageEl = stage;
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0xebe4d6);
+  scene.fog = new THREE.Fog(0xebe4d6, 900, 2200);
+  camera = new THREE.PerspectiveCamera(30, 1, 2, 6000);
+  mats();
+  headerTex = headerTopTexture();
+  glowTex = canvasTex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 128, 128); }, 1);
+  // environment for metals
+  const pm = new THREE.PMREMGenerator(renderer);
+  const env = new THREE.Scene();
+  const eb = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x9a968c, side: THREE.BackSide })); env.add(eb);
+  const lp = (x, y, z, w, h, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  lp(0, 4.9, 0, 6, 6, 0xffffff); lp(-4.9, 2, 1, 3, 4, 0xfff2dc); lp(4.9, 1, -1, 3, 3, 0xdfe8ff); lp(0, -4.9, 0, 10, 10, 0x6b655b);
+  scene.environment = pm.fromScene(env, .02).texture;
+  scene.add(new THREE.HemisphereLight(0xfffaf0, 0xb9ad98, .55));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.35); sun.position.set(-160, 420, 260); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -260; sc.right = 260; sc.top = 260; sc.bottom = -260; sc.near = 50; sc.far = 1200; sun.shadow.bias = -.0012; sun.shadow.normalBias = .5;
+  scene.add(sun);
+  root = new THREE.Group(); scene.add(root);
+  root.add(buildDesk());
+  S.uno = buildUno(); root.add(S.uno);
+  S.bb = buildBreadboard(); root.add(S.bb);
+  S.usb = buildUSB(); S.usb.visible = false; root.add(S.usb);
+  S.ruler = buildRuler(); S.ruler.visible = false; root.add(S.ruler);
+  S.obstacle = buildObstacle(); S.obstacle.visible = false; root.add(S.obstacle);
+  S.partsGroup = new THREE.Group(); root.add(S.partsGroup);
+  S.markers = new THREE.Group(); root.add(S.markers);
+  S.pings = [];
+  for (let i = 0; i < 6; i++) {
+    const back = i >= 3;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 6, 0, Math.PI * 2, 0, back ? .2 : .27), new THREE.MeshBasicMaterial({ color: back ? 0xc8452e : 0x2d6fd6, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+    m.visible = false; m.renderOrder = 4; root.add(m); S.pings.push(m);
+  }
+  linearize(scene);
+  bindOrbit(canvas, S.hooks || {});
+  S.resize(); placeCamera();
+  S.scene = scene; S.renderer = renderer; S.camera = camera;
+  return S;
+};
+S.resize = function () {
+  const r = stageEl.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+  renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+};
+S.render = function (dt) { easeOrbit(dt); placeCamera(); renderer.render(scene, camera); };
+S.project = function (v) { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H, vis: p.z < 1 && p.z > -1 }; };
+S.ray = function (e) {
+  const r = stageEl.getBoundingClientRect();
+  const nd = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  const rc = new THREE.Raycaster(); rc.setFromCamera(nd, camera); return rc;
+};
+S.orb = orb; S.V = V;
+const lin = f => (...a) => { const o = f(...a); linearize(o.group); return o; };
+S.build = { hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), wire: lin(buildWire) };
+S.setWireGrow = setWireGrow;
+S.marker = function (pos, color = 0xc8452e) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(1.25, 2.1, 28), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthTest: false }));
+  m.rotation.x = -Math.PI / 2; m.position.copy(pos).add(V(0, .08, 0)); m.renderOrder = 5; S.markers.add(m); return m;
+};
+S.clearMarkers = function () { while (S.markers.children.length) { const m = S.markers.children.pop(); m.geometry.dispose(); m.material.dispose(); } };
+return S;
+})();
+
+/* ================= 電路 Circuit: nets from the real holes, and the hardware the sketch talks to ================= */
+const Circuit = (function () {
+'use strict';
+const pinKey = p => p >= 14 && p <= 19 ? 'U:A' + (p - 14) : 'U:D' + p;
+
+/* parts: [{id, type, pins:{name: holeId|'P:id.SOCK'}}], wires: [{from,to,loose}] */
+function build(parts, wires, keyOf) {
+  const par = new Map();
+  const find = k => { if (!par.has(k)) par.set(k, k); let r = k; while (par.get(r) !== r) r = par.get(r); let x = k; while (par.get(x) !== r) { const n = par.get(x); par.set(x, r); x = n; } return r; };
+  const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) par.set(ra, rb); };
+  ['U:5V', 'U:GND', 'U:3V3'].forEach(find);
+  for (let p = 0; p < 20; p++) find(pinKey(p));
+  for (const w of wires) if (!w.loose) union(keyOf(w.from), keyOf(w.to));
+  const pk = {};
+  for (const p of parts) { pk[p.id] = {}; for (const n in p.pins) { pk[p.id][n] = keyOf(p.pins[n]); find(pk[p.id][n]); } }
+  const members = new Map();
+  for (const k of par.keys()) { const r = find(k); if (!members.has(r)) members.set(r, []); members.get(r).push(k); }
+  const net = k => find(k);
+  const has = (k, m) => members.get(find(k)).includes(m);
+  const res = parts.filter(p => p.type === 'res').map(p => [net(pk[p.id][1]), net(pk[p.id][2])]);
+  return { find, net, has, members, pk, res, parts, wires, keyOf };
+}
+
+class HW {
+  constructor(circ, opts) {
+    this.c = circ; this.o = opts || {};
+    this.t = 0; this.mode = {}; this.out = {}; this.hiMark = {}; this.pwm = {};
+    this.trig = {}; this.serialOn = false; this.baud = 0; this.txFlash = 0;
+    this.servoAtt = {}; this.servo = {}; this.servoCmd = {}; this.ping = null; this.echo = null;
+    this.warn = new Set();
+    for (const p of circ.parts) if (p.type === 'servo') this.servo[p.id] = { angle: p.angle0 || 0, target: p.angle0 || 0, pin: -1 };
+    for (const p of circ.parts) if (p.type === 'hc') p.lastFall = -1;
+  }
+  powered() { return !!this.o.usb; }
+  netOfPin(p) { return this.c.net(pinKey(p)); }
+  pinsOnNet(n) { const out = []; for (let p = 0; p < 20; p++) if (this.c.net(pinKey(p)) === n) out.push(p); return out; }
+  /* level of a net at time t: 1, 0, or null (floating) */
+  level(n, t = this.t) {
+    const m = this.c.members.get(n) || [n];
+    if (!this.powered()) return null;
+    if (m.includes('U:GND')) return 0;
+    if (m.includes('U:5V') || m.includes('U:3V3')) return 1;
+    let v = null;
+    for (const k of m) {
+      const mm = /^U:(D|A)(\d+)$/.exec(k);
+      if (mm) { const p = mm[1] === 'A' ? 14 + +mm[2] : +mm[2]; if (this.mode[p] === 1) { const o = this.out[p] ? 1 : 0; if (v === null) v = o; else if (v !== o) this.warn.add('short'); } }
+    }
+    if (v !== null) return v;
+    for (const p of this.c.parts) if (p.type === 'hc' && this.c.net(this.c.pk[p.id].Echo) === n && this.hcPowered(p)) {
+      return this.echo && this.echo.id === p.id && t >= this.echo.s && t < this.echo.e ? 1 : 0;
+    }
+    return null;
+  }
+  isGnd(n) { return (this.c.members.get(n) || []).includes('U:GND'); }
+  isSink(n) { const l = this.level(n); return l === 0; }
+  hcPowered(p) { const k = this.c.pk[p.id]; return this.powered() && this.c.has(k.VCC, 'U:5V') && this.c.has(k.GND, 'U:GND'); }
+  /* --- sketch API --- */
+  serialBegin(b) { this.serialOn = true; this.baud = b; }
+  serialWrite(s) { this.txFlash = this.t; if (this.o.onSerial) this.o.onSerial(s, this.t); }
+  serialCost(s) { return s.length * 10; }
+  pinMode(p, m) { this.mode[p] = m === 1 ? 1 : m === 2 ? 2 : 0; if (m === 1 && this.out[p] === undefined) this.out[p] = 0; }
+  digitalWrite(p, v) {
+    if (this.mode[p] !== 1) { this.mode[p] = this.mode[p] || 0; if (v) this.warn.add('nomode:' + p); }
+    const prev = this.out[p] || 0; this.out[p] = v;
+    if (v && !prev) { this.hiMark[p] = this.t; this.trig[p] = { rise: this.t, fall: null }; }
+    if (!v && prev) { if (this.trig[p]) this.trig[p].fall = this.t; this.loMark = this.t; }
+  }
+  digitalRead(p) {
+    const n = this.netOfPin(p); const l = this.level(n);
+    if (l !== null) return l;
+    if (this.mode[p] === 2) return 1;
+    return Math.random() < .5 ? 0 : 1;       // floating input
+  }
+  analogRead(p) { const l = this.digitalRead(p); return l ? 1023 : 0; }
+  analogWrite(p, v) { this.mode[p] = 1; this.pwm[p] = v; this.digitalWrite(p, v > 127 ? 1 : 0); }
+  pulseIn(pin, lv, timeout) {
+    const t = this.t, n = this.netOfPin(pin);
+    timeout = Math.max(1, timeout || 1000000);
+    const hc = this.c.parts.find(p => p.type === 'hc' && this.c.net(this.c.pk[p.id].Echo) === n);
+    const nothing = { wait: timeout, ret: 0, why: 'none' };
+    if (!hc || !this.hcPowered(hc)) { nothing.why = hc ? 'power' : 'echo'; return nothing; }
+    if (lv !== 1) return nothing;
+    const trigNet = this.c.net(this.c.pk[hc.id].Trig);
+    let fall = null;
+    for (const p of this.pinsOnNet(trigNet)) { const tr = this.trig[p]; if (tr && tr.fall !== null && tr.fall - tr.rise >= 9.5 && tr.fall > hc.lastFall) fall = Math.max(fall || 0, tr.fall); }
+    if (fall === null) { nothing.why = 'trig'; return nothing; }
+    hc.lastFall = fall;
+    const start = fall + 460;
+    const dist = this.o.distance ? this.o.distance() : null;   // cm or null
+    let dur, hit = true;
+    if (dist === null || dist > 400) { dur = 38000 + Math.random() * 300; hit = false; }
+    else if (dist < 2) dur = 80 + Math.random() * 120;
+    else dur = 2 * dist / 0.0343 * (1 + (Math.random() - .5) * .006);
+    const w0 = Math.max(0, start - t);
+    this.echo = { id: hc.id, s: start, e: start + dur };
+    this.ping = { t0: fall + 230, tof: hit ? dur : 0, dist: hit ? dist : null, hc: hc.id };
+    if (w0 + dur > timeout) return { wait: timeout, ret: 0, why: 'timeout' };
+    return { wait: w0 + dur, ret: Math.round(dur), why: 'ok', dur, dist };
+  }
+  servoAttach(sv) { this.servoAtt[sv.name] = sv.pin; this.mode[sv.pin] = 3; }
+  servoDetach(sv) { delete this.servoAtt[sv.name]; }
+  servoWrite(sv) {
+    this.servoCmd[sv.pin] = sv.angle;
+    for (const p of this.c.parts) if (p.type === 'servo') {
+      const k = this.c.pk[p.id];
+      if (this.c.net(k.SIG) === this.netOfPin(sv.pin) && this.powered() && this.c.has(k.VCC, 'U:5V') && this.c.has(k.GND, 'U:GND')) this.servo[p.id].target = sv.angle;
+    }
+  }
+  /* --- evaluated each frame --- */
+  sideHigh(n) {
+    if (this.level(n) === 1) return 'direct';
+    for (const [a, b] of this.c.res) { if (a === n && this.level(b) === 1) return 'res'; if (b === n && this.level(a) === 1) return 'res'; }
+    return null;
+  }
+  sideLow(n) {
+    if (this.isGnd(n) || this.level(n) === 0 && this.pinsOnNet(n).some(p => this.mode[p] === 1)) return 'direct';
+    for (const [a, b] of this.c.res) { const o = a === n ? b : b === n ? a : null; if (o !== null && (this.isGnd(o) || this.level(o) === 0 && this.pinsOnNet(o).some(p => this.mode[p] === 1))) return 'res'; }
+    return null;
+  }
+  outputs(dtUs) {
+    const r = {};
+    for (const p of this.c.parts) {
+      const k = this.c.pk[p.id];
+      if (p.type === 'led') {
+        const hi = this.sideHigh(this.c.net(k.A)), lo = this.sideLow(this.c.net(k.K));
+        r[p.id] = { on: !!(hi && lo), noRes: hi === 'direct' && lo === 'direct' };
+      } else if (p.type === 'buzzer') {
+        const hi = this.sideHigh(this.c.net(k['+'])), lo = this.sideLow(this.c.net(k['-']));
+        r[p.id] = { on: !!(hi && lo) };
+      } else if (p.type === 'servo') {
+        const s = this.servo[p.id];
+        const step = 600 * dtUs / 1e6;
+        if (Math.abs(s.target - s.angle) <= step) s.angle = s.target; else s.angle += Math.sign(s.target - s.angle) * step;
+        r[p.id] = { angle: s.angle, target: s.target };
+      } else if (p.type === 'hc') r[p.id] = { powered: this.hcPowered(p) };
+    }
+    return r;
+  }
+}
+return { build, HW, pinKey };
+})();
+
+/* ================= 課程資料 Lesson data: unit 5, ultrasonic ================= */
+const HEAD = `  digitalWrite(10, LOW);                     // 淨空確保訊號乾淨
+  delayMicroseconds(2);
+  digitalWrite(10, HIGH);                    // 發出超音波
+  delayMicroseconds(10);
+  digitalWrite(10, LOW);                     // 停止發射
+  long d = pulseIn(9, HIGH) * 0.034 / 2;     // 聲波來回/2 計算距離
+  Serial.println(d);                         // 把距離d印到監控視窗`;
+const SET = (extra) => `void setup() {
+  Serial.begin(9600);      // 序列埠監控視窗
+  pinMode(10, OUTPUT);     // trig輸出：發出超音波
+  pinMode(9, INPUT);       // echo輸入：接收回波${extra || ''}
+}`;
+const CODE = {
+'5-0': `//超音波測距 Vcc接5V,Trig接D10,Echo接D9,GND接GND
+
+${SET()}
+void loop() {                                // 超音波類似蝙蝠
+${HEAD}
+
+  delay(100);                                // 等0.1秒再量下一次
+}`,
+'5-1': `${SET(`
+  pinMode(8, OUTPUT);      // 有源蜂鳴器`)}
+void loop() {                                // 超音波類似蝙蝠
+${HEAD}
+
+  digitalWrite(8, LOW);
+  if (d < 10) digitalWrite(8, HIGH);         // 小於9公分就嗶
+  //if (d < 5) digitalWrite(8, LOW);         // 小於4公分不嗶
+
+  delay(100);                                // 等0.1秒再量下一次
+}`,
+'5-2': `${SET(`
+  pinMode(8, OUTPUT);      // 蜂鳴器
+  pinMode(7, OUTPUT);      // LED`)}
+void loop() {                                // 超音波類似蝙蝠
+${HEAD}
+
+  if (d <= 10) {             // < 10cm警示
+  //if (d < 10 && d > 3) {   // 9－4cm警示
+    digitalWrite(8, HIGH);   // 蜂鳴器響
+    digitalWrite(7, HIGH);   // LED亮
+  } else {
+    digitalWrite(8, LOW);
+    digitalWrite(7, LOW);
+  }
+  delay(100);                                // 等0.1秒再量下一次
+}`,
+'5-3': `${SET(`
+  pinMode(8, OUTPUT);      // 蜂鳴器
+  pinMode(7, OUTPUT);      // LED`)}
+void loop() {                                // 超音波類似蝙蝠
+${HEAD}
+
+  if (d <= 10) {             // 固定速度警示
+    digitalWrite(8, HIGH);   // 蜂鳴器響
+    digitalWrite(7, HIGH);   // LED亮
+    delay(100);
+
+    digitalWrite(8, LOW);
+    digitalWrite(7, LOW);
+    delay(300);              // 改成 500、200、50毫秒 有什麼不同
+    //delay(d * 10);         // 越靠近障礙物，發聲間隔越短，聲音越急促
+  } else {
+    digitalWrite(8, LOW);
+    digitalWrite(7, LOW);
+  }
+  delay(100);                                // 等0.1秒再量下一次
+}`,
+'5-4': `#include <Servo.h>
+Servo clhs;
+
+${SET(`
+  pinMode(8, OUTPUT);      // 蜂鳴器
+  pinMode(7, OUTPUT);      // LED
+
+  clhs.attach(3);          // 伺服馬達clhs
+  clhs.write(0);           // 閘門關閉 0度`)}
+void loop() {
+${HEAD}
+
+  if (d <= 10) {             // 閘門設計
+    clhs.write(90);          // 開門
+    digitalWrite(8, HIGH);   // 嗶
+    digitalWrite(7, HIGH);   // LED亮
+    delay(100);
+    digitalWrite(8, LOW);
+  } else {
+    clhs.write(0);           // 關門
+    digitalWrite(7, LOW);
+  }
+  delay(100);                // 等0.1秒再量下一次
+}`
+};
+/* code variants the steps can load */
+const VARIANT = {
+  '5-3b': CODE['5-3'].replace('    delay(300);              // 改成 500、200、50毫秒 有什麼不同\n    //delay(d * 10);', '    //delay(300);            // 改成 500、200、50毫秒 有什麼不同\n    delay(d * 10);  '),
+  '5-3c': CODE['5-3'].replace('    delay(300);              // 改成 500、200、50毫秒 有什麼不同\n    //delay(d * 10);', '    //delay(300);            // 改成 500、200、50毫秒 有什麼不同\n    delay(d * 10);  ').replace('if (d <= 10) {             // 固定速度警示', 'if (d <= 30) {             // 門檻放寬到 30 cm'),
+  '5-3d': CODE['5-3'].replace('    delay(300);              // 改成 500、200、50毫秒 有什麼不同\n    //delay(d * 10);', '    //delay(300);            // 改成 500、200、50毫秒 有什麼不同\n    delay(d * 10);  ').replace('if (d <= 10) {             // 固定速度警示', 'if (d > 0 && d <= 30) {    // 先排除 0：0 代表沒量到')
+    .replace('long d = pulseIn(9, HIGH) * 0.034 / 2;     // 聲波來回/2 計算距離', 'long d = pulseIn(9, HIGH, 30000) * 0.034 / 2;  // 最多等 30 ms'),
+};
+/* improved versions: guard against 0 and don't wait a whole second */
+function improve(code) {
+  return code.replace('long d = pulseIn(9, HIGH) * 0.034 / 2;     // 聲波來回/2 計算距離', 'long d = pulseIn(9, HIGH, 30000) * 0.034 / 2;  // 最多等 30 ms，量不到回傳 0')
+    .replace('if (d < 10) digitalWrite(8, HIGH);', 'if (d > 0 && d < 10) digitalWrite(8, HIGH);')
+    .replace(/if \(d <= 10\) \{ {13}/, 'if (d > 0 && d <= 10) {  ')
+    .replace(/if \(d <= 10\) \{/, 'if (d > 0 && d <= 10) {');
+}
+
+const PARTS = {
+  us: { type: 'hc', cols: [15, 16, 17, 18], row: 'a', face: -1, name: ['HC-SR04 超音波', 'ultrasonic sensor'] },
+  bz: { type: 'buzzer', p: 'e9', n: 'f9', name: ['有源蜂鳴器', 'active buzzer'] },
+  led: { type: 'led', a: 'c4', k: 'c5', color: 'red', name: ['紅色 LED', 'red LED'] },
+  r1: { type: 'res', a: 'e5', b: 'f5', ohm: 220, name: ['220Ω 電阻', 'resistor'] },
+  sv: { type: 'servo', x: 128, z: -38, rot: 0, cx: 130, cz: 14, name: ['SG90 伺服馬達', 'servo'] },
+};
+const WIRES = {
+  vcc: { from: 'B+18', to: 'e18', color: 'red' },
+  gnd: { from: 'B-15', to: 'e15', color: 'blue' },
+  trig: { from: 'U:D10', to: 'd17', color: 'green', lift: 4 },
+  echo: { from: 'U:D9', to: 'd16', color: 'yellow', lift: 10 },
+  p5v: { from: 'U:5V', to: 'B+3', color: 'red' },
+  pg: { from: 'U:GND.2', to: 'B-2', color: 'blue' },
+  d8: { from: 'U:D8', to: 'b9', color: 'pink', lift: 18 },
+  bzg: { from: 'j9', to: 'B-9', color: 'blue' },
+  ledg: { from: 'j5', to: 'B-5', color: 'blue' },
+  d7: { from: 'U:D7', to: 'b4', color: 'purple', lift: 6 },
+  sig: { from: 'U:D3', to: 'P:sv.SIG', color: 'orange', lift: 12 },
+  sv5: { from: 'B+27', to: 'P:sv.VCC', color: 'red' },
+  svg: { from: 'B-29', to: 'P:sv.GND', color: 'brown' },
+};
+
+/* step: t/te title, p parts [zh, en, n], d/de how, c/ce check, w/we watch out,
+   add: part or wire ids, code: regexes to light in the sketch, mk: holes to mark, cam: [target, r, th, ph] */
+const LESSONS = [
+{ id: '5-0', t: '讀取超音波距離', te: 'Read the distance', tag: '例題', pts: '',
+  goal: '讓 Arduino 每 0.1 秒量一次距離，印到序列埠監控視窗。', goale: 'Measure the distance every 0.1 s and print it to the Serial Monitor.',
+  steps: [
+  { t: '認識零件與麵包板', te: 'The parts and the breadboard',
+    p: [['UNO R4 WiFi', '', 1], ['麵包板', 'breadboard', 1], ['HC-SR04', '', 1], ['杜邦線', 'jumper wires', 6]],
+    d: '麵包板中間有一條溝。上半的 a–e、下半的 f–j，同一欄（同一個數字）的五個孔在板子裡是相通的；最外側標紅藍線的兩排是電源軌，整排相通。', de: 'A groove runs down the middle. Holes a–e of one column are joined inside, and so are f–j. The outer rows marked red and blue are power rails, joined along their length.',
+    c: '轉動畫面，找到第 15 到 18 欄，和下方紅色 ＋、藍色 － 兩排電源軌。', ce: 'Turn the view and find columns 15–18 and the red + and blue − rails at the front.',
+    w: '中間溝槽兩邊不相通。電源軌的紅藍線只是標示，接上什麼才決定它是 5V 還是 GND。', we: 'The two sides of the groove are not joined. The red and blue lines are only labels: what you wire to a rail makes it 5V or GND.',
+    cam: [[-2, 6, 6], 330, 0, .74], strips: true },
+  { t: '插上 HC-SR04', te: 'Plug in the HC-SR04',
+    p: [['HC-SR04 超音波', 'ultrasonic sensor', 1]],
+    d: '四支腳插進 a15 到 a18，兩個探頭朝後方，像倒車雷達朝向車尾。從我們這一面（背面）看，由左到右是 GND、Echo、Trig、VCC。', de: 'Push the four legs into a15–a18 with the two transducers facing away, like a parking sensor at the back of a car. From our side, the back, the pins read GND, Echo, Trig, VCC from left to right.',
+    c: '四支腳都插到底，模組站直不歪。', ce: 'All four legs are fully in and the module stands straight.',
+    w: '從正面和背面看，腳位的順序剛好相反。一定先看板子上的印字再接線，不要只照著別人的圖記位置。', we: 'The pin order reverses between front and back. Read the printing on the board before you wire, rather than copying positions from a picture.',
+    add: ['us'], mk: ['a15', 'a16', 'a17', 'a18'], lab: { a15: 'GND', a16: 'Echo', a17: 'Trig', a18: 'VCC' }, cam: [[30, 14, -6], 200, .25, .85] },
+  { t: 'VCC 接到 ＋ 軌', te: 'VCC to the + rail',
+    p: [['紅色杜邦線', 'red jumper', 1]],
+    d: '紅線一端插 e18，和 VCC 在同一欄；另一端插下方的 ＋ 軌。', de: 'One end of a red wire in e18, the same column as VCC; the other end in the front + rail.',
+    c: 'e18 和 a18 在同一欄，所以紅線已經接到 VCC。', ce: 'e18 shares a column with a18, so the red wire now reaches VCC.',
+    w: '不能和腳插在同一個孔；同一欄的其他四個孔都可以用。', we: 'A wire cannot share a hole with a leg; any of the other four holes in that column works.',
+    add: ['vcc'], mk: ['e18', 'B+18'], lab: { e18: 'e18 · VCC', 'B+18': '＋ 軌' }, cam: [[44, 10, 4], 160, .15, .78] },
+  { t: 'GND 接到 － 軌', te: 'GND to the − rail',
+    p: [['藍色杜邦線', 'blue jumper', 1]],
+    d: '藍線一端插 e15（GND 那一欄），另一端插最外側的 － 軌。', de: 'A blue wire from e15, the GND column, to the outermost − rail.',
+    c: '紅線在 ＋、藍線在 －，兩條沒有插在同一排。', ce: 'Red on +, blue on −, not on the same rail.',
+    w: '紅、藍只是習慣，但習慣很重要：電源一律紅色、接地一律藍色或黑色，檢查時一眼就看得出來。', we: 'Colours are only a habit, but a useful one: power always red, ground always blue or black, so a check takes one glance.',
+    add: ['gnd'], mk: ['e15', 'B-15'], lab: { e15: 'e15 · GND', 'B-15': '－ 軌' }, cam: [[40, 10, 4], 160, .1, .78] },
+  { t: 'Trig 接 D10', te: 'Trig to D10',
+    p: [['綠色杜邦線', 'green jumper', 1]],
+    d: '綠線從 d17（Trig 那一欄）接到 Arduino 的 D10。Trig 是「發射」，由 Arduino 送出訊號，所以程式寫 pinMode(10, OUTPUT)。', de: 'A green wire from d17, the Trig column, to D10. Trig fires the pulse, so the Arduino drives it: pinMode(10, OUTPUT).',
+    c: '綠線插在 Arduino 上方那排的 ~10。', ce: 'The green wire sits in ~10 on the Arduino’s top header.',
+    w: 'D10 和 D9 只差一格，很容易插錯一格；對著板子上的印字確認。', we: 'D10 and D9 are side by side and easy to swap; check against the printing.',
+    add: ['trig'], mk: ['d17', 'U:D10'], lab: { d17: 'd17 · Trig', 'U:D10': 'D10' }, code: ['pinMode\\(10', 'digitalWrite\\(10'], cam: [[0, 12, -12], 230, 0, .8] },
+  { t: 'Echo 接 D9', te: 'Echo to D9',
+    p: [['黃色杜邦線', 'yellow jumper', 1]],
+    d: '黃線從 d16（Echo 那一欄）接到 D9。Echo 是「回波」，Arduino 要讀它，所以 pinMode(9, INPUT)，再用 pulseIn(9, HIGH) 量它維持多久。', de: 'A yellow wire from d16, the Echo column, to D9. Echo carries the return, so the Arduino reads it: pinMode(9, INPUT), then pulseIn(9, HIGH) times how long it stays high.',
+    c: '綠線在 D10、黃線在 D9，和程式裡的數字一致。', ce: 'Green on D10 and yellow on D9, matching the numbers in the sketch.',
+    w: 'Trig 和 Echo 接反，Echo 永遠等不到訊號，距離會一直是 0。', we: 'Swap Trig and Echo and Echo never sees a pulse: the distance stays at 0.',
+    add: ['echo'], mk: ['d16', 'U:D9'], lab: { d16: 'd16 · Echo', 'U:D9': 'D9' }, code: ['pinMode\\(9', 'pulseIn\\(9'], cam: [[0, 12, -12], 230, 0, .8] },
+  { t: 'UNO 的 5V、GND 接上電源軌', te: 'The UNO’s 5V and GND to the rails',
+    p: [['紅色杜邦線', 'red jumper', 1], ['藍色杜邦線', 'blue jumper', 1]],
+    d: 'UNO 下方 POWER 那排：5V 接 ＋ 軌、GND 接 － 軌。電源軌通電之後，接在上面的零件就都有電。電源線最後接，是好習慣。', de: 'On the UNO’s POWER header, 5V to the + rail and GND to the − rail. Every part on the rails is now powered. Power last is a good habit.',
+    c: '5V 在 3.3V 的右邊一格，不要插到 3.3V。', ce: '5V is one to the right of 3.3V; don’t use 3.3V.',
+    w: '5V 和 GND 碰在一起就是短路，電腦會切斷 USB。插 USB 前，再對一次紅線和藍線。', we: 'Touch 5V to GND and it is a short; the computer cuts the USB port. Check red and blue once more before plugging in.',
+    add: ['p5v', 'pg'], mk: ['U:5V', 'U:GND.2', 'B+3', 'B-2'], lab: { 'U:5V': '5V', 'U:GND.2': 'GND', 'B+3': '＋', 'B-2': '－' }, cam: [[-20, 8, 22], 190, .1, .72] },
+  { t: '接 USB、上傳、打開序列埠', te: 'USB, upload, Serial Monitor',
+    p: [['USB-C 傳輸線', 'USB-C cable', 1]],
+    d: '接上 USB-C，上傳 5-0，打開序列埠監控視窗（IDE 右上角的放大鏡），鮑率選 9600。按「執行」就能在這裡跑同一支程式，拖曳後方的擋板看距離變化。', de: 'Plug in USB-C, upload 5-0 and open the Serial Monitor (the magnifier at the IDE’s top right) at 9600 baud. Press Run to run the same sketch here, and drag the board behind the sensor.',
+    c: '每 0.1 秒出現一個數字；擋板靠近，數字變小。', ce: 'A number every 0.1 s, getting smaller as the board comes closer.',
+    w: '鮑率不是 9600 會出現亂碼。數字一直是 0，多半是 Echo 線沒接好，或 Trig、Echo 接反。', we: 'Any baud rate but 9600 prints garbage. A steady 0 usually means a loose Echo wire, or Trig and Echo swapped.',
+    usb: true, code: ['Serial\\.begin', 'Serial\\.println'], cam: [[-6, 10, -70], 400, .3, .82], run: true },
+  ] },
+{ id: '5-1', t: '超音波＋蜂鳴器 if', te: 'Sonar + buzzer, if', tag: '例題', pts: '',
+  goal: '距離小於 10 cm 就嗶：認識 if。', goale: 'Beep under 10 cm: meet if.',
+  steps: [
+  { t: '插上有源蜂鳴器', te: 'Plug in the active buzzer',
+    p: [['有源蜂鳴器', 'active buzzer', 1]],
+    d: '蜂鳴器跨在中間溝槽上：＋（長腳，頂面有 ＋ 號）插 e9，－ 插 f9。跨溝槽，兩支腳才不會在同一欄被接在一起。', de: 'Straddle the groove: + (the longer leg, marked + on top) in e9, − in f9. Across the groove the legs stay on separate strips.',
+    c: '＋ 號朝向 Arduino 那一側。', ce: 'The + faces the Arduino side.',
+    w: '有源蜂鳴器通電就響；無源蜂鳴器要用 tone() 才會響。兩種長得很像，底部封膠、看不到電路板的是有源。', we: 'An active buzzer sounds on plain power; a passive one needs tone(). They look alike: the active one is sealed underneath, with no circuit board showing.',
+    add: ['bz'], mk: ['e9', 'f9'], lab: { e9: '＋', f9: '－' }, cam: [[22, 10, 2], 150, -.15, .8] },
+  { t: 'D8 接蜂鳴器 ＋', te: 'D8 to the buzzer’s +',
+    p: [['粉紅色杜邦線', 'pink jumper', 1]],
+    d: '粉紅線從 b9（＋ 那一欄）接到 D8。程式用 digitalWrite(8, HIGH) 讓它響、LOW 讓它停。', de: 'A pink wire from b9, the + column, to D8. digitalWrite(8, HIGH) sounds it; LOW stops it.',
+    c: 'b9 和 e9 在同一欄（上半部）。', ce: 'b9 and e9 share a column on the upper half.',
+    w: '不要接到 f–j 那半邊，那是 － 腳的欄位。', we: 'Not on the f–j half: that is the − leg’s column.',
+    add: ['d8'], mk: ['b9', 'U:D8'], lab: { b9: 'b9 · ＋', 'U:D8': 'D8' }, code: ['pinMode\\(8', 'digitalWrite\\(8'], cam: [[-5, 12, -12], 220, 0, .82] },
+  { t: '蜂鳴器 － 接地', te: 'The buzzer’s − to ground',
+    p: [['藍色杜邦線', 'blue jumper', 1]],
+    d: '藍線從 j9（－ 那一欄）接到最外側的 － 軌。', de: 'A blue wire from j9, the − column, to the outer − rail.',
+    c: '蜂鳴器兩腳：上半連 D8、下半連 GND。', ce: 'Upper leg to D8, lower leg to GND.',
+    w: '－ 沒有接地，電流沒有回去的路，怎麼寫程式都不會響。', we: 'Without the − to ground the current has no way back, and no code will make it sound.',
+    add: ['bzg'], mk: ['j9', 'B-9'], lab: { j9: 'j9 · －', 'B-9': '－ 軌' }, cam: [[22, 10, 10], 140, .1, .78] },
+  { t: '上傳 5-1：if', te: 'Upload 5-1: if',
+    p: [],
+    d: 'loop 每一圈先把蜂鳴器關掉（LOW），距離小於 10 才打開（HIGH）。if 後面只有一行時，可以不加大括號。', de: 'Each loop switches the buzzer off, then on only when the distance is under 10. With a single line after if, the braces can be left out.',
+    c: '擋板拉到 9 cm 以內會響，10 cm 就不響。', ce: 'It sounds at 9 cm and closer, and not at 10.',
+    w: 'd 是整數（long），d < 10 代表 9 以下。把被註解的那行打開，試試「太近反而不響」。', we: 'd is a whole number (long), so d < 10 means 9 or less. Uncomment the next line to make it go quiet when very close.',
+    code: ['if \\(d ?<', 'digitalWrite\\(8, ?LOW'], cam: [[0, 12, -70], 400, .35, .84], run: true },
+  ] },
+{ id: '5-2', t: '超音波＋蜂鳴器＋LED if else', te: 'Add an LED, if else', tag: '例題', pts: '',
+  goal: '加上 LED，用 else 把燈和聲音關掉。', goale: 'Add an LED and use else to switch both off.',
+  steps: [
+  { t: '插上 LED', te: 'Plug in the LED',
+    p: [['紅色 LED', 'red LED', 1]],
+    d: '長腳（＋，陽極）插 c4、短腳（－，陰極）插 c5。', de: 'Long leg (+, anode) in c4, short leg (−, cathode) in c5.',
+    c: '燈帽邊緣有一小段平的，那一邊是短腳。', ce: 'The rim has a flat spot on the short-leg side.',
+    w: 'LED 有方向。接反不會壞，只是不會亮。', we: 'An LED has a direction. Reversed it won’t break; it just stays dark.',
+    add: ['led'], mk: ['c4', 'c5'], lab: { c4: '長腳 ＋', c5: '短腳 －' }, cam: [[12, 10, 0], 120, -.2, .8] },
+  { t: '220Ω 電阻跨過溝槽', te: 'A 220 Ω resistor across the groove',
+    p: [['220Ω 電阻', 'resistor', 1]],
+    d: '電阻一腳插 e5（和 LED 短腳同一欄），另一腳跨過溝槽插 f5。色環「紅紅棕金」就是 220Ω。', de: 'One leg in e5, the LED’s short-leg column; the other across the groove in f5. Red, red, brown, gold is 220 Ω.',
+    c: '電阻兩腳在溝槽兩邊，不是同一半。', ce: 'The legs sit on opposite sides of the groove.',
+    w: '沒有電阻，LED 電流太大會燒掉，也會讓 Arduino 的腳位過載。', we: 'Without it the current is too high: the LED burns out and the Arduino pin is overloaded.',
+    add: ['r1'], mk: ['e5', 'f5'], lab: { e5: 'e5', f5: 'f5' }, cam: [[12, 10, 4], 110, -.15, .7] },
+  { t: '電阻接地', te: 'Resistor to ground',
+    p: [['藍色杜邦線', 'blue jumper', 1]],
+    d: '藍線從 j5 接到 － 軌。電流路徑：D7 → LED → 電阻 → GND。', de: 'A blue wire from j5 to the − rail. The current runs D7 → LED → resistor → GND.',
+    c: 'f5 和 j5 在同一欄（下半部）。', ce: 'f5 and j5 share a column on the lower half.',
+    w: '電阻放在 LED 前面或後面都可以，只要串在同一條路上。', we: 'The resistor may go before or after the LED, as long as it is in the same path.',
+    add: ['ledg'], mk: ['j5', 'B-5'], lab: { j5: 'j5', 'B-5': '－ 軌' }, cam: [[12, 10, 12], 120, -.1, .75] },
+  { t: 'D7 接 LED 長腳', te: 'D7 to the LED’s long leg',
+    p: [['紫色杜邦線', 'purple jumper', 1]],
+    d: '紫線從 b4（長腳那一欄）接到 D7。', de: 'A purple wire from b4, the long-leg column, to D7.',
+    c: '現在 D7 控制 LED、D8 控制蜂鳴器。', ce: 'D7 now drives the LED and D8 the buzzer.',
+    w: '程式要記得加 pinMode(7, OUTPUT)，否則燈只會微微亮。', we: 'Remember pinMode(7, OUTPUT), or the LED glows only faintly.',
+    add: ['d7'], mk: ['b4', 'U:D7'], lab: { b4: 'b4 · ＋', 'U:D7': 'D7' }, code: ['pinMode\\(7', 'digitalWrite\\(7'], cam: [[-12, 12, -12], 220, 0, .82] },
+  { t: '上傳 5-2：if else', te: 'Upload 5-2: if else',
+    p: [],
+    d: '條件成立：燈亮、蜂鳴器響。不成立：else 把兩個都關掉。有兩行以上要一起做，就用大括號包起來。', de: 'True: LED on and buzzer on. False: else switches both off. Two or more lines that belong together go inside braces.',
+    c: '擋板 10 cm 以內，燈亮又響；拉遠就熄滅、安靜。', ce: 'Within 10 cm the LED lights and it beeps; further away both stop.',
+    w: '試試看：把 <= 改成 <，擋板放在 10 cm 時還會響嗎？', we: 'Try it: change <= to <. Does it still sound at exactly 10 cm?',
+    code: ['if \\(d <= 10', '\\} else \\{'], cam: [[0, 12, -70], 400, .35, .84], run: true },
+  ] },
+{ id: '5-3', t: '倒車雷達', te: 'Parking sensor', tag: '練習', pts: '+1',
+  goal: '同樣的接線，只改程式：讓嗶聲越近越急促。', goale: 'Same wiring, new code: beep faster the closer it gets.',
+  steps: [
+  { t: '上傳 5-3：固定節奏', te: 'Upload 5-3: a fixed rhythm',
+    p: [],
+    d: '不用加零件。10 cm 以內：嗶 0.1 秒、停 0.3 秒，一直重複。', de: 'No new parts. Within 10 cm: beep 0.1 s, pause 0.3 s, over and over.',
+    c: '在「執行」裡直接拖動程式中的 300，改成 500、200、50，聽節奏的差別。', ce: 'In Run, drag the 300 in the sketch to 500, 200 or 50 and listen.',
+    w: '整圈多了 0.4 秒的 delay，量距離的次數也跟著變少，反應會變慢。', we: 'The extra 0.4 s of delay also means fewer measurements, so it reacts more slowly.',
+    code: ['delay\\(300', 'delay\\(100\\);\\s*$'], cam: [[0, 12, -70], 400, .35, .84], run: true },
+  { t: '越近越急促：delay(d * 10)', te: 'Closer, faster: delay(d * 10)',
+    p: [],
+    d: '把 delay(300) 註解掉，打開 delay(d * 10)：距離越近，停頓越短。這一步已經幫你換好。', de: 'Comment out delay(300) and switch on delay(d * 10): the closer, the shorter the pause. This step has made the change.',
+    c: '把擋板從 10 cm 慢慢推到 2 cm，嗶聲的間隔變短。', ce: 'Push the board from 10 cm to 2 cm and the gap between beeps shrinks.',
+    w: '只有 d ≤ 10 才會進到這裡，所以 d × 10 只在 0 到 100 毫秒之間，聽起來差不多。下一步把門檻放寬。', we: 'Only d ≤ 10 gets here, so d × 10 only spans 0–100 ms and sounds much the same. The next step widens the range.',
+    variant: '5-3b', code: ['delay\\(d \\* 10'], cam: [[0, 12, -70], 400, .35, .84], run: true },
+  { t: '門檻放寬到 30 cm', te: 'Widen the range to 30 cm',
+    p: [],
+    d: '條件改成 d <= 30，delay(d * 10) 就能從 300 毫秒變到幾乎 0，像真的倒車雷達。', de: 'With d <= 30, delay(d * 10) runs from 300 ms down to almost nothing, like a real parking sensor.',
+    c: '30 cm 時慢慢嗶，5 cm 時幾乎連續。', ce: 'Slow beeps at 30 cm, almost continuous at 5.',
+    w: '可以再用 map(d, 0, 30, 20, 400) 把距離換成想要的節奏。', we: 'map(d, 0, 30, 20, 400) turns the distance into any rhythm you like.',
+    variant: '5-3c', code: ['if \\(d <= 30'], cam: [[0, 12, -70], 400, .35, .84], run: true },
+  { t: '先排除 0', te: 'Rule out 0 first',
+    p: [],
+    d: 'Echo 線鬆了或量不到時，pulseIn 會回傳 0，算出來 d = 0，程式以為「非常近」就一直叫。在「執行」勾選「Echo 線鬆脫」看看。這一步把條件改成 d > 0 && d <= 30，並讓 pulseIn 最多等 30 毫秒。', de: 'With Echo loose, pulseIn returns 0, so d = 0 and the sketch thinks something is very close and keeps beeping. Tick “Echo loose” in Run to see it. This step changes the test to d > 0 && d <= 30 and lets pulseIn wait at most 30 ms.',
+    c: 'Echo 鬆脫時不再亂叫；序列埠印出 0，一看就知道是接線問題。', ce: 'A loose Echo no longer sets it off; Serial shows 0, which points to the wiring.',
+    w: '沒加 30000 時，pulseIn 預設最多等 1 秒，整個程式每圈會卡住 1 秒。', we: 'Without the 30000, pulseIn waits up to a second by default and every loop freezes for that long.',
+    variant: '5-3d', fault: true, code: ['d > 0', 'pulseIn\\(9, HIGH, 30000'], cam: [[0, 12, -70], 400, .35, .84], run: true },
+  ] },
+{ id: '5-4', t: '自動閘門', te: 'Automatic gate', tag: '練習', pts: '+2 / +3',
+  goal: '有人靠近，閘門打開、燈亮、嗶一聲；離開就關上。', goale: 'Someone comes near: the gate opens, the LED lights and it beeps; it closes when they leave.',
+  steps: [
+  { t: '放上 SG90 伺服馬達', te: 'Place the SG90 servo',
+    p: [['SG90 伺服馬達', 'servo', 1], ['舵角', 'horn', 1]],
+    d: '伺服馬達放在麵包板右後方，裝上雙臂舵角。它的三條線是一個母頭接頭，用杜邦線的公頭插進去。', de: 'Set the servo behind and to the right of the breadboard and fit the two-arm horn. Its three leads end in a female plug; jumper wires push into it.',
+    c: '三條線的顏色：咖啡 GND、紅 5V、橘 訊號。', ce: 'Lead colours: brown GND, red 5V, orange signal.',
+    w: '有些伺服馬達是黑、紅、白或黃，對應方式相同：深色是 GND，中間紅色是電源。', we: 'Some servos use black, red and white or yellow: the dark one is GND and red in the middle is power.',
+    add: ['sv'], cam: [[108, 14, -14], 240, -.35, .8] },
+  { t: '黏上冰棒棍當閘門', te: 'A lolly stick as the gate',
+    p: [['冰棒棍', 'lolly stick', 1]],
+    d: '在舵角上黏一支冰棒棍。先別黏死：上傳程式讓它轉到 0° 後，再對齊「關門」的方向。', de: 'Glue a lolly stick to the horn, but not yet for good: upload first so it turns to 0°, then line it up as “closed”.',
+    c: '冰棒棍不會碰到桌面和麵包板。', ce: 'The stick clears the desk and the breadboard.',
+    w: '伺服馬達有角度範圍（0–180°），用手硬轉會傷到齒輪。', we: 'The servo has a 0–180° range; forcing it by hand strips the gears.',
+    gate: true, cam: [[130, 20, -50], 270, -.5, .72] },
+  { t: '訊號：橘線接 D3', te: 'Signal: orange to D3',
+    p: [['橘色杜邦線', 'orange jumper', 1]],
+    d: '橘色杜邦線一端插進接頭的橘色那格，另一端插 D3。程式裡 clhs.attach(3) 的 3 就是這條線。', de: 'An orange jumper from the plug’s orange socket to D3. The 3 in clhs.attach(3) is this wire.',
+    c: '杜邦線的顏色和伺服線的顏色對上。', ce: 'Jumper colour matches the servo lead.',
+    w: '伺服的訊號線要接有 ~ 的 PWM 腳位最保險；Servo 函式庫用計時器產生訊號。', we: 'A ~ (PWM) pin is the safe choice for the signal; the Servo library drives it from a timer.',
+    add: ['sig'], mk: ['U:D3'], lab: { 'U:D3': 'D3' }, code: ['attach\\(3', '#include'], cam: [[40, 14, 0], 330, 0, .78] },
+  { t: '電源：紅線接 ＋ 軌', te: 'Power: red to the + rail',
+    p: [['紅色杜邦線', 'red jumper', 1]],
+    d: '紅色杜邦線從接頭中間的紅色那格，接到 ＋ 軌。', de: 'A red jumper from the middle (red) socket to the + rail.',
+    c: '＋ 軌已經接在 UNO 的 5V。', ce: 'The + rail already comes from the UNO’s 5V.',
+    w: '伺服轉動瞬間電流很大，USB 供電不足時 Arduino 會重開機；兩顆以上要外接電源。', we: 'The servo draws a surge as it moves; on weak USB power the Arduino may reset. Two or more need their own supply.',
+    add: ['sv5'], mk: ['B+27'], lab: { 'B+27': '＋ 軌' }, cam: [[100, 8, 18], 160, -.3, .75] },
+  { t: '接地：咖啡線接 － 軌', te: 'Ground: brown to the − rail',
+    p: [['咖啡色杜邦線', 'brown jumper', 1]],
+    d: '咖啡色杜邦線從接頭的咖啡色那格，接到 － 軌。', de: 'A brown jumper from the brown socket to the − rail.',
+    c: '三條線：橘 D3、紅 ＋、咖啡 －。', ce: 'Three wires: orange D3, red +, brown −.',
+    w: '伺服和 Arduino 要共地；分開供電時也要把兩邊的 GND 接在一起。', we: 'The servo and the Arduino must share ground, even on separate supplies.',
+    add: ['svg'], mk: ['B-29'], lab: { 'B-29': '－ 軌' }, cam: [[100, 8, 18], 160, -.3, .75] },
+  { t: '上傳 5-4：自動閘門', te: 'Upload 5-4: the gate',
+    p: [],
+    d: '#include <Servo.h> 載入函式庫，Servo clhs 建立一個伺服物件。10 cm 以內 write(90) 開門，否則 write(0) 關門。', de: '#include <Servo.h> loads the library and Servo clhs makes a servo object. Within 10 cm, write(90) opens; otherwise write(0) closes.',
+    c: '擋板靠近：閘門轉到 90°、LED 亮、嗶一聲；拉遠：回到 0°。', ce: 'Board near: the gate swings to 90°, the LED lights and it beeps. Away: back to 0°.',
+    w: '+3 的版本：自己加上警示聲的變化，例如開門前先嗶三聲。', we: 'For +3, add your own warning: three beeps before it opens, say.',
+    code: ['clhs\\.write\\(90', 'clhs\\.write\\(0\\);\\s+//\\s*關'], cam: [[48, 14, -70], 500, .1, .84], run: true },
+  ] },
+];
+const UNITS = [
+  { id: 'U1', t: '序列埠', te: 'Serial', soon: true },
+  { id: 'U2', t: '麵包板與 LED', te: 'LEDs', soon: true },
+  { id: 'U3', t: '按鈕', te: 'Button', soon: true },
+  { id: 'U4', t: '伺服馬達', te: 'Servo', soon: true },
+  { id: 'U5', t: '超音波', te: 'Ultrasonic', soon: false },
+  { id: 'U6', t: '超音波＋TT 馬達', te: 'Sonar + motor', soon: true },
+];
+
+/* ================= 頁面 App ================= */
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S3 = Scene3D;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+let L = 0, SI = 0, mode = 'build';
+const edits = {};            // lesson id → edited code
+const built = new Map();     // id → { kind, obj, spec }
+let anims = [];
+let fault = false;
+const R = { m: null, hw: null, running: true, speed: 1, err: null, dist: 20, noObs: false, ser: '', ts: true, vPrev: 0, lastLine: 0, stepFlash: 0 };
+
+/* ---------- which items exist at lesson l, step s ---------- */
+function stateAt(l, s) {
+  const ids = [], st = { usb: false, gate: false, variant: null };
+  for (let i = 0; i <= l; i++) {
+    const steps = LESSONS[i].steps, last = i < l ? steps.length - 1 : s;
+    for (let k = 0; k <= last; k++) {
+      const x = steps[k];
+      (x.add || []).forEach(id => ids.push(id));
+      if (x.usb) st.usb = true;
+      if (x.gate) st.gate = true;
+      if (i === l && x.variant) st.variant = x.variant;
+    }
+  }
+  st.ids = ids; return st;
+}
+function lessonCode(l = L, s = SI) {
+  const id = LESSONS[l].id;
+  if (edits[id] !== undefined) return edits[id];
+  const st = stateAt(l, s);
+  return st.variant ? VARIANT[st.variant] : CODE[id];
+}
+
+/* ---------- scene sync ---------- */
+function specOf(id) {
+  if (PARTS[id]) return Object.assign({ id, kind: 'part' }, PARTS[id]);
+  if (WIRES[id]) return Object.assign({ id, kind: 'wire' }, WIRES[id], id === 'echo' && fault ? { loose: true } : {});
+  return null;
+}
+function partsMap() { const o = {}; for (const [id, b] of built) if (b.kind === 'part') o[id] = b.obj; return o; }
+function makeItem(spec) {
+  if (spec.kind === 'part') {
+    const obj = S3.build[spec.type](spec);
+    S3.partsGroup.add(obj.group); return { kind: 'part', obj, spec };
+  }
+  const w = Object.assign({}, spec);
+  const obj = S3.build.wire(w, partsMap());
+  if (spec.loose) {
+    // pulled half out of its hole: lift the breadboard end
+    obj.hB.position.y += 7; obj.hB.position.x += 1.2; obj.hB.rotation.z = -.18;
+  }
+  S3.partsGroup.add(obj.group); return { kind: 'wire', obj, spec };
+}
+function dropItem(id) {
+  const b = built.get(id); if (!b) return;
+  S3.partsGroup.remove(b.obj.group);
+  b.obj.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  built.delete(id);
+}
+function sync(animate) {
+  const st = stateAt(L, SI);
+  const want = new Set(st.ids);
+  for (const id of [...built.keys()]) if (!want.has(id)) dropItem(id);
+  const fresh = new Set(animate ? (LESSONS[L].steps[SI].add || []) : []);
+  anims = [];
+  // parts before wires, since wires can plug into part sockets
+  const order = st.ids.filter(id => PARTS[id]).concat(st.ids.filter(id => WIRES[id]));
+  for (const id of order) {
+    let b = built.get(id);
+    if (b && b.kind === 'wire' && !!b.spec.loose !== (id === 'echo' && fault)) { dropItem(id); b = null; }
+    if (!b) { b = makeItem(specOf(id)); built.set(id, b); }
+    if (b.kind === 'wire') S3.setWireGrow(b.obj, 1);
+    else b.obj.group.position.y = 0;
+    if (fresh.has(id)) anims.push({ b, t: 0, dur: b.kind === 'wire' ? .9 : .7 });
+  }
+  for (const a of anims) { if (a.b.kind === 'wire') S3.setWireGrow(a.b.obj, 0); else a.b.obj.group.position.y = 26; }
+  S3.usb.visible = st.usb;
+  const sv = built.get('sv'); if (sv) sv.obj.gate.visible = st.gate;
+  S3.uno.userData.usb = st.usb;
+  const showObs = st.usb && built.has('us');
+  S3.obstacle.visible = showObs && !R.noObs; S3.ruler.visible = showObs;
+  placeObstacle();
+  if (R.hw) R.hw.c = makeCircuit();
+}
+function placeObstacle() {
+  const us = built.get('us'); if (!us) return;
+  const o = us.obj;
+  S3.obstacle.position.set(o.cx, 0, o.faceZ - R.dist * 10 - 1);
+  S3.ruler.position.set(o.cx, .35, o.faceZ - 500);
+}
+function makeCircuit() {
+  const parts = [], wires = [];
+  for (const [id, b] of built) {
+    if (b.kind === 'part') {
+      const pins = Object.assign({}, b.obj.pins);
+      if (b.spec.type === 'servo') { pins.SIG = 'P:sv.SIG'; pins.VCC = 'P:sv.VCC'; pins.GND = 'P:sv.GND'; }
+      parts.push({ id, type: b.spec.type, pins });
+    } else wires.push({ from: b.spec.from, to: b.spec.to, loose: !!b.spec.loose });
+  }
+  const keyOf = id => id.startsWith('P:') ? id : holePos(id).key;
+  return Circuit.build(parts, wires, keyOf);
+}
+
+/* ---------- markers & labels ---------- */
+const labelsEl = $('#labels');
+let labels = [];
+function setLabels(list) {
+  labelsEl.innerHTML = ''; labels = [];
+  list.forEach((it, i) => { const d = document.createElement('div'); d.className = 'lb' + (it.u ? ' u' : ''); d.textContent = it.text; labelsEl.appendChild(d); labels.push({ el: d, p: it.p, o: 12 + (list.length > 2 ? (i % 2) * 22 : 0) }); d.style.setProperty('--o', (12 + (list.length > 2 ? (i % 2) * 22 : 0)) + 'px'); });
+}
+function stepMarks() {
+  S3.clearMarkers();
+  const st = LESSONS[L].steps[SI];
+  const list = [];
+  if (mode === 'build') {
+    for (const h of st.mk || []) {
+      const hp = holePos(h); if (!hp) continue;
+      S3.marker(V(hp.x, hp.y, hp.z));
+      const t = (st.lab && st.lab[h]) || holeName(h);
+      list.push({ p: V(hp.x, hp.y + (hp.kind === 'uno' ? 2 : 1), hp.z), text: t, u: hp.kind === 'uno' });
+    }
+    if (st.strips) stripHints(list);
+  }
+  setLabels(list);
+}
+function stripHints(list) {
+  const mk = (x1, x2, z1, z2, col) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x2 - x1) + 2.2, .3, Math.abs(z2 - z1) + 2.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .35, depthWrite: false }));
+    m.position.set((x1 + x2) / 2, BB.h + .3, (z1 + z2) / 2); S3.markers.add(m);
+  };
+  mk(colX(15), colX(15), rowZ('a'), rowZ('e'), 0x2f9a5b);
+  mk(colX(15), colX(15), rowZ('f'), rowZ('j'), 0x2d6fd6);
+  mk(colX(2), colX(30), BB.cz + RAILZ['B+'], BB.cz + RAILZ['B+'], 0xd8483b);
+  mk(colX(2), colX(30), BB.cz + RAILZ['B-'], BB.cz + RAILZ['B-'], 0x3d6fd0);
+  list.push({ p: V(colX(15), BB.h + 1, rowZ('a')), text: '15 欄 a–e 相通' });
+  list.push({ p: V(colX(15), BB.h + 1, rowZ('j')), text: 'f–j 另一組' });
+  list.push({ p: V(colX(23), BB.h + 1, BB.cz + RAILZ['B+']), text: '＋ 軌整排相通', u: true });
+}
+
+/* ---------- build panel ---------- */
+const ltabs = $('#ltabs');
+LESSONS.forEach((ls, i) => {
+  const b = document.createElement('button'); b.type = 'button';
+  b.innerHTML = `<b>${ls.id}</b><span>${esc(ls.t)}</span>`;
+  b.title = `${ls.id} ${ls.t} · ${ls.te}`;
+  b.addEventListener('click', () => go(i, mode === 'run' ? LESSONS[i].steps.length - 1 : 0, true));
+  ltabs.appendChild(b);
+});
+function codeLines(code) { return code.split('\n'); }
+function linkedLines(code, pats) {
+  const lines = codeLines(code), out = [];
+  if (!pats) return out;
+  lines.forEach((ln, i) => { if (pats.some(p => new RegExp(p).test(ln))) out.push(i + 1); });
+  return out;
+}
+function renderBuild() {
+  const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length;
+  $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(ls.tag)}${ls.pts ? ' ' + esc(ls.pts) : ''}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
+  $('#sn').textContent = `STEP ${String(SI + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+  $('#st').innerHTML = `${esc(st.t)}<span>${esc(st.te)}</span>`;
+  $('#sp').innerHTML = (st.p || []).map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? `<small>× ${p[2]}</small>` : ''}</li>`).join('');
+  $('#sp').hidden = !(st.p && st.p.length);
+  $('#sd').innerHTML = `${esc(st.d)}<span class="e">${esc(st.de)}</span>`;
+  $('#sc').innerHTML = `${esc(st.c)}<span class="e">${esc(st.ce)}</span>`;
+  $('#sw').innerHTML = `${esc(st.w)}<span class="e">${esc(st.we)}</span>`;
+  const code = lessonCode(), ll = linkedLines(code, st.code), lines = codeLines(code);
+  const snip = $('#snip');
+  if (ll.length) { snip.hidden = false; snip.innerHTML = `<b>對應程式 · ${esc(ls.id)}.ino</b>` + ll.map(n => `<div><i>${n}</i>${esc(lines[n - 1].replace(/\s+$/, ''))}</div>`).join(''); }
+  else snip.hidden = true;
+  $('#runCta').hidden = !st.run;
+  $('#capn').textContent = `${ls.id} · STEP ${String(SI + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+  $('#capt').textContent = st.t;
+  const dots = $('#dots'); dots.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
+  dots.innerHTML = ls.steps.map((x, i) => `<button type="button" data-i="${i}" class="${i < SI ? 'done' : ''}" ${i === SI ? 'aria-current="step"' : ''} title="${esc(x.t)}">${i + 1}</button>`).join('');
+  $('#prev').disabled = L === 0 && SI === 0;
+  const lastAll = L === LESSONS.length - 1 && SI === N - 1;
+  $('#next').textContent = SI < N - 1 ? '下一步 Next →' : lastAll ? '完成 Done' : `下一課 ${LESSONS[L + 1].id} →`;
+  $('#next').disabled = lastAll;
+}
+$('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(L, +b.dataset.i, true); });
+$('#prev').addEventListener('click', () => { if (SI > 0) go(L, SI - 1, false); else if (L > 0) go(L - 1, LESSONS[L - 1].steps.length - 1, false); });
+$('#next').addEventListener('click', () => { if (SI < LESSONS[L].steps.length - 1) go(L, SI + 1, true); else if (L < LESSONS.length - 1) go(L + 1, 0, true); });
+$('#runCta').addEventListener('click', () => setMode('run'));
+
+function go(l, s, animate) {
+  const lessonChanged = l !== L;
+  if ((l !== L || s !== SI) && LESSONS[l].steps[s].variant) delete edits[LESSONS[l].id];
+  L = l; SI = s;
+  [...ltabs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === L)));
+  sync(animate);
+  renderBuild();
+  const st = LESSONS[L].steps[SI];
+  if (mode === 'build') {
+    stepMarks();
+    if (st.cam) S3.focus(V(...st.cam[0]), st.cam[1], st.cam[2], st.cam[3]);
+  } else {
+    upload(lessonCode());
+  }
+  if (lessonChanged) renderTry();
+  renderCodeTabs();
+}
+
+/* ---------- mode ---------- */
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.view)));
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === m)));
+  $('#pBuild').hidden = m !== 'build'; $('#pRun').hidden = m !== 'run'; $('#pnav').hidden = m !== 'build';
+  $('#cap').hidden = m !== 'build'; $('#hud').hidden = m !== 'run';
+  if (m === 'run') {
+    initAudio();
+    const steps = LESSONS[L].steps;
+    if (!steps[SI].run) { SI = steps.length - 1; while (SI > 0 && !steps[SI].run) SI--; if (!steps[SI].run) SI = steps.length - 1; }
+    go(L, SI, false);
+    stepMarks();
+    const cs = LESSONS[L].steps[SI].cam; if (cs) S3.focus(V(...cs[0]), cs[1], cs[2], cs[3]); else S3.focus(V(-8, 18, -95), 490, .18, .86);
+    $('#pbody').scrollTop = 0;
+  } else {
+    stopRun();
+    go(L, SI, false);
+  }
+}
+
+/* ---------- running the sketch ---------- */
+function stopRun() { R.m = null; R.hw = null; setBuzz(false); renderOutputs({}); }
+function serialOut(s, t) {
+  R.serPend = (R.serPend || '') + s;
+  let i;
+  while ((i = R.serPend.indexOf('\n')) >= 0) {
+    const line = R.serPend.slice(0, i).replace(/\r$/, ''); R.serPend = R.serPend.slice(i + 1);
+    R.serLines.push({ t, s: line });
+  }
+  if (R.serLines.length > 300) R.serLines.splice(0, R.serLines.length - 300);
+  R.serDirty = true; R.txReal = performance.now();
+}
+function fmtT(us) { const ms = Math.floor(us / 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`; }
+function renderSerial() {
+  if (!R.serDirty) return; R.serDirty = false;
+  const el = $('#ser'); const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+  const lines = R.serLines.slice(-160).map(x => (R.ts ? `<span class="ts">${fmtT(x.t)} -&gt; </span>` : '') + esc(x.s));
+  if (R.serPend) lines.push((R.ts ? '<span class="ts">…</span>' : '') + esc(R.serPend));
+  el.innerHTML = lines.join('\n');
+  if (atEnd) el.scrollTop = el.scrollHeight;
+}
+function upload(code) {
+  R.err = null; $('#cerr').hidden = true;
+  let prog;
+  try { prog = Interp.compile(code); }
+  catch (e) {
+    R.err = e;
+    $('#cerr').hidden = false;
+    $('#cerr').innerHTML = `編譯錯誤 · 第 ${e.line || '?'} 行：${esc(e.zh)}<small>Compilation error, line ${e.line || '?'}: ${esc(e.en || e.zh)}</small><small>${R.m ? '上傳失敗，板子上還在跑上一支程式。 The upload failed; the board keeps running the previous sketch.' : ''}</small>`;
+    renderCode(code); return false;
+  }
+  R.serLines = []; R.serPend = ''; R.serDirty = true;
+  const circ = makeCircuit();
+  R.hw = new Circuit.HW(circ, { usb: stateAt(L, SI).usb, onSerial: serialOut, distance: () => (R.noObs ? null : R.dist) });
+  R.m = new Interp.Machine(prog, R.hw);
+  R.vPrev = 0; R.lastLine = 0;
+  for (const p of circ.parts) if (p.type === 'servo') R.hw.servo[p.id].angle = R.hw.servo[p.id].target = 0;
+  renderCode(code);
+  $('#codeName').textContent = LESSONS[L].id + '.ino' + (edits[LESSONS[L].id] !== undefined ? ' · 已修改 edited' : '');
+  return true;
+}
+function setRunning(on) { R.running = on; $('#play').textContent = on ? '❚❚ 暫停 Pause' : '▶ 繼續 Play'; }
+$('#play').addEventListener('click', () => { if (!R.m || R.m.done) upload(lessonCode()); setRunning(!R.running || !R.m); });
+$('#stepB').addEventListener('click', () => {
+  if (!R.m) { if (!upload(lessonCode())) return; }
+  setRunning(false);
+  R.m.run(Infinity, { stepLine: true });
+  R.stepFlash = performance.now();
+});
+$('#resetB').addEventListener('click', () => { upload(lessonCode()); });
+document.querySelectorAll('#spdSeg button').forEach(b => b.addEventListener('click', () => {
+  R.speed = +b.dataset.spd; document.querySelectorAll('#spdSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+/* code view with scrubbable numbers */
+const KW = /\b(void|int|long|float|double|bool|boolean|byte|char|unsigned|const|if|else|for|while|do|return|break|continue|true|false|HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|Servo|String)\b/g;
+const FN = /\b(setup|loop|pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|pulseIn|millis|map|Serial|begin|println|print|attach|write|tone|noTone)\b/g;
+function hlLine(src, offset) {
+  // split off the comment, then mark strings, numbers, keywords
+  let code = src, cm = '';
+  const ci = src.indexOf('//');
+  if (ci >= 0) { code = src.slice(0, ci); cm = src.slice(ci); }
+  if (/^\s*#/.test(src)) return `<span class="kw">${esc(src)}</span>`;
+  const parts = []; let i = 0;
+  const re = /"(?:[^"\\]|\\.)*"|\b\d+(?:\.\d+)?\b/g; let m;
+  while ((m = re.exec(code))) {
+    parts.push({ t: code.slice(i, m.index) });
+    if (m[0][0] === '"') parts.push({ t: m[0], c: 'st' }); else parts.push({ t: m[0], c: 'nm', pos: offset + m.index });
+    i = m.index + m[0].length;
+  }
+  parts.push({ t: code.slice(i) });
+  let html = parts.map(p => {
+    if (p.c === 'st') return `<span class="st">${esc(p.t)}</span>`;
+    if (p.c === 'nm') return `<span class="nm" data-pos="${p.pos}" data-len="${p.t.length}">${esc(p.t)}</span>`;
+    return esc(p.t).replace(KW, '<span class="kw">$1</span>').replace(FN, '<span class="fn">$1</span>');
+  }).join('');
+  if (cm) html += `<span class="cm">${esc(cm)}</span>`;
+  return html;
+}
+let shownCode = '';
+function renderCode(code) {
+  shownCode = code;
+  const lines = code.split('\n'); let off = 0; const out = [];
+  const link = new Set(linkedLines(code, LESSONS[L].steps[SI].code));
+  lines.forEach((ln, i) => {
+    out.push(`<span class="ln${link.has(i + 1) ? ' lk' : ''}${R.err && R.err.line === i + 1 ? ' err' : ''}" data-l="${i + 1}"><i>${i + 1}</i>${hlLine(ln, off) || ' '}</span>`);
+    off += ln.length + 1;
+  });
+  $('#codeView').innerHTML = out.join('');
+  R.lastLine = -1;
+}
+let scrub = null;
+$('#codeView').addEventListener('pointerdown', e => {
+  const n = e.target.closest('.nm'); if (!n) return;
+  e.preventDefault(); n.setPointerCapture(e.pointerId); n.classList.add('drag');
+  const txt = n.textContent; const dec = txt.includes('.') ? txt.split('.')[1].length : 0;
+  const v = parseFloat(txt);
+  const step = dec ? Math.pow(10, -dec) : v >= 1000 ? 100 : v >= 100 ? 10 : v >= 20 ? 5 : 1;
+  scrub = { n, x: e.clientX, v, step, dec, pos: +n.dataset.pos, len: +n.dataset.len, moved: false };
+});
+$('#codeView').addEventListener('pointermove', e => {
+  if (!scrub) return;
+  const dv = Math.round((e.clientX - scrub.x) / 6) * scrub.step;
+  let nv = Math.max(0, scrub.v + dv); if (!scrub.dec) nv = Math.round(nv);
+  const t = scrub.dec ? nv.toFixed(scrub.dec) : String(nv);
+  if (t !== scrub.n.textContent) { scrub.n.textContent = t; scrub.moved = true; }
+});
+function endScrub() {
+  if (!scrub) return; const s = scrub; scrub = null; s.n.classList.remove('drag');
+  if (!s.moved) return;
+  const code = shownCode.slice(0, s.pos) + s.n.textContent + shownCode.slice(s.pos + s.len);
+  edits[LESSONS[L].id] = code; upload(code); setRunning(true);
+}
+$('#codeView').addEventListener('pointerup', endScrub); $('#codeView').addEventListener('pointercancel', endScrub);
+$('#editB').addEventListener('click', () => {
+  const on = $('#editB').getAttribute('aria-pressed') !== 'true';
+  $('#editB').setAttribute('aria-pressed', String(on));
+  $('#codeView').hidden = on; $('#codeEdit').hidden = !on; $('#upB').hidden = !on;
+  if (on) { $('#codeEdit').value = shownCode; $('#codeEdit').focus(); }
+});
+$('#upB').addEventListener('click', () => {
+  const code = $('#codeEdit').value; edits[LESSONS[L].id] = code;
+  if (upload(code)) { $('#editB').click(); setRunning(true); }
+  else { $('#codeView').hidden = true; }
+});
+$('#codeEdit').addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const t = e.target, a = t.selectionStart; t.value = t.value.slice(0, a) + '  ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = a + 2; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'u') { e.preventDefault(); $('#upB').click(); }
+});
+$('#origB').addEventListener('click', () => { delete edits[LESSONS[L].id]; if ($('#editB').getAttribute('aria-pressed') === 'true') $('#editB').click(); upload(lessonCode()); setRunning(true); });
+$('#impB').addEventListener('click', () => { const id = LESSONS[L].id; delete edits[id]; edits[id] = improve(lessonCode()); if ($('#editB').getAttribute('aria-pressed') === 'true') $('#editB').click(); upload(edits[id]); setRunning(true); });
+
+/* obstacle */
+function setDist(d) { R.dist = Math.max(2, Math.min(100, d)); $('#dist').value = R.dist; $('#dv').textContent = R.dist.toFixed(1) + ' cm'; placeObstacle(); }
+$('#dist').addEventListener('input', e => { if (R.noObs) toggleObs(); setDist(+e.target.value); });
+$('#handB').addEventListener('click', () => { if (R.noObs) toggleObs(); setDist(3); });
+function toggleObs() { R.noObs = !R.noObs; $('#noObs').setAttribute('aria-pressed', String(R.noObs)); $('#noObs').textContent = R.noObs ? '放回擋板 Put back' : '移走擋板 Remove'; S3.obstacle.visible = !R.noObs && built.has('us') && stateAt(L, SI).usb; }
+$('#noObs').addEventListener('click', toggleObs);
+$('#fault').addEventListener('change', e => { fault = e.target.checked; sync(false); if (mode === 'run' && R.hw) R.hw.c = makeCircuit(); });
+$('#tsB').addEventListener('click', () => { R.ts = !R.ts; $('#tsB').setAttribute('aria-pressed', String(R.ts)); R.serDirty = true; });
+$('#clr').addEventListener('click', () => { R.serLines = []; R.serPend = ''; R.serDirty = true; });
+S3.hooks = {
+  down(e) {
+    if (!S3.obstacle.visible) return false;
+    const hit = S3.ray(e).intersectObject(S3.obstacle, true);
+    if (hit.length) { R.dragObs = true; S3.stage.style.cursor = 'grabbing'; return true; }
+    return false;
+  },
+  drag(e) {
+    const rc = S3.ray(e); const pl = new THREE.Plane(V(0, 1, 0), -40); const p = new THREE.Vector3();
+    if (rc.ray.intersectPlane(pl, p)) { const us = built.get('us'); if (us) setDist((us.obj.faceZ - p.z) / 10); }
+  },
+  up() { R.dragObs = false; S3.stage.style.cursor = ''; },
+  hover(e) {
+    if (!S3.obstacle.visible) return;
+    const hit = S3.ray(e).intersectObject(S3.obstacle, true);
+    S3.stage.style.cursor = hit.length ? 'grab' : '';
+  },
+};
+
+/* sound */
+let actx = null, osc = null, gain = null;
+function initAudio() {
+  if (actx) return;
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    osc = actx.createOscillator(); osc.type = 'square'; osc.frequency.value = 2400;
+    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 3800;
+    gain = actx.createGain(); gain.gain.value = 0;
+    osc.connect(f); f.connect(gain); gain.connect(actx.destination); osc.start();
+  } catch (e) { actx = null; }
+}
+let buzzing = false;
+function setBuzz(on) {
+  on = on && $('#snd').checked && mode === 'run';
+  if (on === buzzing || !gain) { buzzing = on && !!gain; return; }
+  buzzing = on;
+  const t = actx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(on ? .045 : 0, t, .004);
+}
+
+/* ---------- per-frame outputs ---------- */
+function renderOutputs(out, vt0, vt1) {
+  for (const [id, b] of built) {
+    if (b.kind !== 'part') continue;
+    const o = out[id] || {};
+    if (b.spec.type === 'led') {
+      const on = !!o.on;
+      b.obj.mat.emissiveIntensity = on ? 6 : 0; b.obj.spr.material.opacity = on ? 1 : 0; b.obj.light.intensity = on ? 2.2 : 0;
+    } else if (b.spec.type === 'buzzer') {
+      b.obj.on = !!o.on;
+    } else if (b.spec.type === 'servo') {
+      const a = o.angle !== undefined ? o.angle : 0;
+      b.obj.horn.rotation.y = Math.PI / 2 - a * Math.PI / 180;
+    }
+  }
+  // wires lit when their net is HIGH, or was HIGH at some point during this frame
+  const sig = $('#sig').checked && mode === 'run' && R.hw;
+  for (const [, b] of built) {
+    if (b.kind !== 'wire') continue;
+    let lit = false;
+    if (sig && !b.spec.loose) {
+      const hw = R.hw, n = hw.c.net(b.obj.A.key);
+      const mem = hw.c.members.get(n) || [];
+      if (!mem.includes('U:5V') && !mem.includes('U:GND')) {
+        for (const p of hw.pinsOnNet(n)) {
+          if (hw.mode[p] === 1 && (hw.out[p] || (hw.hiMark[p] !== undefined && hw.hiMark[p] > vt0 && hw.hiMark[p] <= vt1))) lit = true;
+        }
+        if (!lit && hw.echo) {
+          const hc = hw.c.parts.find(p => p.type === 'hc');
+          if (hc && hw.c.net(hw.c.pk[hc.id].Echo) === n && hw.echo.s < vt1 && hw.echo.e > vt0) lit = true;
+        }
+      }
+    }
+    b.obj.mat.emissiveIntensity = lit ? .85 : 0;
+  }
+  const hw = R.hw;
+  const usb = S3.uno.userData.usb;
+  S3.ledON.emissiveIntensity = usb ? 2.2 : 0;
+  S3.ledL.emissiveIntensity = hw && hw.mode[13] === 1 && hw.out[13] ? 2.2 : 0;
+  const tx = R.txReal && performance.now() - R.txReal < 45 && mode === 'run';
+  S3.ledTX.emissiveIntensity = tx ? 2.2 : 0;
+}
+
+let lastVars = '', lastPins = '';
+function renderWatch() {
+  const m = R.m, hw = R.hw;
+  $('#vt').textContent = `t = ${m ? (m.t / 1e6).toFixed(3) : '0.000'} s · loop ${m ? m.loops : 0}`;
+  let vh = '';
+  if (m) for (const [k, v] of m.watch) vh += `<span><span>${esc(k)}</span><span>${typeof v.v === 'number' ? (v.ty === 'f' ? v.v.toFixed(2) : v.v) : esc(String(v.v))}</span></span>`;
+  if (!vh) vh = '<span><span style="color:var(--ink-3)">—</span></span>';
+  if (vh !== lastVars) { $('#vars').innerHTML = vh; lastVars = vh; }
+  let ph = '';
+  if (hw) {
+    const names = {};
+    for (const [, b] of built) if (b.kind === 'wire') for (const e of [b.spec.from, b.spec.to]) { const mm = /^U:(D\d+)$/.exec(e); if (mm) names[+mm[1].slice(1)] = b.spec; }
+    const lab = { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' };
+    for (const p of Object.keys(names).map(Number).sort((a, b) => b - a)) {
+      const md = hw.mode[p]; const l = hw.level(hw.netOfPin(p));
+      let st = md === 1 ? (hw.out[p] ? 'h' : 'l') : l === 1 ? 'h' : l === 0 ? 'l' : 'f';
+      let txt = st === 'h' ? 'HIGH' : st === 'l' ? 'LOW' : '浮接';
+      let io = md === 1 ? 'OUT' : md === 2 ? 'PULLUP' : 'IN';
+      if (md === 3) { io = 'SERVO'; st = 'h'; txt = 'PWM ' + (hw.servoCmd[p] !== undefined ? hw.servoCmd[p] + '°' : ''); }
+      ph += `<span><span>D${p} ${lab[p] || ''}</span><span><small style="color:var(--ink-3)">${io}</small> <em class="${st}">${txt}</em></span></span>`;
+    }
+    for (const [id, b] of built) if (b.kind === 'part' && b.spec.type === 'servo') ph += `<span><span>SG90</span><span>${Math.round(hw.servo[id].angle)}°</span></span>`;
+  }
+  if (!ph) ph = '<span><span style="color:var(--ink-3)">—</span></span>';
+  if (ph !== lastPins) { $('#pins').innerHTML = ph; lastPins = ph; }
+}
+function renderLine() {
+  const m = R.m; if (!m) { $('#waitln').textContent = R.err ? '' : '—'; return; }
+  const ln = m.line;
+  if (ln !== R.lastLine) {
+    const cv = $('#codeView');
+    const prev = cv.querySelector('.ln.cur'); if (prev) prev.classList.remove('cur');
+    const el = cv.querySelector(`.ln[data-l="${ln}"]`);
+    if (el) {
+      el.classList.add('cur');
+      if (!R.running || R.speed < .05) { const top = el.offsetTop - cv.clientHeight / 2; if (Math.abs(cv.scrollTop - top) > cv.clientHeight / 3) cv.scrollTop = top; }
+    }
+    R.lastLine = ln;
+  }
+  let w = '';
+  if (m.done && m.error) w = '';
+  else if (m.waitUntil > m.t) {
+    const left = (m.waitUntil - m.t);
+    const k = m.waitKind === 'delay' ? 'delay 等待中' : m.waitKind === 'pulse' ? 'pulseIn 等回波' : m.waitKind === 'us' ? 'delayMicroseconds' : '等待';
+    w = `第 ${ln} 行 · ${k} · 還剩 ${left >= 1000 ? (left / 1000).toFixed(1) + ' ms' : left.toFixed(0) + ' µs'}${m.waitKind === 'delay' && R.speed < .05 && $('#ff').checked ? ' · 快轉 1×' : ''}`;
+  } else w = `第 ${ln} 行 · line ${ln}`;
+  if (!R.running) w = '暫停 · ' + w;
+  $('#waitln').textContent = w;
+  if (m.done && m.error && !R.err) {
+    R.err = m.error; $('#cerr').hidden = false;
+    $('#cerr').innerHTML = `執行錯誤 · 第 ${m.error.line} 行：${esc(m.error.zh)}<small>${esc(m.error.en)}</small>`;
+  }
+}
+function renderHud() {
+  const us = built.get('us');
+  $('#hReal').textContent = R.noObs || !us ? '沒有擋板 none' : R.dist.toFixed(1) + ' cm';
+  const d = R.m && R.m.watch.get('d');
+  const hd = $('#hD');
+  hd.textContent = d ? String(d.v) : '--';
+  hd.classList.toggle('near', !!(d && d.v <= 10));
+  let note = '';
+  if (R.hw && R.m && R.m.waitKind === 'pulse' && R.m.waitInfo && R.m.waitInfo.why !== 'ok') note = R.m.waitInfo.why === 'timeout' ? '等太久，pulseIn 回傳 0' : '等不到回波 · no echo';
+  else if (d && d.v === 0) note = 'd = 0：沒有量到回波';
+  else if (d && d.v > 400) note = '超出量測範圍（約 38 ms 逾時）';
+  $('#hNote').textContent = note;
+}
+function renderPing(vt) {
+  const hw = R.hw, us = built.get('us');
+  for (const p of S3.pings) p.visible = false;
+  if (!hw || !us || !hw.ping || R.speed > .011 || !hw.ping.dist) return;
+  const pg = hw.ping, D = pg.dist * 10, tof = pg.tof;
+  const f = (vt - pg.t0) / tof; if (f < 0 || f > 1) return;
+  const s = f * 2 * D, o = us.obj;
+  for (let i = 0; i < 3; i++) {
+    const r = s - i * 7; if (r <= 1) continue;
+    const back = s > D;
+    const m = S3.pings[(back ? 3 : 0) + i];
+    if (!back) { m.position.set(o.cx, o.sy, o.faceZ); m.rotation.set(-Math.PI / 2, 0, 0); }
+    else { if (r < D) continue; m.position.set(o.cx, o.sy, o.faceZ - 2 * D); m.rotation.set(Math.PI / 2, 0, 0); }
+    m.visible = true; m.scale.setScalar(r); m.material.opacity = [.34, .16, .07][i];
+  }
+}
+/* ---------- loop ---------- */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
+  // grow animations
+  for (const a of anims) {
+    a.t += dt / a.dur; const k = Math.min(1, a.t); const e = 1 - Math.pow(1 - k, 3);
+    if (a.b.kind === 'wire') S3.setWireGrow(a.b.obj, e); else a.b.obj.group.position.y = 26 * (1 - e);
+  }
+  anims = anims.filter(a => a.t < 1);
+  // marker pulse
+  const pulse = .55 + .45 * Math.sin(now / 220);
+  S3.markers.children.forEach(m => { if (m.geometry.type === 'RingGeometry') m.material.opacity = pulse; });
+  let vt0 = R.vPrev, vt1 = vt0;
+  if (mode === 'run' && R.m) {
+    if (R.running && !R.m.done) {
+      // in slow motion a delay() would take minutes: let it pass at normal speed
+      const ff = R.speed < .05 && $('#ff').checked && R.m.waitUntil > R.m.t && R.m.waitKind === 'delay';
+      const target = ff ? Math.min(R.m.t + dt * 1e6, R.m.waitUntil) : R.m.t + dt * 1e6 * R.speed;
+      R.m.run(target, { maxSteps: 250000 });
+    }
+    vt1 = R.m.t;
+    const out = R.hw.outputs(Math.max(0, vt1 - vt0));
+    renderOutputs(out, vt0, vt1);
+    setBuzz(Object.keys(out).some(k => out[k].on && built.get(k) && built.get(k).spec.type === 'buzzer'));
+    R.vPrev = vt1;
+    renderLine(); renderWatch(); renderSerial(); renderHud(); renderPing(vt1);
+  } else if (mode === 'run') { renderLine(); renderWatch(); renderSerial(); }
+  // buzzer rings
+  for (const [, b] of built) if (b.kind === 'part' && b.spec.type === 'buzzer') {
+    b.obj.waves.forEach((w, i) => {
+      if (!b.obj.on) { w.material.opacity = 0; return; }
+      const ph = ((now / 600) + i / 3) % 1; w.scale.setScalar(1 + ph * 1.4); w.position.y = BB.h + 11.5 + ph * 6; w.material.opacity = .7 * (1 - ph);
+    });
+  }
+  S3.render(dt);
+  for (const lb of labels) { const p = S3.project(lb.p); lb.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, calc(-100% - ${lb.o}px))`; lb.el.style.display = p.vis ? '' : 'none'; }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- units, sections ---------- */
+$('#units').innerHTML = UNITS.map(u => `<li><button type="button" ${u.soon ? 'disabled' : 'aria-pressed="true"'}><b>${u.id}</b>${esc(u.t)}${u.soon ? '<small>製作中 soon</small>' : ''}</button></li>`).join('');
+$('#lessonList').innerHTML = LESSONS.map((ls, i) => `<li><button type="button" data-l="${i}"><span class="n">${ls.id}<small>${esc(ls.tag)}${ls.pts ? ' ' + esc(ls.pts) : ''}</small></span><span class="t">${esc(ls.t)}<small>${esc(ls.te)}</small></span><span class="r">${esc(ls.goal)}<small>${esc(ls.goale)}</small></span></button></li>`).join('');
+$('#lessonList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (mode !== 'build') setMode('build'); go(+b.dataset.l, 0, true); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+const WT = [
+  ['HC-SR04', 'VCC', 'a18', 'e18 → ＋ 軌', 'red'], ['', 'Trig', 'a17', 'd17 → D10', 'green'], ['', 'Echo', 'a16', 'd16 → D9', 'yellow'], ['', 'GND', 'a15', 'e15 → － 軌', 'blue'],
+  ['有源蜂鳴器 buzzer', '＋', 'e9', 'b9 → D8', 'pink'], ['', '－', 'f9', 'j9 → － 軌', 'blue'],
+  ['LED', '長腳 ＋', 'c4', 'b4 → D7', 'purple'], ['', '短腳 －', 'c5', '220Ω e5–f5，j5 → － 軌', 'blue'],
+  ['SG90', '橘 signal', '—', 'D3', 'orange'], ['', '紅 5V', '—', '＋ 軌', 'red'], ['', '咖啡 GND', '—', '－ 軌', 'brown'],
+  ['UNO R4 WiFi', '5V', '—', '＋ 軌', 'red'], ['', 'GND', '—', '－ 軌', 'blue'],
+];
+const SW = { red: '#d8281f', green: '#1d9b45', yellow: '#f1c21b', blue: '#2457d6', pink: '#f25aa7', purple: '#7e4cc4', orange: '#f08a1c', brown: '#6e3d1e' };
+$('#wt').innerHTML = WT.map(r => `<tr><td>${esc(r[0])}</td><td class="p">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td><i class="sw" style="background:${SW[r[4]]}"></i>${r[4]}</td></tr>`).join('');
+function calc() {
+  const d = +$('#cD').value; $('#cDv').textContent = d + ' cm';
+  const t = 2 * d / 0.0343; const dd = t * 0.034 / 2;
+  $('#cOut').innerHTML = `回波 Echo HIGH ≈ <b>${Math.round(t)} µs</b> · ${Math.round(t)} × 0.034 ÷ 2 = ${dd.toFixed(2)} → long d = <b>${Math.trunc(dd)}</b> cm`;
+}
+$('#cD').addEventListener('input', calc); calc();
+let cIdx = 0, cImp = false;
+function renderCodeTabs() {
+  $('#cTabs').innerHTML = LESSONS.map((ls, i) => `<button type="button" data-i="${i}" aria-pressed="${i === cIdx}">${ls.id}</button>`).join('');
+  const base = CODE[LESSONS[cIdx].id];
+  $('#cPre').textContent = cImp ? improve(base) : base;
+  $('#cName').textContent = `${LESSONS[cIdx].id}.ino · ${LESSONS[cIdx].t}${cImp ? ' · 改良版' : ''}`;
+}
+$('#cTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cIdx = +b.dataset.i; renderCodeTabs(); } });
+$('#cImp').addEventListener('click', () => { cImp = !cImp; $('#cImp').setAttribute('aria-pressed', String(cImp)); renderCodeTabs(); });
+$('#cCopy').addEventListener('click', () => { try { navigator.clipboard.writeText($('#cPre').textContent); $('#cCopy').textContent = '已複製 Copied'; setTimeout(() => $('#cCopy').textContent = '複製 Copy', 1400); } catch (e) {} });
+const TRY = {
+  '5-0': [['把擋板拉近、拉遠，看序列埠的數字。', 'Move the board and watch the numbers.'], ['切到 1/1000，看藍色聲波出去、紅色回波回來。', 'At 1/1000, watch the blue wave go out and the red echo return.'], ['勾「Echo 線鬆脫」：數字變 0，而且每圈卡 1 秒。', 'Tick “loose Echo”: the reading drops to 0 and each loop stalls a second.']],
+  '5-1': [['擋板放在 9 cm 和 10 cm，差在哪？', 'Compare 9 cm with 10 cm.'], ['把 10 拖成 30，門檻變遠。', 'Drag the 10 to 30.'], ['按「編輯」打開被註解的那行：太近反而不響。', 'Edit and uncomment the next line: too close goes quiet.']],
+  '5-2': [['用「逐行」走一圈，看 if 走進哪一邊。', 'Step through one loop and see which branch runs.'], ['把 <= 改成 <，10 cm 時還會響嗎？', 'Change <= to <: does 10 cm still sound?'], ['移走擋板：沒有東西時 d 是多少？', 'Remove the board: what is d with nothing there?']],
+  '5-3': [['拖動 delay(300) 的 300，聽節奏。', 'Drag the 300 and listen.'], ['勾「Echo 線鬆脫」，比較原版和改良版。', 'Tick “loose Echo” and compare the original with the improved version.'], ['用 1/10 慢動作，看 delay 時程式停在哪一行。', 'At 1/10, see which line the sketch waits on.']],
+  '5-4': [['擋板推到 5 cm：閘門、LED、蜂鳴器一起動。', 'Push the board to 5 cm: gate, LED and buzzer together.'], ['把 write(90) 拖成 180，閘門開更大。', 'Drag write(90) to 180.'], ['+3：用「編輯」加上自己的警示聲，例如開門前嗶三聲。', 'For +3: add your own warning, three beeps before opening, say.']],
+};
+function renderTry() { $('#try').innerHTML = (TRY[LESSONS[L].id] || []).map(t => `<li>${esc(t[0])}<small>${esc(t[1])}</small></li>`).join(''); }
+
+/* fullscreen */
+function setFull(on) {
+  $('#app').classList.toggle('full', on); $('#fullX').hidden = !on; $('#full').setAttribute('aria-pressed', String(on));
+  document.body.style.overflow = on ? 'hidden' : ''; setTimeout(() => S3.resize(), 30);
+}
+$('#full').addEventListener('click', () => setFull(true)); $('#fullX').addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('textarea, input')) return;
+  if (e.key === 'Escape' && $('#app').classList.contains('full')) setFull(false);
+  if (mode === 'build' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const app = $('#app').getBoundingClientRect(); if (app.bottom < 0 || app.top > innerHeight) return; e.preventDefault(); $(e.key === 'ArrowRight' ? '#next' : '#prev').click(); }
+});
+
+/* start */
+const start = () => {
+  S3.init($('#cv'), $('#stage'));
+  S3.stage = $('#stage');
+  new ResizeObserver(() => S3.resize()).observe($('#stage'));
+  go(0, 0, false);
+  renderTry(); setDist(20);
+  requestAnimationFrame(frame);
+};
+const fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+fontsReady.then(start);
+})();
+
+</script>
+</body>
+</html>
