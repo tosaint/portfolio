@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>教室立方衛星 · Classroom CubeSat</title>
+<meta name="description" content="教室立方衛星：用 ESP32-S3、LoRa、18650 電池和捲尺天線組一顆 1U 立方衛星，照實際組裝順序分成 10 步，每一步對照真衛星的做法；組好後發射到真實軌道，趁飛過中壢地面站時把照片傳下來；附 25 張教室實驗卡。A 1U CubeSat built from maker modules in ten steps, each set beside flight practice, flown in a real orbit with a downlink to the Zhongli ground station, with twenty-five classroom lab cards.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Same layout as Work 018: the simulator is the first screen — 3D left, step card right (stacked on phones, 3D pinned on top).
+   The build stage is a print and keeps its paper in dark mode; the orbit stage is night. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 60px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+body.lock { overflow: hidden; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<body>
+
+<header class="top"><div class="wrap">
+  <a href="https://tosaint.com/portfolio/">← tosaint</a>
+  <span>Work 019 · 2026</span>
+</div></header>
+
+<style>
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
+h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+.lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+.lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 12px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+</style>
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 019 · 實作 Making · 2026</p>
+      <h1>教室立方衛星<small>Classroom CubeSat</small></h1>
+    </div>
+    <p class="lede">用買得到的模組組一顆 1U 立方衛星：ESP32-S3、LoRa、18650 電池、捲尺天線。照實際組裝的順序分成 10 步，每一步附檢查點、常見狀況，以及真衛星怎麼做。組好後按「發射」，讓它照真實軌道繞地球，趁飛過中壢地面站的幾分鐘把照片傳下來。<span>A 1U CubeSat built from parts you can buy — ESP32-S3, LoRa, an 18650 cell, a tape-measure antenna — in ten steps in the order a real build needs, each with a check, the usual pitfalls and how a flight satellite does it. Then launch it into a real orbit and get a picture down in the few minutes it spends over the Zhongli ground station.</span></p>
+  </section>
+
+<style>
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: min(calc(100svh - 64px), 860px); min-height: 540px; border: 1px solid var(--rule); background: var(--mat); }
+.stage { position: relative; background: #ebe4d6; overflow: hidden; transition: background .4s; }
+.stage.space { background: #05070b; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.ov { position: absolute; z-index: 3; }
+.tl { left: 10px; top: 10px; } .tr { right: 10px; top: 10px; }
+.seg { display: inline-flex; gap: 1px; background: #c9c5ba; border: 1px solid #c9c5ba; }
+.seg button { border: 0; background: rgba(250,249,245,.94); color: #2b2a27; padding: 6px 12px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; min-height: 34px; }
+.seg button small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .7; margin-left: 4px; }
+.seg button[aria-pressed="true"] { background: #2b2a27; color: #f3f1ec; }
+.cap { left: 12px; bottom: 12px; max-width: min(calc(100% - 24px), 520px); color: #2b2a27; pointer-events: none; }
+.cap b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: #7a746a; }
+.cap span { font: 500 clamp(16px, 1.8vw, 21px)/1.35 var(--serif); letter-spacing: .06em; text-shadow: 0 0 6px #ebe4d6, 0 0 2px #ebe4d6; }
+.stage.space .cap { background: rgba(8,10,16,.82); border-left: 2px solid #ff6b4f; padding: 8px 12px; color: #e8e5de; }
+.stage.space .cap b { color: #8e8a82; }
+.stage.space .cap span { font: 400 14px/1.6 var(--sans); letter-spacing: .02em; text-shadow: none; }
+.lbl { position: absolute; left: 0; top: 0; z-index: 2; font: 400 11px var(--mono); letter-spacing: .06em; white-space: nowrap; pointer-events: none; padding: 2px 7px; background: rgba(8,10,16,.75); color: #e8e5de; }
+.lbl.st { color: #ff8a6f; }
+.panel { border-left: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; background: var(--mat); }
+.pbody { flex: 1; overflow: auto; padding: 20px 22px 24px; }
+.pnav { border-top: 1px solid var(--rule); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mat); }
+.pnav .dots { flex-basis: 100%; order: -1; }
+.btn { border: 1px solid var(--rule); background: none; padding: 0 14px; min-height: 40px; font: 400 12px var(--mono); letter-spacing: .08em; cursor: pointer; color: var(--ink); }
+.btn:hover { border-color: var(--ink-3); }
+.btn.pri { background: var(--ink); color: var(--paper); border-color: var(--ink); flex: 1; }
+.btn.acc { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:disabled { opacity: .35; cursor: default; }
+.num { margin: 0 0 4px; font: 400 11px var(--mono); letter-spacing: .16em; color: var(--ink-3); }
+.card h2 { margin: 0 0 12px; font: 500 22px/1.4 var(--serif); letter-spacing: .06em; }
+.card h2 span { display: block; font: 400 12px var(--mono); letter-spacing: .04em; color: var(--ink-3); margin-top: 2px; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.parts li { border: 1px solid var(--rule); padding: 2px 9px; font-size: 12px; line-height: 1.6; }
+.parts li small { color: var(--ink-3); margin-left: 4px; font-size: 11px; }
+.blk { margin: 0 0 10px; padding: 10px 12px; font-size: 14px; line-height: 1.75; }
+.blk b { display: block; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); margin-bottom: 2px; }
+.blk .e { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+.blk.how { padding-inline: 0; }
+.blk.ok { background: var(--ok-bg); }
+.blk.warn { background: var(--warn-bg); }
+.blk.warn b { color: var(--accent); }
+.blk.real { border-left: 2px solid var(--ink); padding-block: 4px; }
+.dots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+.dots button { border: 1px solid var(--rule); background: none; padding: 0; height: 26px; font: 400 10px var(--mono); color: var(--ink-3); cursor: pointer; }
+.dots button.done { background: var(--rule); color: var(--ink-2); }
+.dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ctl h3 { margin: 18px 0 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.ctl h3:first-child { margin-top: 0; }
+.ctl .seg { display: flex; } .ctl .seg button { flex: 1; min-height: 40px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; color: var(--ink-2); padding: 3px 0; border-bottom: 1px solid var(--rule); }
+.row output { font: 400 12px var(--mono); color: var(--ink); white-space: nowrap; }
+.row output.ok { color: #3f8a55; } .row output.bad { color: var(--accent); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.two .btn { flex: none; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.batt { height: 8px; border: 1px solid var(--rule); margin: 8px 0 4px; }
+.batt i { display: block; height: 100%; background: var(--ink-2); transition: width .3s; }
+.batt i.low { background: var(--accent); }
+#chart { display: block; width: 100%; height: 84px; margin-top: 6px; border: 1px solid var(--rule); background: var(--paper); }
+.ms { list-style: none; margin: 0; padding: 0; }
+.ms li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 13.5px; line-height: 1.55; }
+.ms li::before { content: ""; width: 11px; height: 11px; margin-top: 5px; border: 1px solid var(--ink-3); border-radius: 50%; }
+.ms li.ok::before { background: var(--ink); border-color: var(--ink); }
+.ms li.x::before { border-color: var(--accent); }
+.ms small { display: block; color: var(--ink-3); font-size: 12px; }
+.hint { font-size: 12px; color: var(--ink-3); margin: 10px 0 0; line-height: 1.6; }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #2b2a27; background: #2b2a27; color: #f3f1ec; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.fullx small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .75; margin-left: 5px; }
+.app.full .tr #full { display: none; }
+@media (max-height: 520px) and (pointer: coarse) { .pnav .dots { flex-basis: auto; flex: 1; order: 0; } .pnav .btn.pri { flex: none; } }
+.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; background: var(--mat); }
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
+  .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .panel { border-left: 0; display: block; }
+  .pbody { overflow: visible; padding: 18px 16px 20px; }
+  .pnav { position: sticky; bottom: 0; z-index: 4; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 50fr) minmax(0, 50fr); }
+  .app.full .pnav { position: static; }
+  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+  .app.full .panel { display: flex; min-height: 0; }
+  .app.full .pbody { overflow: auto; }
+  .seg button { padding: 5px 9px; }
+  .stage.space .cap span { font-size: 13px; }
+  .ov.seg button small { display: none; }
+  .ov.seg button { padding: 5px 10px; }
+}
+.levels { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.levels li { display: grid; grid-template-columns: 3.2em minmax(0, 13em) minmax(0, 1fr); gap: 4px 18px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.levels .n { font: 400 12px var(--mono); color: var(--ink-3); padding-top: 3px; }
+.levels .t { font: 500 16px/1.5 var(--serif); letter-spacing: .04em; }
+.levels .t small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); }
+.levels .r { font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.levels .r small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+@media (max-width: 860px) { .levels li { grid-template-columns: 2.6em minmax(0, 1fr); } .levels .r { grid-column: 2; } }
+
+.labbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.unit { margin: 26px 0 6px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.unit b { font: 500 16px var(--serif); letter-spacing: .06em; text-transform: none; color: var(--ink); margin-right: 8px; }
+details.lab { border-top: 1px solid var(--rule); }
+details.lab:last-of-type { border-bottom: 1px solid var(--rule); }
+details.lab summary { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 4px 18px; align-items: baseline; padding: 12px 0; cursor: pointer; list-style: none; }
+details.lab summary::-webkit-details-marker { display: none; }
+details.lab summary::after { content: "+"; font: 400 16px var(--mono); color: var(--ink-3); }
+details.lab[open] summary::after { content: "−"; }
+details.lab .n { font: 400 12px var(--mono); color: var(--accent); }
+details.lab .t { font: 500 16px/1.5 var(--serif); letter-spacing: .04em; }
+details.lab .t small { font: 400 11.5px var(--mono); color: var(--ink-3); margin-left: 10px; letter-spacing: .02em; }
+.lb { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 0 18px; padding: 0 0 18px; }
+.lb > div { grid-column: 2; }
+.lb .idea { margin: 0 0 10px; font-size: 15px; color: var(--ink); }
+.lb dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.lb dt { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); padding-top: 3px; }
+.lb dd { margin: 0; }
+.lb ol { margin: 0; padding-left: 1.3em; }
+.lb .q { background: var(--ok-bg); padding: 6px 10px; }
+.lb .go { margin-top: 12px; min-height: 36px; }
+.rec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+.rec i { height: 26px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+@media (max-width: 860px) { details.lab summary { grid-template-columns: 2.6em minmax(0, 1fr) auto; } details.lab .t small { display: block; margin: 0; } .lb { grid-template-columns: 2.6em minmax(0, 1fr); } .lb dl { grid-template-columns: 1fr; gap: 0; } .lb dt { padding-top: 8px; } }
+.rec { display: none; }
+@media print {
+  body.printlabs > *:not(main), body.printlabs main > *:not(#labs), body.printlabs .labbar, body.printlabs .lb .go, body.printlabs #labs .sechead .prose p.e { display: none !important; }
+  body.printlabs { background: #fff; color: #000; font-size: 11pt; }
+  body.printlabs #labs { border: 0; margin: 0; padding: 0; }
+  body.printlabs details.lab { break-inside: avoid; }
+  body.printlabs .rec { display: grid; }
+  body.printlabs details.lab summary::after { content: ""; }
+}
+</style>
+  <section class="app" id="app" aria-label="模擬器 Simulator">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="3D 立方衛星"></canvas>
+      <div class="ov tl seg" role="group" aria-label="模式">
+        <button type="button" data-view="asm" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-view="orb" aria-pressed="false">軌道<small>Orbit</small></button>
+      </div>
+      <div class="ov tr seg">
+        <button type="button" id="xray" aria-pressed="false">透視<small>X-ray</small></button><button type="button" id="exp" aria-pressed="false">分解<small>Explode</small></button><button type="button" id="follow" aria-pressed="false" hidden>跟隨<small>Follow</small></button><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button>
+      </div>
+      <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
+      <div class="ov cap" id="cap"><b id="capn">01 / 10</b><span id="capt"></span></div>
+      <div class="lbl st" id="lSt" hidden>中壢地面站 ZHONGLI GS</div>
+      <div class="lbl" id="lSat" hidden>衛星 ×50</div>
+    </div>
+    <div class="panel">
+      <div class="pbody">
+        <article class="card" id="pAsm">
+          <p class="num" id="sn">STEP 01 / 10</p>
+          <h2 id="st"></h2>
+          <ul class="parts" id="sp"></ul>
+          <div class="blk how"><b>做法 · HOW</b><span id="sd"></span></div>
+          <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
+          <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
+          <div class="blk real"><b>真衛星 · FLIGHT</b><span id="sr"></span></div>
+        </article>
+        <div class="ctl" id="pOrb" hidden>
+          <h3>操作 · Commands</h3>
+          <div class="two"><button type="button" class="btn acc" id="bShot">拍照 Shoot</button><button type="button" class="btn acc" id="bTx">下傳 Downlink</button></div>
+          <div class="two" style="margin-top:6px"><button type="button" class="btn" id="ffTw">到台灣上空 To Taiwan</button><button type="button" class="btn" id="ffSt">到地面站 To station</button></div>
+          <h3>時間 · Time</h3>
+          <div class="seg" id="warp"><button type="button" data-w="1" aria-pressed="false">×1</button><button type="button" data-w="60" aria-pressed="false">×60</button><button type="button" data-w="300" aria-pressed="true">×300</button><button type="button" data-w="1000" aria-pressed="false">×1000</button><button type="button" id="pause" aria-pressed="false">暫停</button></div>
+          <h3>電池 · Battery <output id="rB" style="float:right;font:400 12px var(--mono);letter-spacing:0;text-transform:none;color:var(--ink)">—</output></h3>
+          <div class="batt"><i id="bB"></i></div>
+          <canvas id="chart" aria-label="電量曲線，灰底為地影"></canvas>
+          <h3>遙測 · Telemetry</h3>
+          <div class="row"><span>任務時間 Mission time</span><output id="rT">—</output></div>
+          <div class="row"><span>高度・週期 Altitude, period</span><output id="rA">—</output></div>
+          <div class="row"><span>星下點 Sub-satellite point</span><output id="rSub">—</output></div>
+          <div class="row"><span>光照 Light</span><output id="rSun">—</output></div>
+          <div class="row"><span>地面站仰角 Station elevation</span><output id="rEl">—</output></div>
+          <div class="row"><span>距台灣 From Taiwan</span><output id="rTw">—</output></div>
+          <div class="row"><span>發電／耗電 Power in / out</span><output id="rP">—</output></div>
+          <div class="row"><span>天線 Antenna</span><output id="rD">—</output></div>
+          <div class="row"><span>照片／已下傳 Pictures / down</span><output id="rPh">—</output></div>
+          <h3>任務 · Missions</h3>
+          <ol class="ms" id="ms"></ol>
+          <h3>軌道 · Orbit</h3>
+          <div class="seg" id="oseg"><button type="button" data-o="iss" aria-pressed="true">國際太空站<small>420 km 51.6°</small></button><button type="button" data-o="sso" aria-pressed="false">太陽同步<small>550 km 97.6°</small></button></div>
+          <p class="hint">換軌道會重新發射。橘圈是台灣的拍照範圍，黃線是星下點軌跡，衛星放大 50 倍顯示。<br>Changing orbit relaunches. The orange ring is the Taiwan imaging zone, the yellow line the ground track; the satellite is drawn 50× larger.</p>
+        </div>
+      </div>
+      <div class="pnav" id="pnav">
+        <button type="button" class="btn" id="prev" aria-label="上一步">←</button>
+        <div class="dots" id="dots" aria-label="步驟"></div>
+        <button type="button" class="btn pri" id="next">下一步 Next →</button>
+      </div>
+    </div>
+  </section>
+
+<style>
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+.order { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.order li { border-bottom: 1px solid var(--rule); }
+.order button { width: 100%; display: grid; grid-template-columns: 3.2em minmax(0, 13em) minmax(0, 1fr); gap: 4px 18px; text-align: left; background: none; border: 0; padding: 14px 0; cursor: pointer; color: var(--ink); }
+.order button:hover .t { color: var(--accent); }
+.order .n { font: 400 12px var(--mono); color: var(--ink-3); padding-top: 3px; }
+.order .t { font: 500 16px/1.5 var(--serif); letter-spacing: .04em; }
+.order .t small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+.order .r { font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.order .r small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+td.p { font: 400 13px var(--mono); white-space: nowrap; color: var(--accent); }
+td small { display: block; color: var(--ink-3); font-size: 12px; }
+details.code { border: 1px solid var(--rule); background: var(--mat); }
+details.code summary { padding: 12px 16px; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .08em; display: flex; justify-content: space-between; align-items: center; list-style: none; }
+details.code summary::-webkit-details-marker { display: none; }
+details.code summary::after { content: "+"; font-size: 16px; color: var(--ink-3); }
+details.code[open] summary::after { content: "−"; }
+details.code .bar { display: flex; justify-content: flex-end; padding: 0 12px 8px; }
+details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); overflow-x: auto; font: 400 12.5px/1.6 var(--mono); max-height: 560px; }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding: 40px 0 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); font-size: 13px; color: var(--ink-2); }
+footer.src h2 { margin: 0 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+footer.src p { margin: 0 0 1em; }
+@media (max-width: 860px) {
+  .sechead { grid-template-columns: 1fr; }
+  .order button { grid-template-columns: 2.6em minmax(0, 1fr); }
+  .order .r { grid-column: 2; }
+  footer.src { grid-template-columns: 1fr; }
+  table { font-size: 13px; }
+}
+</style>
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>01 · Why</small>為什麼做</h2>
+      <div class="prose">
+        <p>真正的立方衛星買不起，也上不了太空，但它的結構一點都不神祕：框架、相機、姿態控制、電池、電源、主控、通訊、天線、太陽能板，九個子系統一層層疊進 10 公分的方盒。這些子系統在創客零件裡都找得到對應的模組。</p>
+        <p class="e">A flight CubeSat is out of reach, but its anatomy is no mystery: structure, camera, attitude control, battery, power, computer, radio, antenna and solar panels, stacked into a 10 cm box. Every one of them has a counterpart among maker modules.</p>
+        <p>這件作品先在網頁上用這些模組組一次，確認放得下、電夠用、接線不衝突，再動手做實體。每一步旁邊都對照真衛星的做法，讓學生知道教室版省略了什麼。最後的軌道模擬保留真衛星的限制：只有日照時能發電，只有飛過地面站的幾分鐘能通訊。</p>
+        <p class="e">Here the modules go together on screen first — does it fit, is there enough power, do the pins clash — before anyone builds the real one. Each step sits beside the flight practice, so students see what the classroom version leaves out. The orbit keeps the flight limits: power only in sunlight, radio only in the minutes over the ground station.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>02 · Build order</small>安裝順序</h2>
+      <div class="prose">
+        <p>由下往上疊：相機在最底層朝向地面，最重的電池放中間，通訊板靠近頂部的天線。太陽能板一封上就碰不到內部，所以排在最後，前面每一層都要先測好。點任一步回到上方的模擬器。</p>
+        <p class="e">The stack builds upward: the camera at the bottom facing the ground, the heavy cell in the middle, the radio near the antenna on top. Once the panels go on the inside is closed, so they come last and every layer is tested first. Tap a step to open it in the simulator above.</p>
+      </div>
+    </div>
+    <ol class="order" id="order"></ol>
+  </section>
+
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>03 · Wiring</small>接線表</h2>
+      <div class="prose">
+        <p>主控是 Arduino Nano ESP32。I2C（A4、A5）掛兩個感測器，UART（D0、D1）接相機，SPI（D10 到 D13）接 LoRa。Nano ESP32 沒有 5 V 輸入腳，VIN 建議 6 到 21 V，所以電池先升壓到 7 V 再接 VIN；另一路升到 5 V 給相機板和馬達。所有 GND 接在一起。</p>
+        <p class="e">The flight computer is an Arduino Nano ESP32. I2C (A4, A5) carries two sensors, UART (D0, D1) the camera, SPI (D10 to D13) the LoRa radio. The Nano ESP32 has no 5 V input and wants 6 to 21 V on VIN, so the cell is boosted to 7 V for VIN and separately to 5 V for the camera board and the motor driver. Every GND is joined.</p>
+      </div>
+    </div>
+    <table><thead><tr><th>元件 Part</th><th>腳位 Pin</th><th>接到 To</th></tr></thead><tbody>
+      <tr><td>INA219 電流感測<small>Current sensor · 0x40</small></td><td class="p">SDA · SCL</td><td>A4 · A5</td></tr>
+      <tr><td>ICM-20948 九軸<small>9-axis IMU · 0x68 / 0x69</small></td><td class="p">SDA · SCL</td><td>A4 · A5（共用 shared）</td></tr>
+      <tr><td>XIAO ESP32S3 Sense<small>Camera payload · Serial0</small></td><td class="p">D6 TX · D7 RX · 5V</td><td>D0 RX · D1 TX · 5 V 升壓</td></tr>
+      <tr><td>SX1262 LoRa</td><td class="p">SCK · MISO · MOSI · NSS</td><td>D13 · D12 · D11 · D10</td></tr>
+      <tr><td>SX1262 LoRa<small>Control</small></td><td class="p">RESET · BUSY · DIO1</td><td>D9 · D8 · D7</td></tr>
+      <tr><td>DRV8833 A<small>Reaction wheel</small></td><td class="p">AIN1 · AIN2</td><td>D5 · D6</td></tr>
+      <tr><td>DRV8833 B<small>Magnetorquer coil</small></td><td class="p">BIN1 · BIN2</td><td>D3 · D4</td></tr>
+      <tr><td>MOSFET<small>Burn wire</small></td><td class="p">Gate</td><td>D2</td></tr>
+      <tr><td>光敏電阻 ×4<small>Sun sensors, 10 kΩ dividers</small></td><td class="p">+X · −X · +Y · −Y</td><td>A0 · A1 · A2 · A3</td></tr>
+      <tr><td>MT3608 A<small>Boost</small></td><td class="p">OUT 7.0 V</td><td>Nano ESP32 VIN</td></tr>
+      <tr><td>MT3608 B<small>Boost</small></td><td class="p">OUT 5.0 V</td><td>XIAO 5V · DRV8833 VM</td></tr>
+      <tr><td>電池路徑<small>Battery path</small></td><td class="p">18650 +</td><td>微動開關 NC → INA219 VIN+ → VIN− → MT3608 ×2</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>04 · Classroom vs flight</small>教室版與真衛星</h2>
+      <div class="prose">
+        <p>子系統一一對應，差別在材料、可靠度與法規。教室版可以拆開重來，真衛星發射後就只能靠遙測判斷哪裡壞了。</p>
+        <p class="e">The subsystems match one to one; the differences are materials, reliability and regulation. The classroom version can come apart and go again — a flight satellite, once launched, is known only through its telemetry.</p>
+      </div>
+    </div>
+    <table><thead><tr><th>子系統 Subsystem</th><th>教室版 Classroom</th><th>真衛星 Flight</th></tr></thead><tbody>
+      <tr><td>結構 Structure</td><td>PETG 列印框架</td><td>硬陽極處理鋁合金導軌</td></tr>
+      <tr><td>相機 Camera</td><td>XIAO ESP32S3 Sense</td><td>獨立光學酬載與影像處理器</td></tr>
+      <tr><td>姿態 Attitude</td><td>一顆飛輪控制一軸，自繞線圈</td><td>三軸反作用輪、磁力矩器、星追蹤儀</td></tr>
+      <tr><td>電池 Battery</td><td>一顆 18650</td><td>多顆電芯組成的電池組，附加熱片</td></tr>
+      <tr><td>電源 Power</td><td>CN3791、INA219、MT3608</td><td>整合式 EPS，多路穩壓與遙測</td></tr>
+      <tr><td>主控 Computer</td><td>Arduino Nano ESP32</td><td>具看門狗與抗輻射設計的飛行電腦</td></tr>
+      <tr><td>通訊 Radio</td><td>LoRa 920–925 MHz，教室內距離</td><td>UHF 約 435–438 MHz，需國際協調頻率</td></tr>
+      <tr><td>天線 Antenna</td><td>捲尺偶極，每段約 8 cm</td><td>捲尺式鋼片，每段約 17 cm</td></tr>
+      <tr><td>太陽能 Solar</td><td>6 V 滴膠小板</td><td>三接面砷化鎵電池，效率約三成</td></tr>
+      <tr><td>地面站 Ground</td><td>Heltec LoRa 32 V3 ＋ 筆電</td><td>追蹤天線與無線電，排程過境</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="sec" id="labs">
+    <div class="sechead">
+      <h2><small>05 · Classroom labs</small>教室實驗卡</h2>
+      <div class="prose">
+        <p>第一學期的 25 個實驗，全部用教室版衛星本來就有的零件，或只需要模擬器和計算機。照子系統排成七個單元，每張卡只練一個概念：目的、器材、步驟、記錄，再用一個問題接回太空。點「看模擬器」會跳到對應的組裝步驟或軌道畫面。</p>
+        <p class="e">Twenty-five labs for the first semester, using only the classroom satellite’s own parts, the simulator or a calculator. Seven units follow the subsystems; each card trains one idea — aim, kit, steps, record — and ends with a question that leads back to orbit. “Open in simulator” jumps to the matching build step or the orbit view.</p>
+      </div>
+    </div>
+    <div class="labbar"><button type="button" class="btn" id="labOpen">全部展開 Expand all</button><button type="button" class="btn" id="labPrint">列印實驗卡 Print</button></div>
+    <div id="labList"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>06 · Next</small>接下來</h2>
+      <div class="prose">
+        <p>這是第一期。接下來會把真實的天空接進來。</p>
+        <p class="e">This is the first stage. Next, the real sky comes in.</p>
+      </div>
+    </div>
+    <ol class="levels">
+      <li><span class="n">A</span><span class="t">真實天空<small>Real sky</small></span><span class="r">每天自動抓一次衛星軌道資料（TLE），在同一顆地球上畫出國際太空站和在軌立方衛星此刻的位置，並倒數下一次飛過中壢的時間。<small>Daily orbital elements (TLE) put the ISS and CubeSats now in orbit on the same globe, with a countdown to their next pass over Zhongli.</small></span></li>
+      <li><span class="n">B</span><span class="t">收到真訊號<small>Real signals</small></span><span class="r">用同一類 ESP32 加 433 MHz LoRa 模組架 TinyGS 地面站，接收在軌 LoRa 衛星的遙測，資料同步到全球網路。<small>A TinyGS station on the same kind of ESP32, with a 433 MHz LoRa radio, receives telemetry from LoRa satellites in orbit and shares it with the worldwide network.</small></span></li>
+      <li><span class="n">C</span><span class="t">數位孿生<small>Digital twin</small></span><span class="r">實體教室衛星的電量與姿態經 LoRa 送到地面站，再用 Web Serial 進網頁，驅動這裡的 3D 衛星；拿到窗邊曬太陽，網頁上的電量就會上升。<small>The real classroom satellite sends its battery and attitude over LoRa to the ground station and through Web Serial into this page, driving the 3D model — take it to a sunny window and the charge here rises.</small></span></li>
+    </ol>
+  </section>
+
+  <footer class="src">
+    <div>
+      <h2>Note · 說明</h2>
+      <p>軌道為圓軌道，不計大氣阻力與進動；發電、耗電、傳輸速率都經過簡化。海岸線是粗略示意。零件尺寸依常見規格估計，各廠牌可能不同。</p>
+      <p>The orbit is circular, without drag or precession; power and data rates are simplified. Coastlines are approximate. Part sizes follow common specifications and vary between makers.</p>
+    </div>
+    <div>
+      <h2>Safety · 安全</h2>
+      <p>LoRa 模組請選有台灣認證的產品，並依規定設定頻率與發射功率。鋰電池不可短路；電熱絲通電時非常燙，要限制通電時間。</p>
+      <p>Use LoRa modules certified for Taiwan, within the permitted band and power. Never short a lithium cell; the burn wire gets very hot, so limit its on-time.</p>
+    </div>
+    <div>
+      <h2>Reference · 參考</h2>
+      <p>Cal Poly <a href="https://www.cubesat.org/">CubeSat Design Specification</a>；<a href="https://docs.arduino.cc/hardware/nano-esp32/">Arduino Nano ESP32</a>；Seeed <a href="https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/">XIAO ESP32S3 Sense</a>；<a href="https://tinygs.com/">TinyGS</a>。</p>
+    </div>
+    <div>
+      <h2>Credit · 製作</h2>
+      <p>余致賢 ChihHsien Yu · 2026</p>
+    </div>
+  </footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const STEPS = [
+ { id: 'frame', zh: '3D 列印框架', en: '3D-printed structure',
+   parts: [['1U 框架', 'PETG 列印'], ['M3 螺桿 ×4', '加銅柱'], ['微動開關 ×2', '分離開關']],
+   how: ['用 PETG 印出四根導軌和上下端框，鎖成 100 × 100 × 113.5 mm 的 1U 外型。兩個微動開關裝在底部導軌的腳上，串在電池正極線上。', 'Print the rails and end frames in PETG and bolt them into the 1U outline, 100 × 100 × 113.5 mm. Two microswitches sit in the bottom rail feet, in series with the battery’s positive lead.'],
+   ok: ['用游標卡尺量外型和導軌寬度（8.5 mm）。按住微動開關時，量不到電池電壓；放開才有電。', 'Measure the outline and the 8.5 mm rails with calipers. With the switches held down there is no battery voltage; release them and it appears.'],
+   warn: ['PLA 在車內或陽光下約 60 °C 就會軟化變形，改用 PETG。微動開關要接 NC（常閉）腳，接錯會變成「放進彈射器才開機」。', 'PLA softens around 60 °C in a car or in the sun — use PETG. Wire the switches through their NC contacts, or the satellite only switches on inside the deployer.'],
+   real: ['真衛星的導軌是硬陽極處理的鋁合金，誤差只容許零點幾公釐；分離開關是規範要求的，衛星在彈射器裡必須全機斷電。', 'Flight rails are hard-anodised aluminium held to a fraction of a millimetre, and deployment switches are required: the satellite must be fully off inside the deployer.'] },
+ { id: 'cam', zh: '相機酬載', en: 'Camera payload',
+   parts: [['XIAO ESP32S3 Sense', '相機＋microSD'], ['列印鏡頭座'], ['杜邦線 ×4', 'UART']],
+   how: ['把 XIAO ESP32S3 Sense 固定在最底層的列印座上，鏡頭穿過底板的孔朝下。它自己就是一台小電腦：拍照、存進 microSD，再用 UART 把照片交給主控。', 'Fix the XIAO ESP32S3 Sense to the printed mount in the bottom layer, lens down through the hole. It is a small computer in itself: it takes the picture, saves it to microSD and hands it to the flight computer over UART.'],
+   ok: ['裝進框架之前，先用 USB 上傳 CameraWebServer 範例，用手機連上它的 Wi-Fi 看得到即時畫面。', 'Before it goes in, upload the CameraWebServer example over USB and check the live view on a phone.'],
+   warn: ['Arduino IDE 要開啟 OPI PSRAM，否則相機初始化會失敗。相機排線很脆，壓扣要壓到底。', 'Turn on OPI PSRAM in the Arduino IDE or the camera fails to start. The camera ribbon is fragile; seat its latch fully.'],
+   real: ['真衛星的相機是獨立的酬載，有自己的處理器，和主控之間用匯流排溝通，分工跟這裡一樣。', 'A flight camera is its own payload with its own processor, talking to the flight computer over a bus — the same split as here.'] },
+ { id: 'adcs', zh: '姿態感測與控制', en: 'Attitude sensing and control',
+   parts: [['ICM-20948', '九軸感測器'], ['N20 馬達＋黃銅飛輪'], ['DRV8833', '馬達驅動'], ['磁力矩線圈', '漆包線繞 M4 螺絲']],
+   how: ['九軸感測器量轉速、加速度和磁場方向。一顆馬達帶動飛輪當反作用輪，只控制一個軸（偏航）。DRV8833 一路驅動飛輪，另一路驅動自繞的磁力矩線圈。', 'The nine-axis sensor reads rotation, acceleration and the magnetic field. One motor spins a flywheel as a reaction wheel for a single axis, yaw. The DRV8833 drives the wheel on one channel and the home-wound magnetorquer coil on the other.'],
+   ok: ['用一條細線把衛星吊起來，讓飛輪加速：機身會往反方向轉。線圈通電時，旁邊的指南針會偏。', 'Hang the satellite on a thread and spin up the wheel: the body turns the other way. Energise the coil and a nearby compass swings.'],
+   warn: ['磁力計離馬達和線圈太近，量到的是它們而不是地球磁場，盡量拉開距離。飛輪要平衡，不然整顆衛星會抖。馬達選高轉速、低減速比的。', 'Too close to the motor and coil, the magnetometer reads them instead of the Earth — keep them apart. Balance the flywheel or the whole satellite shakes. Choose a fast, low-ratio motor.'],
+   real: ['真衛星用三顆反作用輪控制三個軸，磁力矩器負責幫輪子「卸載」累積的轉速，再用星追蹤儀精確定向。', 'Flight attitude control uses three wheels for three axes, magnetorquers to dump the momentum the wheels build up, and star trackers for precise pointing.'] },
+ { id: 'bat', zh: '電池', en: 'Battery',
+   parts: [['18650 鋰電池', '附保護板'], ['18650 電池座'], ['束帶 ×2']],
+   how: ['一顆附保護板的 18650，約 3.7 V、十幾瓦時（依容量），裝進電池座，用束帶固定在洞洞板上。它是最重的零件，放在中間讓重心靠近中心。', 'One protected 18650 cell, about 3.7 V and a little over ten watt-hours depending on capacity, in a holder strapped to the board. It is the heaviest part, so it sits mid-stack to keep the centre of mass central.'],
+   ok: ['裝上前量電壓在 3.0 到 4.2 V 之間。整疊拿起來用力搖，電池不會鬆動。', 'Before fitting, the cell reads between 3.0 and 4.2 V. Shake the stack hard and nothing moves.'],
+   warn: ['買有保護板的電池，正負極絕對不能短路。若要兩顆並聯，先把電壓調到一樣再接。', 'Buy protected cells and never short the terminals. If you parallel two, match their voltages first.'],
+   real: ['真衛星的電池組附加熱片：地影區很冷，鋰電池低於 0 °C 不能充電。', 'Flight packs carry heaters, because eclipse is cold and lithium cells must not charge below 0 °C.'] },
+ { id: 'eps', zh: '電源板', en: 'Power board (EPS)',
+   parts: [['CN3791', 'MPPT 太陽能充電'], ['INA219', '電流電壓感測'], ['MT3608 ×2', '升壓模組']],
+   how: ['太陽能板接 CN3791，它追蹤最大功率點並替電池充電。電池輸出經過分離開關和 INA219，再分成兩路升壓：7 V 給 Nano ESP32 的 VIN，5 V 給相機板和馬達。', 'The panels feed the CN3791, which tracks the maximum power point and charges the cell. The battery output runs through the deployment switches and the INA219, then splits into two boosts: 7 V for the Nano ESP32’s VIN, 5 V for the camera board and the motors.'],
+   ok: ['接任何板子之前，先用三用電表把兩個 MT3608 分別調到 7.0 V 和 5.0 V。', 'Before anything is connected, set the two MT3608s to 7.0 V and 5.0 V with a multimeter.'],
+   warn: ['MT3608 出廠的輸出電壓不一定，沒調就接上可能燒掉板子。Nano ESP32 的 VIN 建議 6 到 21 V，接 5 V 不夠，它也沒有 5 V 輸入腳。', 'An MT3608 can leave the box at any voltage — connect it untrimmed and it can kill a board. The Nano ESP32 wants 6 to 21 V on VIN; 5 V is too little, and it has no 5 V input pin.'],
+   real: ['真衛星的電源板同樣做 MPPT、電池保護和多路穩壓，還把每一路的電壓電流當作遙測傳回地面。', 'A flight EPS does the same MPPT, battery protection and multiple rails, and reports every rail’s voltage and current as telemetry.'] },
+ { id: 'obc', zh: '主控板', en: 'Flight computer',
+   parts: [['Arduino Nano ESP32'], ['母排針 ×2']],
+   how: ['Nano ESP32 插在洞洞板的母排針上，方便拆下來更新程式。它用 I2C 讀 INA219 和九軸感測器，用 UART 跟相機溝通，用 SPI 控制 LoRa，並決定什麼時候展開天線、什麼時候拍照。', 'The Nano ESP32 sits in female headers so it can come out for reprogramming. It reads the INA219 and the IMU over I2C, talks to the camera over UART and to the LoRa radio over SPI, and decides when to deploy the antenna and when to shoot.'],
+   ok: ['跑 I2C 掃描程式，要看到 0x40（INA219）和 0x68 或 0x69（ICM-20948）。', 'An I2C scan shows 0x40 (INA219) and 0x68 or 0x69 (ICM-20948).'],
+   warn: ['所有 GND 要接在一起。ESP32-S3 的腳位只能接 3.3 V 訊號，不能直接接 5 V。', 'Join every GND. ESP32-S3 pins take 3.3 V signals only, never 5 V.'],
+   real: ['真衛星的主控有看門狗、備援記憶體，也要防輻射造成的位元翻轉。', 'Flight computers add watchdogs, redundant memory and protection against radiation bit-flips.'] },
+ { id: 'lora', zh: 'LoRa 通訊', en: 'LoRa radio',
+   parts: [['SX1262 LoRa', '915 MHz 版'], ['u.FL 轉接線']],
+   how: ['LoRa 模組接在 SPI 上，設定在台灣可用的 920 到 925 MHz。它每秒只傳得了幾千個位元，所以一張照片要切成很多小封包，每包編號，掉了再補傳。', 'The LoRa module sits on SPI, set inside Taiwan’s 920 to 925 MHz band. It carries only a few thousand bits a second, so a picture goes out as many small numbered packets, with lost ones sent again.'],
+   ok: ['先在教室兩端互傳，地面站看得到 RSSI 和 SNR，封包序號連續。', 'Send packets across the classroom first: the ground station shows RSSI and SNR, and the sequence numbers run without gaps.'],
+   warn: ['沒接天線不要發射，可能燒壞射頻端。模組要選有台灣認證的，發射功率依規定設定。', 'Never transmit without an antenna — it can damage the radio. Choose a module certified for Taiwan and keep the power within the rules.'],
+   real: ['真衛星多用業餘無線電 UHF 頻段，約 435 到 438 MHz，發射前要經過國際協調頻率。', 'Flight CubeSats mostly use the amateur UHF band, about 435 to 438 MHz, with frequencies coordinated internationally before launch.'] },
+ { id: 'ant', zh: '捲尺天線與燒斷機構', en: 'Tape-measure antenna and burn wire',
+   parts: [['捲尺', '剪兩段，各約 8 cm'], ['釣魚線'], ['鎳鉻電熱絲'], ['MOSFET 模組']],
+   how: ['兩段捲尺鋼片組成偶極天線，920 MHz 的四分之一波長約 8 公分。發射前把鋼片往下折、貼住側面，用釣魚線綁住；入軌 30 分鐘後，主控讓 MOSFET 導通幾秒，電熱絲燒斷釣魚線，捲尺自己彈直。', 'Two tape-measure blades form a dipole; a quarter wave at 920 MHz is about 8 cm. Before launch the blades fold down against the sides, tied with fishing line. Thirty minutes after deployment the flight computer switches the MOSFET on for a few seconds, the heater wire melts the line and the blades spring straight.'],
+   ok: ['量好再剪。用三用電表確認兩片鋼片之間不導通，中間不能短路。', 'Measure before cutting. Check with a meter that the two blades are not shorted together.'],
+   warn: ['電熱絲通電後非常燙，要限制通電時間並遠離列印框架。捲尺剪開的邊很利，要磨圓、貼膠帶。', 'The heater wire gets very hot — limit its on-time and keep it off the printed frame. Cut tape edges are sharp; round them and tape them.'],
+   real: ['真衛星的 UHF 天線也是捲尺式鋼片，每段約 17 公分（435 MHz 的四分之一波長），收在天線模組裡用尼龍線綁住，同樣靠燒斷釋放。', 'Flight UHF antennas are tape-spring blades too, about 17 cm each (a quarter wave at 435 MHz), stowed in a module, tied with nylon line and released the same way.'] },
+ { id: 'sp', zh: '太陽能板與太陽感測器', en: 'Solar panels and sun sensors',
+   parts: [['6 V 滴膠太陽能板 ×4', '邊長約 8 cm'], ['蕭特基二極體 ×4'], ['光敏電阻 ×4', '＋10 kΩ']],
+   how: ['四面各貼一片太陽能板，每片串一顆蕭特基二極體後並聯到 CN3791。每面再放一顆光敏電阻，和 10 kΩ 電阻組成分壓，接到主控的 A0 到 A3：哪一面最亮，太陽就在那個方向。', 'A panel on each side, each through a Schottky diode, all in parallel into the CN3791. A photoresistor on each face, in a divider with 10 kΩ, goes to A0 to A3: the brightest face points at the sun.'],
+   ok: ['拿到陽光下，INA219 讀到正的充電電流。用手電筒輪流照四面，A0 到 A3 的讀值跟著變。', 'In sunlight the INA219 shows charging current. Shine a torch on each face in turn and A0 to A3 follow.'],
+   warn: ['沒有二極體，照不到光的板子會反過來吃掉別片的電。面板封上後內部就碰不到，所以前面每一步都要先測好。', 'Without diodes a shaded panel drains the lit ones. Once the panels are on, the inside is closed — test every earlier step first.'],
+   real: ['真衛星用三接面砷化鎵電池，效率約三成，太陽感測器同樣裝在面板上。', 'Flight panels use triple-junction gallium arsenide cells at about 30 % efficiency, with sun sensors on the panels too.'] },
+ { id: 'gs', zh: '地面站', en: 'Ground station',
+   parts: [['Heltec WiFi LoRa 32 V3'], ['915 MHz 天線'], ['筆電', 'Chrome，Web Serial']],
+   how: ['地面站是另一塊 ESP32-S3 加 LoRa，頻率和展頻係數要跟衛星一樣。它把收到的封包從 USB 送進筆電，網頁用 Web Serial 讀出來，畫成電量、姿態和照片。', 'The ground station is another ESP32-S3 with LoRa, set to the satellite’s frequency and spreading factor. It passes each packet to the laptop over USB, and a web page reads it through Web Serial and draws battery, attitude and pictures.'],
+   ok: ['衛星放在教室另一頭，地面站每隔幾秒收到一包遙測，OLED 上看得到 RSSI。', 'With the satellite across the room, a telemetry packet arrives every few seconds and the OLED shows its RSSI.'],
+   warn: ['頻率、頻寬、展頻係數、同步字只要有一個不同就收不到。Web Serial 只能在桌面版 Chrome 或 Edge 使用。', 'One mismatch in frequency, bandwidth, spreading factor or sync word and nothing arrives. Web Serial works only in desktop Chrome or Edge.'],
+   real: ['真衛星一天只飛過同一個地面站幾次，每次幾分鐘，下傳要排程、搶時間。按「發射」到軌道上試試。', 'A real satellite passes one ground station only a few times a day, minutes at a time, so downlinks are scheduled and rushed. Press Launch and try it in orbit.'] }
+];
+const UNITS = [['結構與發射', 'Structure and launch'], ['展開', 'Deployment'], ['電源', 'Power'], ['姿態', 'Attitude'], ['主控與通訊', 'Computer and radio'], ['酬載', 'Payload'], ['軌道與天空', 'Orbit and sky']];
+const LABS = [
+ { u: 0, zh: '外型與導軌公差', en: 'Outline and rails', idea: '尺寸標準化，衛星才裝得進同一種彈射器。', kit: '游標卡尺、列印好的 1U 框架', steps: ['量外型的長、寬、高。', '量四根導軌的寬度和兩端腳的長度。', '和規格 100 × 100 × 113.5 mm 比較，算出誤差。'], rec: '量測值、規格值、誤差（mm）', think: '差 1 mm 會發生什麼事？為什麼列印件常常偏大？', go: 1 },
+ { u: 0, zh: '重心量測', en: 'Centre of mass', idea: '重心偏離中心，衛星彈出時會翻滾。', kit: '組好的衛星、細線、手機', steps: ['從一個角用細線吊起來，拍照，沿細線畫一條垂直線。', '換一個角再吊一次、再畫一條。', '兩條線的交點就是重心，量它離幾何中心多遠。'], rec: '兩張照片、重心偏移量（mm）', think: '哪個零件最影響重心？要怎麼調整位置？', go: 4 },
+ { u: 0, zh: '分離開關', en: 'Deployment switches', idea: '衛星在彈射器裡必須全機斷電。', kit: '衛星、三用電表', steps: ['電表接在電源板的輸入端。', '兩個微動開關都按住，量電壓。', '放開一個、兩個都放開，各量一次。', '改接到 NO 腳再做一次，比較差異。'], rec: '四種狀態的電壓表格', think: '為什麼要兩個開關串聯，而不是一個？', go: 1 },
+ { u: 1, zh: '30 分鐘延遲程式', en: 'The thirty-minute wait', idea: '展開的時機由程式和時間決定。', kit: 'Nano ESP32、一顆 LED', steps: ['寫程式：開機後開始計時，時間到就點亮 LED（教室版改成 30 秒）。', '計時途中拔電再接上，看計時有沒有歸零。', '討論要不要把已經過的時間存進記憶體。'], rec: '預期時間與實際時間', think: '如果衛星在第 29 分鐘重開機，該從頭算還是接著算？', go: 8 },
+ { u: 1, zh: '捲尺天線展開成功率', en: 'Antenna deploy reliability', idea: '可靠度要靠重複測試才知道。', kit: '捲尺天線、釣魚線、剪刀（這裡用剪的，不用電熱絲）', steps: ['把捲尺往下折、用釣魚線綁好。', '剪斷釣魚線，用手機錄影。', '重複 10 次，每次記錄結果。'], rec: '完全彈直、只開一半、卡住的次數，成功率（%）', think: '10 次成功 9 次夠嗎？真衛星只有一次機會。', go: 8 },
+ { u: 2, zh: '角度與發電', en: 'Angle and power', idea: '發電量大約和入射角的餘弦成正比。', kit: '太陽能板、INA219、量角器、檯燈或陽光', steps: ['太陽能板正對光源，記錄電流。', '每轉 15° 記錄一次，從 0° 到 90°。', '畫成圖，和 cos 曲線比較。'], rec: '角度與電流表、圖', think: '衛星翻滾時，平均發電量剩下多少？', go: 9 },
+ { u: 2, zh: '二極體與逆流', en: 'Why the diodes', idea: '被遮住的太陽能板會變成負載，吃掉別片的電。', kit: '兩片太陽能板、蕭特基二極體、INA219', steps: ['兩片板子直接並聯，遮住其中一片，量總電流。', '每片串一顆二極體再並聯，同樣遮住一片再量。', '比較兩次的結果。'], rec: '有、無二極體時的電流', think: '衛星的四面板子，是不是永遠有一面照不到光？', go: 9 },
+ { u: 2, zh: '日照與地影循環', en: 'Day and night in orbit', idea: '軌道上的充放電是一圈一圈循環的。', kit: '衛星、檯燈、轉盤或用手轉', steps: ['照燈 60 秒、遮住 35 秒，模擬約 60 分鐘日照、35 分鐘地影。', '連續做 5 圈。', '用 INA219 把電壓、電流送到 Serial Plotter。'], rec: '曲線截圖', think: '和模擬器裡的電量曲線比較，哪裡像、哪裡不像？', go: 'orb' },
+ { u: 2, zh: '電量預算', en: 'Power budget', idea: '每個子系統都在搶同一份電。', kit: '衛星、INA219', steps: ['只開主控，記錄電流。', '依序加開相機、LoRa 發射、飛輪，每次都記錄。', '算出總耗電，和太陽能板的平均發電比較。'], rec: '子系統、電流、功率的表格', think: '電不夠的時候，應該先關掉誰？', go: 5 },
+ { u: 3, zh: '找太陽', en: 'Find the sun', idea: '比較四面的亮度，就知道太陽在哪個方向。', kit: '衛星上的四顆光敏電阻、手電筒', steps: ['讀取 A0 到 A3。', '手電筒繞衛星一圈，每 45° 記錄一次。', '讓程式輸出最亮的是哪一面。'], rec: '角度與四個讀值', think: '光從兩面中間照過來時，要怎麼判斷角度？', go: 9 },
+ { u: 3, zh: '地球反照光', en: 'Earthshine', idea: '反射光會騙過太陽感測器。', kit: '同上，再加一張白紙或白板', steps: ['手電筒固定照一面。', '在另一側放白紙把光反射回去。', '比較放白紙前後，程式判斷的方向。'], rec: '有、無白紙時的讀值與判斷', think: '地球會反射大約三成的陽光，科學家要怎麼排除？', go: 9 },
+ { u: 3, zh: '磁力計干擾', en: 'Magnetic noise', idea: '磁力計會量到身邊所有的磁場。', kit: 'ICM-20948、會轉的馬達、手機指南針', steps: ['靜置，先記錄地磁的方向。', '把轉動中的馬達移到 10、5、2 公分外。', '每個距離記錄磁力計的偏差。'], rec: '距離與偏差的表格', think: '為什麼真衛星常把磁力計裝在伸出去的桿子上？', go: 3 },
+ { u: 3, zh: '線圈與指南針', en: 'The magnetorquer', idea: '電流產生磁場，磁場可以產生力矩。', kit: '自繞線圈、DRV8833、指南針', steps: ['線圈通電，看指南針偏轉。', '電流反向，再看一次。', '改變 PWM 大小，記錄偏轉角。'], rec: 'PWM 與偏轉角', think: '在太空中，這個力矩是在推誰？', go: 3 },
+ { u: 4, zh: '遙測封包', en: 'A telemetry packet', idea: '用最少的位元組說最多的事。', kit: 'Nano ESP32', steps: ['設計一包遙測：序號、電壓、溫度、姿態。', '分別用文字格式和二進位格式寫出來。', '比較兩種格式的長度。'], rec: '兩種格式的位元組數', think: 'LoRa 一包最多 255 位元組，你會放哪些資料？', go: 6 },
+ { u: 4, zh: '看門狗', en: 'The watchdog', idea: '太空裡沒有人能幫你按 reset。', kit: 'Nano ESP32', steps: ['開啟 5 秒的看門狗計時器。', '在程式裡故意寫一個無窮迴圈。', '觀察它自動重開，並把開機次數存進記憶體。'], rec: '重開的次數與時間', think: '重開之後，要怎麼知道剛才發生了什麼事？', go: 6 },
+ { u: 4, zh: '距離與訊號強度', en: 'Range and RSSI', idea: '訊號會隨距離衰減。', kit: '衛星的 LoRa、地面站', steps: ['在走廊每隔 5 公尺記錄一次 RSSI 和 SNR。', '畫成距離與 RSSI 的圖。'], rec: '距離與 RSSI、SNR 的表格與圖', think: '距離加倍，RSSI 掉了幾 dB？理論值約 6 dB。', go: 10 },
+ { u: 4, zh: '天線方向', en: 'Polarisation', idea: '天線方向不對，就收不好。', kit: '同上', steps: ['固定距離。', '把衛星天線轉 0°、45°、90°。', '每個角度記錄 RSSI。'], rec: '角度與 RSSI', think: '一顆在翻滾的衛星，訊號會怎麼變？', go: 8 },
+ { u: 5, zh: '視角與解析度', en: 'Field of view and resolution', idea: '相機看多寬，由高度和視角決定。', kit: 'XIAO ESP32S3 Sense、捲尺', steps: ['離牆 1 公尺拍一張照，量畫面拍到的寬度，算出視角。', '代入 420 公里的高度，算出地面上拍到多寬。', '再除以像素數，算出每個像素是幾公尺。'], rec: '視角、地面寬度、每像素公尺數', think: '想看清楚學校的操場，要改變什麼？', go: 2 },
+ { u: 5, zh: '壓縮與下傳時間', en: 'Size and downlink time', idea: '品質越高，檔案越大，傳越久。', kit: 'XIAO ESP32S3 Sense、microSD', steps: ['用不同的 JPEG 品質拍同一個畫面。', '記錄每個檔案的大小。', '用「時間 ＝ 大小 × 8 ÷ 速率」算下傳時間，速率用 E16 的實測值。'], rec: '品質、檔案大小、下傳時間', think: '一次過境大約 8 分鐘，最多能傳幾張？', go: 'orb' },
+ { u: 6, zh: '高度與週期', en: 'Height and period', idea: '軌道越高，繞一圈越久（克卜勒第三定律）。', kit: '模擬器、計算機', steps: ['在模擬器切換兩種軌道，記錄各自的週期。', '用 T ＝ 2π√(a³ ÷ μ) 手算，μ ＝ 398600 km³/s²，a ＝ 6371 ＋ 高度。', '比較兩者。'], rec: '高度、模擬週期、手算週期', think: '國際太空站一天繞地球幾圈？', go: 'orb' },
+ { u: 6, zh: '星下點往西移', en: 'The westward ground track', idea: '衛星繞一圈的時間裡，地球也自轉了一段。', kit: '模擬器', steps: ['記錄衛星連續兩次往北穿過赤道時的經度。', '把兩個經度相減。', '和「360° × 週期 ÷ 1436 分鐘」比較，約 23°。'], rec: '兩次經度與差值', think: '要等多少圈，衛星才會再回到台灣上空？', go: 'orb' },
+ { u: 6, zh: '目視國際太空站', en: 'Spot the station', idea: '天黑以後，高空的衛星仍然照得到陽光。', kit: '手機 app，例如 NASA Spot the Station', steps: ['查出下一次可見過境的時間和方向。', '到戶外觀測，記錄出現和消失的位置與時間。', '思考它為什麼會在半空中突然消失。'], rec: '時間、方位、仰角', think: '為什麼只有清晨和傍晚看得到？', go: 'orb' },
+ { u: 6, zh: '月光與光學感測器', en: 'Moonlight', idea: '月光也會被光學感測器讀到。', kit: '衛星上的光敏電阻', steps: ['滿月的晚上，在戶外讀 A0 到 A3。', '沒有月亮的晚上再讀一次。', '記錄當天的月相。'], rec: '月相與四個讀值', think: '星追蹤儀為什麼要避開月亮？', go: 9 },
+ { u: 6, zh: '潮汐與地球赤道隆起', en: 'Tides versus the bulge', idea: '學會分辨哪個因素真的重要。', kit: '資料與計算機', steps: ['查出地球赤道半徑與極半徑的差，大約 21 公里。', '比較月球潮汐力和地球赤道隆起（J2）對衛星軌道的影響大小（數據由教師提供）。', '討論太陽同步軌道如何利用 J2。'], rec: '兩個因素的比較', think: '為什麼潮汐對海洋影響很大，對衛星卻很小？', go: 'orb' },
+ { u: 6, zh: '太空 GPS 的限制', en: 'Why space GPS is special', idea: '一般的 GPS 晶片到了太空會停止工作。', kit: '資料與計算機', steps: ['查一般接收機的出口管制限制：大約時速 1900 公里或高度 18 公里以上就停止輸出。', '用 v ＝ √(μ ÷ a) 算出 420 公里高的衛星速度，約每秒 7.66 公里。', '比較兩者。'], rec: '限制值與衛星速度', think: '那衛星怎麼知道自己在哪裡？', go: 'orb' }
+];
+
+/* ---------- 材質與貼圖 ---------- */
+const T3 = THREE, V = T3.Vector3;
+const box = (w, h, d, m) => new T3.Mesh(new T3.BoxGeometry(w, h, d), m);
+const cyl = (r, h, m, s = 20, r2) => new T3.Mesh(new T3.CylinderGeometry(r2 ?? r, r, h, s), m);
+const std = (c, me = .1, ro = .6, o) => new T3.MeshStandardMaterial(Object.assign({ color: c, metalness: me, roughness: ro }, o || {}));
+function canvasTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
+const TX = {
+  perf: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#b07a44'; x.fillRect(0, 0, w, h); for (let i = 6; i < w; i += 12.8) for (let j = 6; j < h; j += 12.8) { x.fillStyle = '#d8a463'; x.beginPath(); x.arc(i, j, 4.2, 0, 7); x.fill(); x.fillStyle = '#4a2f15'; x.beginPath(); x.arc(i, j, 1.6, 0, 7); x.fill(); } }),
+  mat: canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#2f5b4b'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(230,240,220,.18)'; x.lineWidth = 1; for (let i = 0; i <= w; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } x.strokeStyle = 'rgba(230,240,220,.35)'; x.lineWidth = 1.5; for (let i = 0; i <= w; i += 160) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } }, [2, 2]),
+  panel: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#121316'; x.fillRect(0, 0, w, h); const cw = (w - 28) / 3, ch = (h - 34) / 4; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const X = 12 + i * (cw + 2), Y = 14 + j * (ch + 2); const g = x.createLinearGradient(X, Y, X + cw, Y + ch); g.addColorStop(0, '#26335e'); g.addColorStop(1, '#141c3c'); x.fillStyle = g; x.fillRect(X, Y, cw, ch); x.fillStyle = 'rgba(200,210,235,.22)'; for (let k = 4; k < ch; k += 5) x.fillRect(X, Y + k, cw, .8); x.fillStyle = '#c7c9cf'; x.fillRect(X + cw / 2 - 1, Y, 2, ch); } x.fillStyle = '#c9a14a'; x.fillRect(w - 34, h - 12, 10, 6); x.fillRect(24, h - 12, 10, 6); }),
+  tape: canvasTex(256, 32, (x, w, h) => { x.fillStyle = '#f0c12f'; x.fillRect(0, 0, w, h); x.fillStyle = '#1b1b1b'; for (let i = 0; i < w; i += 3.2) { const k = Math.round(i / 3.2); x.fillRect(i, 0, .8, k % 10 === 0 ? 14 : k % 5 === 0 ? 9 : 5); } x.font = '9px sans-serif'; for (let i = 1; i < 8; i++) x.fillText(String(i), i * 32 - 3, 26); }),
+  oled: canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#04070a'; x.fillRect(0, 0, w, h); x.fillStyle = '#8fe3ff'; x.font = '18px monospace'; x.fillText('CLHS-SAT  #142', 10, 28); x.fillText('RSSI -71 dBm', 10, 56); x.fillText('SNR   9.5 dB', 10, 82); x.fillText('VBAT  3.92 V', 10, 108); }),
+  screen: canvasTex(512, 320, (x, w, h) => { x.fillStyle = '#f3f1ec'; x.fillRect(0, 0, w, h); x.fillStyle = '#2b2a27'; x.font = '22px sans-serif'; x.fillText('CLHS-SAT 地面站', 24, 40); x.strokeStyle = '#d9d5cc'; x.strokeRect(24, 60, 220, 120); x.strokeStyle = '#c8452e'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 220; i += 4) { const y = 120 - 40 * Math.sin(i / 30) + (i > 140 ? 20 : 0); i ? x.lineTo(24 + i, y) : x.moveTo(24, y); } x.stroke(); x.fillStyle = '#5f5b54'; x.font = '16px monospace'; ['VBAT 3.92 V', 'I    +184 mA', 'YAW  12.4 °/s', 'PKT  142 / 142'].forEach((s, i) => x.fillText(s, 270, 84 + i * 28)); x.fillStyle = '#8a8d91'; x.fillRect(24, 200, 464, 90); x.fillStyle = '#ebe4d6'; x.fillRect(30, 206, 140, 78); }),
+  ldr: canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#e2c98f'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b5332a'; x.lineWidth = 5; x.beginPath(); for (let i = 0; i < 6; i++) { x.moveTo(10, 8 + i * 9.5); x.lineTo(54, 8 + i * 9.5); } x.stroke(); })
+};
+const M = {
+  print: std(0x8b8f95, 0, .85), printD: std(0x5c6066, 0, .85), perf: std(0xffffff, 0, .7, { map: TX.perf }), mat: std(0xffffff, 0, .95, { map: TX.mat }),
+  blk: std(0x1b1c1f, .1, .55), dk: std(0x33363c, .3, .5), gold: std(0xd6ac48, .7, .3), silver: std(0xb9c0c8, .65, .3), brass: std(0xc9a85a, .75, .32), cu: std(0xc77a43, .7, .35),
+  navy: std(0x1d2a52, .05, .5), teal: std(0x0f7f86, .05, .45), blue: std(0x2257b5, .05, .5), purple: std(0x5b3a91, .05, .5), red: std(0xb42b2b, .05, .5), green: std(0x2f6b3a, .05, .55),
+  cell: std(0x2d63b8, .1, .45), white: std(0xece9e2, .05, .6), term: std(0x2a7f4a, .05, .6), termB: std(0x2b62b0, .05, .6), pot: std(0x2a63c4, .05, .5),
+  panel: std(0xffffff, .3, .2, { map: TX.panel }), tape: std(0xffffff, .5, .35, { map: TX.tape, side: T3.DoubleSide }), oled: new T3.MeshBasicMaterial({ map: TX.oled }), screen: new T3.MeshBasicMaterial({ map: TX.screen }),
+  ldr: std(0xffffff, 0, .4, { map: TX.ldr }), glass: std(0x2a3f7a, .4, .08), nich: std(0xc0392b, .4, .4), line: std(0xf5f5f0, 0, .5), lap: std(0xa9adb3, .5, .4), wR: std(0xc0392b, 0, .6), wK: std(0x222222, 0, .6), wY: std(0xe0b62e, 0, .6), wG: std(0x3f8a55, 0, .6)
+};
+const add = (o, m, x, y, z) => { m.position.set(x, y, z); o.add(m); return m; };
+
+/* ---------- 模組 ---------- */
+function perf(o) { add(o, box(.82, .016, .82, M.perf), 0, .008, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(o, cyl(.026, .018, M.brass, 12), sx * .36, .008, sz * .36); }
+function brd(o, w, d, m, x, z, y = .016, t = .012) { add(o, box(w, t, d, m), x, y + t / 2, z); return y + t; }
+function chip(o, w, d, x, z, y) { add(o, box(w * .9, .004, d + .02, M.silver), x, y + .002, z); add(o, box(w, .01, d, M.blk), x, y + .007, z); }
+function hdr(o, len, x, z, y, rotY) { const g = new T3.Group(); add(g, box(len, .03, .025, M.blk), 0, .015, 0); add(g, box(len * .96, .006, .008, M.gold), 0, .033, 0); g.position.set(x, y, z); if (rotY) g.rotation.y = Math.PI / 2; o.add(g); }
+function termBlock(o, x, z, y, m = M.term, n = 2, rot) { const g = new T3.Group(); add(g, box(.05 * n, .055, .07, m), 0, .0275, 0); for (let i = 0; i < n; i++) add(g, cyl(.014, .006, M.silver, 10), (i - (n - 1) / 2) * .05, .058, 0); g.position.set(x, y, z); if (rot) g.rotation.y = Math.PI / 2; o.add(g); }
+const SLOT = { cam: .14, adcs: .24, bat: .22, eps: .1, obc: .12, lora: .08 };
+const ORDER = ['cam', 'adcs', 'bat', 'eps', 'obc', 'lora'];
+function makePart(id, yAbs, h, ref) {
+  const o = new T3.Group();
+  switch (id) {
+    case 'cam': {
+      add(o, box(.8, .025, .8, M.print), 0, .0125, 0);
+      add(o, box(.21, .012, .175, M.navy), 0, .04, 0); add(o, box(.09, .014, .09, M.blk), 0, .027, 0);
+      add(o, cyl(.034, .07, M.blk, 24), 0, -.005, 0); add(o, cyl(.022, .004, M.glass, 24), 0, -.041, 0);
+      add(o, box(.11, .01, .1, M.silver), .05, .051, .02);
+      for (const z of [-.075, .075]) add(o, box(.19, .028, .02, M.blk), 0, .06, z);
+      add(o, box(.21, .012, .175, M.navy), 0, .08, 0); add(o, box(.13, .022, .12, M.silver), .02, .097, 0); add(o, box(.06, .028, .085, M.silver), -.105, .095, 0);
+      break; }
+    case 'adcs': {
+      perf(o);
+      let y = brd(o, .25, .2, M.purple, .22, -.22); chip(o, .06, .06, .22, -.22, y);
+      y = brd(o, .2, .17, M.red, -.25, -.22); chip(o, .07, .05, -.25, -.22, y); termBlock(o, -.25, -.31, y, M.termB, 2);
+      add(o, cyl(.05, .1, M.silver, 20), 0, .066, .05); add(o, box(.1, .05, .1, M.gold), 0, .141, .05); add(o, cyl(.01, .03, M.silver, 8), 0, .18, .05);
+      const fw = cyl(.16, .025, M.brass, 32); add(o, fw, 0, .19, .05); const mk = box(.04, .027, .03, M.blk); mk.position.x = .12; fw.add(mk); ref.wheels.push(fw);
+      const coil = cyl(.045, .4, M.cu, 20); coil.rotation.z = Math.PI / 2; add(o, coil, 0, .07, .3);
+      const th = cyl(.018, .52, M.silver, 10); th.rotation.z = Math.PI / 2; add(o, th, 0, .07, .3);
+      for (const s of [-1, 1]) { const n = cyl(.04, .03, M.silver, 6); n.rotation.z = Math.PI / 2; add(o, n, s * .245, .07, .3); }
+      break; }
+    case 'bat': {
+      perf(o); add(o, box(.72, .02, .22, M.blk), 0, .026, 0);
+      for (const s of [-1, 1]) { add(o, box(.02, .2, .22, M.blk), s * .35, .116, 0); add(o, box(.006, .05, .05, M.silver), s * .337, .126, 0); }
+      const c = cyl(.09, .64, M.cell, 32); c.rotation.z = Math.PI / 2; add(o, c, 0, .126, 0);
+      for (const s of [-1, 1]) { const e = cyl(.07, .01, M.silver, 24); e.rotation.z = Math.PI / 2; add(o, e, s * .325, .126, 0); }
+      for (const x of [-.18, .18]) { add(o, box(.03, .006, .2, M.blk), x, .219, 0); for (const s of [-1, 1]) add(o, box(.03, .2, .006, M.blk), x, .12, s * .115); }
+      add(o, cyl(.008, .12, M.wR, 6), .36, .26, .05); add(o, cyl(.008, .12, M.wK, 6), -.36, .26, .05);
+      break; }
+    case 'eps': {
+      perf(o);
+      let y = brd(o, .38, .26, M.blue, -.18, -.18); add(o, box(.09, .05, .09, M.blk), -.24, y + .025, -.16); chip(o, .07, .07, -.1, -.2, y); termBlock(o, -.33, -.18, y, M.term, 2, 1); termBlock(o, -.03, -.18, y, M.term, 2, 1);
+      y = brd(o, .22, .18, M.purple, .22, -.22); add(o, box(.06, .01, .03, M.blk), .22, y + .005, -.26); termBlock(o, .22, -.16, y, M.termB, 2);
+      for (const x of [-.18, .2]) { y = brd(o, .3, .15, M.blue, x, .2); add(o, box(.06, .06, .06, M.pot), x - .08, y + .03, .2); add(o, cyl(.014, .01, M.brass, 10), x - .08, y + .065, .2); add(o, box(.05, .035, .05, M.blk), x + .05, y + .0175, .2); chip(o, .04, .04, x + .11, .2, y); }
+      break; }
+    case 'obc': {
+      perf(o);
+      for (const z of [-.075, .075]) add(o, box(.46, .06, .04, M.blk), 0, .046, z);
+      add(o, box(.45, .016, .18, M.teal), 0, .084, 0); add(o, box(.2, .02, .16, M.silver), .05, .102, 0); add(o, box(.07, .03, .09, M.silver), -.21, .107, 0);
+      chip(o, .05, .05, -.11, .04, .092); add(o, box(.02, .01, .02, new T3.MeshBasicMaterial({ color: 0x7fff9a })), -.12, .097, -.05);
+      for (const z of [-.075, .075]) add(o, box(.44, .006, .02, M.gold), 0, .095, z);
+      break; }
+    case 'lora': {
+      perf(o);
+      const y = brd(o, .28, .24, M.green, .15, -.12); add(o, box(.17, .022, .16, M.silver), .15, y + .011, -.12); hdr(o, .24, .01, -.12, y, 1);
+      add(o, cyl(.012, .012, M.gold, 10), .26, y + .006, -.2);
+      break; }
+  }
+  return o;
+}
+function buildSat(S, opt = {}) {
+  const g = new T3.Group(), h = 1, ref = { ants: [], wheels: [], parts: {}, ex: [], rods: null, line: null };
+  const tag = (o, id) => { o.userData.baseY = o.position.y; ref.parts[id] = o; g.add(o); return o; };
+  const fr = new T3.Group();
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(fr, box(.085, h + .135, .085, M.print), sx * .4575, 0, sz * .4575);
+  for (const y of [-h / 2 + .02, h / 2 - .02]) for (const s of [-1, 1]) { add(fr, box(.83, .04, .035, M.print), 0, y, s * .475); add(fr, box(.035, .04, .83, M.print), s * .475, y, 0); }
+  for (const [sx, sz] of [[1, 1], [-1, -1]]) { add(fr, box(.11, .05, .06, M.blk), sx * .39, -h / 2 - .035, sz * .4575); const lv = box(.1, .006, .03, M.silver); lv.rotation.z = -.25 * sx; add(fr, lv, sx * .37, -h / 2 - .068, sz * .4575); }
+  tag(fr, 'frame');
+  let y = -h / 2 + .03, i = 0; const ys = [];
+  for (const id of ORDER) { if (!S.has(id)) continue; const o = makePart(id, y, h, ref); o.position.y = y; tag(o, id); ref.ex.push({ o, base: o.position.clone(), off: new V(0, i * .3, 0) }); ys.push([id, y]); y += SLOT[id]; i++; }
+  const rg = new T3.Group(); g.add(rg); ref.rods = rg;
+  const boards = ys.filter(a => a[0] !== 'cam');
+  if (boards.length) { const b0 = boards[0][1], top = y; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { add(rg, cyl(.01, top - b0 + .02, M.silver, 8), sx * .36, (top + b0) / 2, sz * .36); for (const [, yy] of boards.slice(1)) add(rg, cyl(.022, .03, M.brass, 6), sx * .36, yy - .015, sz * .36); } }
+  const cam = ys.find(a => a[0] === 'cam'), obc = ys.find(a => a[0] === 'obc');
+  if (cam && obc) { const L = obc[1] + .05 - (cam[1] + .09); [M.wR, M.wK, M.wY, M.wG].forEach((m, j) => add(rg, cyl(.007, L, m, 6), .39, cam[1] + .09 + L / 2, -.05 + j * .028)); }
+  const lr = ys.find(a => a[0] === 'lora');
+  if (lr && S.has('ant')) { const L = h / 2 + .03 - (lr[1] + .04); add(rg, cyl(.01, L, M.blk, 8), .26, lr[1] + .04 + L / 2, -.2); }
+  if (S.has('ant')) {
+    const a = new T3.Group(); add(a, box(.8, .03, .8, M.print), 0, h / 2 + .035, 0); add(a, box(.12, .04, .08, M.white), 0, h / 2 + .07, 0);
+    const mf = box(.14, .012, .12, M.green); add(a, mf, .22, h / 2 + .056, .24); add(a, box(.04, .01, .04, M.blk), .22, h / 2 + .066, .24);
+    add(a, box(.1, .008, .008, M.nich), .3, h / 2 + .06, 0);
+    for (const s of [1, -1]) { const pv = new T3.Group(); pv.position.set(s * .53, h / 2 + .045, 0); const t = box(.81, .004, .12, M.tape); t.position.x = s * .405; pv.add(t); a.add(pv); ref.ants.push({ pv, s }); }
+    const ln = new T3.Group(); for (const s of [-1, 1]) { add(ln, box(1.1, .006, .006, M.line), 0, h / 2 - .35, s * .53); add(ln, box(.006, .006, 1.07, M.line), s * .545, h / 2 - .35, 0); } a.add(ln); ref.line = ln;
+    tag(a, 'ant'); ref.ex.push({ o: a, base: a.position.clone(), off: new V(0, i * .3 + .15, 0) });
+  }
+  if (S.has('sp')) {
+    const sp = new T3.Group();
+    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const m = x ? box(.012, .82, .82, M.panel) : box(.82, .82, .012, M.panel); m.position.set(x * .508, -.02, z * .508);
+      const l = cyl(.028, .02, M.ldr, 16); if (x) l.rotation.z = Math.PI / 2; else l.rotation.x = Math.PI / 2; l.position.set(x * .012, .44, z * .012); m.add(l);
+      sp.add(m); ref.ex.push({ o: m, base: m.position.clone(), off: new V(x * .5, 0, z * .5) });
+    }
+    tag(sp, 'sp');
+  }
+  if (opt.gs && S.has('gs')) {
+    const gs = new T3.Group(); gs.position.set(2.1, -.585, .35);
+    add(gs, box(.56, .06, .32, M.printD), 0, .03, 0); add(gs, box(.5, .016, .25, M.blk), 0, .068, 0); add(gs, box(.24, .006, .13, M.oled), -.08, .079, 0);
+    add(gs, box(.07, .03, .09, M.silver), .24, .09, 0); add(gs, cyl(.02, .06, M.gold, 12), -.22, .1, -.08);
+    add(gs, cyl(.025, .85, M.blk, 16, .016), -.22, .55, -.08);
+    const lap = new T3.Group(); lap.position.set(2.1, -.585, -.75); add(lap, box(1.1, .03, .72, M.lap), 0, .015, 0); add(lap, box(.95, .004, .4, M.dk), 0, .032, -.08);
+    const scr = new T3.Group(); scr.position.set(0, .03, -.36); scr.rotation.x = -.22; add(scr, box(1.1, .7, .02, M.lap), 0, .35, 0); add(scr, box(1.02, .62, .002, M.screen), 0, .35, .011); lap.add(scr);
+    const curve = new T3.CatmullRomCurve3([new V(2.37, -.495, .35), new V(2.6, -.575, .1), new V(2.62, -.575, -.4), new V(2.66, -.56, -.75)]);
+    gs.add(lap); lap.position.sub(gs.position); const cable = new T3.Mesh(new T3.TubeGeometry(curve, 30, .012, 6), M.wK); cable.position.sub(gs.position); gs.add(cable);
+    tag(gs, 'gs');
+  }
+  g.userData.ref = ref; return g;
+}
+function setDeploy(ref, fa) { for (const { pv, s } of ref.ants) pv.rotation.z = -s * (1 - fa) * Math.PI / 2; if (ref.line) ref.line.visible = fa < .02; }
+function dispose(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); }); }
+
+
+/* ---------- 共用 ---------- */
+const $ = s => document.querySelector(s);
+const R = 6371, MU = 398600.4418, WE = 7.2921159e-5, D2R = Math.PI / 180, Yax = new V(0, 1, 0);
+const stage = $('#stage'), cv = $('#cv');
+const ren = new T3.WebGLRenderer({ canvas: cv, antialias: true, logarithmicDepthBuffer: true });
+ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.outputEncoding = T3.sRGBEncoding;
+const cam = new T3.PerspectiveCamera(38, 1, .001, 300);
+const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true;
+
+/* ---------- 組裝場景 ---------- */
+const scA = new T3.Scene(); scA.background = new T3.Color(0xebe4d6);
+scA.add(new T3.HemisphereLight(0xffffff, 0xb9b0a0, .9));
+{ const k = new T3.DirectionalLight(0xffffff, .95); k.position.set(3, 6, 4); scA.add(k); const f = new T3.DirectionalLight(0xfff4e0, .35); f.position.set(-4, 2, -3); scA.add(f); }
+{ const m = new T3.Mesh(new T3.PlaneGeometry(4.6, 3), M.mat); m.rotation.x = -Math.PI / 2; m.position.set(.8, -.585, 0); scA.add(m); }
+
+/* ---------- 軌道場景 ---------- */
+/* ---------- 軌道場景 ---------- */
+const scO=new T3.Scene();scO.background=new T3.Color(0x03050a);
+const sunL=new T3.DirectionalLight(0xffffff,1.05);sunL.position.set(10,0,0);scO.add(sunL);
+scO.add(new T3.AmbientLight(0x3a4a70,.45));
+const ecef=(la,lo,r=1)=>{const a=la*D2R,b=lo*D2R;return new V(r*Math.cos(a)*Math.cos(b),r*Math.sin(a),-r*Math.cos(a)*Math.sin(b))};
+const earth=new T3.Group();scO.add(earth);
+earth.add(new T3.Mesh(new T3.SphereGeometry(1,72,48),new T3.MeshPhongMaterial({color:0x1d4f8e,specular:0x111a26,shininess:8})));
+const atm=new T3.Mesh(new T3.SphereGeometry(1.035,48,32),new T3.MeshBasicMaterial({color:0x4a8cff,transparent:true,opacity:.09,side:T3.BackSide}));scO.add(atm);
+const line=(pts,mat,loop)=>new(loop?T3.LineLoop:T3.Line)(new T3.BufferGeometry().setFromPoints(pts),mat);
+{const gm=new T3.LineBasicMaterial({color:0x5a86c4,transparent:true,opacity:.3}),em=new T3.LineBasicMaterial({color:0x8fa4ff,transparent:true,opacity:.6});
+ for(let la=-60;la<=60;la+=30){const p=[];for(let lo=0;lo<=360;lo+=4)p.push(ecef(la,lo,1.001));earth.add(line(p,la?gm:em))}
+ for(let lo=0;lo<360;lo+=30){const p=[];for(let la=-90;la<=90;la+=4)p.push(ecef(la,lo,1.001));earth.add(line(p,gm))}
+ const C=[
+  [-165,65,-140,70,-110,72,-85,70,-75,62,-60,52,-67,45,-76,38,-81,31,-81,25,-90,30,-97,27,-97,22,-92,18,-87,21,-84,15,-78,8,-85,11,-92,15,-105,20,-110,23,-115,30,-120,35,-124,42,-124,48,-133,55,-150,60,-165,62],
+  [-78,8,-60,10,-50,0,-35,-5,-39,-15,-48,-26,-58,-35,-65,-42,-68,-52,-74,-50,-73,-38,-71,-18,-81,-5,-80,2,-78,8],
+  [-10,36,-9,43,-2,44,-5,48,5,53,10,57,5,62,15,69,30,71,45,68,70,73,100,77,140,72,170,68,162,56,140,60,135,54,141,46,130,42,128,35,121,37,122,31,121,28,117,24,110,21,108,18,106,10,100,13,100,6,104,1,98,8,98,16,92,22,80,15,77,8,73,20,67,25,57,25,56,27,52,24,56,18,44,13,35,28,33,31,36,36,27,37,24,40,22,37,20,40,14,41,16,38,12,44,8,44,3,43,-1,37,-6,36,-10,36],
+  [-17,15,-17,21,-10,30,-6,36,10,37,11,33,20,31,32,31,35,28,43,12,51,12,42,-1,40,-11,35,-24,32,-29,20,-35,18,-30,12,-18,13,-8,9,0,9,4,-4,5,-13,8,-17,15],
+  [114,-22,122,-18,130,-12,137,-12,142,-11,146,-19,153,-26,150,-37,141,-38,135,-34,130,-32,115,-34,114,-22],
+  [130,31,131,34,135,34,140,35,141,41,140,42,141,45,145,44,143,42,141,38,141,36,139,35,135,33.5,131,31],
+  [121.5,25.3,122,25,121.6,24,121,22.5,120.7,22,120.2,23,120.1,23.6,121,25,121.5,25.3]];
+ const cmat=new T3.LineBasicMaterial({color:0xdce7ff,transparent:true,opacity:.85});
+ for(const a of C){const p=[];for(let i=0;i<a.length-2;i+=2)for(let k=0;k<6;k++){const f=k/6;p.push(ecef(a[i+1]+(a[i+3]-a[i+1])*f,a[i]+(a[i+2]-a[i])*f,1.002))}p.push(ecef(a[a.length-1],a[a.length-2],1.002));earth.add(line(p,cmat))}
+}
+const ST=ecef(24.96,121.22),TW=ecef(23.7,120.96);
+{const c=new T3.Mesh(new T3.ConeGeometry(.012,.045,12),new T3.MeshBasicMaterial({color:0xff7a45}));c.position.copy(ST).multiplyScalar(1.02);c.quaternion.setFromUnitVectors(Yax,ST);earth.add(c);
+ const a=new V(0,1,0).cross(TW).normalize(),b=TW.clone().cross(a),d=400/R,p=[];for(let k=0;k<64;k++){const q=k/64*Math.PI*2;p.push(TW.clone().multiplyScalar(Math.cos(d)).add(a.clone().multiplyScalar(Math.sin(d)*Math.cos(q))).add(b.clone().multiplyScalar(Math.sin(d)*Math.sin(q))).multiplyScalar(1.003))}
+ earth.add(line(p,new T3.LineBasicMaterial({color:0xff7a45,transparent:true,opacity:.7}),1))}
+{const n=1500,a=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new V().randomDirection?new V().randomDirection():new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();v.multiplyScalar(80);a.set([v.x,v.y,v.z],i*3)}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(a,3));scO.add(new T3.Points(g,new T3.PointsMaterial({color:0xffffff,size:.18,transparent:true,opacity:.8})))}
+{const s=new T3.Mesh(new T3.SphereGeometry(1.6,24,16),new T3.MeshBasicMaterial({color:0xfff1c9}));s.position.set(70,0,0);scO.add(s)}
+const GTN=500,gtPos=new Float32Array(GTN*3),gtGeo=new T3.BufferGeometry();gtGeo.setAttribute('position',new T3.BufferAttribute(gtPos,3));gtGeo.setDrawRange(0,0);
+earth.add(new T3.Line(gtGeo,new T3.LineBasicMaterial({color:0xffd27a,transparent:true,opacity:.75})));
+let ring=null,satO=null;
+const visGeo=new T3.BufferGeometry().setFromPoints([new V(),new V()]),visMat=new T3.LineBasicMaterial({color:0x7fff9a}),visL=new T3.Line(visGeo,visMat);scO.add(visL);
+const dotG=new T3.BufferGeometry();dotG.setAttribute('position',new T3.BufferAttribute(new Float32Array(3),3));
+const dot=new T3.Points(dotG,new T3.PointsMaterial({color:0xff7a45,size:7,sizeAttenuation:false}));scO.add(dot);
+
+
+
+/* ---------- 狀態 ---------- */
+let view = 'asm', k = 1, xray = false, explode = false, ef = 0, anim = null, launched = false, orbit = 'iss';
+const sel = new Set();
+const setSel = n => { sel.clear(); for (let i = 0; i < n; i++) if (STEPS[i].id !== 'frame') sel.add(STEPS[i].id); };
+const POW = { cam: .3, adcs: .25, bat: 0, eps: .05, obc: .25, lora: .05, ant: 0, sp: 0, gs: 0 };
+const GEN = 2.0, CAP = 12, TXW = .45, PHOTO = 40000, RATE = 220;
+const ORB = { iss: { alt: 420, inc: 51.6 }, sso: { alt: 550, inc: 97.6 } };
+let satA = null, helper = null;
+
+function rebuildA(animate) {
+  if (satA) { scA.remove(satA); dispose(satA); }
+  setSel(k); satA = buildSat(sel, { gs: true }); const ref = satA.userData.ref;
+  setDeploy(ref, 0); if (ref.parts.sp) ref.parts.sp.visible = !xray;
+  scA.add(satA);
+  if (helper) { scA.remove(helper); helper = null; }
+  const o = ref.parts[STEPS[k - 1].id];
+  if (o) { helper = new T3.BoxHelper(o, 0xc8452e); scA.add(helper); if (animate) anim = { o, t0: performance.now() }; }
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const two = a => `${esc(a[0])}<span class="e">${esc(a[1])}</span>`;
+function renderStep(animate) {
+  const s = STEPS[k - 1], n = String(k).padStart(2, '0');
+  $('#sn').textContent = `STEP ${n} / ${STEPS.length}`;
+  $('#st').innerHTML = `${esc(s.zh)}<span>${esc(s.en)}</span>`;
+  $('#sp').innerHTML = s.parts.map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}</li>`).join('');
+  $('#sd').innerHTML = two(s.how); $('#sc').innerHTML = two(s.ok); $('#sw').innerHTML = two(s.warn); $('#sr').innerHTML = two(s.real);
+  $('#dots').innerHTML = STEPS.map((x, i) => `<button type="button" data-k="${i + 1}" class="${i + 1 < k ? 'done' : ''}" ${i + 1 === k ? 'aria-current="step"' : ''} aria-label="${esc(x.zh)}">${i + 1}</button>`).join('');
+  $('#prev').disabled = k <= 1;
+  $('#next').textContent = k < STEPS.length ? '下一步 Next →' : '發射 Launch →';
+  $('#capn').textContent = `${n} / ${STEPS.length}`; $('#capt').textContent = s.zh;
+  rebuildA(animate); camA();
+}
+function goStep(n) { n = Math.max(1, Math.min(STEPS.length, n)); const fwd = n > k; k = n; if (view !== 'asm') setView('asm'); renderStep(fwd); }
+$('#prev').onclick = () => { if (view === 'asm') goStep(k - 1); };
+$('#next').onclick = () => { if (view !== 'asm') return setView('asm'); k < STEPS.length ? goStep(k + 1) : launch(); };
+$('#dots').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) goStep(+b.dataset.k); });
+$('#order').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-k="${i + 1}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(s.zh)}<small>${esc(s.en)}</small></span><span class="r">${esc(s.real[0])}<small>${esc(s.real[1])}</small></span></button></li>`).join('');
+$('#order').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { goStep(+b.dataset.k); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+$('#xray').onclick = () => { xray = !xray; $('#xray').setAttribute('aria-pressed', xray); rebuildA(false); };
+$('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pressed', explode); camA(); };
+
+/* ---------- 實驗卡 ---------- */
+{
+  let h = '', n = 0;
+  UNITS.forEach((un, ui) => {
+    h += `<p class="unit"><b>${ui + 1}　${esc(un[0])}</b>${esc(un[1])}</p>`;
+    for (const L of LABS.filter(x => x.u === ui)) {
+      n++; const id = 'E' + String(n).padStart(2, '0');
+      const go = L.go === 'orb' ? '看模擬器：軌道 Open in simulator: orbit' : `看模擬器：步驟 ${String(L.go).padStart(2, '0')} Open in simulator: step ${L.go}`;
+      h += `<details class="lab" id="lab-${id}"><summary><span class="n">${id}</span><span class="t">${esc(L.zh)}<small>${esc(L.en)}</small></span></summary><div class="lb"><div>
+        <p class="idea">${esc(L.idea)}</p>
+        <dl><dt>器材 KIT</dt><dd>${esc(L.kit)}</dd><dt>步驟 STEPS</dt><dd><ol>${L.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></dd><dt>記錄 RECORD</dt><dd>${esc(L.rec)}<span class="rec">${'<i></i>'.repeat(16)}</span></dd><dt>想一想 THINK</dt><dd class="q">${esc(L.think)}</dd></dl>
+        <button type="button" class="btn go" data-go="${L.go}">${go} →</button></div></div></details>`;
+    }
+  });
+  $('#labList').innerHTML = h;
+  $('#labList').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; if (g === 'orb') { launched ? setView('orb') : launch(); } else goStep(+g); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const all = () => document.querySelectorAll('details.lab');
+  $('#labOpen').onclick = () => { const open = [...all()].some(d => !d.open); all().forEach(d => d.open = open); $('#labOpen').textContent = open ? '全部收合 Collapse all' : '全部展開 Expand all'; };
+  let wasOpen = [];
+  addEventListener('afterprint', () => { all().forEach((d, i) => d.open = wasOpen[i] ?? d.open); document.body.classList.remove('printlabs'); });
+  $('#labPrint').onclick = () => { wasOpen = [...all()].map(d => d.open); document.body.classList.add('printlabs'); all().forEach(d => d.open = true); setTimeout(() => { try { window.print(); } catch (e) { document.body.classList.remove('printlabs'); } }, 50); };
+}
+
+/* ---------- 軌道物理 ---------- */
+const S = {};
+function posAt(t) { const a = R + S.alt, n = Math.sqrt(MU / a ** 3), u = S.u0 + n * t, O = S.raan, i = S.inc * D2R;
+  const x = Math.cos(O) * Math.cos(u) - Math.sin(O) * Math.sin(u) * Math.cos(i), y = Math.sin(O) * Math.cos(u) + Math.cos(O) * Math.sin(u) * Math.cos(i), z = Math.sin(u) * Math.sin(i);
+  return new V(x, z, -y).multiplyScalar(a / R); }
+const period = () => 2 * Math.PI * Math.sqrt((R + S.alt) ** 3 / MU);
+function phys(t) {
+  const p = posAt(t), th = S.th0 + WE * t, pn = p.clone().normalize();
+  const sunlit = p.x > 0 || Math.hypot(p.y, p.z) > 1;
+  const lat = Math.asin(pn.y) / D2R; let lon = (Math.atan2(-pn.z, pn.x) - th) / D2R; lon = ((lon % 360) + 540) % 360 - 180;
+  const g = ST.clone().applyAxisAngle(Yax, th), d = p.clone().sub(g), elev = Math.asin(d.dot(g) / d.length()) / D2R;
+  const tw = TW.clone().applyAxisAngle(Yax, th), dTW = Math.acos(Math.min(1, pn.dot(tw))) * R;
+  return { p, pn, sunlit, lat, lon, elev, dTW, day: pn.x > .05, g, th };
+}
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const base = () => [...sel].reduce((s, id) => s + (POW[id] || 0), 0);
+function step(dt) {
+  S.t += dt; const ph = phys(S.t); S.ph = ph;
+  S.fa = clamp((S.t - 1800) / 20, 0, 1);
+  if (S.tx && !(ph.elev > 10 && !S.brown)) { S.tx = false; say('衛星飛出地面站視野，訊號中斷，下次過境從斷點續傳。', 'Out of the station’s view — the link drops; the next pass resumes where it stopped.'); }
+  S.gen = ph.sunlit ? GEN : 0; S.cons = S.brown ? .25 : base() + (S.tx ? TXW : 0);
+  S.soc = clamp(S.soc + (S.gen - S.cons) * dt / 3600 / CAP, 0, 1); S.minSoc = Math.min(S.minSoc, S.soc);
+  if (!S.brown && S.soc <= .02) { S.brown = true; S.tx = false; say('電池耗盡，衛星進入安全模式，只剩主控運作。', 'Battery flat — safe mode, flight computer only.'); }
+  if (S.brown && S.soc > .15) { S.brown = false; say('電量回到 15%，解除安全模式。', 'Back to 15 %, safe mode off.'); }
+  if (S.tx) { const q = S.photos.find(x => !x.done); if (q) { q.sent += RATE * dt; if (q.sent >= PHOTO) { q.done = true; q.sent = PHOTO; S.done[3] = 1; say('照片完整傳回中壢地面站！這是你的衛星從太空拍的台灣。', 'The picture is down at Zhongli — Taiwan, from your satellite.'); if (!S.photos.some(x => !x.done)) S.tx = false; } } }
+  if (!S.done[0] && S.fa >= 1) { S.done[0] = 1; say('電熱絲燒斷釣魚線，捲尺天線彈開了，可以通訊。', 'The burn wire cut the line and the tape antenna sprang open — the radio is live.'); }
+  if (!S.done[1] && S.t >= period() && S.minSoc >= .2) S.done[1] = 1;
+  if (S.t - S.lastH >= 60) { S.lastH = S.t; S.hist.push({ t: S.t, v: S.soc, s: ph.sunlit }); if (S.hist.length > 260) S.hist.shift(); S.dirty = 1; }
+  if (S.t - S.lastG >= 30) { S.lastG = S.t; const q = ecef(ph.lat, ph.lon, 1.004); if (S.gtN < GTN) { gtPos.set([q.x, q.y, q.z], S.gtN * 3); S.gtN++; } else { gtPos.copyWithin(0, 3); gtPos.set([q.x, q.y, q.z], (GTN - 1) * 3); } gtGeo.attributes.position.needsUpdate = true; gtGeo.setDrawRange(0, S.gtN); }
+  return ph;
+}
+function say(zh, en) { S.msg = [zh, en]; $('#capt').textContent = zh; }
+function launch() {
+  k = STEPS.length; setSel(k); sel.delete('gs'); const o = ORB[orbit];
+  Object.assign(S, { t: 0, alt: o.alt, inc: o.inc, u0: 0, raan: 200 * D2R, th0: 0, soc: .8, minSoc: .8, photos: [], tx: false, brown: false, fa: 0, hist: [], lastH: -1e9, lastG: -1e9, gtN: 0, done: [0, 0, 0, 0], warp: S.warp || 300, run: true, follow: false });
+  gtGeo.setDrawRange(0, 0);
+  if (ring) { scO.remove(ring); ring.geometry.dispose(); }
+  const rp = []; for (let i = 0; i < 180; i++) rp.push(posAt(i / 180 * period())); ring = line(rp, new T3.LineBasicMaterial({ color: 0x8fa4ff, transparent: true, opacity: .35 }), 1); scO.add(ring);
+  if (satO) { scO.remove(satO); dispose(satO); }
+  satO = buildSat(sel); satO.scale.setScalar(.02); scO.add(satO);
+  step(0); launched = true; $('#pause').setAttribute('aria-pressed', false); $('#pause').textContent = '暫停'; $('#follow').setAttribute('aria-pressed', false);
+  setView('orb'); say('衛星從彈射器彈出，分離開關放開、全機開機。依規範，30 分鐘後才能展開天線。', 'Ejected from the deployer: the switches release and it powers up. By the rules, the antenna waits thirty minutes.');
+}
+
+/* ---------- 任務介面 ---------- */
+const fmt = s => { s = Math.floor(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return (d ? d + 'd ' : '') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+const dur = s => s >= 3600 ? (s / 3600).toFixed(1) + ' 小時' : Math.round(s / 60) + ' 分鐘';
+function renderOrb() {
+  const ph = S.ph, T = period(), sent = S.photos.filter(x => x.done).length, cur = S.photos.find(x => !x.done), pc = Math.round(S.soc * 100);
+  $('#rB').textContent = pc + ' %' + (S.brown ? ' · SAFE' : ''); $('#bB').style.width = pc + '%'; $('#bB').classList.toggle('low', S.soc < .2);
+  $('#rT').textContent = 'T+ ' + fmt(S.t); $('#rA').textContent = `${S.alt} km · ${(T / 60).toFixed(1)} min`;
+  $('#rSub').textContent = `${Math.abs(ph.lat).toFixed(1)}°${ph.lat >= 0 ? 'N' : 'S'} ${Math.abs(ph.lon).toFixed(1)}°${ph.lon >= 0 ? 'E' : 'W'}`;
+  $('#rSun').textContent = ph.sunlit ? '日照 Sun' : '地影 Eclipse';
+  const el = $('#rEl'); el.textContent = `${ph.elev.toFixed(0)}°` + (ph.elev > 10 ? ' · 可通訊' : ''); el.className = ph.elev > 10 ? 'ok' : '';
+  $('#rTw').textContent = Math.round(ph.dTW).toLocaleString() + ' km';
+  $('#rP').textContent = `${S.gen.toFixed(1)} / ${S.cons.toFixed(2)} W`;
+  $('#rD').textContent = S.fa >= 1 ? '已展開 Open' : S.t < 1800 ? `收折 Stowed · ${Math.ceil((1800 - S.t) / 60)} min` : '展開中';
+  $('#rPh').textContent = `${S.photos.length} · ${sent}` + (S.tx && cur ? ` (${Math.round(cur.sent / PHOTO * 100)} %)` : '');
+  $('#bTx').textContent = S.tx ? '停止 Stop' : '下傳 Downlink';
+  const m2 = S.done[1] ? '' : S.t < T ? `進行中 ${Math.floor(S.t / T * 100)} %，目前最低 ${Math.round(S.minSoc * 100)} %` : `最低電量 ${Math.round(S.minSoc * 100)} %，低於 20 %`;
+  const L = [[S.done[0], '展開捲尺天線', 'Deploy the antenna', S.done[0] ? '' : '入軌 30 分鐘後燒斷釣魚線'],
+    [S.done[1], '撐過一圈，電量不低於 20 %', 'One orbit above 20 %', m2, !S.done[1] && S.t >= T],
+    [S.done[2], '在白天的台灣上空拍照', 'Shoot Taiwan in daylight', S.done[2] ? '' : '星下點要在橘圈內；按「到台灣上空」'],
+    [S.done[3], '把照片傳回中壢地面站', 'Get it down at Zhongli', S.done[3] ? '' : `仰角大於 10° 才能通訊；一張 ${PHOTO / 1000} KB 約 ${Math.round(PHOTO / RATE / 60)} 分鐘`]];
+  $('#ms').innerHTML = L.map(([ok, t, e, s, x]) => `<li class="${ok ? 'ok' : x ? 'x' : ''}"><span>${t} <small style="display:inline">${e}</small>${s ? `<small>${s}</small>` : ''}</span></li>`).join('');
+  $('#capn').textContent = 'T+ ' + fmt(S.t) + (S.run ? '' : ' · PAUSED');
+}
+function chart() {
+  const c = $('#chart'), w = c.clientWidth, h = c.clientHeight; if (!w) return; const d = devicePixelRatio || 1; c.width = w * d; c.height = h * d;
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); const cs = getComputedStyle(document.documentElement);
+  const H = S.hist; if (H.length < 2) return; const t0 = H[0].t, t1 = H[H.length - 1].t, sx = t => (t - t0) / ((t1 - t0) || 1) * w, sy = v => h - 4 - v * (h - 8);
+  x.fillStyle = cs.getPropertyValue('--rule'); for (let i = 1; i < H.length; i++) if (!H[i].s) x.fillRect(sx(H[i - 1].t), 0, sx(H[i].t) - sx(H[i - 1].t) + .6, h);
+  x.strokeStyle = cs.getPropertyValue('--accent'); x.setLineDash([3, 4]); x.lineWidth = 1; x.beginPath(); x.moveTo(0, sy(.2)); x.lineTo(w, sy(.2)); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = cs.getPropertyValue('--ink'); x.lineWidth = 1.5; x.beginPath(); H.forEach((p, i) => i ? x.lineTo(sx(p.t), sy(p.v)) : x.moveTo(sx(p.t), sy(p.v))); x.stroke();
+}
+$('#warp').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; S.warp = +b.dataset.w; document.querySelectorAll('#warp [data-w]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+const setRun = r => { S.run = r; $('#pause').setAttribute('aria-pressed', !r); $('#pause').textContent = r ? '暫停' : '繼續'; };
+$('#pause').onclick = () => setRun(!S.run);
+$('#follow').onclick = () => { S.follow = !S.follow; $('#follow').setAttribute('aria-pressed', S.follow); camO(); };
+$('#bShot').onclick = () => { const ph = S.ph;
+  if (S.brown) return say('安全模式中，相機無法開機。', 'Safe mode: the camera stays off.');
+  if (ph.dTW > 400) return say(`不在台灣上空，星下點距台灣約 ${Math.round(ph.dTW).toLocaleString()} km。按「到台灣上空」快轉。`, 'Not over Taiwan — press To Taiwan.');
+  if (!ph.day) return say('衛星在台灣上空，但台灣現在是晚上，拍出來一片黑。', 'Over Taiwan, but it is night there.');
+  S.photos.push({ sent: 0, done: false }); S.done[2] = 1; say('拍到了！照片先存在 XIAO 的 microSD。接著按「到地面站」，等中壢看得到衛星再下傳。', 'Got it, saved to the XIAO’s microSD. Now press To station and downlink when Zhongli can see you.'); renderOrb(); };
+$('#bTx').onclick = () => { const ph = S.ph;
+  if (S.tx) { S.tx = false; say('停止下傳。', 'Downlink stopped.'); return renderOrb(); }
+  if (S.fa < 1) return say('天線還收著，無法通訊。', 'The antenna is still stowed.');
+  if (S.brown) return say('安全模式中，LoRa 關閉。', 'Safe mode: the radio is off.');
+  if (ph.elev < 10) return say(`地面站看不到衛星：仰角 ${ph.elev.toFixed(0)}°，要大於 10°。按「到地面站」快轉。`, 'The station cannot see the satellite — press To station.');
+  if (!S.photos.some(x => !x.done)) return say('沒有待傳的照片，先去拍一張。', 'Nothing to send — take a picture first.');
+  S.tx = true; if (!S.run) setRun(true); say('LoRa 下傳中：照片切成小封包、逐包編號送出。', 'Downlinking over LoRa, packet by numbered packet.'); renderOrb(); };
+function ff(cond, zh, en) { const t0 = S.t; let i = 0; while (cond(S.ph) && i++ < 2000) step(10);
+  for (let j = 0; j < 40000; j++) if (cond(step(10))) { setRun(false); say(`快轉 ${dur(S.t - t0)}：${zh}（已暫停）`, en); S.dirty = 1; return renderOrb(); }
+  say('4 天內找不到符合的時機。', 'No match within four days.'); }
+$('#ffTw').onclick = () => ff(p => p.dTW < 380 && p.day, '正在白天的台灣上空，可以拍照。', 'Over Taiwan in daylight — shoot.');
+$('#ffSt').onclick = () => ff(p => p.elev > 12, '中壢地面站看得到衛星了，可以下傳。', 'Zhongli has you in view — downlink.');
+$('#oseg').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; orbit = b.dataset.o; document.querySelectorAll('#oseg [data-o]').forEach(x => x.setAttribute('aria-pressed', x === b)); launch(); });
+
+/* ---------- 模式、相機、展開 ---------- */
+function camA() {
+  if (k === STEPS.length && !explode) { cam.position.set(3.4, 2.3, 4.4); ctl.target.set(1.0, -.15, 0); }
+  else if (explode) { cam.position.set(3.6, 3, 4.8); ctl.target.set(0, .8, 0); }
+  else { cam.position.set(2.3, 1.7, 3); ctl.target.set(0, -.05, 0); }
+  ctl.minDistance = 1; ctl.maxDistance = 14;
+}
+function camO() { if (S.follow) { const p = S.ph.p; ctl.target.copy(p); cam.position.copy(p).add(S.ph.pn.clone().multiplyScalar(.07)).add(new V(0, .05, .05)); ctl.minDistance = .02; ctl.maxDistance = 3; }
+  else { ctl.target.set(0, 0, 0); cam.position.set(.6, 1.4, 3.6).multiplyScalar(Math.max(1, .8 / cam.aspect)); ctl.minDistance = 1.3; ctl.maxDistance = 20; } }
+function setView(v) {
+  if (v === 'orb' && !launched) return launch();
+  view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+  stage.classList.toggle('space', v === 'orb'); $('#pAsm').hidden = v !== 'asm'; $('#pOrb').hidden = v !== 'orb';
+  $('#prev').hidden = $('#dots').hidden = v !== 'asm'; $('#xray').hidden = $('#exp').hidden = v !== 'asm'; $('#follow').hidden = v !== 'orb';
+  $('#lSt').hidden = $('#lSat').hidden = v !== 'orb';
+  if (v === 'asm') { $('#next').textContent = k < STEPS.length ? '下一步 Next →' : '發射 Launch →'; $('#capn').textContent = `${String(k).padStart(2, '0')} / ${STEPS.length}`; $('#capt').textContent = STEPS[k - 1].zh; camA(); }
+  else { $('#next').textContent = '← 回組裝 Back to build'; $('#capt').textContent = S.msg ? S.msg[0] : ''; camO(); renderOrb(); S.dirty = 1; }
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+const app = $('#app');
+function setFull(on, fromHistory) {
+  if (on === app.classList.contains('full')) return;
+  app.classList.toggle('full', on); document.body.classList.toggle('lock', on); $('#fullX').hidden = !on; requestAnimationFrame(() => { size(); if (view === 'orb' && !S.follow) camO(); });
+  if (on) { try { history.pushState({ csFull: 1 }, ''); } catch (e) {} }
+  else { if (!fromHistory) { try { if (history.state && history.state.csFull) history.back(); } catch (e) {} } app.scrollIntoView({ block: 'start' }); }
+  const b = $('#full'); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '收合<small>Close</small>' : '展開<small>Expand</small>';
+}
+$('#full').onclick = () => setFull(!app.classList.contains('full'));
+$('#fullX').onclick = () => setFull(false);
+addEventListener('popstate', () => { if (app.classList.contains('full')) setFull(false, true); });
+addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Escape' && app.classList.contains('full')) return setFull(false);
+  if (view === 'asm' && (e.code === 'ArrowRight' || e.code === 'ArrowLeft')) { const r = app.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; e.preventDefault(); e.code === 'ArrowRight' ? $('#next').click() : goStep(k - 1); }
+});
+
+/* ---------- 迴圈 ---------- */
+function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); S.dirty = 1; }
+new ResizeObserver(size).observe(stage);
+const tmp = new V();
+function place(el, v, show) { if (!show) { el.style.display = 'none'; return; } tmp.copy(v).project(cam); if (tmp.z > 1) { el.style.display = 'none'; return; }
+  el.style.display = 'block'; el.style.transform = `translate(${(tmp.x + 1) / 2 * stage.clientWidth + 10}px,${(1 - tmp.y) / 2 * stage.clientHeight}px) translateY(-50%)`; }
+function occluded(v) { const o = cam.position, d = v.clone().sub(o), L = d.length(); d.divideScalar(L); const b = o.dot(d), c = o.lengthSq() - 1, D = b * b - c; if (D < 0) return false; const t = -b - Math.sqrt(D); return t > 0 && t < L; }
+let last = performance.now(), ui = 0, visible = true;
+new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (view === 'asm' && satA) {
+    const ref = satA.userData.ref; for (const w of ref.wheels) w.rotation.y += dt * 5;
+    ef += ((explode ? 1 : 0) - ef) * Math.min(1, dt * 6);
+    let slide = 0; if (anim) { const f = Math.min(1, (now - anim.t0) / 900); slide = (1 - f) ** 3 * 1.6; if (f >= 1) anim = null; }
+    for (const x of ref.ex) { x.o.position.copy(x.base).addScaledVector(x.off, ef); if (anim && anim.o === x.o) x.o.position.y += slide; }
+    if (anim && !ref.ex.some(x => x.o === anim.o)) anim.o.position.y = anim.o.userData.baseY + slide;
+    if (ref.rods) ref.rods.visible = ef < .05 && !anim;
+    if (helper) helper.update();
+  }
+  if (view === 'orb' && launched) {
+    if (S.run) { let r = dt * S.warp; while (r > 0) { const h = Math.min(5, r); step(h); r -= h; } }
+    const ph = S.ph, prev = ctl.target.clone();
+    earth.rotation.y = ph.th; satO.position.copy(ph.p); satO.quaternion.setFromUnitVectors(new V(0, -1, 0), ph.pn.clone().negate());
+    setDeploy(satO.userData.ref, S.fa);
+    dotG.attributes.position.setXYZ(0, ph.p.x, ph.p.y, ph.p.z); dotG.attributes.position.needsUpdate = true;
+    visL.visible = ph.elev > 0; if (visL.visible) { visGeo.attributes.position.setXYZ(0, ph.g.x, ph.g.y, ph.g.z); visGeo.attributes.position.setXYZ(1, ph.p.x, ph.p.y, ph.p.z); visGeo.attributes.position.needsUpdate = true; visMat.color.set(ph.elev > 10 ? (S.tx ? 0xff7a45 : 0x7fff9a) : 0x55607a); }
+    if (S.follow) { cam.position.add(ph.p.clone().sub(prev)); ctl.target.copy(ph.p); }
+    const gw = ph.g.clone().multiplyScalar(1.03); place($('#lSt'), gw, gw.clone().sub(cam.position).dot(gw) < 0); place($('#lSat'), ph.p, !occluded(ph.p));
+    if (now - ui > 150) { ui = now; renderOrb(); $('#capt').textContent = S.msg ? S.msg[0] : ''; }
+    if (S.dirty) { S.dirty = 0; chart(); }
+  }
+  ctl.update(); if (visible || app.classList.contains('full')) ren.render(view === 'asm' ? scA : scO, cam); requestAnimationFrame(loop);
+}
+renderStep(true); size(); requestAnimationFrame(loop);
+
+}
+</script>
+</body>
+</html>
