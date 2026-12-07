@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UNO 避障小車 · Obstacle Rover</title>
-<meta name="description" content="UNO 避障小車：照實際組裝順序分成 12 步的 3D 組裝與試車模擬，每一步附檢查點與常見狀況。An Arduino UNO obstacle-avoiding car built in twelve steps in the order a real build needs, then driven in a 3 × 3 m arena.">
+<meta name="description" content="UNO 避障小車：照實際組裝順序分成 13 步的 3D 組裝與試車模擬，每一步附檢查點與常見狀況；可以避障，也可以循線（四個階段）。An Arduino UNO car built in thirteen steps in the order a real build needs, then driven in a 3 × 3 m arena: obstacle avoidance, line following in four stages, or both.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
@@ -58,7 +58,7 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
       <p class="eyebrow">Work 018 · 實作 Making · 2026</p>
       <h1>UNO 避障小車<small>Obstacle Rover</small></h1>
     </div>
-    <p class="lede">一台 Arduino UNO 避障小車，照實際組裝的順序分成 12 步，每一步附上檢查點和常見狀況。組好後開進 3 × 3 m 的場地，自己開，或讓它用超音波左右張望、自己避開障礙。<span>An Arduino UNO obstacle-avoiding car in twelve steps, in the order a real build needs, each with a check and the usual pitfalls. Then drive it in a 3 × 3 m arena, or let it look left and right with its sonar and find its own way.</span></p>
+    <p class="lede">一台 Arduino UNO 小車，照實際組裝的順序分成 13 步，每一步附上檢查點和常見狀況。組好後開進 3 × 3 m 的場地：自己開、用超音波避障、沿著黑線循線，或兩者一起。循線分成四個階段，從數位讀值一路到 PD 控制。<span>An Arduino UNO car in thirteen steps, in the order a real build needs, each with a check and the usual pitfalls. Then take it into a 3 × 3 m arena: drive it yourself, let it avoid obstacles with its sonar, follow a black line, or both. Line following comes in four stages, from digital readings to PD control.</span></p>
   </section>
 
 <style>
@@ -103,7 +103,7 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
 .blk.ok { background: var(--ok-bg); }
 .blk.warn { background: var(--warn-bg); }
 .blk.warn b { color: var(--accent); }
-.dots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+.dots { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px; }
 .dots button { border: 1px solid var(--rule); background: none; padding: 0; height: 26px; font: 400 10px var(--mono); color: var(--ink-3); cursor: pointer; }
 .dots button.done { background: var(--rule); color: var(--ink-2); }
 .dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -127,6 +127,29 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
 .fullx small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .75; margin-left: 5px; }
 .app.full .tr { display: none; }
 @media (max-height: 520px) and (pointer: coarse) { .pnav .dots { flex-basis: auto; flex: 1; order: 0; } .pnav .btn.pri { flex: none; } }
+.sens { display: flex; gap: 3px; margin-top: 4px; }
+.sens i { display: block; min-width: 26px; padding: 1px 3px; border: 1px solid #c9c5ba; font: 400 10px var(--mono); font-style: normal; text-align: center; color: #2b2a27; background: #fff; }
+.sens i.on { background: #2b2a27; color: #f3f1ec; border-color: #2b2a27; }
+.chipsel { display: flex; flex-wrap: wrap; gap: 4px; }
+.chipsel button { border: 1px solid var(--rule); background: none; padding: 4px 10px; min-height: 36px; font: 400 12px var(--sans); cursor: pointer; color: var(--ink); }
+.chipsel button small { font: 400 10px var(--mono); color: var(--ink-3); margin-left: 4px; }
+.chipsel button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chipsel button[aria-pressed="true"] small { color: inherit; opacity: .7; }
+.lvnote { margin: 8px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
+.lvnote span { display: block; color: var(--ink-3); font-size: 11.5px; }
+#chart { display: block; width: 100%; height: 84px; margin-top: 8px; border: 1px solid var(--rule); background: var(--paper); }
+.hint { font-size: 12px; color: var(--accent); margin: 8px 0 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 10px; }
+.tabs button { border: 1px solid var(--rule); background: none; padding: 3px 10px; min-height: 32px; font: 400 11.5px var(--mono); cursor: pointer; color: var(--ink-2); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.levels { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.levels li { display: grid; grid-template-columns: 3.2em minmax(0, 13em) minmax(0, 1fr); gap: 4px 18px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.levels .n { font: 400 12px var(--mono); color: var(--ink-3); padding-top: 3px; }
+.levels .t { font: 500 16px/1.5 var(--serif); letter-spacing: .04em; }
+.levels .t small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); }
+.levels .r { font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.levels .r small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+@media (max-width: 860px) { .levels li { grid-template-columns: 2.6em minmax(0, 1fr); } .levels .r { grid-column: 2; } }
 .app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; background: var(--mat); }
 @media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
   .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
@@ -154,7 +177,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
       <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
       <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
       <div class="ov cap" id="cap"><b id="capn">01 / 12</b><span id="capt"></span></div>
-      <div class="ov hud" id="hud" hidden><span>HC-SR04</span><b id="hd">-- cm</b><span id="hs"></span></div>
+      <div class="ov hud" id="hud" hidden><span>HC-SR04</span><b id="hd">-- cm</b><span id="hs"></span><span class="sens" id="hsens" hidden></span></div>
       <div class="ov pad" id="pad" hidden aria-label="方向鍵">
         <button class="x" id="padStop" type="button">STOP</button>
         <button class="u" data-k="f" type="button" aria-label="前進">↑</button>
@@ -174,6 +197,31 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
           <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
         </article>
         <div class="ctl" id="pDrv" hidden>
+          <h3>任務 · Task</h3>
+          <div class="seg" id="taskSeg"><button type="button" data-task="avoid" aria-pressed="true">避障<small>Avoid</small></button><button type="button" data-task="line" aria-pressed="false">循線<small>Line</small></button><button type="button" data-task="both" aria-pressed="false">循線＋避障<small>Both</small></button></div>
+          <div id="lineOpts" hidden>
+            <h3>賽道 · Track</h3>
+            <div class="chipsel" id="trackSel"></div>
+            <h3>階段 · Stage</h3>
+            <div class="seg" id="lvSeg"><button type="button" data-lv="1" aria-pressed="true">1 數位</button><button type="button" data-lv="2" aria-pressed="false">2 記憶</button><button type="button" data-lv="3" aria-pressed="false">3 類比 P</button><button type="button" data-lv="4" aria-pressed="false">4 PD</button></div>
+            <p class="lvnote" id="lvNote"></p>
+            <h3>感測器 · Sensors</h3>
+            <div class="seg" id="nSeg"><button type="button" data-n="3" aria-pressed="true">3 顆<small>3 ch</small></button><button type="button" data-n="5" aria-pressed="false">5 顆<small>5 ch</small></button></div>
+            <div id="pidBox" hidden>
+              <div class="row" style="margin-top:12px"><span>Kp 比例</span><output id="kpv">60</output></div>
+              <input type="range" id="kp" min="0" max="160" value="60" aria-label="Kp">
+              <div id="kdRow"><div class="row"><span>Kd 微分</span><output id="kdv">300</output></div>
+              <input type="range" id="kd" min="0" max="900" step="10" value="300" aria-label="Kd"></div>
+              <canvas id="chart" aria-label="偏移量曲線"></canvas>
+              <div class="row"><span>偏移量 error</span><output id="ev">0.00</output></div>
+            </div>
+            <div id="bothOpts" hidden>
+              <h3>遇到障礙 · Obstacle ahead</h3>
+              <div class="seg" id="reactSeg"><button type="button" data-react="wait" aria-pressed="true">停下等待<small>Wait</small></button><button type="button" data-react="uturn" aria-pressed="false">掉頭<small>U-turn</small></button></div>
+              <div class="two" style="margin-top:8px"><button type="button" class="btn" id="obsT" aria-pressed="true">障礙物 Obstacle</button><span></span></div>
+            </div>
+            <p class="hint">按「自動」開始。 Press Auto to start.</p>
+          </div>
           <h3>模式 · Mode</h3>
           <div class="seg"><button type="button" data-mode="man" aria-pressed="true">手動<small>Manual</small></button><button type="button" data-mode="auto" aria-pressed="false">自動<small>Auto</small></button><button type="button" data-mode="stop" aria-pressed="false">停止<small>Stop</small></button></div>
           <h3>速度 · Speed</h3>
@@ -268,8 +316,8 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>03 · Wiring</small>接線表</h2>
       <div class="prose">
-        <p>ENA、ENB 接 D5、D6：Servo 函式庫佔用 D9、D10 的 PWM，tone() 會干擾 D3、D11。L298N 的 GND 一定要和 UNO 的 GND 接在一起。</p>
-        <p class="e">ENA and ENB use D5 and D6 because the Servo library takes PWM from D9 and D10 and tone() disturbs D3 and D11. The L298N's GND must be joined to the UNO's GND.</p>
+        <p>每個腳位只做一件事：ENA、ENB 接 D5、D6，避開 Servo 函式庫佔用 PWM 的 D9、D10；tone() 會佔用 D3、D11 的 PWM，所以 D3 直接拿來接蜂鳴器，D11 只當 Trig 數位腳。循線感測器接 A0 到 A4。L298N 的 GND 一定要和 UNO 的 GND 接在一起。</p>
+        <p class="e">One job per pin. ENA and ENB use D5 and D6, away from D9 and D10 whose PWM the Servo library takes. tone() takes PWM from D3 and D11, so D3 drives the buzzer and D11 is only a digital Trig pin. The line sensors use A0 to A4. The L298N's GND must be joined to the UNO's GND.</p>
       </div>
     </div>
     <table><thead><tr><th>元件 Part</th><th>腳位 Pin</th><th>接到 UNO</th></tr></thead><tbody id="wt"></tbody></table>
@@ -277,13 +325,24 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec">
     <div class="sechead">
-      <h2><small>04 · Sketch</small>自動避障程式</h2>
+      <h2><small>04 · Line following</small>循線的四個階段</h2>
       <div class="prose">
-        <p>模擬器的自動模式照這份程式的流程跑：前進，小於 25 cm 停車，後退，往左看、往右看，轉向比較空的那邊。</p>
-        <p class="e">The simulator's auto mode follows this sketch: drive on, stop under 25 cm, back up, look left and right, turn toward the clearer side.</p>
+        <p>同一台車、同一條感測器條，依程度選用。前兩階只看黑或白，後兩階讀 0 到 1023 的數值，算出線在哪裡、偏了多少。在模擬器選「循線」就能逐階切換、調整參數。</p>
+        <p class="e">Same car, same sensor bar, chosen by level. The first two stages see only black or white; the last two read 0 to 1023, work out where the line is and how far off it lies. Choose Line in the simulator to step through them and tune the gains.</p>
       </div>
     </div>
-    <details class="code"><summary>rover_avoid.ino · 展開程式 Show sketch</summary><div class="bar"><button type="button" class="btn" id="cp">複製 Copy</button></div><pre id="code"></pre></details>
+    <ol class="levels" id="levels"></ol>
+  </section>
+
+  <section class="sec">
+    <div class="sechead">
+      <h2><small>05 · Sketch</small>程式</h2>
+      <div class="prose">
+        <p>模擬器的自動模式照對應的程式跑。避障：前進，小於 25 cm 停車、後退、左右看、轉向比較空的那邊。循線與循線＋避障各有分頁。</p>
+        <p class="e">The simulator's auto mode runs the matching sketch. Avoid: drive on, stop under 25 cm, back up, look both ways, turn toward the clearer side. Line following and line-plus-avoid each have a tab.</p>
+      </div>
+    </div>
+    <details class="code"><summary><span id="codeName">rover_avoid.ino</span> · 展開程式 Show sketch</summary><div class="tabs" id="codeTabs"></div><div class="bar"><button type="button" class="btn" id="cp">複製 Copy</button></div><pre id="code"></pre></details>
   </section>
 
   <footer class="src">
@@ -316,7 +375,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 /* ================= 文字資料 Text ================= */
 const STEPS = [
 { t: '點料、撕保護膜', te: 'Lay out the parts',
-  p: [['壓克力板', 'acrylic plates', 2], ['TT 馬達', 'TT motors', 4], ['輪子', 'wheels', 4], ['T 型支架', 'T-brackets', 8], ['M3×30 螺絲', 'screws', 8], ['30 mm 銅柱', 'standoffs', 6], ['18650 電池盒', 'battery holder', 1], ['L298N', '', 1], ['Arduino UNO', '', 1], ['SG90', '', 1], ['HC-SR04', '', 1], ['LED、220Ω、蜂鳴器', 'LED, resistor, buzzer', 0], ['杜邦線', 'jumper wires', 0]],
+  p: [['壓克力板', 'acrylic plates', 2], ['TT 馬達', 'TT motors', 4], ['輪子', 'wheels', 4], ['T 型支架', 'T-brackets', 8], ['M3×30 螺絲', 'screws', 8], ['30 mm 銅柱', 'standoffs', 6], ['18650 電池盒', 'battery holder', 1], ['L298N', '', 1], ['Arduino UNO', '', 1], ['SG90', '', 1], ['HC-SR04', '', 1], ['LED、220Ω、蜂鳴器', 'LED, resistor, buzzer', 0], ['5 路循線模組（選用）', 'line sensor bar, optional', 1], ['杜邦線', 'jumper wires', 0]],
   d: '把零件攤在切割墊上，照清單一項一項點齊，再撕掉壓克力板兩面的保護膜。', de: 'Spread the parts on the mat and tick them off against the list, then peel the protective film from both sides of the acrylic plates.',
   c: '數量對、孔位對得上；壓克力板撕完膜是透明的。', ce: 'Counts match, the holes line up, and the plates are clear once peeled.',
   w: '每家套件的板子孔位都不同，網路教學的照片不一定和你手上的一樣，要以實物為準。', we: 'Every kit drills its plates differently. A guide’s photos may not match what is on your desk, so trust the parts.',
@@ -365,15 +424,21 @@ const STEPS = [
   r: '它裝在舵角上才能左右轉頭看，所以排在伺服之後。', re: 'It rides on the horn to look left and right, so it follows the servo.' },
 { t: 'LED 與蜂鳴器', te: 'LED and buzzer',
   p: [['LED', '', 1], ['220Ω 電阻', 'resistor', 1], ['蜂鳴器', 'buzzer', 1]],
-  d: 'LED 長腳經 220Ω 電阻接 A0，短腳接 GND；蜂鳴器正極接 A1，負極接 GND。', de: 'LED long leg through 220 Ω to A0, short leg to GND; buzzer plus to A1, minus to GND.',
+  d: 'LED 長腳經 220Ω 電阻接 D13，短腳接 GND；蜂鳴器正極接 D3，負極接 GND。', de: 'LED long leg through 220 Ω to D13, short leg to GND; buzzer plus to D3, minus to GND.',
   c: '用 digitalWrite 測試：LED 會亮、蜂鳴器會響。', ce: 'A quick digitalWrite lights the LED and sounds the buzzer.',
   w: 'LED 沒串電阻容易燒掉。有源蜂鳴器通電就響，tone() 改不了它的音高；要改音高得用無源蜂鳴器。', we: 'Skip the resistor and the LED burns out. An active buzzer sounds on plain DC and ignores tone()’s pitch; for pitch, use a passive one.',
   r: '小零件最後放，才不會被大零件擋住位置。', re: 'Small parts last, so the big ones don’t crowd them out.' },
+{ t: '循線感測器（選用）', te: 'Line sensors (optional)',
+  p: [['5 路循線模組 TCRT5000', 'line sensor bar', 1], ['短銅柱', 'short standoffs', 2]],
+  d: '只做避障可以跳過這一步。把 5 路循線感測器條鎖在底板前緣下方，探頭朝下、離地約 0.5 到 1 cm。由左到右接 A0 到 A4；只用 3 顆時，用中間三顆（A1 到 A3）。', de: 'Skip this step if you only need obstacle avoidance. Fix the five-channel sensor bar under the front edge of the bottom plate, sensors facing down about 0.5 to 1 cm off the floor. Left to right they go to A0 to A4; with three, use the middle ones (A1 to A3).',
+  c: '拿黑膠帶在探頭下方來回晃，每一路的指示燈會跟著亮滅；轉電位器，讓黑白切換點剛好落在膠帶邊緣。', ce: 'Wave black tape under the sensors and each indicator follows it; turn the trimmer so the switch point sits on the tape’s edge.',
+  w: '裝太高會讀不到，太低會刮地。陽光裡的紅外線會干擾，亮面膠帶反光會被當成白色。有些模組看到黑色輸出 HIGH、有些輸出 LOW，網路上的程式不一定能直接套用，先用序列埠確認。', we: 'Too high and it reads nothing; too low and it scrapes. Sunlight carries infrared that confuses it, and glossy tape reflects like white. Some modules give HIGH on black and some LOW, so a sketch from the web may not match: check on serial first.',
+  r: '感測器在底板下方，要趁輪子還沒裝、車子還能翻過來時裝。', re: 'It sits under the plate, so fit it while the wheels are off and the car can still be turned over.' },
 { t: '訊號線接線、整線', te: 'Signal wiring',
   p: [['杜邦線', 'jumper wires', 0], ['束線帶', 'cable ties', 0]],
-  d: '照接線表把 L298N、超音波、伺服、LED、蜂鳴器接到 UNO，最後用束線帶整理，避開輪子和舵角。', de: 'Follow the wiring table from the L298N, sonar, servo, LED and buzzer to the UNO, then tie the bundle clear of the wheels and the horn.',
+  d: '照接線表把 L298N、超音波、伺服、LED、蜂鳴器和循線感測器接到 UNO，最後用束線帶整理，避開輪子和舵角。', de: 'Follow the wiring table from the L298N, sonar, servo, LED, buzzer and line sensors to the UNO, then tie the bundle clear of the wheels and the horn.',
   c: 'L298N 的 GND 和 UNO 的 GND 接在一起；每一條都對照接線表打勾。', ce: 'The L298N’s GND is joined to the UNO’s GND; tick every wire against the table.',
-  w: '沒有共地，訊號沒有共同的參考點，馬達會亂轉或不轉，不少接線圖漏畫這一條。Servo 函式庫讓 D9、D10 不能用 analogWrite，tone() 會干擾 D3、D11，所以 ENA、ENB 接 D5、D6。', we: 'Without a shared ground the signals have no common reference and the motors misbehave; many diagrams leave this wire out. The Servo library takes PWM from D9 and D10 and tone() disturbs D3 and D11, so ENA and ENB use D5 and D6.',
+  w: '沒有共地，訊號沒有共同的參考點，馬達會亂轉或不轉，不少接線圖漏畫這一條。Servo 函式庫讓 D9、D10 不能用 analogWrite，tone() 佔用 D3、D11 的 PWM，所以馬達的 ENA、ENB 接 D5、D6，每個腳位只做一件事。', we: 'Without a shared ground the signals have no common reference and the motors misbehave; many diagrams leave this wire out. The Servo library takes PWM from D9 and D10 and tone() takes it from D3 and D11, so the motors’ ENA and ENB use D5 and D6: one job per pin.',
   r: '所有零件定位之後再接線，每條線的長度才剛好。', re: 'Wire once everything is in place, so each lead is the right length.' },
 { t: '架空上傳測試', te: 'Bench test on a block',
   p: [['木塊或紙盒', 'block or box', 1]],
@@ -391,83 +456,39 @@ const STEPS = [
 const WIRES = [
  ['L298N', 'ENA（左輪速度）', 'left speed', 'D5'], ['L298N', 'IN1 / IN2', 'left direction', 'D7 / D8'], ['L298N', 'ENB（右輪速度）', 'right speed', 'D6'], ['L298N', 'IN3 / IN4', 'right direction', 'D4 / D2'],
  ['L298N', 'GND（共地）', 'common ground', 'GND'], ['HC-SR04', 'Trig / Echo', '', 'D11 / D12'], ['HC-SR04', 'VCC / GND', '', '5V / GND'], ['SG90', '訊號（橘線）', 'signal, orange', 'D10'],
- ['SG90', '紅 / 棕', 'red / brown', '5V / GND'], ['LED', '長腳，串 220Ω', 'anode via 220 Ω', 'A0'], ['蜂鳴器 Buzzer', '正極', 'plus', 'A1']
+ ['SG90', '紅 / 棕', 'red / brown', '5V / GND'], ['LED', '長腳，串 220Ω', 'anode via 220 Ω', 'D13'], ['蜂鳴器 Buzzer', '正極', 'plus', 'D3'],
+ ['循線 Line sensors', '左 → 右（5 顆）', 'left to right, five', 'A0 A1 A2 A3 A4'], ['循線 Line sensors', '只用 3 顆', 'three only', 'A1 A2 A3'], ['循線 Line sensors', 'VCC / GND', '', '5V / GND'],
+ ['（未使用 unused）', 'D0 D1 留給 USB、D9 A5', 'D0 D1 kept for USB, D9, A5', '—']
 ];
-const SKETCH = `#include <Servo.h>
-
-const int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left
-const int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right
-const int TRIG = 11, ECHO = 12;
-const int LED = A0, BUZ = A1;
-const int SAFE = 25;                   // 安全距離 cm
-int spd = 180;                         // PWM 速度
-Servo scan;
-
-long readCm() {
-  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
-  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
-  digitalWrite(TRIG, LOW);
-  long t = pulseIn(ECHO, HIGH, 25000);
-  return t == 0 ? 400 : t / 58;        // 逾時 = 超出範圍
-}
-
-// l, r: -255 ~ 255，負數倒轉
-void drive(int l, int r) {
-  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0);
-  analogWrite(ENA, abs(l));
-  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0);
-  analogWrite(ENB, abs(r));
-}
-
-long look(int angle) {
-  scan.write(angle);
-  delay(400);
-  long d = readCm();
-  Serial.print("angle "); Serial.print(angle);
-  Serial.print(": "); Serial.print(d); Serial.println(" cm");
-  return d;
-}
-
-void setup() {
-  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4, TRIG, LED, BUZ};
-  for (int p : outs) pinMode(p, OUTPUT);
-  pinMode(ECHO, INPUT);
-  scan.attach(10);
-  scan.write(90);
-  Serial.begin(9600);
-}
-
-void loop() {
-  long d = readCm();
-  Serial.print("distance: "); Serial.print(d); Serial.println(" cm");
-
-  if (d > SAFE) {
-    digitalWrite(LED, LOW);
-    drive(spd, spd);                   // 前進
-  } else {
-    digitalWrite(LED, HIGH);
-    tone(BUZ, 1000, 150);
-    drive(0, 0);       delay(300);     // 停車
-    drive(-spd, -spd); delay(400);     // 後退
-    drive(0, 0);
-    long L = look(150);                // 往左看
-    long R = look(30);                 // 往右看
-    scan.write(90); delay(300);
-    if (L > R) drive(-spd, spd);       // 左轉
-    else       drive(spd, -spd);       // 右轉
-    delay(450);
-  }
-  delay(60);
-}`;
+const SKETCHES = {
+ "avoid": "#include <Servo.h>\n\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left\nconst int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right\nconst int TRIG = 11, ECHO = 12;\nconst int LED = 13, BUZ = 3;\nconst int SAFE = 25;                   // 安全距離 cm\nint spd = 180;                         // PWM 速度\nServo scan;\n\nlong readCm() {\n  digitalWrite(TRIG, LOW);  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long t = pulseIn(ECHO, HIGH, 25000);\n  return t == 0 ? 400 : t / 58;        // 逾時 = 超出範圍\n}\n\n// l, r: -255 ~ 255，負數倒轉\nvoid drive(int l, int r) {\n  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0);\n  analogWrite(ENA, abs(l));\n  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0);\n  analogWrite(ENB, abs(r));\n}\n\nlong look(int angle) {\n  scan.write(angle);\n  delay(400);\n  long d = readCm();\n  Serial.print(\"angle \"); Serial.print(angle);\n  Serial.print(\": \"); Serial.print(d); Serial.println(\" cm\");\n  return d;\n}\n\nvoid setup() {\n  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4, TRIG, LED, BUZ};\n  for (int p : outs) pinMode(p, OUTPUT);\n  pinMode(ECHO, INPUT);\n  scan.attach(10);\n  scan.write(90);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long d = readCm();\n  Serial.print(\"distance: \"); Serial.print(d); Serial.println(\" cm\");\n\n  if (d > SAFE) {\n    digitalWrite(LED, LOW);\n    drive(spd, spd);                   // 前進\n  } else {\n    digitalWrite(LED, HIGH);\n    tone(BUZ, 1000, 150);\n    drive(0, 0);       delay(300);     // 停車\n    drive(-spd, -spd); delay(400);     // 後退\n    drive(0, 0);\n    long L = look(150);                // 往左看\n    long R = look(30);                 // 往右看\n    scan.write(90); delay(300);\n    if (L > R) drive(-spd, spd);       // 左轉\n    else       drive(spd, -spd);       // 右轉\n    delay(450);\n  }\n  delay(60);\n}",
+ "l1": "// 循線 1：數位 3 顆，壓到線就修正\n// Line following 1: three digital sensors, if-else\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left\nconst int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right\n\nvoid drive(int l, int r) {             // -255 ~ 255，負數倒轉\n  l = constrain(l, -255, 255); r = constrain(r, -255, 255);\n  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));\n  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));\n}\nvoid motorsSetup() {\n  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4};\n  for (int p : outs) pinMode(p, OUTPUT);\n}\n\nconst int SL = A1, SC = A2, SR = A3;   // 看到黑 = 1（有些模組相反，先用序列埠確認）\nint spd = 150;\n\nvoid setup() {\n  motorsSetup();\n  pinMode(SL, INPUT); pinMode(SC, INPUT); pinMode(SR, INPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int l = digitalRead(SL), c = digitalRead(SC), r = digitalRead(SR);\n  if (l)      drive(spd / 4, spd);     // 線在左邊：左轉\n  else if (r) drive(spd, spd / 4);     // 線在右邊：右轉\n  else if (c) drive(spd, spd);         // 線在中間：直走\n  else        drive(0, 0);             // 看不到線：停車\n}",
+ "l2": "// 循線 2：數位 3 顆，加上記憶\n// Line following 2: three digital sensors that remember where the line went\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left\nconst int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right\n\nvoid drive(int l, int r) {             // -255 ~ 255，負數倒轉\n  l = constrain(l, -255, 255); r = constrain(r, -255, 255);\n  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));\n  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));\n}\nvoid motorsSetup() {\n  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4};\n  for (int p : outs) pinMode(p, OUTPUT);\n}\n\nconst int SL = A1, SC = A2, SR = A3;   // 看到黑 = 1\nint spd = 150;\nint last = 0;                          // 最後看到線的位置：-1 左、0 中、1 右\n\nvoid setup() {\n  motorsSetup();\n  pinMode(SL, INPUT); pinMode(SC, INPUT); pinMode(SR, INPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int l = digitalRead(SL), c = digitalRead(SC), r = digitalRead(SR);\n  if (l)      { drive(spd / 4, spd); last = -1; }\n  else if (r) { drive(spd, spd / 4); last = 1; }\n  else if (c) { drive(spd, spd);     last = 0; }\n  else if (last < 0) drive(-spd / 2, spd / 2);    // 脫線：往最後看到的那邊原地轉\n  else if (last > 0) drive(spd / 2, -spd / 2);\n  else drive(spd * 4 / 5, spd * 4 / 5);           // 剛才在中間：多半是斷線，直走過去\n}",
+ "l3": "// 循線 3：類比 5 顆，比例控制 P\n// Line following 3: five analog sensors, proportional control\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left\nconst int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right\n\nvoid drive(int l, int r) {             // -255 ~ 255，負數倒轉\n  l = constrain(l, -255, 255); r = constrain(r, -255, 255);\n  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));\n  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));\n}\nvoid motorsSetup() {\n  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4};\n  for (int p : outs) pinMode(p, OUTPUT);\n}\n\nconst int N = 5;                         // 3 顆時：N = 3，S = {A1, A2, A3}\nconst int S[N] = {A0, A1, A2, A3, A4};   // 由左到右 left to right\nint lo[N], hi[N];                        // 校正：看到白、看到黑的數值\nint base = 150;                          // 直走速度\nfloat lastE = 0;\n\nvoid sweep(int l, int r, unsigned long ms) {\n  drive(l, r);\n  unsigned long t = millis();\n  while (millis() - t < ms)\n    for (int i = 0; i < N; i++) {\n      int v = analogRead(S[i]);\n      lo[i] = min(lo[i], v); hi[i] = max(hi[i], v);\n    }\n}\nvoid calibrate() {                       // 原地左右轉，讓每顆都掃過黑線和地板\n  for (int i = 0; i < N; i++) { lo[i] = 1023; hi[i] = 0; }\n  sweep(90, -90, 1000); sweep(-90, 90, 1000);\n  drive(0, 0);\n  for (int i = 0; i < N; i++)             // 沒掃到黑線：改用預設範圍\n    if (hi[i] - lo[i] < 200) { lo[i] = 100; hi[i] = 900; }\n}\nfloat readLine() {                       // 線的位置：0 在正中，負數偏左、正數偏右\n  float sum = 0, wsum = 0, best = 0;\n  for (int i = 0; i < N; i++) {\n    float d = (analogRead(S[i]) - lo[i]) / float(max(hi[i] - lo[i], 1));\n    d = constrain(d, 0, 1);              // 0 白 ~ 1 黑\n    sum += d; wsum += d * (i - (N - 1) / 2.0); best = max(best, d);\n  }\n  if (best < 0.35)                         // 看不到線：往最後看到的那邊找\n    return lastE > 0 ? (N + 1) / 2.0 : -(N + 1) / 2.0;\n  return wsum / sum;\n}\nfloat Kp = 60;                           // 比例：偏 1 格，兩輪差 2 × Kp\n\nvoid setup() { motorsSetup(); Serial.begin(9600); calibrate(); }\n\nvoid loop() {\n  float e = readLine();\n  float turn = Kp * e;\n  drive(base + turn, base - turn);\n  lastE = e;\n  delay(10);\n}",
+ "l4": "// 循線 4：類比 5 顆，PD 控制\n// Line following 4: five analog sensors, PD control\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left\nconst int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right\n\nvoid drive(int l, int r) {             // -255 ~ 255，負數倒轉\n  l = constrain(l, -255, 255); r = constrain(r, -255, 255);\n  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));\n  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));\n}\nvoid motorsSetup() {\n  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4};\n  for (int p : outs) pinMode(p, OUTPUT);\n}\n\nconst int N = 5;                         // 3 顆時：N = 3，S = {A1, A2, A3}\nconst int S[N] = {A0, A1, A2, A3, A4};   // 由左到右 left to right\nint lo[N], hi[N];                        // 校正：看到白、看到黑的數值\nint base = 150;                          // 直走速度\nfloat lastE = 0;\n\nvoid sweep(int l, int r, unsigned long ms) {\n  drive(l, r);\n  unsigned long t = millis();\n  while (millis() - t < ms)\n    for (int i = 0; i < N; i++) {\n      int v = analogRead(S[i]);\n      lo[i] = min(lo[i], v); hi[i] = max(hi[i], v);\n    }\n}\nvoid calibrate() {                       // 原地左右轉，讓每顆都掃過黑線和地板\n  for (int i = 0; i < N; i++) { lo[i] = 1023; hi[i] = 0; }\n  sweep(90, -90, 1000); sweep(-90, 90, 1000);\n  drive(0, 0);\n  for (int i = 0; i < N; i++)             // 沒掃到黑線：改用預設範圍\n    if (hi[i] - lo[i] < 200) { lo[i] = 100; hi[i] = 900; }\n}\nfloat readLine() {                       // 線的位置：0 在正中，負數偏左、正數偏右\n  float sum = 0, wsum = 0, best = 0;\n  for (int i = 0; i < N; i++) {\n    float d = (analogRead(S[i]) - lo[i]) / float(max(hi[i] - lo[i], 1));\n    d = constrain(d, 0, 1);              // 0 白 ~ 1 黑\n    sum += d; wsum += d * (i - (N - 1) / 2.0); best = max(best, d);\n  }\n  if (best < 0.35)                         // 看不到線：往最後看到的那邊找\n    return lastE > 0 ? (N + 1) / 2.0 : -(N + 1) / 2.0;\n  return wsum / sum;\n}\nfloat Kp = 60;                           // 比例：偏多少就轉多少\nfloat Kd = 300;                          // 微分：偏移量變化越快，越早煞住\n\nvoid setup() { motorsSetup(); Serial.begin(9600); calibrate(); }\n\nvoid loop() {\n  float e = readLine();\n  float lim = (N - 1) / 2.0;             // 脫線或剛找回線時不算微分，避免猛打方向\n  float d = (abs(e) > lim || abs(lastE) > lim) ? 0 : e - lastE;\n  float turn = Kp * e + Kd * d;\n  drive(base + turn, base - turn);\n  lastE = e;\n  Serial.println(e);                     // 打開「序列埠繪圖家」看曲線\n  delay(10);\n}",
+ "both": "// 循線＋避障：照第 3 階循線，前方 20 cm 內有障礙就停下等待\n// Line following with obstacle stop: stage 3 plus the sonar\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // 左輪 left\nconst int ENB = 6, IN3 = 4, IN4 = 2;   // 右輪 right\n\nvoid drive(int l, int r) {             // -255 ~ 255，負數倒轉\n  l = constrain(l, -255, 255); r = constrain(r, -255, 255);\n  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));\n  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));\n}\nvoid motorsSetup() {\n  int outs[] = {ENA, IN1, IN2, ENB, IN3, IN4};\n  for (int p : outs) pinMode(p, OUTPUT);\n}\n\nconst int N = 5;                         // 3 顆時：N = 3，S = {A1, A2, A3}\nconst int S[N] = {A0, A1, A2, A3, A4};   // 由左到右 left to right\nint lo[N], hi[N];                        // 校正：看到白、看到黑的數值\nint base = 150;                          // 直走速度\nfloat lastE = 0;\n\nvoid sweep(int l, int r, unsigned long ms) {\n  drive(l, r);\n  unsigned long t = millis();\n  while (millis() - t < ms)\n    for (int i = 0; i < N; i++) {\n      int v = analogRead(S[i]);\n      lo[i] = min(lo[i], v); hi[i] = max(hi[i], v);\n    }\n}\nvoid calibrate() {                       // 原地左右轉，讓每顆都掃過黑線和地板\n  for (int i = 0; i < N; i++) { lo[i] = 1023; hi[i] = 0; }\n  sweep(90, -90, 1000); sweep(-90, 90, 1000);\n  drive(0, 0);\n  for (int i = 0; i < N; i++)             // 沒掃到黑線：改用預設範圍\n    if (hi[i] - lo[i] < 200) { lo[i] = 100; hi[i] = 900; }\n}\nfloat readLine() {                       // 線的位置：0 在正中，負數偏左、正數偏右\n  float sum = 0, wsum = 0, best = 0;\n  for (int i = 0; i < N; i++) {\n    float d = (analogRead(S[i]) - lo[i]) / float(max(hi[i] - lo[i], 1));\n    d = constrain(d, 0, 1);              // 0 白 ~ 1 黑\n    sum += d; wsum += d * (i - (N - 1) / 2.0); best = max(best, d);\n  }\n  if (best < 0.35)                         // 看不到線：往最後看到的那邊找\n    return lastE > 0 ? (N + 1) / 2.0 : -(N + 1) / 2.0;\n  return wsum / sum;\n}\nfloat Kp = 60;\nconst int TRIG = 11, ECHO = 12, LED = 13, BUZ = 3;\n\nlong readCm() {\n  digitalWrite(TRIG, LOW);  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long t = pulseIn(ECHO, HIGH, 6000);  // 6 ms 逾時（約 1 m），迴圈才不會卡住\n  return t == 0 ? 400 : t / 58;\n}\n\nvoid setup() {\n  motorsSetup();\n  pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT); pinMode(LED, OUTPUT); pinMode(BUZ, OUTPUT);\n  Serial.begin(9600);\n  calibrate();\n}\n\nvoid loop() {\n  if (readCm() < 20) {                   // 停下等待 wait\n    drive(0, 0); digitalWrite(LED, HIGH); tone(BUZ, 1000, 150);\n    while (readCm() < 25) delay(50);     // 等障礙物移開\n    digitalWrite(LED, LOW);\n    // 掉頭版本 U-turn instead:\n    //   drive(-base, base); delay(300);                  // 先轉離原本的線\n    //   while (analogRead(S[N / 2]) < (lo[N / 2] + hi[N / 2]) / 2) ;   // 轉到中間那顆再看到線\n  }\n  float e = readLine();\n  float turn = Kp * e;\n  drive(base + turn, base - turn);\n  lastE = e;\n  delay(10);\n}"
+};
+const CODE_TABS = [['avoid', '避障 Avoid', 'rover_avoid.ino'], ['l1', '循線 1', 'line_1_digital.ino'], ['l2', '循線 2', 'line_2_memory.ino'], ['l3', '循線 3 P', 'line_3_p.ino'], ['l4', '循線 4 PD', 'line_4_pd.ino'], ['both', '循線＋避障', 'line_avoid.ino']];
+const LEVELS = [
+ ['數位 3 顆', 'Digital, three', '壓到線就往反方向修正：左邊看到就左轉、右邊看到就右轉。車子會一直左右扭，看不到線就停下。', 'See the line on one side and turn toward it. The car wiggles all the way and stops when it loses the line.'],
+ ['數位＋記憶', 'Digital with memory', '記住最後一次在哪邊看到線，脫線時往那邊原地轉回來；如果最後是在中間，多半是斷線，直走過去。', 'Remember where the line was last seen and spin that way when it is lost; if it was last in the middle, it is probably a gap, so carry straight on.'],
+ ['類比 P', 'Analog, proportional', '先左右轉一下做校正，再把每顆的讀值換成「線在哪裡」（−2 到 +2）。轉彎量和偏移量成正比：Kp 太小轉不過彎，太大會左右擺。', 'Calibrate by turning left and right, then turn the readings into where the line is (−2 to +2). Steering is proportional to the error: too little Kp misses the bends, too much makes it swing.'],
+ ['類比 PD', 'Analog, PD', '加上偏移量的變化率：偏得越快，越早反向煞住，擺動就會收斂。用序列埠繪圖家看偏移量曲線，一邊調 Kp、Kd。', 'Add the rate of change of the error: the faster it drifts, the sooner it brakes, and the swing dies away. Watch the error on the Serial Plotter while tuning Kp and Kd.']
+];
 
 const pad2 = n => String(n).padStart(2, '0');
 $('#wt').innerHTML = WIRES.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}${r[2] ? `<small>${esc(r[2])}</small>` : ''}</td><td class="p">${esc(r[3])}</td></tr>`).join('');
 $('#order').innerHTML = STEPS.map((s, i) => `<li><button type="button" data-i="${i}"><span class="n">${pad2(i + 1)}</span><span class="t">${esc(s.t)}<small>${esc(s.te)}</small></span><span class="r">${esc(s.r)}<small>${esc(s.re)}</small></span></button></li>`).join('');
-$('#code').textContent = SKETCH;
+$('#levels').innerHTML = LEVELS.map((l, i) => `<li><span class="n">${pad2(i + 1)}</span><span class="t">${esc(l[0])}<small>${esc(l[1])}</small></span><span class="r">${esc(l[2])}<small>${esc(l[3])}</small></span></li>`).join('');
+let codeKey = 'avoid';
+$('#codeTabs').innerHTML = CODE_TABS.map(t => `<button type="button" data-code="${t[0]}" aria-pressed="${t[0] === 'avoid'}">${esc(t[1])}</button>`).join('');
+function showCode(k) { codeKey = k; $('#code').textContent = SKETCHES[k]; $('#codeName').textContent = CODE_TABS.find(t => t[0] === k)[2]; for (const b of $('#codeTabs').children) b.setAttribute('aria-pressed', b.dataset.code === k); }
+$('#codeTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showCode(b.dataset.code); });
+showCode('avoid');
 $('#cp').addEventListener('click', () => {
   const b = $('#cp');
   const done = t => { b.textContent = t; setTimeout(() => { b.textContent = '複製 Copy'; }, 1600); };
-  try { navigator.clipboard.writeText(SKETCH).then(() => done('已複製 Copied'), () => selectCode()); } catch (e) { selectCode(); }
+  try { navigator.clipboard.writeText(SKETCHES[codeKey]).then(() => done('已複製 Copied'), () => selectCode()); } catch (e) { selectCode(); }
   function selectCode() { const r = document.createRange(); r.selectNodeContents($('#code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('已選取 Selected'); }
 });
 
@@ -712,6 +733,23 @@ function makeLED() {
   g.userData.tip = tip;
   return g;
 }
+const sensLed = [];
+const SENS_Z = [-.03, -.015, 0, .015, .03];
+function makeLineBar() {
+  const g = new THREE.Group(); g.position.set(.118, .0122, 0); car.add(g);
+  B(.014, .0016, .08, std(0x141416, { roughness: .5 }), 0, 0, 0, g);
+  SENS_Z.forEach((z, i) => {
+    B(.0058, .0068, .0102, MAT.chip, .001, -.0042, z, g);
+    C(.0021, .0012, std(0x3a6fd0, { roughness: .2 }), .001, -.0082, z - .0025, g, null, 12);
+    C(.0021, .0012, MAT.dark, .001, -.0082, z + .0025, g, null, 12);
+    B(.004, .0032, .004, MAT.blueT, -.0038, .0024, z, g);
+    const lm = std(0xff2a1a, { roughness: .3, emissive: 0xff2a1a, emissiveIntensity: 0 });
+    B(.0018, .0009, .0012, lm, .0052, .0012, z + .004, g); sensLed.push(lm);
+  });
+  for (let i = 0; i < 7; i++) B(.006, .0007, .0007, MAT.gold, -.0098, .0004, -.0076 + i * .00254, g);
+  for (const z of [-.036, .036]) C(.0024, .0063, MAT.brass, -.002, .0039, z, g, null, 6);
+  return g;
+}
 function makeBuzzer() {
   const g = new THREE.Group(); g.position.set(.112, .0545, -.045); car.add(g);
   C(.006, .0085, MAT.buz, 0, .00425, 0, g, null, 24); C(.0012, .0003, MAT.white, 0, .0087, 0, g, null, 10);
@@ -736,7 +774,8 @@ tag(makeHorn(), 7, [.225, .0017, -.012]);
 const sonar = tag(makeSonar(), 8, [.255, 0, -.04]);
 const led = tag(makeLED(), 9, [.29, 0, -.02]);
 tag(makeBuzzer(), 9, [.31, 0, -.045]);
-[[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => tag(makeWheel(sx, sz), 12, [.21 + (i % 2) * .08, .013, .03 + Math.floor(i / 2) * .075], [Math.PI / 2, 0, 0]));
+tag(makeLineBar(), 10, [-.175, .009, 0]);
+[[1, -1], [1, 1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => tag(makeWheel(sx, sz), 13, [.21 + (i % 2) * .08, .013, .03 + Math.floor(i / 2) * .075], [Math.PI / 2, 0, 0]));
 
 /* step 5: motor extensions to the L298N terminals, battery to the power terminal */
 (function () {
@@ -773,9 +812,15 @@ tag(makeBuzzer(), 9, [.31, 0, -.045]);
   });
   const hs = new THREE.Group(); piv.add(hs);
   for (let i = 0; i < 4; i++) { const zz = -.0038 + i * .00254; wire([[-.0052, .0068, zz], [-.007, .0, zz], [-.008, -.0025, zz]], [0x2fa84f, 0x2d6fd6, 0xd23a2a, 0x222222][i], hs, { dupont: false, r: .0007 }); }
-  wire([[.104, .0575, .045], [.09, .067, .05], [.0, .076, .02], [-.03, .075, -.02], [-.034, .0668, -.0245]], 0xd23a2a, g);
-  wire([[.112, .063, -.045], [.09, .07, -.048], [.0, .075, -.03], [-.0366, .0668, -.0245]], 0xf2cf2a, g);
-  tag(g, 10); tag(hs, 10);
+  wire([[.104, .0575, .045], [.09, .067, .05], [.0, .076, .04], [-.05, .076, .03], [D(13), .0668, .0245]], 0xd23a2a, g);
+  wire([[.112, .063, -.045], [.09, .07, -.048], [.0, .077, .0], [-.03, .076, .03], [D(3), .0668, .0245]], 0xf2cf2a, g);
+  const lc = [0xf3f1ea, 0x9a9a9a, 0x8a5cc8, 0x2d6fd6, 0x2fa84f, 0xd23a2a, 0x222222];
+  const la = [[-.034, -.0245], [-.0366, -.0245], [-.0392, -.0245], [-.0418, -.0245], [-.0444, -.0245], [-.0595, -.0245], [-.067, -.0245]];
+  for (let i = 0; i < 7; i++) {
+    const zz = -.0076 + i * .00254, zo = (i - 3) * .0012;
+    wire([[.1052, .0126, zz], [.085, .0115, zz * .6], [-.02, .012, zo + .002], [-.068, .013, zo], [-.07, .035, zo], [-.07, .058, zo], [-.072, .061, -.029 + zo * .3], [la[i][0], .0705, -.0255], [la[i][0], .0668, la[i][1]]], lc[i], g);
+  }
+  tag(g, 11); tag(hs, 11);
 })();
 
 /* ---------- the workbench (assembly) and the arena (drive) ---------- */
@@ -796,10 +841,67 @@ const block = B(.07, .0535, .06, MAT.wood, 0, .02675, 0, bench);
 
 const arena = new THREE.Group(); S.add(arena);
 const A = 1.5;
-const floorTex = canvasTex(1024, 1024, (x, w, h) => {
+function floorGrid(x, w, h) {
   x.fillStyle = '#f4f0e6'; x.fillRect(0, 0, w, h);
   for (let i = 0; i <= 30; i++) { const p = i * w / 30; x.strokeStyle = i % 5 ? 'rgba(43,42,39,.10)' : 'rgba(43,42,39,.24)'; x.lineWidth = i % 5 ? 1 : 2; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, h); x.stroke(); x.beginPath(); x.moveTo(0, p); x.lineTo(w, p); x.stroke(); }
-});
+}
+const floorTex = canvasTex(2048, 2048, floorGrid);
+/* line map: 1024 px over the 3 m floor (about 2.9 mm a pixel); 18 mm black tape */
+const MAPN = 1024, MPS = MAPN / 3, mapC = document.createElement('canvas'); mapC.width = mapC.height = MAPN;
+const darkMap = new Float32Array(MAPN * MAPN);
+function boxBlur(m, n, r) {
+  const t = new Float32Array(n * n), o = new Float32Array(n * n), k = 2 * r + 1;
+  for (let y = 0; y < n; y++) { let acc = 0; for (let x = -r; x <= r; x++) acc += m[y * n + clamp(x, 0, n - 1)];
+    for (let x = 0; x < n; x++) { t[y * n + x] = acc / k; acc += m[y * n + clamp(x + r + 1, 0, n - 1)] - m[y * n + clamp(x - r, 0, n - 1)]; } }
+  for (let x = 0; x < n; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += t[clamp(y, 0, n - 1) * n + x];
+    for (let y = 0; y < n; y++) { o[y * n + x] = acc / k; acc += t[clamp(y + r + 1, 0, n - 1) * n + x] - t[clamp(y - r, 0, n - 1) * n + x]; } }
+  return o;
+}
+const TRACKS = [
+ { zh: '橢圓', en: 'Oval', path: x => x.ellipse(0, 0, 1.0, .7, 0, 0, Math.PI * 2), start: [-.118, .7, 0], obs: [0, -.7] },
+ { zh: 'S 彎', en: 'S-curves', path: x => { for (let k = 0; k <= 630; k++) { const t = k / 100, r = .85 + .22 * Math.sin(3 * t), px = r * Math.cos(t), pz = r * Math.sin(t); if (k) x.lineTo(px, pz); else x.moveTo(px, pz); } x.closePath(); }, start: [.118, .63, Math.PI], obs: [0, -1.07] },
+ { zh: '直角', en: 'Right angles', path: x => { [[-1.1, -.8], [1.1, -.8], [1.1, .25], [.25, .25], [.25, .85], [-1.1, .85]].forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); }, start: [-.3, .85, Math.PI], obs: [0, -.8] },
+ { zh: '斷線與 T', en: 'Gaps and a T', path: x => { const a = [-Math.PI / 2 + .46, -Math.PI / 2 + .54], b = [Math.PI / 2 + .51, Math.PI / 2 + .59];
+     x.moveTo(1.05 * Math.cos(a[1]), .75 * Math.sin(a[1])); x.ellipse(0, 0, 1.05, .75, 0, a[1], b[0]);
+     x.moveTo(1.05 * Math.cos(b[1]), .75 * Math.sin(b[1])); x.ellipse(0, 0, 1.05, .75, 0, b[1], a[0] + Math.PI * 2);
+     x.moveTo(0, -.75); x.lineTo(0, -.36); }, start: [.118, .75, Math.PI], obs: [-.59, -.62] },
+ { zh: 'CLHS', en: 'school initials', mask: x => {
+     const c = document.createElement('canvas'); c.width = c.height = MAPN; const g = c.getContext('2d');
+     const font = n => `900 ${n}px "Arial Black", "Helvetica Neue", Arial, sans-serif`;
+     g.font = font(300); const fs = 300 * 780 / g.measureText('CLHS').width; g.font = font(fs);
+     const w = g.measureText('CLHS').width, x0 = (MAPN - w) / 2, base = MAPN / 2 + fs * .36;
+     g.fillStyle = '#000'; g.fillText('CLHS', x0, base); g.fillRect(x0 - 30, base - 30, w + 60, 100);
+     for (const cx of [x0 - 30, x0 + w + 30]) { g.beginPath(); g.arc(cx, base + 20, 50, 0, Math.PI * 2); g.fill(); }   /* round ends: gentle U-turns */
+     const a = g.getImageData(0, 0, MAPN, MAPN).data, m = new Float32Array(MAPN * MAPN);
+     for (let k = 0; k < m.length; k++) m[k] = a[k * 4 + 3] / 255;
+     const sm = boxBlur(boxBlur(m, MAPN, 13), MAPN, 13);               /* round every corner (about 4 cm) */
+     for (let k = 0; k < m.length; k++) m[k] = sm[k] > .5 ? 1 : 0;
+     const bl = boxBlur(m, MAPN, 4), out = x.createImageData(MAPN, MAPN);
+     for (let k = 0; k < m.length; k++) { const on = bl[k] > .22 && bl[k] < .78, v = on ? 17 : 255; out.data[k * 4] = out.data[k * 4 + 1] = out.data[k * 4 + 2] = v; out.data[k * 4 + 3] = 255; }
+     x.putImageData(out, 0, 0);
+     const zb = (base + 70) / MPS - 1.5, xc = (x0 + w / 2) / MPS - 1.5;
+     this_.start = [xc - .118, zb, 0]; this_.obs = [xc + .55, zb];
+   } }
+];
+const this_ = TRACKS[4];
+function buildTrack(i) {
+  const x = mapC.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, MAPN, MAPN);
+  const T = TRACKS[i];
+  if (T.mask) T.mask(x);
+  else { x.setTransform(MPS, 0, 0, MPS, MAPN / 2, MAPN / 2); x.strokeStyle = '#111'; x.lineWidth = .018; x.lineJoin = 'miter'; x.lineCap = 'butt'; x.beginPath(); T.path(x); x.stroke(); x.setTransform(1, 0, 0, 1, 0, 0); }
+  const d = x.getImageData(0, 0, MAPN, MAPN).data; for (let k = 0; k < darkMap.length; k++) darkMap[k] = 1 - d[k * 4] / 255;
+  paintFloor(true);
+}
+function paintFloor(withMap) {
+  const c = floorTex.image, x = c.getContext('2d'); floorGrid(x, c.width, c.height);
+  if (withMap) { x.globalCompositeOperation = 'multiply'; x.imageSmoothingEnabled = true; x.drawImage(mapC, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; }
+  floorTex.needsUpdate = true;
+}
+function sampleDark(wx, wz) {
+  const u = (wx + 1.5) * MPS, v = (wz + 1.5) * MPS; let acc = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const px = clamp(Math.round(u + dx), 0, MAPN - 1), py = clamp(Math.round(v + dy), 0, MAPN - 1); acc += darkMap[py * MAPN + px]; }
+  return acc / 9;
+}
 const floor = mesh(new THREE.PlaneGeometry(3, 3), std(0xffffff, { map: floorTex, roughness: .95 }), 0, .0002, 0, arena); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
 const solids = []; let rayTargets = [];
 function solid(x, z, w, d, h, mat, kind) {
@@ -823,6 +925,8 @@ function layout(rand) {
   rayTargets = solids.map(s => s.m); S.updateMatrixWorld(true);
 }
 layout(false);
+function clearObstacles() { while (solids.length > NW) { const s = solids.pop(); arena.remove(s.g); } rayTargets = solids.map(s => s.m); S.updateMatrixWorld(true); }
+function placeBox(x, z) { solid(x, z, .12, .12, .18, MAT.kraft, 'box'); rayTargets = solids.map(s => s.m); S.updateMatrixWorld(true); }
 
 /* sonar beam */
 const beamMat = new THREE.MeshBasicMaterial({ color: 0xc8452e, transparent: true, opacity: .14, depthWrite: false, side: THREE.DoubleSide });
@@ -834,6 +938,9 @@ const hb = new THREE.Box3(), hbh = new THREE.Box3Helper(hb, 0xc8452e); S.add(hbh
 /* ================= state ================= */
 const st = { x: START.x, z: START.z, th: START.th, mode: 'man', pwm: 180, servo: 90, servoT: 90, led: false, buz: false, beam: true, chase: false, snd: true, dist: 400, bump: false, bzT: 0 };
 let view = 'asm', cur = 0, stepStart = performance.now(), ledMan = false;
+/* line following */
+let task = 'avoid', track = 0, level = 1, nSens = 3, react = 'wait', obsOn = true, Kp = 60, Kd = 300;
+const LS = { a: [], d: [], lo: [], hi: [], cal: 0, last: 0, lastE: 0, e: 0, wait: false, u: 0, th0: 0, hist: [] };
 const ser = $('#ser'), lines = [];
 function log(s) { lines.push(`${(performance.now() / 1000).toFixed(1).padStart(6)}  ${s}`); if (lines.length > 160) lines.shift(); ser.textContent = lines.join('\n'); ser.scrollTop = ser.scrollHeight; }
 const fmt = d => d >= 400 ? 'out of range' : d + ' cm';
@@ -873,11 +980,65 @@ function step(dt) {
   if (st.mode === 'man') { const f = (K.f ? 1 : 0) - (K.b ? 1 : 0), t = (K.l ? 1 : 0) - (K.r ? 1 : 0);
     if (f) { L = f - t * .55; Rr = f + t * .55; } else { L = -t; Rr = t; }
     const m = Math.max(1, Math.abs(L), Math.abs(Rr)); L /= m; Rr /= m; }
-  else if (st.mode === 'auto') [L, Rr] = autoStep(dt);
+  else if (st.mode === 'auto') { if (task === 'avoid') [L, Rr] = autoStep(dt); else { const c = lineAuto(dt); L = c[0] / st.pwm; Rr = c[1] / st.pwm; } }
   const v = st.pwm / 255 * .5, vl = L * v, vr = Rr * v, lin = (vl + vr) / 2, w = (vr - vl) / .3;
   st.th += w * dt; const nx = st.x + Math.cos(st.th) * lin * dt, nz = st.z - Math.sin(st.th) * lin * dt;
   if (!hits(nx, nz)) { st.x = nx; st.z = nz; st.bump = false; } else st.bump = Math.abs(lin) > 1e-4;
   spin(vl, vr, dt);
+}
+function readSensors() {
+  const zs = nSens === 5 ? SENS_Z : SENS_Z.slice(1, 4), c = Math.cos(st.th), s = Math.sin(st.th);
+  LS.a.length = LS.d.length = zs.length;
+  zs.forEach((z, i) => { const wx = st.x + .118 * c + z * s, wz = st.z - .118 * s + z * c;
+    const v = Math.round(clamp(90 + sampleDark(wx, wz) * 840 + (Math.random() - .5) * 16, 0, 1023)); LS.a[i] = v; LS.d[i] = v > 500 ? 1 : 0; });
+}
+function resetCal() { const n = nSens; LS.lo = Array(n).fill(90); LS.hi = Array(n).fill(930); }
+function lineStart() {
+  LS.last = 0; LS.lastE = 0; LS.e = 0; LS.wait = false; LS.u = 0; LS.hist = []; st.servoT = 90; st.led = false;
+  if (level >= 3) { LS.cal = 2; LS.lo = Array(nSens).fill(1023); LS.hi = Array(nSens).fill(0); log('calibrating: sweep left, then right'); }
+  else { LS.cal = 0; resetCal(); }
+  log(`mode: auto · ${task === 'both' ? 'line + avoid' : 'line'} · stage ${level} · ${nSens} sensors`);
+}
+function lineCtl(dt) {
+  const b = st.pwm, n = LS.a.length, mid = (n - 1) / 2;
+  if (level >= 3 && LS.cal > 0) {
+    for (let i = 0; i < n; i++) { LS.lo[i] = Math.min(LS.lo[i], LS.a[i]); LS.hi[i] = Math.max(LS.hi[i], LS.a[i]); }
+    LS.cal -= dt; if (LS.cal <= 0) { for (let i = 0; i < n; i++) if (LS.hi[i] - LS.lo[i] < 200) { LS.lo[i] = 100; LS.hi[i] = 900; } log('lo ' + LS.lo.join(' ') + ' · hi ' + LS.hi.join(' ')); }
+    return LS.cal > 1 ? [90, -90] : [-90, 90];
+  }
+  if (level <= 2) {
+    const Lh = n === 5 ? (LS.d[0] || LS.d[1]) : LS.d[0], Rh = n === 5 ? (LS.d[3] || LS.d[4]) : LS.d[2], Cc = LS.d[mid];
+    if (Lh) { LS.last = -1; return [b / 4, b]; }
+    if (Rh) { LS.last = 1; return [b, b / 4]; }
+    if (Cc) { LS.last = 0; return [b, b]; }
+    if (level === 1) return [0, 0];
+    if (LS.last < 0) return [-b / 2, b / 2];
+    if (LS.last > 0) return [b / 2, -b / 2];
+    return [b * .8, b * .8];
+  }
+  let sum = 0, ws = 0, best = 0;
+  for (let i = 0; i < n; i++) { const d = clamp((LS.a[i] - LS.lo[i]) / Math.max(LS.hi[i] - LS.lo[i], 1), 0, 1); sum += d; ws += d * (i - mid); best = Math.max(best, d); }
+  const e = best < .35 ? (LS.lastE > 0 ? mid + 1 : -(mid + 1)) : ws / sum;
+  const de = Math.abs(e) > mid || Math.abs(LS.lastE) > mid ? 0 : (e - LS.lastE) * (.01 / Math.max(dt, .001));   /* no D kick when the line is lost or just found */
+  const turn = Kp * e + (level === 4 ? Kd * de : 0);
+  LS.lastE = e; LS.e = e;
+  return [clamp(b + turn, -255, 255), clamp(b - turn, -255, 255)];
+}
+function lineAuto(dt) {
+  const b = st.pwm;
+  if (task === 'both' && !(level >= 3 && LS.cal > 0)) {
+    if (LS.u) {
+      if (Math.abs(st.th - LS.th0) > .6 && LS.d[LS.d.length >> 1]) { LS.u = 0; st.led = false; LS.lastE = 0; log('found the line again'); }
+      else return [-b * .6, b * .6];
+    } else if (LS.wait) {
+      if (st.dist >= 25) { LS.wait = false; st.led = false; log('path clear → go'); } else return [0, 0];
+    } else if (st.dist < 20) {
+      st.led = true; beep();
+      if (react === 'wait') { LS.wait = true; log(`${st.dist} cm < 20 → stop and wait`); return [0, 0]; }
+      LS.u = 1; LS.th0 = st.th; log(`${st.dist} cm < 20 → U-turn`); return [-b * .6, b * .6];
+    }
+  }
+  return lineCtl(dt);
 }
 function spin(vl, vr, dt) {
   for (const wh of wheels) wh.g.rotation.z -= (wh.side > 0 ? vr : vl) * dt / .033;
@@ -917,14 +1078,14 @@ function setView(v) {
   for (const p of parts) { p.o.position.copy(p.home); p.o.quaternion.copy(p.homeQ); p.o.visible = true; }
   st.chase = false; $('#chase').checked = false;
   if (asm) { Object.assign(st, { x: 0, z: 0, th: 0 }); st.servoT = 90; st.led = false; tone(false); st.buz = false; $('#buzB').setAttribute('aria-pressed', 'false'); Object.assign(orb, ORB_ASM); fitAsm(); shadowBox(MATC[0], MATC[1], .42, .9); stepStart = performance.now(); }
-  else { Object.assign(st, { x: START.x, z: START.z, th: START.th }); Object.assign(orb, ORB_DRV); shadowBox(0, 0, 2, 2.4); go('fwd'); log('car on the floor · Serial.begin(9600)'); }
+  else { toStart(); Object.assign(orb, ORB_DRV); shadowBox(0, 0, 2, 2.4); go('fwd'); log('car on the floor · Serial.begin(9600)'); }
   if (asm) { const c = STEP_CAM(cur); tgt.set(c[0], c[1], c[2]); } else tgt.set(st.x * .35, 0, st.z * .35); snapCam = true;
 }
 for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
 
 function setMode(m) { if (st.mode === m) return; st.mode = m;
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === m);
-  if (m === 'auto') { go('fwd'); st.servoT = 90; log('mode: auto avoid'); } else { st.servoT = +$('#servo').value; st.led = ledMan; log(m === 'man' ? 'mode: manual' : 'mode: stop'); }
+  if (m === 'auto') { if (task === 'avoid') { go('fwd'); st.servoT = 90; log('mode: auto avoid'); } else lineStart(); } else { st.servoT = +$('#servo').value; st.led = ledMan; log(m === 'man' ? 'mode: manual' : 'mode: stop'); }
   $('#servo').disabled = $('#ledB').disabled = m === 'auto'; }
 for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode));
 const setPwm = v => { st.pwm = +v; $('#pv').textContent = v; $('#mv').textContent = (v / 255 * .5).toFixed(2) + ' m/s'; };
@@ -936,13 +1097,60 @@ $('#ledB').addEventListener('click', toggleLed); $('#buzB').addEventListener('cl
 $('#beam').addEventListener('change', e => { st.beam = e.target.checked; });
 $('#chase').addEventListener('change', e => { st.chase = e.target.checked; });
 $('#snd').addEventListener('change', e => { st.snd = e.target.checked; tone(false); if (st.snd && st.buz) tone(true); });
-$('#rst').addEventListener('click', () => { Object.assign(st, { x: START.x, z: START.z, th: START.th }); go('fwd'); log('back to start'); });
+$('#rst').addEventListener('click', () => { toStart(); go('fwd'); if (st.mode === 'auto' && task !== 'avoid') lineStart(); log('back to start'); });
 $('#obs').addEventListener('click', () => { layout(true); if (hits(st.x, st.z)) Object.assign(st, { x: START.x, z: START.z, th: START.th }); log('obstacles shuffled'); });
 for (const b of document.querySelectorAll('.pad [data-k]')) { const k = b.dataset.k;
   b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} K[k] = true; setMode('man'); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { K[k] = false; }); }
 $('#padStop').addEventListener('click', () => setMode('stop'));
 
+/* task / track / stage UI */
+$('#trackSel').innerHTML = TRACKS.map((t, i) => `<button type="button" data-tr="${i}" aria-pressed="${i === 0}">${esc(t.zh)}<small>${esc(t.en)}</small></button>`).join('');
+const LVN = ['數位 3 顆：看到黑就修正，看不到線就停。 Digital: correct when one side sees black; stop when lost.', '數位加記憶：脫線時往最後看到的那邊找。 Digital with memory: search toward the side last seen.', '類比 P：先校正，轉彎量和偏移量成正比。 Analog P: calibrate, then steer in proportion to the error.', '類比 PD：加上變化率，提前煞住擺動。 Analog PD: add the rate of change to damp the swing.'];
+function pressed(sel, attr, val) { for (const b of document.querySelectorAll(sel)) b.setAttribute('aria-pressed', b.dataset[attr] === String(val)); }
+function syncLineUI() {
+  const line = task !== 'avoid';
+  pressed('#taskSeg button', 'task', task); pressed('#trackSel button', 'tr', track); pressed('#lvSeg button', 'lv', level); pressed('#nSeg button', 'n', nSens); pressed('#reactSeg button', 'react', react);
+  $('#lineOpts').hidden = !line; $('#bothOpts').hidden = task !== 'both'; $('#obs').hidden = line;
+  $('#pidBox').hidden = level < 3; $('#kdRow').hidden = level < 4;
+  const t = LVN[level - 1].split(' Digital')[0].split(' Analog')[0], en = LVN[level - 1].slice(t.length + 1);
+  $('#lvNote').innerHTML = `${esc(t)}<span>${esc(en)}</span>`;
+  $('#obsT').setAttribute('aria-pressed', obsOn); $('#obsT').textContent = obsOn ? '移開障礙 Remove obstacle' : '放上障礙 Place obstacle';
+  $('#hsens').hidden = !line;
+  showCode(task === 'avoid' ? 'avoid' : task === 'both' ? 'both' : 'l' + level);
+}
+function toStart() {
+  if (task === 'avoid') Object.assign(st, { x: START.x, z: START.z, th: START.th });
+  else { const p = TRACKS[track].start; Object.assign(st, { x: p[0], z: p[1], th: p[2] }); }
+  st.bump = false;
+}
+function setupArena() {
+  setMode('stop');
+  if (task === 'avoid') { paintFloor(false); layout(false); }
+  else { clearObstacles(); buildTrack(track); if (task === 'both' && obsOn) placeBox(TRACKS[track].obs[0], TRACKS[track].obs[1]); }
+  const sp = task === 'avoid' ? 180 : 130; $('#pwm').value = sp; setPwm(sp);
+  toStart(); syncLineUI(); resetCal(); LS.hist = [];
+}
+$('#taskSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.task === task) return; task = b.dataset.task; setupArena(); log('task: ' + task); });
+$('#trackSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; track = +b.dataset.tr; setupArena(); log('track: ' + TRACKS[track].en); });
+$('#lvSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.lv; nSens = level >= 3 ? 5 : 3; resetCal(); syncLineUI(); if (st.mode === 'auto') lineStart(); });
+$('#nSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nSens = +b.dataset.n; resetCal(); syncLineUI(); if (st.mode === 'auto') lineStart(); });
+$('#reactSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; react = b.dataset.react; syncLineUI(); });
+$('#obsT').addEventListener('click', () => { obsOn = !obsOn; clearObstacles(); if (obsOn) placeBox(TRACKS[track].obs[0], TRACKS[track].obs[1]); syncLineUI(); log(obsOn ? 'obstacle placed' : 'obstacle removed'); });
+$('#kp').addEventListener('input', e => { Kp = +e.target.value; $('#kpv').textContent = Kp; });
+$('#kd').addEventListener('input', e => { Kd = +e.target.value; $('#kdv').textContent = Kd; });
+const chart = $('#chart');
+function drawChart() {
+  const w = chart.clientWidth, h = chart.clientHeight; if (!w) return;
+  const dpr = Math.min(devicePixelRatio, 2); if (chart.width !== w * dpr) { chart.width = w * dpr; chart.height = h * dpr; }
+  const x = chart.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const cs = getComputedStyle(document.documentElement);
+  x.strokeStyle = cs.getPropertyValue('--rule'); x.lineWidth = 1; x.beginPath(); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.stroke();
+  const H = LS.hist, span = 6, now = performance.now() / 1000, lim = nSens === 5 ? 3 : 2;
+  x.strokeStyle = cs.getPropertyValue('--accent'); x.lineWidth = 1.5; x.beginPath();
+  H.forEach((p, i) => { const px = w - (now - p[0]) / span * w, py = h / 2 - p[1] / lim * (h / 2 - 4); if (i) x.lineTo(px, py); else x.moveTo(px, py); });
+  x.stroke();
+}
 const app = $('#app');
 function setFull(on, fromHistory) {
   if (on === app.classList.contains('full')) return;
@@ -975,7 +1183,7 @@ const ORB_ASM = { yaw: .2, pitch: .78, dist: .8 }, ORB_DRV = { yaw: -.75, pitch:
 const ASM_T = new V3(.1, .0, -.06);
 const orb = Object.assign({}, ORB_ASM), tgt = ASM_T.clone(), cp = new V3(), tt = new V3();
 let snapCam = true;
-const STEP_CAM = i => i < 2 ? [.1, 0, -.06, 1] : i < 10 ? [.05, .02, -.04, .86] : [0, .04, 0, .6];
+const STEP_CAM = i => i < 2 ? [.1, 0, -.06, 1] : i < 11 ? [.05, .02, -.04, .86] : [0, .04, 0, .6];
 let camGoalT = 0;
 function asmDist() { const a = cam.aspect || 1.4; return STEP_CAM(cur)[3] * (a < 1.1 ? 1.22 : a < 1.4 ? 1.08 : 1); }
 function fitAsm() { orb.dist = asmDist(); }
@@ -1021,7 +1229,7 @@ function frame(now) {
     const e = ease(clamp((now - stepStart) / 900, 0, 1)), sc = cur + 1;
     for (const p of parts) {
       const k = p.s - sc;
-      if (k < 0) { p.o.visible = true; p.o.position.copy(p.home); if (p.s !== 12) p.o.quaternion.copy(p.homeQ); }
+      if (k < 0) { p.o.visible = true; p.o.position.copy(p.home); if (p.s !== 13) p.o.quaternion.copy(p.homeQ); }
       else if (k === 0) { p.o.visible = true;
         if (p.tray) { p.o.position.lerpVectors(p.tray, p.home, e); p.o.position.y += Math.sin(Math.PI * e) * .07; p.o.quaternion.copy(p.trayQ).slerp(p.homeQ, e); }
         else { p.o.position.copy(p.home); p.o.position.y += (1 - e) * .1; } }
@@ -1029,9 +1237,10 @@ function frame(now) {
       else p.o.visible = false;
     }
     MAT.acr.color.setHex(cur === 0 ? 0xcdb98d : 0xeaf6fa); MAT.acr.opacity = cur === 0 ? .85 : .3;
-    block.visible = cur === 10;
-    const lift = cur === 10 ? .0355 * e : 0; car.position.set(0, lift, 0); car.rotation.y = 0;
-    if (cur === 10) demo(dt); else { st.servoT = 90; if (cur !== 10) st.led = false; }
+    block.visible = cur === 11;
+    const lift = cur === 11 ? .0355 * e : 0; car.position.set(0, lift, 0); car.rotation.y = 0;
+    if (cur === 11) demo(dt); else { st.servoT = 90; st.led = false; }
+    sensLed.forEach((m, i) => { m.emissiveIntensity = cur === 11 && Math.floor(demoT * 3 + i) % 2 ? 2 : 0; });
     st.servo += clamp(st.servoT - st.servo, -400 * dt, 400 * dt); piv.rotation.y = (st.servo - 90) * DEG;
     car.updateMatrixWorld(true);
     hbh.visible = true; hb.makeEmpty(); for (const p of parts) if (p.s === sc && p.o.visible) hb.expandByObject(p.o);
@@ -1042,16 +1251,24 @@ function frame(now) {
     st.servo += clamp(st.servoT - st.servo, -400 * dt, 400 * dt); piv.rotation.y = (st.servo - 90) * DEG;
     car.position.set(st.x, 0, st.z); car.rotation.y = st.th; car.updateMatrixWorld(true);
     const m = measure(); st.dist = m.hit ? Math.max(2, Math.round(m.d * 100)) : 400;
-    step(dt);
+    if (task === 'avoid') step(dt);
+    else { const n = Math.ceil(dt / .01); for (let i = 0; i < n; i++) { readSensors(); step(dt / n); } }
     car.position.set(st.x, 0, st.z); car.rotation.y = st.th;
     if (st.bump && !wasBump && st.mode === 'man') log('bump!'); wasBump = st.bump;
     const len = m.hit ? Math.max(.02, m.d) : 4, near = st.dist < 25;
     cone.visible = st.beam; cone.scale.setScalar(len); cone.position.set(.015 + len / 2, .0155, 0);
     beamMat.opacity = near ? .26 : .14; dot.visible = st.beam && !!m.hit; if (m.hit) dot.position.copy(m.hit);
-    serT += dt; if (serT > (st.mode === 'auto' ? .25 : .5)) { serT = 0; if (st.mode !== 'auto' || F.s === 'fwd') log('distance: ' + fmt(st.dist)); }
+    const lineT = task !== 'avoid', off = nSens === 5 ? 0 : 1;
+    sensLed.forEach((mm, i) => { const j = i - off; mm.emissiveIntensity = lineT && j >= 0 && j < LS.d.length && LS.d[j] ? 2 : 0; });
+    if (lineT && level >= 3 && st.mode === 'auto') { LS.hist.push([now / 1000, LS.e]); while (LS.hist.length && LS.hist[0][0] < now / 1000 - 6) LS.hist.shift(); }
+    serT += dt; if (serT > (st.mode === 'auto' ? .25 : .5)) { serT = 0;
+      if (!lineT) { if (st.mode !== 'auto' || F.s === 'fwd') log('distance: ' + fmt(st.dist)); }
+      else if (!(level >= 3 && LS.cal > 0)) log((level <= 2 ? 'digital ' + LS.d.join(' ') : 'analog ' + LS.a.join(' ') + (st.mode === 'auto' ? '  e=' + LS.e.toFixed(2) : '')) + (task === 'both' ? '  · ' + fmt(st.dist) : '')); }
     hudT += dt; if (hudT > .1) { hudT = 0; const hd = $('#hd'); hd.textContent = st.dist >= 400 ? '— cm' : st.dist + ' cm'; hd.className = near ? 'near' : '';
       $('#hs').textContent = `${MN[st.mode]} · servo ${Math.round(st.servo)}° · PWM ${st.pwm}`;
-      $('#sv').textContent = (st.mode === 'auto' ? Math.round(st.servo) : $('#servo').value) + '°'; }
+      $('#sv').textContent = (st.mode === 'auto' ? Math.round(st.servo) : $('#servo').value) + '°';
+      if (lineT) { $('#hsens').innerHTML = LS.a.map((v, i) => `<i class="${LS.d[i] ? 'on' : ''}">${level <= 2 ? LS.d[i] : v}</i>`).join(''); }
+      if (lineT && level >= 3) { $('#ev').textContent = LS.e.toFixed(2); drawChart(); } }
   }
   MAT.led.emissiveIntensity = st.led ? 2.4 : 0; ledLight.intensity = st.led ? .6 : 0;
   st.bzT = Math.max(0, st.bzT - dt); MAT.buz.emissiveIntensity = (st.buz || st.bzT > 0) ? .8 : 0;
@@ -1084,7 +1301,8 @@ window.__lineart = function (W, H) {
 };
 
 log('UNO ready · Serial.begin(9600)');
-renderStep(); setView('asm');
+syncLineUI(); renderStep(); setView('asm');
+window.__rover = () => ({ x: st.x, z: st.z, th: st.th, d: LS.d.slice(), a: LS.a.slice(), e: LS.e, mode: st.mode, cal: LS.cal, u: LS.u, wait: LS.wait });
 requestAnimationFrame(frame);
 })();
 </script>
