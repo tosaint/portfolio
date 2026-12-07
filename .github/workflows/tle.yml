@@ -1,0 +1,30 @@
+name: Update CubeSat orbital data
+
+on:
+  schedule:
+    - cron: '17 20 * * *'   # 04:17 Taiwan time, once a day
+  workflow_dispatch:
+  push:
+    branches: [work-019-sky]
+    paths: ['.github/workflows/tle.yml', 'scripts/fetch-tle.mjs']
+
+permissions:
+  contents: write
+
+concurrency: tle
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/fetch-tle.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/cubesat/data/tle.json
+          if git diff --cached --quiet; then echo "No change"; else git commit -m "Update CubeSat orbital data" && git push; fi
