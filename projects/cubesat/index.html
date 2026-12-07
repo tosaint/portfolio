@@ -43,7 +43,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <span>Work 018 · 2026</span>
 </div></header>
 
-<style>.subt { margin: 6px 0 0; font: 400 13px var(--mono); letter-spacing: .06em; color: var(--ink-3); }</style>
+<style>.patch { display: block; width: 104px; height: 104px; margin: 0 0 14px; color: var(--ink); }
+@media (max-width: 860px) { .patch { width: 76px; height: 76px; margin-bottom: 10px; } }
+.subt { margin: 6px 0 0; font: 400 13px var(--mono); letter-spacing: .06em; color: var(--ink-3); }</style>
 <style>
 .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
 h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
@@ -55,6 +57,21 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
 <main class="wrap">
   <section class="head">
     <div>
+      <svg class="patch" viewBox="0 0 200 200" role="img" aria-label="壢方衛星 FS-1 任務徽章">
+        <defs><path id="pTop" d="M 22 100 A 78 78 0 0 1 178 100"/><path id="pBot" d="M 14 100 A 86 86 0 0 0 186 100"/><clipPath id="pIn"><circle cx="100" cy="100" r="70"/></clipPath></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.1">
+          <circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="70"/>
+          <g clip-path="url(#pIn)"><circle cx="100" cy="196" r="66"/><path d="M 40 160 Q 100 140 160 160 M 48 176 Q 100 160 152 176" stroke-width=".7"/><path d="M 100 130 L 100 200 M 70 135 Q 60 170 66 200 M 130 135 Q 140 170 134 200" stroke-width=".7"/></g>
+          <ellipse cx="100" cy="98" rx="60" ry="17" transform="rotate(-18 100 98)" stroke-width=".8" stroke-dasharray="3 3"/>
+          <path d="M 100 64 L 126 77 L 100 90 L 74 77 Z" fill="var(--paper)"/>
+          <path d="M 74 77 L 74 110 L 100 123 L 100 90 Z M 100 90 L 126 77 L 126 110 L 100 123" fill="var(--paper)"/>
+          <path d="M 74 85 L 100 98 L 126 85 M 74 93 L 100 106 L 126 93 M 74 101 L 100 114 L 126 101" stroke-width=".6"/>
+          <path d="M 74 77 L 52 66 M 126 77 L 148 66" stroke="var(--accent)" stroke-width="1.4"/>
+          <path d="M 140 118 l 2 5 l 5 2 l -5 2 l -2 5 l -2 -5 l -5 -2 l 5 -2 Z M 80 48 l 1.4 3.6 l 3.6 1.4 l -3.6 1.4 l -1.4 3.6 l -1.4 -3.6 l -3.6 -1.4 l 3.6 -1.4 Z" fill="currentColor" stroke="none"/>
+        </g>
+        <text font-size="13" letter-spacing="3" fill="currentColor" font-family="Noto Serif TC, serif"><textPath href="#pTop" startOffset="50%" text-anchor="middle">壢方衛星 · FRESHSAT</textPath></text>
+        <text font-size="10" letter-spacing="3" fill="currentColor" font-family="IBM Plex Mono, monospace"><textPath href="#pBot" startOffset="50%" text-anchor="middle">FS-1 · ZHONGLI · 2026</textPath></text>
+      </svg>
       <p class="eyebrow">Work 018 · 實作 Making · 2026</p>
       <h1>壢方衛星<small>FreshSat</small></h1>
       <p class="subt">a first-year’s low-cost CubeSat</p>
@@ -223,6 +240,10 @@ details.lab summary { grid-template-columns: 3.2em minmax(0, 1fr) auto auto; }
 .order li.ohead { padding: 18px 0 8px; font: 500 16px var(--serif); letter-spacing: .06em; border-bottom: 1px solid var(--rule); }
 .order li.ohead small { display: block; font: 400 11px var(--mono); color: var(--ink-3); letter-spacing: .1em; }
 @media (max-width: 860px) { details.lab summary { grid-template-columns: 2.6em minmax(0, 1fr) auto auto; } }
+table.cost td.num2, table.cost th:nth-child(n+2):nth-child(-n+4) { text-align: right; white-space: nowrap; font: 400 12.5px var(--mono); }
+table.cost tr.sum td { font-weight: 500; border-top: 1px solid var(--ink-3); color: var(--ink); }
+table.cost td small { display: block; font-size: 11.5px; color: var(--ink-3); }
+@media (max-width: 600px) { table.cost th:nth-child(5), table.cost td:nth-child(5) { display: none; } table.cost { font-size: 12.5px; } }
 </style>
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
@@ -383,9 +404,21 @@ footer.src p { margin: 0 0 1em; }
     <div id="wireTable"></div>
   </section>
 
+  <section class="sec" id="cost">
+    <div class="sechead">
+      <h2><small>04 · Cost</small>零件費用</h2>
+      <div class="prose">
+        <p>整顆 FS-1 約 <b id="costSat">—</b> 元，加上地面站約 <b id="costAll">—</b> 元。最貴的是主控、相機、LoRa 和九軸感測器四塊板子，其他模組大多只要幾十元。真的立方衛星光是一套太陽能板就要上萬元，這就是「low-cost」的意思。</p>
+        <p class="e">FS-1 comes to about NT$<span id="costSatE">—</span>, or about NT$<span id="costAllE">—</span> with the ground station. Four boards — flight computer, camera, LoRa and IMU — make up most of it; the other modules cost tens of dollars each.</p>
+        <p class="e">2026 年 12 月的估計，含稅、不含運費。Nano ESP32 參考 RS 台灣的含稅價，XIAO 與 Heltec 由國外通路換算，其餘為常見電商的價格範圍；實際以採購時為準。Estimates as of December 2026, tax included, shipping excluded.</p>
+      </div>
+    </div>
+    <div id="costTable"></div>
+  </section>
+
   <section class="sec">
     <div class="sechead">
-      <h2><small>04 · Classroom vs flight</small>教室版與真衛星</h2>
+      <h2><small>05 · Classroom vs flight</small>教室版與真衛星</h2>
       <div class="prose">
         <p>子系統一一對應，差別在材料、可靠度與法規。教室版可以拆開重來，真衛星發射後就只能靠遙測判斷哪裡壞了。</p>
         <p class="e">The subsystems match one to one; the differences are materials, reliability and regulation. The classroom version can come apart and go again — a flight satellite, once launched, is known only through its telemetry.</p>
@@ -407,7 +440,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec" id="labs">
     <div class="sechead">
-      <h2><small>05 · Classroom labs</small>教室實驗卡</h2>
+      <h2><small>06 · Classroom labs</small>教室實驗卡</h2>
       <div class="prose">
         <p>每張卡標著「初階」或「進階」：初階用 USB 供電的分層衛星就能做，進階要裝上電池、天線或太陽能板。有接線的卡片可以直接跳到那一步，看那個實驗用到的線。40 個實驗分兩批。第一批 25 個只用教室版衛星本來就有的零件，或只需要模擬器和計算機；第二批 15 個要加購一些小零件，像溫度感測器、GNSS 模組、蓋革計數器。每張卡只練一個概念：目的、器材、步驟、記錄，再用一個問題接回太空。點「看模擬器」會跳到對應的組裝步驟或軌道畫面。</p>
         <p class="e">Each card is marked Stage 1 or Stage 2: Stage 1 runs on the open, USB-powered layered satellite; Stage 2 needs the battery, antenna or panels. Cards with wiring jump straight to the step that wires them. Forty labs in two batches. The first twenty-five need only the classroom satellite’s own parts, the simulator or a calculator; the next fifteen add a few small parts such as temperature sensors, GNSS modules and a Geiger counter. Units follow the subsystems; each card trains one idea — aim, kit, steps, record — and ends with a question that leads back to orbit. “Open in simulator” jumps to the matching build step or the orbit view.</p>
@@ -419,7 +452,7 @@ footer.src p { margin: 0 0 1em; }
 
   <section class="sec">
     <div class="sechead">
-      <h2><small>06 · Next</small>接下來</h2>
+      <h2><small>07 · Next</small>接下來</h2>
       <div class="prose">
         <p>A 已經完成，就是上方的「天空」。軌道資料每天由 GitHub 自動從 CelesTrak 抓一次。接下來是 B 和 C。</p>
         <p class="e">A is done — it is the Sky view above, with orbital data fetched from CelesTrak once a day by GitHub. B and C come next.</p>
@@ -595,6 +628,30 @@ const LAB_ST = [2, 2, 2, 1, 2, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 const LAB_FLAT = [null, null, null, 'F2', null, 'F3', 'F3', null, null, 'F4', 'F4', 'F3', 'F7', 'F2', 'F2', 'F6', 'F6', 'F5', 'F5', null, null, null, 'F4', null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null];
 const ADDON = [['GNSS 模組 TX', 'A7（Serial2 的 RX）', 'E32–E36'], ['GNSS 模組 PPS', 'D3（暫借：做 E36 時先拔掉線圈的 BIN1）', 'E36'], ['DS18B20 DATA ＋ 4.7 kΩ 上拉到 3.3 V', 'D4（暫借：做 E29–E31 時先拔掉線圈的 BIN2）', 'E29–E31']];
 const CUBE_PWR = [['18650 ＋', '微動開關（NC）→ INA219 VIN+'], ['INA219 VIN−', 'MT3608 A、B 的 IN+'], ['MT3608 A OUT+（調到 7.0 V）', 'Nano ESP32 VIN'], ['MT3608 B OUT+（調到 5.0 V）', 'XIAO 5V、DRV8833 VM'], ['太陽能板（各串蕭特基二極體）', 'CN3791 SOL+／SOL−'], ['CN3791 BAT+／BAT−', '18650 ＋／−'], ['MOSFET 輸出端', '電熱絲，由電池直接供電']];
+
+/* 零件費用：[名稱, 數量, 單價下限, 單價上限, 層/用途, 參考] 單位新台幣，2026 年 12 月估計 */
+const BOM = [
+ ['Arduino Nano ESP32', 1, 640, 700, '主控', 'RS 台灣含稅約 670'],
+ ['XIAO ESP32S3 Sense', 1, 550, 650, '相機', '日本、英國通路換算'],
+ ['SX1262 LoRa 模組（915 MHz）', 1, 250, 400, '通訊', ''],
+ ['ICM-20948 九軸模組', 1, 250, 400, '姿態', ''],
+ ['INA219 電流模組', 1, 60, 120, '電源', ''],
+ ['DRV8833 馬達驅動', 1, 40, 80, '姿態', ''],
+ ['N20 馬達＋黃銅飛輪', 1, 120, 200, '姿態', ''],
+ ['漆包線＋M4 螺絲（線圈）', 1, 40, 80, '姿態', ''],
+ ['logic-level MOSFET 模組', 1, 30, 60, '燒斷', ''],
+ ['光敏電阻＋10 kΩ（四組）', 1, 20, 40, '太陽感測', ''],
+ ['170 孔迷你麵包板', 3, 20, 35, '各層', ''],
+ ['杜邦線（公母各一包）', 1, 60, 120, '接線', ''],
+ ['18650 電池（附保護板）＋電池座', 1, 170, 280, '電源', ''],
+ ['CN3791 MPPT 充電模組', 1, 80, 150, '電源', ''],
+ ['MT3608 升壓模組', 2, 20, 35, '電源', ''],
+ ['6 V 小太陽能板', 4, 50, 100, '面板', ''],
+ ['蕭特基二極體、微動開關 ×2', 1, 30, 60, '電源', ''],
+ ['捲尺、釣魚線、鎳鉻電熱絲', 1, 60, 120, '天線', ''],
+ ['PETG 線材（框架、托盤、背板）', 1, 80, 150, '結構', '約 200 g 用量'],
+];
+const BOM_GS = [['Heltec WiFi LoRa 32 V3＋天線', 1, 800, 950, '地面站', '美國通路約 27 美元換算']];
 
 /* ---------- 材質與貼圖 ---------- */
 const T3 = THREE, V = T3.Vector3;
@@ -1103,6 +1160,15 @@ $('#order').addEventListener('click', e => { const b = e.target.closest('[data-k
   $('#wireTable').addEventListener('keydown', e => { if (e.key === 'Enter') pick(e.target.closest('tr[data-net]')); });
 }
 $('#spread').onclick = () => { spread = !spread; onlyNet = null; renderStep(false); };
+/* 零件費用表 */
+{
+  const fmt$ = n => n.toLocaleString('en-US'), row = r => `<tr><td>${esc(r[0])}${r[5] ? `<small>${esc(r[5])}</small>` : ''}</td><td class="num2">${r[1]}</td><td class="num2">${fmt$(r[2])}–${fmt$(r[3])}</td><td class="num2">${fmt$(r[1] * r[2])}–${fmt$(r[1] * r[3])}</td><td>${esc(r[4])}</td></tr>`;
+  const lo = BOM.reduce((s, r) => s + r[1] * r[2], 0), hi = BOM.reduce((s, r) => s + r[1] * r[3], 0), glo = lo + BOM_GS[0][2], ghi = hi + BOM_GS[0][3];
+  $('#costTable').innerHTML = `<table class="cost"><thead><tr><th>零件 Part</th><th>數量</th><th>單價 NT$</th><th>小計 NT$</th><th>用途</th></tr></thead><tbody>${BOM.map(row).join('')}<tr class="sum"><td>衛星合計 Satellite</td><td></td><td></td><td class="num2">${fmt$(lo)}–${fmt$(hi)}</td><td></td></tr>${BOM_GS.map(row).join('')}<tr class="sum"><td>含地面站 With ground station</td><td></td><td></td><td class="num2">${fmt$(glo)}–${fmt$(ghi)}</td><td></td></tr></tbody></table>`;
+  const r100 = n => Math.round(n / 100) * 100;
+  $('#costSat').textContent = $('#costSatE').textContent = `${fmt$(r100(lo))}–${fmt$(r100(hi))}`;
+  $('#costAll').textContent = $('#costAllE').textContent = `${fmt$(r100(glo))}–${fmt$(r100(ghi))}`;
+}
 $('#xray').onclick = () => { xray = !xray; $('#xray').setAttribute('aria-pressed', xray); rebuildA(false); };
 $('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pressed', explode); rebuildA(false); camA(); };
 
