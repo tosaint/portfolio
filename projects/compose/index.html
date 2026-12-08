@@ -86,7 +86,8 @@ i.t-tense, .wk.t-tense::after, .bk.t-tense::after { background: var(--verm); }
 .bk::after { bottom: 3px; }
 .tension { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; min-height: 1.8em; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
 .tension[hidden] { display: none; }
-#prog-tools[hidden] { display: none !important; }
+#prog-tools[hidden], #seven-tools[hidden] { display: none !important; }
+#l7-palette .btn, .lesson .btn[data-prog] { text-transform: none; letter-spacing: .04em; font-size: 12.5px; }
 .tension .tag { font: 400 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .tension b { font: 400 16px var(--serif); color: var(--ink); }
 .tension b.t-tense { color: var(--verm); }
@@ -259,7 +260,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <li class="open" data-lv="4"><button type="button"><span class="n">04</span><span class="t">兩個和弦：1 和 5</span><span class="s">Open</span></button></li>
       <li class="open" data-lv="5"><button type="button"><span class="n">05</span><span class="t">四和弦套路：1–5–6–4</span><span class="s">Open</span></button></li>
       <li class="open" data-lv="6"><button type="button"><span class="n">06</span><span class="t">加入 4 和 7：七聲音階</span><span class="s">Open</span></button></li>
-      <li><span class="n">07</span><span class="t">七和弦與和弦的顏色</span><span class="s">Soon</span></li>
+      <li class="open" data-lv="7"><button type="button"><span class="n">07</span><span class="t">七和弦與和弦的顏色</span><span class="s">Open</span></button></li>
       <li><span class="n">08</span><span class="t">完成一首自己的小曲</span><span class="s">Soon</span></li>
     </ol>
   </section>
@@ -556,6 +557,71 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <div class="btns">
           <button type="button" class="btn" id="l6-penta">拿一句五聲旋律</button>
           <button type="button" class="btn" id="l6-fill">補上 4 和 7</button>
+          <button type="button" class="btn" data-goto="7">下一關：七和弦 →</button>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="lesson" id="lesson-7" data-lv="7" hidden>
+    <p class="eyebrow">Level 07 · Colour</p>
+    <h2>七和弦與和弦的顏色</h2>
+    <p class="sub">三個音是黑白照片，多疊一個音，顏色就出來了。</p>
+    <ol class="steps">
+      <li>
+        <span class="k">1 · Listen 先聽</span>
+        <h3>同一首，換顏色</h3>
+        <p>第五關那段 1–5–6–4 的旋律，先聽原本的三和弦，再聽每個和弦都多疊一個音的版本。是不是一下子從民謠變成咖啡廳？最後聽爵士最基本的一句：2–5–1。</p>
+        <div class="btns">
+          <button type="button" class="btn" id="l7-tri">三和弦版</button>
+          <button type="button" class="btn" id="l7-sev">七和弦版</button>
+          <button type="button" class="btn" id="l7-251">2–5–1</button>
+        </div>
+      </li>
+      <li>
+        <span class="k">2 · Play 自己玩</span>
+        <h3>顏色板</h3>
+        <p>一個一個按，用一個詞形容它的顏色：亮、暗、緊、夢、藍調、溫柔……</p>
+        <div class="btns" id="l7-palette">
+          <button type="button" class="btn" data-col="1">C 大三</button>
+          <button type="button" class="btn" data-col="6">Am 小三</button>
+          <button type="button" class="btn" data-col="7">B° 減</button>
+          <button type="button" class="btn" data-col="17">Cmaj7 大七</button>
+          <button type="button" class="btn" data-col="57">G7 屬七</button>
+          <button type="button" class="btn" data-col="67">Am7 小七</button>
+          <button type="button" class="btn" data-col="77">Bm7♭5 半減七</button>
+        </div>
+        <p style="margin-top:12px">工作台的和弦列多了「七度」開關和 1 到 7 全部的和弦，打開開關再按，就是七和弦。</p>
+      </li>
+      <li>
+        <span class="k">3 · Name 揭曉</span>
+        <h3>大三度、小三度</h3>
+        <p>先猜猜看，再打開答案。</p>
+        <button type="button" class="btn" id="l7-reveal" aria-expanded="false">揭曉</button>
+        <div class="reveal" id="l7-answer">
+          <p style="margin-top:14px">和弦是一層一層的三度。三度有兩種：大三度（4 個半音，例如 1–3）和小三度（3 個半音，例如 3–5）。怎麼疊，決定顏色：</p>
+          <div class="ops">
+            <b>大和弦</b><span>大三度 + 小三度。1、4、5，明亮</span>
+            <b>小和弦</b><span>小三度 + 大三度。2、3、6，柔和、帶點憂傷</span>
+            <b>減和弦</b><span>小三度 + 小三度。7，又擠又緊</span>
+          </div>
+          <p>再往上疊第四個音，就是<b>七和弦</b>（從根音數上去第七個音）：</p>
+          <div class="ops">
+            <b>大七和弦</b><span>1、4 的七和弦，Cmaj7、Fmaj7。像夢、像城市夜景</span>
+            <b>屬七和弦</b><span>只有 5 有，G7 = 5 7 2 4。裡面同時有 4 和 7，兩個最「緊」的音，非回到 1 不可</span>
+            <b>小七和弦</b><span>2、3、6 的七和弦，Dm7、Em7、Am7。溫柔、放鬆</span>
+            <b>半減七和弦</b><span>7 的七和弦，Bm7♭5。懸在半空</span>
+          </div>
+          <p><b>2–5–1</b>（Dm7–G7–Cmaj7）是爵士樂最常見的一句：2 和弦把你帶到 5，5 再把你送回家。</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">4 · Make 小挑戰</span>
+        <h3>幫你的歌上色</h3>
+        <p>拿你在第五關寫的歌，先全部加七度，再一個一個拿掉，留下你喜歡的顏色。最後兩小節換成 2–5–1，聽聽結尾變成什麼樣子。</p>
+        <div class="btns">
+          <button type="button" class="btn" id="l7-load">載入第五關的歌</button>
+          <button type="button" class="btn" id="l7-end">結尾換成 2–5–1</button>
         </div>
       </li>
     </ol>
@@ -592,6 +658,12 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <button type="button" class="btn" id="chord-fill">每小節放 1</button>
       <button type="button" class="btn" id="chord-auto">幫我配和弦</button>
       <button type="button" class="btn" id="chord-clear">清掉和弦</button>
+      <span id="seven-tools" hidden style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn" id="seven" aria-pressed="false">七度</button>
+        <button type="button" class="btn" id="all7">全部加七度</button>
+        <button type="button" class="btn" id="no7">全部去七度</button>
+        <button type="button" class="btn" id="end251">結尾 2–5–1</button>
+      </span>
       <span id="prog-tools" hidden style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center">
         <select id="prog" aria-label="套路" style="background:transparent;border:0;border-bottom:1px solid var(--rule);font:400 13px var(--sans)">
           <option value="1564">套路 1–5–6–4</option>
@@ -599,6 +671,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
           <option value="1645">套路 1–6–4–5</option>
           <option value="4536">套路 4–5–3–6</option>
           <option value="15634145">卡農 1–5–6–3–4–1–4–5</option>
+          <option value="2511">2–5–1 爵士</option>
         </select>
         <button type="button" class="btn" id="prog-apply">鋪上套路</button>
         <button type="button" class="btn" id="prog-write">幫我寫一句</button>
@@ -674,7 +747,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
     <div>
       <p>一般樂理課從音名、調號、和弦名稱開始，名詞還沒記住，耳朵已經累了。這裡倒過來：每一關先給你聽一段聲音，讓你自己玩到有感覺，最後才揭曉它的名字。</p>
       <p>第一關從五聲音階開始，因為它是國樂、民謠，也是很多流行歌旋律的底子，而且幾乎不會出錯。接下來一關加一件事：動機、持續音、兩個和弦、流行歌常用的 1–5–6–4、七聲音階，最後是七和弦的顏色。</p>
-      <p class="dim">目前開放第一到第六關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
+      <p class="dim">目前開放第一到第七關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
     </div>
   </section>
 
@@ -1078,6 +1151,7 @@ function setLevel(lv, scroll) {
   $("chord-row").hidden = lv < 4;
   $("prog-tools").hidden = lv < 5;
   $("fill47").hidden = lv < 6;
+  $("seven-tools").hidden = lv < 7;
   if (typeof chordButtons === "function") chordButtons();
   try { localStorage.setItem("compose.level", lv); } catch (e) {}
   if (scroll) $("lesson-" + lv).scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1281,7 +1355,17 @@ $("l3-reveal").addEventListener("click", (e) => { const on = $("l3-answer").clas
 const CH_NAME = { 1: "C", 2: "Dm", 3: "Em", 4: "F", 5: "G", 6: "Am", 7: "B°" };
 const CH7_NAME = { 1: "Cmaj7", 2: "Dm7", 3: "Em7", 4: "Fmaj7", 5: "G7", 6: "Am7", 7: "Bm7♭5" };
 let curChord = null, chordSticky = false;
-const allowedChords = () => (level >= 5 ? [1, 4, 5, 6] : [1, 5]);
+const allowedChords = () => (level >= 7 ? [1, 2, 3, 4, 5, 6] : level >= 5 ? [1, 4, 5, 6] : [1, 5]);
+let sevenOn = false;
+const sevNow = () => level >= 7 && sevenOn;
+function quality(c) {
+  const p = chordPcs(c).map((x) => (x - chordPcs(c)[0] + 12) % 12);
+  const tri = p[1] === 4 && p[2] === 7 ? "大" : p[1] === 3 && p[2] === 7 ? "小" : p[1] === 3 && p[2] === 6 ? "減" : "";
+  if (!c.sev) return tri + "和弦";
+  const sev = p[3];
+  return tri === "大" ? (sev === 11 ? "大七和弦" : "屬七和弦") : tri === "小" ? "小七和弦" : "半減七和弦";
+}
+const chordLabel = (c) => c.deg + (c.sev ? "⁷" : "");
 const chordName = (c) => (c.sev ? CH7_NAME : CH_NAME)[c.deg];
 function chordDegs(c) { const out = [0, 2, 4].concat(c.sev ? [6] : []).map((k) => ((c.deg - 1 + k) % 7) + 1); return out; }
 const chordPcs = (c) => chordDegs(c).map((d) => SEMI[d - 1]);
@@ -1296,7 +1380,7 @@ function drawChord(svg, ch, x, top) {
   const g = el("g", { class: "chord", "data-ci": ch.idx, transform: `translate(${x - 2} ${top - 34})` }, svg);
   el("rect", { x: 0, y: -2, width: w, height: 30, rx: 2 }, g);
   const a = el("text", { x: 6, y: 12 }, g); a.textContent = chordName(c);
-  const b = el("text", { class: "cn", x: 6, y: 24 }, g); b.textContent = "(" + c.deg + (c.sev ? "7" : "") + ")";
+  const b = el("text", { class: "cn", x: 6, y: 24 }, g); b.textContent = "(" + chordLabel(c) + ")";
   g.addEventListener("click", (e) => { e.stopPropagation(); cycleChord(ch.idx); });
 }
 function cycleChord(idx) {
@@ -1320,11 +1404,11 @@ function markChordKeys() {
     k.classList.remove("t-stable", "t-soft", "t-tense");
     if (pcs.includes(+m % 12)) k.classList.add("t-stable");
   });
-  $("tension-txt").textContent = `${curChord.deg} 和弦 ${chordName(curChord)} = ${chordDegs(curChord).join(" ")}，按一個琴鍵聽聽看`;
+  $("tension-txt").textContent = `${chordLabel(curChord)} 和弦 ${chordName(curChord)} = ${chordDegs(curChord).join(" ")} · ${quality(curChord)}，按一個琴鍵聽聽看`;
 }
 function chordTension(m) {
   const pcs = chordPcs(curChord), inside = pcs.includes(m % 12);
-  $("tension-txt").innerHTML = `${jpName(m)} ${inside ? "在" : "不在"} ${curChord.deg} 和弦（${chordDegs(curChord).join(" ")}）裡 · ` +
+  $("tension-txt").innerHTML = `${jpName(m)} ${inside ? "在" : "不在"} ${chordLabel(curChord)} 和弦（${chordDegs(curChord).join(" ")}）裡 · ` +
     (inside ? `<b class="t-stable">穩</b>` : `<b class="t-tense">緊</b>，想走到旁邊的和弦音`);
 }
 function scheduleChords(T, items, spb, total) {
@@ -1355,11 +1439,12 @@ function scheduleChords(T, items, spb, total) {
   });
 }
 function chordButtons() {
-  $("chord-btns").innerHTML = allowedChords().map((d) => `<button type="button" class="btn ch" data-ch="${d}">${d}<small>${CH_NAME[d]}</small></button>`).join(" ");
+  const degs = level >= 7 ? [1, 2, 3, 4, 5, 6, 7] : allowedChords(), sev = sevNow();
+  $("chord-btns").innerHTML = degs.map((d) => `<button type="button" class="btn ch" data-ch="${d}" title="${quality({ deg: d, sev })}">${d}${sev ? "⁷" : ""}<small>${chordName({ deg: d, sev })}</small></button>`).join(" ");
 }
 $("chord-btns").addEventListener("click", (e) => {
   const b = e.target.closest("[data-ch]"); if (!b) return;
-  const c = { t: "chord", deg: +b.dataset.ch, sev: false };
+  const c = { t: "chord", deg: +b.dataset.ch, sev: sevNow() };
   previewChord(c);
   if ($("record").checked) {
     const items = parse(src.value).items;
@@ -1412,7 +1497,7 @@ $("l4-reveal").addEventListener("click", (e) => { const on = $("l4-answer").clas
 const progOf = (v) => v.split("").map(Number);
 function jamText(prog, bars) {
   const n = Math.max(bars || 0, prog.length);
-  return Array.from({ length: n }, (_, i) => `(${prog[i % prog.length]}) 0 - - -`).join(" | ") + " |";
+  return Array.from({ length: n }, (_, i) => `(${prog[i % prog.length]}${sevNow() ? "7" : ""}) 0 - - -`).join(" | ") + " |";
 }
 async function jam(progStr, opts = {}) {
   stop(); setHold(false); $("accomp").value = "none"; $("record").checked = !!opts.record;
@@ -1446,7 +1531,7 @@ function melodyOver(prog, bars) {
     const deg = prog[i % prog.length], tones = chordDegs({ deg });
     const phraseEnd = i % 4 === 3;
     const rh = phraseEnd ? pick(ENDS) : (i % 4 === 2 && Math.random() < 0.4 ? pick(RH) : motif);
-    out.push({ t: "chord", deg, sev: false });
+    out.push({ t: "chord", deg, sev: sevNow() });
     let beat = 0;
     rh.forEach((b, j) => {
       let p;
@@ -1530,6 +1615,42 @@ $("fill47").addEventListener("click", doFill);
 $("l6-fill").addEventListener("click", () => { $("bench").scrollIntoView({ behavior: "smooth", block: "start" }); doFill(); });
 $("l6-penta").addEventListener("click", () => { $("accomp").value = "none"; loadAndPlay(phrase(), { penta: false }); });
 $("l6-reveal").addEventListener("click", (e) => { const on = $("l6-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
+/* ---------------- seventh chords (level 7) ---------------- */
+function setSeven(on) { sevenOn = on; $("seven").setAttribute("aria-pressed", String(on)); $("seven").textContent = on ? "七度：開" : "七度"; chordButtons(); }
+$("seven").addEventListener("click", () => setSeven(!sevenOn));
+function allSev(on) { const items = parse(src.value).items; items.forEach((x) => { if (x.t === "chord") x.sev = on; }); stop(); setText(write(items)); }
+$("all7").addEventListener("click", () => { allSev(true); play(); });
+$("no7").addEventListener("click", () => { allSev(false); play(); });
+function end251() {
+  let items = parse(src.value).items;
+  let ms = measuresOf(items);
+  if (ms.length < 2) { $("msg").textContent = "至少要有兩小節，才能把結尾換成 2–5–1。"; return false; }
+  const kill = new Set();
+  ms.slice(-2).forEach((m) => m.forEach((n) => { if (n.chord) kill.add(n.chord.idx); }));
+  items = items.filter((_, i) => !kill.has(i));
+  ms = measuresOf(items);
+  const a = ms[ms.length - 2], z = ms[ms.length - 1];
+  let beat = 0, mid = a[a.length - 1];
+  for (const n of a) { if (beat >= 2 - 1e-6) { mid = n; break; } beat += n.it.beats; }
+  const ins = [[z[0].idx, 1], [mid.idx, 5], [a[0].idx, 2]];
+  if (mid === a[0]) ins.splice(1, 1);
+  ins.sort((x, y) => y[0] - x[0]).forEach(([i, d]) => items.splice(i, 0, { t: "chord", deg: d, sev: true }));
+  stop(); setText(write(items)); return true;
+}
+$("end251").addEventListener("click", () => { if (end251()) play(); });
+const SONG7 = SONG.replace(/\(([1-7])\)/g, (_, d) => `(${d}7)`);
+const TWO51 = "(27) 2 4 6 1' | (57) 7 6 5 4 | (17) 3 - - - | 0 - - - |";
+function colourPlay(t, style) { stop(); setHold(false); $("accomp").value = "none"; $("loop").checked = false; $("chord-style").value = style || "broken"; bpmIn.value = 80; $("bpm-out").textContent = "80"; loadAndPlay(t, { penta: false }); }
+$("l7-tri").addEventListener("click", () => colourPlay(SONG));
+$("l7-sev").addEventListener("click", () => colourPlay(SONG7));
+$("l7-251").addEventListener("click", () => colourPlay(TWO51, "block"));
+$("l7-palette").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-col]"); if (!b) return;
+  const v = b.dataset.col; previewChord({ t: "chord", deg: +v[0], sev: v.length > 1 });
+});
+$("l7-load").addEventListener("click", () => colourPlay(SONG));
+$("l7-end").addEventListener("click", () => { $("bench").scrollIntoView({ behavior: "smooth", block: "start" }); if (end251()) play(); });
+$("l7-reveal").addEventListener("click", (e) => { const on = $("l7-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
 
 /* ---------------- share ---------------- */
 $("share").addEventListener("click", async () => {
