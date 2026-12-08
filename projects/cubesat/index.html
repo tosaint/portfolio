@@ -263,7 +263,6 @@ table.cost td small { display: block; font-size: 11.5px; color: var(--ink-3); }
 .phint { margin: 4px 0 10px; font-size: 12px; color: var(--ink-3); }
 #pPart .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 #pPart .two .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.seg.mode button[data-m="part"] { flex: .8; }
 /* 3D 上的名稱 */
 .plbl { position: absolute; left: 0; top: 0; z-index: 2; padding: 1px 6px; border: 1px solid #2b2a27; background: rgba(250,249,245,.9); color: #2b2a27; font: 400 11px/1.5 var(--sans); white-space: nowrap; cursor: pointer; }
 .plbl.on { background: #c8452e; border-color: #c8452e; color: #fff; }
@@ -314,6 +313,36 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
   #printSheet td small { display: block; font: 5.5pt "IBM Plex Mono", monospace; color: #777; }
   #printSheet footer { margin-top: 2mm; font-size: 8pt; color: #444; }
 }
+/* 總覽：系統圖 */
+:root { --data: #2f6fb0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --data: #7fb2e6; } }
+:root[data-theme="dark"] { --data: #7fb2e6; }
+#sysmap { margin: 0 0 4px; }
+.sysmap { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+.sysmap text { text-anchor: middle; fill: var(--ink); pointer-events: none; }
+.sysmap text.q { font: 500 10.5px var(--serif); letter-spacing: .02em; }
+.sysmap text.t { font: 400 6.5px var(--mono); letter-spacing: .08em; fill: var(--ink-3); }
+.sysmap .sb { cursor: pointer; outline: none; }
+.sysmap .sb rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+.sysmap .sb.fr > rect:first-child { fill: none; pointer-events: stroke; }
+.sysmap .sb.fr rect.strip { fill: var(--mat); }
+.sysmap .sb.gsb rect { stroke-dasharray: 3 2; }
+.sysmap .sb:hover rect:not(.strip), .sysmap .sb:focus-visible rect:not(.strip) { stroke-width: 2; }
+.sysmap .sb.on rect:not(:first-child), .sysmap .sb.on:not(.fr) rect { fill: var(--ink); }
+.sysmap .sb.on text { fill: var(--paper); }
+.sysmap .sb.fr.on > rect:first-child { stroke: var(--accent); stroke-width: 2; }
+.sysmap .sun circle { fill: none; stroke: var(--accent); } .sysmap .sun path { stroke: var(--accent); stroke-width: 1; }
+.sysmap .pw path { fill: none; stroke: var(--accent); stroke-width: 1.2; } .sysmap .pa { fill: var(--accent); }
+.sysmap .dt path { fill: none; stroke: var(--data); stroke-width: 1.2; } .sysmap .da { fill: var(--data); } .sysmap .dt .rf { stroke-dasharray: 2 2; }
+.minib { display: inline-block; vertical-align: middle; margin: -3px 0 0 8px; padding: 2px; border: 0; background: none; cursor: pointer; line-height: 0; }
+.sysmini { width: 38px; height: 28px; }
+.sysmini rect { fill: none; stroke: var(--ink-3); stroke-width: 7; }
+.sysmini .sb.fr > rect:first-child { stroke-width: 5; } .sysmini .strip { stroke: none; }
+.sysmini .sb.on:not(.fr) rect { fill: var(--accent); stroke: var(--accent); }
+.sysmini .sb.fr.on > rect:first-child { stroke: var(--accent); stroke-width: 9; } .sysmini .sb.fr.on .strip { fill: var(--accent); }
+.minib:hover .sysmini rect { stroke: var(--ink); }
+.batch .minib { margin-left: 10px; }
+@media print { .minib { display: none; } }
 </style>
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
@@ -332,7 +361,7 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
     </div>
     <div class="panel">
       <div class="pbody">
-        <div class="seg mode" id="modeSeg"><button type="button" data-m="flat" aria-pressed="true">初階 分層接線<small>Stage 1</small></button><button type="button" data-m="cube" aria-pressed="false">進階 電源與封板<small>Stage 2</small></button><button type="button" data-m="part" aria-pressed="false">認識零件<small>Parts</small></button></div>
+        <div class="seg mode" id="modeSeg"><button type="button" data-m="story" aria-pressed="false">總覽<small>Overview</small></button><button type="button" data-m="part" aria-pressed="false">認識零件<small>Parts</small></button><button type="button" data-m="flat" aria-pressed="true">初階接線<small>Stage 1</small></button><button type="button" data-m="cube" aria-pressed="false">進階整合<small>Stage 2</small></button></div>
         <article class="card" id="pAsm">
           <p class="num" id="sn">STEP 01 / 10</p>
           <h2 id="st"></h2>
@@ -342,6 +371,15 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
           <div class="blk wires" id="swBlk" hidden><b>接線 · WIRING　點一條匯流排線，只亮那一組 Tap a bus line to isolate it</b><ul id="swList"></ul></div>
           <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
           <div class="blk real"><b>真衛星 · FLIGHT</b><span id="sr"></span></div>
+        </article>
+        <article class="card" id="pStory" hidden>
+          <p class="num" id="yn"></p>
+          <h2 id="yt"></h2>
+          <div id="sysmap"></div>
+          <p class="phint">紅線是電，藍線是資料。點任何一格，看那個系統負責什麼。Red is power, blue is data. Tap a box to see what that system does.</p>
+          <div class="blk how"><b id="yhB"></b><span id="yh"></span></div>
+          <div class="blk why" id="ywB"><b>少了它會怎樣 · WITHOUT IT</b><span id="yw"></span></div>
+          <div class="blk more" id="ypB"><b id="ypT"></b><div class="gos" id="yp"></div></div>
         </article>
         <article class="card" id="pPart" hidden>
           <p class="num" id="pn"></p>
@@ -702,7 +740,61 @@ const BOM_GS = [['Heltec WiFi LoRa 32 V3＋天線', 1, 800, 950, '地面站', '�
 
 /* ---------- 零件圖鑑：點 3D 或導覽時的解說 ----------
    g 分組、st 出現的步驟、bom 對應費用表列（'gs' 為地面站）、mods 對應 NETS 的模組、kw 找相關實驗卡的關鍵字 */
-const PGROUP = { s: ['結構', 'Structure'], b: ['大腦', 'Brain'], n: ['感測', 'Sensing'], c: ['通訊', 'Comms'], a: ['動作', 'Actuators'], p: ['電源', 'Power'] };
+/* 六個子系統：先用白話的問題命名，術語放後面。x y w h 是系統圖上的位置 */
+const GORD = 'sbpayc';
+const SUBS = {
+ p: { zh: '電源', en: 'Power', tag: 'EPS', q: '怎麼活下去', qe: 'How does it stay alive?', x: 138, y: 18, w: 76, h: 40,
+   what: '太陽能板把陽光變成電，充電模組把電存進電池，升壓模組再把電壓調成各板子需要的大小，電流感測器負責記帳。',
+   without: '一飛進地球的影子，整顆衛星就斷電。', e: 'Panels make power, the charger stores it, converters set the voltages, and a sensor keeps the accounts.' },
+ b: { zh: '主控', en: 'Computer', tag: 'OBC', q: '誰做決定', qe: 'Who decides?', x: 138, y: 80, w: 76, h: 40,
+   what: '讀所有感測器的數字，決定現在該充電、拍照還是下傳，再對其他系統下命令。',
+   without: '每個零件都還在，但是沒有人指揮，什麼事都不會發生。', e: 'Reads every sensor, decides what to do now, and commands the rest.' },
+ a: { zh: '姿態', en: 'Attitude', tag: 'ADCS', q: '朝哪、怎麼轉', qe: 'Which way, and how to turn?', x: 46, y: 80, w: 74, h: 40,
+   what: '太陽感測器和九軸感測器回答「我現在朝哪裡」，飛輪和磁力線圈負責「轉過去」。',
+   without: '衛星會慢慢亂轉，鏡頭拍到的多半是漆黑的太空。', e: 'Sensors say which way it faces; the wheel and coil turn it.' },
+ c: { zh: '通訊', en: 'Comms', tag: 'COMMS', q: '怎麼聯絡地面', qe: 'How does it talk to the ground?', x: 232, y: 80, w: 74, h: 40,
+   what: 'LoRa 模組把資料變成無線電，從捲尺天線送出去；地面站在衛星飛過頭頂的幾分鐘裡接收。天線發射前收著，入軌後由燒斷線放開。',
+   without: '照片拍得再好也只能留在太空，地面也沒辦法下指令。', e: 'The radio and antenna send data down; the ground station listens during each pass.' },
+ y: { zh: '酬載', en: 'Payload', tag: 'PAYLOAD', q: '上去做什麼', qe: 'What is it up there for?', x: 138, y: 138, w: 76, h: 36,
+   what: '酬載就是這趟任務的目的。FS-1 的酬載是一台相機，其他五個系統都是為了讓它能工作。',
+   without: '衛星一切正常，卻沒有東西可以帶回家。', e: 'The reason for the mission — here a camera. Everything else exists to let it work.' },
+ s: { zh: '結構', en: 'Structure', tag: 'STRUCTURE', q: '靠什麼撐住', qe: 'What holds it together?', x: 40, y: 8, w: 272, h: 198,
+   what: '框架把所有東西固定在 10 公分的立方體裡，背板匯流排讓每一層都拿得到電、傳得了資料。',
+   without: '尺寸不對就裝不進彈射器；固定不牢，發射的震動會把零件搖散。', e: 'The frame holds everything in a 10 cm cube; the backplane carries power and data to every layer.' },
+};
+const PGROUP = Object.fromEntries(Object.entries(SUBS).map(([k, v]) => [k, [v.zh, v.en]]));
+/* 一張照片的旅程：每一站用到哪些子系統、哪些零件 */
+const STORY = [
+ { zh: '一張照片的旅程', en: 'The journey of one picture', subs: [], parts: [],
+   t: 'FS-1 的任務只有一句話：從太空拍一張台灣的照片，傳回中壢。要做到這一句話，需要六個系統合作。下面這張圖就是整顆衛星：每一格是一個系統，紅線是電，藍線是資料。按「出發」，跟著這張照片走一遍。',
+   e: 'The whole mission is one sentence: take a picture of Taiwan from orbit and send it home to Zhongli. That takes six systems working together. The map below is the whole satellite — red lines are power, blue lines are data.' },
+ { zh: '擠進火箭', en: 'Packed into the rocket', subs: ['s'], parts: ['frame', 'top', 'sw'],
+   t: '衛星收在彈射器裡，跟著火箭升空。框架的尺寸必須剛好，才塞得進去；分離開關被壓住，全機斷電。',
+   w: '尺寸差一點就裝不進彈射器，這趟任務在地面就結束了。', e: 'It rides up inside a deployer, switched off, in a frame of exactly the standard size.' },
+ { zh: '彈出，開機', en: 'Ejected and switched on', subs: ['p', 'b'], parts: ['sw', 'bat', 'nano'],
+   t: '到了軌道，彈簧把衛星推出去。分離開關一放開，電池的電流進主控，衛星醒來，開始檢查每個系統。',
+   w: '沒有分離開關，發射商不會讓衛星上火箭；沒有主控，醒來也沒有人指揮。', e: 'A spring pushes it out; the switches release, the battery feeds the computer and it wakes.' },
+ { zh: '展開天線', en: 'Antenna out', subs: ['c', 'b'], parts: ['fet', 'burn', 'ant'],
+   t: '依規定等 30 分鐘後，主控打開 MOSFET，電熱絲燒斷釣魚線，捲尺天線彈開。從這一刻起，衛星才能和地面聯絡。',
+   w: '天線沒展開，後面做的一切，地面都不會知道。', e: 'After the required thirty minutes the burn wire cuts the line and the tape antenna springs open.' },
+ { zh: '陽光變成電', en: 'Sunlight into power', subs: ['p'], parts: ['panel', 'cn', 'bat', 'mt', 'ina'],
+   t: '太陽能板發電，充電模組把電存進電池。衛星大約 90 分鐘繞地球一圈，其中三十多分鐘在地球的影子裡，只能靠電池。',
+   w: '一進影子就斷電，每一圈都要重新開機一次。', e: 'Panels charge the cell. Each ninety-minute orbit has over thirty minutes in Earth’s shadow, on battery alone.' },
+ { zh: '找到方向，轉向地面', en: 'Find the way, turn to Earth', subs: ['a', 'b'], parts: ['sun', 'icm', 'drv', 'wheel', 'coil'],
+   t: '太陽感測器和九軸感測器告訴主控「現在朝哪裡」；主控算出要轉多少，叫飛輪和磁力線圈把鏡頭轉向地面。',
+   w: '衛星慢慢亂轉，拍到的多半是漆黑的太空。', e: 'Sensors report the attitude; the computer has the wheel and coil turn the lens to Earth.' },
+ { zh: '按下快門', en: 'Take the picture', subs: ['y', 'b'], parts: ['xiao', 'nano'],
+   t: '飛到台灣上空時，主控叫相機拍照。相機板先把照片壓縮到大約 40 KB，再交給主控。',
+   w: '其他系統都正常，卻沒有東西可以帶回家。', e: 'Over Taiwan the computer triggers the camera, which compresses the picture to about 40 KB.' },
+ { zh: '飛過中壢，傳下來', en: 'Downlink over Zhongli', subs: ['c', 'b'], parts: ['lora', 'ant', 'nano'],
+   t: '地面站只有在衛星飛過中壢上空的那幾分鐘聽得到。LoRa 每秒大約只能傳 220 個位元組，一張照片要傳三分鐘左右；這次傳不完，就等下一次過境接著傳。',
+   w: '照片只能留在太空。', e: 'The station hears it for a few minutes per pass. At about 220 bytes a second one picture takes around three minutes.' },
+ { zh: '地面站收到', en: 'On the ground', subs: ['c'], parts: ['gs'],
+   t: '中壢的地面站把收到的片段拼回一張照片，任務完成。結構、電、方向、快門、無線電，每一站都少不了。接下來自己飛一次，再回來一個一個認識零件。',
+   w: '衛星說的話沒有人聽。', e: 'The station puts the pieces back together. Mission complete — now fly it yourself.' },
+];
+/* 實驗卡各單元對應的子系統 */
+const UNIT_SUB = [['s'], ['c'], ['p'], ['a'], ['b', 'c'], ['y'], [], ['s', 'c'], [], ['b'], ['c']];
 const PARTS = [
  { id: 'frame', g: 's', st: 'F1', bom: 18, kw: ['框架'], zh: '1U 框架與托盤', en: '1U frame and trays',
    what: '10 × 10 × 10 公分的列印框架，裡面一層一層的托盤用來放模組。',
@@ -734,22 +826,22 @@ const PARTS = [
    why: '感測器量到的數字、什麼時候拍照、什麼時候發射無線電，都要有一顆晶片來讀、來算、來下命令。',
    real: '真衛星的主控叫 OBC（On-Board Computer），常常有兩顆互相備援，壞了一顆由另一顆接手。',
    e: 'Reads every sensor and decides what happens next.' },
- { id: 'icm', g: 'n', st: 'F3', bom: 3, mods: ['icm'], kw: ['ICM-20948', '九軸'], zh: 'ICM-20948 九軸感測器', en: '9-axis IMU',
+ { id: 'icm', g: 'a', st: 'F3', bom: 3, mods: ['icm'], kw: ['ICM-20948', '九軸'], zh: 'ICM-20948 九軸感測器', en: '9-axis IMU',
    what: '一顆晶片裡有陀螺儀、加速度計和磁力計，各量三個方向，所以叫九軸。',
    why: '衛星在太空中會轉。要知道自己朝哪裡、轉多快，相機才拍得到地面，天線才對得準。',
    real: '真衛星還會加星追蹤儀，靠拍星星判斷方向，準很多。',
    e: 'Tells the satellite which way it faces and how fast it turns.' },
- { id: 'ina', g: 'n', st: 'F3', bom: 4, mods: ['ina'], kw: ['INA219'], zh: 'INA219 電流感測器', en: 'Current sensor',
+ { id: 'ina', g: 'p', st: 'F3', bom: 4, mods: ['ina'], kw: ['INA219'], zh: 'INA219 電流感測器', en: 'Current sensor',
    what: '串在電源線路上的小板子，量通過的電壓和電流。',
    why: '太空中的電很珍貴。要知道每一刻用了多少電、電池還剩多少，才能決定現在能不能拍照或發射。',
    real: '真衛星的電源系統（EPS）每一路都有量測，遙測裡一定會回報電壓和電流。',
    e: 'Measures how much power is being used, so the satellite can budget it.' },
- { id: 'sun', g: 'n', st: 'F4', bom: 9, mods: ['sun0'], kw: ['光敏電阻'], zh: '太陽感測器（光敏電阻）', en: 'Sun sensors (LDR)',
+ { id: 'sun', g: 'a', st: 'F4', bom: 9, mods: ['sun0'], kw: ['光敏電阻'], zh: '太陽感測器（光敏電阻）', en: 'Sun sensors (LDR)',
    what: '四面各一顆光敏電阻，越亮，電阻越小。',
    why: '比較四面的亮度，就能大概知道太陽在哪個方向，衛星才能把太陽能板轉向太陽。',
    real: '真衛星用光電二極體做的粗太陽感測器，原理一樣，只是更準、更耐輻射。',
    e: 'Compare four faces to find the sun.' },
- { id: 'xiao', g: 'n', st: 'F5', bom: 1, mods: ['xiao'], kw: ['XIAO'], zh: 'XIAO ESP32S3 Sense 相機', en: 'Camera',
+ { id: 'xiao', g: 'y', st: 'F5', bom: 1, mods: ['xiao'], kw: ['XIAO'], zh: 'XIAO ESP32S3 Sense 相機', en: 'Camera',
    what: '一塊附小相機的 ESP32 板子，放在最底層，鏡頭從底板的圓孔往外看。',
    why: '很多立方衛星的任務就是拍地球。相機板自己有晶片，可以先拍、先壓縮，再交給主控。',
    real: '真衛星的相機要考慮輻射、溫度和焦距，照片也要先在太空中壓縮才傳得下來。',
@@ -764,7 +856,7 @@ const PARTS = [
    why: '天線長度要配合無線電的波長。捲尺有彈性，可以收起來塞進彈射器，出來後自己彈直。',
    real: '很多立方衛星真的用捲尺材料做天線，是立方衛星圈的經典做法。',
    e: 'Springy enough to fold away for launch and straighten itself in orbit.' },
- { id: 'burn', g: 'a', st: 'C3', bom: 17, kw: ['釣魚線', '電熱絲'], zh: '燒斷線', en: 'Burn wire',
+ { id: 'burn', g: 'c', st: 'C3', bom: 17, kw: ['釣魚線', '電熱絲'], zh: '燒斷線', en: 'Burn wire',
    what: '一段釣魚線把天線綁住，旁邊有一小段鎳鉻電熱絲。',
    why: '天線要等衛星離開彈射器、確定安全以後才展開。電熱絲通電變燙，把釣魚線燒斷，天線就彈開了。',
    real: '真衛星也用一樣的方法，只是改用耐太空環境的線材，而且會做兩組備援。',
@@ -789,7 +881,7 @@ const PARTS = [
    why: '通電後線圈變成磁鐵，會和地球磁場互相推拉，可以讓亂轉的衛星慢下來，也能幫飛輪「卸載」。',
    real: '幾乎每顆立方衛星都有磁力線圈，因為它沒有會動的零件，非常可靠。',
    e: 'An electromagnet that pushes against Earth’s field to steady the satellite.' },
- { id: 'fet', g: 'a', st: 'F8', bom: 8, mods: ['fet'], kw: ['MOSFET'], zh: 'MOSFET 開關', en: 'MOSFET switch',
+ { id: 'fet', g: 'c', st: 'F8', bom: 8, mods: ['fet'], kw: ['MOSFET'], zh: 'MOSFET 開關', en: 'MOSFET switch',
    what: '用小訊號控制大電流的電子開關。',
    why: '燒斷線需要很大的電流，主控的腳給不起。主控只要輕輕打開 MOSFET，電池的電就流過電熱絲。',
    real: '真衛星每一路大電流的負載都由這類開關控制，還會量電流，以防短路。',
@@ -1267,7 +1359,7 @@ const dot=new T3.Points(dotG,new T3.PointsMaterial({color:0xff7a45,size:7,sizeAt
 
 
 /* ---------- 狀態 ---------- */
-let view = 'asm', k = 1, amode = 'flat', kk = { flat: 1, cube: 1 }, xray = false, explode = false, spread = false, ef = 0, anim = null, launched = false, orbit = 'iss', onlyNet = null, pmode = false, pi = 0, labelsOn = false, camTw = null;
+let view = 'asm', k = 1, amode = 'flat', kk = { flat: 1, cube: 1 }, xray = false, explode = false, spread = false, ef = 0, anim = null, launched = false, orbit = 'iss', onlyNet = null, smode = false, si = 0, ssub = null, lblOnly = null, pmode = false, pi = 0, labelsOn = false, camTw = null;
 const sel = new Set();
 const setSel = () => { sel.clear(); ['cam', 'adcs', 'eps', 'obc', 'lora', 'ant', 'sp'].forEach(x => sel.add(x)); };
 const POW = { cam: .3, adcs: .25, bat: 0, eps: .05, obc: .25, lora: .05, ant: 0, sp: 0, gs: 0 };
@@ -1292,10 +1384,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const two = a => `${esc(a[0])}<span class="e">${esc(a[1])}</span>`;
 const chipC = c => '#' + WC[c].toString(16).padStart(6, '0');
 function renderStep(animate) {
+  if (smode) return renderStory();
   if (pmode) return renderPart(false);
-  $('#pPart').hidden = true; $('#pAsm').hidden = view !== 'asm'; setLabels(false); if (/^#part-/.test(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  $('#pPart').hidden = true; $('#pStory').hidden = true; $('#pAsm').hidden = view !== 'asm'; setLabels(false); if (/^#part-/.test(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   const L = LIST(), s = L[k - 1], n = String(k).padStart(2, '0'), tag = amode === 'flat' ? (spread ? '初階 攤開' : '初階 分層') : '進階 整合';
-  $('#sn').textContent = `${tag} · STEP ${n} / ${L.length}`;
+  $('#sn').innerHTML = `${tag} · STEP ${n} / ${L.length}` + miniBtn(subsOfStep(s.id));
   $('#st').innerHTML = `${esc(s.zh)}<span>${esc(s.en)}</span>`;
   $('#sp').innerHTML = s.parts.map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}</li>`).join('');
   $('#sd').innerHTML = two(s.how); $('#sc').innerHTML = two(s.ok); $('#sw').innerHTML = two(s.warn); $('#sr').innerHTML = two(s.real);
@@ -1312,12 +1405,12 @@ function renderStep(animate) {
   $('#xray').hidden = view !== 'asm' || amode === 'flat'; $('#exp').hidden = view !== 'asm' || spread; $('#spread').hidden = view !== 'asm' || amode !== 'flat'; $('#spread').setAttribute('aria-pressed', spread);
   rebuildA(animate); camA();
 }
-function setMode(m) { if (m === amode && !pmode) return; pmode = false; if (m !== amode) { kk[amode] = k; amode = m; k = kk[m]; } onlyNet = null; if (m === 'cube') spread = false; renderStep(true); }
-function goStep(n, m) { pmode = false; if (m && m !== amode) { kk[amode] = k; amode = m; k = kk[m]; } n = Math.max(1, Math.min(LIST().length, n)); const fwd = n > k; k = n; onlyNet = null; if (view !== 'asm') setView('asm'); renderStep(fwd); }
-$('#prev').onclick = () => { if (view !== 'asm') return; if (pmode) { if (pi > 0) openPart(TOUR[pi - 1].id); return; } goStep(k - 1); };
-$('#next').onclick = () => { if (view !== 'asm') return setView('asm'); if (pmode) return pi < TOUR.length - 1 ? openPart(TOUR[pi + 1].id) : goStep(1, 'flat'); if (k < LIST().length) goStep(k + 1); else if (amode === 'flat') goStep(1, 'cube'); else launch(); };
-$('#dots').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) goStep(+b.dataset.k); });
-$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'part') return openPart(TOUR[pi].id); if (view !== 'asm') { pmode = false; setView('asm'); } setMode(b.dataset.m); });
+function setMode(m) { if (m === amode && !pmode && !smode) return; pmode = smode = false; if (m !== amode) { kk[amode] = k; amode = m; k = kk[m]; } onlyNet = null; if (m === 'cube') spread = false; renderStep(true); }
+function goStep(n, m) { pmode = smode = false; if (m && m !== amode) { kk[amode] = k; amode = m; k = kk[m]; } n = Math.max(1, Math.min(LIST().length, n)); const fwd = n > k; k = n; onlyNet = null; if (view !== 'asm') setView('asm'); renderStep(fwd); }
+$('#prev').onclick = () => { if (view !== 'asm') return; if (smode) { if (ssub) ssub = null; else if (si > 0) si--; return renderStory(); } if (pmode) { if (pi > 0) openPart(TOUR[pi - 1].id); return; } goStep(k - 1); };
+$('#next').onclick = () => { if (view !== 'asm') return setView('asm'); if (smode) { if (ssub) ssub = null; else if (si < STORY.length - 1) si++; else return launch(); return renderStory(); } if (pmode) return pi < TOUR.length - 1 ? openPart(TOUR[pi + 1].id) : goStep(1, 'flat'); if (k < LIST().length) goStep(k + 1); else if (amode === 'flat') goStep(1, 'cube'); else launch(); };
+$('#dots').addEventListener('click', e => { const s = e.target.closest('[data-s]'); if (s) return openStory(+s.dataset.s); const b = e.target.closest('[data-k]'); if (b) goStep(+b.dataset.k); });
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'story') return openStory(); if (b.dataset.m === 'part') return openPart(TOUR[pi].id); if (view !== 'asm') { pmode = smode = false; setView('asm'); } setMode(b.dataset.m); });
 $('#swList').addEventListener('click', e => { const b = e.target.closest('[data-net]'); if (!b) return; const n = b.dataset.net; onlyNet = onlyNet === n ? null : n; lightWires(satA.userData.ref, LIST()[k - 1].id, onlyNet); focusNet(onlyNet); document.querySelectorAll('#swList [data-net]').forEach(x => x.setAttribute('aria-pressed', x.dataset.net === onlyNet)); });
 function focusNet(n) { if (n == null || !satA) return camA(); const ws = satA.userData.ref.wires.filter(x => x.net === n); if (!ws.length) return; const b = new T3.Box3(); ws.forEach(w => b.expandByObject(w.g)); const c = b.getCenter(new V()), r = Math.max(.4, b.getSize(new V()).length() * .8); ctl.target.copy(c); cam.position.copy(c).add(new V(.5, .9, 1).normalize().multiplyScalar(r * 1.7)); }
 const orderRow = (s, i, m) => `<li><button type="button" data-k="${i + 1}" data-m="${m}"><span class="n">${m === 'flat' ? 'F' : 'C'}${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(s.zh)}<small>${esc(s.en)}</small></span><span class="r">${esc(s.real[0])}<small>${esc(s.real[1])}</small></span></button></li>`;
@@ -1355,7 +1448,7 @@ $('#exp').onclick = () => { explode = !explode; $('#exp').setAttribute('aria-pre
   UNITS.forEach((un, ui) => {
     if (ui === 0) h += `<h3 class="batch">第一批・只用現有零件<small>Batch 1 · Parts already on the satellite · E01–E25</small></h3>`;
     if (ui === 7) h += `<h3 class="batch">第二批・加購零件<small>Batch 2 · A few extra parts · E26–E40</small></h3><table class="buy"><thead><tr><th>加購 To buy</th><th>用於 For</th></tr></thead><tbody>${BUY.map(b => `<tr><td>${esc(b[0])}</td><td class="p">${b[1]}</td></tr>`).join('')}</tbody></table>`;
-    h += `<p class="unit"><b>${ui + 1}　${esc(un[0])}</b>${esc(un[1])}</p>`;
+    h += `<p class="unit"><b>${ui + 1}　${esc(un[0])}</b>${esc(un[1])}${miniBtn(UNIT_SUB[ui] || [])}</p>`;
     for (const L of LABS.filter(x => x.u === ui)) {
       n++; const id = 'E' + String(n).padStart(2, '0');
       const go = L.go === 'orb' ? '看模擬器：軌道 Open in simulator: orbit' : L.go === 'sky' ? '看模擬器：天空 Open in simulator: sky' : L.go && L.go[0] === 'F' ? `看初階 ${L.go} Open stage 1 ${L.go}` : `看進階 ${L.go} Open stage 2 ${L.go}`;
@@ -1601,7 +1694,7 @@ let down = null; cv.addEventListener('pointerdown', e => { down = [e.clientX, e.
 
 
 /* ---------- 認識零件：點 3D、導覽、圖鑑 ---------- */
-const TOUR = PARTS.map((p, i) => [p, i]).sort((a, b) => 'sbncap'.indexOf(a[0].g) - 'sbncap'.indexOf(b[0].g) || a[1] - b[1]).map(x => x[0]);
+const TOUR = PARTS.map((p, i) => [p, i]).sort((a, b) => GORD.indexOf(a[0].g) - GORD.indexOf(b[0].g) || a[1] - b[1]).map(x => x[0]);
 const PIDX = Object.fromEntries(TOUR.map((p, i) => [p.id, i]));
 const LIDS = []; UNITS.forEach((un, ui) => LABS.filter(x => x.u === ui).forEach(L => LIDS.push({ id: 'E' + String(LIDS.length + 1).padStart(2, '0'), zh: L.zh, t: L.zh + ' ' + L.kit })));
 const labsOf = p => LIDS.filter(l => p.kw.some(w => l.t.includes(w))).slice(0, 6);
@@ -1613,7 +1706,7 @@ let hl = [];
 function clearHL() { for (const h of hl) scA.remove(h); hl = []; }
 function flyTo(tb, pos) { camTw = { a: cam.position.clone(), b: pos, ta: ctl.target.clone(), tb, t0: performance.now() }; }
 function openPart(id, keep) {
-  if (!(id in PIDX)) return; if (view !== 'asm') { pmode = true; pi = PIDX[id]; return setView('asm'); }
+  if (!(id in PIDX)) return; if (smode) { smode = false; keep = false; setLabels(false); } if (view !== 'asm') { pmode = true; pi = PIDX[id]; return setView('asm'); }
   if (!pmode) { kk[amode] = k; pmode = true; } pi = PIDX[id]; renderPart(keep);
 }
 function renderPart(keep) {
@@ -1628,8 +1721,8 @@ function renderPart(keep) {
   if (labelsOn) flyTo(new V(0, explode ? .55 : 0, 0), new V(3.2, 2.6, 4.4).multiplyScalar((explode ? .95 : .7) * Math.max(1, 1.2 / cam.aspect)));
   else if (!b.isEmpty()) { const c = b.getCenter(new V()), d = Math.max(1.9, b.getSize(new V()).length() * 1.6) * Math.max(1, 1.2 / cam.aspect); c.lerp(new V(0, c.y, 0), .35); flyTo(c, c.clone().add(new V(.55, .75, 1).normalize().multiplyScalar(d))); }
   /* 卡片 */
-  $('#pAsm').hidden = true; $('#pPart').hidden = false; $('#dots').hidden = true;
-  $('#pn').textContent = `認識零件 · ${String(pi + 1).padStart(2, '0')} / ${TOUR.length} · ${PGROUP[p.g][0]} ${PGROUP[p.g][1]}`;
+  $('#pAsm').hidden = true; $('#pStory').hidden = true; $('#pPart').hidden = false; $('#dots').hidden = true;
+  $('#pn').innerHTML = `認識零件 · ${String(pi + 1).padStart(2, '0')} / ${TOUR.length} · ${SUBS[p.g].zh} ${SUBS[p.g].tag}` + miniBtn([p.g]);
   $('#pt').innerHTML = `${esc(p.zh)}<span>${esc(p.en)}</span>`;
   $('#pw').textContent = p.what; $('#py').innerHTML = `${esc(p.why)}<span class="e">${esc(p.e)}</span>`; $('#pr').textContent = p.real;
   const pins = (p.mods || []).flatMap(m => Object.entries(NETS).flatMap(([n, ends]) => ends.filter(x => x[0] === m && !(x[3] && sceneOf(p).stage === 2)).map(x => [x[1], n, m])));
@@ -1649,7 +1742,7 @@ function renderPart(keep) {
 /* 名稱標籤 */
 let LBL = [];
 function makeLabels() { for (const L of LBL) L.el.remove(); LBL = []; if (!labelsOn || !satA) return; satA.updateMatrixWorld(true);
-  for (const p of TOUR) { let os = objsOf(p.id); if (!os.length) continue; if (p.id === 'wire') os = os.slice(0, 1); const b = new T3.Box3(); os.forEach(o => b.expandByObject(o)); const v = p.id === 'wire' ? b.getCenter(new V()) : new V((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2);
+  for (const p of TOUR) { if (lblOnly && !lblOnly.has(p.id)) continue; let os = objsOf(p.id); if (!os.length) continue; if (p.id === 'wire') os = os.slice(0, 1); const b = new T3.Box3(); os.forEach(o => b.expandByObject(o)); const v = p.id === 'wire' ? b.getCenter(new V()) : new V((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2);
     const el = document.createElement('button'); el.type = 'button'; el.className = 'plbl' + (p.id === TOUR[pi].id && pmode ? ' on' : ''); el.textContent = p.zh.replace(/^(Arduino |XIAO |SX1262 |ICM-20948 |INA219 |DRV8833 |CN3791 |MT3608 |18650 )/, ''); el.dataset.part = p.id; stage.appendChild(el); LBL.push({ el, v }); } }
 function layLabels() { const W = stage.clientWidth, H = stage.clientHeight, pts = [];
   for (const L of LBL) { tmp.copy(L.v).project(cam); if (tmp.z > 1) { L.el.style.display = 'none'; continue; } L.el.style.display = 'block'; pts.push({ L, x: (tmp.x + 1) / 2 * W, y: (1 - tmp.y) / 2 * H, w: L.el.offsetWidth || 60, h: L.el.offsetHeight || 18 }); }
@@ -1657,8 +1750,8 @@ function layLabels() { const W = stage.clientWidth, H = stage.clientHeight, pts 
   for (const p of pts) { let x = Math.min(Math.max(4, p.x - p.w / 2), W - p.w - 4), y = p.y - p.h - 4;
     for (let n = 0; n < 30; n++) { const hit = put.find(q => x < q.x + q.w + 2 && x + p.w + 2 > q.x && y < q.y + q.h + 2 && y + p.h + 2 > q.y); if (!hit) break; y = hit.y + hit.h + 2; }
     put.push({ x, y, w: p.w, h: p.h }); p.L.el.style.transform = `translate(${x}px,${y}px)`; } }
-function setLabels(on) { labelsOn = on; $('#pLbl') && $('#pLbl').setAttribute('aria-pressed', on); if (!on) { for (const L of LBL) L.el.remove(); LBL = []; } else makeLabels(); }
-stage.addEventListener('click', e => { const b = e.target.closest('.plbl'); if (b) openPart(b.dataset.part, true); });
+function setLabels(on) { labelsOn = on; $('#pLbl') && $('#pLbl').setAttribute('aria-pressed', on); if (!on) { lblOnly = null; for (const L of LBL) L.el.remove(); LBL = []; } else makeLabels(); }
+stage.addEventListener('click', e => { const b = e.target.closest('.plbl'); if (b) openPart(b.dataset.part, !smode); });
 $('#pPart').insertAdjacentHTML('beforeend', '<div class="two"><button type="button" class="btn" id="pLbl" aria-pressed="false">顯示全部名稱 Labels</button><button type="button" class="btn" id="pList">零件圖鑑 All parts ↓</button></div>');
 $('#pLbl').onclick = () => { if (!labelsOn && pmode && !explode) { explode = true; $('#exp').setAttribute('aria-pressed', true); labelsOn = true; $('#pLbl').setAttribute('aria-pressed', true); return renderPart(false); } setLabels(!labelsOn); };
 $('#pList').onclick = () => $('#parts').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1676,22 +1769,86 @@ $('#pPart').addEventListener('click', e => {
   }); }
 /* 圖鑑清單 */
 { let h = '';
-  for (const g of 'sbncap') { const ps = TOUR.filter(p => p.g === g); h += `<h3 class="batch">${PGROUP[g][0]}<small>${PGROUP[g][1]}</small></h3><ul class="plist">` + ps.map(p => `<li><button type="button" data-part="${p.id}"><span class="n">${String(PIDX[p.id] + 1).padStart(2, '0')}</span><span class="t">${esc(p.zh)}<small>${esc(p.en)}</small></span><span class="w">${esc(p.what)}</span></button></li>`).join('') + '</ul>'; }
+  for (const g of GORD) { const ps = TOUR.filter(p => p.g === g); h += `<h3 class="batch">${SUBS[g].zh}・${SUBS[g].q}${miniBtn([g])}<small>${SUBS[g].en} · ${SUBS[g].tag} · ${SUBS[g].qe}</small></h3><ul class="plist">` + ps.map(p => `<li><button type="button" data-part="${p.id}"><span class="n">${String(PIDX[p.id] + 1).padStart(2, '0')}</span><span class="t">${esc(p.zh)}<small>${esc(p.en)}</small></span><span class="w">${esc(p.what)}</span></button></li>`).join('') + '</ul>'; }
   $('#partList').innerHTML = h;
   $('#partList').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (!b) return; openPart(b.dataset.part); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
 /* 網址直達：#part-icm、#F3、#C2、#E12 */
 function fromHash(h0) { const h = decodeURIComponent(typeof h0 === 'string' ? h0 : location.hash || ''); let m;
+  if ((m = h.match(/^#story(?:-(\d))?$/))) { openStory(m[1] ? +m[1] : 0); return true; }
+  if ((m = h.match(/^#sys-([sbpayc])$/))) { openStory(null, m[1]); return true; }
   if ((m = h.match(/^#part-(\w+)$/))) { openPart(m[1]); return true; }
   if ((m = h.match(/^#([FC])(\d+)$/))) { goStep(+m[2], m[1] === 'F' ? 'flat' : 'cube'); return true; }
   if ((m = h.match(/^#(E\d\d)$/))) { const d = $('#lab-' + m[1]); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 60); } return true; } return false; }
 addEventListener('hashchange', fromHash);
 
 
+
+/* ---------- 總覽：系統圖＋一張照片的旅程 ---------- */
+function subsOfStep(id) { const g = [...new Set(PARTS.filter(p => p.st === id).map(p => p.g))]; return g.length > 1 ? g.filter(x => x !== 's') : g; }
+function sysSVG(act, mini) {
+  const on = k => act.has(k) ? ' on' : '', bx = k => { const s = SUBS[k]; return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}"/>`; };
+  if (mini) return `<svg class="sysmini" viewBox="34 2 284 210" aria-hidden="true"><g class="sb fr${on('s')}">${bx('s')}<rect class="strip" x="40" y="182" width="272" height="24"/></g>${[...'pbacy'].map(k => `<g class="sb${on(k)}">${bx(k)}</g>`).join('')}</svg>`;
+  const box = k => { const s = SUBS[k], cx = s.x + s.w / 2; return `<g class="sb${on(k)}" data-sub="${k}" tabindex="0" role="button" aria-label="${s.zh} ${s.q}">${bx(k)}<text class="q" x="${cx}" y="${s.y + s.h / 2 - 1}">${s.q}</text><text class="t" x="${cx}" y="${s.y + s.h / 2 + 12}">${s.zh} ${s.tag}</text></g>`; };
+  const s = SUBS.s;
+  return `<svg class="sysmap" viewBox="0 0 368 214" role="group" aria-label="系統圖 System map">
+    <defs><marker id="mkP" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="pa" d="M0 0L6 3L0 6z"/></marker><marker id="mkD" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="da" d="M0 0L6 3L0 6z"/></marker></defs>
+    <g class="sb fr${on('s')}" data-sub="s" tabindex="0" role="button" aria-label="${s.zh} ${s.q}">${bx('s')}<rect class="strip" x="40" y="182" width="272" height="24"/><text class="q" x="52" y="198" style="text-anchor:start">${s.q}</text><text class="t" x="300" y="197.5" style="text-anchor:end">${s.zh} ${s.tag}</text></g>
+    <g class="sun"><circle cx="16" cy="38" r="6"/><path d="M16 26v-4M16 50v4M4 38H0M7.5 29.5l-3-3M7.5 46.5l-3 3M24.5 29.5l3-3M24.5 46.5l3 3"/></g><text class="t" x="82" y="33">陽光 SUNLIGHT</text>
+    <g class="pw"><path d="M27 38H136" marker-end="url(#mkP)"/><path d="M176 58V78" marker-end="url(#mkP)"/><path d="M176 69H83V78" marker-end="url(#mkP)"/><path d="M176 69H269V78" marker-end="url(#mkP)"/><path d="M129 69V156H136" marker-end="url(#mkP)"/></g>
+    <g class="dt"><path d="M122 104H136" marker-start="url(#mkD)" marker-end="url(#mkD)"/><path d="M216 104H230" marker-start="url(#mkD)" marker-end="url(#mkD)"/><path d="M176 122V136" marker-start="url(#mkD)" marker-end="url(#mkD)"/><path class="rf" d="M308 100H322" marker-start="url(#mkD)" marker-end="url(#mkD)"/></g>
+    ${[...'pbacy'].map(box).join('')}
+    <g class="sb gsb" data-part="gs" tabindex="0" role="button" aria-label="地面站"><rect x="324" y="84" width="42" height="32"/><text class="q" x="345" y="99" style="font-size:9.5px">地面站</text><text class="t" x="345" y="109">GROUND</text></g>
+  </svg>`;
+}
+function miniBtn(subs) { return subs.length ? `<button type="button" class="minib" data-sub="${subs[0]}" title="在系統圖上的位置：${subs.map(k => SUBS[k].zh).join('、')}" aria-label="系統圖：${subs.map(k => SUBS[k].zh).join('、')}">${sysSVG(new Set(subs), true)}</button>` : ''; }
+function openStory(i, sub) { if (i != null) si = Math.max(0, Math.min(STORY.length - 1, i)); ssub = sub || null; pmode = false; smode = true; if (view !== 'asm') return setView('asm'); renderStory(); }
+function renderStory() {
+  const st = STORY[si], sub = ssub ? SUBS[ssub] : null, ids = ssub ? TOUR.filter(p => p.g === ssub).map(p => p.id) : st.parts;
+  if (!(satA && satA.userData.story)) { if (satA) { scA.remove(satA); dispose(satA); } spread = false;
+    satA = buildLayered({ stage: 2, k: CSTEPS.length, explode: true, xray: true, gs: true }); satA.userData.story = 1; const r0 = satA.userData.ref; r0.ex = []; setDeploy(r0, 0); scA.add(satA); }
+  clearHL(); satA.updateMatrixWorld(true); const ref = satA.userData.ref, b = new T3.Box3();
+  { const sp = ref.parts.sp; if (sp) { sp.visible = ids.includes('panel'); sp.children.forEach((m, i) => m.visible = i === 1 || i === 3); } } /* 只留後面兩片太陽能板，才看得到裡面 */
+  for (const w of ref.wires) { w.g.userData.mat.opacity = ids.length ? (ids.includes('wire') ? 1 : .15) : .7; w.g.userData.mat.emissive = new T3.Color(0); }
+  for (const id of ids) { if (id === 'wire' || id === 'bb') continue; for (const o of objsOf(id)) { const h = new T3.BoxHelper(o, 0xc8452e); scA.add(h); hl.push(h); b.expandByObject(o); } }
+  const asp = Math.max(1, 1.2 / cam.aspect), dir = new V(.55, .6, 1).normalize();
+  if (b.isEmpty() || ssub === 's') flyTo(new V(.55, .5, 0), new V(.55, .5, 0).addScaledVector(dir, 7.2 * asp));
+  else { const c = b.getCenter(new V()), d = Math.max(3.4, b.getSize(new V()).length() * 1.7) * asp; flyTo(c, c.clone().addScaledVector(dir, d)); }
+  ctl.minDistance = .4; ctl.maxDistance = 14;
+  labelsOn = ids.length > 0; lblOnly = new Set(ids.filter(x => x !== 'wire' && x !== 'bb')); for (const L of LBL) L.el.remove(); LBL = []; if (labelsOn) makeLabels();
+  /* 卡片 */
+  $('#pAsm').hidden = $('#pPart').hidden = true; $('#pStory').hidden = false; $('#dots').hidden = false;
+  const last = STORY.length - 1, nn = String(si).padStart(2, '0');
+  $('#yn').textContent = sub ? `總覽 · 系統 · ${sub.zh} ${sub.tag}` : si ? `總覽 · 一張照片的旅程 · 第 ${si} 站 / ${last}` : '總覽 · 任務 FS-1';
+  $('#yt').innerHTML = sub ? `${esc(sub.q)}<span>${esc(sub.zh)} ${esc(sub.en)} · ${esc(sub.qe)}</span>` : `${esc(st.zh)}<span>${esc(st.en)}</span>`;
+  $('#sysmap').innerHTML = sysSVG(new Set(sub ? [ssub] : st.subs));
+  $('#yhB').textContent = sub ? '它負責什麼 · WHAT IT DOES' : si ? '發生什麼事 · WHAT HAPPENS' : '任務 · THE MISSION';
+  $('#yh').innerHTML = `${esc(sub ? sub.what : st.t)}<span class="e">${esc(sub ? sub.e : st.e)}</span>`;
+  $('#ywB').hidden = !sub && !st.w; $('#yw').textContent = sub ? sub.without : st.w || '';
+  const chips = ids.map(id => TOUR[PIDX[id]]).map(p => `<button type="button" class="btn go" data-part="${p.id}">${esc(p.zh)} →</button>`).join('');
+  const stops = sub ? STORY.map((x, i) => [x, i]).filter(([x]) => x.subs.includes(ssub)).map(([x, i]) => `<button type="button" class="btn go" data-s="${i}">第 ${i} 站 ${esc(x.zh)} →</button>`).join('') : '';
+  $('#ypB').hidden = !ids.length; $('#ypT').textContent = sub ? '它的零件，以及它在旅程的哪幾站 · PARTS AND STOPS' : '這一站用到的零件 · PARTS AT THIS STOP'; $('#yp').innerHTML = chips + stops;
+  $('#dots').style.gridTemplateColumns = `repeat(${STORY.length}, minmax(0, 1fr))`;
+  $('#dots').innerHTML = STORY.map((x, i) => `<button type="button" data-s="${i}" class="${i < si ? 'done' : ''}" ${i === si && !sub ? 'aria-current="step"' : ''} aria-label="${esc(x.zh)}">${i || '全'}</button>`).join('');
+  $('#prev').disabled = !sub && si <= 0; $('#next').textContent = sub ? '回到旅程 Back →' : si === 0 ? '出發：第一站 Start →' : si < last ? '下一站 Next →' : '自己飛一次 Fly it →';
+  $('#capn').textContent = sub ? `總覽 · ${sub.zh} ${sub.tag}` : `總覽 · ${nn} / ${String(last).padStart(2, '0')}`; $('#capt').textContent = sub ? sub.q : st.zh;
+  document.querySelectorAll('#modeSeg [data-m]').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === 'story'));
+  $('#xray').hidden = $('#spread').hidden = $('#exp').hidden = true;
+  if (/^#part-/.test(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+$('#pStory').addEventListener('click', e => {
+  const p = e.target.closest('[data-part]'); if (p) return openPart(p.dataset.part);
+  const s = e.target.closest('[data-s]'); if (s) return openStory(+s.dataset.s);
+  const g = e.target.closest('[data-sub]'); if (g) { ssub = ssub === g.dataset.sub ? null : g.dataset.sub; renderStory(); }
+});
+$('#pStory').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.sb')) { e.preventDefault(); e.target.closest('.sb').dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+document.addEventListener('click', e => { const m = e.target.closest('.minib'); if (!m) return; openStory(null, m.dataset.sub); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
 /* ---------- 第一次進來的引導 ---------- */
 const COACH = [
-  ['[data-m="part"]', '第一步　認識零件', '立方衛星的零件很多，每一個都是專業。先按「認識零件」，一個一個看它叫什麼、為什麼需要它。也可以直接在 3D 裡點零件。'],
-  ['[data-m="flat"]', '第二步　初階組裝', '認得零件以後，按「初階」照步驟分層接線。學完初階，再到「進階」加上電池、太陽能板和天線。'],
-  ['[data-view="orb"]', '第三步　發射', '組好了就到「軌道」把衛星送上太空，看它經過中壢地面站時把照片傳回來。「天空」可以看此刻真的在頭頂上的衛星。'],
+  ['[data-m="story"]', '第一步　先看全貌', '立方衛星有六個系統。先在「總覽」跟著一張照片走一遍：它怎麼被拍下來、怎麼傳回中壢，每個系統各負責哪一段。'],
+  ['[data-view="orb"]', '第二步　自己飛一次', '到「軌道」把衛星送上太空，親手拍照、下傳，看電池在地球影子裡怎麼掉。「天空」是此刻真的在頭頂上的衛星。'],
+  ['[data-m="part"]', '第三步　認識零件', '有了全貌，再一個一個看零件：它叫什麼、屬於哪個系統、為什麼需要它。也可以直接在 3D 裡點零件。'],
+  ['[data-m="flat"]', '第四步　動手組裝', '最後照步驟分層接線。學完「初階」，再到「進階」加上電池、太陽能板和天線。'],
 ];
 let ci = -1;
 function coach(i) {
@@ -1699,9 +1856,9 @@ function coach(i) {
   ci = i; if (i < 0 || i >= COACH.length) { $('#coach').hidden = true; ci = -1; try { localStorage.setItem('freshsat-intro', '1'); } catch (e) {} return; }
   const [sel, h, t] = COACH[i]; const tg = document.querySelector(sel); if (tg) tg.classList.add('coach-hi');
   $('#coN').textContent = `怎麼用 · ${i + 1} / ${COACH.length}`; $('#coH').textContent = h; $('#coT').textContent = t;
-  $('#coNext').textContent = i < COACH.length - 1 ? '下一步 Next →' : '開始認識零件 Start →'; $('#coach').hidden = false;
+  $('#coNext').textContent = i < COACH.length - 1 ? '下一步 Next →' : '從總覽開始 Start →'; $('#coach').hidden = false;
 }
-$('#coNext').onclick = () => { if (ci < COACH.length - 1) return coach(ci + 1); coach(-1); openPart(TOUR[0].id); };
+$('#coNext').onclick = () => { if (ci < COACH.length - 1) return coach(ci + 1); coach(-1); openStory(0); };
 $('#coSkip').onclick = () => coach(-1);
 $('#tocIntro').onclick = e => { e.preventDefault(); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (view !== 'asm') setView('asm'); coach(0); };
 
@@ -1751,7 +1908,7 @@ function camO() { if (S.follow) { const p = S.ph.p; ctl.target.copy(p); cam.posi
 function setView(v) {
   if (v === 'orb' && !launched) return launch();
   view = v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
-  stage.classList.toggle('space', v !== 'asm'); $('#pAsm').hidden = v !== 'asm' || pmode; $('#pPart').hidden = v !== 'asm' || !pmode; if (v !== 'asm') setLabels(false); $('#pOrb').hidden = v !== 'orb'; $('#pSky').hidden = v !== 'sky';
+  stage.classList.toggle('space', v !== 'asm'); $('#pAsm').hidden = v !== 'asm' || pmode || smode; $('#pPart').hidden = v !== 'asm' || !pmode || smode; $('#pStory').hidden = v !== 'asm' || !smode; if (v !== 'asm') setLabels(false); $('#pOrb').hidden = v !== 'orb'; $('#pSky').hidden = v !== 'sky';
   $('#prev').hidden = $('#dots').hidden = v !== 'asm'; $('#xray').hidden = $('#exp').hidden = $('#spread').hidden = true; $('#follow').hidden = v !== 'orb'; $('#modeSeg').hidden = v !== 'asm';
   $('#lSt').hidden = $('#lSat').hidden = v === 'asm';
   for (const o of [satO, ring, dot, gtLine]) if (o) o.visible = v === 'orb';
@@ -1817,7 +1974,7 @@ function loop(now) {
   if (labelsOn && view === 'asm') layLabels();
   ctl.update(); if (visible || app.classList.contains('full')) ren.render(view === 'asm' ? scA : scO, cam); requestAnimationFrame(loop);
 }
-{ const h0 = location.hash; renderStep(true); size(); const hit = fromHash(h0); let seen = '1'; try { seen = localStorage.getItem('freshsat-intro'); } catch (e) {} if (!hit && !seen) setTimeout(() => coach(0), 600); } requestAnimationFrame(loop);
+{ const h0 = location.hash; smode = true; renderStep(true); size(); const hit = fromHash(h0); let seen = '1'; try { seen = localStorage.getItem('freshsat-intro'); } catch (e) {} if (!hit && !seen) setTimeout(() => coach(0), 600); } requestAnimationFrame(loop);
 
 }
 </script>
