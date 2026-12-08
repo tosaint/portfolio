@@ -611,17 +611,23 @@ void loop() {
     delay(150);
   }
 }` },
-{ id: 'C7-2', lv: 2, t: '旋鈕調光燈', te: 'Dimmer', parts: ['可變電阻', 'LED（改接 D6）'], concept: 'analogRead → map → analogWrite', rig: RIG.POT.concat(['led', 'r1', 'ledg', 'd6l']), cam: [[10, 12, 0], 320, 0, .76],
-  d: '轉旋鈕，LED 亮度跟著變。LED 改接有 ~ 的 D6。', de: 'Turn the knob and the LED dims and brightens. The LED moves to D6, which has a ~.',
-  hint: '讀到 0～1023，map 成 0～255 再 analogWrite。', hinte: 'Read 0–1023, map to 0–255, then analogWrite.',
-  code: `void setup() {
+{ id: 'C7-2', lv: 2, t: '呼吸燈', te: 'Breathing light', parts: ['LED（接 D6）', '可變電阻'], concept: '亮度自己來回變化，到頭就反方向', rig: RIG.POT.concat(['led', 'r1', 'ledg', 'd6l']), cam: [[10, 12, 0], 320, 0, .76],
+  d: '像筆電待機的燈：LED 自己慢慢變亮、再慢慢變暗。旋鈕決定呼吸的快慢。', de: 'Like a sleeping laptop: the LED fades up, then down, by itself. The knob sets how fast it breathes.',
+  hint: '用一個變數記亮度，每圈加 step；到 0 或 255 就把 step 變成負的。', hinte: 'Keep the brightness in a variable and add step each loop; at 0 or 255, flip the sign of step.',
+  code: `int light = 0;     // 目前的亮度 0～255
+int step = 5;      // 每一圈變多少
+
+void setup() {
   pinMode(6, OUTPUT);           // LED 接 D6（PWM）
 }
 
 void loop() {
+  analogWrite(6, light);
+  light = light + step;
+  if (light <= 0 || light >= 255) step = -step;   // 到頭就反方向
+
   int k = analogRead(A1);
-  analogWrite(6, map(k, 0, 1023, 0, 255));
-  delay(10);
+  delay(map(k, 0, 1023, 2, 40));                   // 旋鈕：每一圈等多久
 }` },
 { id: 'C7-3', lv: 1, t: '光控警報', te: 'Light alarm', parts: ['光敏電阻', '蜂鳴器', 'LED'], concept: '門檻判斷', rig: RIG.LDR.concat(RIG.LED, RIG.BZ), cam: [[20, 12, 0], 330, 0, .76],
   d: '有人用手遮住（或開抽屜時有光照進來）就嗶嗶叫、燈閃。這裡做「遮住就叫」。', de: 'Cover it with a hand (or, reversed, let light into a drawer) and it beeps and flashes. This one sounds when covered.',

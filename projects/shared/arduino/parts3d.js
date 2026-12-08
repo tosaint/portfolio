@@ -464,7 +464,11 @@ function buildLED(spec) {
   const cx = (a.x + k.x) / 2, cz = (a.z + k.z) / 2, y0 = BB.h + 3.2;
   const [c0, c1] = LED_COL[spec.color || 'red'];
   const mat = new THREE.MeshPhysicalMaterial({ color: c0, roughness: .25, transparent: true, opacity: .9, emissive: c1, emissiveIntensity: 0, clearcoat: .6 });
-  const fl = cyl(2.95, 1.0, mat, 32, g); fl.position.set(cx, y0 + .5, cz);
+  // flange with the flat that marks the cathode (short leg) side, as on a real 5 mm LED
+  const fa = Math.atan2(-(k.z - a.z), k.x - a.x), f0 = Math.acos(2.5 / 2.95);
+  const fs = new THREE.Shape(); fs.absarc(0, 0, 2.95, fa + f0, fa + Math.PI * 2 - f0, false); fs.closePath();
+  const fg = new THREE.ExtrudeGeometry(fs, { depth: 1.0, bevelEnabled: false, curveSegments: 24 }); fg.rotateX(-Math.PI / 2);
+  const fl = new THREE.Mesh(fg, mat); fl.castShadow = true; fl.position.set(cx, y0, cz); g.add(fl);
   const bd = cyl(2.5, 4.6, mat, 32, g); bd.position.set(cx, y0 + 1 + 2.3, cz);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(2.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat); dome.position.set(cx, y0 + 5.6, cz); dome.castShadow = true; g.add(dome);
   stick(V(a.x, BB.h - .2, a.z), V(a.x, y0 + 1, a.z), .25, M.tin, g);
