@@ -69,6 +69,21 @@ h1 { margin: 0; font: 300 clamp(36px, 5.4vw, 64px)/1.15 var(--serif); letter-spa
 .tools-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--rule); }
 .tools-row[hidden] { display: none; }
 .tools-row .lbl { font: 400 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-right: 6px; }
+.hum { margin-top: 16px; padding: 14px; border: 1px solid var(--ink-3); }
+.hum[hidden] { display: none; }
+.hum-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hum-head b { font: 400 18px var(--serif); letter-spacing: .1em; }
+.hum-head span { font: 400 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.hum .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.hum .row[hidden] { display: none; }
+.hum select { background: transparent; border: 0; border-bottom: 1px solid var(--rule); font: 400 14px var(--sans); padding: 4px 0; }
+.hum .btn { text-transform: none; letter-spacing: .04em; font-size: 12.5px; padding: 6px 11px; }
+.hum canvas { display: block; width: 100%; height: 120px; margin-top: 12px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hum .now { font: 400 14px/1.6 var(--sans); color: var(--ink-2); min-height: 1.5em; margin: 8px 0 0; }
+.hum .now b { font: 500 22px var(--mono); vertical-align: -2px; color: var(--verm); margin-right: 8px; }
+.hum .res { font: 400 15px/1.7 var(--mono); margin: 10px 0 0; word-break: break-word; }
+.hum .tip { font-size: 13px; color: var(--ink-3); margin: 8px 0 0; }
+.hum input[type=file] { font-size: 12px; max-width: 220px; }
 .tools-row .btn { text-transform: none; letter-spacing: .04em; font-size: 12.5px; padding: 6px 11px; }
 .ops { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 4px 0 12px; font-size: 14px; color: var(--ink-2); }
 .ops b { font: 400 15px/1.6 var(--serif); color: var(--ink); white-space: nowrap; }
@@ -734,6 +749,27 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         </select>
       </label>
       <button type="button" class="btn small" id="drone-hold" aria-pressed="false">持續音常開</button>
+      <button type="button" class="btn small" id="hum-open" aria-expanded="false">🎤 哼一句</button>
+    </div>
+
+    <div class="hum" id="hum-panel" hidden>
+      <div class="hum-head"><b>哼一句</b><span>Hum to notation</span></div>
+      <p class="tip">先響一小節「答答答答」預備，接著跟著拍子哼或唱（用「啦」「嘟」最準）。網頁會找出你的 1 在哪裡，換成簡譜。速度用上面的滑桿，戴耳機效果更好。</p>
+      <div class="row">
+        <label style="font-size:14px">長度 <select id="hum-bars"><option value="2">2 小節</option><option value="4" selected>4 小節</option><option value="8">8 小節</option></select></label>
+        <button type="button" class="btn solid" id="hum-go">● 開始錄</button>
+        <button type="button" class="btn" id="hum-stop" hidden>■ 停</button>
+        <label class="btn" style="cursor:pointer">上傳錄音檔<input type="file" id="hum-file" accept="audio/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></label>
+      </div>
+      <canvas id="hum-canvas" aria-label="音高曲線"></canvas>
+      <p class="now" id="hum-now" aria-live="polite"></p>
+      <div class="row" id="hum-result-row" hidden>
+        <label style="font-size:14px">你的 1 是 <select id="hum-key"></select></label>
+        <button type="button" class="btn" id="hum-try">▶ 試聽</button>
+        <button type="button" class="btn" id="hum-replace">取代整份譜</button>
+        <button type="button" class="btn" id="hum-append">接在後面</button>
+      </div>
+      <p class="res" id="hum-res"></p>
     </div>
     <p class="tension" id="tension" hidden><span class="tag" id="tension-tag">對持續音</span><span id="tension-txt">按一個琴鍵聽聽看</span></p>
     <div class="tools-row chord-row" id="chord-row" hidden>
@@ -821,6 +857,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <code>1 -</code><span>每個「-」延長一拍，<code>1 - - -</code> 是四拍</span>
         <code>#4　b7</code><span>升半音、降半音</span>
         <code>|</code><span>小節線；不打的話，每四拍自動分一小節</span>
+        <code>🎤</code><span>工作台的「哼一句」：跟著拍子哼，網頁會把旋律寫成簡譜；也可以上傳只有一個人聲或一件樂器的錄音檔</span>
         <code>[起]</code><span>方括號裡的字會寫在那一小節上方，當作標記，不會發聲</span>
         <code>(1)　(5)</code><span>和弦：從這裡開始墊 1 和弦或 5 和弦，直到下一個和弦；<code>(57)</code> 是加上七度的七和弦</span>
       </div>
@@ -1865,6 +1902,257 @@ $("p-share").addEventListener("click", async () => {
 });
 $("piece-play").addEventListener("click", () => { toBench(); play(); });
 $("piece-mine").addEventListener("click", () => { $("piece").hidden = true; setLevel(1, true); });
+
+
+/* ---------------- hum to notation ---------------- */
+// Pitch: YIN on short frames. Notes: split where the pitch moves, the voice stops, or the
+// loudness jumps. Key: the major scale that fits the note lengths best. Rhythm: starts and
+// ends snapped to half beats on the metronome's grid.
+const hum = { ctx: null, stream: null, timer: 0, frames: [], segs: [], t0: 0, beats: 16, spb: 0.75, tonic: null, tuning: 0, auto: 0, rec: false };
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+function yin(buf, sr) {
+  const W = Math.floor(buf.length / 2), tMin = Math.floor(sr / 1000), tMax = Math.min(W - 1, Math.floor(sr / 65));
+  let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i]; rms = Math.sqrt(rms / buf.length);
+  const d = new Float32Array(tMax + 1);
+  for (let tau = 1; tau <= tMax; tau++) { let s = 0; for (let j = 0; j < W; j++) { const x = buf[j] - buf[j + tau]; s += x * x; } d[tau] = s; }
+  let run = 0, tau = -1;
+  const c = new Float32Array(tMax + 1); c[0] = 1;
+  for (let t = 1; t <= tMax; t++) { run += d[t]; c[t] = run ? (d[t] * t) / run : 1; }
+  for (let t = tMin; t <= tMax; t++) if (c[t] < 0.15) { while (t + 1 <= tMax && c[t + 1] < c[t]) t++; tau = t; break; }
+  if (tau < 0) return { midi: null, rms, clarity: 0 };
+  const a = c[tau - 1] || c[tau], b = c[tau], e = c[tau + 1] || c[tau];
+  const shift = (a - e) / (2 * (a - 2 * b + e) || 1);
+  const f = sr / (tau + (Math.abs(shift) < 1 ? shift : 0));
+  return { midi: 69 + 12 * Math.log2(f / 440), rms, clarity: 1 - b };
+}
+const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN; };
+
+function segment(frames, floor) {
+  // frames: {t, midi|null, rms}; returns [{t0, t1, midi}]
+  const thr = Math.max(0.006, Math.min(floor * 3, 0.02));
+  const f = frames.map((x) => ({ ...x, midi: x.midi !== null && x.rms > thr && x.midi > 36 && x.midi < 96 ? x.midi : null }));
+  for (let i = 0; i < f.length; i++) {                           // 5-point median on voiced frames
+    const w = []; for (let k = -2; k <= 2; k++) { const y = f[i + k]; if (y && y.midi !== null) w.push(y.midi); }
+    f[i].sm = f[i].midi !== null && w.length >= 3 ? median(w) : f[i].midi;
+  }
+  const segs = []; let cur = null, off = 0, dev = [];
+  const close = (t) => { if (cur && cur.ms.length) { cur.t1 = t; segs.push(cur); } cur = null; dev = []; };
+  for (let i = 0; i < f.length; i++) {
+    const x = f[i];
+    if (x.sm === null) { off++; if (off >= 3 && cur) close(f[i - 2].t); continue; }
+    off = 0;
+    const prev = f[i - 3];
+    const onset = cur && prev && prev.rms > 0 && x.rms > prev.rms * 2.6 && x.rms > thr * 2;
+    if (!cur) { cur = { t0: x.t, ms: [x.sm] }; continue; }
+    if (onset) { close(x.t); cur = { t0: x.t, ms: [x.sm] }; continue; }
+    const m = median(cur.ms.slice(-8));
+    if (Math.abs(x.sm - m) > 0.8) {
+      dev.push(x);
+      if (dev.length >= 3) {
+        const keep = dev; close(keep[0].t);
+        cur = { t0: keep[0].t, ms: keep.map((y) => y.sm) };
+      }
+    } else { if (dev.length) { cur.ms.push(...dev.map((y) => y.sm)); dev = []; } cur.ms.push(x.sm); }
+  }
+  if (cur) close(f.length ? f[f.length - 1].t : 0);
+  return segs.filter((s) => s.t1 - s.t0 >= 0.08).map((s) => ({ t0: s.t0, t1: s.t1, midi: median(s.ms.slice(Math.floor(s.ms.length * 0.15))) }));
+}
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+function findKey(segs) {
+  // overall tuning (how sharp or flat the whole take is), then the best-fitting major key
+  let sx = 0, sy = 0;
+  segs.forEach((s) => { const d = s.midi - Math.round(s.midi), w = s.t1 - s.t0; sx += w * Math.cos(2 * Math.PI * d); sy += w * Math.sin(2 * Math.PI * d); });
+  const tuning = Math.atan2(sy, sx) / (2 * Math.PI);
+  const h = new Array(12).fill(0);
+  segs.forEach((s) => { h[((Math.round(s.midi - tuning) % 12) + 12) % 12] += s.t1 - s.t0; });
+  const last = segs.length ? ((Math.round(segs[segs.length - 1].midi - tuning) % 12) + 12) % 12 : -1;
+  let best = 0, bs = -1;
+  for (let T = 0; T < 12; T++) {
+    let sc = 0; MAJOR.forEach((k) => (sc += h[(T + k) % 12]));
+    const tot = h.reduce((a, b) => a + b, 0) || 1;
+    sc = sc / tot + (last === T ? 0.08 : 0) + (last === (T + 7) % 12 ? 0.03 : 0) + 0.02 * (h[T] / tot);
+    if (sc > bs + 1e-9) { bs = sc; best = T; }
+  }
+  return { tonic: best, tuning };
+}
+function toItems(segs, tonic, tuning, t0, spb, beats) {
+  if (!segs.length) return [];
+  const rel = segs.map((s) => s.midi - tuning - tonic);
+  const med = median(rel);
+  const k = Math.round((med - 5) / 12);                          // keep it around 1..1'
+  const notes = [];
+  segs.forEach((s, i) => {
+    const r = rel[i] - 12 * k;
+    let m = Math.round(r);
+    if (!MAJOR.includes(((m % 12) + 12) % 12)) {                   // between two white keys: take the nearer one unless clearly sharp/flat
+      const lo = m - 1, hi = m + 1;
+      const near = Math.abs(r - lo) < Math.abs(r - hi) ? lo : hi;
+      if (Math.abs(r - near) < 0.7) m = near;
+    }
+    const b0 = Math.round(((s.t0 - t0) / spb) * 2) / 2, b1 = Math.round(((s.t1 - t0) / spb) * 2) / 2;
+    if (b0 < 0 || b0 >= beats) return;
+    if (notes.length && notes[notes.length - 1].b0 === b0) { const p = notes[notes.length - 1]; if (s.t1 - s.t0 > p.len) Object.assign(p, { m, len: s.t1 - s.t0, b1: Math.max(b1, b0 + 0.5) }); return; }
+    notes.push({ m, b0, b1: Math.max(b1, b0 + 0.5), len: s.t1 - s.t0 });
+  });
+  // durations: up to the next note if the gap is short, otherwise a rest
+  const ev = [];
+  let pos = 0;
+  notes.forEach((n, i) => {
+    const next = i + 1 < notes.length ? notes[i + 1].b0 : beats;
+    let end = Math.min(next, n.b1 >= next - 0.5 ? next : n.b1);
+    if (n.b0 > pos) ev.push({ rest: true, b0: pos, d: n.b0 - pos });
+    ev.push({ m: n.m, b0: n.b0, d: Math.max(0.5, end - n.b0) });
+    pos = n.b0 + Math.max(0.5, end - n.b0);
+  });
+  if (pos < beats) ev.push({ rest: true, b0: pos, d: beats - pos });
+  // split at bar lines, and into lengths the notation can write
+  const items = []; let inBar = 0;
+  const OK = [4, 3, 2, 1.5, 1, 0.5];
+  ev.forEach((e) => {
+    let left = e.d;
+    while (left > 1e-6) {
+      const room = 4 - inBar;
+      let take = OK.find((v) => v <= Math.min(left, room) + 1e-6) || 0.5;
+      items.push(e.rest ? { t: "rest", beats: take } : { ...itemFromMidi(60 + e.m), beats: take });
+      left -= take; inBar += take;
+      if (inBar >= 4 - 1e-6) { items.push({ t: "bar" }); inBar = 0; }
+    }
+  });
+  // drop whole bars of silence after the last note
+  let j = items.length - 1; while (j >= 0 && items[j].t !== "note") j--;
+  let k2 = j + 1; while (k2 < items.length && items[k2].t === "rest") k2++;
+  if (j >= 0) { items.splice(k2); if (items[items.length - 1].t !== "bar") items.push({ t: "bar" }); }
+  return items;
+}
+
+/* drawing */
+const hc = $("hum-canvas");
+function drawHum(final) {
+  const dpr = window.devicePixelRatio || 1, W = hc.clientWidth || 600, H = 120;
+  hc.width = W * dpr; hc.height = H * dpr;
+  const g = hc.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const css = getComputedStyle(document.documentElement);
+  const ink = css.getPropertyValue("--ink-3").trim() || "#888", verm = css.getPropertyValue("--verm").trim() || "#d9643a", rule = css.getPropertyValue("--rule").trim() || "#ddd";
+  const span = hum.beats * hum.spb, t0 = hum.t0;
+  const vs = hum.frames.filter((f) => f.midi !== null && f.rms > 0.006).map((f) => f.midi);
+  let lo = 52, hi = 80; if (vs.length > 5) { lo = Math.floor(median(vs)) - 12; hi = lo + 24; }
+  const X = (t) => ((t - t0) / span) * W, Y = (m) => H - ((m - lo) / (hi - lo)) * H;
+  g.strokeStyle = rule; g.lineWidth = 1;
+  for (let b = 0; b <= hum.beats; b++) { const x = Math.round(X(t0 + b * hum.spb)) + 0.5; g.globalAlpha = b % 4 === 0 ? 1 : 0.45; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  g.globalAlpha = 1;
+  if (final && hum.segs.length) {
+    g.fillStyle = verm; g.globalAlpha = 0.25;
+    hum.segs.forEach((s) => g.fillRect(X(s.t0), Y(s.midi) - 4, Math.max(2, X(s.t1) - X(s.t0)), 8));
+    g.globalAlpha = 1;
+  }
+  g.fillStyle = ink;
+  hum.frames.forEach((f) => { if (f.midi !== null && f.rms > 0.006 && f.midi > lo && f.midi < hi) g.fillRect(X(f.t) - 1, Y(f.midi) - 1, 2, 2); });
+}
+
+/* recording */
+function click(ctx, t, accent) {
+  const o = ctx.createOscillator(), v = ctx.createGain();
+  o.frequency.value = accent ? 2400 : 1700; o.type = "sine";
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(accent ? 0.35 : 0.22, t + 0.002); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+  o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + 0.05);
+}
+async function humStart() {
+  stop();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("hum-now").textContent = "這個瀏覽器不能用麥克風，可以改用「上傳錄音」。"; return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { $("hum-now").textContent = "沒有拿到麥克風權限。請在瀏覽器網址列旁允許麥克風，或改用「上傳錄音」。"; return; }
+  const ctx = hum.ctx && hum.ctx.state !== "closed" ? hum.ctx : new (window.AudioContext || window.webkitAudioContext)();
+  hum.ctx = ctx; await ctx.resume();
+  hum.stream = stream;
+  const srcN = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 2048; srcN.connect(an);
+  const buf = new Float32Array(2048);
+  hum.spb = 60 / +bpmIn.value; hum.beats = 4 * +$("hum-bars").value; hum.frames = []; hum.segs = [];
+  const start = ctx.currentTime + 0.25; hum.t0 = start + 4 * hum.spb;
+  for (let b = 0; b < 4 + hum.beats; b++) click(ctx, start + b * hum.spb, b % 4 === 0);
+  const lat = (ctx.baseLatency || 0) + 0.03 + 1024 / ctx.sampleRate;
+  let floorS = 0, floorN = 0;
+  hum.rec = true; $("hum-go").hidden = true; $("hum-stop").hidden = false; $("hum-result-row").hidden = true; $("hum-res").textContent = "";
+  hum.timer = setInterval(() => {
+    const now = ctx.currentTime, t = now - lat;
+    an.getFloatTimeDomainData(buf);
+    const r = yin(buf, ctx.sampleRate);
+    if (t < hum.t0) { floorS += r.rms; floorN++; }
+    hum.frames.push({ t, midi: r.midi, rms: r.rms });
+    const beat = Math.floor((now - start) / hum.spb);
+    const live = r.midi !== null && r.rms > Math.max(0.006, Math.min((floorS / (floorN || 1)) * 3, 0.02)) ? `<b>${NOTE_NAMES[((Math.round(r.midi) % 12) + 12) % 12]}${Math.floor(Math.round(r.midi) / 12) - 1}</b>` : "<b>·</b>";
+    $("hum-now").innerHTML = beat < 4 ? `${live} 預備 ${"●".repeat(Math.max(0, beat + 1))}` : `${live} 第 ${Math.floor((beat - 4) / 4) + 1} 小節 · 第 ${((beat - 4) % 4) + 1} 拍`;
+    drawHum(false);
+    if (now > hum.t0 + hum.beats * hum.spb + 0.15) humFinish(floorS / (floorN || 1));
+  }, 20);
+}
+function humFinish(floor) {
+  clearInterval(hum.timer); hum.rec = false;
+  if (hum.stream) { hum.stream.getTracks().forEach((t) => t.stop()); hum.stream = null; }
+  $("hum-go").hidden = false; $("hum-stop").hidden = true;
+  hum.segs = segment(hum.frames, floor || 0);
+  if (!hum.segs.length) { $("hum-now").textContent = "沒有聽到清楚的音。靠近麥克風一點，用「啦」或「嘟」再哼一次。"; drawHum(true); return; }
+  const k = findKey(hum.segs); hum.auto = k.tonic; hum.tuning = k.tuning; hum.tonic = k.tonic;
+  humKeyOptions(); humRender();
+}
+function humKeyOptions() {
+  $("hum-key").innerHTML = NOTE_NAMES.map((n, i) => `<option value="${i}">${n}${i === hum.auto ? "（自動）" : ""}</option>`).join("");
+  $("hum-key").value = String(hum.tonic);
+}
+function humItems() { return toItems(hum.segs, hum.tonic, hum.tuning, hum.t0, hum.spb, hum.beats); }
+function humRender() {
+  drawHum(true);
+  const items = humItems();
+  const cents = Math.round(hum.tuning * 100);
+  $("hum-now").textContent = `聽到 ${hum.segs.length} 個音。你唱的 1 大約是 ${NOTE_NAMES[hum.tonic]}` + (Math.abs(cents) >= 10 ? `，整體偏${cents > 0 ? "高" : "低"} ${Math.abs(cents)} 音分` : "") + "。已換成 1 = C 寫下來。";
+  $("hum-res").textContent = write(items);
+  $("hum-result-row").hidden = false;
+}
+$("hum-key").addEventListener("change", () => { hum.tonic = +$("hum-key").value; humRender(); });
+$("hum-open").addEventListener("click", (e) => { const p = $("hum-panel"); p.hidden = !p.hidden; e.currentTarget.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) drawHum(false); });
+$("hum-go").addEventListener("click", humStart);
+$("hum-stop").addEventListener("click", () => { if (hum.rec) { hum.beats = Math.max(4, Math.ceil(((hum.ctx.currentTime - hum.t0) / hum.spb) / 4) * 4); humFinish(); } });
+$("hum-try").addEventListener("click", async () => {
+  const items = humItems(); if (!items.length) return;
+  const keep = src.value; stop(); setText(write(items)); await play();
+  $("msg").textContent = "這是試聽，按「取代整份譜」或「接在後面」才會留下來。";
+  const back = () => { if (!playing) { setText(keep); clearInterval(w); } };
+  const w = setInterval(back, 300);
+});
+$("hum-replace").addEventListener("click", () => { const items = humItems(); stop(); setText(write(items)); toBench(); play(); });
+$("hum-append").addEventListener("click", () => {
+  const cur = parse(src.value).items, last = [...cur].reverse().find((x) => x.t !== "label" && x.t !== "chord");
+  if (last && last.t !== "bar") cur.push({ t: "bar" });
+  stop(); setText(write(cur.concat(humItems()))); play();
+});
+$("hum-file").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  $("hum-now").textContent = "讀取中…";
+  try {
+    const ctx = hum.ctx && hum.ctx.state !== "closed" ? hum.ctx : new (window.AudioContext || window.webkitAudioContext)(); hum.ctx = ctx;
+    const ab = await file.arrayBuffer();
+    const audioBuf = await ctx.decodeAudioData(ab);
+    let data = audioBuf.getChannelData(0), sr = audioBuf.sampleRate;
+    if (audioBuf.numberOfChannels > 1) { const r = audioBuf.getChannelData(1); const m = new Float32Array(data.length); for (let i = 0; i < m.length; i++) m[i] = (data[i] + r[i]) / 2; data = m; }
+    if (sr > 30000) { const n = Math.floor(data.length / 2), d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = (data[2 * i] + data[2 * i + 1]) / 2; data = d; sr /= 2; }
+    const maxSec = 60, N = 1024, hop = Math.round(sr * 0.02);
+    const frames = [];
+    for (let i = 0; i + N <= Math.min(data.length, sr * maxSec); i += hop) {
+      const r = yin(data.subarray(i, i + N), sr); frames.push({ t: (i + N / 2) / sr, midi: r.midi, rms: r.rms });
+      if (frames.length % 400 === 0) { $("hum-now").textContent = `分析中… ${Math.round((i / sr))} 秒`; await new Promise((z) => setTimeout(z, 0)); }
+    }
+    const rmsAll = frames.map((f) => f.rms).sort((a, b) => a - b), floor = rmsAll[Math.floor(rmsAll.length * 0.1)] || 0;
+    const segs = segment(frames, floor);
+    if (!segs.length) { $("hum-now").textContent = "這個檔案裡沒有找到清楚的單音旋律。"; return; }
+    hum.frames = frames; hum.segs = segs; hum.spb = 60 / +bpmIn.value;
+    hum.t0 = segs[0].t0;                                        // the first note is beat 1
+    hum.beats = Math.min(64, Math.ceil(((segs[segs.length - 1].t1 - hum.t0) / hum.spb) / 4) * 4) || 4;
+    const k = findKey(segs); hum.auto = k.tonic; hum.tuning = k.tuning; hum.tonic = k.tonic;
+    humKeyOptions(); humRender();
+    if (data.length > sr * maxSec) $("hum-now").textContent += "（只分析前 60 秒）";
+  } catch (err) { $("hum-now").textContent = "這個檔案讀不了，換成 WAV 或 MP3 再試一次。"; }
+  e.target.value = "";
+});
 
 /* ---------------- share ---------------- */
 $("share").addEventListener("click", async () => {
