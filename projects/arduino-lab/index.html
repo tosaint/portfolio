@@ -113,6 +113,23 @@ h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1
 .dots button.done { background: var(--rule); color: var(--ink-2); }
 .dots button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .runcta { width: 100%; margin-top: 4px; }
+.tier { display: inline-block; margin: 0 0 8px; padding: 2px 10px; font: 500 12.5px var(--sans); border: 1px solid var(--accent); color: var(--accent); }
+.tier small { font: 400 10.5px var(--mono); margin-left: 8px; letter-spacing: .06em; }
+.tier.t3 { background: var(--accent); color: #fff; }
+#brief h2 { margin: 0 0 10px; font: 500 22px/1.4 var(--serif); letter-spacing: .06em; }
+#brief h2 span { display: block; font: 400 12px var(--mono); letter-spacing: .04em; color: var(--ink-3); margin-top: 2px; }
+.needs { margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.needs b { flex-basis: 100%; font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--ink-3); font-weight: 400; }
+.needs span { color: var(--ink-3); }
+.chip { border: 1px solid var(--rule); background: none; padding: 3px 9px; min-height: 30px; font: 400 12.5px var(--sans); color: var(--ink); cursor: pointer; text-align: left; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.hintbox { margin: 12px 0; padding: 10px 12px; background: var(--ok-bg); }
+.hintbox > b, .snip.fill > b { display: block; font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--ink-3); font-weight: 400; margin-bottom: 4px; }
+.wtab { font-size: 13px; } .wtab td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule); } .wtab td:first-child { white-space: nowrap; color: var(--ink-2); }
+.wtab i.sw { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
+.snip.fill pre { margin: 0; padding: 0 10px; white-space: pre; font: 400 11.5px/1.6 var(--mono); }
+.snip.fill mark { background: none; color: #f0b9ff; } .snip.fill .cm { color: #77736b; }
+.hints { display: grid; gap: 6px; margin-top: 12px; } .hints .btn { text-align: left; }
 .numrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .qrb { border: 1px solid var(--rule); background: none; font: 400 10.5px var(--mono); letter-spacing: .06em; color: var(--ink-2); padding: 3px 8px; cursor: pointer; min-height: 28px; }
 .qrb:hover { border-color: var(--ink-3); }
@@ -332,6 +349,9 @@ footer.src p { margin: 0 0 1em; }
         <article class="card" id="pBuild">
           <p class="goal" id="goal"></p>
           <div class="vids" id="vids"></div>
+          <div id="brief" hidden></div>
+          <div id="stepCard">
+          <button type="button" class="qrb" id="toBrief" hidden style="margin-bottom:10px">← 回到任務卡 Back to the task</button>
           <div class="numrow"><p class="num" id="sn"></p><button type="button" class="qrb" id="qrB" title="這一步的連結與 QR code">QR · 連結 Link</button></div>
           <h2 id="st"></h2>
           <ul class="parts" id="sp"></ul>
@@ -340,6 +360,7 @@ footer.src p { margin: 0 0 1em; }
           <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
           <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
           <button type="button" class="btn acc runcta" id="runCta" hidden>▶ 執行這支程式 Run it</button>
+          </div>
         </article>
         <div class="ctl" id="pRun" hidden>
           <div class="chbar" id="chBanner" hidden><span>延伸挑戰 · CHALLENGE</span><b id="chName"></b><button type="button" class="btn" id="chBack">← 回到單元 Back</button></div>
@@ -1247,8 +1268,8 @@ const BB = { cx: 40, cz: 0, w: 82.5, d: 54.6, h: 8.5 };
 const UNO = { cx: -47.5, cz: 0, w: 68.58, d: 53.34, y0: 2.0, t: 1.6 };
 UNO.x0 = UNO.cx - UNO.w / 2; UNO.top = UNO.y0 + UNO.t; UNO.htop = UNO.top + 8.5;
 const ROWS = 'abcdefghij';
-const RAIL_SKIP = new Set([1, 7, 13, 19, 25]);
-const colX = c => BB.cx + (c - 15.5) * P;
+const RAIL_SKIP = new Set([30, 24, 18, 12, 6]);
+const colX = c => BB.cx + (15.5 - c) * P;   // column 1 at the right when row a is at the back, as printed on the class breadboards
 const rowZ = r => { const i = ROWS.indexOf(r); return BB.cz + (i < 5 ? -(5.5 - i) * P : (i - 3.5) * P); };
 const RAILZ = { 'T+': -9 * P, 'T-': -8 * P, 'B+': 8 * P, 'B-': 9 * P };
 const uzb = yb => UNO.cz + UNO.d / 2 - yb;          // board y (from front edge) → world z
@@ -1273,7 +1294,7 @@ function holePos(id) {
 }
 function holeName(id) {
   let m = /^([a-j])(\d+)$/.exec(id); if (m) return m[1] + m[2];
-  m = /^([TB])([+-])(\d+)$/.exec(id); if (m) return (m[2] === '+' ? '＋' : '－') + '軌 ' + m[3];
+  m = /^([TB])([+-])(\d+)$/.exec(id); if (m) return (m[2] === '+' ? '＋' : '－') + ' 軌（近 ' + m[3] + ' 欄）';
   m = /^U:(.+)$/.exec(id); if (m) return UNO_LABEL[m[1]] || m[1];
   return id;
 }
@@ -1753,14 +1774,14 @@ function buildServo(spec) {
 /* ---------- 6 × 6 tactile button straddling the groove ---------- */
 function buildButton(spec) {
   const g = new THREE.Group();
-  const hs = [spec.a1, spec.a2, spec.b1, spec.b2].map(holePos);
+  const hs = [spec.pa1, spec.pa2, spec.pb1, spec.pb2].map(holePos);
   const cx = hs.reduce((a, h) => a + h.x, 0) / 4, cz = hs.reduce((a, h) => a + h.z, 0) / 4;
   box(6.2, 3.4, 6.2, M.chip, cx, BB.h + 1.9, cz, g);
   box(6.0, .3, 6.0, M.metal, cx, BB.h + 3.7, cz, g);
   for (const [dx, dz] of [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]]) cyl(.55, .4, M.chip, 10, g).position.set(cx + dx, BB.h + 3.9, cz + dz);
   const cap = cyl(1.75, 1.6, new THREE.MeshStandardMaterial({ color: 0x2b2b2e, roughness: .4 }), 20, g); cap.position.set(cx, BB.h + 4.6, cz);
   for (const h of hs) { stick(V(h.x, BB.h - .2, h.z), V(h.x + Math.sign(cx - h.x) * .8, BB.h + 1.2, h.z + Math.sign(cz - h.z) * .3), .3, M.tin, g); }
-  return { group: g, cap, capY: BB.h + 4.6, pins: { A1: spec.a1, A2: spec.a2, B1: spec.b1, B2: spec.b2 }, top: V(cx, BB.h + 8, cz) };
+  return { group: g, cap, capY: BB.h + 4.6, pins: { A1: spec.pa1, A2: spec.pa2, B1: spec.pb1, B2: spec.pb2 }, top: V(cx, BB.h + 8, cz) };
 }
 /* ---------- photoresistor (LDR) and rotary potentiometer ---------- */
 function buildLDR(spec) {
@@ -2575,26 +2596,26 @@ function improve(code) {
 }
 
 const PARTS = {
-  us: { type: 'hc', cols: [15, 16, 17, 18], row: 'a', face: -1, name: ['HC-SR04 超音波', 'ultrasonic sensor'] },
-  bz: { type: 'buzzer', p: 'e9', n: 'f9', name: ['有源蜂鳴器', 'active buzzer'] },
-  led: { type: 'led', a: 'c4', k: 'c5', color: 'red', name: ['紅色 LED', 'red LED'] },
-  r1: { type: 'res', a: 'e5', b: 'f5', ohm: 220, name: ['220Ω 電阻', 'resistor'] },
+  us: { type: 'hc', cols: [16, 15, 14, 13], row: 'a', face: -1, name: ['HC-SR04 超音波', 'ultrasonic sensor'] },
+  bz: { type: 'buzzer', p: 'e22', n: 'f22', name: ['有源蜂鳴器', 'active buzzer'] },
+  led: { type: 'led', a: 'c27', k: 'c26', color: 'red', name: ['紅色 LED', 'red LED'] },
+  r1: { type: 'res', a: 'e26', b: 'f26', ohm: 220, name: ['220Ω 電阻', 'resistor'] },
   sv: { type: 'servo', x: 128, z: -38, rot: 0, cx: 130, cz: 14, name: ['SG90 伺服馬達', 'servo'] },
 };
 const WIRES = {
-  vcc: { from: 'B+18', to: 'e18', color: 'red' },
-  gnd: { from: 'B-15', to: 'e15', color: 'blue' },
-  trig: { from: 'U:D10', to: 'd17', color: 'green', lift: 4 },
-  echo: { from: 'U:D9', to: 'd16', color: 'yellow', lift: 10 },
-  p5v: { from: 'U:5V', to: 'B+3', color: 'red' },
-  pg: { from: 'U:GND.2', to: 'B-2', color: 'blue' },
-  d8: { from: 'U:D8', to: 'b9', color: 'pink', lift: 18 },
-  bzg: { from: 'j9', to: 'B-9', color: 'blue' },
-  ledg: { from: 'j5', to: 'B-5', color: 'blue' },
-  d7: { from: 'U:D7', to: 'b4', color: 'purple', lift: 6 },
+  vcc: { from: 'B+13', to: 'e13', color: 'red' },
+  gnd: { from: 'B-16', to: 'e16', color: 'blue' },
+  trig: { from: 'U:D10', to: 'd14', color: 'green', lift: 4 },
+  echo: { from: 'U:D9', to: 'd15', color: 'yellow', lift: 10 },
+  p5v: { from: 'U:5V', to: 'B+28', color: 'red' },
+  pg: { from: 'U:GND.2', to: 'B-29', color: 'blue' },
+  wd8: { from: 'U:D8', to: 'b22', color: 'pink', lift: 18 },
+  bzg: { from: 'j22', to: 'B-22', color: 'blue' },
+  ledg: { from: 'j26', to: 'B-26', color: 'blue' },
+  wd7: { from: 'U:D7', to: 'b27', color: 'purple', lift: 6 },
   sig: { from: 'U:D3', to: 'P:sv.SIG', color: 'orange', lift: 12 },
-  sv5: { from: 'B+27', to: 'P:sv.VCC', color: 'red' },
-  svg: { from: 'B-29', to: 'P:sv.GND', color: 'brown' },
+  sv5: { from: 'B+4', to: 'P:sv.VCC', color: 'red' },
+  svg: { from: 'B-2', to: 'P:sv.GND', color: 'brown' },
 };
 
 /* step: t/te title, p parts [zh, en, n], d/de how, c/ce check, w/we watch out,
@@ -2606,45 +2627,45 @@ const LESSONS_U5 = [
   { t: '認識零件與麵包板', te: 'The parts and the breadboard',
     p: [['UNO R4 WiFi', '', 1], ['麵包板', 'breadboard', 1], ['HC-SR04', '', 1], ['杜邦線', 'jumper wires', 6]],
     d: '麵包板中間有一條溝。上半的 a–e、下半的 f–j，同一欄（同一個數字）的五個孔在板子裡是相通的；最外側標紅藍線的兩排是電源軌，整排相通。', de: 'A groove runs down the middle. Holes a–e of one column are joined inside, and so are f–j. The outer rows marked red and blue are power rails, joined along their length.',
-    c: '轉動畫面，找到第 15 到 18 欄，和下方紅色 ＋、藍色 － 兩排電源軌。', ce: 'Turn the view and find columns 15–18 and the red + and blue − rails at the front.',
+    c: '轉動畫面，找到第 13 到 16 欄，和下方紅色 ＋、藍色 － 兩排電源軌。', ce: 'Turn the view and find columns 13–16 and the red + and blue − rails at the front.',
     w: '中間溝槽兩邊不相通。電源軌的紅藍線只是標示，接上什麼才決定它是 5V 還是 GND。', we: 'The two sides of the groove are not joined. The red and blue lines are only labels: what you wire to a rail makes it 5V or GND.',
     cam: [[-2, 6, 6], 330, 0, .74], strips: true },
   { t: '插上 HC-SR04', te: 'Plug in the HC-SR04',
     p: [['HC-SR04 超音波', 'ultrasonic sensor', 1]],
-    d: '四支腳插進 a15 到 a18，兩個探頭朝後方，像倒車雷達朝向車尾。從我們這一面（背面）看，由左到右是 GND、Echo、Trig、VCC。', de: 'Push the four legs into a15–a18 with the two transducers facing away, like a parking sensor at the back of a car. From our side, the back, the pins read GND, Echo, Trig, VCC from left to right.',
+    d: '四支腳插進 a13 到 a16，兩個探頭朝後方，像倒車雷達朝向車尾。從我們這一面（背面）看，由左到右是 GND、Echo、Trig、VCC。', de: 'Push the four legs into a13–a16 with the two transducers facing away, like a parking sensor at the back of a car. From our side, the back, the pins read GND, Echo, Trig, VCC from left to right.',
     c: '四支腳都插到底，模組站直不歪。', ce: 'All four legs are fully in and the module stands straight.',
     w: '從正面和背面看，腳位的順序剛好相反。一定先看板子上的印字再接線，不要只照著別人的圖記位置。', we: 'The pin order reverses between front and back. Read the printing on the board before you wire, rather than copying positions from a picture.',
-    add: ['us'], mk: ['a15', 'a16', 'a17', 'a18'], lab: { a15: 'GND', a16: 'Echo', a17: 'Trig', a18: 'VCC' }, cam: [[30, 14, -6], 200, .25, .85] },
+    add: ['us'], mk: ['a16', 'a15', 'a14', 'a13'], lab: { a16: 'GND', a15: 'Echo', a14: 'Trig', a13: 'VCC' }, cam: [[30, 14, -6], 200, .25, .85] },
   { t: 'VCC 接到 ＋ 軌', te: 'VCC to the + rail',
     p: [['紅色杜邦線', 'red jumper', 1]],
-    d: '紅線一端插 e18，和 VCC 在同一欄；另一端插下方的 ＋ 軌。', de: 'One end of a red wire in e18, the same column as VCC; the other end in the front + rail.',
-    c: 'e18 和 a18 在同一欄，所以紅線已經接到 VCC。', ce: 'e18 shares a column with a18, so the red wire now reaches VCC.',
+    d: '紅線一端插 e13，和 VCC 在同一欄；另一端插下方的 ＋ 軌。', de: 'One end of a red wire in e13, the same column as VCC; the other end in the front + rail.',
+    c: 'e13 和 a13 在同一欄，所以紅線已經接到 VCC。', ce: 'e13 shares a column with a13, so the red wire now reaches VCC.',
     w: '不能和腳插在同一個孔；同一欄的其他四個孔都可以用。', we: 'A wire cannot share a hole with a leg; any of the other four holes in that column works.',
-    add: ['vcc'], mk: ['e18', 'B+18'], lab: { e18: 'e18 · VCC', 'B+18': '＋ 軌' }, cam: [[44, 10, 4], 160, .15, .78] },
+    add: ['vcc'], mk: ['e13', 'B+13'], lab: { e13: 'e13 · VCC', 'B+13': '＋ 軌' }, cam: [[44, 10, 4], 160, .15, .78] },
   { t: 'GND 接到 － 軌', te: 'GND to the − rail',
     p: [['藍色杜邦線', 'blue jumper', 1]],
-    d: '藍線一端插 e15（GND 那一欄），另一端插最外側的 － 軌。', de: 'A blue wire from e15, the GND column, to the outermost − rail.',
+    d: '藍線一端插 e16（GND 那一欄），另一端插最外側的 － 軌。', de: 'A blue wire from e16, the GND column, to the outermost − rail.',
     c: '紅線在 ＋、藍線在 －，兩條沒有插在同一排。', ce: 'Red on +, blue on −, not on the same rail.',
     w: '紅、藍只是習慣，但習慣很重要：電源一律紅色、接地一律藍色或黑色，檢查時一眼就看得出來。', we: 'Colours are only a habit, but a useful one: power always red, ground always blue or black, so a check takes one glance.',
-    add: ['gnd'], mk: ['e15', 'B-15'], lab: { e15: 'e15 · GND', 'B-15': '－ 軌' }, cam: [[40, 10, 4], 160, .1, .78] },
+    add: ['gnd'], mk: ['e16', 'B-16'], lab: { e16: 'e16 · GND', 'B-16': '－ 軌' }, cam: [[40, 10, 4], 160, .1, .78] },
   { t: 'Trig 接 D10', te: 'Trig to D10',
     p: [['綠色杜邦線', 'green jumper', 1]],
-    d: '綠線從 d17（Trig 那一欄）接到 Arduino 的 D10。Trig 是「發射」，由 Arduino 送出訊號，所以程式寫 pinMode(10, OUTPUT)。', de: 'A green wire from d17, the Trig column, to D10. Trig fires the pulse, so the Arduino drives it: pinMode(10, OUTPUT).',
+    d: '綠線從 d14（Trig 那一欄）接到 Arduino 的 D10。Trig 是「發射」，由 Arduino 送出訊號，所以程式寫 pinMode(10, OUTPUT)。', de: 'A green wire from d14, the Trig column, to D10. Trig fires the pulse, so the Arduino drives it: pinMode(10, OUTPUT).',
     c: '綠線插在 Arduino 上方那排的 ~10。', ce: 'The green wire sits in ~10 on the Arduino’s top header.',
     w: 'D10 和 D9 只差一格，很容易插錯一格；對著板子上的印字確認。', we: 'D10 and D9 are side by side and easy to swap; check against the printing.',
-    add: ['trig'], mk: ['d17', 'U:D10'], lab: { d17: 'd17 · Trig', 'U:D10': 'D10' }, code: ['pinMode\\(10', 'digitalWrite\\(10'], cam: [[0, 12, -12], 230, 0, .8] },
+    add: ['trig'], mk: ['d14', 'U:D10'], lab: { d14: 'd14 · Trig', 'U:D10': 'D10' }, code: ['pinMode\\(10', 'digitalWrite\\(10'], cam: [[0, 12, -12], 230, 0, .8] },
   { t: 'Echo 接 D9', te: 'Echo to D9',
     p: [['黃色杜邦線', 'yellow jumper', 1]],
-    d: '黃線從 d16（Echo 那一欄）接到 D9。Echo 是「回波」，Arduino 要讀它，所以 pinMode(9, INPUT)，再用 pulseIn(9, HIGH) 量它維持多久。', de: 'A yellow wire from d16, the Echo column, to D9. Echo carries the return, so the Arduino reads it: pinMode(9, INPUT), then pulseIn(9, HIGH) times how long it stays high.',
+    d: '黃線從 d15（Echo 那一欄）接到 D9。Echo 是「回波」，Arduino 要讀它，所以 pinMode(9, INPUT)，再用 pulseIn(9, HIGH) 量它維持多久。', de: 'A yellow wire from d15, the Echo column, to D9. Echo carries the return, so the Arduino reads it: pinMode(9, INPUT), then pulseIn(9, HIGH) times how long it stays high.',
     c: '綠線在 D10、黃線在 D9，和程式裡的數字一致。', ce: 'Green on D10 and yellow on D9, matching the numbers in the sketch.',
     w: 'Trig 和 Echo 接反，Echo 永遠等不到訊號，距離會一直是 0。', we: 'Swap Trig and Echo and Echo never sees a pulse: the distance stays at 0.',
-    add: ['echo'], mk: ['d16', 'U:D9'], lab: { d16: 'd16 · Echo', 'U:D9': 'D9' }, code: ['pinMode\\(9', 'pulseIn\\(9'], cam: [[0, 12, -12], 230, 0, .8] },
+    add: ['echo'], mk: ['d15', 'U:D9'], lab: { d15: 'd15 · Echo', 'U:D9': 'D9' }, code: ['pinMode\\(9', 'pulseIn\\(9'], cam: [[0, 12, -12], 230, 0, .8] },
   { t: 'UNO 的 5V、GND 接上電源軌', te: 'The UNO’s 5V and GND to the rails',
     p: [['紅色杜邦線', 'red jumper', 1], ['藍色杜邦線', 'blue jumper', 1]],
     d: 'UNO 下方 POWER 那排：5V 接 ＋ 軌、GND 接 － 軌。電源軌通電之後，接在上面的零件就都有電。電源線最後接，是好習慣。', de: 'On the UNO’s POWER header, 5V to the + rail and GND to the − rail. Every part on the rails is now powered. Power last is a good habit.',
     c: '5V 在 3.3V 的右邊一格，不要插到 3.3V。', ce: '5V is one to the right of 3.3V; don’t use 3.3V.',
     w: '5V 和 GND 碰在一起就是短路，電腦會切斷 USB。插 USB 前，再對一次紅線和藍線。', we: 'Touch 5V to GND and it is a short; the computer cuts the USB port. Check red and blue once more before plugging in.',
-    add: ['p5v', 'pg'], mk: ['U:5V', 'U:GND.2', 'B+3', 'B-2'], lab: { 'U:5V': '5V', 'U:GND.2': 'GND', 'B+3': '＋', 'B-2': '－' }, cam: [[-20, 8, 22], 190, .1, .72] },
+    add: ['p5v', 'pg'], mk: ['U:5V', 'U:GND.2', 'B+28', 'B-29'], lab: { 'U:5V': '5V', 'U:GND.2': 'GND', 'B+28': '＋', 'B-29': '－' }, cam: [[-20, 8, 22], 190, .1, .72] },
   { t: '接 USB、上傳、打開序列埠', te: 'USB, upload, Serial Monitor',
     p: [['USB-C 傳輸線', 'USB-C cable', 1]],
     d: '接上 USB-C，上傳 5-0，打開序列埠監控視窗（IDE 右上角的放大鏡），鮑率選 9600。按「執行」就能在這裡跑同一支程式，拖曳後方的擋板看距離變化。', de: 'Plug in USB-C, upload 5-0 and open the Serial Monitor (the magnifier at the IDE’s top right) at 9600 baud. Press Run to run the same sketch here, and drag the board behind the sensor.',
@@ -2657,22 +2678,22 @@ const LESSONS_U5 = [
   steps: [
   { t: '插上有源蜂鳴器', te: 'Plug in the active buzzer',
     p: [['有源蜂鳴器', 'active buzzer', 1]],
-    d: '蜂鳴器跨在中間溝槽上：＋（長腳，頂面有 ＋ 號）插 e9，－ 插 f9。跨溝槽，兩支腳才不會在同一欄被接在一起。', de: 'Straddle the groove: + (the longer leg, marked + on top) in e9, − in f9. Across the groove the legs stay on separate strips.',
+    d: '蜂鳴器跨在中間溝槽上：＋（長腳，頂面有 ＋ 號）插 e22，－ 插 f22。跨溝槽，兩支腳才不會在同一欄被接在一起。', de: 'Straddle the groove: + (the longer leg, marked + on top) in e22, − in f22. Across the groove the legs stay on separate strips.',
     c: '＋ 號朝向 Arduino 那一側。', ce: 'The + faces the Arduino side.',
     w: '有源蜂鳴器通電就響；無源蜂鳴器要用 tone() 才會響。兩種長得很像，底部封膠、看不到電路板的是有源。', we: 'An active buzzer sounds on plain power; a passive one needs tone(). They look alike: the active one is sealed underneath, with no circuit board showing.',
-    add: ['bz'], mk: ['e9', 'f9'], lab: { e9: '＋', f9: '－' }, cam: [[22, 10, 2], 150, -.15, .8] },
+    add: ['bz'], mk: ['e22', 'f22'], lab: { e22: '＋', f22: '－' }, cam: [[22, 10, 2], 150, -.15, .8] },
   { t: 'D8 接蜂鳴器 ＋', te: 'D8 to the buzzer’s +',
     p: [['粉紅色杜邦線', 'pink jumper', 1]],
-    d: '粉紅線從 b9（＋ 那一欄）接到 D8。程式用 digitalWrite(8, HIGH) 讓它響、LOW 讓它停。', de: 'A pink wire from b9, the + column, to D8. digitalWrite(8, HIGH) sounds it; LOW stops it.',
-    c: 'b9 和 e9 在同一欄（上半部）。', ce: 'b9 and e9 share a column on the upper half.',
+    d: '粉紅線從 b22（＋ 那一欄）接到 D8。程式用 digitalWrite(8, HIGH) 讓它響、LOW 讓它停。', de: 'A pink wire from b22, the + column, to D8. digitalWrite(8, HIGH) sounds it; LOW stops it.',
+    c: 'b22 和 e22 在同一欄（上半部）。', ce: 'b22 and e22 share a column on the upper half.',
     w: '不要接到 f–j 那半邊，那是 － 腳的欄位。', we: 'Not on the f–j half: that is the − leg’s column.',
-    add: ['d8'], mk: ['b9', 'U:D8'], lab: { b9: 'b9 · ＋', 'U:D8': 'D8' }, code: ['pinMode\\(8', 'digitalWrite\\(8'], cam: [[-5, 12, -12], 220, 0, .82] },
+    add: ['wd8'], mk: ['b22', 'U:D8'], lab: { b22: 'b22 · ＋', 'U:D8': 'D8' }, code: ['pinMode\\(8', 'digitalWrite\\(8'], cam: [[-5, 12, -12], 220, 0, .82] },
   { t: '蜂鳴器 － 接地', te: 'The buzzer’s − to ground',
     p: [['藍色杜邦線', 'blue jumper', 1]],
-    d: '藍線從 j9（－ 那一欄）接到最外側的 － 軌。', de: 'A blue wire from j9, the − column, to the outer − rail.',
+    d: '藍線從 j22（－ 那一欄）接到最外側的 － 軌。', de: 'A blue wire from j22, the − column, to the outer − rail.',
     c: '蜂鳴器兩腳：上半連 D8、下半連 GND。', ce: 'Upper leg to D8, lower leg to GND.',
     w: '－ 沒有接地，電流沒有回去的路，怎麼寫程式都不會響。', we: 'Without the − to ground the current has no way back, and no code will make it sound.',
-    add: ['bzg'], mk: ['j9', 'B-9'], lab: { j9: 'j9 · －', 'B-9': '－ 軌' }, cam: [[22, 10, 10], 140, .1, .78] },
+    add: ['bzg'], mk: ['j22', 'B-22'], lab: { j22: 'j22 · －', 'B-22': '－ 軌' }, cam: [[22, 10, 10], 140, .1, .78] },
   { t: '上傳 5-1：if', te: 'Upload 5-1: if',
     p: [],
     d: 'loop 每一圈先把蜂鳴器關掉（LOW），距離小於 10 才打開（HIGH）。if 後面只有一行時，可以不加大括號。', de: 'Each loop switches the buzzer off, then on only when the distance is under 10. With a single line after if, the braces can be left out.',
@@ -2685,28 +2706,28 @@ const LESSONS_U5 = [
   steps: [
   { t: '插上 LED', te: 'Plug in the LED',
     p: [['紅色 LED', 'red LED', 1]],
-    d: '長腳（＋，陽極）插 c4、短腳（－，陰極）插 c5。', de: 'Long leg (+, anode) in c4, short leg (−, cathode) in c5.',
+    d: '長腳（＋，陽極）插 c27、短腳（－，陰極）插 c26。', de: 'Long leg (+, anode) in c27, short leg (−, cathode) in c26.',
     c: '燈帽邊緣有一小段平的，那一邊是短腳。', ce: 'The rim has a flat spot on the short-leg side.',
     w: 'LED 有方向。接反不會壞，只是不會亮。', we: 'An LED has a direction. Reversed it won’t break; it just stays dark.',
-    add: ['led'], mk: ['c4', 'c5'], lab: { c4: '長腳 ＋', c5: '短腳 －' }, cam: [[12, 10, 0], 120, -.2, .8] },
+    add: ['led'], mk: ['c27', 'c26'], lab: { c27: '長腳 ＋', c26: '短腳 －' }, cam: [[12, 10, 0], 120, -.2, .8] },
   { t: '220Ω 電阻跨過溝槽', te: 'A 220 Ω resistor across the groove',
     p: [['220Ω 電阻', 'resistor', 1]],
-    d: '電阻一腳插 e5（和 LED 短腳同一欄），另一腳跨過溝槽插 f5。色環「紅紅棕金」就是 220Ω。', de: 'One leg in e5, the LED’s short-leg column; the other across the groove in f5. Red, red, brown, gold is 220 Ω.',
+    d: '電阻一腳插 e26（和 LED 短腳同一欄），另一腳跨過溝槽插 f26。色環「紅紅棕金」就是 220Ω。', de: 'One leg in e26, the LED’s short-leg column; the other across the groove in f26. Red, red, brown, gold is 220 Ω.',
     c: '電阻兩腳在溝槽兩邊，不是同一半。', ce: 'The legs sit on opposite sides of the groove.',
     w: '沒有電阻，LED 電流太大會燒掉，也會讓 Arduino 的腳位過載。', we: 'Without it the current is too high: the LED burns out and the Arduino pin is overloaded.',
-    add: ['r1'], mk: ['e5', 'f5'], lab: { e5: 'e5', f5: 'f5' }, cam: [[12, 10, 4], 110, -.15, .7] },
+    add: ['r1'], mk: ['e26', 'f26'], lab: { e26: 'e26', f26: 'f26' }, cam: [[12, 10, 4], 110, -.15, .7] },
   { t: '電阻接地', te: 'Resistor to ground',
     p: [['藍色杜邦線', 'blue jumper', 1]],
-    d: '藍線從 j5 接到 － 軌。電流路徑：D7 → LED → 電阻 → GND。', de: 'A blue wire from j5 to the − rail. The current runs D7 → LED → resistor → GND.',
-    c: 'f5 和 j5 在同一欄（下半部）。', ce: 'f5 and j5 share a column on the lower half.',
+    d: '藍線從 j26 接到 － 軌。電流路徑：D7 → LED → 電阻 → GND。', de: 'A blue wire from j26 to the − rail. The current runs D7 → LED → resistor → GND.',
+    c: 'f26 和 j26 在同一欄（下半部）。', ce: 'f26 and j26 share a column on the lower half.',
     w: '電阻放在 LED 前面或後面都可以，只要串在同一條路上。', we: 'The resistor may go before or after the LED, as long as it is in the same path.',
-    add: ['ledg'], mk: ['j5', 'B-5'], lab: { j5: 'j5', 'B-5': '－ 軌' }, cam: [[12, 10, 12], 120, -.1, .75] },
+    add: ['ledg'], mk: ['j26', 'B-26'], lab: { j26: 'j26', 'B-26': '－ 軌' }, cam: [[12, 10, 12], 120, -.1, .75] },
   { t: 'D7 接 LED 長腳', te: 'D7 to the LED’s long leg',
     p: [['紫色杜邦線', 'purple jumper', 1]],
-    d: '紫線從 b4（長腳那一欄）接到 D7。', de: 'A purple wire from b4, the long-leg column, to D7.',
+    d: '紫線從 b27（長腳那一欄）接到 D7。', de: 'A purple wire from b27, the long-leg column, to D7.',
     c: '現在 D7 控制 LED、D8 控制蜂鳴器。', ce: 'D7 now drives the LED and D8 the buzzer.',
     w: '程式要記得加 pinMode(7, OUTPUT)，否則燈只會微微亮。', we: 'Remember pinMode(7, OUTPUT), or the LED glows only faintly.',
-    add: ['d7'], mk: ['b4', 'U:D7'], lab: { b4: 'b4 · ＋', 'U:D7': 'D7' }, code: ['pinMode\\(7', 'digitalWrite\\(7'], cam: [[-12, 12, -12], 220, 0, .82] },
+    add: ['wd7'], mk: ['b27', 'U:D7'], lab: { b27: 'b27 · ＋', 'U:D7': 'D7' }, code: ['pinMode\\(7', 'digitalWrite\\(7'], cam: [[-12, 12, -12], 220, 0, .82] },
   { t: '上傳 5-2：if else', te: 'Upload 5-2: if else',
     p: [],
     d: '條件成立：燈亮、蜂鳴器響。不成立：else 把兩個都關掉。有兩行以上要一起做，就用大括號包起來。', de: 'True: LED on and buzzer on. False: else switches both off. Two or more lines that belong together go inside braces.',
@@ -2768,13 +2789,13 @@ const LESSONS_U5 = [
     d: '紅色杜邦線從接頭中間的紅色那格，接到 ＋ 軌。', de: 'A red jumper from the middle (red) socket to the + rail.',
     c: '＋ 軌已經接在 UNO 的 5V。', ce: 'The + rail already comes from the UNO’s 5V.',
     w: '伺服轉動瞬間電流很大，USB 供電不足時 Arduino 會重開機；兩顆以上要外接電源。', we: 'The servo draws a surge as it moves; on weak USB power the Arduino may reset. Two or more need their own supply.',
-    add: ['sv5'], mk: ['B+27'], lab: { 'B+27': '＋ 軌' }, cam: [[100, 8, 18], 160, -.3, .75] },
+    add: ['sv5'], mk: ['B+4'], lab: { 'B+4': '＋ 軌' }, cam: [[100, 8, 18], 160, -.3, .75] },
   { t: '接地：咖啡線接 － 軌', te: 'Ground: brown to the − rail',
     p: [['咖啡色杜邦線', 'brown jumper', 1]],
     d: '咖啡色杜邦線從接頭的咖啡色那格，接到 － 軌。', de: 'A brown jumper from the brown socket to the − rail.',
     c: '三條線：橘 D3、紅 ＋、咖啡 －。', ce: 'Three wires: orange D3, red +, brown −.',
     w: '伺服和 Arduino 要共地；分開供電時也要把兩邊的 GND 接在一起。', we: 'The servo and the Arduino must share ground, even on separate supplies.',
-    add: ['svg'], mk: ['B-29'], lab: { 'B-29': '－ 軌' }, cam: [[100, 8, 18], 160, -.3, .75] },
+    add: ['svg'], mk: ['B-2'], lab: { 'B-2': '－ 軌' }, cam: [[100, 8, 18], 160, -.3, .75] },
   { t: '上傳 5-4：自動閘門', te: 'Upload 5-4: the gate',
     p: [],
     d: '#include <Servo.h> 載入函式庫，Servo clhs 建立一個伺服物件。10 cm 以內 write(90) 開門，否則 write(0) 關門。', de: '#include <Servo.h> loads the library and Servo clhs makes a servo object. Within 10 cm, write(90) opens; otherwise write(0) closes.',
@@ -2793,7 +2814,7 @@ Object.assign(WIRES, {
   mb: { from: 'P:mot.B', to: 'P:drv.OUT2', color: 'black', bare: true },
   bp: { from: 'P:bat.P', to: 'P:drv.V12', color: 'red', bare: true, bend: [0, 10, 0] },
   bn: { from: 'P:bat.N', to: 'P:drv.GND', color: 'black', bare: true, bend: [0, 10, 0] },
-  cg: { from: 'B-28', to: 'P:drv.GND', color: 'blue' },
+  cg: { from: 'B-3', to: 'P:drv.GND', color: 'blue' },
   ena: { from: 'U:D11', to: 'P:drv.ENA', color: 'orange', lift: 16 },
   in1: { from: 'U:D6', to: 'P:drv.IN1', color: 'white', lift: 10 },
   in2: { from: 'U:D5', to: 'P:drv.IN2', color: 'grey', lift: 4 },
@@ -2831,7 +2852,7 @@ const LESSONS_U6 = [
     d: 'UNO 的 GND 接麵包板 － 軌，再從 － 軌拉一條線到 L298N 的 GND 端子，和電池的黑線鎖在一起。', de: 'The UNO’s GND to the − rail, then a wire from the − rail into the L298N’s GND terminal, clamped together with the battery’s black lead.',
     c: 'L298N 的 GND 同時接到電池負極和 Arduino。', ce: 'The L298N’s GND reaches both the battery minus and the Arduino.',
     w: '沒有共地，IN1、IN2 的 HIGH、LOW 沒有共同的參考，馬達會不轉或亂轉。這是最常漏掉的一條線。', we: 'Without a shared ground the HIGH and LOW on IN1 and IN2 have no common reference, and the motor stalls or misbehaves. It’s the wire most often forgotten.',
-    add: ['pg', 'cg'], mk: ['U:GND.2', 'B-2', 'B-28'], lab: { 'U:GND.2': 'GND', 'B-2': '－', 'B-28': '－ 軌' }, cam: [[30, 10, 10], 330, -.1, .78] },
+    add: ['pg', 'cg'], mk: ['U:GND.2', 'B-29', 'B-3'], lab: { 'U:GND.2': 'GND', 'B-29': '－', 'B-3': '－ 軌' }, cam: [[30, 10, 10], 330, -.1, .78] },
   { t: '拔掉 ENA 跳帽', te: 'Pull the ENA jumper',
     p: [['ENA 跳帽', 'jumper cap', 1]],
     d: 'ENA 上的黑色跳帽讓馬達永遠全速。拔掉它，才能用 Arduino 的 D11 控制開關和速度。', de: 'The black cap on ENA keeps the motor at full speed. Pull it off so the Arduino’s D11 can switch it and set its speed.',
@@ -2856,28 +2877,28 @@ const LESSONS_U6 = [
   steps: [
   { t: '插上 LED 和 220Ω 電阻', te: 'LED and 220 Ω resistor',
     p: [['紅色 LED', 'red LED', 1], ['220Ω 電阻', 'resistor', 1], ['藍色杜邦線', 'blue jumper', 1]],
-    d: '和超音波單元同樣的位置：LED 長腳 c4、短腳 c5；電阻 e5 跨溝槽到 f5；j5 接 － 軌。', de: 'Same places as in the ultrasonic unit: LED long leg c4, short leg c5; resistor from e5 across to f5; j5 to the − rail.',
+    d: '和超音波單元同樣的位置：LED 長腳 c27、短腳 c26；電阻 e26 跨溝槽到 f26；j26 接 － 軌。', de: 'Same places as in the ultrasonic unit: LED long leg c27, short leg c26; resistor from e26 across to f26; j26 to the − rail.',
     c: '電流路徑：D7 → LED → 電阻 → GND。', ce: 'Current path: D7 → LED → resistor → GND.',
     w: 'LED 接反不會亮；沒有電阻會燒掉。', we: 'Reversed, the LED stays dark; without the resistor it burns out.',
-    add: ['led', 'r1', 'ledg'], mk: ['c4', 'c5', 'e5', 'f5'], lab: { c4: '長腳', c5: '短腳' }, cam: [[14, 10, 4], 140, -.15, .75] },
+    add: ['led', 'r1', 'ledg'], mk: ['c27', 'c26', 'e26', 'f26'], lab: { c27: '長腳', c26: '短腳' }, cam: [[14, 10, 4], 140, -.15, .75] },
   { t: 'D7 接 LED', te: 'D7 to the LED',
     p: [['紫色杜邦線', 'purple jumper', 1]],
-    d: '紫線從 b4 接到 D7。', de: 'A purple wire from b4 to D7.',
-    c: 'b4 和 LED 長腳同一欄。', ce: 'b4 shares the long leg’s column.',
+    d: '紫線從 b27 接到 D7。', de: 'A purple wire from b27 to D7.',
+    c: 'b27 和 LED 長腳同一欄。', ce: 'b27 shares the long leg’s column.',
     w: '程式要有 pinMode(7, OUTPUT)。', we: 'The sketch needs pinMode(7, OUTPUT).',
-    add: ['d7'], mk: ['b4', 'U:D7'], lab: { b4: 'b4', 'U:D7': 'D7' }, code: ['pinMode\\(7', 'digitalWrite\\(7'], cam: [[-12, 12, -12], 240, 0, .82] },
+    add: ['wd7'], mk: ['b27', 'U:D7'], lab: { b27: 'b27', 'U:D7': 'D7' }, code: ['pinMode\\(7', 'digitalWrite\\(7'], cam: [[-12, 12, -12], 240, 0, .82] },
   { t: '插上蜂鳴器並接地', te: 'Buzzer, and its ground',
     p: [['有源蜂鳴器', 'active buzzer', 1], ['藍色杜邦線', 'blue jumper', 1]],
-    d: '蜂鳴器跨溝槽：＋ e9、－ f9；j9 接 － 軌。', de: 'Across the groove: + in e9, − in f9; j9 to the − rail.',
+    d: '蜂鳴器跨溝槽：＋ e22、－ f22；j22 接 － 軌。', de: 'Across the groove: + in e22, − in f22; j22 to the − rail.',
     c: '＋ 號朝向 Arduino 那一側。', ce: 'The + faces the Arduino.',
     w: '有源蜂鳴器通電就響，用 digitalWrite 就能控制。', we: 'An active buzzer sounds on plain power, so digitalWrite is enough.',
-    add: ['bz', 'bzg'], mk: ['e9', 'f9', 'j9'], lab: { e9: '＋', f9: '－' }, cam: [[22, 10, 6], 150, -.1, .78] },
+    add: ['bz', 'bzg'], mk: ['e22', 'f22', 'j22'], lab: { e22: '＋', f22: '－' }, cam: [[22, 10, 6], 150, -.1, .78] },
   { t: 'D8 接蜂鳴器', te: 'D8 to the buzzer',
     p: [['粉紅色杜邦線', 'pink jumper', 1]],
-    d: '粉紅線從 b9 接到 D8。', de: 'A pink wire from b9 to D8.',
+    d: '粉紅線從 b22 接到 D8。', de: 'A pink wire from b22 to D8.',
     c: 'D8 蜂鳴器、D7 LED，和超音波單元一樣。', ce: 'D8 buzzer, D7 LED, as in the ultrasonic unit.',
     w: 'D5、D6 已經給馬達用了，不要重複。', we: 'D5 and D6 already belong to the motor; don’t reuse them.',
-    add: ['d8'], mk: ['b9', 'U:D8'], lab: { b9: 'b9', 'U:D8': 'D8' }, code: ['pinMode\\(8', 'digitalWrite\\(8'], cam: [[-6, 12, -12], 240, 0, .82] },
+    add: ['wd8'], mk: ['b22', 'U:D8'], lab: { b22: 'b22', 'U:D8': 'D8' }, code: ['pinMode\\(8', 'digitalWrite\\(8'], cam: [[-6, 12, -12], 240, 0, .82] },
   { t: '上傳 6-2', te: 'Upload 6-2',
     p: [],
     d: '正轉 2 秒、停 0.5 秒、反轉 2 秒（燈和蜂鳴器一起閃兩次）、停 0.5 秒，一直重複。', de: 'Forward 2 s, stop 0.5 s, reverse 2 s with the LED and buzzer flashing twice, stop 0.5 s, and round again.',
@@ -2890,22 +2911,22 @@ const LESSONS_U6 = [
   steps: [
   { t: '插上 HC-SR04', te: 'Plug in the HC-SR04',
     p: [['HC-SR04 超音波', 'ultrasonic sensor', 1]],
-    d: '和超音波單元一樣：腳插 a15–a18，探頭朝後方。從背面看是 GND、Echo、Trig、VCC。', de: 'As in the ultrasonic unit: legs in a15–a18, transducers facing away. From the back: GND, Echo, Trig, VCC.',
+    d: '和超音波單元一樣：腳插 a13–a16，探頭朝後方。從背面看是 GND、Echo、Trig、VCC。', de: 'As in the ultrasonic unit: legs in a13–a16, transducers facing away. From the back: GND, Echo, Trig, VCC.',
     c: '四支腳都插到底。', ce: 'All four legs fully in.',
     w: '裝到車上時，超音波要朝向車頭前進的方向。', we: 'On a car the sensor must face the way the car drives forward.',
-    add: ['us'], mk: ['a15', 'a16', 'a17', 'a18'], lab: { a15: 'GND', a16: 'Echo', a17: 'Trig', a18: 'VCC' }, cam: [[30, 14, -6], 200, .25, .85] },
+    add: ['us'], mk: ['a16', 'a15', 'a14', 'a13'], lab: { a16: 'GND', a15: 'Echo', a14: 'Trig', a13: 'VCC' }, cam: [[30, 14, -6], 200, .25, .85] },
   { t: 'VCC、GND 接電源軌，UNO 5V 接 ＋ 軌', te: 'VCC, GND to the rails; UNO 5V to +',
     p: [['紅色杜邦線', 'red jumper', 2], ['藍色杜邦線', 'blue jumper', 1]],
-    d: 'e18 接 ＋ 軌、e15 接 － 軌；UNO 的 5V 接 ＋ 軌。', de: 'e18 to the + rail, e15 to the − rail; the UNO’s 5V to the + rail.',
+    d: 'e13 接 ＋ 軌、e16 接 － 軌；UNO 的 5V 接 ＋ 軌。', de: 'e13 to the + rail, e16 to the − rail; the UNO’s 5V to the + rail.',
     c: '＋ 軌接 UNO 的 5V，不是電池的 +12V。', ce: 'The + rail comes from the UNO’s 5V, not the battery’s +12V.',
     w: '電池的 7.4 V 千萬不能接到麵包板 ＋ 軌，超音波和 Arduino 都會燒掉。', we: 'Never put the battery’s 7.4 V on the + rail: it would burn the sensor and the Arduino.',
-    add: ['vcc', 'gnd', 'p5v'], mk: ['e18', 'e15', 'U:5V'], lab: { e18: 'VCC', e15: 'GND', 'U:5V': '5V' }, cam: [[10, 10, 6], 260, .1, .78] },
+    add: ['vcc', 'gnd', 'p5v'], mk: ['e13', 'e16', 'U:5V'], lab: { e13: 'VCC', e16: 'GND', 'U:5V': '5V' }, cam: [[10, 10, 6], 260, .1, .78] },
   { t: 'Trig 接 D10、Echo 接 D9', te: 'Trig to D10, Echo to D9',
     p: [['綠色杜邦線', 'green jumper', 1], ['黃色杜邦線', 'yellow jumper', 1]],
-    d: 'd17 → D10（綠）、d16 → D9（黃）。', de: 'd17 → D10 (green), d16 → D9 (yellow).',
+    d: 'd14 → D10（綠）、d15 → D9（黃）。', de: 'd14 → D10 (green), d15 → D9 (yellow).',
     c: 'D10、D9 和馬達用的 D11、D6、D5 沒有重疊。', ce: 'D10 and D9 don’t clash with the motor’s D11, D6 and D5.',
     w: 'Trig、Echo 接反，距離一直是 0，車子會一直倒退。', we: 'Swap Trig and Echo and the distance stays 0: the car keeps reversing.',
-    add: ['trig', 'echo'], mk: ['d17', 'd16', 'U:D10', 'U:D9'], lab: { d17: 'Trig', d16: 'Echo', 'U:D10': 'D10', 'U:D9': 'D9' }, code: ['pinMode\\(10', 'pinMode\\(9', 'pulseIn'], cam: [[0, 12, -12], 260, 0, .8] },
+    add: ['trig', 'echo'], mk: ['d14', 'd15', 'U:D10', 'U:D9'], lab: { d14: 'Trig', d15: 'Echo', 'U:D10': 'D10', 'U:D9': 'D9' }, code: ['pinMode\\(10', 'pinMode\\(9', 'pulseIn'], cam: [[0, 12, -12], 260, 0, .8] },
   { t: '上傳 6-3：避障', te: 'Upload 6-3: avoid',
     p: [],
     d: 'd > 10 正轉前進，否則反轉後退。「執行」裡打開「想像成車子」，擋板會隨著輪子前進、後退而靠近、遠離。', de: 'd > 10 drives forward, otherwise reverse. In Run, turn on “as a car” and the board comes closer or moves away as the wheel turns.',
@@ -2993,14 +3014,14 @@ void loop() {
 
   delay(1000);
 }`,
-'3-1': `// 3-1 不用程式：三顆 LED 直接接 5V
+'2-1': `// 2-1 不用程式：三顆 LED 直接接 5V
 // 只要插上 USB 讓板子有電
 void setup() {
 }
 
 void loop() {
 }`,
-'3-2': `void setup() {
+'2-2': `void setup() {
   pinMode(8, OUTPUT);
   //pin腳位 Mode模式 M是大寫
   //設定 8 號腳位為輸出模式
@@ -3013,7 +3034,7 @@ void loop() {
   digitalWrite(8, LOW); // LED暗
   delay(100); // 等待 0.1 秒
 }`,
-'3-3': `void setup() {
+'2-3': `void setup() {
   pinMode(8, OUTPUT);
   pinMode(7, OUTPUT);
 }
@@ -3029,7 +3050,7 @@ void loop() {
   digitalWrite(7, LOW); // LED暗
   delay(100); // 等待 0.1 秒
 }`,
-'3-4': `// 紅綠燈：紅 D8、綠 D7、黃 D6
+'2-4': `// 紅綠燈：紅 D8、綠 D7、黃 D6
 void setup() {
   pinMode(8, OUTPUT);
   pinMode(7, OUTPUT);
@@ -3049,7 +3070,7 @@ void loop() {
   delay(3000);
   digitalWrite(8, LOW);
 }`,
-'4-0': `void setup() {
+'3-1': `void setup() {
   pinMode(2, INPUT_PULLUP);
   Serial.begin(9600);
 }
@@ -3140,30 +3161,30 @@ void loop() {
   }
   delay(1000);
 }`,
-'3-4b': CODE['3-4'].replace("// 紅綠燈：紅 D8、綠 D7、黃 D6", "// 紅綠燈＋蜂鳴器：紅 D8、綠 D7、黃 D6、蜂鳴器 D9")
+'2-4b': CODE['2-4'].replace("// 紅綠燈：紅 D8、綠 D7、黃 D6", "// 紅綠燈＋蜂鳴器：紅 D8、綠 D7、黃 D6、蜂鳴器 D9")
   .replace("  pinMode(6, OUTPUT);\n}", "  pinMode(6, OUTPUT);\n  pinMode(9, OUTPUT);   // 蜂鳴器\n}")
   .replace("  digitalWrite(6, HIGH); // 黃燈\n  delay(1000);\n  digitalWrite(6, LOW);", "  digitalWrite(6, HIGH); // 黃燈，嗶嗶提醒\n  digitalWrite(9, HIGH); delay(250); digitalWrite(9, LOW); delay(250);\n  digitalWrite(9, HIGH); delay(250); digitalWrite(9, LOW); delay(250);\n  digitalWrite(6, LOW);"),
 });
 Object.assign(PARTS, {
-  lr: { type: 'led', a: 'a5', k: 'T-5', color: 'red' },
-  lg: { type: 'led', a: 'a10', k: 'T-10', color: 'green' },
-  ly: { type: 'led', a: 'a15', k: 'T-15', color: 'yellow' },
-  r2: { type: 'res', a: 'T-20', b: 'd20', ohm: 220 },
-  bz2: { type: 'buzzer', p: 'e23', n: 'f23' },
-  btn: { type: 'btn', a1: 'e23', a2: 'f23', b1: 'e25', b2: 'f25' },
+  lr: { type: 'led', a: 'a26', k: 'T-26', color: 'red' },
+  lg: { type: 'led', a: 'a21', k: 'T-21', color: 'green' },
+  ly: { type: 'led', a: 'a16', k: 'T-16', color: 'yellow' },
+  r2: { type: 'res', a: 'T-11', b: 'd11', ohm: 220 },
+  bz2: { type: 'buzzer', p: 'e8', n: 'f8' },
+  btn: { type: 'btn', pa1: 'e8', pa2: 'f8', pb1: 'e6', pb2: 'f6' },
 });
 Object.assign(WIRES, {
-  g20: { from: 'e20', to: 'U:GND.1', color: 'blue', lift: 8 },
-  v5: { from: 'U:5V', to: 'e5', color: 'red' },
-  j1: { from: 'b5', to: 'b10', color: 'pink' },
-  j2: { from: 'c10', to: 'c15', color: 'pink' },
-  w8: { from: 'U:D8', to: 'b5', color: 'red', lift: 14 },
-  w7: { from: 'U:D7', to: 'b10', color: 'green', lift: 8 },
-  w6: { from: 'U:D6', to: 'b15', color: 'yellow', lift: 2 },
-  w9: { from: 'U:D9', to: 'b23', color: 'orange', lift: 20 },
-  bzg2: { from: 'j23', to: 'U:GND.3', color: 'blue' },
-  bg: { from: 'j23', to: 'B-23', color: 'blue' },
-  b2w: { from: 'j25', to: 'U:D2', color: 'green', lift: 10 },
+  wg20: { from: 'e11', to: 'U:GND.1', color: 'blue', lift: 8 },
+  v5: { from: 'U:5V', to: 'e26', color: 'red' },
+  jp1: { from: 'b26', to: 'b21', color: 'pink' },
+  jp2: { from: 'c21', to: 'c16', color: 'pink' },
+  w8: { from: 'U:D8', to: 'b26', color: 'red', lift: 14 },
+  w7: { from: 'U:D7', to: 'b21', color: 'green', lift: 8 },
+  w6: { from: 'U:D6', to: 'b16', color: 'yellow', lift: 2 },
+  w9: { from: 'U:D9', to: 'b8', color: 'orange', lift: 20 },
+  bzg2: { from: 'j8', to: 'U:GND.3', color: 'blue' },
+  bg: { from: 'j8', to: 'B-8', color: 'blue' },
+  b2w: { from: 'j6', to: 'U:D2', color: 'green', lift: 10 },
 });
 const CAM_ALL = [[-6, 10, 0], 380, 0, .78];
 const LESSONS_U1 = [
@@ -3221,27 +3242,27 @@ const LESSONS_U1 = [
   ] },
 ];
 const LESSONS_U2 = [
-{ id: '3-1', t: '認識麵包板：三顆 LED 並聯', te: 'Breadboard: three LEDs in parallel', tag: '例題', pts: '',
+{ id: '2-1', t: '認識麵包板：三顆 LED 並聯', te: 'Breadboard: three LEDs in parallel', tag: '例題', pts: '',
   goal: '用 5V 直接點亮三顆 LED，認識麵包板哪些孔相通。', goale: 'Light three LEDs straight from 5V and learn which holes are joined.',
   steps: [
   { t: '插上三顆 LED', te: 'Three LEDs',
     p: [['紅、綠、黃 LED', 'red, green, yellow LEDs', 3]],
-    d: '長腳（＋）插 a5、a10、a15；短腳（－）全部插進上方內側那排 － 軌。三顆的 － 就接在一起了。', de: 'Long legs (+) in a5, a10 and a15; all short legs (−) into the inner − rail at the top, which joins them.',
+    d: '長腳（＋）插 a26、a21、a16；短腳（－）全部插進上方內側那排 － 軌。三顆的 － 就接在一起了。', de: 'Long legs (+) in a26, a21 and a16; all short legs (−) into the inner − rail at the top, which joins them.',
     c: '短腳都在同一排電源軌上。', ce: 'All the short legs share one rail.',
     w: 'LED 有方向，接反不會亮。', we: 'LEDs have a direction; reversed they stay dark.',
-    add: ['lr', 'lg', 'ly'], mk: ['a5', 'a10', 'a15', 'T-5', 'T-10', 'T-15'], lab: { a5: '紅 ＋', a10: '綠 ＋', a15: '黃 ＋' }, cam: [[30, 10, -10], 160, 0, .7] },
+    add: ['lr', 'lg', 'ly'], mk: ['a26', 'a21', 'a16', 'T-26', 'T-21', 'T-16'], lab: { a26: '紅 ＋', a21: '綠 ＋', a16: '黃 ＋' }, cam: [[30, 10, -10], 160, 0, .7] },
   { t: '一顆 220Ω 電阻接地', te: 'One 220 Ω resistor to ground',
     p: [['220Ω 電阻', 'resistor', 1], ['藍色杜邦線', 'blue jumper', 1]],
-    d: '電阻從 － 軌（第 20 欄）接到 d20，再用藍線從 e20 接到 UNO 的 GND。三顆 LED 共用這顆電阻。', de: 'The resistor runs from the − rail (column 20) to d20, and a blue wire goes from e20 to the UNO’s GND. All three LEDs share this resistor.',
-    c: '電阻兩腳：一腳在 － 軌、一腳在第 20 欄。', ce: 'One resistor leg on the − rail, the other in column 20.',
+    d: '電阻從 － 軌（靠近第 11 欄）接到 d11，再用藍線從 e11 接到 UNO 的 GND。三顆 LED 共用這顆電阻。', de: 'The resistor runs from the − rail (near column 11) to d11, and a blue wire goes from e11 to the UNO’s GND. All three LEDs share this resistor.',
+    c: '電阻兩腳：一腳在 － 軌、一腳在第 11 欄。', ce: 'One resistor leg on the − rail, the other in column 11.',
     w: '共用一顆電阻時，三顆 LED 亮度會不一樣：紅色 LED 的導通電壓比較低，電流大多被它搶走。', we: 'With one shared resistor the LEDs glow unevenly: red needs the least voltage and takes most of the current.',
-    add: ['r2', 'g20'], mk: ['T-20', 'd20', 'U:GND.1'], lab: { 'T-20': '－ 軌', d20: 'd20', 'U:GND.1': 'GND' }, cam: [[10, 12, -14], 260, 0, .78] },
+    add: ['r2', 'wg20'], mk: ['T-11', 'd11', 'U:GND.1'], lab: { 'T-11': '－ 軌', d11: 'd11', 'U:GND.1': 'GND' }, cam: [[10, 12, -14], 260, 0, .78] },
   { t: '5V 和兩條跳線', te: '5V and two links',
     p: [['紅色杜邦線', 'red jumper', 1], ['粉紅色跳線', 'pink jumpers', 2]],
-    d: '紅線從 UNO 的 5V 接到 e5；兩條粉紅跳線把 b5 連到 b10、c10 連到 c15。三顆 LED 的 ＋ 都接到 5V。', de: 'A red wire from 5V to e5; two pink links join b5 to b10 and c10 to c15, so every LED’s + reaches 5V.',
-    c: '同一欄 a–e 五孔相通，所以 e5、b5、a5 都是紅燈的 ＋。', ce: 'a–e of a column are joined, so e5, b5 and a5 are all the red LED’s +.',
+    d: '紅線從 UNO 的 5V 接到 e26；兩條粉紅跳線把 b26 連到 b21、c21 連到 c16。三顆 LED 的 ＋ 都接到 5V。', de: 'A red wire from 5V to e26; two pink links join b26 to b21 and c21 to c16, so every LED’s + reaches 5V.',
+    c: '同一欄 a–e 五孔相通，所以 e26、b26、a26 都是紅燈的 ＋。', ce: 'a–e of a column are joined, so e26, b26 and a26 are all the red LED’s +.',
     w: '跳線插在溝槽的另一半（f–j）就不會通。', we: 'A link on the other half (f–j) won’t connect.',
-    add: ['v5', 'j1', 'j2'], mk: ['U:5V', 'e5', 'b5', 'b10', 'c10', 'c15'], lab: { 'U:5V': '5V' }, cam: [[0, 12, 0], 300, 0, .74] },
+    add: ['v5', 'jp1', 'jp2'], mk: ['U:5V', 'e26', 'b26', 'b21', 'c21', 'c16'], lab: { 'U:5V': '5V' }, cam: [[0, 12, 0], 300, 0, .74] },
   { t: '插上 USB：三顆一起亮', te: 'USB: all three light',
     p: [['USB-C 傳輸線', 'USB-C cable', 1]],
     d: '這一課不用程式，插上 USB 讓板子有電，三顆 LED 就會亮。', de: 'No code here: plug in USB to power the board and the three LEDs light.',
@@ -3249,7 +3270,7 @@ const LESSONS_U2 = [
     w: '某一顆不亮：檢查長短腳方向、跳線是不是插在同一欄。', we: 'One dark? Check its legs and that the link sits in the right column.',
     usb: true, cam: [[0, 12, 0], 300, 0, .74], run: true },
   ] },
-{ id: '3-2', t: 'LED 閃爍', te: 'Blink', tag: '例題', pts: '',
+{ id: '2-2', t: 'LED 閃爍', te: 'Blink', tag: '例題', pts: '',
   goal: '改由 D8 控制紅燈，一亮一暗。', goale: 'Let D8 drive the red LED, on and off.',
   steps: [
   { t: '拔掉 5V 線和跳線', te: 'Remove 5V and the links',
@@ -3257,46 +3278,46 @@ const LESSONS_U2 = [
     d: '拔掉 5V 的紅線和兩條粉紅跳線。接下來由 Arduino 的腳位決定每顆燈亮不亮。', de: 'Pull out the 5V wire and both pink links. From now on Arduino pins decide which LED is on.',
     c: '三顆 LED 都熄滅。', ce: 'All three go dark.',
     w: '拔線前先拔 USB，養成斷電再改線的習慣。', we: 'Unplug USB before changing wires: make it a habit.',
-    remove: ['v5', 'j1', 'j2'], cam: [[0, 12, 0], 300, 0, .74] },
+    remove: ['v5', 'jp1', 'jp2'], cam: [[0, 12, 0], 300, 0, .74] },
   { t: 'D8 接紅燈', te: 'D8 to the red LED',
     p: [['紅色杜邦線', 'red jumper', 1]],
-    d: '紅線從 D8 接到 b5（紅燈長腳那一欄）。', de: 'A red wire from D8 to b5, the red LED’s column.',
-    c: 'b5 和 a5 在同一欄。', ce: 'b5 shares a column with a5.',
+    d: '紅線從 D8 接到 b26（紅燈長腳那一欄）。', de: 'A red wire from D8 to b26, the red LED’s column.',
+    c: 'b26 和 a26 在同一欄。', ce: 'b26 shares a column with a26.',
     w: 'pinMode(8, OUTPUT) 的 M 要大寫，OUTPUT 全大寫。', we: 'Capital M in pinMode, and OUTPUT in capitals.',
-    add: ['w8'], mk: ['U:D8', 'b5'], lab: { 'U:D8': 'D8', b5: 'b5' }, code: ['pinMode\\(8', 'digitalWrite\\(8'], cam: [[-10, 12, -14], 280, 0, .8] },
-  { t: '上傳 3-2', te: 'Upload 3-2',
+    add: ['w8'], mk: ['U:D8', 'b26'], lab: { 'U:D8': 'D8', b26: 'b26' }, code: ['pinMode\\(8', 'digitalWrite\\(8'], cam: [[-10, 12, -14], 280, 0, .8] },
+  { t: '上傳 2-2', te: 'Upload 2-2',
     p: [],
     d: 'HIGH 亮、LOW 暗，中間各等 0.1 秒。', de: 'HIGH on, LOW off, 0.1 s each.',
     c: '把兩個 100 拖成 500，閃得比較慢。', ce: 'Drag both 100s to 500 for a slower blink.',
     w: 'delay 太短（例如 10），眼睛看起來會像一直亮著。', we: 'Too short a delay, 10 say, and it looks steadily on.',
     usb: true, code: ['delay\\(100'], cam: [[0, 12, 0], 300, 0, .74], run: true },
   ] },
-{ id: '3-3', t: '交錯燈', te: 'Alternating', tag: '類題', pts: '+1',
+{ id: '2-3', t: '交錯燈', te: 'Alternating', tag: '類題', pts: '+1',
   goal: '紅綠兩顆輪流亮。', goale: 'Red and green take turns.',
   steps: [
   { t: 'D7 接綠燈', te: 'D7 to the green LED',
     p: [['綠色杜邦線', 'green jumper', 1]],
-    d: '綠線從 D7 接到 b10。', de: 'A green wire from D7 to b10.',
+    d: '綠線從 D7 接到 b21。', de: 'A green wire from D7 to b21.',
     c: 'D8 紅燈、D7 綠燈。', ce: 'D8 red, D7 green.',
     w: '程式要再加一行 pinMode(7, OUTPUT)。', we: 'Add pinMode(7, OUTPUT) to the sketch.',
-    add: ['w7'], mk: ['U:D7', 'b10'], lab: { 'U:D7': 'D7', b10: 'b10' }, code: ['pinMode\\(7', 'digitalWrite\\(7'], cam: [[-10, 12, -14], 280, 0, .8] },
-  { t: '上傳 3-3', te: 'Upload 3-3',
+    add: ['w7'], mk: ['U:D7', 'b21'], lab: { 'U:D7': 'D7', b21: 'b21' }, code: ['pinMode\\(7', 'digitalWrite\\(7'], cam: [[-10, 12, -14], 280, 0, .8] },
+  { t: '上傳 2-3', te: 'Upload 2-3',
     p: [],
     d: '紅亮、紅暗、綠亮、綠暗，一直重複。截圖上傳 Classroom。', de: 'Red on, off, green on, off, round again. Screenshot to Classroom.',
     c: '用 1/10 慢動作，看程式和燈一起走。', ce: 'At 1/10, follow the code and the lights together.',
     w: '想讓兩顆同時亮，就把兩個 HIGH 寫在同一段、中間不要 delay。', we: 'For both at once, write the two HIGHs together with no delay between.',
     code: ['digitalWrite\\(7, HIGH'], cam: [[0, 12, 0], 300, 0, .74], run: true },
   ] },
-{ id: '3-4', t: '紅綠燈', te: 'Traffic light', tag: '練習', pts: '+2 / +3',
+{ id: '2-4', t: '紅綠燈', te: 'Traffic light', tag: '練習', pts: '+2 / +3',
   goal: '三顆 LED 做紅綠燈；+3 再加蜂鳴器。', goale: 'Three LEDs as a traffic light; add a buzzer for +3.',
   steps: [
   { t: 'D6 接黃燈', te: 'D6 to the yellow LED',
     p: [['黃色杜邦線', 'yellow jumper', 1]],
-    d: '黃線從 D6 接到 b15。', de: 'A yellow wire from D6 to b15.',
+    d: '黃線從 D6 接到 b16。', de: 'A yellow wire from D6 to b16.',
     c: '紅 D8、綠 D7、黃 D6。也可以改用 8、9、10，程式跟著改。', ce: 'Red D8, green D7, yellow D6. 8, 9 and 10 work too if the code follows.',
     w: '三顆 LED 共用一顆電阻沒問題，因為紅綠燈一次只亮一顆。', we: 'One shared resistor is fine here: a traffic light has one LED on at a time.',
-    add: ['w6'], mk: ['U:D6', 'b15'], lab: { 'U:D6': 'D6', b15: 'b15' }, code: ['pinMode\\(6', 'digitalWrite\\(6'], cam: [[-10, 12, -14], 280, 0, .8] },
-  { t: '上傳 3-4：紅綠燈', te: 'Upload 3-4',
+    add: ['w6'], mk: ['U:D6', 'b16'], lab: { 'U:D6': 'D6', b16: 'b16' }, code: ['pinMode\\(6', 'digitalWrite\\(6'], cam: [[-10, 12, -14], 280, 0, .8] },
+  { t: '上傳 2-4：紅綠燈', te: 'Upload 2-4',
     p: [],
     d: '綠 3 秒 → 黃 1 秒 → 紅 3 秒。給老師看 +2。', de: 'Green 3 s → yellow 1 s → red 3 s. Show the teacher for +2.',
     c: '拖動 3000、1000，改成你想要的秒數。', ce: 'Drag 3000 and 1000 to the timings you want.',
@@ -3304,29 +3325,29 @@ const LESSONS_U2 = [
     code: ['delay\\(3000', 'delay\\(1000'], cam: [[0, 12, 0], 300, 0, .74], run: true },
   { t: '+3：加上蜂鳴器', te: '+3: add a buzzer',
     p: [['有源蜂鳴器', 'active buzzer', 1], ['杜邦線', 'jumpers', 2]],
-    d: '蜂鳴器跨溝槽：＋ e23、－ f23；橘線 D9 → b23，藍線 j23 → GND。黃燈時嗶嗶提醒。', de: 'Buzzer across the groove: + in e23, − in f23; orange D9 → b23, blue j23 → GND. It beeps on yellow.',
+    d: '蜂鳴器跨溝槽：＋ e8、－ f8；橘線 D9 → b8，藍線 j8 → GND。黃燈時嗶嗶提醒。', de: 'Buzzer across the groove: + in e8, − in f8; orange D9 → b8, blue j8 → GND. It beeps on yellow.',
     c: '黃燈亮的時候嗶兩聲。', ce: 'Two beeps while yellow is on.',
     w: '有源蜂鳴器一通電就響，所以 HIGH 響、LOW 停。', we: 'An active buzzer sounds on plain power: HIGH sounds, LOW stops.',
-    add: ['bz2', 'w9', 'bzg2'], variant: '3-4b', mk: ['e23', 'f23', 'U:D9'], lab: { e23: '＋', f23: '－', 'U:D9': 'D9' }, code: ['digitalWrite\\(9'], cam: [[10, 12, -6], 320, 0, .76], run: true },
+    add: ['bz2', 'w9', 'bzg2'], variant: '2-4b', mk: ['e8', 'f8', 'U:D9'], lab: { e8: '＋', f8: '－', 'U:D9': 'D9' }, code: ['digitalWrite\\(9'], cam: [[10, 12, -6], 320, 0, .76], run: true },
   ] },
 ];
 const LESSONS_U3 = [
-{ id: '4-0', t: '按鈕與上拉電阻', te: 'A button, pulled up', tag: '例題', pts: '',
+{ id: '3-1', t: '按鈕與上拉電阻', te: 'A button, pulled up', tag: '例題', pts: '',
   goal: '讀取按鈕：沒按是 1，按下是 0。', goale: 'Read a button: 1 when released, 0 when pressed.',
   steps: [
   { t: '插上按鈕', te: 'Plug in the button',
     p: [['6 × 6 按鈕', 'tactile button', 1]],
-    d: '按鈕跨在溝槽上，四支腳插 e23、e25、f23、f25。跨溝槽的兩支腳（23 欄上下）本來就相通，按下去才會把 23 欄和 25 欄接起來。', de: 'Straddle the groove: legs in e23, e25, f23 and f25. The legs across the groove are always joined; pressing joins column 23 to column 25.',
+    d: '按鈕跨在溝槽上，四支腳插 e8、e6、f8、f6。跨溝槽的兩支腳（8 欄上下）本來就相通，按下去才會把 8 欄和 6 欄接起來。', de: 'Straddle the groove: legs in e8, e6, f8 and f6. The legs across the groove are always joined; pressing joins column 8 to column 6.',
     c: '按鈕平貼麵包板，四支腳都有插進去。', ce: 'The button sits flat with all four legs in.',
     w: '按鈕轉 90° 插，就會變成「永遠接通」，怎麼按都一樣。', we: 'Turned 90° it is always closed and pressing changes nothing.',
-    add: ['btn'], mk: ['e23', 'e25', 'f23', 'f25'], cam: [[60, 10, 0], 130, -.2, .7] },
+    add: ['btn'], mk: ['e8', 'e6', 'f8', 'f6'], cam: [[60, 10, 0], 130, -.2, .7] },
   { t: '接地與 D2', te: 'Ground and D2',
     p: [['藍色杜邦線', 'blue jumper', 2], ['綠色杜邦線', 'green jumper', 1]],
-    d: 'UNO 的 GND 接 － 軌，j23 接 － 軌；綠線 j25 接 D2。', de: 'UNO GND to the − rail and j23 to the − rail; a green wire from j25 to D2.',
+    d: 'UNO 的 GND 接 － 軌，j8 接 － 軌；綠線 j6 接 D2。', de: 'UNO GND to the − rail and j8 to the − rail; a green wire from j6 to D2.',
     c: '按下時，D2 經過按鈕接到 GND。', ce: 'Pressed, D2 reaches GND through the button.',
     w: '只接 D2 不接地，按了也沒有變化。', we: 'With D2 but no ground, pressing changes nothing.',
-    add: ['pg', 'bg', 'b2w'], mk: ['j23', 'j25', 'U:D2'], lab: { j23: 'GND', j25: 'D2', 'U:D2': 'D2' }, code: ['INPUT_PULLUP', 'digitalRead\\(2'], cam: [[20, 12, 0], 300, 0, .76] },
-  { t: '上傳 4-0', te: 'Upload 4-0',
+    add: ['pg', 'bg', 'b2w'], mk: ['j8', 'j6', 'U:D2'], lab: { j8: 'GND', j6: 'D2', 'U:D2': 'D2' }, code: ['INPUT_PULLUP', 'digitalRead\\(2'], cam: [[20, 12, 0], 300, 0, .76] },
+  { t: '上傳 3-1', te: 'Upload 3-1',
     p: [],
     d: 'INPUT_PULLUP 打開板子內建的上拉電阻：沒按時 D2 被拉到 5V（1），按下接到 GND（0）。按住畫面裡的按鈕，看序列埠。', de: 'INPUT_PULLUP switches on the built-in pull-up: released, D2 is pulled to 5V (1); pressed, it goes to GND (0). Hold the button in the view and watch Serial.',
     c: '先猜：沒按的時候會印出什麼？', ce: 'Guess first: what prints when nobody presses?',
@@ -3349,7 +3370,7 @@ const LESSONS_U4 = [
     d: '訊號接 D3、紅線接 ＋ 軌、咖啡線接 － 軌。', de: 'Signal to D3, red to the + rail, brown to the − rail.',
     c: '程式 clhs.attach(3) 的 3 就是這條訊號線。', ce: 'The 3 in clhs.attach(3) is this signal wire.',
     w: '顏色對錯接反，伺服可能會發燙或不動。', we: 'Swap the colours and the servo may heat up or not move.',
-    add: ['sig', 'sv5', 'svg'], mk: ['U:D3', 'B+27', 'B-29'], lab: { 'U:D3': 'D3' }, code: ['attach\\(3'], cam: [[50, 14, 0], 420, 0, .78] },
+    add: ['sig', 'sv5', 'svg'], mk: ['U:D3', 'B+4', 'B-2'], lab: { 'U:D3': 'D3' }, code: ['attach\\(3'], cam: [[50, 14, 0], 420, 0, .78] },
   { t: '上傳 4-1', te: 'Upload 4-1',
     p: [],
     d: '#include <Servo.h> 載入函式庫，Servo clhs 建立伺服物件，write(角度) 讓它轉過去。', de: '#include <Servo.h> loads the library, Servo clhs makes the object, write(angle) turns it.',
@@ -3362,10 +3383,10 @@ const LESSONS_U4 = [
   steps: [
   { t: '插上按鈕', te: 'Plug in the button',
     p: [['按鈕', 'button', 1], ['杜邦線', 'jumpers', 2]],
-    d: '和 4-0 一樣：按鈕跨溝槽 e23／e25／f23／f25，j23 接 － 軌，j25 接 D2。', de: 'As in 4-0: the button across e23/e25/f23/f25, j23 to the − rail, j25 to D2.',
+    d: '和 3-1 一樣：按鈕跨溝槽 e8／e6／f8／f6，j8 接 － 軌，j6 接 D2。', de: 'As in 3-1: the button across e8/e6/f8/f6, j8 to the − rail, j6 to D2.',
     c: 'D2 用 INPUT_PULLUP，按下是 LOW。', ce: 'D2 uses INPUT_PULLUP: pressed reads LOW.',
     w: '判斷要寫 == LOW（兩個等號）；一個等號是「設定」。', we: 'Test with == LOW (two equals signs); one means assign.',
-    add: ['btn', 'bg', 'b2w'], mk: ['e23', 'e25', 'U:D2'], lab: { 'U:D2': 'D2' }, code: ['digitalRead\\(2'], cam: [[40, 12, 0], 300, 0, .76] },
+    add: ['btn', 'bg', 'b2w'], mk: ['e8', 'e6', 'U:D2'], lab: { 'U:D2': 'D2' }, code: ['digitalRead\\(2'], cam: [[40, 12, 0], 300, 0, .76] },
   { t: '上傳 4-2', te: 'Upload 4-2',
     p: [],
     d: '按住按鈕（3D 畫面或右邊的按鈕），伺服轉到 90°；放開回到 0°。', de: 'Hold the button (in the view or on the right): 90°. Let go: 0°.',
@@ -3388,16 +3409,16 @@ const LESSONS_U4 = [
   steps: [
   { t: 'LED 與電阻', te: 'LED and resistor',
     p: [['LED', '', 1], ['220Ω 電阻', 'resistor', 1], ['杜邦線', 'jumpers', 2]],
-    d: 'LED 長腳 c4、短腳 c5；電阻 e5 跨溝槽到 f5；j5 接 － 軌；D7 接 b4。', de: 'LED long leg c4, short leg c5; resistor e5 across to f5; j5 to the − rail; D7 to b4.',
+    d: 'LED 長腳 c27、短腳 c26；電阻 e26 跨溝槽到 f26；j26 接 － 軌；D7 接 b27。', de: 'LED long leg c27, short leg c26; resistor e26 across to f26; j26 to the − rail; D7 to b27.',
     c: '電流路徑：D7 → LED → 電阻 → GND。', ce: 'D7 → LED → resistor → GND.',
     w: 'LED 接反不會亮。', we: 'Reversed, the LED stays dark.',
-    add: ['led', 'r1', 'ledg', 'd7'], mk: ['c4', 'c5', 'U:D7'], lab: { c4: '長腳', 'U:D7': 'D7' }, cam: [[0, 12, -6], 300, 0, .78] },
+    add: ['led', 'r1', 'ledg', 'wd7'], mk: ['c27', 'c26', 'U:D7'], lab: { c27: '長腳', 'U:D7': 'D7' }, cam: [[0, 12, -6], 300, 0, .78] },
   { t: '蜂鳴器', te: 'Buzzer',
     p: [['有源蜂鳴器', 'active buzzer', 1], ['杜邦線', 'jumpers', 2]],
-    d: '蜂鳴器 ＋ e9、－ f9；j9 接 － 軌；D8 接 b9。', de: 'Buzzer + in e9, − in f9; j9 to the − rail; D8 to b9.',
+    d: '蜂鳴器 ＋ e22、－ f22；j22 接 － 軌；D8 接 b22。', de: 'Buzzer + in e22, − in f22; j22 to the − rail; D8 to b22.',
     c: 'D7 LED、D8 蜂鳴器、D3 伺服、D2 按鈕。', ce: 'D7 LED, D8 buzzer, D3 servo, D2 button.',
     w: '腳位不要重複使用。', we: 'Never give two jobs to one pin.',
-    add: ['bz', 'bzg', 'd8'], mk: ['e9', 'f9', 'U:D8'], lab: { e9: '＋', f9: '－', 'U:D8': 'D8' }, cam: [[0, 12, -6], 300, 0, .78] },
+    add: ['bz', 'bzg', 'wd8'], mk: ['e22', 'f22', 'U:D8'], lab: { e22: '＋', f22: '－', 'U:D8': 'D8' }, cam: [[0, 12, -6], 300, 0, .78] },
   { t: '黏上冰棒棍', te: 'A lolly stick gate',
     p: [['冰棒棍', 'lolly stick', 1]],
     d: '在舵角上黏冰棒棍當閘門，0° 是關門的方向。', de: 'Glue a lolly stick to the horn as the gate; 0° is closed.',
@@ -3417,18 +3438,18 @@ UNITS.forEach(u => { u.soon = false; });
 
 /* ================= U7 光敏電阻與可變電阻 ================= */
 Object.assign(PARTS, {
-  ldr: { type: 'ldr', a: 'e24', b: 'f24' },
-  r10k: { type: 'res', a: 'c24', b: 'c28', ohm: 10000 },
-  pot: { type: 'pot', a: 'f10', w: 'f12', b: 'f14' },
+  ldr: { type: 'ldr', a: 'e7', b: 'f7' },
+  r10k: { type: 'res', a: 'c7', b: 'c3', ohm: 10000 },
+  pot: { type: 'pot', a: 'f21', w: 'f19', b: 'f17' },
 });
 Object.assign(WIRES, {
-  ldr5: { from: 'j24', to: 'B+24', color: 'red' },
-  ldrg: { from: 'e28', to: 'B-28', color: 'blue' },
-  a0: { from: 'U:A0', to: 'b24', color: 'white', lift: 6 },
-  pot5: { from: 'j14', to: 'B+14', color: 'red' },
-  potg: { from: 'j10', to: 'B-10', color: 'blue' },
-  a1: { from: 'U:A1', to: 'j12', color: 'yellow', lift: 4 },
-  d6l: { from: 'U:D6', to: 'b4', color: 'purple', lift: 6 },
+  ldr5: { from: 'j7', to: 'B+7', color: 'red' },
+  ldrg: { from: 'e3', to: 'B-3', color: 'blue' },
+  wa0: { from: 'U:A0', to: 'b7', color: 'white', lift: 6 },
+  pot5: { from: 'j17', to: 'B+17', color: 'red' },
+  potg: { from: 'j21', to: 'B-21', color: 'blue' },
+  wa1: { from: 'U:A1', to: 'j19', color: 'yellow', lift: 4 },
+  d6l: { from: 'U:D6', to: 'b27', color: 'purple', lift: 6 },
 });
 Object.assign(CODE, {
 '7-1': `void setup() {
@@ -3480,22 +3501,22 @@ const LESSONS_U7 = [
   steps: [
   { t: '插上光敏電阻', te: 'Plug in the photoresistor',
     p: [['光敏電阻 LDR', 'photoresistor', 1]],
-    d: '光敏電阻跨在溝槽上：一腳 e24、一腳 f24。它沒有方向，光越強電阻越小。', de: 'Straddle the groove: one leg in e24, the other in f24. It has no polarity; the more light, the lower its resistance.',
+    d: '光敏電阻跨在溝槽上：一腳 e7、一腳 f7。它沒有方向，光越強電阻越小。', de: 'Straddle the groove: one leg in e7, the other in f7. It has no polarity; the more light, the lower its resistance.',
     c: '兩支腳在溝槽兩邊。', ce: 'The legs sit on opposite sides of the groove.',
     w: '它是「電阻」，不是開關：要配一顆固定電阻做「分壓」，Arduino 才量得到電壓變化。', we: 'It is a resistor, not a switch: it needs a fixed resistor beside it (a divider) for the Arduino to see a voltage change.',
-    add: ['ldr'], mk: ['e24', 'f24'], cam: [[60, 10, 0], 130, -.2, .72] },
+    add: ['ldr'], mk: ['e7', 'f7'], cam: [[60, 10, 0], 130, -.2, .72] },
   { t: '10kΩ 電阻和電源', te: '10 kΩ resistor and power',
     p: [['10kΩ 電阻', '10 kΩ resistor', 1], ['杜邦線', 'jumpers', 4]],
-    d: '10kΩ（棕黑橙金）從 c24 接到 c28；e28 接 － 軌，j24 接 ＋ 軌；UNO 的 5V、GND 接電源軌。', de: 'The 10 kΩ (brown, black, orange, gold) from c24 to c28; e28 to the − rail, j24 to the + rail; UNO 5V and GND to the rails.',
-    c: '5V → 光敏電阻 → 第 24 欄 → 10kΩ → GND。', ce: '5V → photoresistor → column 24 → 10 kΩ → GND.',
+    d: '10kΩ（棕黑橙金）從 c7 接到 c3；e3 接 － 軌，j7 接 ＋ 軌；UNO 的 5V、GND 接電源軌。', de: 'The 10 kΩ (brown, black, orange, gold) from c7 to c3; e3 to the − rail, j7 to the + rail; UNO 5V and GND to the rails.',
+    c: '5V → 光敏電阻 → 第 7 欄 → 10kΩ → GND。', ce: '5V → photoresistor → column 7 → 10 kΩ → GND.',
     w: '光敏電阻和 10kΩ 位置對調，數值會變成「越暗越大」。', we: 'Swap the photoresistor and the 10 kΩ and the reading becomes “darker, bigger”.',
-    add: ['r10k', 'ldr5', 'ldrg', 'p5v', 'pg'], mk: ['c24', 'c28', 'B+24', 'B-28'], cam: [[40, 10, 6], 260, -.1, .76] },
+    add: ['r10k', 'ldr5', 'ldrg', 'p5v', 'pg'], mk: ['c7', 'c3', 'B+7', 'B-3'], cam: [[40, 10, 6], 260, -.1, .76] },
   { t: 'A0 接中間點', te: 'A0 to the middle',
     p: [['白色杜邦線', 'white jumper', 1]],
-    d: '白線從 b24（光敏電阻和 10kΩ 相接的那一欄）接到 UNO 下方的 A0。', de: 'A white wire from b24, where the photoresistor meets the 10 kΩ, to A0 on the UNO’s lower header.',
+    d: '白線從 b7（光敏電阻和 10kΩ 相接的那一欄）接到 UNO 下方的 A0。', de: 'A white wire from b7, where the photoresistor meets the 10 kΩ, to A0 on the UNO’s lower header.',
     c: 'A0 在 ANALOG IN 那排的第一個。', ce: 'A0 is the first pin of ANALOG IN.',
     w: 'analogRead 只能用 A0～A5；數位腳位讀不到中間值。', we: 'analogRead works on A0–A5 only; digital pins can’t read in-between values.',
-    add: ['a0'], mk: ['b24', 'U:A0'], lab: { 'U:A0': 'A0' }, code: ['analogRead\\(A0'], cam: [[0, 12, 10], 330, 0, .76] },
+    add: ['wa0'], mk: ['b7', 'U:A0'], lab: { 'U:A0': 'A0' }, code: ['analogRead\\(A0'], cam: [[0, 12, 10], 330, 0, .76] },
   { t: '上傳 7-1', te: 'Upload 7-1',
     p: [['USB-C 傳輸線', 'USB-C cable', 1]],
     d: '拖動「光線」，或按住「用手遮住」，看序列埠的數字。', de: 'Drag Light, or hold Cover, and watch the numbers on Serial.',
@@ -3508,10 +3529,10 @@ const LESSONS_U7 = [
   steps: [
   { t: '插上 LED', te: 'Add the LED',
     p: [['LED', '', 1], ['220Ω 電阻', 'resistor', 1], ['杜邦線', 'jumpers', 2]],
-    d: '和之前一樣：LED c4／c5，220Ω e5–f5，j5 接 － 軌，D7 接 b4。', de: 'As before: LED c4/c5, 220 Ω e5–f5, j5 to the − rail, D7 to b4.',
+    d: '和之前一樣：LED c27／c26，220Ω e26–f26，j26 接 － 軌，D7 接 b27。', de: 'As before: LED c27/c26, 220 Ω e26–f26, j26 to the − rail, D7 to b27.',
     c: 'D7 → LED → 電阻 → GND。', ce: 'D7 → LED → resistor → GND.',
     w: '門檻 400 要依照教室的亮度調整。', we: 'Tune the threshold of 400 to your room.',
-    add: ['led', 'r1', 'ledg', 'd7'], mk: ['c4', 'U:D7'], lab: { 'U:D7': 'D7' }, cam: [[10, 12, 0], 300, 0, .76] },
+    add: ['led', 'r1', 'ledg', 'wd7'], mk: ['c27', 'U:D7'], lab: { 'U:D7': 'D7' }, cam: [[10, 12, 0], 300, 0, .76] },
   { t: '上傳 7-2', te: 'Upload 7-2',
     p: [],
     d: '讀值小於 400（變暗）就亮燈。', de: 'Below 400 (dark), the LED comes on.',
@@ -3524,16 +3545,16 @@ const LESSONS_U7 = [
   steps: [
   { t: '插上可變電阻', te: 'Plug in the potentiometer',
     p: [['10kΩ 可變電阻', 'potentiometer', 1]],
-    d: '三支腳插 f10、f12、f14：兩邊是電阻的兩端，中間是會移動的「滑臂」。', de: 'Three legs in f10, f12 and f14: the outer two are the ends of the track, the middle is the moving wiper.',
+    d: '三支腳插 f21、f19、f17：兩邊是電阻的兩端，中間是會移動的「滑臂」。', de: 'Three legs in f21, f19 and f17: the outer two are the ends of the track, the middle is the moving wiper.',
     c: '三支腳在同一排、相隔一欄。', ce: 'The legs are in one row, a column apart.',
     w: '中間腳接 A1，兩邊接 5V 和 GND；接錯成中間接電源，轉到底可能短路。', we: 'Middle to A1, outer legs to 5V and GND; with power on the middle, turning to the end can short it.',
-    add: ['pot'], mk: ['f10', 'f12', 'f14'], cam: [[20, 10, 6], 140, -.1, .7] },
+    add: ['pot'], mk: ['f21', 'f19', 'f17'], cam: [[20, 10, 6], 140, -.1, .7] },
   { t: '兩端接電源，中間接 A1', te: 'Ends to power, wiper to A1',
     p: [['杜邦線', 'jumpers', 3]],
-    d: 'j10 接 － 軌、j14 接 ＋ 軌，黃線從 j12 接 A1。', de: 'j10 to the − rail, j14 to the + rail, and a yellow wire from j12 to A1.',
+    d: 'j21 接 － 軌、j17 接 ＋ 軌，黃線從 j19 接 A1。', de: 'j21 to the − rail, j17 to the + rail, and a yellow wire from j19 to A1.',
     c: '電源軌已經接在 UNO 的 5V 和 GND。', ce: 'The rails already come from the UNO’s 5V and GND.',
     w: '兩端對調，旋鈕的方向就反過來。', we: 'Swap the ends and the knob works the other way.',
-    add: ['pot5', 'potg', 'a1'], mk: ['j10', 'j14', 'j12', 'U:A1'], lab: { 'U:A1': 'A1' }, code: ['analogRead\\(A1'], cam: [[0, 12, 10], 320, 0, .76] },
+    add: ['pot5', 'potg', 'wa1'], mk: ['j21', 'j17', 'j19', 'U:A1'], lab: { 'U:A1': 'A1' }, code: ['analogRead\\(A1'], cam: [[0, 12, 10], 320, 0, .76] },
   { t: '上傳 7-3', te: 'Upload 7-3',
     p: [],
     d: '拖動「旋鈕」，看數字從 0 變到 1023。', de: 'Drag Knob and watch 0 climb to 1023.',
@@ -3563,15 +3584,15 @@ UNITS.push({ id: 'U7', t: '光敏電阻＋可變電阻', te: 'Light and knob', s
 
 /* ================= 延伸挑戰 Challenges ================= */
 const RIG = {
-  U2: ['lr', 'lg', 'ly', 'r2', 'g20', 'w8', 'w7', 'w6', 'bz2', 'w9', 'bzg2'],
-  U3: ['btn', 'pg', 'bg', 'b2w', 'led', 'r1', 'ledg', 'd7', 'bz', 'bzg', 'd8'],
-  U4: ['p5v', 'pg', 'sv', 'sig', 'sv5', 'svg', 'btn', 'bg', 'b2w', 'led', 'r1', 'ledg', 'd7', 'bz', 'bzg', 'd8'],
-  U5: ['us', 'vcc', 'gnd', 'trig', 'echo', 'p5v', 'pg', 'bz', 'd8', 'bzg', 'led', 'r1', 'ledg', 'd7', 'sv', 'sig', 'sv5', 'svg'],
-  U6: ['drv', 'mot', 'bat', 'ma', 'mb', 'bp', 'bn', 'pg', 'cg', 'ena', 'in1', 'in2', 'p5v', 'led', 'r1', 'ledg', 'd7', 'bz', 'bzg', 'd8'],
-  LDR: ['ldr', 'r10k', 'ldr5', 'ldrg', 'a0', 'p5v', 'pg'],
-  POT: ['pot', 'pot5', 'potg', 'a1', 'p5v', 'pg'],
+  U2: ['lr', 'lg', 'ly', 'r2', 'wg20', 'w8', 'w7', 'w6', 'bz2', 'w9', 'bzg2'],
+  U3: ['btn', 'pg', 'bg', 'b2w', 'led', 'r1', 'ledg', 'wd7', 'bz', 'bzg', 'wd8'],
+  U4: ['p5v', 'pg', 'sv', 'sig', 'sv5', 'svg', 'btn', 'bg', 'b2w', 'led', 'r1', 'ledg', 'wd7', 'bz', 'bzg', 'wd8'],
+  U5: ['us', 'vcc', 'gnd', 'trig', 'echo', 'p5v', 'pg', 'bz', 'wd8', 'bzg', 'led', 'r1', 'ledg', 'wd7', 'sv', 'sig', 'sv5', 'svg'],
+  U6: ['drv', 'mot', 'bat', 'ma', 'mb', 'bp', 'bn', 'pg', 'cg', 'ena', 'in1', 'in2', 'p5v', 'led', 'r1', 'ledg', 'wd7', 'bz', 'bzg', 'wd8'],
+  LDR: ['ldr', 'r10k', 'ldr5', 'ldrg', 'wa0', 'p5v', 'pg'],
+  POT: ['pot', 'pot5', 'potg', 'wa1', 'p5v', 'pg'],
   SV: ['sv', 'sig', 'sv5', 'svg'],
-  LED: ['led', 'r1', 'ledg', 'd7'], BZ: ['bz', 'bzg', 'd8'],
+  LED: ['led', 'r1', 'ledg', 'wd7'], BZ: ['bz', 'bzg', 'wd8'],
 };
 const DIST = `long dist() {                   // 量一次距離（cm），量不到是 0
   digitalWrite(10, LOW);
@@ -3930,7 +3951,7 @@ void loop() {
   int now = digitalRead(2);
   if (last == HIGH && now == LOW) {
     count = count + 1;
-    if (count > 10) count = 0;           // 第 11 下歸零
+    if (count > 10) count = 0;           // 第 20 下歸零
     clhs.write(map(count, 0, 10, 0, 180));
     digitalWrite(7, count == 10);        // 滿格亮燈
   }
@@ -4229,6 +4250,26 @@ void loop() {
 ],
 };
 
+/* ================= 三層引導 Three tiers: 1 照做 · 2 半引導 · 3 自己組合 ================= */
+const TIER = { '1-3': 2, '2-3': 2, '2-4': 3, '4-3': 2, '4-4': 3, '5-3': 2, '5-4': 3, '6-2': 2, '6-4': 3, '7-2': 2, '7-4': 3 };
+const TIER_NAME = { 1: ['例題 · 照做', 'Follow along'], 2: ['練習 · 半引導', 'Guided'], 3: ['組合 · 自己來', 'On your own'] };
+const NEEDS = {
+  '1-3': ['1-2'], '2-3': ['2-2'], '2-4': ['2-2', '2-3'], '4-3': ['4-2', '1-2'], '4-4': ['4-2', '2-2', '1-3'],
+  '5-3': ['5-2'], '5-4': ['5-2', '4-1'], '6-2': ['6-1', '2-2'], '6-4': ['6-2', '6-3'], '7-2': ['7-1', '2-2'], '7-4': ['7-3', '4-1'],
+  'C1-1': ['1-2'], 'C1-2': ['1-2'], 'C1-3': ['1-2'],
+  'C2-1': ['2-3'], 'C2-2': ['2-2', '2-4'], 'C2-3': ['2-2'], 'C2-4': ['2-4'],
+  'C3-1': ['3-1', '2-2'], 'C3-2': ['3-1', '2-2'], 'C3-3': ['3-1', '1-2'], 'C3-4': ['3-1'],
+  'C4-1': ['4-2', '4-4'], 'C4-2': ['4-2'], 'C4-3': ['4-3'], 'C4-4': ['4-1'],
+  'C5-1': ['5-4'], 'C5-2': ['5-0', '4-1'], 'C5-3': ['5-2'], 'C5-4': ['5-3'],
+  'C6-1': ['6-1', '3-1'], 'C6-2': ['6-3', '6-4'], 'C6-3': ['6-2', '3-1'],
+  'C7-1': ['7-1', '4-1'], 'C7-2': ['7-3', '2-2'], 'C7-3': ['7-2'], 'C7-4': ['7-3'],
+};
+const PART_NAME = { us: 'HC-SR04 超音波', bz: '有源蜂鳴器', bz2: '有源蜂鳴器', led: '紅色 LED', lr: '紅色 LED', lg: '綠色 LED', ly: '黃色 LED', r1: '220Ω 電阻', r2: '220Ω 電阻', r10k: '10kΩ 電阻',
+  sv: 'SG90 伺服馬達', btn: '按鈕', ldr: '光敏電阻', pot: '可變電阻', drv: 'L298N 驅動板', mot: 'TT 馬達＋輪子', bat: '18650 電池盒' };
+const SOCK_NAME = { 'sv.SIG': '伺服 訊號（橘）', 'sv.VCC': '伺服 紅', 'sv.GND': '伺服 咖啡', 'mot.A': '馬達 紅線', 'mot.B': '馬達 黑線', 'bat.P': '電池 紅線', 'bat.N': '電池 黑線',
+  'drv.OUT1': 'L298N OUT1', 'drv.OUT2': 'L298N OUT2', 'drv.V12': 'L298N +12V', 'drv.GND': 'L298N GND', 'drv.ENA': 'L298N ENA', 'drv.IN1': 'L298N IN1', 'drv.IN2': 'L298N IN2' };
+const OLD_ID = { '3-1': '2-1', '3-2': '2-2', '3-3': '2-3', '3-4': '2-4', '4-0': '3-1' };
+
 /* ================= 頁面 App ================= */
 (function () {
 'use strict';
@@ -4239,6 +4280,10 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 let L = 0, SI = 0, mode = 'build', UNIT = 'U1', CH = null;
 const ckey = () => CH ? 'CH:' + CH.id : LESSONS[L].id;
+let BR = false;                 // brief: a practice lesson showing its task card, steps still hidden
+const hintLv = {};              // lesson id → hints opened so far (1 wiring table, 2 steps, 3 code)
+const curS = () => BR ? -1 : SI;
+const tierOf = l => TIER[LESSONS[l].id] || 1;
 let LESSONS = UNIT_LESSONS.U1;
 const edits = {};            // lesson id → edited code
 const built = new Map();     // id → { kind, obj, spec }
@@ -4300,10 +4345,10 @@ function dropItem(id) {
   built.delete(id);
 }
 function sync(animate) {
-  const st = stateAt(L, SI);
+  const st = stateAt(L, curS());
   const want = new Set(st.ids);
   for (const id of [...built.keys()]) if (!want.has(id)) dropItem(id);
-  const fresh = new Set(animate ? (LESSONS[L].steps[SI].add || []) : []);
+  const fresh = new Set(animate && !BR ? (LESSONS[L].steps[SI].add || []) : []);
   anims = [];
   // parts before wires, since wires can plug into part sockets
   const order = st.ids.filter(id => PARTS[id]).concat(st.ids.filter(id => WIRES[id]));
@@ -4357,6 +4402,7 @@ function setLabels(list) {
 }
 function stepMarks() {
   S3.clearMarkers();
+  if (BR) { setLabels([]); return; }
   const st = LESSONS[L].steps[SI];
   const list = [];
   if (mode === 'build') {
@@ -4405,8 +4451,19 @@ function linkedLines(code, pats) {
   return out;
 }
 function renderBuild() {
-  const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length;
-  $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(ls.tag)}${ls.pts ? ' ' + esc(ls.pts) : ''}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
+  const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length, tier = tierOf(L);
+  $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(TIER_NAME[tier][0])}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
+  $('#brief').hidden = !BR; $('#stepCard').hidden = BR; $('#toBrief').hidden = BR || tier < 2;
+  if (BR) {
+    renderBrief();
+    $('#vids').innerHTML = vidCards(ls.video);
+    $('#capn').textContent = `${ls.id} · ${TIER_NAME[tier][0]}`; $('#capt').textContent = ls.t;
+    $('#dots').innerHTML = '';
+    $('#prev').disabled = L === 0;
+    const lastL = L === LESSONS.length - 1;
+    $('#next').textContent = lastL ? '完成 Done' : `下一課 ${LESSONS[L + 1].id} →`; $('#next').disabled = lastL;
+    return;
+  }
   $('#vids').innerHTML = vidCards(ls.video);
   $('#sn').textContent = `STEP ${String(SI + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
   $('#st').innerHTML = `${esc(st.t)}<span>${esc(st.te)}</span>`;
@@ -4430,8 +4487,8 @@ function renderBuild() {
   $('#next').disabled = lastAll;
 }
 $('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(L, +b.dataset.i, true); });
-$('#prev').addEventListener('click', () => { if (SI > 0) go(L, SI - 1, false); else if (L > 0) go(L - 1, LESSONS[L - 1].steps.length - 1, false); });
-$('#next').addEventListener('click', () => { if (SI < LESSONS[L].steps.length - 1) go(L, SI + 1, true); else if (L < LESSONS.length - 1) go(L + 1, 0, true); });
+$('#prev').addEventListener('click', () => { if (SI > 0 && !BR) go(L, SI - 1, false); else if (L > 0) go(L - 1, LESSONS[L - 1].steps.length - 1, false); });
+$('#next').addEventListener('click', () => { if (SI < LESSONS[L].steps.length - 1 && !BR) go(L, SI + 1, true); else if (L < LESSONS.length - 1) go(L + 1, 0, true); });
 $('#runCta').addEventListener('click', () => setMode('run'));
 
 function go(l, s, animate) {
@@ -4439,13 +4496,15 @@ function go(l, s, animate) {
   const lessonChanged = l !== L;
   if ((l !== L || s !== SI) && LESSONS[l].steps[s].variant) delete edits[LESSONS[l].id];
   L = l; SI = s;
+  BR = mode === 'build' && tierOf(l) >= 2 && (hintLv[LESSONS[l].id] || 0) < 2;
   [...ltabs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === L)));
   sync(animate);
   renderBuild();
   const st = LESSONS[L].steps[SI];
   if (mode === 'build') {
     stepMarks();
-    if (st.cam) S3.focus(V(...st.cam[0]), st.cam[1], st.cam[2], st.cam[3]);
+    const cm = BR ? LESSONS[L].steps[LESSONS[L].steps.length - 1].cam : st.cam;
+    if (cm) S3.focus(V(...cm[0]), cm[1], cm[2], cm[3]);
   } else {
     upload(lessonCode());
   }
@@ -4453,6 +4512,85 @@ function go(l, s, animate) {
   setHash();
   renderCodeTabs();
 }
+
+/* ---------- 任務卡：練習與組合題先不給步驟 ---------- */
+function lessonDelta(l) {
+  const add = [], rem = [];
+  for (const x of LESSONS[l].steps) { (x.add || []).forEach(id => add.push(id)); (x.remove || []).forEach(id => { const i = add.indexOf(id); if (i >= 0) add.splice(i, 1); else rem.push(id); }); }
+  return { add, rem };
+}
+const endName = e => { const m = /^P:(.+)$/.exec(e); return m ? (SOCK_NAME[m[1]] || m[1]) : (/^U:/.test(e) ? 'UNO ' : '') + holeName(e); };
+function partWhere(id) {
+  const s = PARTS[id], h = holeName;
+  switch (s.type) {
+    case 'hc': return `四支腳插 ${s.row}${Math.min(...s.cols)}–${s.row}${Math.max(...s.cols)}，探頭朝後`;
+    case 'led': return `長腳 ${h(s.a)}、短腳 ${h(s.k)}`;
+    case 'res': case 'ldr': return `${h(s.a)} ↔ ${h(s.b)}`;
+    case 'buzzer': return `＋ ${h(s.p)}、－ ${h(s.n)}`;
+    case 'btn': return `跨溝槽：${h(s.pa1)}、${h(s.pa2)}／${h(s.pb1)}、${h(s.pb2)}`;
+    case 'pot': return `${h(s.a)}、${h(s.w)}（中間腳）、${h(s.b)}`;
+    default: return '放在麵包板旁邊';
+  }
+}
+function wiringTable(l) {
+  const { add, rem } = lessonDelta(l);
+  if (!add.length && !rem.length) return '<p class="note">接線和上一課一樣，不用改。 Same wiring as the previous lesson.</p>';
+  const rows = [];
+  for (const id of add) if (PARTS[id]) rows.push(`<tr><td>${esc(PART_NAME[id] || id)}</td><td>${esc(partWhere(id))}</td></tr>`);
+  for (const id of add) if (WIRES[id]) { const w = WIRES[id]; rows.push(`<tr><td><i class="sw" style="background:${SW[w.color] || '#888'}"></i>${w.bare ? '導線' : '杜邦線'}</td><td>${esc(endName(w.from))} → ${esc(endName(w.to))}</td></tr>`); }
+  for (const id of rem) rows.push(`<tr><td>拔掉 remove</td><td>${esc(WIRES[id] ? endName(WIRES[id].from) + ' → ' + endName(WIRES[id].to) : PART_NAME[id] || id)}</td></tr>`);
+  return `<table class="wtab"><tbody>${rows.join('')}</tbody></table>`;
+}
+function blankCode(l) {
+  const ls = LESSONS[l], code = CODE[ls.id] || '';
+  const pats = []; ls.steps.forEach(x => (x.code || []).forEach(p => pats.push(new RegExp(p))));
+  let n = 0;
+  const out = code.split('\n').map(ln => {
+    if (/^\s*(\/\/|#)/.test(ln) || !pats.some(p => p.test(ln))) return esc(ln);
+    n++; const ind = /^\s*/.exec(ln)[0], ci = ln.indexOf('//');
+    return `${ind}<mark>＿＿＿＿＿＿＿＿＿＿</mark>${ci >= 0 ? '   <span class="cm">' + esc(ln.slice(ci)) + '</span>' : ''}`;
+  });
+  return { html: out.join('\n'), n };
+}
+function unitOfLesson(id) { for (const u in UNIT_LESSONS) { const i = UNIT_LESSONS[u].findIndex(x => x.id === id); if (i >= 0) return { u, i, ls: UNIT_LESSONS[u][i] }; } return null; }
+function needChips(key) {
+  const list = (NEEDS[key] || []).map(unitOfLesson).filter(Boolean);
+  if (!list.length) return '';
+  return `<p class="needs"><b>需要先會 · BUILDS ON</b>${list.map(x => `<button type="button" class="chip" data-jump="${x.ls.id}">${esc(x.ls.id)} ${esc(x.ls.t)}</button>`).join('<span>＋</span>')}</p>`;
+}
+function jumpTo(id) {
+  const x = unitOfLesson(id); if (!x) return;
+  if (mode === 'run') setMode('build');
+  if (x.u !== UNIT) setUnit(x.u);
+  go(x.i, 0, true); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) jumpTo(b.dataset.jump); });
+function renderBrief() {
+  const ls = LESSONS[L], tier = tierOf(L), id = ls.id;
+  if (tier === 2 && !hintLv[id]) hintLv[id] = 1;          // a guided practice starts with its wiring table
+  const lv = hintLv[id] || 0, bc = blankCode(L);
+  const { add } = lessonDelta(L);
+  const newParts = add.filter(x => PARTS[x]).map(x => PART_NAME[x] || x);
+  let h = `<p class="tier t${tier}">${TIER_NAME[tier][0]}<small>${TIER_NAME[tier][1]}</small></p>
+    <h2>${esc(ls.t)}<span>${esc(ls.te)}</span></h2>
+    ${needChips(id)}
+    ${newParts.length ? `<ul class="parts">${newParts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    <p class="note">${tier === 3 ? '這一題不給步驟：用「需要先會」的那幾課，自己接線、自己寫程式。卡住了再依序打開提示。' : '接線表在下面，程式有幾行要自己填。卡住了再打開提示。'}<br>${tier === 3 ? 'No steps here: combine the lessons above, wire it and write it yourself. Open the hints in order only when stuck.' : 'The wiring table is below and a few lines of code are yours to fill in. Open the hints only when stuck.'}</p>`;
+  if (lv >= 1) h += `<div class="hintbox"><b>提示 1 · 接線表 WIRING</b>${wiringTable(L)}</div>`;
+  if (tier === 2 && bc.n) h += `<div class="snip fill"><b>程式填空 · ${esc(id)}.ino · 填 ${bc.n} 行</b><pre>${bc.html}</pre></div>`;
+  h += '<div class="hints">';
+  if (lv < 1) h += '<button type="button" class="btn" data-hint="1">提示 1：接線表 Wiring table</button>';
+  h += `<button type="button" class="btn" data-hint="2"${lv < 1 ? ' disabled' : ''}>提示 2：一步一步接線 Step by step</button>`;
+  h += `<button type="button" class="btn" data-hint="3"${lv < 1 ? ' disabled' : ''}>提示 3：完整程式並執行 Full code, and run</button></div>`;
+  $('#brief').innerHTML = h;
+}
+$('#brief').addEventListener('click', e => {
+  const b = e.target.closest('[data-hint]'); if (!b || b.disabled) return;
+  const id = LESSONS[L].id, n = +b.dataset.hint;
+  hintLv[id] = Math.max(hintLv[id] || 0, n);
+  if (n === 1) renderBrief(); else if (n === 2) go(L, 0, true); else setMode('run');
+});
+$('#toBrief').addEventListener('click', () => { hintLv[LESSONS[L].id] = 1; go(L, 0, false); });
 
 /* ---------- mode ---------- */
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.view)));
@@ -4471,6 +4609,7 @@ function setMode(m) {
   if (m === 'run') {
     initAudio();
     const steps = LESSONS[L].steps;
+    if (tierOf(L) >= 2) hintLv[LESSONS[L].id] = 3;
     if (!steps[SI].run) { SI = steps.length - 1; while (SI > 0 && !steps[SI].run) SI--; if (!steps[SI].run) SI = steps.length - 1; }
     go(L, SI, false);
     stepMarks();
@@ -4515,7 +4654,7 @@ function upload(code) {
   }
   R.serLines = []; R.serPend = ''; R.serDirty = true;
   const circ = makeCircuit();
-  R.hw = new Circuit.HW(circ, { usb: stateAt(L, SI).usb, onSerial: serialOut, distance: () => (R.noObs ? null : R.dist), battery: () => R.batOn, light: () => (CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light), knob: () => R.knob, enaJumper: () => !stateAt(L, SI).enaOff });
+  R.hw = new Circuit.HW(circ, { usb: stateAt(L, curS()).usb, onSerial: serialOut, distance: () => (R.noObs ? null : R.dist), battery: () => R.batOn, light: () => (CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light), knob: () => R.knob, enaJumper: () => !stateAt(L, curS()).enaOff });
   R.m = new Interp.Machine(prog, R.hw);
   R.vPrev = 0; R.lastLine = 0;
   for (const p of circ.parts) if (p.type === 'servo') R.hw.servo[p.id].angle = R.hw.servo[p.id].target = 0;
@@ -4618,7 +4757,7 @@ $('#impB').addEventListener('click', () => { const id = ckey(); delete edits[id]
 function setDist(d, quiet) { R.dist = Math.max(2, Math.min(100, d)); $('#dist').value = R.dist; $('#dv').textContent = R.dist.toFixed(1) + ' cm'; placeObstacle(); }
 $('#dist').addEventListener('input', e => { if (R.noObs) toggleObs(); setDist(+e.target.value); });
 $('#handB').addEventListener('click', () => { if (R.noObs) toggleObs(); setDist(3); });
-function toggleObs() { R.noObs = !R.noObs; $('#noObs').setAttribute('aria-pressed', String(R.noObs)); $('#noObs').textContent = R.noObs ? '放回擋板 Put back' : '移走擋板 Remove'; S3.obstacle.visible = !R.noObs && built.has('us') && stateAt(L, SI).usb; }
+function toggleObs() { R.noObs = !R.noObs; $('#noObs').setAttribute('aria-pressed', String(R.noObs)); $('#noObs').textContent = R.noObs ? '放回擋板 Put back' : '移走擋板 Remove'; S3.obstacle.visible = !R.noObs && built.has('us') && stateAt(L, curS()).usb; }
 $('#noObs').addEventListener('click', toggleObs);
 $('#batB').addEventListener('change', e => { R.batOn = e.target.checked; const b = built.get('bat'); if (b) b.obj.knob.position.x = R.batOn ? -34.5 : -31.5; });
 const bb = $('#btnB');
@@ -4885,7 +5024,7 @@ document.addEventListener('click', e => {
   openModal('範例影片 · ' + b.dataset.t, `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0" title="${esc(b.dataset.t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><p class="note"><a href="https://youtu.be/${encodeURIComponent(b.dataset.yt)}" target="_blank" rel="noopener">在 YouTube 開啟 Open on YouTube ↗</a></p>`);
 });
 // #U5-5-2-3 = unit 5, lesson 5-2, step 3 ; #C7-1 = challenge C7-1
-function hashFor(l = L, s = SI) { return `${UNIT}-${LESSONS[l].id}-${s + 1}`; }
+function hashFor(l = L, s = SI) { return `${UNIT}-${LESSONS[l].id}` + (BR && l === L ? '' : `-${s + 1}`); }
 function linkFor(h) { return location.origin + location.pathname + '#' + h; }
 function setHash() { try { history.replaceState(null, '', '#' + (CH ? CH.id : hashFor())); } catch (e) {} }
 function fromHash() {
@@ -4895,8 +5034,11 @@ function fromHash() {
   m = /^(U\d)(?:-(\d-\d))?(?:-(\d+))?$/i.exec(h);
   if (m && UNIT_LESSONS[m[1].toUpperCase()]) {
     const u = m[1].toUpperCase(), ls = UNIT_LESSONS[u];
-    const l = Math.max(0, m[2] ? ls.findIndex(x => x.id === m[2]) : 0);
+    let l = m[2] ? ls.findIndex(x => x.id === m[2]) : 0;
+    if (l < 0 && OLD_ID[m[2]]) l = ls.findIndex(x => x.id === OLD_ID[m[2]]);     // links made before the lessons were renumbered
+    l = Math.max(0, l);
     const st = m[3] ? Math.min(ls[l].steps.length, Math.max(1, +m[3])) - 1 : 0;
+    if (m[3] && TIER[ls[l].id]) hintLv[ls[l].id] = Math.max(2, hintLv[ls[l].id] || 0);   // a link to a step opens the steps
     return { u, l, s: st };
   }
   return null;
@@ -4935,6 +5077,7 @@ function renderChallenges() {
     <header><b>${esc(c.id)}</b><span class="lv" aria-label="難度 ${c.lv}">${'★'.repeat(c.lv)}${'☆'.repeat(3 - c.lv)}</span></header>
     <h3>${esc(c.t)}<small>${esc(c.te)}</small></h3>
     <ul class="parts">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+    ${needChips(c.id)}
     <p class="cc"><b>新觀念 · NEW</b>${esc(c.concept)}</p>
     <p>${esc(c.d)}<span class="e">${esc(c.de)}</span></p>
     <p class="hint"><b>提示 · HINT</b>${esc(c.hint)}<span class="e">${esc(c.hinte)}</span></p>
@@ -4989,7 +5132,7 @@ function frame(now) {
       R.motV += (tgt - R.motV) * (1 - Math.exp(-dtv / .12));
       const mot = built.get('mot');
       if (mot) mot.obj.wheel.rotation.z -= R.motV * 200 / 60 * 2 * Math.PI * dtv;
-      if (R.car && stateAt(L, SI).car && !R.noObs && !R.dragObs) setDist(R.dist - R.motV * 200 / 60 * 20.4 * .55 * dtv, true);
+      if (R.car && stateAt(L, curS()).car && !R.noObs && !R.dragObs) setDist(R.dist - R.motV * 200 / 60 * 20.4 * .55 * dtv, true);
     }
     setBuzz(Object.keys(out).some(k => out[k].on && built.get(k) && built.get(k).spec.type === 'buzzer'));
     R.vPrev = vt1;
@@ -5015,9 +5158,9 @@ const SECT = {
   U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
     p2: ['只需要 UNO R4 WiFi 和一條 USB-C 傳輸線。', 'Only the UNO R4 WiFi and a USB-C cable.'] },
   U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
-    p2: ['3-4（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 3-4 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
+    p2: ['2-4（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 2-4 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
   U3: { h1: ['01 · Lessons', '按鈕單元'], p1: ['一顆按鈕和上拉電阻：沒按是 1、按下是 0。這個反過來的邏輯，是伺服單元的基礎。', 'One button and a pull-up: 1 when released, 0 when pressed. That inverted logic underpins the servo unit.'],
-    p2: ['按鈕跨在溝槽上，23 欄接地、25 欄接 D2。', 'The button straddles the groove: column 23 to ground, column 25 to D2.'] },
+    p2: ['按鈕跨在溝槽上，8 欄接地、6 欄接 D2。', 'The button straddles the groove: column 8 to ground, column 6 to D2.'] },
   U4: { h1: ['01 · Lessons', '伺服馬達單元'], p1: ['SG90 轉到指定角度，再加上按鈕：按下轉動、按一下加 10°，最後組成有倒數、LED 和蜂鳴器的出入閘門。', 'Point the SG90 at an angle, then add a button: press to turn, press to add 10°, and finally an entry gate with a countdown, an LED and a buzzer.'],
     p2: ['4-4 接完的樣子。伺服 D3、按鈕 D2、LED D7、蜂鳴器 D8。', 'The finished 4-4. Servo D3, button D2, LED D7, buzzer D8.'] },
   U7: { h1: ['01 · Lessons', '光敏電阻＋可變電阻單元'], p1: ['兩個「類比」零件：光敏電阻感光、可變電阻當旋鈕，用 analogRead 讀到 0～1023 之間的數字，再拿去控制 LED 和伺服。跳恐龍就在這個單元的延伸挑戰。', 'Two analog parts: a photoresistor that senses light and a potentiometer as a knob. analogRead gives 0–1023, which then drives the LED and the servo. The dinosaur jumper is among this unit’s challenges.'],
@@ -5029,40 +5172,40 @@ const SECT = {
 };
 const WT = {
   U7: [
-    ['光敏電阻 LDR', '兩腳', 'e24 / f24', 'j24 → ＋ 軌', 'red'], ['10kΩ 電阻', '—', 'c24 – c28', 'e28 → － 軌', 'blue'], ['', '中間點', '第 24 欄', 'b24 → A0', 'white'],
-    ['可變電阻 pot', '兩端', 'f10 / f14', 'j10 → － 軌，j14 → ＋ 軌', 'red'], ['', '中間腳 wiper', 'f12', 'j12 → A1', 'yellow'],
-    ['LED', '長腳 ＋', 'c4', 'b4 → D7，220Ω e5–f5 → － 軌', 'purple'], ['SG90', '訊號 / 紅 / 咖啡', '—', 'D3 / ＋ 軌 / － 軌', 'orange'],
+    ['光敏電阻 LDR', '兩腳', 'e7 / f7', 'j7 → ＋ 軌', 'red'], ['10kΩ 電阻', '—', 'c7 – c3', 'e3 → － 軌', 'blue'], ['', '中間點', '第 7 欄', 'b7 → A0', 'white'],
+    ['可變電阻 pot', '兩端', 'f21 / f17', 'j21 → － 軌，j17 → ＋ 軌', 'red'], ['', '中間腳 wiper', 'f19', 'j19 → A1', 'yellow'],
+    ['LED', '長腳 ＋', 'c27', 'b27 → D7，220Ω e26–f26 → － 軌', 'purple'], ['SG90', '訊號 / 紅 / 咖啡', '—', 'D3 / ＋ 軌 / － 軌', 'orange'],
     ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
   ],
   U1: [['UNO R4 WiFi', 'USB-C', '—', '電腦 computer', 'grey']],
   U2: [
-    ['紅 LED red', '長腳 ＋ / 短腳 －', 'a5 / － 軌', 'b5 → D8', 'red'], ['綠 LED green', '長腳 ＋ / 短腳 －', 'a10 / － 軌', 'b10 → D7', 'green'], ['黃 LED yellow', '長腳 ＋ / 短腳 －', 'a15 / － 軌', 'b15 → D6', 'yellow'],
-    ['220Ω 電阻', '—', '－ 軌 → d20', 'e20 → GND', 'blue'], ['有源蜂鳴器 buzzer', '＋ / －', 'e23 / f23', 'b23 → D9，j23 → GND', 'orange'],
-    ['3-1 只用', '5V', 'e5', '跳線 b5–b10、c10–c15', 'red'],
+    ['紅 LED red', '長腳 ＋ / 短腳 －', 'a26 / － 軌', 'b26 → D8', 'red'], ['綠 LED green', '長腳 ＋ / 短腳 －', 'a21 / － 軌', 'b21 → D7', 'green'], ['黃 LED yellow', '長腳 ＋ / 短腳 －', 'a16 / － 軌', 'b16 → D6', 'yellow'],
+    ['220Ω 電阻', '—', '－ 軌 → d11', 'e11 → GND', 'blue'], ['有源蜂鳴器 buzzer', '＋ / －', 'e8 / f8', 'b8 → D9，j8 → GND', 'orange'],
+    ['2-1 只用', '5V', 'e26', '跳線 b26–b21、c21–c16', 'red'],
   ],
-  U3: [['按鈕 button', '23 欄', 'e23 / f23', 'j23 → － 軌 → GND', 'blue'], ['', '25 欄', 'e25 / f25', 'j25 → D2', 'green'], ['UNO R4 WiFi', 'GND', '—', '－ 軌', 'blue']],
+  U3: [['按鈕 button', '8 欄', 'e8 / f8', 'j8 → － 軌 → GND', 'blue'], ['', '6 欄', 'e6 / f6', 'j6 → D2', 'green'], ['UNO R4 WiFi', 'GND', '—', '－ 軌', 'blue']],
   U4: [
     ['SG90', '訊號 signal', '—', 'D3', 'orange'], ['', '紅 5V / 咖啡 GND', '—', '＋ 軌 / － 軌', 'red'],
-    ['按鈕 button', '23 / 25 欄', 'e23 f23 / e25 f25', 'j23 → － 軌，j25 → D2', 'green'],
-    ['LED', '長腳 ＋', 'c4', 'b4 → D7，220Ω e5–f5，j5 → － 軌', 'purple'], ['有源蜂鳴器 buzzer', '＋ / －', 'e9 / f9', 'b9 → D8，j9 → － 軌', 'pink'],
+    ['按鈕 button', '23 / 6 欄', 'e8 f8 / e6 f6', 'j8 → － 軌，j6 → D2', 'green'],
+    ['LED', '長腳 ＋', 'c27', 'b27 → D7，220Ω e26–f26，j26 → － 軌', 'purple'], ['有源蜂鳴器 buzzer', '＋ / －', 'e22 / f22', 'b22 → D8，j22 → － 軌', 'pink'],
     ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
   ],
   U5: [
-    ['HC-SR04', 'VCC', 'a18', 'e18 → ＋ 軌', 'red'], ['', 'Trig', 'a17', 'd17 → D10', 'green'], ['', 'Echo', 'a16', 'd16 → D9', 'yellow'], ['', 'GND', 'a15', 'e15 → － 軌', 'blue'],
-    ['有源蜂鳴器 buzzer', '＋', 'e9', 'b9 → D8', 'pink'], ['', '－', 'f9', 'j9 → － 軌', 'blue'],
-    ['LED', '長腳 ＋', 'c4', 'b4 → D7', 'purple'], ['', '短腳 －', 'c5', '220Ω e5–f5，j5 → － 軌', 'blue'],
+    ['HC-SR04', 'VCC', 'a13', 'e13 → ＋ 軌', 'red'], ['', 'Trig', 'a14', 'd14 → D10', 'green'], ['', 'Echo', 'a15', 'd15 → D9', 'yellow'], ['', 'GND', 'a16', 'e16 → － 軌', 'blue'],
+    ['有源蜂鳴器 buzzer', '＋', 'e22', 'b22 → D8', 'pink'], ['', '－', 'f22', 'j22 → － 軌', 'blue'],
+    ['LED', '長腳 ＋', 'c27', 'b27 → D7', 'purple'], ['', '短腳 －', 'c26', '220Ω e26–f26，j26 → － 軌', 'blue'],
     ['SG90', '橘 signal', '—', 'D3', 'orange'], ['', '紅 5V', '—', '＋ 軌', 'red'], ['', '咖啡 GND', '—', '－ 軌', 'brown'],
     ['UNO R4 WiFi', '5V', '—', '＋ 軌', 'red'], ['', 'GND', '—', '－ 軌', 'blue'],
   ],
   U6: [
     ['L298N', 'ENA', '跳帽拔掉', 'D11', 'orange'], ['', 'IN1', '—', 'D6', 'white'], ['', 'IN2', '—', 'D5', 'grey'],
     ['', 'OUT1 / OUT2', '—', 'TT 馬達紅 / 黑', 'red'], ['', '+12V', '—', '電池紅線', 'red'], ['', 'GND', '—', '電池黑線＋－ 軌（共地）', 'blue'],
-    ['HC-SR04', 'VCC / GND', 'a18 / a15', 'e18 → ＋ 軌、e15 → － 軌', 'red'], ['', 'Trig / Echo', 'a17 / a16', 'D10 / D9', 'green'],
-    ['LED', '長腳 ＋', 'c4', 'b4 → D7，220Ω e5–f5 → － 軌', 'purple'], ['有源蜂鳴器 buzzer', '＋ / －', 'e9 / f9', 'b9 → D8，j9 → － 軌', 'pink'],
+    ['HC-SR04', 'VCC / GND', 'a13 / a16', 'e13 → ＋ 軌、e16 → － 軌', 'red'], ['', 'Trig / Echo', 'a14 / a15', 'D10 / D9', 'green'],
+    ['LED', '長腳 ＋', 'c27', 'b27 → D7，220Ω e26–f26 → － 軌', 'purple'], ['有源蜂鳴器 buzzer', '＋ / －', 'e22 / f22', 'b22 → D8，j22 → － 軌', 'pink'],
     ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
   ],
 };
-const SW = { red: '#d8281f', green: '#1d9b45', yellow: '#f1c21b', blue: '#2457d6', pink: '#f25aa7', purple: '#7e4cc4', orange: '#f08a1c', brown: '#6e3d1e', white: '#eeeeee', grey: '#8a8a8a' };
+const SW = { black: '#1c1c1c', red: '#d8281f', green: '#1d9b45', yellow: '#f1c21b', blue: '#2457d6', pink: '#f25aa7', purple: '#7e4cc4', orange: '#f08a1c', brown: '#6e3d1e', white: '#eeeeee', grey: '#8a8a8a' };
 function renderUnits() {
   $('#units').innerHTML = UNITS.map(u => `<li><button type="button" data-u="${u.id}" ${u.soon ? 'disabled' : `aria-pressed="${u.id === UNIT}"`}><b>${u.id}</b>${esc(u.t)}${u.soon ? '<small>製作中 soon</small>' : ''}</button></li>`).join('');
 }
@@ -5070,7 +5213,7 @@ function renderSections() {
   const S = SECT[UNIT];
   $('#sh1').innerHTML = `<h2><small>${S.h1[0]}</small>${esc(S.h1[1])}</h2><div class="prose"><p>${esc(S.p1[0])}</p><p class="e">${esc(S.p1[1])}</p></div>`;
   $('#sh2').innerHTML = `<h2><small>02 · Wiring</small>接線表</h2><div class="prose"><p>${esc(S.p2[0])}</p><p class="e">${esc(S.p2[1])}</p></div>`;
-  $('#lessonList').innerHTML = LESSONS.map((ls, i) => `<li><button type="button" data-l="${i}"><span class="n">${ls.id}<small>${esc(ls.tag)}${ls.pts ? ' ' + esc(ls.pts) : ''}</small></span><span class="t">${esc(ls.t)}<small>${esc(ls.te)}</small></span><span class="r">${esc(ls.goal)}<small>${esc(ls.goale)}</small></span></button></li>`).join('');
+  $('#lessonList').innerHTML = LESSONS.map((ls, i) => `<li><button type="button" data-l="${i}"><span class="n">${ls.id}<small>${esc(TIER_NAME[TIER[ls.id] || 1][0])}</small></span><span class="t">${esc(ls.t)}<small>${esc(ls.te)}</small></span><span class="r">${esc(ls.goal)}<small>${esc(ls.goale)}</small></span></button></li>`).join('');
   $('#wt').innerHTML = WT[UNIT].map(r => `<tr><td>${esc(r[0])}</td><td class="p">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td><i class="sw" style="background:${SW[r[4]]}"></i>${r[4]}</td></tr>`).join('');
   cIdx = 0; renderCodeTabs();
   $('#sonar').hidden = !(UNIT === 'U5' || UNIT === 'U6'); $('#driver').hidden = UNIT !== 'U6';
@@ -5112,11 +5255,11 @@ const TRY = {
   '1-1': [['把 println 改成 print，看三行擠在一起。', 'Change println to print and see the lines run together.'], ['拖動 delay(1000)。', 'Drag delay(1000).'], ['打開「時間」，比較每一行相差幾毫秒。', 'Turn on Time and compare the gaps.']],
   '1-2': [['看「變數」裡的 count。', 'Watch count under Variables.'], ['把 count + 1 改成 count + 2。', 'Change count + 1 to count + 2.'], ['把 int count 搬進 loop 裡，會發生什麼？', 'Move int count inside loop: what happens?']],
   '1-3': [['等它倒數過 0。', 'Wait past 0.'], ['下一步換成有 if 的版本。', 'The next step brings in if.'], ['把 10 拖成 3，比較快倒數完。', 'Drag 10 to 3 for a quicker finish.']],
-  '3-1': [['看三顆燈的亮度：紅色最亮。', 'Compare brightness: red is brightest.'], ['回到組裝第 3 步，看兩條跳線怎麼把三顆接到 5V。', 'Back to build step 3 to see how the links reach 5V.'], ['勾掉「訊號發光」，比較實際的樣子。', 'Untick “light the wires” for the plain view.']],
-  '3-2': [['把兩個 100 拖成 500。', 'Drag both 100s to 500.'], ['把 delay 拖到 10，眼睛還看得出閃嗎？', 'Drag delay to 10: can you still see it blink?'], ['用「逐行」，看 HIGH、LOW 時紅線發光。', 'Step through and watch the red wire light on HIGH.']],
-  '3-3': [['用 1/10 慢動作看兩顆輪流。', 'At 1/10, watch them take turns.'], ['讓兩顆同時亮、同時暗。', 'Make both go on and off together.'], ['截圖上傳 Classroom +1。', 'Screenshot to Classroom for +1.']],
-  '3-4': [['拖動 3000、1000 改秒數。', 'Drag 3000 and 1000.'], ['讓黃燈閃三下。', 'Make the yellow blink three times.'], ['+3：最後一步加上蜂鳴器。', 'For +3, the last step adds the buzzer.']],
-  '4-0': [['先猜沒按時印什麼，再按住按鈕。', 'Guess the reading, then hold the button.'], ['把 INPUT_PULLUP 改成 INPUT：數字亂跳。', 'Change INPUT_PULLUP to INPUT: the reading jumps about.'], ['看「腳位」的 D2：PULLUP。', 'See D2 under Pins: PULLUP.']],
+  '2-1': [['看三顆燈的亮度：紅色最亮。', 'Compare brightness: red is brightest.'], ['回到組裝第 3 步，看兩條跳線怎麼把三顆接到 5V。', 'Back to build step 3 to see how the links reach 5V.'], ['勾掉「訊號發光」，比較實際的樣子。', 'Untick “light the wires” for the plain view.']],
+  '2-2': [['把兩個 100 拖成 500。', 'Drag both 100s to 500.'], ['把 delay 拖到 10，眼睛還看得出閃嗎？', 'Drag delay to 10: can you still see it blink?'], ['用「逐行」，看 HIGH、LOW 時紅線發光。', 'Step through and watch the red wire light on HIGH.']],
+  '2-3': [['用 1/10 慢動作看兩顆輪流。', 'At 1/10, watch them take turns.'], ['讓兩顆同時亮、同時暗。', 'Make both go on and off together.'], ['截圖上傳 Classroom +1。', 'Screenshot to Classroom for +1.']],
+  '2-4': [['拖動 3000、1000 改秒數。', 'Drag 3000 and 1000.'], ['讓黃燈閃三下。', 'Make the yellow blink three times.'], ['+3：最後一步加上蜂鳴器。', 'For +3, the last step adds the buzzer.']],
+  '3-1': [['先猜沒按時印什麼，再按住按鈕。', 'Guess the reading, then hold the button.'], ['把 INPUT_PULLUP 改成 INPUT：數字亂跳。', 'Change INPUT_PULLUP to INPUT: the reading jumps about.'], ['看「腳位」的 D2：PULLUP。', 'See D2 under Pins: PULLUP.']],
   '4-1': [['把 180 拖成 120。', 'Drag 180 to 120.'], ['把 delay(1000) 改短，伺服來得及轉到嗎？', 'Shorten delay(1000): does the servo get there in time?'], ['看「腳位」的 D3：SERVO 和角度。', 'See D3 under Pins: SERVO and the angle.']],
   '4-2': [['按住、放開按鈕。', 'Hold and release.'], ['把 90 拖成 180。', 'Drag 90 to 180.'], ['把 == LOW 改成 == HIGH，邏輯反過來。', 'Change == LOW to == HIGH to invert it.']],
   '4-3': [['一直按到超過 180。', 'Keep pressing past 180.'], ['打開到 170 回 0 的那一行。', 'Uncomment the wrap-around line.'], ['把 delay(100) 改大，按住時加得比較慢。', 'Raise delay(100) for slower steps.']],
