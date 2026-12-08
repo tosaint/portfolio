@@ -59,7 +59,9 @@ projects/compose/       work page: 一音一課 One Note at a Time, learning to 
                        tool that adds 4 and 7 between thirds), Level 7 seventh chords and chord colour (all seven chords,
                        a seventh switch, all/none sevenths, end on 2–5–1), Level 8 your own piece (six-step wizard, question
                        and answer, title/author, share link with #t= and #a= opens on a title card, MIDI download with
-                       melody and chord tracks).
+                       melody and chord tracks). Workbench 🎤 哼一句: hum over a one-bar count-in (or upload a single-voice
+                       recording); YIN pitch tracking, note splitting, best-fit major key and tuning, half-beat rhythm,
+                       written in 1 = C. All in the browser, no upload.
                        [text] in the notation writes a label above that bar. Scores stay in the viewer's browser; share links carry the notation in the URL hash
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
