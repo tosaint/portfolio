@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arduino 3D 零件庫 · Shared parts</title>
+<meta name="robots" content="noindex">
+<style>
+  html, body { margin: 0; height: 100%; background: #ebe4d6; font: 13px/1.6 "Noto Sans TC", system-ui, sans-serif; color: #2b2a27; }
+  #stage { position: fixed; inset: 0; } #stage canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .note { position: fixed; left: 12px; top: 12px; background: rgba(250,249,245,.94); border: 1px solid #c9c5ba; padding: 8px 12px; max-width: 360px; }
+  .note b { font: 500 15px "Noto Serif TC", serif; letter-spacing: .06em; }
+  .lb { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); font: 500 11px "IBM Plex Mono", monospace; padding: 3px 6px; background: #2b2a27; color: #fff; white-space: nowrap; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div class="note"><b>Arduino 3D 零件庫</b><br>projects/shared/arduino/ 的所有零件。拖曳旋轉、滾輪縮放、右鍵平移。<br>Every part in the shared library. Drag to turn, scroll to zoom.</div>
+<div id="labels"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="parts3d.js"></script>
+<script>
+// The minimum a page needs: init, build parts, render every frame.
+const S = Scene3D.init(document.getElementById('cv'), document.getElementById('stage'), { lab: false });
+const B = S.build, add = o => { S.partsGroup.add(o.group); return o; };
+const items = [
+  ['HC-SR04', Object.assign(add(B.hc({ cols: [16, 15, 14, 13], row: 'a', face: -1 })), { top: new THREE.Vector3(colX(14.5), 32, rowZ('a')) })],
+  ['LED', add(B.led({ a: 'c27', k: 'c26', color: 'red' }))],
+  ['220Ω', add(B.res({ a: 'e26', b: 'f26', ohm: 220 }))],
+  ['有源蜂鳴器', add(B.buzzer({ p: 'e22', n: 'f22' }))],
+  ['按鈕', add(B.btn({ pa1: 'e8', pa2: 'f8', pb1: 'e6', pb2: 'f6' }))],
+  ['光敏電阻', add(B.ldr({ a: 'e4', b: 'f4' }))],
+  ['可變電阻', add(B.pot({ a: 'h21', w: 'h19', b: 'h17' }))],
+  ['SG90', add(B.servo({ x: 128, z: -38, cx: 130, cz: 14 }))],
+  ['L298N', add(B.drv({ x: 122, z: 70, rot: -Math.PI / 2 }))],
+  ['TT 馬達', add(B.mot({ x: 196, z: 10, rot: 0 }))],
+  ['18650 電池盒', add(B.bat({ x: 40, z: 90, rot: 0 }))],
+];
+const w = add(B.wire({ from: 'U:D10', to: 'd14', color: 'green', lift: 6 }, {}));
+items.push(['杜邦線', w]);
+items.push(['UNO R4 WiFi', { top: new THREE.Vector3(-47, 30, 0) }], ['麵包板', { top: new THREE.Vector3(40, 14, 30) }]);
+const L = document.getElementById('labels');
+const els = items.map(([t]) => { const d = document.createElement('div'); d.className = 'lb'; d.textContent = t; L.appendChild(d); return d; });
+S.focus(new THREE.Vector3(50, 10, 10), 520, .2, .85);
+let last = performance.now();
+(function frame(now) {
+  S.render(Math.min(.1, (now - last) / 1000)); last = now;
+  items.forEach(([, o], i) => { const p = S.project(o.top || o.mid || new THREE.Vector3(o.cx || 0, 30, 0)); els[i].style.transform = `translate(${p.x}px, ${p.y - 8}px) translate(-50%, -100%)`; els[i].style.display = p.vis ? '' : 'none'; });
+  requestAnimationFrame(frame);
+})(last);
+addEventListener('resize', () => S.resize());
+</script>
+</body>
+</html>
