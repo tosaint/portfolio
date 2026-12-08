@@ -696,7 +696,10 @@ function buildL298N(spec) {
   sk('OUT1', outA[0].lp, [-1, 0, 0]); sk('OUT2', outA[1].lp, [-1, 0, 0]); sk('OUT3', outB[0].lp, [1, 0, 0]); sk('OUT4', outB[1].lp, [1, 0, 0]);
   sk('V12', pw[0].lp, [0, 0, 1]); sk('GND', pw[1].lp, [0, 0, 1]); sk('V5', pw[2].lp, [0, 0, 1]);
   ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB'].forEach((n, i) => sk(n, [3 + i * P, yt + 2.5, 17.6], [0, 1, 0]));
-  return { group: g, sockets, jumperA: jA, jumperB: jB, pled, top: T.p(0, 34, 0) };
+  // named places on the board, for labels: { x, y, z } in world coordinates
+  const spot = (x, y, z) => { const w = T.p(x, y, z); return { x: w.x, y: w.y, z: w.z }; };
+  const spots = { chip: spot(0, yt + 16, -6), sink: spot(0, yt + 30, -15), reg: spot(0, yt + 2.5, 3.2), led: spot(-4.5, yt + 1, 9.4), jumper: spot(3, yt + 9, 17.6 - P / 2), cap: spot(-11.5, yt + 9, 4.5) };
+  return { group: g, sockets, spots, jumperA: jA, jumperB: jB, pled, top: T.p(0, 34, 0) };
 }
 function wheelTexture() {
   return canvasTex(512, 512, (c) => {

@@ -135,8 +135,8 @@ function stepMarks() {
   const list = [];
   if (mode === 'build') {
     for (const h of st.mk || []) {
-      const sm = /^P:(\w+)\.(\w+)$/.exec(h), so = sm && built.get(sm[1]) && built.get(sm[1]).obj.sockets && built.get(sm[1]).obj.sockets[sm[2]];
-      if (sm) { if (so) { S3.marker(V(so.x, so.y, so.z)); list.push({ p: V(so.x, so.y + 2, so.z), text: (st.lab && st.lab[h]) || sm[2], u: true, o: 12 + list.length * 24 }); } continue; }
+      const sm = /^([PS]):(\w+)\.(\w+)$/.exec(h), sb = sm && built.get(sm[2]), sg = sb && (sm[1] === 'P' ? sb.obj.sockets : sb.obj.spots), so = sg && sg[sm[3]];
+      if (sm) { if (so) { S3.marker(V(so.x, so.y, so.z)); list.push({ p: V(so.x, so.y + 2, so.z), text: (st.lab && st.lab[h]) || sm[3], u: true, o: 12 + list.length * 24 }); } continue; }
       const hp = holePos(h); if (!hp) continue;
       S3.marker(V(hp.x, hp.y, hp.z));
       const t = (st.lab && st.lab[h]) || holeName(h);
@@ -215,6 +215,7 @@ function renderBuild() {
   $('#sd').innerHTML = `${esc(st.d)}<span class="e">${esc(st.de)}</span>`;
   $('#stb').hidden = !st.tb;
   $('#stb').innerHTML = st.tb ? `<table><thead><tr>${st.tb.h.map(x => `<th>${mdc(x)}</th>`).join('')}</tr></thead><tbody>${st.tb.r.map(r => `<tr>${r.map(x => `<td>${mdc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${st.tb.cap ? `<p>${mdc(st.tb.cap[0])}<small>${mdc(st.tb.cap[1])}</small></p>` : ''}` : '';
+  $('#swg').hidden = !st.wg; if (st.wg) WIDGETS[st.wg]($('#swg')); else $('#swg').innerHTML = '';
   $('#slink').hidden = !st.link;
   $('#slink').innerHTML = st.link ? `<a class="btn" href="${esc(st.link[0])}" target="_blank" rel="noopener">${esc(st.link[1])} ↗<small>${esc(st.link[2])}</small></a>` : '';
   $('#runCta').textContent = ls.id === '6-0' ? '▶ 打開電池，看它轉 Switch on and watch' : '▶ 執行這支程式 Run it';
@@ -316,6 +317,59 @@ $('#predict').addEventListener('click', e => {
   else if (b.dataset.again) { pred[k] = { pick: null, shown: false }; }
   renderPredict();
 });
+
+/* ---------- 步驟卡裡的小圖：H 橋、接線總覽、L293D 腳位 ---------- */
+const hb = { ena: 1, in1: 0, in2: 1 };
+const WIDGETS = {
+  hbridge(el) {
+    const draw = () => {
+      const L = hb.ena ? (hb.in1 ? 'hi' : 'lo') : 'off', Rr = hb.ena ? (hb.in2 ? 'hi' : 'lo') : 'off';
+      const run = hb.ena && hb.in1 !== hb.in2, fwd = run && hb.in2;      // 6-1：IN1 LOW、IN2 HIGH ＝ 正轉
+      const sw = (x, y, closed, live, name) => `<g class="${live ? 'live' : ''}"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 14}"/><line x1="${x}" y1="${y + 14}" x2="${closed ? x : x + 16}" y2="${y + 44}"/><line x1="${x}" y1="${y + 44}" x2="${x}" y2="${y + 58}"/><circle cx="${x}" cy="${y + 14}" r="2.5"/><circle cx="${x}" cy="${y + 44}" r="2.5"/><text x="${x - 12}" y="${y + 33}" text-anchor="end">${name}</text><text x="${x - 12}" y="${y + 46}" text-anchor="end" class="s">${closed ? '接通' : '斷開'}</text></g>`;
+      const liveL = run, liveTop = side => run && (side === 'L' ? hb.in1 : hb.in2), liveBot = side => run && (side === 'L' ? !hb.in1 : !hb.in2);
+      el.innerHTML = `<svg viewBox="0 0 330 250" role="img" aria-label="H 橋示意圖">
+        <g class="${run ? 'live' : ''}"><line x1="60" y1="24" x2="270" y2="24"/><line x1="60" y1="226" x2="270" y2="226"/></g>
+        <text x="165" y="16" text-anchor="middle">＋ 電池 battery</text><text x="165" y="244" text-anchor="middle">GND</text>
+        ${sw(90, 24, L === 'hi', liveTop('L'), '左上')}${sw(90, 140, L === 'lo', liveBot('L'), '左下')}
+        ${sw(240, 24, Rr === 'hi', liveTop('R'), '右上')}${sw(240, 140, Rr === 'lo', liveBot('R'), '右下')}
+        <g class="${liveL ? 'live' : ''}"><line x1="90" y1="82" x2="90" y2="140"/><line x1="240" y1="82" x2="240" y2="140"/><line x1="90" y1="111" x2="141" y2="111"/><line x1="189" y1="111" x2="240" y2="111"/>
+        <circle cx="165" cy="111" r="24" class="m"/><text x="165" y="108" text-anchor="middle" class="mt">馬達</text><text x="165" y="122" text-anchor="middle" class="mt s">${run ? (fwd ? '正轉 ↻' : '反轉 ↺') : '停'}</text>
+        ${run ? `<path d="${fwd ? 'M214 100 l-14 0 m6 -5 l-6 5 l6 5' : 'M116 100 l14 0 m-6 -5 l6 5 l-6 5'}" class="ar"/>` : ''}</g>
+        <text x="90" y="100" text-anchor="end" dx="-6" class="s">OUT1</text><text x="240" y="100" dx="6" class="s">OUT2</text>
+      </svg>
+      <div class="two" style="grid-template-columns:repeat(3,1fr)">${[['ena', 'ENA'], ['in1', 'IN1'], ['in2', 'IN2']].map(([k, n]) => `<button type="button" class="btn${hb[k] ? ' pri' : ''}" data-hb="${k}">${n}<br>${hb[k] ? 'HIGH' : 'LOW'}</button>`).join('')}</div>
+      <p>${!hb.ena ? 'ENA 是 LOW：四個開關全部斷開，馬達不動。' : !run ? 'IN1、IN2 一樣：馬達兩端接到同一邊，沒有電壓差，不轉。' : fwd ? '右上＋左下接通：電流從 OUT2 流向 OUT1，正轉。' : '左上＋右下接通：電流從 OUT1 流向 OUT2，反轉。'}<small>${!hb.ena ? 'ENA LOW: all four switches open, the motor is still.' : !run ? 'IN1 and IN2 match: both motor ends sit on the same rail, no voltage, no turning.' : fwd ? 'Top-right and bottom-left closed: current runs OUT2 to OUT1, forward.' : 'Top-left and bottom-right closed: current runs OUT1 to OUT2, reverse.'}</small></p>`;
+    };
+    el.onclick = e => { const b = e.target.closest('[data-hb]'); if (b) { hb[b.dataset.hb] ^= 1; draw(); } };
+    draw();
+  },
+  wiring(el) {
+    el.onclick = null;
+    el.innerHTML = `<svg viewBox="0 0 330 230" role="img" aria-label="接線總覽">
+      <rect x="6" y="40" width="78" height="96" class="bx"/><text x="45" y="34" text-anchor="middle">Arduino</text>
+      <rect x="128" y="30" width="86" height="116" class="bx"/><text x="171" y="24" text-anchor="middle">L298N</text>
+      <rect x="128" y="184" width="86" height="38" class="bx"/><text x="171" y="207" text-anchor="middle">電池 battery</text>
+      <circle cx="292" cy="88" r="26" class="bx"/><text x="292" y="92" text-anchor="middle">馬達</text>
+      <g class="sig"><line x1="84" y1="56" x2="128" y2="56"/><line x1="84" y1="78" x2="128" y2="78"/><line x1="84" y1="100" x2="128" y2="100"/></g>
+      <text x="80" y="60" text-anchor="end" class="s">D11</text><text x="80" y="82" text-anchor="end" class="s">D6</text><text x="80" y="104" text-anchor="end" class="s">D5</text>
+      <text x="132" y="60" class="s">ENA</text><text x="132" y="82" class="s">IN1</text><text x="132" y="104" class="s">IN2</text>
+      <line x1="84" y1="126" x2="128" y2="126" class="gnd"/><text x="80" y="130" text-anchor="end" class="s">GND</text><text x="132" y="130" class="s">GND</text><text x="106" y="142" text-anchor="middle" class="s g">共地</text>
+      <g class="pw"><line x1="214" y1="74" x2="266" y2="80"/><line x1="214" y1="102" x2="266" y2="96"/><line x1="150" y1="184" x2="150" y2="146"/></g><line x1="192" y1="184" x2="192" y2="146" class="pw k"/>
+      <text x="210" y="70" text-anchor="end" class="s">OUT1</text><text x="210" y="108" text-anchor="end" class="s">OUT2</text>
+      <text x="146" y="166" text-anchor="end" class="s">紅 +12V</text><text x="196" y="166" class="s">黑 GND</text>
+    </svg><p>細線：訊號（3 條）　粗線：電力（4 條）　藍線：共地（1 條）<small>Thin: signals (3). Thick: power (4). Blue: common ground (1).</small></p>`;
+  },
+  l293d(el) {
+    el.onclick = null;
+    const Lp = [['1', 'EN1,2', 'D11'], ['2', 'IN1', 'D6'], ['3', 'OUT1', '馬達'], ['4', 'GND', 'GND'], ['5', 'GND', 'GND'], ['6', 'OUT2', '馬達'], ['7', 'IN2', 'D5'], ['8', 'VCC2', '電池＋']];
+    const Rp = [['16', 'VCC1', '5V'], ['15', 'IN4', ''], ['14', 'OUT4', ''], ['13', 'GND', 'GND'], ['12', 'GND', 'GND'], ['11', 'OUT3', ''], ['10', 'IN3', ''], ['9', 'EN3,4', '']];
+    const row = (p, i, left) => { const y = 34 + i * 24, on = !!p[2]; return `<g class="${on ? 'on' : 'off'}"><line x1="${left ? 76 : 238}" y1="${y}" x2="${left ? 92 : 254}" y2="${y}"/><text x="${left ? 98 : 232}" y="${y + 4}" ${left ? '' : 'text-anchor="end"'} class="s">${p[0]} ${p[1]}</text>${on ? `<text x="${left ? 70 : 260}" y="${y + 4}" ${left ? 'text-anchor="end"' : ''}>${left ? p[2] + ' ←' : '→ ' + p[2]}</text>` : ''}</g>`; };
+    el.innerHTML = `<svg viewBox="0 0 330 236" role="img" aria-label="L293D 腳位圖">
+      <rect x="92" y="16" width="146" height="208" class="bx"/><path d="M155 16 a10 10 0 0 0 20 0" class="bx"/><text x="165" y="126" text-anchor="middle" transform="rotate(-90 165 122)">L293D</text>
+      ${Lp.map((p, i) => row(p, i, true)).join('')}${Rp.map((p, i) => row(p, i, false)).join('')}
+    </svg><p>紅色是這一課會用到的腳；灰色是第二顆馬達用的。<small>Red pins are used here; grey ones serve a second motor.</small></p>`;
+  },
+};
 
 /* ---------- 6-1：手動切換 ENA、IN1、IN2，程式跟著改 ---------- */
 const DRV_PINS = [[11, 'ENA'], [6, 'IN1'], [5, 'IN2']];
