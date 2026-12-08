@@ -1063,6 +1063,33 @@ function jianpu(g, it, x, y) {
 }
 
 /* ---------------- audio ---------------- */
+// iPhone: with the ring/silent switch on silent, Web Audio is muted unless the page is a
+// "playback" session. Ask for that directly where supported, and keep a silent <audio> element
+// playing as the older way to get the same session.
+let iosUnlocked = false, silentEl = null;
+function unlockIOS() {
+  if (iosUnlocked) return; iosUnlocked = true;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  try {
+    silentEl = document.createElement("audio");
+    silentEl.setAttribute("playsinline", ""); silentEl.setAttribute("x-webkit-airplay", "deny");
+    silentEl.preload = "auto"; silentEl.loop = true;
+    silentEl.src = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    const p = silentEl.play(); if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+}
+// iOS only treats click/touchend as a gesture that may start audio, not pointerdown.
+function kickAudio() {
+  unlockIOS();
+  if (typeof Tone !== "undefined" && Tone.context.state !== "running") { try { Tone.start(); } catch (e) {} }
+}
+document.addEventListener("touchend", kickAudio, { passive: true });
+document.addEventListener("click", kickAudio);
+document.addEventListener("visibilitychange", () => {
+  if (!silentEl) return;
+  if (document.hidden) silentEl.pause(); else { const p = silentEl.play(); if (p && p.catch) p.catch(() => {}); }
+});
+
 const audio = (() => {
   let started = false, piano = null, synth = null, drone = null, loaded = false;
   const state = $("sound-state");
@@ -1088,8 +1115,10 @@ const audio = (() => {
   return {
     available: () => typeof Tone !== "undefined",
     async ensure() {
+      unlockIOS();
       if (typeof Tone === "undefined") { state.textContent = "聲音元件載入失敗，請檢查網路"; return; }
       if (!started) { await Tone.start(); started = true; build(); }
+      else if (Tone.context.state !== "running") { try { await Tone.context.resume(); } catch (e) {} }
     },
     hit(m, d, t) { inst().triggerAttackRelease(name(m), d, t); },
     down(m) { inst().triggerAttack(name(m)); },
@@ -2060,6 +2089,7 @@ async function humStart() {
   stop();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("hum-now").textContent = "這個瀏覽器不能用麥克風，可以改用「上傳錄音」。"; return; }
   let stream;
+  try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (e) {}
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
   catch (e) { $("hum-now").textContent = "沒有拿到麥克風權限。請在瀏覽器網址列旁允許麥克風，或改用「上傳錄音」。"; return; }
   const ctx = hum.ctx && hum.ctx.state !== "closed" ? hum.ctx : new (window.AudioContext || window.webkitAudioContext)();
@@ -2089,6 +2119,7 @@ async function humStart() {
 function humFinish(floor) {
   clearInterval(hum.timer); hum.rec = false;
   if (hum.stream) { hum.stream.getTracks().forEach((t) => t.stop()); hum.stream = null; }
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
   $("hum-go").hidden = false; $("hum-stop").hidden = true;
   hum.segs = segment(hum.frames, floor || 0);
   if (!hum.segs.length) { $("hum-now").textContent = "沒有聽到清楚的音。靠近麥克風一點，用「啦」或「嘟」再哼一次。"; drawHum(true); return; }
