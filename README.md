@@ -49,8 +49,9 @@ projects/chip-odyssey/  work page: 造山者 觀影評量 A Chip Odyssey, a 22-q
                        Progress is kept in the viewer's browser only. papers/ holds the printable quiz and answer key
 projects/compose/       work page: 一音一課 One Note at a Time, learning to compose by ear one level at a time. A browser piano
                        writes numbered notation (簡譜), the notation is drawn as an SVG staff and played with Tone.js
-                       (Salamander piano samples, synth fallback). Level 1 is the pentatonic scale; later levels are listed
-                       as Soon. Scores stay in the viewer's browser; share links carry the notation in the URL hash
+                       (Salamander piano samples, synth fallback). Level 1 is the pentatonic scale, Level 2 the motif (tools for
+                       repeat, sequence, inversion, retrograde, rhythm, and a 起承轉合 builder); later levels are listed as Soon.
+                       [text] in the notation writes a label above that bar. Scores stay in the viewer's browser; share links carry the notation in the URL hash
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
 ```

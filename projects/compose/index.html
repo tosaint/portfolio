@@ -59,6 +59,23 @@ h1 { margin: 0; font: 300 clamp(36px, 5.4vw, 64px)/1.15 var(--serif); letter-spa
 .levels .s { font: 400 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .levels li.open { color: var(--ink); }
 .levels li.open .s { color: var(--verm); }
+.levels li.open { cursor: pointer; }
+.levels li.open:hover .t { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.levels li.cur { color: var(--ink); }
+.levels li.cur .n::before { content: "▸ "; color: var(--verm); }
+.levels li button { all: unset; display: contents; cursor: pointer; }
+.levels li button:focus-visible .t { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+.lesson[hidden] { display: none; }
+.tools-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--rule); }
+.tools-row[hidden] { display: none; }
+.tools-row .lbl { font: 400 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-right: 6px; }
+.tools-row .btn { text-transform: none; letter-spacing: .04em; font-size: 12.5px; padding: 6px 11px; }
+.ops { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 4px 0 12px; font-size: 14px; color: var(--ink-2); }
+.ops b { font: 400 15px/1.6 var(--serif); color: var(--ink); white-space: nowrap; }
+.qczh { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 2px 16px; margin: 4px 0 12px; }
+.qczh b { font: 300 22px/1.3 var(--serif); }
+.qczh span { font-size: 12.5px; color: var(--ink-3); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- lesson */
 .lesson { border-top: 1px solid var(--rule); padding-block: clamp(28px, 5vw, 48px); }
@@ -112,6 +129,7 @@ h1 { margin: 0; font: 300 clamp(36px, 5.4vw, 64px)/1.15 var(--serif); letter-spa
 .score .nt.on .rest, .score .nt.on .acc, .score .nt.on .jp { fill: var(--verm); }
 .score .nt.on .jp-mark { fill: var(--verm); stroke: var(--verm); }
 .score .hint { font: 300 15px var(--serif); fill: var(--ink-3); }
+.score .mlabel { font: 400 13px var(--serif); fill: var(--verm); letter-spacing: .06em; }
 
 .transport { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 18px; }
 .transport label { display: inline-flex; gap: 8px; align-items: center; font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-2); text-transform: uppercase; }
@@ -197,8 +215,8 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <p class="lede">下面有一台鋼琴和一張五線譜。按下琴鍵，它會記成簡譜；打出簡譜，它會畫成五線譜，也能播給你聽。從最自然、最順耳的五聲音階開始，一層一層疊上去。</p>
     </div>
     <ol class="levels" aria-label="關卡">
-      <li class="open"><span class="n">01</span><span class="t">五聲音階遊樂場</span><span class="s">Open</span></li>
-      <li><span class="n">02</span><span class="t">動機：一個點子反覆變化</span><span class="s">Soon</span></li>
+      <li class="open" data-lv="1"><button type="button"><span class="n">01</span><span class="t">五聲音階遊樂場</span><span class="s">Open</span></button></li>
+      <li class="open" data-lv="2"><button type="button"><span class="n">02</span><span class="t">動機：一個點子反覆變化</span><span class="s">Open</span></button></li>
       <li><span class="n">03</span><span class="t">持續音：底下墊一個低音</span><span class="s">Soon</span></li>
       <li><span class="n">04</span><span class="t">兩個和弦：1 和 5</span><span class="s">Soon</span></li>
       <li><span class="n">05</span><span class="t">四和弦套路：1–5–6–4</span><span class="s">Soon</span></li>
@@ -208,7 +226,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
     </ol>
   </section>
 
-  <section class="lesson" id="lesson">
+  <section class="lesson" id="lesson-1" data-lv="1">
     <p class="eyebrow">Level 01 · Pentatonic</p>
     <h2>五聲音階遊樂場</h2>
     <p class="sub">怎麼彈都好聽的五個音。</p>
@@ -240,6 +258,55 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <span class="k">4 · Make 小挑戰</span>
         <h3>寫四小節</h3>
         <p>只用 1 2 3 5 6，寫四小節，最後一個音停在 1。停在 1 會有「回到家」的感覺，換成停在 2 或 5 聽聽看，差在哪裡？寫好了就複製連結傳給朋友。</p>
+        <button type="button" class="btn" data-goto="2">下一關：動機 →</button>
+      </li>
+    </ol>
+  </section>
+
+  <section class="lesson" id="lesson-2" data-lv="2" hidden>
+    <p class="eyebrow">Level 02 · Motif</p>
+    <h2>動機：一個點子反覆變化</h2>
+    <p class="sub">好聽的歌，很少一直冒出新東西。</p>
+    <ol class="steps">
+      <li>
+        <span class="k">1 · Listen 先聽</span>
+        <h3>四個音，一整首曲子</h3>
+        <p>貝多芬〈命運〉開頭只有「噠噠噠—噹」四個音，接著整組往下移一格再來一次。再聽〈茉莉花〉：第三、四小節是誰的翻版？譜上方的紅字會告訴你。</p>
+        <div class="btns">
+          <button type="button" class="btn" id="l2-fate">〈命運〉開頭</button>
+          <button type="button" class="btn" id="l2-jasmine">〈茉莉花〉四句</button>
+        </div>
+      </li>
+      <li>
+        <span class="k">2 · Play 自己玩</span>
+        <h3>拿一個點子來玩</h3>
+        <p>工作台上多了一排「動機工具」，它把第一小節當成動機。每按一個工具，後面就多一小節，並標上做了什麼。播出來聽聽看，哪一種最像「同一首歌」？</p>
+        <button type="button" class="btn" id="l2-seed">給我一個動機</button>
+      </li>
+      <li>
+        <span class="k">3 · Name 揭曉</span>
+        <h3>五種變化，四個步驟</h3>
+        <p>先猜猜看，再打開答案。</p>
+        <button type="button" class="btn" id="l2-reveal" aria-expanded="false">揭曉</button>
+        <div class="reveal" id="l2-answer">
+          <p style="margin-top:14px">那一小段可以被認出來的旋律種子，叫做<b>動機</b>。讓它長大的方法：</p>
+          <div class="ops">
+            <b>重複</b><span>原封不動再來一次，讓人記住</span>
+            <b>模進</b><span>整組往上或往下移，形狀不變</span>
+            <b>倒影</b><span>上行變下行，像倒映在水面</span>
+            <b>逆行</b><span>從最後一個音倒著唱回來</span>
+            <b>節奏變化</b><span>音不變，長短換一換</span>
+          </div>
+          <p>四小節最常見的排法，就是寫詩的<b>起承轉合</b>：</p>
+          <div class="qczh"><b>起</b><b>承</b><b>轉</b><b>合</b><span>提出動機</span><span>重複或模進</span><span>變化最大</span><span>回到 1</span></div>
+          <p>〈茉莉花〉正是這樣，只是每一步放大成兩小節：前兩句一模一樣，第三句換了新的材料，第四句慢慢走回 1。</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">4 · Make 小挑戰</span>
+        <h3>起承轉合</h3>
+        <p>自己寫一個一小節的動機（或用「給我一個動機」），再按下面的按鈕，網頁會幫你排出第一版四小節。這只是草稿，接著動手改，改到你喜歡為止。</p>
+        <button type="button" class="btn" id="l2-qczh">排成起承轉合</button>
       </li>
     </ol>
   </section>
@@ -283,6 +350,17 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <button type="button" class="btn" id="clear">清除</button>
     </div>
 
+    <div class="tools-row" id="motif-tools" hidden>
+      <span class="lbl">動機工具 · 以第一小節為動機</span>
+      <button type="button" class="btn" data-op="repeat">重複</button>
+      <button type="button" class="btn" data-op="up">模進 ↑</button>
+      <button type="button" class="btn" data-op="down">模進 ↓</button>
+      <button type="button" class="btn" data-op="invert">倒影</button>
+      <button type="button" class="btn" data-op="retro">逆行</button>
+      <button type="button" class="btn" data-op="rhythm">換節奏</button>
+      <button type="button" class="btn" data-op="home">回家</button>
+    </div>
+
     <div class="src-box">
       <label for="src">簡譜 · Numbered notation</label>
       <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="例如：1 2 3 5 | 6 - 5 - |"></textarea>
@@ -309,6 +387,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <code>1 -</code><span>每個「-」延長一拍，<code>1 - - -</code> 是四拍</span>
         <code>#4　b7</code><span>升半音、降半音</span>
         <code>|</code><span>小節線；不打的話，每四拍自動分一小節</span>
+        <code>[起]</code><span>方括號裡的字會寫在那一小節上方，當作標記，不會發聲</span>
       </div>
       <p class="dim">電腦鍵盤也能彈：<kbd>A</kbd> 到 <kbd>K</kbd> 是 1 到 1'，<kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> 是黑鍵；空白鍵播放或停止。輸入框裡打字時不會觸發。</p>
     </div>
@@ -319,7 +398,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
     <div>
       <p>一般樂理課從音名、調號、和弦名稱開始，名詞還沒記住，耳朵已經累了。這裡倒過來：每一關先給你聽一段聲音，讓你自己玩到有感覺，最後才揭曉它的名字。</p>
       <p>第一關從五聲音階開始，因為它是國樂、民謠，也是很多流行歌旋律的底子，而且幾乎不會出錯。接下來一關加一件事：動機、持續音、兩個和弦、流行歌常用的 1–5–6–4、七聲音階，最後是七和弦的顏色。</p>
-      <p class="dim">目前開放第一關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
+      <p class="dim">目前開放第一、二關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
     </div>
   </section>
 
@@ -344,30 +423,32 @@ const NS = "http://www.w3.org/2000/svg";
 const JASMINE = "3 3_ 5_ 6_ 1'_ 1'_ 6_ | 5 5_ 6_ 5 - | 3 3_ 5_ 6_ 1'_ 1'_ 6_ | 5 5_ 6_ 5 - |\n5 5 5 3_ 5_ | 6 6 5 - | 3 2_ 3_ 5 3_ 2_ | 1 1_ 2_ 1 - |";
 
 /* ---------------- notation: parse and write ---------------- */
-const TOKEN = /(\|)|(-)|([#b♯♭]?)([0-7])(['’,，]*)(_*)(\.?)(['’,，]*)/g;
+const TOKEN = /(\[[^\]\n]{0,16}\])|(\|)|(-)|([#b♯♭]?)([0-7])(['’,，]*)(_*)(\.?)(['’,，]*)/g;
 function parse(text) {
   const items = []; let bad = "";
   const leftovers = text.replace(TOKEN, " ").replace(/[\s]/g, "");
   if (leftovers) bad = leftovers.slice(0, 8);
   let m; TOKEN.lastIndex = 0;
   while ((m = TOKEN.exec(text))) {
-    if (m[1]) { items.push({ t: "bar" }); continue; }
-    if (m[2]) {
-      for (let i = items.length - 1; i >= 0; i--) { if (items[i].t !== "bar") { items[i].beats += 1; break; } if (items[i].t === "bar") break; }
+    if (m[1]) { items.push({ t: "label", text: m[1].slice(1, -1).trim() }); continue; }
+    if (m[2]) { items.push({ t: "bar" }); continue; }
+    if (m[3]) {
+      for (let i = items.length - 1; i >= 0; i--) { if (items[i].t === "bar") break; if (items[i].t === "label") continue; items[i].beats += 1; break; }
       continue;
     }
-    const marks = m[5] + m[8];
+    const marks = m[6] + m[9];
     const oct = (marks.match(/['’]/g) || []).length - (marks.match(/[,，]/g) || []).length;
-    const acc = m[3] === "#" || m[3] === "♯" ? 1 : m[3] ? -1 : 0;
-    let beats = 1 / Math.pow(2, m[6].length);
-    if (m[7]) beats *= 1.5;
-    const deg = +m[4];
+    const acc = m[4] === "#" || m[4] === "♯" ? 1 : m[4] ? -1 : 0;
+    let beats = 1 / Math.pow(2, m[7].length);
+    if (m[8]) beats *= 1.5;
+    const deg = +m[5];
     items.push(deg === 0 ? { t: "rest", beats } : { t: "note", deg, acc, oct, beats });
   }
   return { items, bad };
 }
 function tokenOf(it) {
   if (it.t === "bar") return "|";
+  if (it.t === "label") return "[" + it.text + "]";
   let s = it.t === "rest" ? "0" : (it.acc > 0 ? "#" : it.acc < 0 ? "b" : "") + it.deg + (it.oct > 0 ? "'".repeat(it.oct) : ",".repeat(-it.oct));
   let b = it.beats, extra = 0;
   if (b >= 2) { extra = Math.round(b) - 1; b = 1; }
@@ -401,8 +482,11 @@ const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag)
 function measuresOf(items) {
   const hasBars = items.some((i) => i.t === "bar");
   const out = []; let cur = [], beats = 0;
+  let label = "";
   items.forEach((it, idx) => {
+    if (it.t === "label") { label = it.text; return; }
     if (it.t === "bar") { if (cur.length) out.push(cur); cur = []; beats = 0; return; }
+    if (!cur.length && label) { cur.label = label; label = ""; }
     cur.push({ it, idx }); beats += it.beats;
     if (!hasBars && beats >= 4 - 1e-6) { out.push(cur); cur = []; beats = 0; }
   });
@@ -412,7 +496,7 @@ function measuresOf(items) {
 
 function renderScore() {
   const W = Math.max(300, Math.floor(scoreBox.clientWidth || 600));
-  const H = 116, LS = 8; // system height, staff line spacing
+  const H = 132, LS = 8; // system height, staff line spacing
   const measures = measuresOf(parsed.items);
   const narrow = W < 560;
   const slotW = (it) => (narrow ? 19 : 24) + Math.min(it.beats, 4) * (narrow ? 11 : 15);
@@ -427,7 +511,7 @@ function renderScore() {
   const svg = el("svg", { viewBox: `0 0 ${W} ${systems.length * H + 8}`, role: "img" });
   noteEls = [];
   systems.forEach((s, si) => {
-    const top = si * H + 30; // top staff line (F5)
+    const top = si * H + 46; // top staff line (F5); room above for labels
     const x1 = s.empty ? W - 8 : s.x;
     for (let i = 0; i < 5; i++) el("line", { class: "line", x1: 4, x2: x1, y1: top + i * LS, y2: top + i * LS }, svg);
     el("line", { class: "bar", x1: 4, x2: 4, y1: top, y2: top + 4 * LS }, svg);
@@ -439,6 +523,7 @@ function renderScore() {
     if (s.empty) { const h = el("text", { class: "hint", x: 84, y: top + H - 40 }, svg); h.textContent = "按下琴鍵，或在下面打簡譜"; return; }
     s.ms.forEach((ms, mi) => {
       let x = ms.x + 12;
+      if (ms.m.label) { const t = el("text", { class: "mlabel", x: ms.x + 8, y: top - 30 }, svg); t.textContent = ms.m.label; }
       ms.m.forEach(({ it, idx }) => { drawNote(svg, it, idx, x + 6, top, LS); x += slotW(it); });
       const last = si === systems.length - 1 && mi === s.ms.length - 1;
       const bx = ms.x + ms.w;
@@ -609,7 +694,7 @@ function append(item) {
   const items = parse(src.value).items;
   items.push(item);
   let since = 0;
-  for (let i = items.length - 1; i >= 0 && items[i].t !== "bar"; i--) since += items[i].beats;
+  for (let i = items.length - 1; i >= 0 && items[i].t !== "bar"; i--) since += items[i].beats || 0;
   if (Math.abs(since - 4) < 1e-6) items.push({ t: "bar" });
   setText(write(items));
   src.scrollTop = src.scrollHeight;
@@ -641,7 +726,7 @@ async function play() {
   const items = parsed.items;
   const spb = 60 / +bpmIn.value;
   const evs = []; let t = 0;
-  items.forEach((it, i) => { if (it.t === "bar") return; evs.push({ it, i, t, d: it.beats * spb }); t += it.beats * spb; });
+  items.forEach((it, i) => { if (it.t === "bar" || it.t === "label") return; evs.push({ it, i, t, d: it.beats * spb }); t += it.beats * spb; });
   if (!evs.length) { $("msg").textContent = "先按幾個琴鍵，或打一段簡譜。"; return; }
   const T = Tone.Transport;
   T.stop(); T.cancel(0); T.position = 0;
@@ -700,9 +785,162 @@ $("l1-random").addEventListener("click", () => loadAndPlay(phrase(), { penta: tr
 $("random").addEventListener("click", () => loadAndPlay(phrase()));
 $("l1-reveal").addEventListener("click", (e) => { const on = $("l1-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
 
+/* ---------------- levels ---------------- */
+let level = 1;
+function setLevel(lv, scroll) {
+  level = lv;
+  document.querySelectorAll(".lesson").forEach((x) => { x.hidden = +x.dataset.lv !== lv; });
+  document.querySelectorAll(".levels li").forEach((li) => li.classList.toggle("cur", +li.dataset.lv === lv));
+  $("motif-tools").hidden = lv < 2;
+  try { localStorage.setItem("compose.level", lv); } catch (e) {}
+  if (scroll) $("lesson-" + lv).scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.querySelectorAll(".levels li.open").forEach((li) => li.addEventListener("click", () => setLevel(+li.dataset.lv, true)));
+document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => setLevel(+b.dataset.goto, true)));
+
+/* ---------------- level 2: motif ---------------- */
+const FATE = "[動機] 0_ 5_ 5_ 5_ b3 - | [模進 ↓] 0_ 4_ 4_ 4_ 2 - |";
+const JASMINE_LABELED = "[起] 3 3_ 5_ 6_ 1'_ 1'_ 6_ | 5 5_ 6_ 5 - | [承：重複] 3 3_ 5_ 6_ 1'_ 1'_ 6_ | 5 5_ 6_ 5 - |\n[轉] 5 5 5 3_ 5_ | 6 6 5 - | [合：回家] 3 2_ 3_ 5 3_ 2_ | 1 1_ 2_ 1 - |";
+const scale = () => ($("penta").checked ? [1, 2, 3, 5, 6] : [1, 2, 3, 4, 5, 6, 7]);
+function posOf(n, S) {
+  let i = S.indexOf(n.deg);
+  if (i < 0) { i = 0; S.forEach((d, j) => { if (d < n.deg) i = j; }); }
+  return i + S.length * n.oct;
+}
+function fromPos(p, S, acc) {
+  const L = S.length, oct = Math.floor(p / L), deg = S[((p % L) + L) % L];
+  return { t: "note", deg, acc: S.length === 7 ? acc : 0, oct, beats: 1 };
+}
+function fit(notes) {
+  // keep the phrase on the keyboard (G3..C6) by moving it an octave
+  const ms = notes.filter((n) => n.t === "note").map(midiOf);
+  if (!ms.length) return notes;
+  let shift = 0;
+  if (Math.min(...ms) < 55) shift = 1; else if (Math.max(...ms) > 84) shift = -1;
+  return shift ? notes.map((n) => (n.t === "note" ? { ...n, oct: n.oct + shift } : n)) : notes;
+}
+function motifNow() {
+  const ms = measuresOf(parsed.items);
+  return ms.length ? ms[0].map((x) => ({ ...x.it })) : null;
+}
+function moved(m, k) { const S = scale(); return m.map((n) => (n.t === "note" ? { ...fromPos(posOf(n, S) + k, S, n.acc), beats: n.beats } : { ...n })); }
+function inverted(m) {
+  const S = scale(); const first = m.find((n) => n.t === "note"); if (!first) return m;
+  const p0 = posOf(first, S);
+  return m.map((n) => (n.t === "note" ? { ...fromPos(2 * p0 - posOf(n, S), S, 0), beats: n.beats } : { ...n }));
+}
+const retro = (m) => m.slice().reverse().map((n) => ({ ...n }));
+function rhythmChanged(m) {
+  const n = m.length, total = m.reduce((a, x) => a + x.beats, 0), V = [0.5, 1, 1.5, 2];
+  const old = m.map((x) => x.beats).join();
+  for (let k = 0; k < 400; k++) {
+    let left = total; const r = [];
+    for (let i = 0; i < n; i++) {
+      const rest = n - i - 1;
+      const ok = V.filter((v) => left - v >= rest * 0.5 - 1e-6 && left - v <= rest * 2 + 1e-6 && (rest > 0 || Math.abs(left - v) < 1e-6));
+      if (!ok.length) break;
+      const v = pick(ok); r.push(v); left -= v;
+    }
+    if (r.length === n && r.join() !== old) return m.map((x, i) => ({ ...x, beats: r[i] }));
+  }
+  return m.map((x) => ({ ...x }));
+}
+function homeTo1(n) {
+  // the nearest 1 to where the note already is
+  const m = midiOf(n); let best = 0;
+  [-1, 0, 1].forEach((o) => { if (Math.abs(60 + 12 * o - m) < Math.abs(60 + 12 * best - m)) best = o; });
+  return { t: "note", deg: 1, acc: 0, oct: best, beats: n.beats };
+}
+function homed(m) {
+  const out = m.map((x) => ({ ...x }));
+  for (let i = out.length - 1; i >= 0; i--) if (out[i].t === "note") { out[i] = homeTo1(out[i]); break; }
+  return out;
+}
+function cadence(m) {
+  // first half of the motif, then settle on 1 for the rest of the bar
+  const notes = m.filter((x) => x.t === "note");
+  const keep = m.slice(0, Math.max(1, Math.ceil(m.length / 2))).map((x) => ({ ...x }));
+  let left = 4 - keep.reduce((a, x) => a + x.beats, 0);
+  const last = keep.filter((x) => x.t === "note").pop() || notes[0];
+  const one = homeTo1(last || { deg: 1, acc: 0, oct: 0, beats: 1 });
+  const OK = [0.5, 1, 1.5, 2, 3, 4];
+  if (left <= 0) { keep[keep.length - 1] = { ...one, beats: keep[keep.length - 1].beats }; return keep; }
+  if (OK.includes(left)) return keep.concat([{ ...one, beats: left }]);
+  const two = { t: "note", deg: 2, acc: 0, oct: one.oct, beats: 0.5 };
+  return keep.concat([two, { ...one, beats: left - 0.5 }]);
+}
+const OPS = {
+  repeat: ["重複", (m) => m.map((x) => ({ ...x }))],
+  up: ["模進 ↑", (m) => moved(m, 1)],
+  down: ["模進 ↓", (m) => moved(m, -1)],
+  invert: ["倒影", inverted],
+  retro: ["逆行", retro],
+  rhythm: ["換節奏", rhythmChanged],
+  home: ["回家", homed],
+};
+function appendBar(label, notes) {
+  const items = parse(src.value).items;
+  const lastReal = [...items].reverse().find((x) => x.t !== "label");
+  if (lastReal && lastReal.t !== "bar") items.push({ t: "bar" });
+  items.push({ t: "label", text: label }, ...fit(notes), { t: "bar" });
+  setText(write(items));
+}
+function labelFirst(items, text) {
+  const i = items.findIndex((x) => x.t === "label");
+  const j = items.findIndex((x) => x.t !== "label");
+  if (i >= 0 && i < j) items[i].text = text; else items.unshift({ t: "label", text });
+  return items;
+}
+$("motif-tools").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-op]"); if (!b) return;
+  const m = motifNow();
+  if (!m) { $("msg").textContent = "先寫一小節當動機，或按「給我一個動機」。"; return; }
+  const [label, fn] = OPS[b.dataset.op];
+  stop();
+  const items = parse(src.value).items;
+  if (!items.some((x) => x.t === "label")) setText(write(labelFirst(items, "動機")));
+  appendBar(label, fn(m));
+  await playLast();
+});
+async function playLast() {
+  // play only the newest bar, then the user can press play for all
+  const ms = measuresOf(parsed.items); const last = ms[ms.length - 1]; if (!last) return;
+  await audio.ensure(); if (typeof Tone === "undefined") return;
+  const spb = 60 / +bpmIn.value; let t = Tone.now() + 0.05;
+  last.forEach(({ it, idx }) => {
+    const d = it.beats * spb;
+    if (it.t === "note") audio.hit(midiOf(it), d * 0.92, t);
+    const at = (t - Tone.now()) * 1000;
+    setTimeout(() => flash(idx, d * 900), at);
+    t += d;
+  });
+}
+function seedMotif() {
+  const r = pick(RHY.slice(0, 4));
+  let i = pick([3, 4, 5]);
+  return r.map((b) => { i = clamp(i + pick([-2, -1, 1, 1, 2, 0]), 1, 7); const n = parse(PENTA[i]).items[0]; n.beats = b; return n; });
+}
+function qczh(m) {
+  const turn = pick([() => inverted(m), () => rhythmChanged(moved(m, 2)), () => moved(retro(m), 1)])();
+  return [["起", m], ["承", pick([0, 1]) ? m.map((x) => ({ ...x })) : moved(m, 1)], ["轉", turn], ["合", cadence(m)]]
+    .map(([l, n]) => [{ t: "label", text: l }, ...fit(n), { t: "bar" }]).flat();
+}
+$("l2-fate").addEventListener("click", () => { bpmIn.value = 108; $("bpm-out").textContent = "108"; loadAndPlay(FATE); });
+$("l2-jasmine").addEventListener("click", () => { bpmIn.value = 76; $("bpm-out").textContent = "76"; loadAndPlay(JASMINE_LABELED); });
+$("l2-seed").addEventListener("click", () => {
+  const items = [{ t: "label", text: "動機" }, ...seedMotif(), { t: "bar" }];
+  loadAndPlay(write(items), { penta: true });
+});
+$("l2-qczh").addEventListener("click", () => {
+  const m = motifNow();
+  if (!m) { $("msg").textContent = "先寫一小節當動機，或按「給我一個動機」。"; $("bench").scrollIntoView({ behavior: "smooth" }); return; }
+  loadAndPlay(write(qczh(m)));
+});
+$("l2-reveal").addEventListener("click", (e) => { const on = $("l2-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
+
 /* ---------------- share ---------------- */
 $("share").addEventListener("click", async () => {
-  const url = location.href.split("#")[0] + "#m=" + encodeURIComponent(src.value.trim()) + "&bpm=" + bpmIn.value;
+  const url = location.href.split("#")[0] + "#m=" + encodeURIComponent(src.value.trim()) + "&bpm=" + bpmIn.value + "&lv=" + level;
   try { await navigator.clipboard.writeText(url); $("msg").textContent = "連結已複製，貼給朋友，他打開就能聽。"; }
   catch (e) { history.replaceState(null, "", url); $("msg").textContent = "無法自動複製，網址列已經換成分享連結，請直接複製。"; }
 });
@@ -722,6 +960,9 @@ if (h.get("m")) { start = h.get("m"); if (h.get("bpm")) { bpmIn.value = h.get("b
 else { try { start = localStorage.getItem("compose.src") || ""; } catch (e) {} }
 src.value = start || "1 2 3 5 | 6 - 5 - | 3 5 6 1' | 6 5 3 - |";
 fitKeys(); onChange();
+let lv0 = +h.get("lv") || 0;
+if (!lv0) { try { lv0 = +localStorage.getItem("compose.level") || 1; } catch (e) { lv0 = 1; } }
+setLevel(document.getElementById("lesson-" + lv0) ? lv0 : 1, false);
 let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { fitKeys(); renderScore(); }, 120); });
 document.fonts && document.fonts.ready.then(renderScore);
 })();
