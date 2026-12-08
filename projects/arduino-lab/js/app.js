@@ -182,6 +182,7 @@ function renderBuild() {
   const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length, tier = tierOf(L);
   $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(TIER_NAME[tier][0])}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
   $('#brief').hidden = !BR; $('#stepCard').hidden = BR; $('#toBrief').hidden = BR || tier < 2;
+  renderIpo();
   if (BR) {
     renderBrief();
     $('#vids').innerHTML = vidCards(ls.video);
@@ -239,7 +240,62 @@ function go(l, s, animate) {
   if (lessonChanged) renderTry();
   setHash();
   renderCodeTabs();
+  renderPredict();
 }
+
+/* ---------- 輸入 → 處理 → 輸出 ---------- */
+const mdc = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+function ipoHtml(id) {
+  const x = IPO[id]; if (!x) return '';
+  const row = (k, zh, en, v) => `<dt class="${k}"><b>${zh}</b>${en}</dt><dd class="${k}">${mdc(v[0])}${v[1] !== v[0] ? `<small>${mdc(v[1])}</small>` : ''}</dd>`;
+  let h = `<dl>${row('i', '輸入', 'INPUT', x.i)}${row('p', '處理', 'PROCESS', x.p)}${row('o', '輸出', 'OUTPUT', x.o)}</dl>`;
+  const g = SAME.find(g => g.ids.includes(id));
+  if (g) h += `<div class="same"><p>${esc(g.t[0])}<small>${esc(g.t[1])}</small></p>${g.ids.map(j => j === id ? `<span class="chip" aria-current="true">${j}<small>${esc(g.tag[j])}</small></span>` : `<button type="button" class="chip" data-jump="${j}">${j}<small>${esc(g.tag[j])}</small></button>`).join('')}</div>`;
+  return h;
+}
+function renderIpo() { const h = CH ? '' : ipoHtml(LESSONS[L].id); $('#ipo').innerHTML = h; $('#ipo').hidden = !h; }
+
+/* ---------- 先預測，再執行 ---------- */
+const pred = {};               // key → { pick: null 還沒猜 | -1 跳過 | 選項編號, shown: 已對答案 }
+let predPaused = false;
+function predKey() {
+  if (CH || mode !== 'run') return null;
+  const v = stateAt(L, SI).variant, k = v || LESSONS[L].id;
+  return PREDICT[k] ? k : null;
+}
+function renderPredict() {
+  const box = $('#predict'), k = predKey();
+  const resume = () => { if (predPaused) { predPaused = false; setRunning(true); } };
+  if (!k) { box.hidden = true; box.innerHTML = ''; resume(); return; }
+  const p = PREDICT[k], s = pred[k] || (pred[k] = { pick: null, shown: false });
+  box.hidden = false;
+  let h = `<b>先預測，再執行 · PREDICT</b><p class="q">${esc(p.q[0])}<small>${esc(p.q[1])}</small></p>`;
+  if (s.pick === null) {
+    if (R.running) { predPaused = true; setRunning(false); }
+    h += `<div class="opts">${p.o.map((o, i) => `<button type="button" class="btn" data-pick="${i}">${esc(o[0])}<small>${esc(o[1])}</small></button>`).join('')}</div>
+      <button type="button" class="skip" data-pick="-1">先不猜，直接執行 Skip and run</button>`;
+  } else {
+    resume();
+    if (s.pick >= 0) h += `<p>你的預測：<strong>${esc(p.o[s.pick][0])}</strong><small>Your guess: ${esc(p.o[s.pick][1])}</small></p>`;
+    h += `<p>動手驗證：${esc(p.act[0])}<small>Try it: ${esc(p.act[1])}</small></p>`;
+    if (!s.shown) h += '<button type="button" class="btn pri" data-show="1" style="width:100%">看完了，對答案 Check the answer</button>';
+    else {
+      const ok = s.pick === p.a;
+      h += `<p class="res${s.pick >= 0 && !ok ? ' no' : ''}"><strong>${s.pick < 0 ? '答案' : ok ? '✓ 和你預測的一樣' : '✗ 和你預測的不一樣'}：${esc(p.o[p.a][0])}</strong><small>${s.pick < 0 ? 'Answer' : ok ? 'As you predicted' : 'Not what you predicted'}: ${esc(p.o[p.a][1])}</small></p>
+        <p>為什麼：${esc(p.why[0])}<small>Why: ${esc(p.why[1])}</small></p>
+        <button type="button" class="skip" data-again="1">再猜一次 Guess again</button>`;
+    }
+  }
+  box.innerHTML = h;
+}
+$('#predict').addEventListener('click', e => {
+  const k = predKey(); if (!k) return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pick !== undefined) { pred[k].pick = +b.dataset.pick; upload(lessonCode()); }
+  else if (b.dataset.show) pred[k].shown = true;
+  else if (b.dataset.again) { pred[k] = { pick: null, shown: false }; }
+  renderPredict();
+});
 
 /* ---------- 任務卡：練習與組合題先不給步驟 ---------- */
 function lessonDelta(l) {
@@ -332,6 +388,7 @@ function setMode(m) {
     $('#chBanner').hidden = false; $('#chName').textContent = `${CH.id} · ${CH.t}`;
     const c = CH.cam || [[30, 14, -20], 480, 0, .8]; S3.focus(V(...c[0]), c[1], c[2], c[3]);
     $('#pbody').scrollTop = 0;
+    renderPredict();
     return;
   }
   if (m === 'run') {

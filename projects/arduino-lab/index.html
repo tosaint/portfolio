@@ -123,6 +123,29 @@ h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1
 .needs span { color: var(--ink-3); }
 .chip { border: 1px solid var(--rule); background: none; padding: 3px 9px; min-height: 30px; font: 400 12.5px var(--sans); color: var(--ink); cursor: pointer; text-align: left; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
+.ipo { margin: 0 0 14px; border: 1px solid var(--rule); font-size: 13px; line-height: 1.6; }
+.ipo dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.ipo dt { padding: 7px 10px; font: 400 10.5px/1.5 var(--mono); letter-spacing: .1em; color: var(--ink-3); border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); white-space: nowrap; }
+.ipo dt b { display: block; font: 500 13px var(--sans); letter-spacing: .08em; color: var(--ink); }
+.ipo dd { margin: 0; padding: 7px 10px; border-bottom: 1px solid var(--rule); min-width: 0; overflow-wrap: anywhere; }
+.ipo dd small { display: block; font-size: 11.5px; color: var(--ink-3); }
+.ipo dt.p, .ipo dd.p { background: var(--ok-bg); }
+.ipo dt.p b { color: var(--accent); }
+.ipo dl > :nth-last-child(-n+2) { border-bottom: 0; }
+.ipo code, .pred code { font: 400 12px var(--mono); background: rgba(0,0,0,.06); padding: 1px 4px; }
+.ipo .same { margin: 0; padding: 8px 10px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 6px; }
+.ipo .same p { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--ink-2); }
+.ipo .same p small { display: block; font-size: 11px; color: var(--ink-3); }
+.ipo .same .chip[aria-current] { border-color: var(--accent); color: var(--accent); cursor: default; }
+.ipo .same .chip small { color: var(--ink-3); margin-left: 4px; }
+.pred { margin: 0 0 14px; padding: 12px; border: 1px solid var(--accent); background: var(--mat); }
+.pred > b { display: block; font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--accent); font-weight: 400; margin-bottom: 6px; }
+.pred .q { margin: 0 0 10px; font-size: 14.5px; line-height: 1.7; } .pred .q small, .pred p small { display: block; font-size: 12px; color: var(--ink-3); }
+.pred .opts { display: grid; gap: 6px; } .pred .opts .btn { text-align: left; } .pred .opts .btn small { margin-left: 8px; color: var(--ink-3); }
+.pred p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.7; }
+.pred .skip { margin-top: 8px; border: 0; background: none; padding: 4px 0; font: 400 12px var(--sans); color: var(--ink-3); text-decoration: underline; cursor: pointer; min-height: 30px; }
+.pred .res { padding: 8px 10px; background: var(--ok-bg); } .pred .res.no { background: var(--warn-bg); }
+.pred .res strong { font-weight: 500; }
 .hintbox { margin: 12px 0; padding: 10px 12px; background: var(--ok-bg); }
 .hintbox > b, .snip.fill > b { display: block; font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--ink-3); font-weight: 400; margin-bottom: 4px; }
 .wtab { font-size: 13px; } .wtab td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule); } .wtab td:first-child { white-space: nowrap; color: var(--ink-2); }
@@ -348,6 +371,7 @@ footer.src p { margin: 0 0 1em; }
       <div class="pbody" id="pbody">
         <article class="card" id="pBuild">
           <p class="goal" id="goal"></p>
+          <div class="ipo" id="ipo"></div>
           <div class="vids" id="vids"></div>
           <div id="brief" hidden></div>
           <div id="stepCard">
@@ -365,6 +389,7 @@ footer.src p { margin: 0 0 1em; }
         <div class="ctl" id="pRun" hidden>
           <div class="chbar" id="chBanner" hidden><span>延伸挑戰 · CHALLENGE</span><b id="chName"></b><button type="button" class="btn" id="chBack">← 回到單元 Back</button></div>
           <div id="dinoBox" hidden><h3>螢幕 · Screen <small>伺服按空白鍵 servo presses SPACE</small></h3><canvas id="dinoCv" width="360" height="120" style="width:100%;border:1px solid var(--rule);display:block"></canvas></div>
+          <div class="pred" id="predict" hidden></div>
           <h3>執行 · Run <small id="vt">t = 0.000 s</small></h3>
           <div class="tbar">
             <button type="button" class="btn pri" id="play">❚❚ 暫停 Pause</button>
@@ -542,6 +567,7 @@ footer.src p { margin: 0 0 1em; }
 <script src="js/u7.js?v=20261208"></script>
 <script src="js/challenges.js?v=20261208"></script>
 <script src="js/tiers.js?v=20261208"></script>
-<script src="js/app.js?v=20261208"></script>
+<script src="js/ipo.js?v=20261208c"></script>
+<script src="js/app.js?v=20261208c"></script>
 </body>
 </html>
