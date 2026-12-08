@@ -86,6 +86,7 @@ i.t-tense, .wk.t-tense::after, .bk.t-tense::after { background: var(--verm); }
 .bk::after { bottom: 3px; }
 .tension { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; min-height: 1.8em; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
 .tension[hidden] { display: none; }
+#prog-tools[hidden] { display: none !important; }
 .tension .tag { font: 400 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .tension b { font: 400 16px var(--serif); color: var(--ink); }
 .tension b.t-tense { color: var(--verm); }
@@ -102,6 +103,9 @@ i.t-tense, .wk.t-tense::after, .bk.t-tense::after { background: var(--verm); }
 .stack { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 2px 28px; margin: 4px 0 12px; }
 .stack div { display: grid; gap: 0; text-align: center; font: 400 16px/1.35 var(--mono); }
 .stack div b { font: 500 18px var(--serif); margin-top: 4px; }
+.stack.four { grid-template-columns: repeat(4, auto); gap: 2px 16px; }
+.stack div b, .stack div span { white-space: nowrap; }
+.stack.four div b { font-size: 16px; }
 .stack div span { font-size: 12px; color: var(--ink-3); font-family: var(--sans); }
 
 /* ---------- lesson */
@@ -246,7 +250,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <li class="open" data-lv="2"><button type="button"><span class="n">02</span><span class="t">動機：一個點子反覆變化</span><span class="s">Open</span></button></li>
       <li class="open" data-lv="3"><button type="button"><span class="n">03</span><span class="t">持續音：底下墊一個低音</span><span class="s">Open</span></button></li>
       <li class="open" data-lv="4"><button type="button"><span class="n">04</span><span class="t">兩個和弦：1 和 5</span><span class="s">Open</span></button></li>
-      <li><span class="n">05</span><span class="t">四和弦套路：1–5–6–4</span><span class="s">Soon</span></li>
+      <li class="open" data-lv="5"><button type="button"><span class="n">05</span><span class="t">四和弦套路：1–5–6–4</span><span class="s">Open</span></button></li>
       <li><span class="n">06</span><span class="t">加入 4 和 7：七聲音階</span><span class="s">Soon</span></li>
       <li><span class="n">07</span><span class="t">七和弦與和弦的顏色</span><span class="s">Soon</span></li>
       <li><span class="n">08</span><span class="t">完成一首自己的小曲</span><span class="s">Soon</span></li>
@@ -433,7 +437,65 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <span class="k">4 · Make 小挑戰</span>
         <h3>幫你的歌配和弦</h3>
         <p>拿你在前幾關寫的旋律（或任何一段），只用 1 和 5，一小節一個和弦，最後兩小節用 5 → 1。卡住了就按「幫我配和弦」看網頁怎麼配，再比較跟你的哪裡不同。</p>
-        <button type="button" class="btn" id="l4-auto">幫我配和弦</button>
+        <div class="btns">
+          <button type="button" class="btn" id="l4-auto">幫我配和弦</button>
+          <button type="button" class="btn" data-goto="5">下一關：四和弦套路 →</button>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="lesson" id="lesson-5" data-lv="5" hidden>
+    <p class="eyebrow">Level 05 · Four chords</p>
+    <h2>四和弦套路：1–5–6–4</h2>
+    <p class="sub">四個和弦繞一圈，無數首流行歌都站在這個圈上。</p>
+    <ol class="steps">
+      <li>
+        <span class="k">1 · Listen 先聽</span>
+        <h3>一個圈</h3>
+        <p>先只聽和弦，1、5、6、4 一小節一個，一直繞。是不是覺得在哪首歌聽過？再聽一段寫在這個圈上的旋律。</p>
+        <div class="btns">
+          <button type="button" class="btn" id="l5-loop">只聽和弦循環</button>
+          <button type="button" class="btn" id="l5-song">加上一段旋律</button>
+        </div>
+      </li>
+      <li>
+        <span class="k">2 · Play 自己玩</span>
+        <h3>跟著亮的鍵即興</h3>
+        <p>按下面的按鈕，和弦會一直循環，琴鍵下的黑線會跟著每個和弦換位置。跟著黑線的鍵彈，每小節換一次，怎麼彈都在調上。黑線以外的鍵也可以碰，只要接著走回黑線就好。</p>
+        <button type="button" class="btn" id="l5-jam">開始循環，我來彈</button>
+      </li>
+      <li>
+        <span class="k">3 · Name 揭曉</span>
+        <h3>三個大、一個小</h3>
+        <p>先猜猜看，再打開答案。</p>
+        <button type="button" class="btn" id="l5-reveal" aria-expanded="false">揭曉</button>
+        <div class="reveal" id="l5-answer">
+          <p style="margin-top:14px">多了兩個和弦，一樣是隔一個音往上疊：</p>
+          <div class="stack four">
+            <div><span>5</span><span>3</span><span>1</span><b>1 · C</b><span>大和弦</span></div>
+            <div><span>2</span><span>7</span><span>5</span><b>5 · G</b><span>大和弦</span></div>
+            <div><span>3</span><span>1</span><span>6</span><b>6 · Am</b><span>小和弦</span></div>
+            <div><span>1</span><span>6</span><span>4</span><b>4 · F</b><span>大和弦</span></div>
+          </div>
+          <p>1、4、5 是明亮的<b>大和弦</b>，6 是帶點憂傷的<b>小和弦</b>。相鄰的和弦會共用音：1 和 6 都有 1、3，6 和 4 都有 6、1，所以換和弦時很順。羅馬數字寫作 I–V–vi–IV，小寫代表小和弦。</p>
+          <p>同樣四個和弦換個順序，感覺就不同。聽聽看：</p>
+          <div class="btns">
+            <button type="button" class="btn" data-prog="6415">6–4–1–5 先哀愁</button>
+            <button type="button" class="btn" data-prog="1645">1–6–4–5 五〇年代</button>
+            <button type="button" class="btn" data-prog="4536">4–5–3–6 華語抒情</button>
+            <button type="button" class="btn" data-prog="15634145">卡農 1–5–6–3–4–1–4–5</button>
+          </div>
+          <p class="dim" style="margin-top:12px">在套路上寫旋律的祕訣：強拍（第一、三拍）放和弦裡的音，弱拍用經過音把它們連起來。</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">4 · Make 小挑戰</span>
+        <h3>在圈上寫一首</h3>
+        <p>選一個套路，鋪成八小節，寫一段旋律：強拍放和弦音，前三小節可以用同一個節奏（第二關的動機）。沒有靈感就按「幫我寫一句」，網頁照這個祕訣寫一段給你改。</p>
+        <div class="btns">
+          <button type="button" class="btn" id="l5-write">幫我寫一句</button>
+        </div>
       </li>
     </ol>
   </section>
@@ -469,6 +531,17 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <button type="button" class="btn" id="chord-fill">每小節放 1</button>
       <button type="button" class="btn" id="chord-auto">幫我配和弦</button>
       <button type="button" class="btn" id="chord-clear">清掉和弦</button>
+      <span id="prog-tools" hidden style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <select id="prog" aria-label="套路" style="background:transparent;border:0;border-bottom:1px solid var(--rule);font:400 13px var(--sans)">
+          <option value="1564">套路 1–5–6–4</option>
+          <option value="6415">套路 6–4–1–5</option>
+          <option value="1645">套路 1–6–4–5</option>
+          <option value="4536">套路 4–5–3–6</option>
+          <option value="15634145">卡農 1–5–6–3–4–1–4–5</option>
+        </select>
+        <button type="button" class="btn" id="prog-apply">鋪上套路</button>
+        <button type="button" class="btn" id="prog-write">幫我寫一句</button>
+      </span>
     </div>
 
     <div class="keys-wrap" id="keys-wrap"><div class="keys" id="keys" aria-label="鋼琴"></div></div>
@@ -539,7 +612,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
     <div>
       <p>一般樂理課從音名、調號、和弦名稱開始，名詞還沒記住，耳朵已經累了。這裡倒過來：每一關先給你聽一段聲音，讓你自己玩到有感覺，最後才揭曉它的名字。</p>
       <p>第一關從五聲音階開始，因為它是國樂、民謠，也是很多流行歌旋律的底子，而且幾乎不會出錯。接下來一關加一件事：動機、持續音、兩個和弦、流行歌常用的 1–5–6–4、七聲音階，最後是七和弦的顏色。</p>
-      <p class="dim">目前開放第一到第四關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
+      <p class="dim">目前開放第一到第五關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
     </div>
   </section>
 
@@ -941,6 +1014,7 @@ function setLevel(lv, scroll) {
   document.querySelectorAll(".levels li").forEach((li) => li.classList.toggle("cur", +li.dataset.lv === lv));
   $("motif-tools").hidden = lv < 2;
   $("chord-row").hidden = lv < 4;
+  $("prog-tools").hidden = lv < 5;
   if (typeof chordButtons === "function") chordButtons();
   try { localStorage.setItem("compose.level", lv); } catch (e) {}
   if (scroll) $("lesson-" + lv).scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1270,6 +1344,83 @@ $("l4-15").addEventListener("click", () => beeSet(BEE_15));
 $("l4-try").addEventListener("click", () => { stop(); setHold(false); $("accomp").value = "none"; setText(BEE); setChordsPerBar(() => 1); $("bench").scrollIntoView({ behavior: "smooth", block: "start" }); $("msg").textContent = "點譜上方的和弦方框，可以在 1 和 5 之間切換。"; });
 $("l4-auto").addEventListener("click", () => { $("bench").scrollIntoView({ behavior: "smooth", block: "start" }); if (setChordsPerBar(harmonize)) play(); });
 $("l4-reveal").addEventListener("click", (e) => { const on = $("l4-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
+
+/* ---------------- progressions (level 5) ---------------- */
+const progOf = (v) => v.split("").map(Number);
+function jamText(prog, bars) {
+  const n = Math.max(bars || 0, prog.length);
+  return Array.from({ length: n }, (_, i) => `(${prog[i % prog.length]}) 0 - - -`).join(" | ") + " |";
+}
+async function jam(progStr, opts = {}) {
+  stop(); setHold(false); $("accomp").value = "none"; $("record").checked = !!opts.record;
+  $("prog").value = progStr; $("loop").checked = true;
+  if (!opts.keepStyle) $("chord-style").value = "block";
+  bpmIn.value = opts.bpm || 84; $("bpm-out").textContent = bpmIn.value;
+  setText(jamText(progOf(progStr)));
+  if (opts.scroll !== false) $("bench").scrollIntoView({ behavior: "smooth", block: "start" });
+  await play();
+}
+function applyProg() {
+  const prog = progOf($("prog").value);
+  const hasNotes = parse(src.value).items.some((x) => x.t === "note");
+  if (!hasNotes) { jam($("prog").value, { scroll: false }); return; }
+  setChordsPerBar((m, i) => prog[i % prog.length]);
+}
+
+// A melody over a progression: chord tones on beats 1 and 3, steps in between.
+// Bars 1-3 share one rhythm (a motif), the last bar of each four settles.
+function melodyOver(prog, bars) {
+  const n = Math.max(bars || 8, prog.length);
+  const RH = [[1, 1, 1, 0.5, 0.5], [2, 1, 0.5, 0.5], [1, 0.5, 0.5, 1, 1], [1.5, 0.5, 1, 1], [1, 1, 1, 1]];
+  const ENDS = [[1, 1, 2], [2, 2], [1, 3]];
+  const lo = -2, hi = 9;                    // 6, .. 3'
+  const pd = (p) => ((p % 7) + 7) % 7 + 1;
+  const toItem = (p, b) => ({ t: "note", deg: pd(p), acc: 0, oct: Math.floor(p / 7), beats: b });
+  let prev = pick([2, 4, 7]);
+  const motif = pick(RH);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const deg = prog[i % prog.length], tones = chordDegs({ deg });
+    const phraseEnd = i % 4 === 3;
+    const rh = phraseEnd ? pick(ENDS) : (i % 4 === 2 && Math.random() < 0.4 ? pick(RH) : motif);
+    out.push({ t: "chord", deg, sev: false });
+    let beat = 0;
+    rh.forEach((b, j) => {
+      let p;
+      const strong = Math.abs(beat % 2) < 1e-6;
+      if (strong || (phraseEnd && j === rh.length - 1)) {
+        const cands = [];
+        for (let q = lo; q <= hi; q++) if (tones.includes(pd(q))) cands.push(q);
+        const want = i === n - 1 && j === rh.length - 1 ? [prog[(n - 1) % prog.length]] : null;
+        const pool = want ? cands.filter((q) => pd(q) === want[0]) : cands;
+        // near the last note, not the same note, pulled gently toward the middle (around 5)
+        const cost = (q) => Math.abs(q - prev) + (q === prev ? 3.5 : 0) + 0.3 * Math.abs(q - 4) + Math.random() * 0.9;
+        p = pool.map((q) => [cost(q), q]).sort((a, c) => a[0] - c[0])[0][1];
+      } else {
+        const toward = prev > 6 ? -1 : prev < 1 ? 1 : pick([-1, 1]);
+        p = clamp(prev + toward * (Math.random() < 0.8 ? 1 : 2), lo, hi);
+      }
+      out.push(toItem(p, b)); prev = p; beat += b;
+    });
+    out.push({ t: "bar" });
+  }
+  return out;
+}
+const SONG = "(1) 3 5 1' 7_ 6_ | (5) 5 - 2 3_ 4_ | (6) 3 6 1' 7_ 6_ | (4) 6 - 4 5_ 6_ |\n(1) 5 3 1 2_ 3_ | (5) 2 - 7, 1_ 2_ | (6) 3 1 6, 1_ 2_ | (4) 4 3_ 2_ 1 - |";
+function writeOver() {
+  stop(); setHold(false); $("accomp").value = "none"; $("loop").checked = false;
+  const prog = progOf($("prog").value);
+  setText(write(melodyOver(prog, prog.length > 4 ? prog.length : 8)));
+  play();
+}
+$("prog-apply").addEventListener("click", applyProg);
+$("prog-write").addEventListener("click", writeOver);
+$("l5-loop").addEventListener("click", () => jam("1564"));
+$("l5-song").addEventListener("click", () => { stop(); setHold(false); $("accomp").value = "none"; $("loop").checked = false; $("chord-style").value = "broken"; bpmIn.value = 84; $("bpm-out").textContent = "84"; $("prog").value = "1564"; loadAndPlay(SONG); });
+$("l5-jam").addEventListener("click", () => { jam($("prog").value || "1564"); $("msg").textContent = "和弦在循環，跟著琴鍵下的黑線彈。按「停止」結束。"; });
+document.querySelectorAll("[data-prog]").forEach((b) => b.addEventListener("click", () => jam(b.dataset.prog)));
+$("l5-write").addEventListener("click", () => { $("bench").scrollIntoView({ behavior: "smooth", block: "start" }); writeOver(); });
+$("l5-reveal").addEventListener("click", (e) => { const on = $("l5-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
 
 /* ---------------- share ---------------- */
 $("share").addEventListener("click", async () => {
