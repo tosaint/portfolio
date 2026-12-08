@@ -56,6 +56,18 @@ void loop() {
   clhs.write(angle);
   delay(20);
 }`,
+'7-5': `// 旋鈕調光：把 0～1023 換成 0～255，用 PWM 控制亮度
+void setup() {
+  Serial.begin(9600);
+  pinMode(6, OUTPUT);                    // LED 改接 D6：有 ~ 的腳位才能調亮度
+}
+void loop() {
+  int k = analogRead(A1);                // 旋鈕：0～1023
+  int light = map(k, 0, 1023, 0, 255);   // 亮度：0～255
+  Serial.println(light);
+  analogWrite(6, light);                 // PWM：開的時間越長，看起來越亮
+  delay(20);
+}`,
 });
 const LESSONS_U7 = [
 { id: '7-1', t: '光敏電阻讀值', te: 'Read a photoresistor', tag: '例題', pts: '',
@@ -139,6 +151,22 @@ const LESSONS_U7 = [
     c: '旋鈕轉到底，伺服到 180°。', ce: 'Knob fully turned: the servo at 180°.',
     w: '把 180 改成 90，旋鈕轉完整圈伺服只轉一半。', we: 'Change 180 to 90 and the full knob turn moves the servo halfway.',
     code: ['map\\(k'], cam: [[40, 14, -10], 460, 0, .8], run: true },
+  ] },
+{ id: '7-5', t: '旋鈕調光：PWM', te: 'Knob dims the LED: PWM', tag: '例題', pts: '',
+  goal: '用 analogWrite 讓 LED 有「半亮」：輸出不只有開和關。', goale: 'Use analogWrite for a half-bright LED: outputs need not be just on or off.',
+  steps: [
+  { t: 'LED 從 D7 搬到 D6', te: 'Move the LED from D7 to D6',
+    p: [['紫色杜邦線', 'purple jumper', 1]],
+    d: '把紫線在 UNO 那一頭從 D7 拔起來，改插 D6；麵包板那一頭（b27）不動。UNO 上數字旁邊印著 ~ 的腳位（3、5、6、9、10、11）才能用 analogWrite 調亮度。', de: 'Pull the purple wire out of D7 on the UNO and put it in D6; the breadboard end (b27) stays. Only pins printed with a ~ (3, 5, 6, 9, 10, 11) can dim with analogWrite.',
+    c: '紫線：D6 → b27 → LED → 220Ω → GND。', ce: 'Purple wire: D6 → b27 → LED → 220 Ω → GND.',
+    w: 'D7 沒有 ~。在 D7 用 analogWrite，只會得到全亮或全暗，沒有中間。', we: 'D7 has no ~. analogWrite there gives only fully on or fully off, nothing between.',
+    remove: ['wd7'], add: ['d6l'], mk: ['U:D6', 'b27'], lab: { 'U:D6': 'D6 ~', b27: 'b27' }, code: ['pinMode\\(6'], cam: [[-5, 12, -12], 240, 0, .82] },
+  { t: '上傳 7-5：analogWrite', te: 'Upload 7-5: analogWrite',
+    p: [],
+    d: 'analogRead 讀到 0～1023，analogWrite 只收 0～255，所以中間用 map 換算。PWM 的做法是很快地開開關關：255 是一直開，128 是一半時間開，0 是一直關。眼睛跟不上，看到的就是亮度。', de: 'analogRead gives 0–1023 but analogWrite takes 0–255, so map converts between them. PWM switches the pin on and off very fast: 255 is always on, 128 on half the time, 0 always off. The eye cannot follow, and sees brightness.',
+    c: '旋鈕轉到底最亮，轉回來全暗，中間是半亮。', ce: 'Fully turned is brightest, turned back is dark, the middle is half bright.',
+    w: '6-4 的馬達調速也是同一招：analogWrite(11, 130) 讓馬達只有一半時間通電。', we: 'Lesson 6-4 slows the motor the same way: analogWrite(11, 130) powers it about half the time.',
+    code: ['map\\(k', 'analogWrite\\(6'], cam: [[10, 12, 0], 320, 0, .76], run: true },
   ] },
 ];
 UNIT_LESSONS.U7 = LESSONS_U7;

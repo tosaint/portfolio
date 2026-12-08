@@ -31,11 +31,14 @@ const IPO = {
   '7-2': { i: ['光敏電阻（A0）：讀值 `v`', 'Photoresistor on A0: reading `v`'], p: ['`if (v < 400) … else …`', '`if (v < 400) … else …`'], o: ['LED（D7）', 'LED on D7'] },
   '7-3': { i: ['可變電阻（A1）：`analogRead(A1)`', 'Potentiometer on A1: `analogRead(A1)`'], p: ['不判斷，直接印出讀值', 'No decision: print the reading'], o: ['序列埠：0～1023', 'Serial: 0 to 1023'] },
   '7-4': { i: ['可變電阻（A1）：讀值 `k`', 'Potentiometer on A1: reading `k`'], p: ['`map(k, 0, 1023, 0, 180)`', '`map(k, 0, 1023, 0, 180)`'], o: ['伺服馬達（D3）', 'Servo on D3'] },
+  '7-5': { i: ['可變電阻（A1）：讀值 `k`', 'Potentiometer on A1: reading `k`'], p: ['`map(k, 0, 1023, 0, 255)`', '`map(k, 0, 1023, 0, 255)`'], o: ['LED（D6 ~）：`analogWrite` 調亮度', 'LED on D6 ~: brightness by `analogWrite`'] },
 };
 /* 這幾課的「處理」是同一種寫法：if (讀值 和 門檻比較)，只換了輸入和輸出 */
 const SAME = [
   { ids: ['4-2', '5-1', '5-2', '5-4', '6-3', '7-2'], t: ['同一種寫法：if（讀值 比 門檻）。只換了輸入和輸出', 'Same pattern: if (reading vs threshold). Only the input and output change'],
     tag: { '4-2': '按鈕→伺服', '5-1': '超音波→蜂鳴器', '5-2': '超音波→燈＋聲', '5-4': '超音波→閘門', '6-3': '超音波→馬達', '7-2': '光敏→LED' } },
+  { ids: ['7-4', '7-5', '6-4'], t: ['同一種寫法：把一個範圍的數字換成另一個範圍，輸出不只開和關', 'Same pattern: rescale one range of numbers to another, for outputs that are more than on or off'],
+    tag: { '7-4': '旋鈕→角度', '7-5': '旋鈕→亮度', '6-4': '距離→馬達速度' } },
   { ids: ['3-1', '5-0', '7-1', '7-3'], t: ['同一種寫法：先把讀值印出來看，再決定門檻', 'Same pattern: print the reading first, then choose a threshold'],
     tag: { '3-1': '按鈕', '5-0': '超音波', '7-1': '光敏電阻', '7-3': '可變電阻' } },
 ];
@@ -165,4 +168,8 @@ const PREDICT = {
     o: [['45°', '45°'], ['90°', '90°'], ['180°', '180°']], a: 1,
     act: ['把「旋鈕」拖到中間，看 angle。', 'Drag Knob to the middle and read angle.'],
     why: ['map 把 0～1023 等比例換成 0～180，512 換過去大約 90。', 'map rescales 0–1023 to 0–180, so 512 becomes about 90.'] },
+  '7-5': { q: ['旋鈕轉到正中間，序列埠印出的亮度大約是？', 'With the knob at the middle, the brightness printed is about…'],
+    o: [['128', '128'], ['512', '512'], ['255', '255']], a: 0,
+    act: ['把「旋鈕」拖到中間，看序列埠和 LED。', 'Drag Knob to the middle; read the monitor and look at the LED.'],
+    why: ['旋鈕讀到約 512，map 換成 0～255 的一半，大約 128：LED 有一半的時間通電。', 'The knob reads about 512, which map turns into half of 255, about 128: the LED is powered half the time.'] },
 };

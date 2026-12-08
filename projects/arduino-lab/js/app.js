@@ -221,7 +221,8 @@ $('#next').addEventListener('click', () => { if (SI < LESSONS[L].steps.length - 
 $('#runCta').addEventListener('click', () => setMode('run'));
 
 function go(l, s, animate) {
-  CH = null; $('#chBanner').hidden = true;
+  if (CH && CH.batOff) setBat(true);
+  CH = null; $('#chBanner').hidden = true; renderDebug();
   const lessonChanged = l !== L;
   if ((l !== L || s !== SI) && LESSONS[l].steps[s].variant) delete edits[LESSONS[l].id];
   L = l; SI = s;
@@ -385,10 +386,10 @@ function setMode(m) {
   $('#cap').hidden = m !== 'build'; $('#hud').hidden = m !== 'run';
   if (m === 'run' && CH) {
     initAudio(); sync(false); stepMarks(); upload(lessonCode()); renderTry(); setRunning(true);
-    $('#chBanner').hidden = false; $('#chName').textContent = `${CH.id} · ${CH.t}`;
+    $('#chBanner').hidden = false; $('#chKind').textContent = CH.dbg ? '除錯關卡 · DEBUG' : '延伸挑戰 · CHALLENGE'; $('#chName').textContent = `${CH.id} · ${CH.t}`;
     const c = CH.cam || [[30, 14, -20], 480, 0, .8]; S3.focus(V(...c[0]), c[1], c[2], c[3]);
     $('#pbody').scrollTop = 0;
-    renderPredict();
+    renderPredict(); renderDebug();
     return;
   }
   if (m === 'run') {
@@ -556,7 +557,7 @@ const sh = $('#shadeB');
 sh.addEventListener('pointerdown', e => { e.preventDefault(); sh.setPointerCapture(e.pointerId); R.shadeDown = true; sh.setAttribute('aria-pressed', 'true'); });
 const unshade = () => { R.shadeDown = false; sh.setAttribute('aria-pressed', 'false'); };
 sh.addEventListener('pointerup', unshade); sh.addEventListener('pointercancel', unshade);
-$('#chBack').addEventListener('click', () => { CH = null; $('#chBanner').hidden = true; setMode('build'); });
+$('#chBack').addEventListener('click', () => { if (CH && CH.batOff) setBat(true); CH = null; $('#chBanner').hidden = true; setMode('build'); });
 $('#carB').addEventListener('change', e => { R.car = e.target.checked; });
 $('#fault').addEventListener('change', e => { fault = e.target.checked; sync(false); if (mode === 'run' && R.hw) R.hw.c = makeCircuit(); });
 $('#tsB').addEventListener('click', () => { R.ts = !R.ts; $('#tsB').setAttribute('aria-pressed', String(R.ts)); R.serDirty = true; });
@@ -814,8 +815,8 @@ function linkFor(h) { return location.origin + location.pathname + '#' + h; }
 function setHash() { try { history.replaceState(null, '', '#' + (CH ? CH.id : hashFor())); } catch (e) {} }
 function fromHash() {
   const h = decodeURIComponent((location.hash || '').slice(1));
-  let m = /^C(\d)-(\d+)$/i.exec(h);
-  if (m) { const u = 'U' + m[1]; const c = (CHALLENGES[u] || []).find(x => x.id.toUpperCase() === h.toUpperCase()); if (c) return { u, ch: c }; }
+  let m = /^([CD])(\d)-(\d+)$/i.exec(h);
+  if (m) { const u = 'U' + m[2]; const c = ((m[1].toUpperCase() === 'D' ? DEBUGS : CHALLENGES)[u] || []).find(x => x.id.toUpperCase() === h.toUpperCase()); if (c) return { u, ch: c }; }
   m = /^(U\d)(?:-(\d-\d))?(?:-(\d+))?$/i.exec(h);
   if (m && UNIT_LESSONS[m[1].toUpperCase()]) {
     const u = m[1].toUpperCase(), ls = UNIT_LESSONS[u];
@@ -831,7 +832,7 @@ function fromHash() {
 function applyHash(t) {
   if (!t) return;
   if (t.u !== UNIT) setUnit(t.u);
-  if (t.ch) { if (mode === 'run') stopRun(); CH = t.ch; if (t.ch.dino) dinoReset(); mode = 'build'; setMode('run'); setHash(); return; }
+  if (t.ch) { startCh(t.ch); return; }
   if (mode === 'run') setMode('build');
   go(t.l, t.s, true);
 }
@@ -854,6 +855,82 @@ $('#qrB').addEventListener('click', () => {
   });
 });
 
+/* ---------- 延伸挑戰與除錯關卡：共用的進入點 ---------- */
+function setBat(on) { const b = $('#batB'); if (b.checked !== on) { b.checked = on; b.dispatchEvent(new Event('change')); } }
+function startCh(c) {
+  if (mode === 'run') stopRun();
+  CH = c.goal ? Object.assign({}, c, { dbg: true }) : c;
+  if (c.dino) dinoReset();
+  if (CH.dbg) { delete edits[ckey()]; dbgS[c.id] = { tried: [], hints: 0, solved: false, fixed: false }; setBat(!c.batOff); }
+  mode = 'build'; setMode('run'); setHash();
+}
+function allDebugs() { const a = []; for (const u in DEBUGS) DEBUGS[u].forEach(d => a.push({ u, d })); return a; }
+
+/* ---------- 除錯關卡 ---------- */
+const dbgS = {};               // id → { tried: 選錯的選項, hints: 已開幾層提示, solved, fixed }
+function renderDebug() {
+  const box = $('#dbg');
+  if (!CH || !CH.dbg || mode !== 'run') { box.hidden = true; box.innerHTML = ''; return; }
+  const d = CH, s = dbgS[d.id];
+  box.hidden = false;
+  let h = `<b>除錯關卡 · DEBUG · ${esc(d.id)}</b>
+    <p><strong>應該要：</strong>${esc(d.goal[0])}<small>Expected: ${esc(d.goal[1])}</small></p>
+    <p><strong>現在：</strong>${esc(d.now[0])}<small>Now: ${esc(d.now[1])}</small></p>`;
+  if (!s.solved) {
+    h += `<p class="q">先觀察 3D 畫面、腳位和序列埠，再回答：哪裡出了問題？<small>Study the 3D view, the pins and the monitor first. Then: what is wrong?</small></p>
+      <div class="opts">${d.o.map((o, i) => `<button type="button" class="btn" data-ans="${i}"${s.tried.includes(i) ? ' disabled' : ''}>${s.tried.includes(i) ? '✗ ' : ''}${esc(o[0])}<small>${esc(o[1])}</small></button>`).join('')}</div>`;
+    if (s.tried.length) h += '<p class="res no" style="margin-top:8px">不是這個。再觀察一下，或打開下一層提示。<small>Not that. Look again, or open the next hint.</small></p>';
+    const HN = ['提示 1：哪一類問題', '提示 2：該看哪裡', '提示 3：指出位置'];
+    for (let i = 0; i < s.hints; i++) h += `<p class="res" style="margin-top:8px"><strong>${HN[i]}</strong><br>${esc(d.hints[i][0])}<small>${esc(d.hints[i][1])}</small></p>`;
+    if (s.hints < 3) h += `<button type="button" class="skip" data-hintn="1">打開${HN[s.hints]} Open hint ${s.hints + 1}</button>`;
+  } else {
+    h += `<p class="res"><strong>✓ 找到了：${esc(d.o[d.a][0])}</strong><small>Found it: ${esc(d.o[d.a][1])}</small></p>
+      <p>為什麼：${esc(d.why[0])}<small>Why: ${esc(d.why[1])}</small></p>
+      <p><small style="display:inline">選錯 ${s.tried.length} 次・用了 ${s.hints} 層提示 · ${s.tried.length} wrong, ${s.hints} hint${s.hints === 1 ? '' : 's'}</small></p>`;
+    h += s.fixed ? '<button type="button" class="btn" data-break="1" style="width:100%">↺ 回到壞掉的樣子 Break it again</button>'
+      : '<button type="button" class="btn pri" data-fix="1" style="width:100%">修好，再跑一次 Fix it and run</button>';
+  }
+  box.innerHTML = h;
+}
+function applyFix(on) {
+  const src = allDebugs().find(x => x.d.id === CH.id).d, f = src.fix || {};
+  dbgS[src.id].fixed = on;
+  CH = Object.assign({}, src, { dbg: true }, on ? { rig: f.rig || src.rig, code: f.code || src.code } : {});
+  delete edits[ckey()];
+  setBat(on ? true : !src.batOff);
+  sync(false); stepMarks(); upload(lessonCode()); setRunning(true); renderDebug();
+}
+$('#dbg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !CH || !CH.dbg) return;
+  const s = dbgS[CH.id];
+  if (b.dataset.ans !== undefined) { const i = +b.dataset.ans; if (i === CH.a) s.solved = true; else if (!s.tried.includes(i)) s.tried.push(i); renderDebug(); }
+  else if (b.dataset.hintn) { s.hints = Math.min(3, s.hints + 1); renderDebug(); }
+  else if (b.dataset.fix) applyFix(true);
+  else if (b.dataset.break) applyFix(false);
+});
+function renderDebugList() {
+  const list = DEBUGS[UNIT] || [];
+  $('#dbgHead').hidden = !list.length;
+  $('#dbgList').innerHTML = list.map((d, i) => `<article class="ch">
+    <header><b>${esc(d.id)}</b><span>除錯 DEBUG</span></header>
+    <h3>${esc(d.t)}<small>${esc(d.te)}</small></h3>
+    <ul class="parts">${d.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+    <p><b style="font-weight:500">應該要：</b>${esc(d.goal[0])}<span class="e">${esc(d.goal[1])}</span></p>
+    <p><b style="font-weight:500">現在：</b>${esc(d.now[0])}<span class="e">${esc(d.now[1])}</span></p>
+    <button type="button" class="btn acc" data-dbg="${i}">▶ 開始除錯 Start debugging</button>
+  </article>`).join('');
+}
+$('#dbgList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-dbg]'); if (!b) return;
+  const d = (DEBUGS[UNIT] || [])[+b.dataset.dbg]; if (!d) return;
+  startCh(d); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#dbgRand').addEventListener('click', () => {
+  const all = allDebugs().filter(x => !CH || x.d.id !== CH.id), x = all[Math.floor(Math.random() * all.length)];
+  if (x.u !== UNIT) setUnit(x.u);
+  startCh(x.d); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 /* ---------- 延伸挑戰 ---------- */
 function renderChallenges() {
   const list = CHALLENGES[UNIT] || [];
@@ -874,9 +951,7 @@ function renderChallenges() {
 $('#chList').addEventListener('click', e => {
   const b = e.target.closest('button[data-ch]'); if (!b) return;
   const c = (CHALLENGES[UNIT] || [])[+b.dataset.ch]; if (!c) return;
-  if (mode === 'run') stopRun();
-  CH = c; if (c.dino) dinoReset();
-  mode = 'build'; setMode('run'); setHash();
+  startCh(c);
   $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
@@ -1002,7 +1077,7 @@ function renderSections() {
   $('#wt').innerHTML = WT[UNIT].map(r => `<tr><td>${esc(r[0])}</td><td class="p">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td><i class="sw" style="background:${SW[r[4]]}"></i>${r[4]}</td></tr>`).join('');
   cIdx = 0; renderCodeTabs();
   $('#sonar').hidden = !(UNIT === 'U5' || UNIT === 'U6'); $('#driver').hidden = UNIT !== 'U6';
-  renderChallenges();
+  renderChallenges(); renderDebugList();
   let k = 0; document.querySelectorAll('.sec').forEach(sec => { const sm = sec.querySelector('h2 small'); if (!sm || sec.hidden) return; k++; sm.textContent = String(k).padStart(2, '0') + ' · ' + (sm.dataset.k || sm.textContent.replace(/^\d+ · /, '')); });
 }
 function setUnit(u) {
@@ -1053,13 +1128,14 @@ const TRY = {
   '7-2': [['遮住：燈亮；放開：燈熄。', 'Cover: on. Uncover: off.'], ['把 400 拖成 600，更容易亮。', 'Drag 400 to 600 so it lights sooner.'], ['光線拖到 400 附近，看燈閃個不停。', 'Set the light near 400 and watch it flicker.']],
   '7-3': [['拖動「旋鈕」，0 到 1023。', 'Drag Knob from 0 to 1023.'], ['轉到一半，約 512。', 'Halfway is about 512.'], ['數字最後一位會小小跳動：雜訊。', 'The last digit jitters: noise.']],
   '7-4': [['旋鈕轉到底，伺服到 180°。', 'Turn the knob fully: 180°.'], ['把 180 改成 90。', 'Change 180 to 90.'], ['把 0, 180 對調，旋鈕方向相反。', 'Swap 0 and 180 to reverse it.']],
+  '7-5': [['慢慢轉旋鈕，看 LED 從暗到亮。', 'Turn the knob slowly and watch the LED brighten.'], ['看「腳位」的 D6：PWM 的數字。', 'See D6 under Pins: the PWM value.'], ['把 0, 255 對調，旋鈕方向相反。', 'Swap 0 and 255 to reverse the knob.']],
   '6-1': [['看「腳位」：IN1 LOW、IN2 HIGH 時輪子正轉。', 'Watch the pins: IN1 LOW and IN2 HIGH turn the wheel forward.'], ['按「編輯」打開反轉那兩行，再上傳。', 'Edit, uncomment the two reverse lines and upload.'], ['關掉「電池開關」：Arduino 還亮著，馬達卻停了。', 'Switch the battery off: the Arduino stays on but the motor stops.']],
   '6-2': [['拖動 delay(2000)，改變正轉的時間。', 'Drag delay(2000) to change how long it runs forward.'], ['把停止的兩行都改成 HIGH，還是停止嗎？', 'Make both stop lines HIGH: does it still stop?'], ['+3：加上自己的倒車提醒節奏。', 'For +3: your own reversing rhythm.']],
   '6-3': [['打開「想像成車子」，看它在 10 cm 附近來回。', 'Turn on “as a car” and watch it shuffle around 10 cm.'], ['把 10 拖成 25，提早倒車。', 'Drag 10 to 25 to back off earlier.'], ['勾「Echo 線鬆脫」，比較原版和改良版。', 'Tick “loose Echo” and compare the original with the improved version.']],
   '6-4': [['把擋板慢慢推近，看三段變化。', 'Push the board in slowly and watch the three zones.'], ['拖動 analogWrite(11, 130) 的 130，速度跟著變。', 'Drag the 130 in analogWrite(11, 130).'], ['把 millis() / 300 改小，閃得更快。', 'Make millis() / 300 smaller to blink faster.']],
   '5-4': [['擋板推到 5 cm：閘門、LED、蜂鳴器一起動。', 'Push the board to 5 cm: gate, LED and buzzer together.'], ['把 write(90) 拖成 180，閘門開更大。', 'Drag write(90) to 180.'], ['+3：用「編輯」加上自己的警示聲，例如開門前嗶三聲。', 'For +3: add your own warning, three beeps before opening, say.']],
 };
-function renderTry() { if (CH) { $('#try').innerHTML = `<li>${esc(CH.d)}<small>${esc(CH.de)}</small></li><li>提示：${esc(CH.hint)}<small>Hint: ${esc(CH.hinte)}</small></li>`; return; } $('#try').innerHTML = (TRY[LESSONS[L].id] || []).map(t => `<li>${esc(t[0])}<small>${esc(t[1])}</small></li>`).join(''); }
+function renderTry() { if (CH && CH.dbg) { $('#try').innerHTML = '<li>用「逐行」和慢動作，看程式走到哪一行、哪一支腳位在變。<small>Step through or slow down: which line runs, which pin changes?</small></li><li>轉動 3D 畫面，一條線一條線追到另一頭。<small>Turn the 3D view and trace each wire to its other end.</small></li><li>程式有錯的話，可以按「編輯」直接改，再上傳。<small>If the sketch is wrong, press Edit, fix it and upload.</small></li>'; return; } if (CH) { $('#try').innerHTML = `<li>${esc(CH.d)}<small>${esc(CH.de)}</small></li><li>提示：${esc(CH.hint)}<small>Hint: ${esc(CH.hinte)}</small></li>`; return; } $('#try').innerHTML = (TRY[LESSONS[L].id] || []).map(t => `<li>${esc(t[0])}<small>${esc(t[1])}</small></li>`).join(''); }
 
 /* fullscreen */
 function setFull(on) {

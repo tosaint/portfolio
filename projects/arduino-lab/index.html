@@ -191,6 +191,10 @@ h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1
 .chbar span { flex-basis: 100%; font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--accent); }
 .chbar b { font: 500 16px var(--serif); letter-spacing: .04em; margin-right: auto; }
 .chbar .btn { min-height: 32px; font-size: 11px; }
+.dbghead { margin: 40px 0 16px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.dbghead h3 { margin: 0 0 8px; font: 500 22px/1.4 var(--serif); letter-spacing: .06em; }
+.dbghead h3 small { font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); margin-left: 8px; text-transform: uppercase; }
+.dbghead .btn { margin-top: 10px; }
 .chgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .ch { border: 1px solid var(--rule); background: var(--mat); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
 .ch header { display: flex; justify-content: space-between; font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); }
@@ -387,8 +391,9 @@ footer.src p { margin: 0 0 1em; }
           </div>
         </article>
         <div class="ctl" id="pRun" hidden>
-          <div class="chbar" id="chBanner" hidden><span>延伸挑戰 · CHALLENGE</span><b id="chName"></b><button type="button" class="btn" id="chBack">← 回到單元 Back</button></div>
+          <div class="chbar" id="chBanner" hidden><span id="chKind">延伸挑戰 · CHALLENGE</span><b id="chName"></b><button type="button" class="btn" id="chBack">← 回到單元 Back</button></div>
           <div id="dinoBox" hidden><h3>螢幕 · Screen <small>伺服按空白鍵 servo presses SPACE</small></h3><canvas id="dinoCv" width="360" height="120" style="width:100%;border:1px solid var(--rule);display:block"></canvas></div>
+          <div class="pred" id="dbg" hidden></div>
           <div class="pred" id="predict" hidden></div>
           <h3>執行 · Run <small id="vt">t = 0.000 s</small></h3>
           <div class="tbar">
@@ -455,6 +460,15 @@ footer.src p { margin: 0 0 1em; }
       </div>
     </div>
     <div class="chgrid" id="chList"></div>
+    <div class="dbghead" id="dbgHead">
+      <h3>除錯關卡 <small>Debug</small></h3>
+      <div class="prose">
+        <p>下面每一題都有一個地方壞了：可能是一條線、一個零件，也可能是一行程式。先觀察，再判斷是哪裡出問題；卡住了有三層提示。答對後可以按「修好」，看正常的樣子。</p>
+        <p class="e">Each of these has one thing wrong: a wire, a part or a line of code. Observe first, then decide what it is. Three hints are there if you are stuck, and once found you can fix it and see it work.</p>
+      </div>
+      <button type="button" class="btn" id="dbgRand">隨機抽一題（全部單元） Random, any unit</button>
+    </div>
+    <div class="chgrid" id="dbgList"></div>
   </section>
 
   <section class="sec" id="wiring">
@@ -560,14 +574,15 @@ footer.src p { margin: 0 0 1em; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
 <script src="../shared/arduino/interp.js?v=20261208"></script>
-<script src="../shared/arduino/parts3d.js?v=20261208b"></script>
+<script src="../shared/arduino/parts3d.js?v=20261208d"></script>
 <script src="../shared/arduino/circuit.js?v=20261208"></script>
 <script src="js/lessons.js?v=20261208"></script>
 <script src="js/lessons_more.js?v=20261208"></script>
-<script src="js/u7.js?v=20261208"></script>
-<script src="js/challenges.js?v=20261208"></script>
-<script src="js/tiers.js?v=20261208"></script>
-<script src="js/ipo.js?v=20261208c"></script>
-<script src="js/app.js?v=20261208c"></script>
+<script src="js/u7.js?v=20261208d"></script>
+<script src="js/challenges.js?v=20261208d"></script>
+<script src="js/debug.js?v=20261208d"></script>
+<script src="js/tiers.js?v=20261208d"></script>
+<script src="js/ipo.js?v=20261208d"></script>
+<script src="js/app.js?v=20261208d"></script>
 </body>
 </html>
