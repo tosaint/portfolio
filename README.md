@@ -57,7 +57,9 @@ projects/compose/       work page: 一音一課 One Note at a Time, learning to 
                        4–5–3–6, canon; loop to improvise, lay over a melody, or write a melody with chord tones on beats 1
                        and 3), Level 6 the seven-note scale (half steps, 7 → 1 and 4 → 3 pairs, a passing-tone
                        tool that adds 4 and 7 between thirds), Level 7 seventh chords and chord colour (all seven chords,
-                       a seventh switch, all/none sevenths, end on 2–5–1); Level 8 is listed as Soon.
+                       a seventh switch, all/none sevenths, end on 2–5–1), Level 8 your own piece (six-step wizard, question
+                       and answer, title/author, share link with #t= and #a= opens on a title card, MIDI download with
+                       melody and chord tracks).
                        [text] in the notation writes a label above that bar. Scores stay in the viewer's browser; share links carry the notation in the URL hash
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
