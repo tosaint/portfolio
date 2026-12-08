@@ -42,7 +42,7 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
 @media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 12px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
 
 /* simulator */
-.app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; height: min(calc(100svh - 64px), 880px); min-height: 560px; border: 1px solid var(--rule); background: var(--mat); }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 35vw, 520px); height: min(calc(100svh - 64px), 880px); min-height: 560px; border: 1px solid var(--rule); background: var(--mat); }
 .stage { position: relative; background: #ebe4d6; overflow: hidden; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .ov { position: absolute; z-index: 3; }
@@ -155,12 +155,12 @@ details.more .in { padding: 0 10px 10px; }
 }
 
 /* causal map beside the 3D view */
-.mapwrap { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; z-index: 4; background: #f6f4ef; border-left: 1px solid #c9c5ba; display: flex; flex-direction: column; color: #2b2a27; }
-.stage.withmap canvas { right: 50%; width: 50%; }
-.stage.withmap .tr { right: calc(50% + 10px); } .stage.withmap .hud { right: calc(50% + 10px); } .stage.withmap .phase { right: calc(50% + 10px); left: 10px; top: 54px; } .stage.withmap .pdesc small { display: none; } .stage.withmap .pchips span { font-size: 9px; }
+.mapwrap { position: absolute; top: 0; right: 0; bottom: 0; width: 56%; z-index: 4; background: #f6f4ef; border-left: 1px solid #c9c5ba; display: flex; flex-direction: column; color: #2b2a27; }
+.stage.withmap canvas { right: 56%; width: 44%; }
+.stage.withmap .tr { right: calc(56% + 10px); } .stage.withmap .hud { right: calc(56% + 10px); } .stage.withmap .phase { right: calc(56% + 10px); left: 10px; top: 54px; } .stage.withmap .pdesc small { display: none; } .stage.withmap .pchips span { font-size: 9px; }
 .stage.withmap .gaugeov { display: none; }
 .maphd { padding: 8px 12px 6px; font: 400 12px var(--sans); border-bottom: 1px solid #ddd8cd; } .maphd b { font: 500 14px var(--serif); letter-spacing: .08em; margin-right: 6px; } .maphd span { float: right; font: 400 10.5px var(--mono); color: #8b877e; padding-top: 2px; }
-.mapsc { flex: 1; overflow: auto; min-height: 0; } .mapsc svg { display: block; width: 100%; height: auto; min-width: 440px; }
+.mapsc { flex: 1; overflow: auto; min-height: 0; } .mapsc svg { display: block; width: 100%; height: auto; min-width: 400px; }
 .mapinfo { border-top: 1px solid #ddd8cd; padding: 8px 12px; font: 400 12px/1.6 var(--sans); min-height: 58px; max-height: 34%; overflow: auto; background: #faf9f5; }
 #mapSvg .mh { font: 400 9.5px var(--mono); letter-spacing: .1em; fill: #8b877e; } #mapSvg .mg { font: 400 8.5px var(--mono); letter-spacing: .08em; fill: #a39d90; }
 #mapSvg .mn { cursor: pointer; transition: opacity .25s; } #mapSvg .mn rect { fill: #fff; stroke: #c9c5ba; stroke-width: 1; }
@@ -645,7 +645,7 @@ function geom(p) {
   const sm = (cp - cg) / D;
   const cdN = N.cd, cdF = 0.006 * (Lb / D) * SURF[p.surf || 'normal'][2], cdB = 0.16, cdT = nf * (0.02 * fg.area / 0.0011 + 0.012 * tF / 0.002) + 0.0015 * Math.abs(p.cant || 0) * nf;
   const cd0 = cdN + cdF + cdB + cdT;
-  return { xn, xf, cnf, mItems: [['箭身', mBody, Ln + Lb / 2, '#f7f5ef'], ['鼻錐', mNose, N.cg * Ln, '#e07a2e'], ['尾翼', mFin * nf, xFin, '#e9a06a'], ['配重', mBal, xBal, '#8a6a4a'], ['膠帶', mMisc, Ln + Lb / 2 + 0.01, '#cfc6b0'], ['降落傘', mCh, Ln + 0.03, '#c8452e']], D, R, Ln, Lb, Ltot, cr, ct, xt, s, nf, off, fg, tF, m: m / 1000, mg: m, cg, cp, sm, cd0, cdParts: [['鼻錐 nose', cdN], ['表面摩擦 skin', cdF], ['底部 base', cdB], ['尾翼 fins', cdT]], cna: cnn + cnf, Aref: Math.PI * R * R, mParts: [['箭身', mBody], ['鼻錐', mNose], ['尾翼', mFin * nf], ['配重', mBal], ['膠帶等', mMisc], ['降落傘', mCh]] };
+  return { mFin, xn, xf, cnf, mItems: [['箭身', mBody, Ln + Lb / 2, '#f7f5ef'], ['鼻錐', mNose, N.cg * Ln, '#e07a2e'], ['尾翼', mFin * nf, xFin, '#e9a06a'], ['配重', mBal, xBal, '#8a6a4a'], ['膠帶', mMisc, Ln + Lb / 2 + 0.01, '#cfc6b0'], ['降落傘', mCh, Ln + 0.03, '#c8452e']], D, R, Ln, Lb, Ltot, cr, ct, xt, s, nf, off, fg, tF, m: m / 1000, mg: m, cg, cp, sm, cd0, cdParts: [['鼻錐 nose', cdN], ['表面摩擦 skin', cdF], ['底部 base', cdB], ['尾翼 fins', cdT]], cna: cnn + cnf, Aref: Math.PI * R * R, mParts: [['箭身', mBody], ['鼻錐', mNose], ['尾翼', mFin * nf], ['配重', mBal], ['膠帶等', mMisc], ['降落傘', mCh]] };
 }
 function flow(pu, tu, pd, A) {
   if (A <= 0 || pu <= pd) return 0;
@@ -840,7 +840,7 @@ const quadTex = (function () { const c = document.createElement('canvas'); c.wid
   for (let a = 30; a <= 90; a += 5) { const r = a * Math.PI / 180; const cx = 32 + Math.cos(r) * 190, cy = 224 - Math.sin(r) * 190; x.beginPath(); x.arc(cx, cy, a % 15 ? 4 : 6, 0, 7); x.fill(); if (a % 15 === 0) x.fillText(a + '°', 32 + Math.cos(r) * 160, 224 - Math.sin(r) * 160); }
   return new THREE.CanvasTexture(c); })();
 const quad = new THREE.Mesh(new THREE.CircleGeometry(0.15, 32, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: quadTex, side: THREE.DoubleSide, roughness: .8 }));
-quad.userData.part = 'pivot'; quad.position.set(PIV.x - 0.004, PIV.y, 0.038); quad.castShadow = true; pivG.add(quad);
+quad.userData.part = 'pivot'; quad.position.set(PIV.x - 0.004, PIV.y, -0.038); quad.castShadow = true; pivG.add(quad);
 quad.geometry = (function () { const g = new THREE.CircleGeometry(0.15, 32, 0, Math.PI / 2); const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) { uv.setXY(i, (pos.getX(i) / 0.15) * (190 / 256) + 32 / 256, (pos.getY(i) / 0.15) * (190 / 256) + 32 / 256); } return g; })();
 const axle = mesh(cyl(0.005, 0.005, 0.09, 12), M(COL.steel, { metalness: .6, roughness: .35 }), 'pivot', PIV.x, PIV.y, 0); axle.rotation.x = Math.PI / 2; pivG.add(axle);
 const lockPin = mesh(cyl(0.003, 0.003, 0.04, 8), M(COL.red), 'pivot'); lockPin.rotation.x = Math.PI / 2; pivG.add(lockPin);
@@ -940,7 +940,7 @@ function layout() {
   const Lt = P.stroke + 0.06, tr = P.tubeOD / 2;
   tubeMesh.scale.set(tr, Lt, tr); tubeMesh.position.set(Lt / 2, 0, 0);
   tubeGas.scale.set(tr - 0.0016, Lt, tr - 0.0016); tubeGas.position.set(Lt / 2, 0, 0);
-  const pr = 0.15 * 190 / 190 * 0.99; lockPin.position.set(PIV.x - 0.004 + Math.cos(th) * pr, PIV.y + Math.sin(th) * pr, 0.045);
+  const pr = 0.15 * 190 / 190 * 0.99; lockPin.position.set(PIV.x - 0.004 + Math.cos(th) * pr, PIV.y + Math.sin(th) * pr, -0.045);
   /* hose: valve outlet → tube elbow */
   const vo = VALVE_POS.clone().add(new THREE.Vector3(0.03, 0.015, 0));
   const te = PIV.clone().add(new THREE.Vector3(-Math.cos(th) * 0.03, -Math.sin(th) * 0.03, 0));
@@ -1012,6 +1012,12 @@ function camUpdate(dt) {
 }
 const PAD_VIEW = { tx: -0.08, ty: 0.2, tz: 0.15, r: 2.1, th: 0.62, ph: 1.24 };
 function padView() { camTo(PAD_VIEW, 0.8); }
+/* look at the rocket on the pad from the side where the angle plate does not hide it */
+function rocketView(part) {
+  if (!['nose', 'body', 'fins'].includes(part)) return false;
+  ROCK.updateMatrixWorld(true); const g = geom(P), y = part === 'fins' ? 0.04 : part === 'nose' ? g.Ltot - 0.04 : g.Ltot / 2, c = ROCK.localToWorld(new THREE.Vector3(0, y, 0));
+  setCut(false); camTo({ tx: c.x, ty: c.y, tz: c.z, r: part === 'body' ? 0.9 : 0.72, th: 0.5, ph: 1.25 }, 0.7); return true;
+}
 const ptrs = new Map(); let downAt = null, pinch0 = 0;
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); } });
 cv.addEventListener('pointermove', e => {
@@ -1753,6 +1759,7 @@ function smCard(g) {
   <p style="font:400 11px var(--mono);letter-spacing:.08em;color:var(--ink-3);margin:8px 0 0">阻力分解 Cd ${g.cd0.toFixed(2)}</p>${bar(g.cdParts, g.cd0, C)}
   <p style="font:400 11px var(--mono);letter-spacing:.08em;color:var(--ink-3);margin:8px 0 0">重量分解 ${g.mg.toFixed(1)} g</p>${bar(g.mParts, g.mg, C)}`;
 }
+function finMassTxt(g) { return `<span>單片尾翼質量 Fin mass<small style="display:block;font-size:11.5px;color:var(--ink-3)">面積 × 厚度 × 材質密度，含 0.2 g 膠；不是輸入值</small></span><b>${g.mFin.toFixed(2)} g<small style="display:block;font:400 11.5px var(--mono);color:var(--ink-3)">${g.nf} 片共 ${(g.mFin * g.nf).toFixed(1)} g · 佔全重 ${(g.mFin * g.nf / g.mg * 100).toFixed(0)}%</small></b>`; }
 function grp(id, title, body, open) { return `<details class="more grp" id="${id}" ${open ? 'open' : ''}><summary>${title}</summary><div class="in ctl">${body}</div></details>`; }
 function sRow(k, mode) { return `<div class="pr${ADV.has(k) ? ' adv' : ''}">` + sliderRow(k, mode).replace(`${impBadge(k)}</span>`, `${impBadge(k)} ${qm(k)}</span>`) + `<div id="ph_${k}"></div></div>`; }
 function renderShape() {
@@ -1768,7 +1775,7 @@ function renderShape() {
   ${grp('g_bal', '配重 Weight', sRow('ballast', '') + sRow('balPos', ''))}
   ${grp('g_body', '箭身 Body', sRow('bodyL', '') + segRow('paper', '紙材 Paper', Object.keys(PAPER).map(k => [k, PAPER[k][0]])) + segRow('surf', '表面 Finish', Object.keys(SURF).map(k => [k, SURF[k][0]])) + sRow('tubeOD', '') + '<p style="font-size:11.5px;color:var(--ink-3);margin:2px 0 0">箭身捲在發射管上，所以管徑和箭身內徑一起變。</p>')}
   ${grp('g_fins', '尾翼 Fins', segRow('finShape', '外型 Shape', Object.keys(FINSHAPE).map(k => [k, FINSHAPE[k][0]])) + segRow('fins', '片數 Count', [2, 3, 4, 5, 6, 8].map(n => [n, n + ''])) + segRow('finMat', '材料 Material', Object.keys(FINMAT).map(k => [k, FINMAT[k][0]]))
-    + sRow('span', '') + sRow('cr', '') + sRow('ct', free ? '' : 'lock') + sRow('xt', free ? '' : 'lock') + sRow('finT', '') + sRow('finOff', '') + sRow('cant', ''), true)}
+    + sRow('span', '') + sRow('cr', '') + sRow('ct', free ? '' : 'lock') + sRow('xt', free ? '' : 'lock') + sRow('finT', '') + sRow('finOff', '') + sRow('cant', '') + `<div class="row" id="finMass" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule)">${finMassTxt(g)}</div>`, true)}
   ${grp('g_cond', '發射條件 Conditions', ['psi', 'angle', 'wind'].map(k => sRow(k, '')).join(''))}
   <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:10px"><button type="button" class="btn go" id="fireOne">發射 Fire</button><button type="button" class="btn" id="spd2">播放 ${playSpeed}×</button></div>
   <p style="font-size:12px;color:var(--ink-3);margin:8px 0 0">上一發的軌跡會以灰線保留。飛行時上方會標出現在是哪一個環節。</p>
@@ -1784,7 +1791,7 @@ function renderShape() {
 }
 
 let misT = null, enT = null;
-function updShape() { const g = geom(P), c = $('#smCard'); if (c) c.innerHTML = smCard(g); showCgCp(g, false); updDashSoon(); updEnergySoon(); clearTimeout(misT); misT = setTimeout(updMission, 150); }
+function updShape() { const g = geom(P), c = $('#smCard'); if (c) c.innerHTML = smCard(g); { const fm = $('#finMass'); if (fm) fm.innerHTML = finMassTxt(g); } showCgCp(g, false); updDashSoon(); updEnergySoon(); clearTimeout(misT); misT = setTimeout(updMission, 150); }
 function updEnergy() { const e = $('#enOut'); if (e) e.innerHTML = energyHTML(runAll(P)); } function updEnergySoon() { clearTimeout(enT); enT = setTimeout(updEnergy, 120); }
 
 /* =================== flight phases =================== */
@@ -1919,7 +1926,7 @@ mapSvg.addEventListener('click', e => {
   const part = MN[id][2]; st.hi = part === 'pivot' ? 'pivot' : part; applyHi();
 });
 function setMap(on) {
-  stage.classList.toggle('withmap', on); $('#mapBtn').setAttribute('aria-pressed', on); mapEl.hidden = !on;
+  stage.classList.toggle('withmap', on); $('#mapBtn').setAttribute('aria-pressed', on); $('#mapBtn').innerHTML = on ? '收起地圖<small>Hide map</small>' : '因果地圖<small>Map</small>'; mapEl.hidden = !on;
   if (on) { if (!mapSvg.childNodes.length) buildMap(); mapPrev = null; updMap(false); mapInfo(); }
   resize();
 }
@@ -2072,6 +2079,7 @@ function renderLab() {
   document.querySelectorAll('.mn').forEach(g => { const id = g.dataset.node; g.classList.toggle('var', id === lab.v); g.classList.toggle('resp', id === lab.r); g.classList.toggle('ctrl', L.ctrl.includes(id)); });
   mapFocus(ok ? new Set([...L.path, ...L.ctrl]) : null); mapInfo(ok ? `<b>路徑</b>：${L.paths.map(pp => pp.map(id => MN[id][1]).join(' → ')).join('　｜　')}<br><span style="color:#7a746a">紅底＝操作變因　紅框＝應變變因　灰色虛框＝控制變因（要固定）</span>` : '');
   updEnergy(); if (lab.res) showLabRes();
+  if (lab._vk !== lab.v) { lab._vk = lab.v; rocketView(MN[lab.v][2]); }
   if (['psi', 'tankL', 'orifice', 'stroke', 'gap', 'tubeOD'].includes(lab.v)) setCut(true);
 }
 function runLab() {
@@ -2440,7 +2448,7 @@ let figT = null; function updFigsSoon() { clearTimeout(figT); figT = setTimeout(
 /* =================== honesty: how much each knob matters, how sure the model is =================== */
 let CAL_RMS = null, IMP = {}, impT = null, GUIDED = true, INQ = false, showAdv = false;
 try { GUIDED = localStorage.getItem('airGuided') !== '0'; INQ = localStorage.getItem('airInq') === '1'; } catch (e) {}
-const ADV = new Set(['noseK', 'noseM', 'balPos', 'paper', 'surf', 'tubeOD', 'finShape', 'finMat', 'cr', 'ct', 'xt', 'finT', 'finOff', 'cant']);
+const ADV = new Set(['noseK', 'noseM', 'balPos', 'paper', 'surf', 'tubeOD', 'finMat', 'ct', 'xt', 'finT', 'finOff', 'cant']);
 const IMPK = ['psi', 'tankL', 'orifice', 'stroke', 'gap', 'tubeOD', 'nose', 'noseK', 'noseM', 'ballast', 'balPos', 'bodyL', 'paper', 'surf', 'finShape', 'fins', 'finMat', 'span', 'cr', 'ct', 'xt', 'finT', 'finOff', 'cant', 'angle', 'wind', 'chuteD'];
 const IMPL = [['微', 'tiny', '在這個速度下幾乎沒差（小於 1%）'], ['小', 'small', '影響 1–3%'], ['中', 'mid', '影響 3–10%'], ['大', 'big', '影響超過 10%']];
 function unc() { return P.calOn && CAL_RMS != null ? Math.max(0.05, CAL_RMS) : 0.15; }
@@ -2767,6 +2775,7 @@ document.addEventListener('input', e => {
   if (['span', 'bodyL', 'ballast', 'stroke', 'gap', 'noseK', 'noseM', 'balPos', 'cr', 'ct', 'xt', 'finT', 'finOff', 'cant', 'tubeOD'].includes(k)) { if (k === 'tubeOD') layout(); buildRocket(); placeRocketOnPad(); }
   { const bx = $('#ph_' + k), qb = document.querySelector('[data-ph="' + k + '"]'); if (bx && qb && qb.getAttribute('aria-pressed') === 'true') { clearTimeout(bx._t); bx._t = setTimeout(() => { bx.innerHTML = phenCard(k); }, 200); } }
   updMap({ k });
+  if (stageI === 4 && k === lab.v && ['nose', 'body', 'fins'].includes(MN[k][2])) { resetPad(); rocketView(MN[k][2]); }
   if (stageI === 4 && lab.res && !(lab.myth != null && k === lab.v)) { lab.res = null; const o = $('#labOut'); if (o) o.innerHTML = '<p style="font-size:12px;color:var(--ink-3);margin:6px 0 0">參數改了，再掃描一次。</p>'; }
   if (stageI === 5) updShape();
   if (k === 'wind') flagWind = P.wind;
