@@ -247,6 +247,23 @@ details.fx summary { cursor: pointer; font: 400 11.5px var(--mono); color: var(-
 .fsvg .fbeam { stroke: #2b2a27; stroke-width: 4; stroke-linecap: round; }
 @media (max-width: 860px) { .fig { grid-template-columns: 1fr; gap: 12px; } .fsvg { overflow-x: auto; } .fsvg svg { min-width: 760px; } }
 
+/* sticky dashboard over the figures */
+.fdash { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 90px)); z-index: 6; background: var(--paper); border: 1px solid var(--rule); border-top: 2px solid var(--accent); padding: 8px 10px 6px; margin: 0 0 18px; box-shadow: 0 6px 14px rgba(0,0,0,.08); }
+.fdrow { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px; align-items: stretch; }
+.fdt { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.fdt button { text-align: left; border: 1px solid var(--rule); background: var(--mat); padding: 4px 7px; cursor: pointer; color: var(--ink); position: relative; min-height: 56px; }
+.fdt button span { display: block; font: 400 11px/1.3 var(--sans); color: var(--ink-3); white-space: nowrap; } .fdt button b { font: 300 17px/1.25 var(--serif); white-space: nowrap; } .fdt button small { font: 400 10px var(--mono); color: var(--ink-3); margin-left: 3px; }
+.fdt button em { display: block; font: 500 11px var(--mono); font-style: normal; color: var(--accent); } .fdt button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.fdt .imp { font-style: normal; margin-left: 4px; }
+#fdTraj { display: block; width: 100%; height: 74px; background: #faf9f5; border: 1px solid var(--rule); }
+.fdmsg { font-size: 12px; color: var(--ink-2); margin-top: 5px; line-height: 1.5; } .fdmsg span { color: var(--ink-3); } .fdx { border: 1px solid var(--rule); background: none; font: inherit; font-size: 11px; padding: 0 6px; margin-left: 6px; cursor: pointer; color: var(--ink); }
+.fgrp { margin: 26px 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; color: var(--accent); text-transform: uppercase; }
+.fig { scroll-margin-top: 250px; } .fig.flash .fsvg { animation: fflash 1.4s ease-out; } @keyframes fflash { 0% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.fsvg [data-fpart] { cursor: pointer; } .fsvg [data-fpart]:hover { stroke: #c8452e; stroke-width: 2; }
+.frd { display: block; font-size: 12px; color: var(--ink-3); margin-bottom: 6px; }
+details.appx { border: 1px solid var(--rule); margin-bottom: 10px; } details.appx > summary { padding: 12px 14px; cursor: pointer; font: 500 16px var(--serif); letter-spacing: .06em; } details.appx > :not(summary) { margin-inline: 14px; } details.appx[open] { padding-bottom: 14px; }
+@media (max-width: 860px) { .fdrow { grid-template-columns: 1fr; gap: 5px; } #fdTraj { height: 50px; order: -1; } .fdt { gap: 2px; } .fdt button { padding: 2px 3px; min-height: 0; } .fdt button span { font-size: 9px; } .fdt button b { font-size: 12px; } .fdt button small { display: none; } .fdt button em { font-size: 9.5px; } .fdmsg { font-size: 11px; max-height: 2.9em; overflow: hidden; } .fig { scroll-margin-top: 230px; } }
+
 /* text sections */
 .sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; }
 .sec + .sec { margin-top: 0; }
@@ -383,10 +400,12 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>03 · Illustrated</small>看圖讀懂火箭</h2>
       <div class="prose">
-        <p>上面的儀表板只給數字。這裡把數字還原成看得見的長度、大小和位置：每張圖都照比例、用你在模擬器裡的設計即時畫出來。前三張用同一把尺，從上往下看，重心和壓力中心會對在同一條直線上；後五張講發射、阻力、能量、彈道和回收。</p>
-        <p class="e">The dashboard gives numbers; these pictures turn them back into lengths, sizes and places, drawn to scale from your current design. The first three share one ruler so the centres line up; the next five cover the launch, drag, energy, trajectory and recovery.</p>
+        <p>上面的模擬器負責「操作」，這裡負責「理解」。十一張圖照因果順序排：發射台的能量 → 火箭的重量與穩定 → 飛行的軌跡 → 回收。每張都照比例、用你目前的設計即時畫出來，旁邊有自己的拉桿。</p>
+        <p>捲動時，上方會跟著一條小儀表板和小軌跡：拉任何拉桿，立刻看到六個讀數和軌跡「改之前 → 改之後」。點儀表板的數字會跳到解釋它的圖；點圖裡的構件，會標出它影響哪些讀數。模擬器和這裡共用同一個設計，改哪邊都同步。</p>
+        <p class="e">The simulator above is for doing; this is for understanding. Eleven figures in causal order — launcher energy, the rocket's weight and stability, the flight path, recovery — each drawn to scale from your design with its own sliders. A small dashboard and trajectory follow as you scroll, showing before and after for every change; tap a reading to jump to the figure that explains it, tap a part to see which readings it moves.</p>
       </div>
     </div>
+    <div class="fdash" id="fdash"><div class="fdrow"><div class="fdt" id="fdTiles"></div><svg id="fdTraj" xmlns="http://www.w3.org/2000/svg"></svg></div><div class="fdmsg" id="fdMsg"></div></div>
     <div id="figs"></div>
   </section>
 
@@ -442,9 +461,14 @@ footer.src p { margin: 0 0 1em; }
     <ol class="order" id="labList"></ol>
   </section>
 
-  <section class="sec" id="sens">
+  <section class="sec" id="appx">
     <div class="sechead">
-      <h2><small>08 · Sensitivity</small>參數影響對照表</h2>
+      <h2><small>08 · Appendix</small>附錄</h2>
+      <div class="prose"><p>給老師和想深入的學生：模型算出的完整參數影響表，以及物理模型的公式。</p><p class="e">For teachers and the curious: the full computed sensitivity table and the equations behind the model.</p></div>
+    </div>
+  <details class="appx" id="sens"><summary>參數影響對照表 Sensitivity table</summary>
+    <div class="sechead">
+      <h2><small>Sensitivity</small>參數影響對照表</h2>
       <div class="prose">
         <p>這張表不是手寫的，是模型算出來的：每個參數各加減 20%（角度 ±10°、風速 ±2 m/s、配重 ±4 g、鼻錐空重 ±2 g、後掠 ±1.5 cm、尾翼位置 ±3 cm、配重位置 ±2 cm），其他全部固定，看每個儀表變多少。箭頭是方向，顏色越深代表越敏感；∧ 表示中間有最佳值，往兩邊調都會變差。</p>
         <p class="e">Computed, not hand-written: each parameter is moved ±20% (angle ±10°, wind ±2 m/s, nose weight ±4 g) with the rest held, and each reading's change recorded. Arrows give direction, darker means more sensitive; ∧ marks an optimum in between.</p>
@@ -453,11 +477,11 @@ footer.src p { margin: 0 0 1em; }
     <div class="senswrap"><table class="sens" id="sensTbl"></table></div>
     <div class="legend"><span><i style="background:rgba(200,69,46,.22)"></i>變化 ≥ 10%</span><span><i style="background:rgba(200,69,46,.11)"></i>3–10%</span><span><i style="background:rgba(200,69,46,.04)"></i>1–3%</span><span>· 小於 1%</span><span>↑ 參數變大時跟著變大　↓ 變小　∧ 中間最好</span></div>
     <p style="margin:12px 0 0"><button type="button" class="btn" id="sensRe">用模擬器目前的參數重算 Recompute</button> <span id="sensBase" style="font-size:12.5px;color:var(--ink-3)"></span></p>
-  </section>
+  </details>
 
-  <section class="sec" id="model">
+  <details class="appx" id="model"><summary>物理模型 Model</summary>
     <div class="sechead">
-      <h2><small>09 · Model</small>物理模型</h2>
+      <h2><small>Model</small>物理模型</h2>
       <div class="prose">
         <p>發射階段每 4 微秒算一次：儲氣罐當作絕熱膨脹，閥門與火箭間隙當作孔口流，管內氣體推動火箭，扣掉摩擦與重力。出管後換成飛行計算：阻力依鼻錐、箭身、尾翼估計，穩定度用 Barrowman 方法算壓力中心，穩的火箭會轉向相對氣流，不穩的會翻滾。</p>
         <p class="e">The launch is stepped every 4 µs: the tank expands adiabatically, the valve and the rocket's clearance are treated as orifices, and tube gas drives the rocket against friction and gravity. After exit a flight model takes over: drag from nose, body and fins; centre of pressure by the Barrowman method; a stable rocket turns into the relative wind, an unstable one tumbles.</p>
@@ -469,6 +493,7 @@ footer.src p { margin: 0 0 1em; }
 推力    F = (P_b − P_atm) · A_r − F_摩擦 − m g sinθ
 效率    η = ½ m v₀² ÷ 罐內空氣絕熱膨脹到 1 atm 能做的功
 穩定裕度  SM = (X_CP − X_CG) / D        （單位 cal，箭身直徑倍數）</div>
+  </details>
   </section>
 
   <footer class="src">
@@ -2011,13 +2036,13 @@ function rocketOutline(g, X, s, cy) {
     if (P.nose === 'cone') r = g.R * u; else if (P.nose === 'flat') r = g.R; else if (P.nose === 'parab') r = g.R * (1 - (1 - u) * (1 - u)); else if (P.nose === 'ogive') { const rho = (g.R * g.R + Ln * Ln) / (2 * g.R), yy = (1 - u) * Ln; r = Math.sqrt(Math.max(0, rho * rho - yy * yy)) + g.R - rho; } else r = g.R * Math.sqrt(Math.max(0, 1 - (1 - u) * (1 - u)));
     pts.push([X(y), r * s]); }
   const top = pts.map(p => `${p[0].toFixed(1)},${(cy - p[1]).toFixed(1)}`).join(' '), bot = pts.slice().reverse().map(p => `${p[0].toFixed(1)},${(cy + p[1]).toFixed(1)}`).join(' ');
-  let o = `<polygon points="${top} ${bot}" class="fz nose"/>`;
-  o += `<rect x="${X(Ln)}" y="${cy - R}" width="${g.Lb * s}" height="${2 * R}" class="fz body"/>`;
+  let o = `<polygon points="${top} ${bot}" class="fz nose" data-fpart="nose"/>`;
+  o += `<rect x="${X(Ln)}" y="${cy - R}" width="${g.Lb * s}" height="${2 * R}" class="fz body" data-fpart="body"/>`;
   /* fins: one above, one below (silhouette) */
   const tail = g.Ltot - g.off, fp = g.fg.pts;
   const fin = sg => fp.map(q => `${X(tail - q[1]).toFixed(1)},${(cy + sg * (R + q[0] * s)).toFixed(1)}`).join(' ');
-  o += `<polygon points="${X(tail)},${cy - R} ${fin(-1)}" class="fz fin"/><polygon points="${X(tail)},${cy + R} ${fin(1)}" class="fz fin"/>`;
-  if (P.ballast > 0) { const xb = X(P.balPos), w = Math.max(6, Math.min(30, P.ballast * 1.6)); o += `<rect x="${xb - w / 2}" y="${cy - R * 0.55}" width="${w}" height="${R * 1.1}" class="fz bal"/>`; }
+  o += `<polygon points="${X(tail)},${cy - R} ${fin(-1)}" class="fz fin" data-fpart="fins"/><polygon points="${X(tail)},${cy + R} ${fin(1)}" class="fz fin" data-fpart="fins"/>`;
+  if (P.ballast > 0) { const xb = X(P.balPos), w = Math.max(6, Math.min(30, P.ballast * 1.6)); o += `<rect x="${xb - w / 2}" y="${cy - R * 0.55}" width="${w}" height="${R * 1.1}" class="fz bal" data-fpart="bal"/>`; }
   return o;
 }
 function dimH(x1, x2, y, lab, up) { const t = up ? y - 5 : y + 13; return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="fd" marker-start="url(#fa)" marker-end="url(#fa)"/><line x1="${x1}" y1="${y - 5}" x2="${x1}" y2="${y + 5}" class="fd"/><line x1="${x2}" y1="${y - 5}" x2="${x2}" y2="${y + 5}" class="fd"/><text x="${(x1 + x2) / 2}" y="${t}" class="ft" text-anchor="middle">${lab}</text>`; }
@@ -2048,7 +2073,7 @@ function drawF2(g) {
   items.sort((a, b) => b[1] - a[1]);
   const placed = [];
   for (const [nm, m, x, col] of items) { const side = k * Math.sqrt(m), cx = X(x), ww = Math.max(side, (nm.length * 13 + 44)); let lift = 0; for (const p of placed) if (Math.abs(p.cx - cx) < (p.ww + ww) / 2 + 4) lift = Math.max(lift, p.top); const yb = by - 3 - lift; placed.push({ cx, ww, top: lift + side + 20 });
-    o += `<rect x="${cx - side / 2}" y="${yb - side}" width="${side}" height="${side}" fill="${col}" stroke="#2b2a27" stroke-width=".6"/><text x="${cx}" y="${yb - side - 4}" class="ft" text-anchor="middle">${nm} ${m.toFixed(1)}g</text>`; }
+    o += `<rect x="${cx - side / 2}" y="${yb - side}" width="${side}" height="${side}" fill="${col}" stroke="#2b2a27" stroke-width=".6" ${{ '箭身': 'data-fpart="body"', '鼻錐': 'data-fpart="nose"', '尾翼': 'data-fpart="fins"', '配重': 'data-fpart="bal"' }[nm] || ''}/><text x="${cx}" y="${yb - side - 4}" class="ft" text-anchor="middle">${nm} ${m.toFixed(1)}g</text>`; }
   const xg = X(g.cg);
   o += `<path d="M${xg},${by + 3} L${xg - 16},${by + 34} L${xg + 16},${by + 34} Z" fill="#2b2a27"/><text x="${xg}" y="${by + 52}" class="ft b" text-anchor="middle">支點 ＝ 重心 CG ${(g.cg * 100).toFixed(1)} cm · 總重 ${g.mg.toFixed(1)} g</text>`;
   o += `<text x="${X(0)}" y="${by + 20}" class="ft">← 鼻尖</text><text x="${X(g.Ltot)}" y="${by + 20}" class="ft" text-anchor="end">尾端 →</text>`;
@@ -2075,7 +2100,7 @@ function volInfo(p) {
 }
 function drawF4(g, r) {
   const W = 1000, H = 320, V = volInfo(P), L = r.L, tot = V.Vt + V.Vd + V.Vs, sc = 440 / tot, hh = 90;
-  const box = (x, y, v, col, lab, dots) => { const w = Math.max(3, v * sc); let o = `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${col}" stroke="#2b2a27" stroke-width=".8"/>`; const rng2 = rng(Math.round(x * 13 + y)); for (let i = 0; i < dots; i++) o += `<circle cx="${x + 3 + rng2() * (w - 6)}" cy="${y + 3 + rng2() * (hh - 6)}" r="1.6" fill="#2b2a27" opacity=".55"/>`; return o + `<text x="${x + w / 2}" y="${y + hh + 15}" class="ft" text-anchor="middle">${lab}</text>`; };
+  const box = (x, y, v, col, lab, dots) => { const w = Math.max(3, v * sc); let o = `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${col}" stroke="#2b2a27" stroke-width=".8" data-fpart="${lab.startsWith('儲氣罐') || lab.startsWith('罐') ? 'tank' : 'tube'}"/>`; const rng2 = rng(Math.round(x * 13 + y)); for (let i = 0; i < dots; i++) o += `<circle cx="${x + 3 + rng2() * (w - 6)}" cy="${y + 3 + rng2() * (hh - 6)}" r="1.6" fill="#2b2a27" opacity=".55"/>`; return o + `<text x="${x + w / 2}" y="${y + hh + 15}" class="ft" text-anchor="middle">${lab}</text>`; };
   const n0 = 160, dens = n0 / V.Vt, p0 = P.psi, pEnd = (L.Pb - PA) / PSI, ratio = (V.Vt + V.Vd + V.Vs) / V.Vt;
   let o = FDEFS + `<text x="30" y="26" class="ft b">開閥前：空氣全擠在罐子裡（${p0.toFixed(1)} psi）</text>`;
   o += box(30, 38, V.Vt, '#e8b7a8', '儲氣罐 ' + (V.Vt * 1e6).toFixed(0) + ' mL', n0) + box(30 + V.Vt * sc + 6, 38, V.Vd + V.Vs, '#f4f2ed', '管＋空腔', 0);
@@ -2170,18 +2195,155 @@ FIGS.push(
 );
 Object.assign(FDRAW, { f4: drawF4, f5: drawF5, f6: drawF6, f7: drawF7, f8: drawF8 });
 
+/* ---------- three more figures: righting moment, body-length chain, trajectory fan ---------- */
+let tiltA = 12, fanK = 'psi', fanT = 10, FAN = { key: '' }, fanTm = null;
+const FANV = { psi: [[4, 6, 8, 10, 12], 2, 24], angle: [[30, 45, 60, 75], 30, 85], ballast: [[0, 5, 10, 15], 0, 20], span: [[0.015, 0.03, 0.045, 0.06], 0.01, 0.06] };
+const FANN = { psi: '氣壓', angle: '角度', ballast: '配重（總重）', span: '尾翼展長' };
+const trajXY = F => F.pts.map(p => [Math.hypot(p[1], p[3]) * Math.sign(p[1] || 1), p[2]]);
+function fanKey() { return JSON.stringify(P) + fanK + fanT; }
+function fanCompute() {
+  const [vals, lo, hi] = FANV[fanK], curves = vals.map(v => { const r = runAll(fixQ(Object.assign({}, P, { [fanK]: v }))); return { v, pts: trajXY(r.F), range: r.F.range, apo: r.F.apo }; });
+  const scan = []; for (let i = 0; i <= 22; i++) { const v = lo + (hi - lo) * i / 22, r = runAll(fixQ(Object.assign({}, P, { [fanK]: v }))); scan.push([v, r.F.range]); }
+  const sols = []; for (let i = 0; i < scan.length - 1 && sols.length < 2; i++) { const a = scan[i], b = scan[i + 1]; if ((a[1] - fanT) * (b[1] - fanT) <= 0 && a[1] !== b[1]) sols.push(a[0] + (b[0] - a[0]) * (fanT - a[1]) / (b[1] - a[1])); }
+  const solC = sols.map(v => { const r = runAll(fixQ(Object.assign({}, P, { [fanK]: v }))); return { v, pts: trajXY(r.F) }; });
+  /* body-length chain: shorter, current, longer */
+  const bmin = Math.max(0.15, P.stroke + 0.03), set = [...new Set([Math.max(bmin, +(P.bodyL - 0.08).toFixed(2)), P.bodyL, Math.min(0.45, +(P.bodyL + 0.08).toFixed(2))])];
+  const chain = set.map(b => { const q = Object.assign({}, P, { bodyL: b }), r = runAll(q), V = volInfo(q); return { b, g: r.L.g, cav: (V.Vd) * 1e6, v0: r.L.v, rng: r.F.range, cur: b === P.bodyL }; });
+  FAN = { key: fanKey(), curves, scan, sols, solC, chain };
+}
+function fanSoon() { clearTimeout(fanTm); fanTm = setTimeout(() => { fanCompute(); drawFig('fan'); drawFig('fch'); }, 240); }
+function drawFan(g, r) {
+  const W = 1000, H = 360, cur = trajXY(r.F), C = FAN.curves || [], all = C.map(c => c.pts).concat([cur], (FAN.solC || []).map(c => c.pts));
+  let xmax = Math.max(fanT + 1, 2), ymax = 1; all.forEach(ps => ps.forEach(p => { if (p[0] > xmax) xmax = p[0]; if (p[1] > ymax) ymax = p[1]; }));
+  const sc = Math.min((W - 110) / xmax, (H - 70) / ymax), X = x => 50 + x * sc, Y = y => H - 36 - y * sc, pl = ps => ps.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  const fv = v => RANGES[fanK][3](v).split(' ·')[0];
+  let o = FDEFS; const stp = xmax > 30 ? 10 : xmax > 12 ? 5 : 1;
+  for (let m = 0; m <= xmax; m += stp) o += `<line x1="${X(m)}" y1="${Y(0)}" x2="${X(m)}" y2="${Y(0) + 6}" class="fd"/><text x="${X(m)}" y="${Y(0) + 20}" class="ft" text-anchor="middle">${m} m</text>`;
+  o += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0)}" stroke="#2b2a27" stroke-width="2"/>`;
+  const stale = FAN.key !== fanKey();
+  o += `<g opacity="${stale ? .35 : 1}">`;
+  C.forEach((c, i) => { const t = C.length > 1 ? i / (C.length - 1) : 0, col = `rgb(${Math.round(185 - 70 * t)},${Math.round(179 - 80 * t)},${Math.round(166 - 90 * t)})`, ap = c.pts.reduce((a, b) => b[1] > a[1] ? b : a);
+    o += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pl(c.pts)}"/><text x="${X(ap[0])}" y="${Y(ap[1]) - 6}" class="ft" text-anchor="middle" fill="${col}">${fv(c.v)}</text><text x="${X(c.pts[c.pts.length - 1][0])}" y="${Y(0) + 34}" class="ft" text-anchor="middle" fill="#8b877e" font-size="11">${c.range.toFixed(1)}</text>`; });
+  (FAN.solC || []).forEach(c => { o += `<polyline fill="none" stroke="#3b7fc4" stroke-width="2.5" stroke-dasharray="7 4" points="${pl(c.pts)}"/>`; });
+  o += `</g><polyline fill="none" stroke="#c8452e" stroke-width="3.2" points="${pl(cur)}"/>`;
+  const ca = cur.reduce((a, b) => b[1] > a[1] ? b : a); o += `<text x="${X(ca[0])}" y="${Y(ca[1]) + 20}" class="ft r" text-anchor="middle">目前 ${fv(P[fanK])}</text>`;
+  o += `<path d="M${X(fanT)},${Y(0) - 2} l-7,-14 l14,0 z" fill="#3b7fc4"/><text x="${X(fanT)}" y="${Y(0) - 22}" class="ft" text-anchor="middle" fill="#3b7fc4" font-weight="500">目標 ${fanT} m</text>`;
+  /* inset: range against the parameter, read backwards */
+  const S = FAN.scan || []; if (S.length) { const ix = W - 290, iy = 18, iw = 250, ih = 120, v0 = S[0][0], v1 = S[S.length - 1][0], rm = Math.max(fanT * 1.1, ...S.map(s => s[1])) || 1, IX = v => ix + (v - v0) / (v1 - v0) * iw, IY = rr => iy + ih - rr / rm * ih;
+    o += `<g opacity="${stale ? .35 : 1}"><rect x="${ix - 34}" y="${iy - 12}" width="${iw + 50}" height="${ih + 44}" fill="#faf9f5" stroke="#d9d5cc"/><polyline fill="none" stroke="#2b2a27" stroke-width="2" points="${S.map(s => IX(s[0]).toFixed(1) + ',' + IY(s[1]).toFixed(1)).join(' ')}"/>
+    <line x1="${ix}" y1="${IY(fanT)}" x2="${ix + iw}" y2="${IY(fanT)}" stroke="#3b7fc4" stroke-dasharray="4 3"/>${(FAN.sols || []).map(v => `<line x1="${IX(v)}" y1="${IY(fanT)}" x2="${IX(v)}" y2="${iy + ih}" stroke="#3b7fc4" stroke-dasharray="4 3"/><circle cx="${IX(v)}" cy="${IY(fanT)}" r="4" fill="#3b7fc4"/><text x="${IX(v)}" y="${iy + ih + 14}" class="ft" text-anchor="middle" fill="#3b7fc4" font-weight="500">${fv(v)}</text>`).join('')}
+    <circle cx="${IX(clamp(P[fanK], v0, v1))}" cy="${IY(r.F.range)}" r="4" fill="#c8452e"/><text x="${ix - 30}" y="${iy + 2}" class="ft" font-size="11">距離 m</text><text x="${ix + iw + 12}" y="${iy + ih + 28}" class="ft" text-anchor="end" font-size="11">${FANN[fanK]} →（反查：從目標往下讀）</text></g>`; }
+  return { W, H, o };
+}
+function fanStory(g, r) {
+  const fv = v => RANGES[fanK][3](v).split(' ·')[0], C = FAN.curves || [], sols = FAN.sols || [];
+  const why = { psi: '氣壓是發射當下最容易精準控制的量：充氣機設幾 psi 就是幾 psi，而且它和距離的關係平滑、同方向。火箭做好之後，重量和尾翼都改不了，所以比準時用氣壓當「控制桿」。', angle: '同一個距離常常有兩個角度可以到：一個低平、一個高拋。高拋滯空久、更怕風；低平比較準。', ballast: '越重出管越慢，線整條往內縮；但太輕的火箭不穩，會被阻力和風吃掉更多。', span: '展長主要改變穩定度和阻力；看線的差距有多小，就知道它對距離的影響不如氣壓和角度。' }[fanK];
+  return `同一支火箭，只改「<b>${FANN[fanK]}</b>」，其他完全不動，把每一發的軌跡疊在一起${C.length ? `：距離從 <b>${Math.min(...C.map(c => c.range)).toFixed(1)} m</b> 到 <b>${Math.max(...C.map(c => c.range)).toFixed(1)} m</b>` : ''}。紅線是你目前的設計。<br>${why}<br><b style="color:#3b7fc4">反查</b>：想落在 ${fanT} m → ${sols.length ? '需要約 <b>' + sols.map(fv).join('</b> 或 <b>') + '</b>（藍色虛線）' : '在這個範圍內調' + FANN[fanK] + '到不了，要換別的參數'}。<span style="color:var(--ink-3)">模型未校正前有 ±15% 誤差，實際要先試射一發再微調。</span>`;
+}
+function drawFch(g) {
+  const W = 1000, H = 330, Cn = FAN.chain || [], stale = FAN.key !== fanKey(); if (!Cn.length) return { W, H, o: `<text x="30" y="40" class="ft">計算中…</text>` };
+  const Lmax = Math.max(...Cn.map(c => c.g.Ltot)), s = 330 / Lmax, rowH = 86, mets = [['總重', 'g', c => c.g.mg, 1], ['穩定裕度', 'cal', c => c.g.sm, 1], ['管內空腔', 'mL', c => c.cav, 0], ['出管速度', 'm/s', c => c.v0, 1], ['距離', 'm', c => c.rng, 1]], cx0 = 420, cw = 112;
+  let o = FDEFS + `<g opacity="${stale ? .4 : 1}">`;
+  mets.forEach((m, j) => { o += `<text x="${cx0 + j * cw + 4}" y="22" class="ft b">${m[0]}</text><text x="${cx0 + j * cw + 4}" y="38" class="ft" font-size="11" fill="#8b877e">${m[1]}</text>`; });
+  Cn.forEach((c, i) => { const cy = 86 + i * rowH, X = x => 30 + x * s, save = P.bodyL; P.bodyL = c.b; const gg = c.g;
+    o += `<g ${c.cur ? '' : 'opacity=".75"'}>${rocketOutline(gg, X, s, cy)}</g>`; P.bodyL = save;
+    o += `<circle cx="${X(gg.cg)}" cy="${cy}" r="5" fill="#2b2a27"/><circle cx="${X(gg.cp)}" cy="${cy}" r="5" fill="#c8452e"/><circle cx="${X(gg.cp)}" cy="${cy}" r="2" fill="#fff"/>`;
+    o += `<text x="30" y="${cy - 30}" class="ft ${c.cur ? 'r' : ''}">${c.cur ? '目前 ' : ''}箭身 ${(c.b * 100).toFixed(0)} cm</text>`;
+    mets.forEach((m, j) => { const v = m[2](c), mx = Math.max(...Cn.map(m[2]), 1e-9), w = Math.max(2, v / mx * (cw - 22)); o += `<rect x="${cx0 + j * cw + 4}" y="${cy - 10}" width="${w}" height="14" fill="${c.cur ? '#c8452e' : '#b9b3a6'}"/><text x="${cx0 + j * cw + 4}" y="${cy + 20}" class="ft" font-size="12">${v.toFixed(m[3])}</text>`; }); });
+  o += `</g><text x="30" y="${H - 10}" class="ft" fill="#5f5b54">⊗ 黑點重心　◉ 紅點壓力中心　同一支火箭、同一把尺，只有箭身長度不同</text>`;
+  return { W, H, o };
+}
+function drawFrt(g, r) {
+  const W = 1000, H = 330, s = 620 / g.Ltot, cx = 400, cy = 180, a = tiltA * Math.PI / 180, X = x => cx + (x - g.cg) * s;
+  const v = Math.max(r.L.v, 0.1), q = 0.5 * RHO * v * v, N = q * g.Aref * g.cna * Math.sin(a), arm = g.cp - g.cg, tq = N * arm, stable = arm > 0;
+  let o = FDEFS;
+  for (let i = 0; i < 8; i++) { const yy = 40 + i * 36; o += `<line x1="20" y1="${yy}" x2="70" y2="${yy}" stroke="#9ec5e8" stroke-width="2" marker-end="url(#fa)"/>`; }
+  o += `<text x="20" y="24" class="ft">相對氣流（火箭往左飛）</text><line x1="90" y1="${cy}" x2="${W - 250}" y2="${cy}" class="fax"/>`;
+  o += `<g transform="rotate(${tiltA} ${cx} ${cy})">${rocketOutline(g, X, s, cy)}</g>`;
+  const px = cx + arm * s * Math.cos(a), py = cy + arm * s * Math.sin(a), Ln = clamp(30 + 420 * N / Math.max(g.m * GRAV, 1e-6), 12, 150), fx = Math.sin(a), fy = -Math.cos(a);
+  if (tiltA > 0.5) o += `<line x1="${px}" y1="${py}" x2="${px + fx * Ln}" y2="${py + fy * Ln}" stroke="#c8452e" stroke-width="5" marker-end="url(#fu)"/><text x="${px + fx * Ln + 10}" y="${py + fy * Ln}" class="ft r">空氣推尾巴 ${(N * 1000).toFixed(1)} mN</text>`;
+  o += `<circle cx="${px}" cy="${py}" r="7" fill="#c8452e"/><circle cx="${px}" cy="${py}" r="3" fill="#fff"/><text x="${px + 4}" y="${py + 24}" class="ft r">CP</text>`;
+  o += `<circle cx="${cx}" cy="${cy}" r="7" fill="#2b2a27"/><path d="M${cx - 5},${cy - 5}L${cx + 5},${cy + 5}M${cx + 5},${cy - 5}L${cx - 5},${cy + 5}" stroke="#fff" stroke-width="1.5"/><text x="${cx - 4}" y="${cy + 26}" class="ft b" text-anchor="end">CG 轉軸</text>`;
+  if (tiltA > 0.5) { const rad = g.cg * s + 26, t1 = Math.PI + a * (stable ? 0.92 : 0.1), t2 = Math.PI + a * (stable ? 0.08 : 1.6), P1 = [cx + rad * Math.cos(t1), cy + rad * Math.sin(t1)], P2 = [cx + rad * Math.cos(t2), cy + rad * Math.sin(t2)];
+    o += `<path d="M${P1} A${rad},${rad} 0 0,${stable ? 0 : 1} ${P2}" fill="none" stroke="${stable ? '#3c9a5f' : '#c8452e'}" stroke-width="3" marker-end="url(#${stable ? 'fg' : 'fu'})"/><text x="${Math.max(24, P1[0] - 10)}" y="${Math.min(P1[1], P2[1]) - 12}" class="ft b" fill="${stable ? '#3c9a5f' : '#c8452e'}">${stable ? '鼻子被轉回來' : '鼻子越轉越歪！'}</text>`; }
+  const bx = W - 232; o += `<rect x="${bx}" y="60" width="212" height="150" fill="#faf9f5" stroke="#d9d5cc"/><text x="${bx + 12}" y="84" class="ft b">力 × 力臂 ＝ 轉回來的力矩</text><text x="${bx + 12}" y="110" class="ft">力　${(N * 1000).toFixed(1)} mN</text><text x="${bx + 12}" y="132" class="ft">力臂　${(arm * 100).toFixed(1)} cm（CG→CP）</text><text x="${bx + 12}" y="154" class="ft">　　＝ ${g.sm.toFixed(1)} 個箭身直徑</text><text x="${bx + 12}" y="184" class="ft b" fill="${stable ? '#3c9a5f' : '#c8452e'}">力矩 ${(tq * 1000).toFixed(1)} mN·m</text><text x="${bx + 12}" y="202" class="ft" font-size="11" fill="#8b877e">以出管速度 ${v.toFixed(0)} m/s 計</text>`;
+  return { W, H, o: o.replace('</defs>', '<marker id="fg" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1L8,4L0,7z" fill="#3c9a5f"/></marker></defs>') };
+}
+FIGS.push(
+  { id: 'frt', t: '歪掉時怎麼被拉正', te: 'What straightens it', k: ['span', 'ballast'], go: 'stage:5', reads: ['sm'],
+    ctl: () => `<div class="row"><span>歪幾度 Tilt</span><output id="o_tilt">${tiltA}°</output></div><input type="range" id="tiltA" min="0" max="30" step="1" value="${tiltA}">`,
+    story: g => `火箭被風吹歪 ${tiltA}° 時，空氣主要推在尾翼上，合起來作用在壓力中心 CP。火箭在空中是繞著重心 CG 轉的，所以這個力乘上「CG 到 CP 的距離」就是把它轉回來的力矩。${g.cp > g.cg ? '<b>重心在前、尾翼在後、箭身夠長</b>——三件事合起來，力臂才夠長。加大展長（力變大）或加配重（力臂變長），都會讓它回正得更快。' : '<b style="color:var(--accent)">現在 CP 跑到 CG 前面：同樣的力反而把它越推越歪，火箭會翻滾。</b>'}歪得越多，力越大，所以它會自己修正——像風向雞。`,
+    formula: '力矩 M = N × (X_CP − X_CG)　　N = ½ ρ v² · A · C_Nα · sin α' },
+  { id: 'fch', t: '箭身長短的連鎖', te: 'One change, three effects', k: ['bodyL', 'stroke'], go: 'stage:5', reads: ['mass', 'sm', 'v0', 'rng'],
+    story: g => { const C = FAN.chain || []; if (C.length < 2) return '計算中…'; const a = C[0], b = C[C.length - 1], ar = (x, y) => y > x * 1.005 ? '↑' : y < x * 0.995 ? '↓' : '—';
+      return `只把箭身從 ${(a.b * 100).toFixed(0)} cm 加長到 ${(b.b * 100).toFixed(0)} cm，同時發生三件事：<br>① 紙變多 → <b>總重 ${ar(a.g.mg, b.g.mg)}</b>（${a.g.mg.toFixed(1)} → ${b.g.mg.toFixed(1)} g）<br>② 尾翼離重心更遠 → <b>穩定裕度 ${ar(a.g.sm, b.g.sm)}</b>（${a.g.sm.toFixed(1)} → ${b.g.sm.toFixed(1)} cal）<br>③ 套在發射管外的空腔變大 → 空氣一進來就先被稀釋 → <b>出管速度 ${ar(a.v0, b.v0)}</b>（${a.v0.toFixed(1)} → ${b.v0.toFixed(1)} m/s）<br>三條路加起來，距離 ${a.rng.toFixed(1)} → ${b.rng.toFixed(1)} m。一個尺寸牽動重量、穩定、推進三件事——設計時不能只看一個數字。`; },
+    formula: 'm ∝ 長度；SM = (X_CP − X_CG)/D；P = P₀·(V₀/(V₀+V_空腔+A·x))^1.4' },
+  { id: 'fan', t: '軌跡扇形圖', te: 'A fan of trajectories', k: [], go: 'stage:5', reads: ['rng', 'apo'],
+    ctl: () => `<div class="chips" style="margin-bottom:8px">${Object.keys(FANV).map(k => `<button type="button" data-fan="${k}" aria-pressed="${fanK === k}">${FANN[k]}</button>`).join('')}</div>${figSlider(fanK)}<div class="row"><span>目標距離 Target</span><output id="o_fanT">${fanT} m</output></div><input type="range" id="fanT" min="3" max="25" step="0.5" value="${fanT}">`,
+    story: fanStory, formula: '每條線都是完整模擬（發射段＋飛行段）；反查是在「距離—參數」曲線上找和目標線的交點' }
+);
+Object.assign(FDRAW, { frt: drawFrt, fch: drawFch, fan: drawFan });
+const FORDER = [['發射台：能量從哪來 LAUNCHER', ['f4', 'f6']], ['火箭：重量、空氣與穩定 ROCKET', ['f1', 'f2', 'f3', 'frt', 'fch', 'f5']], ['飛行：軌跡怎麼來的 FLIGHT', ['f7', 'fan']], ['回收 RECOVERY', ['f8']]];
+const FREADS = { f4: ['v0'], f6: ['v0', 'apo'], f1: ['sm'], f2: ['mass', 'sm'], f3: ['sm'], f5: ['apo', 'rng'], f7: ['apo', 'rng'], f8: ['vland', 'mass'] };
+FIGS.forEach(F => { if (!F.reads) F.reads = FREADS[F.id] || []; });
+FIGS.sort((a, b) => FORDER.flatMap(x => x[1]).indexOf(a.id) - FORDER.flatMap(x => x[1]).indexOf(b.id));
+FIGS.forEach((F, i) => { F.n = pad2(i + 1); const gI = FORDER.find(x => x[1][0] === F.id); F.grp = gI ? gI[0] : null; });
+
+/* ---------- sticky dashboard that follows the figures ---------- */
+const RD = [['v0', '出管速度', 'm/s', r => r.L.v * (P.calOn ? P.kcal : 1), 0, 1, 'f4'], ['mass', '總重', 'g', r => r.L.g.mg, 1, 0, 'f2'], ['sm', '穩定裕度', 'cal', r => r.L.g.sm, 1, 0, 'f1'], ['apo', '最高點', 'm', r => r.F.apo, 1, 1, 'f7'], ['rng', '距離', 'm', r => r.F.range, 0, 1, 'fan'], ['vland', '落地速度', 'm/s', r => r.F.vLand || 0, 0, 1, 'f8']];
+const PARTP = { nose: ['鼻錐', ['nose', 'noseK', 'noseM']], bal: ['配重', ['ballast', 'balPos']], body: ['箭身', ['bodyL', 'paper', 'tubeOD']], fins: ['尾翼', ['span', 'cr', 'fins', 'finOff', 'finMat']], tank: ['儲氣罐', ['psi', 'tankL']], tube: ['發射管與閥', ['stroke', 'gap', 'orifice']] };
+let fdLast = null, fdBase = null, fdNeedBase = true, fdPart = null, fdEff = null;
+const fdSnap = r => ({ v: Object.fromEntries(RD.map(d => [d[0], d[3](r)])), tr: trajXY(r.F), p: Object.assign({}, P) });
+function fdTouch() { if (fdNeedBase && fdLast) { fdBase = fdLast; fdNeedBase = false; } }
+function altOf(k) { let v2 = PHEN[k] ? PHEN[k][4](P[k]) : paramStep(k, P[k]); if (!['nose', 'paper', 'surf', 'finShape', 'finMat', 'fins'].includes(k) && RANGES[k]) v2 = paramStep(k, P[k]); if (RANGES[k]) v2 = clamp(v2, RANGES[k][0], RANGES[k][1]); return v2; }
+function partEffect(part) {
+  const out = {}, b = fdLast.v; RD.forEach(d => out[d[0]] = 0);
+  for (const k of PARTP[part][1]) { const v2 = altOf(k), r = runAll(fixQ(Object.assign({}, P, { [k]: v2 }, k === 'finMat' ? { finT: FINMAT[v2][3] } : {})));
+    RD.forEach(d => { const nv = d[3](r), lv = d[0] === 'sm' ? (Math.abs(nv - b.sm) >= 1 ? 3 : Math.abs(nv - b.sm) >= 0.4 ? 2 : Math.abs(nv - b.sm) >= 0.15 ? 1 : 0) : (() => { const rel = Math.abs(nv - b[d[0]]) / Math.max(Math.abs(b[d[0]]), 1e-6); return rel >= 0.10 ? 3 : rel >= 0.03 ? 2 : rel >= 0.01 ? 1 : 0; })(); if (lv > out[d[0]]) out[d[0]] = lv; }); }
+  return out;
+}
+function updFDash(r) {
+  const el = $('#fdTiles'); if (!el) return; fdLast = fdSnap(r); const cur = fdLast.v, B = fdBase;
+  el.innerHTML = RD.map(d => { const v = cur[d[0]]; let dl = '';
+    if (B) { const bv = B.v[d[0]]; if (d[0] === 'sm') { const df = v - bv; if (Math.abs(df) >= 0.05) dl = `${df > 0 ? '↑' : '↓'} ${Math.abs(df).toFixed(1)}`; } else { const pc = (v - bv) / Math.max(Math.abs(bv), 1e-6) * 100; if (Math.abs(pc) >= 0.5) dl = `${pc > 0 ? '↑' : '↓'} ${Math.abs(pc).toFixed(0)}%`; } }
+    const ef = fdEff ? fdEff[d[0]] : null;
+    return `<button type="button" data-rd="${d[0]}" data-rf="${d[6]}"><span>${d[1]}${ef !== null ? `<i class="imp l${ef}">${IMPL[ef][0]}</i>` : ''}</span><b>${d[5] ? rangeFmt(v, d[4]) : v.toFixed(d[4])}</b><small>${d[2]}</small>${dl ? `<em>${dl}</em>` : ''}</button>`; }).join('');
+  /* mini trajectory with the previous one in grey */
+  const sv = $('#fdTraj'), W = 300, H = 74, T = fdLast.tr, G = B ? B.tr : null; let xm = 4, ym = 2; [T, G].forEach(ps => ps && ps.forEach(p => { if (Math.abs(p[0]) > xm) xm = Math.abs(p[0]); if (p[1] > ym) ym = p[1]; }));
+  const sc = Math.min((W - 16) / xm, (H - 20) / ym), X = x => 8 + Math.max(0, x) * sc, Y = y => H - 14 - y * sc, pl = ps => ps.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  let o = `<line x1="4" y1="${Y(0)}" x2="${W - 4}" y2="${Y(0)}" stroke="#2b2a27"/>`; for (let m = 5; m <= xm; m += xm > 30 ? 10 : 5) o += `<line x1="${X(m)}" y1="${Y(0)}" x2="${X(m)}" y2="${Y(0) + 4}" stroke="#8b877e"/><text x="${X(m)}" y="${H - 1}" font-size="9" text-anchor="middle" fill="#8b877e" font-family="IBM Plex Mono, monospace">${m}m</text>`;
+  if (G) o += `<polyline fill="none" stroke="#a39d90" stroke-width="1.5" stroke-dasharray="4 3" points="${pl(G)}"/>`;
+  o += `<polyline fill="none" stroke="#c8452e" stroke-width="2.2" points="${pl(T)}"/>`; sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = o;
+  const msg = $('#fdMsg');
+  if (fdPart) msg.innerHTML = `<b>${PARTP[fdPart][0]}</b>的參數（${PARTP[fdPart][1].map(k => (RANGES[k] ? RANGES[k][4].split(' ')[0] : { nose: '形狀', paper: '紙材', fins: '片數', finMat: '材料' }[k] || k)).join('、')}）會影響標了大／中／小的讀數；「微」代表幾乎沒差。<button type="button" class="fdx" id="fdClr">取消</button>`;
+  else if (B) { const ch = Object.keys(P).filter(k => B.p[k] !== P[k] && (RANGES[k] || ['nose', 'fins', 'finShape', 'finMat', 'paper', 'surf', 'chuteOn'].includes(k))).slice(0, 3); msg.innerHTML = ch.length ? `剛才改了：${ch.map(k => `<b>${RANGES[k] ? RANGES[k][4].split(' ')[0] : k}</b> ${esc(fmtV(k, B.p[k]))} → ${esc(fmtV(k, P[k]))}`).join('、')}　<span>灰色虛線是改之前的軌跡</span>` : '<span>拉任何一張圖的拉桿：這裡顯示改之前 → 改之後。</span>'; }
+  else msg.innerHTML = '<span>拉任何一張圖的拉桿，這裡顯示改之前 → 改之後。點數字跳到解釋它的圖；點圖裡的構件，看它影響哪些讀數。</span>';
+  fdMark();
+}
+function fdMark() {
+  const bar = $('#fdash'); if (!bar) return; const yb = bar.getBoundingClientRect().bottom; let best = null, bd = 1e9;
+  for (const F of FIGS) { const e = document.getElementById(F.id); if (!e) continue; const rc = e.getBoundingClientRect(); if (rc.bottom < yb + 40) continue; const d = Math.abs(rc.top - yb); if (d < bd) { bd = d; best = F; } }
+  document.querySelectorAll('#fdTiles button').forEach(b => b.classList.toggle('on', !!best && best.reads.includes(b.dataset.rd)));
+}
+
 function figSlider(k) { const r = RANGES[k]; return `<div class="row"><span>${esc(r[4])}</span><output data-fo="${k}">${esc(r[3](P[k]))}</output></div><input type="range" data-fk="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${P[k]}">`; }
 function buildFigs() {
-  $('#figs').innerHTML = FIGS.map(F => `<figure class="fig" id="${F.id}"><div class="fsvg"><svg id="${F.id}_svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
-    <figcaption><p class="fn">圖 ${F.n} · ${esc(F.te)}</p><h3>${esc(F.t)}</h3><p class="fs" id="${F.id}_story"></p><div class="ctl">${F.k.map(figSlider).join('')}</div>
-    <p class="fl"><button type="button" class="btn" data-go="${F.go}">到模擬器看 3D ↑</button></p><details class="fx"><summary>給想看公式的人</summary><p>${esc(F.formula)}</p></details></figcaption></figure>`).join('');
+  $('#figs').innerHTML = FIGS.map(F => `${F.grp ? `<h3 class="fgrp">${esc(F.grp)}</h3>` : ''}<figure class="fig" id="${F.id}"><div class="fsvg"><svg id="${F.id}_svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <figcaption><p class="fn">圖 ${F.n} · ${esc(F.te)}</p><h3>${esc(F.t)}</h3><p class="fs" id="${F.id}_story"></p><div class="ctl" id="${F.id}_ctl">${F.ctl ? F.ctl() : ''}${F.k.map(figSlider).join('')}</div>
+    <p class="fl"><span class="frd">這張圖解釋：${F.reads.map(k => RD.find(d => d[0] === k)[1]).join('、')}</span><button type="button" class="btn" data-go="${F.go}">到模擬器看 3D ↑</button></p><details class="fx"><summary>給想看公式的人</summary><p>${esc(F.formula)}</p></details></figcaption></figure>`).join('');
   updFigs();
 }
+let figG = null, figR = null;
+function drawFig(id) { const F = FIGS.find(f => f.id === id), el = $('#' + id + '_svg'); if (!F || !el || !figR) return; const r = FDRAW[id](figG, figR); el.setAttribute('viewBox', `0 0 ${r.W} ${r.H}`); el.innerHTML = r.o; $('#' + id + '_story').innerHTML = F.story(figG, figR); }
 function updFigs() {
-  const g = geom(P), rr = runAll(P); r0 = rr;
-  for (const F of FIGS) { const r = FDRAW[F.id](g, rr), el = $('#' + F.id + '_svg'); if (!el) continue; el.setAttribute('viewBox', `0 0 ${r.W} ${r.H}`); el.innerHTML = r.o; $('#' + F.id + '_story').innerHTML = F.story(g, rr); }
+  const g = geom(P), rr = runAll(P); r0 = rr; figG = g; figR = rr;
+  if (FAN.key !== fanKey()) fanSoon();
+  for (const F of FIGS) drawFig(F.id);
   document.querySelectorAll('[data-fk]').forEach(i => { i.value = P[i.dataset.fk]; }); document.querySelectorAll('[data-fo]').forEach(o => { o.textContent = RANGES[o.dataset.fo][3](P[o.dataset.fo]); });
+  if (fdPart) fdEff = partEffect0(rr);
+  updFDash(rr);
 }
+function partEffect0(rr) { fdLast = fdSnap(rr); return partEffect(fdPart); }
 let figT = null; function updFigsSoon() { clearTimeout(figT); figT = setTimeout(updFigs, 120); }
 
 /* =================== honesty: how much each knob matters, how sure the model is =================== */
@@ -2408,13 +2570,16 @@ document.addEventListener('click', e => {
   if (b.dataset.dep) { P.dep = b.dataset.dep; renderChute(); return; }
   if (b.id === 'advBtn') { showAdv = !showAdv; const sc = pb.scrollTop; renderShape(); pb.scrollTop = sc; return; }
   if (b.dataset.guide !== undefined) { GUIDED = b.dataset.guide === '1'; try { localStorage.setItem('airGuided', GUIDED ? '1' : '0'); } catch (e) {} renderSafety(); renderDots(); return; }
+  if (b.dataset.rd) { const f = document.getElementById(b.dataset.rf); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); } return; }
+  if (b.id === 'fdClr') { fdPart = null; fdEff = null; updFDash(figR); return; }
+  if (b.dataset.fan) { fanK = b.dataset.fan; const F = FIGS.find(f => f.id === 'fan'); $('#fan_ctl').innerHTML = F.ctl(); drawFig('fan'); fanSoon(); return; }
   if (b.id === 'snBtn') { setSensors(!snOn); return; }
   if (b.id === 'mapBtn') { setMap(!mapOn()); if (stageI === 4) renderLab(); return; }
   if (b.dataset.lp) { const [v, r] = b.dataset.lp.split('>'); lab = { v, r, pred: null, res: null }; renderLab(); return; }
   if (b.dataset.lpred) { lab.pred = b.dataset.lpred; renderLab(); return; }
   if (b.id === 'labRun') { runLab(); return; }
   if (b.dataset.ph) { const k = b.dataset.ph, box = $('#ph_' + k), on = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(!on)); if (box) box.innerHTML = on ? '' : phenCard(k); return; }
-  if (b.dataset.set) { const k = b.dataset.set, v = b.dataset.val; P[k] = ['fins'].includes(k) ? +v : v; updFigsSoon(); updImpSoon(); updMap({ k }); if (k === 'finMat') P.finT = FINMAT[v][3]; disp = null; clearDisp3D(); layout(); buildRocket(); placeRocketOnPad(); const op = [...document.querySelectorAll('details.grp')].filter(d => d.open).map(d => d.id), sc = pb.scrollTop; renderShape(); op.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }); pb.scrollTop = sc; const box = $('#ph_' + k); if (box && P[k] !== undefined) { const q = document.querySelector('[data-ph="' + k + '"]'); } return; }
+  if (b.dataset.set) { fdNeedBase = true; fdTouch(); fdNeedBase = true; const k = b.dataset.set, v = b.dataset.val; P[k] = ['fins'].includes(k) ? +v : v; updFigsSoon(); updImpSoon(); updMap({ k }); if (k === 'finMat') P.finT = FINMAT[v][3]; disp = null; clearDisp3D(); layout(); buildRocket(); placeRocketOnPad(); const op = [...document.querySelectorAll('details.grp')].filter(d => d.open).map(d => d.id), sc = pb.scrollTop; renderShape(); op.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; }); pb.scrollTop = sc; const box = $('#ph_' + k); if (box && P[k] !== undefined) { const q = document.querySelector('[data-ph="' + k + '"]'); } return; }
   if (b.id === 'spd2') { playSpeed = playSpeed === 1 ? 0.5 : playSpeed === 0.5 ? 0.25 : 1; b.textContent = '播放 ' + playSpeed + '×'; return; }
   if (b.dataset.ag) { auto.goal = b.dataset.ag; $('#autoBox').innerHTML = autoHTML(); return; }
   if (b.dataset.asm) { auto.minSM = +b.dataset.asm; $('#autoBox').innerHTML = autoHTML(); return; }
@@ -2448,8 +2613,11 @@ document.addEventListener('click', e => {
   if (b.id === 'next') { if (stageLocked(stageI + 1) && stageI === 4) { lockMsg(); return; } if (stageI === 2 && stepI < STEPS.length - 1) stepI++; else if (stageI < LAST) { stageI++; stepI = 0; } else { stageI = 0; stepI = 0; } render(); return; }
   const lb = b.closest('[data-go]'); if (lb) { goSim(lb.dataset.go); }
 });
-document.addEventListener('change', e => { if (e.target.id === 'csvIn' && e.target.files[0]) { e.target.files[0].text().then(t => { const n = csvIn(t); renderField(); $('#fitOut').innerHTML = '<div class="verdict">匯入 ' + n + ' 筆。</div>'; }); } });
+document.addEventListener('change', e => { if (e.target.type === 'range') fdNeedBase = true; if (e.target.id === 'csvIn' && e.target.files[0]) { e.target.files[0].text().then(t => { const n = csvIn(t); renderField(); $('#fitOut').innerHTML = '<div class="verdict">匯入 ' + n + ' 筆。</div>'; }); } });
 document.addEventListener('input', e => {
+  if (e.target.id === 'tiltA') { tiltA = +e.target.value; $('#o_tilt').textContent = tiltA + '°'; drawFig('frt'); return; }
+  if (e.target.id === 'fanT') { fanT = +e.target.value; $('#o_fanT').textContent = fanT + ' m'; drawFig('fan'); fanSoon(); return; }
+  if (e.target.dataset && (e.target.dataset.fk || e.target.dataset.k)) fdTouch();
   if (e.target.dataset && e.target.dataset.fk) { const k = e.target.dataset.fk; P[k] = +e.target.value; if (P.stroke > P.bodyL - 0.03) P.bodyL = P.stroke + 0.03; buildRocket(); placeRocketOnPad(); updFigs(); updMap({ k }); const ps = document.querySelector('[data-k="' + k + '"]'); if (ps) { ps.value = P[k]; const o = $('#o_' + k); if (o) o.textContent = RANGES[k][3](P[k]); } if (stageI === 5) updShape(); return; }
   if (e.target.id === 'atgt') { auto.target = +e.target.value; $('#o_at').textContent = auto.target.toFixed(1) + ' m'; return; }
   if (e.target.id === 'tl') { const t = +e.target.value; $('#o_tl').textContent = t.toFixed(2) + ' s'; scrub(t); return; }
@@ -2498,6 +2666,8 @@ $('#loop').innerHTML = LOOP.map((l, i) => `<li><div class="li"><span class="n">$
   + `<li><div class="li"><span class="n">×4</span><span class="t">四次審查<small>Four reviews</small></span><span class="r">構想審查（畫圖加預測）→ 設計審查（用模擬數據支撐）→ 發射前審查（SOP 檢核）→ 飛行後檢討。對應大學與 NASA 學生火箭競賽的 PDR、CDR、FRR、PLAR。<small>Concept (sketch and prediction) → design (backed by simulation) → flight readiness (procedure check) → post-flight. The school-sized version of the PDR, CDR, FRR and PLAR that university teams pass.</small></span></div></li>`;
 renderSensTable(Object.assign({}, DEF));
 buildFigs();
+$('#figs').addEventListener('click', e => { const t = e.target.closest('[data-fpart]'); if (!t || !figR) return; fdPart = t.dataset.fpart; fdEff = partEffect(fdPart); updFDash(figR); });
+addEventListener('scroll', () => { if (!fdMark._t) fdMark._t = requestAnimationFrame(() => { fdMark._t = 0; fdMark(); }); }, { passive: true });
 const USP = [
   ['從發射台開始', 'Starts at the launcher', '別的模擬器從出管速度開始算；這裡把開閥後的 30 毫秒剖開、放慢，看壓力怎麼從罐子推到火箭。', 'The cutaway slows the 30 ms after the valve opens, where others start from the exit speed.', 'stage:4'],
   ['安全是練出來的', 'Safety is practised', '發射 SOP 一步步演練，選錯就擋下並說明原因；鑰匙、保險、發射鈕三道關卡。', 'The launch drill stops each wrong step and says why; key, arm and fire are three gates.', 'stage:3'],
@@ -2517,7 +2687,7 @@ $('#labList').innerHTML = EXPS.map((E, i) => `<li><button type="button" data-go=
   <li><button type="button" data-go="stage:8"><span class="n">F</span><span class="t">實測與校正<small>Field</small></span><span class="r">記錄每一發的實測值，和模擬並排比較，算出校正係數；可匯出 CSV 或送到 Google 試算表。<small>Log each launch beside its prediction, fit a correction factor, export CSV or send to Google Sheets.</small></span></button></li>`;
 /* table of contents */
 (function () {
-  const TOC = [['app', '', '模擬器'], ['why', '01', '為什麼'], ['diff', '02', '特色'], ['pics', '03', '圖解'], ['research', '04', '研究'], ['rules', '05', '能與不能'], ['parts', '06', '構件'], ['labs', '07', '實驗'], ['sens', '08', '影響表'], ['model', '09', '模型']];
+  const TOC = [['app', '', '模擬器'], ['why', '01', '為什麼'], ['diff', '02', '特色'], ['pics', '03', '圖解'], ['research', '04', '研究'], ['rules', '05', '能與不能'], ['parts', '06', '構件'], ['labs', '07', '實驗'], ['appx', '08', '附錄']];
   $('#tocMain').innerHTML = TOC.map(t => `<li><a href="#${t[0]}">${t[1] ? `<b>${t[1]}</b>` : ''}${esc(t[2])}</a></li>`).join('');
   const top = $('#toTop');
   const go = id => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); try { history.replaceState(history.state, '', '#' + id); } catch (e) {} };
