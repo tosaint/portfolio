@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>壢方衛星 · FreshSat</title>
-<meta name="description" content="壢方衛星 FreshSat：用 ESP32-S3、LoRa、18650 電池和捲尺天線組一顆 1U 立方衛星，照實際組裝順序分成 10 步，每一步對照真衛星的做法；組好後發射到真實軌道，趁飛過中壢地面站時把照片傳下來；附 25 張教室實驗卡。FreshSat, a first-year’s low-cost 1U CubeSat built from maker modules in ten steps, each set beside flight practice, flown in a real orbit with a downlink to the Zhongli ground station, with twenty-five classroom lab cards.">
+<title>壢方衛星 · AiCubeSat</title>
+<meta name="description" content="壢方衛星 AiCubeSat：用 ESP32-S3、LoRa、18650 電池和捲尺天線組一顆 1U 立方衛星，照實際組裝順序分成 10 步，每一步對照真衛星的做法；組好後發射到真實軌道，趁飛過中壢地面站時把照片傳下來；附 25 張教室實驗卡。AiCubeSat, a first-year’s low-cost 1U CubeSat built from maker modules in ten steps, each set beside flight practice, flown in a real orbit with a downlink to the Zhongli ground station, with twenty-five classroom lab cards.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
@@ -69,11 +69,11 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
           <path d="M 74 77 L 52 66 M 126 77 L 148 66" stroke="var(--accent)" stroke-width="1.4"/>
           <path d="M 140 118 l 2 5 l 5 2 l -5 2 l -2 5 l -2 -5 l -5 -2 l 5 -2 Z M 80 48 l 1.4 3.6 l 3.6 1.4 l -3.6 1.4 l -1.4 3.6 l -1.4 -3.6 l -3.6 -1.4 l 3.6 -1.4 Z" fill="currentColor" stroke="none"/>
         </g>
-        <text font-size="13" letter-spacing="3" fill="currentColor" font-family="Noto Serif TC, serif"><textPath href="#pTop" startOffset="50%" text-anchor="middle">壢方衛星 · FRESHSAT</textPath></text>
+        <text font-size="13" letter-spacing="3" fill="currentColor" font-family="Noto Serif TC, serif"><textPath href="#pTop" startOffset="50%" text-anchor="middle">壢方衛星 · AiCubeSat</textPath></text>
         <text font-size="10" letter-spacing="3" fill="currentColor" font-family="IBM Plex Mono, monospace"><textPath href="#pBot" startOffset="50%" text-anchor="middle">FS-1 · ZHONGLI · 2026</textPath></text>
       </svg>
       <p class="eyebrow">Work 018 · 實作 Making · 2026</p>
-      <h1>壢方衛星<small>FreshSat</small></h1>
+      <h1>壢方衛星<small>AiCubeSat</small></h1>
       <p class="subt">a first-year’s low-cost CubeSat</p>
     </div>
     <p class="lede">壢，是中壢的壢，也是壢中的壢，音同立方的立。用買得到的模組組一顆 1U 立方衛星，任務代號 FS-1：ESP32-S3、LoRa、18650 電池、捲尺天線。照實際組裝的順序分成 10 步，每一步附檢查點、常見狀況，以及真衛星怎麼做。組好後按「發射」，趁飛過中壢地面站的幾分鐘把照片傳下來；切到「天空」，看此刻真正在軌道上的立方衛星，和它們下一次經過中壢的時間。<span>Lì as in Zhongli and the school, sounding like lì in lìfāng, the Chinese for cube. A 1U CubeSat, mission FS-1, built from parts you can buy — ESP32-S3, LoRa, an 18650 cell, a tape-measure antenna — in ten steps in the order a real build needs, each with a check, the usual pitfalls and how a flight satellite does it. Then launch it and get a picture down in the few minutes it spends over the Zhongli ground station — or switch to Sky to see the CubeSats really in orbit now, and when each next passes over Zhongli.</span></p>
@@ -1926,7 +1926,7 @@ function drawSheet(key) {
         g.fillStyle = '#fff'; g.beginPath(); g.arc(p.lx, p.ly, 26, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#1d1c1a'; g.fillText(String(p.n).padStart(2, '0'), p.lx, p.ly + 1); }
       const inPic = new Set(pts.map(p => p.n)), row = (p, i) => `<tr><td class="n">${String(i + 1).padStart(2, '0')}${inPic.has(i + 1) ? '' : '<small>圖上未畫</small>'}</td><td>${key ? `${esc(p.zh)}<small>${esc(p.en)}</small>` : ''}</td><td>${key ? esc(p.why.split('。')[0]) + '。' : ''}</td></tr>`;
       const half = Math.ceil(TOUR.length / 2), tb = a => `<table><thead><tr><th>#</th><th>名稱</th><th>為什麼需要它</th></tr></thead><tbody>${a.join('')}</tbody></table>`, rows = TOUR.map(row);
-      $('#printSheet').innerHTML = `<header><div><h1>壢方衛星 FS-1 零件識別單${key ? '<em>解答</em>' : ''}</h1><p>FreshSat · a first-year’s low-cost CubeSat · tosaint.com/portfolio/projects/cubesat/</p></div><p class="who">班級 ______　座號 ____　姓名 __________</p></header><img src="${c.toDataURL('image/png')}" alt=""><div class="cols${key ? ' key' : ''}">${tb(rows.slice(0, half))}${tb(rows.slice(half))}</div><footer>對照實物：找到每個編號的零件，寫出它的名字，再用一句話說明它為什麼需要。</footer>`;
+      $('#printSheet').innerHTML = `<header><div><h1>壢方衛星 FS-1 零件識別單${key ? '<em>解答</em>' : ''}</h1><p>AiCubeSat · a first-year’s low-cost CubeSat · tosaint.com/portfolio/projects/cubesat/</p></div><p class="who">班級 ______　座號 ____　姓名 __________</p></header><img src="${c.toDataURL('image/png')}" alt=""><div class="cols${key ? ' key' : ''}">${tb(rows.slice(0, half))}${tb(rows.slice(half))}</div><footer>對照實物：找到每個編號的零件，寫出它的名字，再用一句話說明它為什麼需要。</footer>`;
       res(); };
     img.src = url; });
 }
