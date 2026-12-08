@@ -49,8 +49,18 @@ projects/chip-odyssey/  work page: 造山者 觀影評量 A Chip Odyssey, a 22-q
                        Progress is kept in the viewer's browser only. papers/ holds the printable quiz and answer key
 projects/compose/       work page: 一音一課 One Note at a Time, learning to compose by ear one level at a time. A browser piano
                        writes numbered notation (簡譜), the notation is drawn as an SVG staff and played with Tone.js
-                       (Salamander piano samples, synth fallback). Level 1 is the pentatonic scale; later levels are listed
-                       as Soon. Scores stay in the viewer's browser; share links carry the notation in the URL hash
+                       (Salamander piano samples, synth fallback). Level 1 is the pentatonic scale, Level 2 the motif (tools for
+                       repeat, sequence, inversion, retrograde, rhythm, and a 起承轉合 builder); Level 3 the drone (held drone on 1+5, 1, 6+3
+                       or 5+2, keys marked stable/soft/tense against it, 宮/徵/羽 modes), Level 4 the chords 1 and 5
+                       ((1) and (5) in the notation, block or broken accompaniment, tap a chord to switch it, a simple
+                       harmoniser), Level 5 four-chord progressions (1–5–6–4, 6–4–1–5, 1–6–4–5,
+                       4–5–3–6, canon; loop to improvise, lay over a melody, or write a melody with chord tones on beats 1
+                       and 3), Level 6 the seven-note scale (half steps, 7 → 1 and 4 → 3 pairs, a passing-tone
+                       tool that adds 4 and 7 between thirds), Level 7 seventh chords and chord colour (all seven chords,
+                       a seventh switch, all/none sevenths, end on 2–5–1), Level 8 your own piece (six-step wizard, question
+                       and answer, title/author, share link with #t= and #a= opens on a title card, MIDI download with
+                       melody and chord tracks).
+                       [text] in the notation writes a label above that bar. Scores stay in the viewer's browser; share links carry the notation in the URL hash
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
 ```
