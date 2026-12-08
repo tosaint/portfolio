@@ -1,0 +1,1035 @@
+/* ================= 頁面 App ================= */
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S3 = Scene3D;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+let L = 0, SI = 0, mode = 'build', UNIT = 'U1', CH = null;
+const ckey = () => CH ? 'CH:' + CH.id : LESSONS[L].id;
+let BR = false;                 // brief: a practice lesson showing its task card, steps still hidden
+const hintLv = {};              // lesson id → hints opened so far (1 wiring table, 2 steps, 3 code)
+const curS = () => BR ? -1 : SI;
+const tierOf = l => TIER[LESSONS[l].id] || 1;
+let LESSONS = UNIT_LESSONS.U1;
+const edits = {};            // lesson id → edited code
+const built = new Map();     // id → { kind, obj, spec }
+let anims = [];
+let fault = false;
+const R = { light: .7, knob: .5, dinoLight: .9, batOn: true, car: true, motV: 0, m: null, hw: null, running: true, speed: 1, err: null, dist: 20, noObs: false, ser: '', ts: true, vPrev: 0, lastLine: 0, stepFlash: 0 };
+
+/* ---------- which items exist at lesson l, step s ---------- */
+function stateAt(l, s) {
+  if (CH) return { ids: CH.rig.slice(), usb: true, gate: !!CH.gate, enaOff: !!CH.enaOff, car: !!CH.car, variant: null };
+  const ids = [], st = { usb: false, gate: false, variant: null, enaOff: false, car: false };
+  for (let i = 0; i <= l; i++) {
+    const steps = LESSONS[i].steps, last = i < l ? steps.length - 1 : s;
+    for (let k = 0; k <= last; k++) {
+      const x = steps[k];
+      (x.add || []).forEach(id => ids.push(id));
+      (x.remove || []).forEach(id => { const i = ids.indexOf(id); if (i >= 0) ids.splice(i, 1); });
+      if (x.usb) st.usb = true;
+      if (x.gate) st.gate = true;
+      if (x.enaOff) st.enaOff = true;
+      if (i === l && x.car) st.car = true;
+      if (i === l && x.variant) st.variant = x.variant;
+    }
+  }
+  st.ids = ids; return st;
+}
+function lessonCode(l = L, s = SI) {
+  if (CH) return edits[ckey()] !== undefined ? edits[ckey()] : CH.code;
+  const id = LESSONS[l].id;
+  if (edits[id] !== undefined) return edits[id];
+  const st = stateAt(l, s);
+  return st.variant ? VARIANT[st.variant] : CODE[id];
+}
+
+/* ---------- scene sync ---------- */
+function specOf(id) {
+  if (PARTS[id]) return Object.assign({ id, kind: 'part' }, PARTS[id]);
+  if (WIRES[id]) return Object.assign({ id, kind: 'wire' }, WIRES[id], id === 'echo' && fault ? { loose: true } : {});
+  return null;
+}
+function partsMap() { const o = {}; for (const [id, b] of built) if (b.kind === 'part') o[id] = b.obj; return o; }
+function makeItem(spec) {
+  if (spec.kind === 'part') {
+    const obj = S3.build[spec.type](spec);
+    S3.partsGroup.add(obj.group); return { kind: 'part', obj, spec };
+  }
+  const w = Object.assign({}, spec);
+  const obj = S3.build.wire(w, partsMap());
+  if (spec.loose) {
+    // pulled half out of its hole: lift the breadboard end
+    obj.hB.position.y += 7; obj.hB.position.x += 1.2; obj.hB.rotation.z = -.18;
+  }
+  S3.partsGroup.add(obj.group); return { kind: 'wire', obj, spec };
+}
+function dropItem(id) {
+  const b = built.get(id); if (!b) return;
+  S3.partsGroup.remove(b.obj.group);
+  b.obj.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  built.delete(id);
+}
+function sync(animate) {
+  const st = stateAt(L, curS());
+  const want = new Set(st.ids);
+  for (const id of [...built.keys()]) if (!want.has(id)) dropItem(id);
+  const fresh = new Set(animate && !BR ? (LESSONS[L].steps[SI].add || []) : []);
+  anims = [];
+  // parts before wires, since wires can plug into part sockets
+  const order = st.ids.filter(id => PARTS[id]).concat(st.ids.filter(id => WIRES[id]));
+  for (const id of order) {
+    let b = built.get(id);
+    if (b && b.kind === 'wire' && !!b.spec.loose !== (id === 'echo' && fault)) { dropItem(id); b = null; }
+    if (!b) { b = makeItem(specOf(id)); built.set(id, b); }
+    if (b.kind === 'wire') S3.setWireGrow(b.obj, 1);
+    else b.obj.group.position.y = 0;
+    if (fresh.has(id)) anims.push({ b, t: 0, dur: b.kind === 'wire' ? .9 : .7 });
+  }
+  for (const a of anims) { if (a.b.kind === 'wire') S3.setWireGrow(a.b.obj, 0); else a.b.obj.group.position.y = 26; }
+  S3.usb.visible = st.usb;
+  const sv = built.get('sv'); if (sv) sv.obj.gate.visible = st.gate;
+  const dv = built.get('drv'); if (dv) dv.obj.jumperA.visible = !st.enaOff;
+  document.querySelectorAll('.u6only').forEach(e => e.hidden = !built.has('mot'));
+  $('#spdNote').hidden = !built.has('us');
+  $('#lightBox').hidden = !built.has('ldr') || !!(CH && CH.dino); $('#knobBox').hidden = !built.has('pot'); $('#dinoBox').hidden = !(CH && CH.dino);
+  $('#faultRow').hidden = !built.has('us'); $('#obsBox').hidden = !built.has('us'); $('#btnBox').hidden = !built.has('btn');
+  S3.uno.userData.usb = st.usb;
+  const showObs = st.usb && built.has('us');
+  S3.obstacle.visible = showObs && !R.noObs; S3.ruler.visible = showObs;
+  placeObstacle();
+  if (R.hw) R.hw.c = makeCircuit();
+}
+function placeObstacle() {
+  const us = built.get('us'); if (!us) return;
+  const o = us.obj;
+  S3.obstacle.position.set(o.cx, 0, o.faceZ - R.dist * 10 - 1);
+  S3.ruler.position.set(o.cx, .35, o.faceZ - 500);
+}
+function makeCircuit() {
+  const parts = [], wires = [];
+  for (const [id, b] of built) {
+    if (b.kind === 'part') {
+      const pins = Object.assign({}, b.obj.pins);
+      if (b.obj.sockets) for (const n in b.obj.sockets) pins[n] = 'P:' + id + '.' + n;
+      parts.push({ id, type: b.spec.type, pins, color: b.spec.color, ohm: b.spec.ohm, pressed: id === 'btn' && R.btnDown });
+    } else wires.push({ from: b.spec.from, to: b.spec.to, loose: !!b.spec.loose });
+  }
+  const keyOf = id => id.startsWith('P:') ? id : holePos(id).key;
+  return Circuit.build(parts, wires, keyOf);
+}
+
+/* ---------- markers & labels ---------- */
+const labelsEl = $('#labels');
+let labels = [];
+function setLabels(list) {
+  labelsEl.innerHTML = ''; labels = [];
+  list.forEach((it, i) => { const d = document.createElement('div'); d.className = 'lb' + (it.u ? ' u' : ''); d.textContent = it.text; labelsEl.appendChild(d); labels.push({ el: d, p: it.p, o: 12 + (list.length > 2 ? (i % 2) * 22 : 0) }); d.style.setProperty('--o', (12 + (list.length > 2 ? (i % 2) * 22 : 0)) + 'px'); });
+}
+function stepMarks() {
+  S3.clearMarkers();
+  if (BR) { setLabels([]); return; }
+  const st = LESSONS[L].steps[SI];
+  const list = [];
+  if (mode === 'build') {
+    for (const h of st.mk || []) {
+      const hp = holePos(h); if (!hp) continue;
+      S3.marker(V(hp.x, hp.y, hp.z));
+      const t = (st.lab && st.lab[h]) || holeName(h);
+      list.push({ p: V(hp.x, hp.y + (hp.kind === 'uno' ? 2 : 1), hp.z), text: t, u: hp.kind === 'uno' });
+    }
+    if (st.strips) stripHints(list);
+  }
+  setLabels(list);
+}
+function stripHints(list) {
+  const mk = (x1, x2, z1, z2, col) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x2 - x1) + 2.2, .3, Math.abs(z2 - z1) + 2.2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .35, depthWrite: false }));
+    m.position.set((x1 + x2) / 2, BB.h + .3, (z1 + z2) / 2); S3.markers.add(m);
+  };
+  mk(colX(15), colX(15), rowZ('a'), rowZ('e'), 0x2f9a5b);
+  mk(colX(15), colX(15), rowZ('f'), rowZ('j'), 0x2d6fd6);
+  mk(colX(2), colX(30), BB.cz + RAILZ['B+'], BB.cz + RAILZ['B+'], 0xd8483b);
+  mk(colX(2), colX(30), BB.cz + RAILZ['B-'], BB.cz + RAILZ['B-'], 0x3d6fd0);
+  list.push({ p: V(colX(15), BB.h + 1, rowZ('a')), text: '15 欄 a–e 相通' });
+  list.push({ p: V(colX(15), BB.h + 1, rowZ('j')), text: 'f–j 另一組' });
+  list.push({ p: V(colX(23), BB.h + 1, BB.cz + RAILZ['B+']), text: '＋ 軌整排相通', u: true });
+}
+
+/* ---------- build panel ---------- */
+const ltabs = $('#ltabs');
+function buildTabs() {
+  ltabs.innerHTML = ''; ltabs.style.gridTemplateColumns = `repeat(${LESSONS.length}, minmax(0, 1fr))`;
+  LESSONS.forEach((ls, i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<b>${ls.id}</b><span>${esc(ls.t)}</span>`;
+    b.title = `${ls.id} ${ls.t} · ${ls.te}`;
+    b.addEventListener('click', () => go(i, mode === 'run' ? LESSONS[i].steps.length - 1 : 0, true));
+    ltabs.appendChild(b);
+  });
+}
+buildTabs();
+function codeLines(code) { return code.split('\n'); }
+function linkedLines(code, pats) {
+  const lines = codeLines(code), out = [];
+  if (!pats) return out;
+  lines.forEach((ln, i) => { if (pats.some(p => new RegExp(p).test(ln))) out.push(i + 1); });
+  return out;
+}
+function renderBuild() {
+  const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length, tier = tierOf(L);
+  $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(TIER_NAME[tier][0])}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
+  $('#brief').hidden = !BR; $('#stepCard').hidden = BR; $('#toBrief').hidden = BR || tier < 2;
+  if (BR) {
+    renderBrief();
+    $('#vids').innerHTML = vidCards(ls.video);
+    $('#capn').textContent = `${ls.id} · ${TIER_NAME[tier][0]}`; $('#capt').textContent = ls.t;
+    $('#dots').innerHTML = '';
+    $('#prev').disabled = L === 0;
+    const lastL = L === LESSONS.length - 1;
+    $('#next').textContent = lastL ? '完成 Done' : `下一課 ${LESSONS[L + 1].id} →`; $('#next').disabled = lastL;
+    return;
+  }
+  $('#vids').innerHTML = vidCards(ls.video);
+  $('#sn').textContent = `STEP ${String(SI + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+  $('#st').innerHTML = `${esc(st.t)}<span>${esc(st.te)}</span>`;
+  $('#sp').innerHTML = (st.p || []).map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? `<small>× ${p[2]}</small>` : ''}</li>`).join('');
+  $('#sp').hidden = !(st.p && st.p.length);
+  $('#sd').innerHTML = `${esc(st.d)}<span class="e">${esc(st.de)}</span>`;
+  $('#sc').innerHTML = `${esc(st.c)}<span class="e">${esc(st.ce)}</span>`;
+  $('#sw').innerHTML = `${esc(st.w)}<span class="e">${esc(st.we)}</span>`;
+  const code = lessonCode(), ll = linkedLines(code, st.code), lines = codeLines(code);
+  const snip = $('#snip');
+  if (ll.length) { snip.hidden = false; snip.innerHTML = `<b>對應程式 · ${esc(ls.id)}.ino</b>` + ll.map(n => `<div><i>${n}</i>${esc(lines[n - 1].replace(/\s+$/, ''))}</div>`).join(''); }
+  else snip.hidden = true;
+  $('#runCta').hidden = !st.run;
+  $('#capn').textContent = `${ls.id} · STEP ${String(SI + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+  $('#capt').textContent = st.t;
+  const dots = $('#dots'); dots.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
+  dots.innerHTML = ls.steps.map((x, i) => `<button type="button" data-i="${i}" class="${i < SI ? 'done' : ''}" ${i === SI ? 'aria-current="step"' : ''} title="${esc(x.t)}">${i + 1}</button>`).join('');
+  $('#prev').disabled = L === 0 && SI === 0;
+  const lastAll = L === LESSONS.length - 1 && SI === N - 1;
+  $('#next').textContent = SI < N - 1 ? '下一步 Next →' : lastAll ? '完成 Done' : `下一課 ${LESSONS[L + 1].id} →`;
+  $('#next').disabled = lastAll;
+}
+$('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(L, +b.dataset.i, true); });
+$('#prev').addEventListener('click', () => { if (SI > 0 && !BR) go(L, SI - 1, false); else if (L > 0) go(L - 1, LESSONS[L - 1].steps.length - 1, false); });
+$('#next').addEventListener('click', () => { if (SI < LESSONS[L].steps.length - 1 && !BR) go(L, SI + 1, true); else if (L < LESSONS.length - 1) go(L + 1, 0, true); });
+$('#runCta').addEventListener('click', () => setMode('run'));
+
+function go(l, s, animate) {
+  CH = null; $('#chBanner').hidden = true;
+  const lessonChanged = l !== L;
+  if ((l !== L || s !== SI) && LESSONS[l].steps[s].variant) delete edits[LESSONS[l].id];
+  L = l; SI = s;
+  BR = mode === 'build' && tierOf(l) >= 2 && (hintLv[LESSONS[l].id] || 0) < 2;
+  [...ltabs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === L)));
+  sync(animate);
+  renderBuild();
+  const st = LESSONS[L].steps[SI];
+  if (mode === 'build') {
+    stepMarks();
+    const cm = BR ? LESSONS[L].steps[LESSONS[L].steps.length - 1].cam : st.cam;
+    if (cm) S3.focus(V(...cm[0]), cm[1], cm[2], cm[3]);
+  } else {
+    upload(lessonCode());
+  }
+  if (lessonChanged) renderTry();
+  setHash();
+  renderCodeTabs();
+}
+
+/* ---------- 任務卡：練習與組合題先不給步驟 ---------- */
+function lessonDelta(l) {
+  const add = [], rem = [];
+  for (const x of LESSONS[l].steps) { (x.add || []).forEach(id => add.push(id)); (x.remove || []).forEach(id => { const i = add.indexOf(id); if (i >= 0) add.splice(i, 1); else rem.push(id); }); }
+  return { add, rem };
+}
+const endName = e => { const m = /^P:(.+)$/.exec(e); return m ? (SOCK_NAME[m[1]] || m[1]) : (/^U:/.test(e) ? 'UNO ' : '') + holeName(e); };
+function partWhere(id) {
+  const s = PARTS[id], h = holeName;
+  switch (s.type) {
+    case 'hc': return `四支腳插 ${s.row}${Math.min(...s.cols)}–${s.row}${Math.max(...s.cols)}，探頭朝後`;
+    case 'led': return `長腳 ${h(s.a)}、短腳 ${h(s.k)}`;
+    case 'res': case 'ldr': return `${h(s.a)} ↔ ${h(s.b)}`;
+    case 'buzzer': return `＋ ${h(s.p)}、－ ${h(s.n)}`;
+    case 'btn': return `跨溝槽：${h(s.pa1)}、${h(s.pa2)}／${h(s.pb1)}、${h(s.pb2)}`;
+    case 'pot': return `${h(s.a)}、${h(s.w)}（中間腳）、${h(s.b)}`;
+    default: return '放在麵包板旁邊';
+  }
+}
+function wiringTable(l) {
+  const { add, rem } = lessonDelta(l);
+  if (!add.length && !rem.length) return '<p class="note">接線和上一課一樣，不用改。 Same wiring as the previous lesson.</p>';
+  const rows = [];
+  for (const id of add) if (PARTS[id]) rows.push(`<tr><td>${esc(PART_NAME[id] || id)}</td><td>${esc(partWhere(id))}</td></tr>`);
+  for (const id of add) if (WIRES[id]) { const w = WIRES[id]; rows.push(`<tr><td><i class="sw" style="background:${SW[w.color] || '#888'}"></i>${w.bare ? '導線' : '杜邦線'}</td><td>${esc(endName(w.from))} → ${esc(endName(w.to))}</td></tr>`); }
+  for (const id of rem) rows.push(`<tr><td>拔掉 remove</td><td>${esc(WIRES[id] ? endName(WIRES[id].from) + ' → ' + endName(WIRES[id].to) : PART_NAME[id] || id)}</td></tr>`);
+  return `<table class="wtab"><tbody>${rows.join('')}</tbody></table>`;
+}
+function blankCode(l) {
+  const ls = LESSONS[l], code = CODE[ls.id] || '';
+  const pats = []; ls.steps.forEach(x => (x.code || []).forEach(p => pats.push(new RegExp(p))));
+  let n = 0;
+  const out = code.split('\n').map(ln => {
+    if (/^\s*(\/\/|#)/.test(ln) || !pats.some(p => p.test(ln))) return esc(ln);
+    n++; const ind = /^\s*/.exec(ln)[0], ci = ln.indexOf('//');
+    return `${ind}<mark>＿＿＿＿＿＿＿＿＿＿</mark>${ci >= 0 ? '   <span class="cm">' + esc(ln.slice(ci)) + '</span>' : ''}`;
+  });
+  return { html: out.join('\n'), n };
+}
+function unitOfLesson(id) { for (const u in UNIT_LESSONS) { const i = UNIT_LESSONS[u].findIndex(x => x.id === id); if (i >= 0) return { u, i, ls: UNIT_LESSONS[u][i] }; } return null; }
+function needChips(key) {
+  const list = (NEEDS[key] || []).map(unitOfLesson).filter(Boolean);
+  if (!list.length) return '';
+  return `<p class="needs"><b>需要先會 · BUILDS ON</b>${list.map(x => `<button type="button" class="chip" data-jump="${x.ls.id}">${esc(x.ls.id)} ${esc(x.ls.t)}</button>`).join('<span>＋</span>')}</p>`;
+}
+function jumpTo(id) {
+  const x = unitOfLesson(id); if (!x) return;
+  if (mode === 'run') setMode('build');
+  if (x.u !== UNIT) setUnit(x.u);
+  go(x.i, 0, true); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) jumpTo(b.dataset.jump); });
+function renderBrief() {
+  const ls = LESSONS[L], tier = tierOf(L), id = ls.id;
+  if (tier === 2 && !hintLv[id]) hintLv[id] = 1;          // a guided practice starts with its wiring table
+  const lv = hintLv[id] || 0, bc = blankCode(L);
+  const { add } = lessonDelta(L);
+  const newParts = add.filter(x => PARTS[x]).map(x => PART_NAME[x] || x);
+  let h = `<p class="tier t${tier}">${TIER_NAME[tier][0]}<small>${TIER_NAME[tier][1]}</small></p>
+    <h2>${esc(ls.t)}<span>${esc(ls.te)}</span></h2>
+    ${needChips(id)}
+    ${newParts.length ? `<ul class="parts">${newParts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    <p class="note">${tier === 3 ? '這一題不給步驟：用「需要先會」的那幾課，自己接線、自己寫程式。卡住了再依序打開提示。' : '接線表在下面，程式有幾行要自己填。卡住了再打開提示。'}<br>${tier === 3 ? 'No steps here: combine the lessons above, wire it and write it yourself. Open the hints in order only when stuck.' : 'The wiring table is below and a few lines of code are yours to fill in. Open the hints only when stuck.'}</p>`;
+  if (lv >= 1) h += `<div class="hintbox"><b>提示 1 · 接線表 WIRING</b>${wiringTable(L)}</div>`;
+  if (tier === 2 && bc.n) h += `<div class="snip fill"><b>程式填空 · ${esc(id)}.ino · 填 ${bc.n} 行</b><pre>${bc.html}</pre></div>`;
+  h += '<div class="hints">';
+  if (lv < 1) h += '<button type="button" class="btn" data-hint="1">提示 1：接線表 Wiring table</button>';
+  h += `<button type="button" class="btn" data-hint="2"${lv < 1 ? ' disabled' : ''}>提示 2：一步一步接線 Step by step</button>`;
+  h += `<button type="button" class="btn" data-hint="3"${lv < 1 ? ' disabled' : ''}>提示 3：完整程式並執行 Full code, and run</button></div>`;
+  $('#brief').innerHTML = h;
+}
+$('#brief').addEventListener('click', e => {
+  const b = e.target.closest('[data-hint]'); if (!b || b.disabled) return;
+  const id = LESSONS[L].id, n = +b.dataset.hint;
+  hintLv[id] = Math.max(hintLv[id] || 0, n);
+  if (n === 1) renderBrief(); else if (n === 2) go(L, 0, true); else setMode('run');
+});
+$('#toBrief').addEventListener('click', () => { hintLv[LESSONS[L].id] = 1; go(L, 0, false); });
+
+/* ---------- mode ---------- */
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.view)));
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === m)));
+  $('#pBuild').hidden = m !== 'build'; $('#pRun').hidden = m !== 'run'; $('#pnav').hidden = m !== 'build';
+  $('#cap').hidden = m !== 'build'; $('#hud').hidden = m !== 'run';
+  if (m === 'run' && CH) {
+    initAudio(); sync(false); stepMarks(); upload(lessonCode()); renderTry(); setRunning(true);
+    $('#chBanner').hidden = false; $('#chName').textContent = `${CH.id} · ${CH.t}`;
+    const c = CH.cam || [[30, 14, -20], 480, 0, .8]; S3.focus(V(...c[0]), c[1], c[2], c[3]);
+    $('#pbody').scrollTop = 0;
+    return;
+  }
+  if (m === 'run') {
+    initAudio();
+    const steps = LESSONS[L].steps;
+    if (tierOf(L) >= 2) hintLv[LESSONS[L].id] = 3;
+    if (!steps[SI].run) { SI = steps.length - 1; while (SI > 0 && !steps[SI].run) SI--; if (!steps[SI].run) SI = steps.length - 1; }
+    go(L, SI, false);
+    stepMarks();
+    const cs = LESSONS[L].steps[SI].cam; if (cs) S3.focus(V(...cs[0]), cs[1], cs[2], cs[3]); else S3.focus(V(-8, 18, -95), 490, .18, .86);
+    $('#pbody').scrollTop = 0;
+  } else {
+    stopRun();
+    go(Math.max(0, L), SI, false);
+  }
+}
+
+/* ---------- running the sketch ---------- */
+function stopRun() { R.motV = 0; R.m = null; R.hw = null; setBuzz(false); renderOutputs({}); }
+function serialOut(s, t) {
+  R.serPend = (R.serPend || '') + s;
+  let i;
+  while ((i = R.serPend.indexOf('\n')) >= 0) {
+    const line = R.serPend.slice(0, i).replace(/\r$/, ''); R.serPend = R.serPend.slice(i + 1);
+    R.serLines.push({ t, s: line });
+  }
+  if (R.serLines.length > 300) R.serLines.splice(0, R.serLines.length - 300);
+  R.serDirty = true; R.txReal = performance.now();
+}
+function fmtT(us) { const ms = Math.floor(us / 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`; }
+function renderSerial() {
+  if (!R.serDirty) return; R.serDirty = false;
+  const el = $('#ser'); const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+  const lines = R.serLines.slice(-160).map(x => (R.ts ? `<span class="ts">${fmtT(x.t)} -&gt; </span>` : '') + esc(x.s));
+  if (R.serPend) lines.push((R.ts ? '<span class="ts">…</span>' : '') + esc(R.serPend));
+  el.innerHTML = lines.join('\n');
+  if (atEnd) el.scrollTop = el.scrollHeight;
+}
+function upload(code) {
+  R.err = null; $('#cerr').hidden = true;
+  let prog;
+  try { prog = Interp.compile(code); }
+  catch (e) {
+    R.err = e;
+    $('#cerr').hidden = false;
+    $('#cerr').innerHTML = `編譯錯誤 · 第 ${e.line || '?'} 行：${esc(e.zh)}<small>Compilation error, line ${e.line || '?'}: ${esc(e.en || e.zh)}</small><small>${R.m ? '上傳失敗，板子上還在跑上一支程式。 The upload failed; the board keeps running the previous sketch.' : ''}</small>`;
+    renderCode(code); return false;
+  }
+  R.serLines = []; R.serPend = ''; R.serDirty = true;
+  const circ = makeCircuit();
+  R.hw = new Circuit.HW(circ, { usb: stateAt(L, curS()).usb, onSerial: serialOut, distance: () => (R.noObs ? null : R.dist), battery: () => R.batOn, light: () => (CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light), knob: () => R.knob, enaJumper: () => !stateAt(L, curS()).enaOff });
+  R.m = new Interp.Machine(prog, R.hw);
+  R.vPrev = 0; R.lastLine = 0;
+  for (const p of circ.parts) if (p.type === 'servo') R.hw.servo[p.id].angle = R.hw.servo[p.id].target = 0;
+  renderCode(code);
+  $('#codeName').textContent = (CH ? CH.id + ' ' + CH.t : LESSONS[L].id + '.ino') + (edits[ckey()] !== undefined ? ' · 已修改 edited' : '');
+  return true;
+}
+function setRunning(on) { R.running = on; $('#play').textContent = on ? '❚❚ 暫停 Pause' : '▶ 繼續 Play'; }
+$('#play').addEventListener('click', () => { if (!R.m || R.m.done) upload(lessonCode()); setRunning(!R.running || !R.m); });
+$('#stepB').addEventListener('click', () => {
+  if (!R.m) { if (!upload(lessonCode())) return; }
+  setRunning(false);
+  R.m.run(Infinity, { stepLine: true });
+  R.stepFlash = performance.now();
+});
+$('#resetB').addEventListener('click', () => { upload(lessonCode()); });
+document.querySelectorAll('#spdSeg button').forEach(b => b.addEventListener('click', () => {
+  R.speed = +b.dataset.spd; document.querySelectorAll('#spdSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+/* code view with scrubbable numbers */
+const KW = /\b(void|int|long|float|double|bool|boolean|byte|char|unsigned|const|if|else|for|while|do|return|break|continue|true|false|HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|Servo|String)\b/g;
+const FN = /\b(setup|loop|pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|pulseIn|millis|map|Serial|begin|println|print|attach|write|tone|noTone)\b/g;
+function hlLine(src, offset) {
+  // split off the comment, then mark strings, numbers, keywords
+  let code = src, cm = '';
+  const ci = src.indexOf('//');
+  if (ci >= 0) { code = src.slice(0, ci); cm = src.slice(ci); }
+  if (/^\s*#/.test(src)) return `<span class="kw">${esc(src)}</span>`;
+  const parts = []; let i = 0;
+  const re = /"(?:[^"\\]|\\.)*"|\b\d+(?:\.\d+)?\b/g; let m;
+  while ((m = re.exec(code))) {
+    parts.push({ t: code.slice(i, m.index) });
+    if (m[0][0] === '"') parts.push({ t: m[0], c: 'st' }); else parts.push({ t: m[0], c: 'nm', pos: offset + m.index });
+    i = m.index + m[0].length;
+  }
+  parts.push({ t: code.slice(i) });
+  let html = parts.map(p => {
+    if (p.c === 'st') return `<span class="st">${esc(p.t)}</span>`;
+    if (p.c === 'nm') return `<span class="nm" data-pos="${p.pos}" data-len="${p.t.length}">${esc(p.t)}</span>`;
+    return esc(p.t).replace(KW, '<span class="kw">$1</span>').replace(FN, '<span class="fn">$1</span>');
+  }).join('');
+  if (cm) html += `<span class="cm">${esc(cm)}</span>`;
+  return html;
+}
+let shownCode = '';
+function renderCode(code) {
+  shownCode = code;
+  const lines = code.split('\n'); let off = 0; const out = [];
+  const link = new Set(linkedLines(code, CH ? CH.link : LESSONS[L].steps[SI].code));
+  lines.forEach((ln, i) => {
+    out.push(`<span class="ln${link.has(i + 1) ? ' lk' : ''}${R.err && R.err.line === i + 1 ? ' err' : ''}" data-l="${i + 1}"><i>${i + 1}</i>${hlLine(ln, off) || ' '}</span>`);
+    off += ln.length + 1;
+  });
+  $('#codeView').innerHTML = out.join('');
+  R.lastLine = -1;
+}
+let scrub = null;
+$('#codeView').addEventListener('pointerdown', e => {
+  const n = e.target.closest('.nm'); if (!n) return;
+  e.preventDefault(); n.setPointerCapture(e.pointerId); n.classList.add('drag');
+  const txt = n.textContent; const dec = txt.includes('.') ? txt.split('.')[1].length : 0;
+  const v = parseFloat(txt);
+  const step = dec ? Math.pow(10, -dec) : v >= 1000 ? 100 : v >= 100 ? 10 : v >= 20 ? 5 : 1;
+  scrub = { n, x: e.clientX, v, step, dec, pos: +n.dataset.pos, len: +n.dataset.len, moved: false };
+});
+$('#codeView').addEventListener('pointermove', e => {
+  if (!scrub) return;
+  const dv = Math.round((e.clientX - scrub.x) / 6) * scrub.step;
+  let nv = Math.max(0, scrub.v + dv); if (!scrub.dec) nv = Math.round(nv);
+  const t = scrub.dec ? nv.toFixed(scrub.dec) : String(nv);
+  if (t !== scrub.n.textContent) { scrub.n.textContent = t; scrub.moved = true; }
+});
+function endScrub() {
+  if (!scrub) return; const s = scrub; scrub = null; s.n.classList.remove('drag');
+  if (!s.moved) return;
+  const code = shownCode.slice(0, s.pos) + s.n.textContent + shownCode.slice(s.pos + s.len);
+  edits[ckey()] = code; upload(code); setRunning(true);
+}
+$('#codeView').addEventListener('pointerup', endScrub); $('#codeView').addEventListener('pointercancel', endScrub);
+$('#editB').addEventListener('click', () => {
+  const on = $('#editB').getAttribute('aria-pressed') !== 'true';
+  $('#editB').setAttribute('aria-pressed', String(on));
+  $('#codeView').hidden = on; $('#codeEdit').hidden = !on; $('#upB').hidden = !on;
+  if (on) { $('#codeEdit').value = shownCode; $('#codeEdit').focus(); }
+});
+$('#upB').addEventListener('click', () => {
+  const code = $('#codeEdit').value; edits[ckey()] = code;
+  if (upload(code)) { $('#editB').click(); setRunning(true); }
+  else { $('#codeView').hidden = true; }
+});
+$('#codeEdit').addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const t = e.target, a = t.selectionStart; t.value = t.value.slice(0, a) + '  ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = a + 2; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'u') { e.preventDefault(); $('#upB').click(); }
+});
+$('#origB').addEventListener('click', () => { delete edits[ckey()]; if ($('#editB').getAttribute('aria-pressed') === 'true') $('#editB').click(); upload(lessonCode()); setRunning(true); });
+$('#impB').addEventListener('click', () => { const id = ckey(); delete edits[id]; edits[id] = improve(lessonCode()); if ($('#editB').getAttribute('aria-pressed') === 'true') $('#editB').click(); upload(edits[id]); setRunning(true); });
+
+/* obstacle */
+function setDist(d, quiet) { R.dist = Math.max(2, Math.min(100, d)); $('#dist').value = R.dist; $('#dv').textContent = R.dist.toFixed(1) + ' cm'; placeObstacle(); }
+$('#dist').addEventListener('input', e => { if (R.noObs) toggleObs(); setDist(+e.target.value); });
+$('#handB').addEventListener('click', () => { if (R.noObs) toggleObs(); setDist(3); });
+function toggleObs() { R.noObs = !R.noObs; $('#noObs').setAttribute('aria-pressed', String(R.noObs)); $('#noObs').textContent = R.noObs ? '放回擋板 Put back' : '移走擋板 Remove'; S3.obstacle.visible = !R.noObs && built.has('us') && stateAt(L, curS()).usb; }
+$('#noObs').addEventListener('click', toggleObs);
+$('#batB').addEventListener('change', e => { R.batOn = e.target.checked; const b = built.get('bat'); if (b) b.obj.knob.position.x = R.batOn ? -34.5 : -31.5; });
+const bb = $('#btnB');
+bb.addEventListener('pointerdown', e => { e.preventDefault(); bb.setPointerCapture(e.pointerId); setBtn(true); });
+bb.addEventListener('pointerup', () => setBtn(false)); bb.addEventListener('pointercancel', () => setBtn(false));
+bb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setBtn(true); } });
+bb.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') setBtn(false); });
+$('#light').addEventListener('input', e => { R.light = e.target.value / 100; $('#lightV').textContent = e.target.value + '%'; });
+$('#knob').addEventListener('input', e => { R.knob = e.target.value / 100; $('#knobV').textContent = Math.round(R.knob * 270 - 135) + '°'; });
+const sh = $('#shadeB');
+sh.addEventListener('pointerdown', e => { e.preventDefault(); sh.setPointerCapture(e.pointerId); R.shadeDown = true; sh.setAttribute('aria-pressed', 'true'); });
+const unshade = () => { R.shadeDown = false; sh.setAttribute('aria-pressed', 'false'); };
+sh.addEventListener('pointerup', unshade); sh.addEventListener('pointercancel', unshade);
+$('#chBack').addEventListener('click', () => { CH = null; $('#chBanner').hidden = true; setMode('build'); });
+$('#carB').addEventListener('change', e => { R.car = e.target.checked; });
+$('#fault').addEventListener('change', e => { fault = e.target.checked; sync(false); if (mode === 'run' && R.hw) R.hw.c = makeCircuit(); });
+$('#tsB').addEventListener('click', () => { R.ts = !R.ts; $('#tsB').setAttribute('aria-pressed', String(R.ts)); R.serDirty = true; });
+$('#clr').addEventListener('click', () => { R.serLines = []; R.serPend = ''; R.serDirty = true; });
+function setBtn(on) {
+  if (R.btnDown === on) return; R.btnDown = on;
+  const b = built.get('btn'); if (b) b.obj.cap.position.y = b.obj.capY - (on ? .9 : 0);
+  if (R.hw) R.hw.c = makeCircuit();
+  $('#btnB').setAttribute('aria-pressed', String(on));
+}
+S3.hooks = {
+  down(e) {
+    const bt = built.get('btn');
+    if (bt && mode === 'run') { const h = S3.ray(e).intersectObject(bt.obj.group, true); if (h.length) { R.dragBtn = true; setBtn(true); return true; } }
+    if (!S3.obstacle.visible) return false;
+    const hit = S3.ray(e).intersectObject(S3.obstacle, true);
+    if (hit.length) { R.dragObs = true; S3.stage.style.cursor = 'grabbing'; return true; }
+    return false;
+  },
+  drag(e) {
+    if (R.dragBtn) return;
+    const rc = S3.ray(e); const pl = new THREE.Plane(V(0, 1, 0), -40); const p = new THREE.Vector3();
+    if (rc.ray.intersectPlane(pl, p)) { const us = built.get('us'); if (us) setDist((us.obj.faceZ - p.z) / 10); }
+  },
+  up() { R.dragObs = false; S3.stage.style.cursor = ''; if (R.dragBtn) { R.dragBtn = false; setBtn(false); } },
+  hover(e) {
+    if (!S3.obstacle.visible) return;
+    const hit = S3.ray(e).intersectObject(S3.obstacle, true);
+    S3.stage.style.cursor = hit.length ? 'grab' : '';
+  },
+};
+
+/* sound */
+let actx = null, osc = null, gain = null;
+function initAudio() {
+  if (actx) return;
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    osc = actx.createOscillator(); osc.type = 'square'; osc.frequency.value = 2400;
+    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 3800;
+    gain = actx.createGain(); gain.gain.value = 0;
+    osc.connect(f); f.connect(gain); gain.connect(actx.destination); osc.start();
+  } catch (e) { actx = null; }
+}
+let buzzing = false;
+document.addEventListener('pointerdown', () => { if (actx && actx.state === 'suspended') actx.resume(); });
+function setBuzz(on) {
+  on = on && $('#snd').checked && mode === 'run';
+  if (on === buzzing || !gain) { buzzing = on && !!gain; return; }
+  buzzing = on;
+  const t = actx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(on ? .045 : 0, t, .004);
+}
+
+/* ---------- per-frame outputs ---------- */
+function renderOutputs(out, vt0, vt1) {
+  for (const [id, b] of built) {
+    if (b.kind !== 'part') continue;
+    const o = out[id] || {};
+    if (b.spec.type === 'led') {
+      const on = !!o.on;
+      const br = on ? (o.b !== undefined ? o.b : 1) : 0;
+      b.obj.mat.emissiveIntensity = 6 * br; b.obj.spr.material.opacity = br; b.obj.light.intensity = 2.2 * br;
+    } else if (b.spec.type === 'buzzer') {
+      b.obj.on = !!o.on;
+    } else if (b.spec.type === 'ldr') {
+      const lt = CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light;
+      b.obj.shade.material.opacity = (1 - lt) * .75;
+    } else if (b.spec.type === 'pot') {
+      b.obj.knob.rotation.y = -(R.knob - .5) * 1.5 * Math.PI;
+    } else if (b.spec.type === 'drv') {
+      b.obj.pled.emissiveIntensity = o.power ? 3 : 0;
+    } else if (b.spec.type === 'servo') {
+      const a = o.angle !== undefined ? o.angle : 0;
+      b.obj.horn.rotation.y = Math.PI / 2 - a * Math.PI / 180;
+    }
+  }
+  // wires lit when their net is HIGH, or was HIGH at some point during this frame
+  const sig = $('#sig').checked && mode === 'run' && R.hw;
+  for (const [, b] of built) {
+    if (b.kind !== 'wire') continue;
+    let lit = false;
+    if (sig && !b.spec.loose) {
+      const hw = R.hw, n = hw.c.net(b.obj.A.key);
+      const mem = hw.c.members.get(n) || [];
+      if (!mem.includes('U:5V') && !mem.includes('U:GND')) {
+        for (const p of hw.pinsOnNet(n)) {
+          if (hw.mode[p] === 1 && (hw.out[p] || (hw.hiMark[p] !== undefined && hw.hiMark[p] > vt0 && hw.hiMark[p] <= vt1))) lit = true;
+        }
+        if (!lit && hw.echo) {
+          const hc = hw.c.parts.find(p => p.type === 'hc');
+          if (hc && hw.c.net(hw.c.pk[hc.id].Echo) === n && hw.echo.s < vt1 && hw.echo.e > vt0) lit = true;
+        }
+      }
+    }
+    b.obj.mat.emissiveIntensity = lit ? .85 : 0;
+  }
+  const hw = R.hw;
+  const usb = S3.uno.userData.usb;
+  S3.ledON.emissiveIntensity = usb ? 2.2 : 0;
+  S3.ledL.emissiveIntensity = hw && hw.mode[13] === 1 && hw.out[13] ? 2.2 : 0;
+  const tx = R.txReal && performance.now() - R.txReal < 45 && mode === 'run';
+  S3.ledTX.emissiveIntensity = tx ? 2.2 : 0;
+}
+
+let lastVars = '', lastPins = '';
+function renderWatch() {
+  const m = R.m, hw = R.hw;
+  $('#vt').textContent = `t = ${m ? (m.t / 1e6).toFixed(3) : '0.000'} s · loop ${m ? m.loops : 0}`;
+  let vh = '';
+  if (m) for (const [k, v] of m.watch) vh += `<span><span>${esc(k)}</span><span>${typeof v.v === 'number' ? (v.ty === 'f' ? v.v.toFixed(2) : v.v) : esc(String(v.v))}</span></span>`;
+  if (!vh) vh = '<span><span style="color:var(--ink-3)">—</span></span>';
+  if (vh !== lastVars) { $('#vars').innerHTML = vh; lastVars = vh; }
+  let ph = '';
+  if (hw) {
+    const names = {};
+    for (const [, b] of built) if (b.kind === 'wire') for (const e of [b.spec.from, b.spec.to]) { const mm = /^U:(D\d+)$/.exec(e); if (mm) names[+mm[1].slice(1)] = b.spec; }
+    const lab = PIN_LABELS[UNIT] || {};
+    for (const p of Object.keys(names).map(Number).sort((a, b) => b - a)) {
+      const md = hw.mode[p]; const l = hw.level(hw.netOfPin(p));
+      let st = md === 1 ? (hw.out[p] ? 'h' : 'l') : l === 1 ? 'h' : l === 0 ? 'l' : md === 2 ? 'h' : 'f';
+      let txt = st === 'h' ? 'HIGH' : st === 'l' ? 'LOW' : '浮接';
+      let io = md === 1 ? 'OUT' : md === 2 ? 'PULLUP' : 'IN';
+      if (md === 3) { io = 'SERVO'; st = 'h'; txt = 'PWM ' + (hw.servoCmd[p] !== undefined ? hw.servoCmd[p] + '°' : ''); }
+      else if (md === 1 && hw.pwm[p] !== undefined) { io = 'PWM'; st = hw.pwm[p] > 0 ? 'h' : 'l'; txt = String(hw.pwm[p]); }
+      ph += `<span><span>D${p} ${lab[p] || ''}</span><span><small style="color:var(--ink-3)">${io}</small> <em class="${st}">${txt}</em></span></span>`;
+    }
+    for (const [id, b] of built) if (b.kind === 'part' && b.spec.type === 'servo') ph += `<span><span>SG90</span><span>${Math.round(hw.servo[id].angle)}°</span></span>`;
+    if (built.has('mot')) ph += `<span><span>馬達 motor</span><span>${motorText()}</span></span>`;
+  }
+  if (!ph) ph = '<span><span style="color:var(--ink-3)">—</span></span>';
+  if (ph !== lastPins) { $('#pins').innerHTML = ph; lastPins = ph; }
+}
+function renderLine() {
+  const m = R.m; if (!m) { $('#waitln').textContent = R.err ? '' : '—'; return; }
+  const ln = m.line;
+  if (ln !== R.lastLine) {
+    const cv = $('#codeView');
+    const prev = cv.querySelector('.ln.cur'); if (prev) prev.classList.remove('cur');
+    const el = cv.querySelector(`.ln[data-l="${ln}"]`);
+    if (el) {
+      el.classList.add('cur');
+      if (!R.running || R.speed < .05) { const top = el.offsetTop - cv.clientHeight / 2; if (Math.abs(cv.scrollTop - top) > cv.clientHeight / 3) cv.scrollTop = top; }
+    }
+    R.lastLine = ln;
+  }
+  let w = '';
+  if (m.done && m.error) w = '';
+  else if (m.waitUntil > m.t) {
+    const left = (m.waitUntil - m.t);
+    const k = m.waitKind === 'delay' ? 'delay 等待中' : m.waitKind === 'pulse' ? 'pulseIn 等回波' : m.waitKind === 'us' ? 'delayMicroseconds' : '等待';
+    w = `第 ${ln} 行 · ${k} · 還剩 ${left >= 1000 ? (left / 1000).toFixed(1) + ' ms' : left.toFixed(0) + ' µs'}${m.waitKind === 'delay' && R.speed < .05 && $('#ff').checked ? ' · 快轉 1×' : ''}`;
+  } else w = `第 ${ln} 行 · line ${ln}`;
+  if (!R.running) w = '暫停 · ' + w;
+  $('#waitln').textContent = w;
+  if (m.done && m.error && !R.err) {
+    R.err = m.error; $('#cerr').hidden = false;
+    $('#cerr').innerHTML = `執行錯誤 · 第 ${m.error.line} 行：${esc(m.error.zh)}<small>${esc(m.error.en)}</small>`;
+  }
+}
+function motorText() {
+  const v = R.motV, rpm = Math.round(Math.abs(v) * 200);
+  if (rpm < 3) return '停止 stop';
+  return (v > 0 ? '正轉 ↻ ' : '反轉 ↺ ') + rpm + ' rpm';
+}
+function renderHud() {
+  $('#hud').hidden = mode !== 'run' || !(built.has('us') || built.has('mot'));
+  $('#hMot').hidden = !built.has('mot'); if (built.has('mot')) $('#hMotV').textContent = motorText();
+  $('#hSonar').hidden = !built.has('us');
+  const us = built.get('us');
+  $('#hReal').textContent = R.noObs || !us ? '沒有擋板 none' : R.dist.toFixed(1) + ' cm';
+  const d = R.m && R.m.watch.get('d');
+  const hd = $('#hD');
+  hd.textContent = d ? String(d.v) : '--';
+  hd.classList.toggle('near', !!(d && d.v <= 10));
+  let note = '';
+  if (R.hw && R.m && R.m.waitKind === 'pulse' && R.m.waitInfo && R.m.waitInfo.why !== 'ok') note = R.m.waitInfo.why === 'timeout' ? '等太久，pulseIn 回傳 0' : '等不到回波 · no echo';
+  else if (d && d.v === 0) note = 'd = 0：沒有量到回波';
+  else if (d && d.v > 400) note = '超出量測範圍（約 38 ms 逾時）';
+  $('#hNote').textContent = note;
+}
+function renderPing(vt) {
+  const hw = R.hw, us = built.get('us');
+  for (const p of S3.pings) p.visible = false;
+  if (!hw || !us || !hw.ping || R.speed > .011 || !hw.ping.dist) return;
+  const pg = hw.ping, D = pg.dist * 10, tof = pg.tof;
+  const f = (vt - pg.t0) / tof; if (f < 0 || f > 1) return;
+  const s = f * 2 * D, o = us.obj;
+  for (let i = 0; i < 3; i++) {
+    const r = s - i * 7; if (r <= 1) continue;
+    const back = s > D;
+    const m = S3.pings[(back ? 3 : 0) + i];
+    if (!back) { m.position.set(o.cx, o.sy, o.faceZ); m.rotation.set(-Math.PI / 2, 0, 0); }
+    else { if (r < D) continue; m.position.set(o.cx, o.sy, o.faceZ - 2 * D); m.rotation.set(Math.PI / 2, 0, 0); }
+    m.visible = true; m.scale.setScalar(r); m.material.opacity = [.34, .16, .07][i];
+  }
+}
+/* ---------- 跳恐龍：螢幕上的小遊戲，光敏電阻貼在恐龍前方 ---------- */
+const DZ = { W: 360, H: 120, gy: 98, dx: 36, dw: 18, dh: 22, spot: 108, v: .22 };
+const dino = { y: 0, vy: 0, cacti: [], next: 300, score: 0, best: 0, over: 0, pressed: false, jumps: 0 };
+function dinoReset() { dino.y = 0; dino.vy = 0; dino.cacti = []; dino.next = 260; dino.score = 0; dino.over = 0; }
+function dinoStep(ms) {
+  const steps = Math.ceil(ms / 4);
+  for (let i = 0; i < steps; i++) {
+    const dt = ms / steps;
+    if (dino.over > 0) { dino.over -= dt; if (dino.over <= 0) dinoReset(); continue; }
+    for (const c of dino.cacti) c.x -= DZ.v * dt;
+    dino.next -= DZ.v * dt;
+    if (dino.next <= 0) { dino.cacti.push({ x: DZ.W + 4, w: 9 + Math.random() * 7, h: 18 + Math.random() * 12 }); dino.next = 230 + Math.random() * 190; }
+    dino.cacti = dino.cacti.filter(c => { if (c.x + c.w < 0) { dino.score++; dino.best = Math.max(dino.best, dino.score); return false; } return true; });
+    // the servo presses the space bar when its arm passes 25°
+    const sv = R.hw && R.hw.servo.sv ? R.hw.servo.sv.angle : 0;
+    const press = sv > 25;
+    if (press && !dino.pressed && dino.y === 0) { dino.vy = .36; dino.jumps++; }
+    dino.pressed = press;
+    if (dino.y > 0 || dino.vy > 0) { dino.y += dino.vy * dt; dino.vy -= .0012 * dt; if (dino.y <= 0) { dino.y = 0; dino.vy = 0; } }
+    for (const c of dino.cacti) if (c.x < DZ.dx + DZ.dw - 2 && c.x + c.w > DZ.dx + 3 && dino.y < c.h - 2) { dino.over = 900; break; }
+  }
+  R.dinoLight = dino.cacti.some(c => c.x <= DZ.spot + 3 && c.x + c.w >= DZ.spot - 3) ? .1 : .9;
+  drawDino();
+}
+function drawDino() {
+  const cv = $('#dinoCv'); const g = cv.getContext('2d');
+  g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, DZ.W, DZ.H);
+  g.strokeStyle = '#7a766c'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, DZ.gy + .5); g.lineTo(DZ.W, DZ.gy + .5); g.stroke();
+  g.fillStyle = '#3a3935';
+  for (const c of dino.cacti) { g.fillRect(c.x, DZ.gy - c.h, c.w, c.h); g.fillRect(c.x - 3, DZ.gy - c.h * .65, 3, 6); g.fillRect(c.x + c.w, DZ.gy - c.h * .5, 3, 6); }
+  const dy = DZ.gy - DZ.dh - dino.y;
+  g.fillStyle = dino.over > 0 ? '#c8452e' : '#3a3935';
+  g.fillRect(DZ.dx, dy + 6, DZ.dw - 4, DZ.dh - 10); g.fillRect(DZ.dx + 6, dy, DZ.dw, 9); g.fillRect(DZ.dx + 2, dy + DZ.dh - 4, 4, 4); g.fillRect(DZ.dx + 10, dy + DZ.dh - 4, 4, 4);
+  g.fillStyle = '#fbfaf6'; g.fillRect(DZ.dx + 18, dy + 2, 2, 2);
+  g.strokeStyle = '#c8452e'; g.lineWidth = 1.5; g.beginPath(); g.arc(DZ.spot, DZ.gy - 10, 6, 0, 7); g.stroke();
+  g.fillStyle = '#c8452e'; g.font = '10px "IBM Plex Mono", monospace'; g.fillText('光敏電阻 LDR', DZ.spot - 26, DZ.gy + 14);
+  g.fillStyle = dino.pressed ? '#c8452e' : '#d9d5cc'; g.fillRect(DZ.W - 74, DZ.gy + 5, 66, 12);
+  g.fillStyle = dino.pressed ? '#fff' : '#5f5b54'; g.fillText('SPACE', DZ.W - 56, DZ.gy + 14);
+  g.fillStyle = '#5f5b54'; g.fillText(`SCORE ${dino.score}   BEST ${dino.best}`, 10, 14);
+  if (dino.over > 0) { g.fillStyle = '#c8452e'; g.fillText('GAME OVER', DZ.W / 2 - 28, 46); }
+}
+
+/* ---------- 範例影片、QR code 與每一步的連結 ---------- */
+function vidCards(list) {
+  return (list || []).map(v => `<button type="button" class="vid" data-yt="${esc(v.id)}" data-t="${esc(v.t)}"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy"><span>範例影片：${esc(v.t)}<small>Example video · ${esc(v.te)}</small></span></button>`).join('');
+}
+function openModal(title, html) { $('#mTitle').textContent = title; $('#mBody').innerHTML = html; $('#modal').hidden = false; document.body.style.overflow = 'hidden'; $('#mClose').focus(); }
+function closeModal() { $('#modal').hidden = true; $('#mBody').innerHTML = ''; document.body.style.overflow = ''; document.body.classList.remove('printing'); }
+$('#mClose').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', e => { if (e.target === $('#modal')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-yt]'); if (!b) return;
+  openModal('範例影片 · ' + b.dataset.t, `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0" title="${esc(b.dataset.t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><p class="note"><a href="https://youtu.be/${encodeURIComponent(b.dataset.yt)}" target="_blank" rel="noopener">在 YouTube 開啟 Open on YouTube ↗</a></p>`);
+});
+// #U5-5-2-3 = unit 5, lesson 5-2, step 3 ; #C7-1 = challenge C7-1
+function hashFor(l = L, s = SI) { return `${UNIT}-${LESSONS[l].id}` + (BR && l === L ? '' : `-${s + 1}`); }
+function linkFor(h) { return location.origin + location.pathname + '#' + h; }
+function setHash() { try { history.replaceState(null, '', '#' + (CH ? CH.id : hashFor())); } catch (e) {} }
+function fromHash() {
+  const h = decodeURIComponent((location.hash || '').slice(1));
+  let m = /^C(\d)-(\d+)$/i.exec(h);
+  if (m) { const u = 'U' + m[1]; const c = (CHALLENGES[u] || []).find(x => x.id.toUpperCase() === h.toUpperCase()); if (c) return { u, ch: c }; }
+  m = /^(U\d)(?:-(\d-\d))?(?:-(\d+))?$/i.exec(h);
+  if (m && UNIT_LESSONS[m[1].toUpperCase()]) {
+    const u = m[1].toUpperCase(), ls = UNIT_LESSONS[u];
+    let l = m[2] ? ls.findIndex(x => x.id === m[2]) : 0;
+    if (l < 0 && OLD_ID[m[2]]) l = ls.findIndex(x => x.id === OLD_ID[m[2]]);     // links made before the lessons were renumbered
+    l = Math.max(0, l);
+    const st = m[3] ? Math.min(ls[l].steps.length, Math.max(1, +m[3])) - 1 : 0;
+    if (m[3] && TIER[ls[l].id]) hintLv[ls[l].id] = Math.max(2, hintLv[ls[l].id] || 0);   // a link to a step opens the steps
+    return { u, l, s: st };
+  }
+  return null;
+}
+function applyHash(t) {
+  if (!t) return;
+  if (t.u !== UNIT) setUnit(t.u);
+  if (t.ch) { if (mode === 'run') stopRun(); CH = t.ch; if (t.ch.dino) dinoReset(); mode = 'build'; setMode('run'); setHash(); return; }
+  if (mode === 'run') setMode('build');
+  go(t.l, t.s, true);
+}
+window.addEventListener('hashchange', () => { const t = fromHash(); if (t && (t.ch ? !CH || CH.id !== t.ch.id : t.u !== UNIT || t.l !== L || t.s !== SI || CH)) applyHash(t); });
+function qrSvg(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+}
+$('#qrB').addEventListener('click', () => {
+  const ls = LESSONS[L], st = ls.steps[SI], url = linkFor(hashFor());
+  openModal(`${ls.id} 第 ${SI + 1} 步 · ${st.t}`, `<div class="qrone"><div class="q">${qrSvg(url)}</div><div>
+    <p>手機掃描就會打開這一步的 3D 畫面，可以放在實體麵包板旁邊對照。也可以貼在投影片或學習單上。</p>
+    <p class="note" style="margin-top:-4px">Scan to open this step in 3D on a phone beside the real breadboard, or paste it on slides and worksheets.</p>
+    <code>${esc(url)}</code>
+    <div class="qrrow"><button type="button" class="btn" id="qCopy">複製連結 Copy link</button><button type="button" class="btn pri" id="qAll">這一課全部步驟 All steps</button></div></div></div><div id="qGrid"></div>`);
+  $('#qCopy').addEventListener('click', () => { try { navigator.clipboard.writeText(url); $('#qCopy').textContent = '已複製 Copied'; } catch (e) {} });
+  $('#qAll').addEventListener('click', () => {
+    $('#qGrid').innerHTML = `<div class="qrrow" style="margin-top:14px"><button type="button" class="btn pri" id="qPrint">列印 Print</button></div><div class="qrgrid">` + ls.steps.map((x, i) => `<figure>${qrSvg(linkFor(hashFor(L, i)))}<figcaption><b>${esc(ls.id)} · STEP ${i + 1}</b>${esc(x.t)}</figcaption></figure>`).join('') + '</div>';
+    $('#qPrint').addEventListener('click', () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); });
+  });
+});
+
+/* ---------- 延伸挑戰 ---------- */
+function renderChallenges() {
+  const list = CHALLENGES[UNIT] || [];
+  $('#chs').hidden = !list.length;
+  $('#chList').innerHTML = list.map((c, i) => `<article class="ch">
+    <header><b>${esc(c.id)}</b><span class="lv" aria-label="難度 ${c.lv}">${'★'.repeat(c.lv)}${'☆'.repeat(3 - c.lv)}</span></header>
+    <h3>${esc(c.t)}<small>${esc(c.te)}</small></h3>
+    <ul class="parts">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+    ${needChips(c.id)}
+    <p class="cc"><b>新觀念 · NEW</b>${esc(c.concept)}</p>
+    <p>${esc(c.d)}<span class="e">${esc(c.de)}</span></p>
+    <p class="hint"><b>提示 · HINT</b>${esc(c.hint)}<span class="e">${esc(c.hinte)}</span></p>
+    ${c.video ? `<div class="vids" style="margin:0">${vidCards(c.video)}</div>` : ''}
+    <details><summary>參考答案 Reference answer</summary><pre>${esc(c.code)}</pre></details>
+    <button type="button" class="btn acc" data-ch="${i}">▶ 在實驗室試跑 Try it in the lab</button>
+  </article>`).join('');
+}
+$('#chList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ch]'); if (!b) return;
+  const c = (CHALLENGES[UNIT] || [])[+b.dataset.ch]; if (!c) return;
+  if (mode === 'run') stopRun();
+  CH = c; if (c.dino) dinoReset();
+  mode = 'build'; setMode('run'); setHash();
+  $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+/* ---------- loop ---------- */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
+  // grow animations
+  for (const a of anims) {
+    a.t += dt / a.dur; const k = Math.min(1, a.t); const e = 1 - Math.pow(1 - k, 3);
+    if (a.b.kind === 'wire') S3.setWireGrow(a.b.obj, e); else a.b.obj.group.position.y = 26 * (1 - e);
+  }
+  anims = anims.filter(a => a.t < 1);
+  // marker pulse
+  const pulse = .55 + .45 * Math.sin(now / 220);
+  S3.markers.children.forEach(m => { if (m.geometry.type === 'RingGeometry') m.material.opacity = pulse; });
+  let vt0 = R.vPrev, vt1 = vt0;
+  if (mode === 'run' && R.m) {
+    if (R.running && !R.m.done) {
+      // in slow motion a delay() would take minutes: let it pass at normal speed
+      const ff = R.speed < .05 && $('#ff').checked && R.m.waitUntil > R.m.t && R.m.waitKind === 'delay';
+      const target = ff ? Math.min(R.m.t + dt * 1e6, R.m.waitUntil) : R.m.t + dt * 1e6 * R.speed;
+      if (CH && CH.dino) {
+        // the sketch, the servo and the game move together in 4 ms slices, so the sensor sees each cactus
+        while (R.m.t < target && !R.m.done) {
+          const t0 = R.m.t; R.m.run(Math.min(target, t0 + 4000), { maxSteps: 250000 });
+          const d = Math.max(0, R.m.t - t0); R.hw.outputs(d); dinoStep(d / 1000);
+        }
+        vt0 = R.m.t;
+      } else R.m.run(target, { maxSteps: 250000 });
+    }
+    vt1 = R.m.t;
+    const dtv = Math.max(0, vt1 - vt0) / 1e6;
+    const out = R.hw.outputs(dtv * 1e6);
+    renderOutputs(out, vt0, vt1);
+    if (out.mot) {
+      const tgt = out.mot.v * 0.9;                        // fraction of no-load speed (7.4 V less the L298N's drop)
+      R.motV += (tgt - R.motV) * (1 - Math.exp(-dtv / .12));
+      const mot = built.get('mot');
+      if (mot) mot.obj.wheel.rotation.z -= R.motV * 200 / 60 * 2 * Math.PI * dtv;
+      if (R.car && stateAt(L, curS()).car && !R.noObs && !R.dragObs) setDist(R.dist - R.motV * 200 / 60 * 20.4 * .55 * dtv, true);
+    }
+    setBuzz(Object.keys(out).some(k => out[k].on && built.get(k) && built.get(k).spec.type === 'buzzer'));
+    R.vPrev = vt1;
+    renderLine(); renderWatch(); renderSerial(); renderHud(); renderPing(vt1);
+  } else if (mode === 'run') { renderLine(); renderWatch(); renderSerial(); }
+  else S3.ledON.emissiveIntensity = S3.uno.userData.usb ? 2.2 : 0;
+  // buzzer rings
+  for (const [, b] of built) if (b.kind === 'part' && b.spec.type === 'buzzer') {
+    b.obj.waves.forEach((w, i) => {
+      if (!b.obj.on) { w.material.opacity = 0; return; }
+      const ph = ((now / 600) + i / 3) % 1; w.scale.setScalar(1 + ph * 1.4); w.position.y = BB.h + 11.5 + ph * 6; w.material.opacity = .7 * (1 - ph);
+    });
+  }
+  S3.render(dt);
+  for (const lb of labels) { const p = S3.project(lb.p); lb.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, calc(-100% - ${lb.o}px))`; lb.el.style.display = p.vis ? '' : 'none'; }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- units, sections ---------- */
+const PIN_LABELS = { U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
+let cIdx = 0, cImp = false;
+const SECT = {
+  U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
+    p2: ['只需要 UNO R4 WiFi 和一條 USB-C 傳輸線。', 'Only the UNO R4 WiFi and a USB-C cable.'] },
+  U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
+    p2: ['2-4（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 2-4 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
+  U3: { h1: ['01 · Lessons', '按鈕單元'], p1: ['一顆按鈕和上拉電阻：沒按是 1、按下是 0。這個反過來的邏輯，是伺服單元的基礎。', 'One button and a pull-up: 1 when released, 0 when pressed. That inverted logic underpins the servo unit.'],
+    p2: ['按鈕跨在溝槽上，8 欄接地、6 欄接 D2。', 'The button straddles the groove: column 8 to ground, column 6 to D2.'] },
+  U4: { h1: ['01 · Lessons', '伺服馬達單元'], p1: ['SG90 轉到指定角度，再加上按鈕：按下轉動、按一下加 10°，最後組成有倒數、LED 和蜂鳴器的出入閘門。', 'Point the SG90 at an angle, then add a button: press to turn, press to add 10°, and finally an entry gate with a countdown, an LED and a buzzer.'],
+    p2: ['4-4 接完的樣子。伺服 D3、按鈕 D2、LED D7、蜂鳴器 D8。', 'The finished 4-4. Servo D3, button D2, LED D7, buzzer D8.'] },
+  U7: { h1: ['01 · Lessons', '光敏電阻＋可變電阻單元'], p1: ['兩個「類比」零件：光敏電阻感光、可變電阻當旋鈕，用 analogRead 讀到 0～1023 之間的數字，再拿去控制 LED 和伺服。跳恐龍就在這個單元的延伸挑戰。', 'Two analog parts: a photoresistor that senses light and a potentiometer as a knob. analogRead gives 0–1023, which then drives the LED and the servo. The dinosaur jumper is among this unit’s challenges.'],
+    p2: ['7-4 接完的樣子。光敏電阻和 10kΩ 分壓接 A0，可變電阻中間腳接 A1。', 'The finished 7-4. The photoresistor and 10 kΩ divider feed A0; the potentiometer’s wiper feeds A1.'] },
+  U5: { h1: ['01 · Lessons', '超音波單元'], p1: ['五課用同一組接線一路往上加：5-0 只有超音波，5-1 加蜂鳴器，5-2 加 LED，5-3 只改程式，5-4 加伺服馬達。每一課只多一個新觀念，前一課接好的線都不用拆。', 'The five lessons build on one breadboard: 5-0 is the sensor alone, 5-1 adds a buzzer, 5-2 an LED, 5-3 changes only the code and 5-4 adds a servo. Each lesson brings one new idea, and nothing wired earlier has to come out.'],
+    p2: ['5-4 接完的樣子。腳位和課堂投影片一致：Trig D10、Echo D9、蜂鳴器 D8、LED D7、伺服 D3。電源都從麵包板前方的電源軌取。', 'The finished 5-4 board. Pins match the class slides: Trig D10, Echo D9, buzzer D8, LED D7, servo D3. Power for everything comes from the rails at the front of the breadboard.'] },
+  U6: { h1: ['01 · Lessons', '超音波＋TT 馬達單元'], p1: ['四課從讓馬達轉起來開始，加上反轉和警示，再接上超音波做避障。課堂用 L293D 晶片，這裡改用更耐用的 L298N 模組，腳位相同：ENA D11、IN1 D6、IN2 D5。', 'Four lessons: get the motor turning, add reverse and warnings, then the sonar for obstacle avoidance. Class uses the L293D chip; here it is the sturdier L298N module, on the same pins: ENA D11, IN1 D6, IN2 D5.'],
+    p2: ['6-4 接完的樣子。馬達的電來自電池，不是 Arduino；L298N 的 GND 要同時接電池負極和 Arduino 的 GND。', 'The finished 6-4 board. The motor runs from the battery, not the Arduino; the L298N’s GND joins both the battery minus and the Arduino’s GND.'] },
+};
+const WT = {
+  U7: [
+    ['光敏電阻 LDR', '兩腳', 'e7 / f7', 'j7 → ＋ 軌', 'red'], ['10kΩ 電阻', '—', 'c7 – c3', 'e3 → － 軌', 'blue'], ['', '中間點', '第 7 欄', 'b7 → A0', 'white'],
+    ['可變電阻 pot', '兩端', 'f21 / f17', 'j21 → － 軌，j17 → ＋ 軌', 'red'], ['', '中間腳 wiper', 'f19', 'j19 → A1', 'yellow'],
+    ['LED', '長腳 ＋', 'c27', 'b27 → D7，220Ω e26–f26 → － 軌', 'purple'], ['SG90', '訊號 / 紅 / 咖啡', '—', 'D3 / ＋ 軌 / － 軌', 'orange'],
+    ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
+  ],
+  U1: [['UNO R4 WiFi', 'USB-C', '—', '電腦 computer', 'grey']],
+  U2: [
+    ['紅 LED red', '長腳 ＋ / 短腳 －', 'a26 / － 軌', 'b26 → D8', 'red'], ['綠 LED green', '長腳 ＋ / 短腳 －', 'a21 / － 軌', 'b21 → D7', 'green'], ['黃 LED yellow', '長腳 ＋ / 短腳 －', 'a16 / － 軌', 'b16 → D6', 'yellow'],
+    ['220Ω 電阻', '—', '－ 軌 → d11', 'e11 → GND', 'blue'], ['有源蜂鳴器 buzzer', '＋ / －', 'e8 / f8', 'b8 → D9，j8 → GND', 'orange'],
+    ['2-1 只用', '5V', 'e26', '跳線 b26–b21、c21–c16', 'red'],
+  ],
+  U3: [['按鈕 button', '8 欄', 'e8 / f8', 'j8 → － 軌 → GND', 'blue'], ['', '6 欄', 'e6 / f6', 'j6 → D2', 'green'], ['UNO R4 WiFi', 'GND', '—', '－ 軌', 'blue']],
+  U4: [
+    ['SG90', '訊號 signal', '—', 'D3', 'orange'], ['', '紅 5V / 咖啡 GND', '—', '＋ 軌 / － 軌', 'red'],
+    ['按鈕 button', '23 / 6 欄', 'e8 f8 / e6 f6', 'j8 → － 軌，j6 → D2', 'green'],
+    ['LED', '長腳 ＋', 'c27', 'b27 → D7，220Ω e26–f26，j26 → － 軌', 'purple'], ['有源蜂鳴器 buzzer', '＋ / －', 'e22 / f22', 'b22 → D8，j22 → － 軌', 'pink'],
+    ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
+  ],
+  U5: [
+    ['HC-SR04', 'VCC', 'a13', 'e13 → ＋ 軌', 'red'], ['', 'Trig', 'a14', 'd14 → D10', 'green'], ['', 'Echo', 'a15', 'd15 → D9', 'yellow'], ['', 'GND', 'a16', 'e16 → － 軌', 'blue'],
+    ['有源蜂鳴器 buzzer', '＋', 'e22', 'b22 → D8', 'pink'], ['', '－', 'f22', 'j22 → － 軌', 'blue'],
+    ['LED', '長腳 ＋', 'c27', 'b27 → D7', 'purple'], ['', '短腳 －', 'c26', '220Ω e26–f26，j26 → － 軌', 'blue'],
+    ['SG90', '橘 signal', '—', 'D3', 'orange'], ['', '紅 5V', '—', '＋ 軌', 'red'], ['', '咖啡 GND', '—', '－ 軌', 'brown'],
+    ['UNO R4 WiFi', '5V', '—', '＋ 軌', 'red'], ['', 'GND', '—', '－ 軌', 'blue'],
+  ],
+  U6: [
+    ['L298N', 'ENA', '跳帽拔掉', 'D11', 'orange'], ['', 'IN1', '—', 'D6', 'white'], ['', 'IN2', '—', 'D5', 'grey'],
+    ['', 'OUT1 / OUT2', '—', 'TT 馬達紅 / 黑', 'red'], ['', '+12V', '—', '電池紅線', 'red'], ['', 'GND', '—', '電池黑線＋－ 軌（共地）', 'blue'],
+    ['HC-SR04', 'VCC / GND', 'a13 / a16', 'e13 → ＋ 軌、e16 → － 軌', 'red'], ['', 'Trig / Echo', 'a14 / a15', 'D10 / D9', 'green'],
+    ['LED', '長腳 ＋', 'c27', 'b27 → D7，220Ω e26–f26 → － 軌', 'purple'], ['有源蜂鳴器 buzzer', '＋ / －', 'e22 / f22', 'b22 → D8，j22 → － 軌', 'pink'],
+    ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
+  ],
+};
+const SW = { black: '#1c1c1c', red: '#d8281f', green: '#1d9b45', yellow: '#f1c21b', blue: '#2457d6', pink: '#f25aa7', purple: '#7e4cc4', orange: '#f08a1c', brown: '#6e3d1e', white: '#eeeeee', grey: '#8a8a8a' };
+function renderUnits() {
+  $('#units').innerHTML = UNITS.map(u => `<li><button type="button" data-u="${u.id}" ${u.soon ? 'disabled' : `aria-pressed="${u.id === UNIT}"`}><b>${u.id}</b>${esc(u.t)}${u.soon ? '<small>製作中 soon</small>' : ''}</button></li>`).join('');
+}
+function renderSections() {
+  const S = SECT[UNIT];
+  $('#sh1').innerHTML = `<h2><small>${S.h1[0]}</small>${esc(S.h1[1])}</h2><div class="prose"><p>${esc(S.p1[0])}</p><p class="e">${esc(S.p1[1])}</p></div>`;
+  $('#sh2').innerHTML = `<h2><small>02 · Wiring</small>接線表</h2><div class="prose"><p>${esc(S.p2[0])}</p><p class="e">${esc(S.p2[1])}</p></div>`;
+  $('#lessonList').innerHTML = LESSONS.map((ls, i) => `<li><button type="button" data-l="${i}"><span class="n">${ls.id}<small>${esc(TIER_NAME[TIER[ls.id] || 1][0])}</small></span><span class="t">${esc(ls.t)}<small>${esc(ls.te)}</small></span><span class="r">${esc(ls.goal)}<small>${esc(ls.goale)}</small></span></button></li>`).join('');
+  $('#wt').innerHTML = WT[UNIT].map(r => `<tr><td>${esc(r[0])}</td><td class="p">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td><i class="sw" style="background:${SW[r[4]]}"></i>${r[4]}</td></tr>`).join('');
+  cIdx = 0; renderCodeTabs();
+  $('#sonar').hidden = !(UNIT === 'U5' || UNIT === 'U6'); $('#driver').hidden = UNIT !== 'U6';
+  renderChallenges();
+  let k = 0; document.querySelectorAll('.sec').forEach(sec => { const sm = sec.querySelector('h2 small'); if (!sm || sec.hidden) return; k++; sm.textContent = String(k).padStart(2, '0') + ' · ' + (sm.dataset.k || sm.textContent.replace(/^\d+ · /, '')); });
+}
+function setUnit(u) {
+  if (u === UNIT || !UNIT_LESSONS[u]) return;
+  CH = null;
+  if (mode === 'run') setMode('build');
+  UNIT = u; LESSONS = UNIT_LESSONS[u];
+  for (const id of [...built.keys()]) dropItem(id);
+  L = -1; buildTabs(); renderUnits(); renderSections();
+  go(0, 0, false); renderTry();
+}
+$('#units').addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (b && !b.disabled) setUnit(b.dataset.u); });
+$('#lessonList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (mode !== 'build') setMode('build'); go(+b.dataset.l, 0, true); $('#app').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+function calc() {
+  const d = +$('#cD').value; $('#cDv').textContent = d + ' cm';
+  const t = 2 * d / 0.0343; const dd = t * 0.034 / 2;
+  $('#cOut').innerHTML = `回波 Echo HIGH ≈ <b>${Math.round(t)} µs</b> · ${Math.round(t)} × 0.034 ÷ 2 = ${dd.toFixed(2)} → long d = <b>${Math.trunc(dd)}</b> cm`;
+}
+$('#cD').addEventListener('input', calc); calc();
+function renderCodeTabs() {
+  $('#cTabs').innerHTML = LESSONS.map((ls, i) => `<button type="button" data-i="${i}" aria-pressed="${i === cIdx}">${ls.id}</button>`).join('');
+  const base = CODE[LESSONS[cIdx].id];
+  $('#cPre').textContent = cImp ? improve(base) : base;
+  $('#cName').textContent = `${LESSONS[cIdx].id}.ino · ${LESSONS[cIdx].t}${cImp ? ' · 改良版' : ''}`;
+}
+$('#cTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cIdx = +b.dataset.i; renderCodeTabs(); } });
+$('#cImp').addEventListener('click', () => { cImp = !cImp; $('#cImp').setAttribute('aria-pressed', String(cImp)); renderCodeTabs(); });
+$('#cCopy').addEventListener('click', () => { try { navigator.clipboard.writeText($('#cPre').textContent); $('#cCopy').textContent = '已複製 Copied'; setTimeout(() => $('#cCopy').textContent = '複製 Copy', 1400); } catch (e) {} });
+const TRY = {
+  '5-0': [['把擋板拉近、拉遠，看序列埠的數字。', 'Move the board and watch the numbers.'], ['切到 1/1000，看藍色聲波出去、紅色回波回來。', 'At 1/1000, watch the blue wave go out and the red echo return.'], ['勾「Echo 線鬆脫」：數字變 0，而且每圈卡 1 秒。', 'Tick “loose Echo”: the reading drops to 0 and each loop stalls a second.']],
+  '5-1': [['擋板放在 9 cm 和 10 cm，差在哪？', 'Compare 9 cm with 10 cm.'], ['把 10 拖成 30，門檻變遠。', 'Drag the 10 to 30.'], ['按「編輯」打開被註解的那行：太近反而不響。', 'Edit and uncomment the next line: too close goes quiet.']],
+  '5-2': [['用「逐行」走一圈，看 if 走進哪一邊。', 'Step through one loop and see which branch runs.'], ['把 <= 改成 <，10 cm 時還會響嗎？', 'Change <= to <: does 10 cm still sound?'], ['移走擋板：沒有東西時 d 是多少？', 'Remove the board: what is d with nothing there?']],
+  '5-3': [['拖動 delay(300) 的 300，聽節奏。', 'Drag the 300 and listen.'], ['勾「Echo 線鬆脫」，比較原版和改良版。', 'Tick “loose Echo” and compare the original with the improved version.'], ['用 1/10 慢動作，看 delay 時程式停在哪一行。', 'At 1/10, see which line the sketch waits on.']],
+  '1-0': [['按「編輯」把名字和座號換成自己的，再上傳。', 'Edit in your own name and seat number, then upload.'], ['用「逐行」走：setup 只走一次。', 'Step through: setup runs only once.'], ['按「重新開機」：「啟動」那行又出現了。', 'Press reset: the start line appears again.']],
+  '1-1': [['把 println 改成 print，看三行擠在一起。', 'Change println to print and see the lines run together.'], ['拖動 delay(1000)。', 'Drag delay(1000).'], ['打開「時間」，比較每一行相差幾毫秒。', 'Turn on Time and compare the gaps.']],
+  '1-2': [['看「變數」裡的 count。', 'Watch count under Variables.'], ['把 count + 1 改成 count + 2。', 'Change count + 1 to count + 2.'], ['把 int count 搬進 loop 裡，會發生什麼？', 'Move int count inside loop: what happens?']],
+  '1-3': [['等它倒數過 0。', 'Wait past 0.'], ['下一步換成有 if 的版本。', 'The next step brings in if.'], ['把 10 拖成 3，比較快倒數完。', 'Drag 10 to 3 for a quicker finish.']],
+  '2-1': [['看三顆燈的亮度：紅色最亮。', 'Compare brightness: red is brightest.'], ['回到組裝第 3 步，看兩條跳線怎麼把三顆接到 5V。', 'Back to build step 3 to see how the links reach 5V.'], ['勾掉「訊號發光」，比較實際的樣子。', 'Untick “light the wires” for the plain view.']],
+  '2-2': [['把兩個 100 拖成 500。', 'Drag both 100s to 500.'], ['把 delay 拖到 10，眼睛還看得出閃嗎？', 'Drag delay to 10: can you still see it blink?'], ['用「逐行」，看 HIGH、LOW 時紅線發光。', 'Step through and watch the red wire light on HIGH.']],
+  '2-3': [['用 1/10 慢動作看兩顆輪流。', 'At 1/10, watch them take turns.'], ['讓兩顆同時亮、同時暗。', 'Make both go on and off together.'], ['截圖上傳 Classroom +1。', 'Screenshot to Classroom for +1.']],
+  '2-4': [['拖動 3000、1000 改秒數。', 'Drag 3000 and 1000.'], ['讓黃燈閃三下。', 'Make the yellow blink three times.'], ['+3：最後一步加上蜂鳴器。', 'For +3, the last step adds the buzzer.']],
+  '3-1': [['先猜沒按時印什麼，再按住按鈕。', 'Guess the reading, then hold the button.'], ['把 INPUT_PULLUP 改成 INPUT：數字亂跳。', 'Change INPUT_PULLUP to INPUT: the reading jumps about.'], ['看「腳位」的 D2：PULLUP。', 'See D2 under Pins: PULLUP.']],
+  '4-1': [['把 180 拖成 120。', 'Drag 180 to 120.'], ['把 delay(1000) 改短，伺服來得及轉到嗎？', 'Shorten delay(1000): does the servo get there in time?'], ['看「腳位」的 D3：SERVO 和角度。', 'See D3 under Pins: SERVO and the angle.']],
+  '4-2': [['按住、放開按鈕。', 'Hold and release.'], ['把 90 拖成 180。', 'Drag 90 to 180.'], ['把 == LOW 改成 == HIGH，邏輯反過來。', 'Change == LOW to == HIGH to invert it.']],
+  '4-3': [['一直按到超過 180。', 'Keep pressing past 180.'], ['打開到 170 回 0 的那一行。', 'Uncomment the wrap-around line.'], ['把 delay(100) 改大，按住時加得比較慢。', 'Raise delay(100) for slower steps.']],
+  '4-4': [['按一下，看序列埠倒數。', 'Press once and watch the countdown.'], ['倒數時再按按鈕：沒有反應。', 'Press during the countdown: nothing.'], ['+3：加第二個按鈕當關門鍵。', 'For +3: a second button to close.']],
+  '7-1': [['拖動「光線」，看數字變化。', 'Drag Light and watch the number.'], ['按住「用手遮住」。', 'Hold Cover.'], ['記下亮、暗各是多少，之後當門檻。', 'Note the light and dark readings for a threshold.']],
+  '7-2': [['遮住：燈亮；放開：燈熄。', 'Cover: on. Uncover: off.'], ['把 400 拖成 600，更容易亮。', 'Drag 400 to 600 so it lights sooner.'], ['光線拖到 400 附近，看燈閃個不停。', 'Set the light near 400 and watch it flicker.']],
+  '7-3': [['拖動「旋鈕」，0 到 1023。', 'Drag Knob from 0 to 1023.'], ['轉到一半，約 512。', 'Halfway is about 512.'], ['數字最後一位會小小跳動：雜訊。', 'The last digit jitters: noise.']],
+  '7-4': [['旋鈕轉到底，伺服到 180°。', 'Turn the knob fully: 180°.'], ['把 180 改成 90。', 'Change 180 to 90.'], ['把 0, 180 對調，旋鈕方向相反。', 'Swap 0 and 180 to reverse it.']],
+  '6-1': [['看「腳位」：IN1 LOW、IN2 HIGH 時輪子正轉。', 'Watch the pins: IN1 LOW and IN2 HIGH turn the wheel forward.'], ['按「編輯」打開反轉那兩行，再上傳。', 'Edit, uncomment the two reverse lines and upload.'], ['關掉「電池開關」：Arduino 還亮著，馬達卻停了。', 'Switch the battery off: the Arduino stays on but the motor stops.']],
+  '6-2': [['拖動 delay(2000)，改變正轉的時間。', 'Drag delay(2000) to change how long it runs forward.'], ['把停止的兩行都改成 HIGH，還是停止嗎？', 'Make both stop lines HIGH: does it still stop?'], ['+3：加上自己的倒車提醒節奏。', 'For +3: your own reversing rhythm.']],
+  '6-3': [['打開「想像成車子」，看它在 10 cm 附近來回。', 'Turn on “as a car” and watch it shuffle around 10 cm.'], ['把 10 拖成 25，提早倒車。', 'Drag 10 to 25 to back off earlier.'], ['勾「Echo 線鬆脫」，比較原版和改良版。', 'Tick “loose Echo” and compare the original with the improved version.']],
+  '6-4': [['把擋板慢慢推近，看三段變化。', 'Push the board in slowly and watch the three zones.'], ['拖動 analogWrite(11, 130) 的 130，速度跟著變。', 'Drag the 130 in analogWrite(11, 130).'], ['把 millis() / 300 改小，閃得更快。', 'Make millis() / 300 smaller to blink faster.']],
+  '5-4': [['擋板推到 5 cm：閘門、LED、蜂鳴器一起動。', 'Push the board to 5 cm: gate, LED and buzzer together.'], ['把 write(90) 拖成 180，閘門開更大。', 'Drag write(90) to 180.'], ['+3：用「編輯」加上自己的警示聲，例如開門前嗶三聲。', 'For +3: add your own warning, three beeps before opening, say.']],
+};
+function renderTry() { if (CH) { $('#try').innerHTML = `<li>${esc(CH.d)}<small>${esc(CH.de)}</small></li><li>提示：${esc(CH.hint)}<small>Hint: ${esc(CH.hinte)}</small></li>`; return; } $('#try').innerHTML = (TRY[LESSONS[L].id] || []).map(t => `<li>${esc(t[0])}<small>${esc(t[1])}</small></li>`).join(''); }
+
+/* fullscreen */
+function setFull(on) {
+  $('#app').classList.toggle('full', on); $('#fullX').hidden = !on; $('#full').setAttribute('aria-pressed', String(on));
+  document.body.style.overflow = on ? 'hidden' : ''; setTimeout(() => S3.resize(), 30);
+}
+$('#full').addEventListener('click', () => setFull(true)); $('#fullX').addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('textarea, input')) return;
+  if (e.key === 'Escape' && $('#app').classList.contains('full')) setFull(false);
+  if (mode === 'build' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const app = $('#app').getBoundingClientRect(); if (app.bottom < 0 || app.top > innerHeight) return; e.preventDefault(); $(e.key === 'ArrowRight' ? '#next' : '#prev').click(); }
+});
+
+/* start */
+const start = () => {
+  S3.init($('#cv'), $('#stage'));
+  S3.stage = $('#stage');
+  new ResizeObserver(() => S3.resize()).observe($('#stage'));
+  const t0 = fromHash();
+  if (t0) { UNIT = t0.u; LESSONS = UNIT_LESSONS[t0.u]; buildTabs(); }
+  renderUnits(); renderSections();
+  go(t0 && !t0.ch ? t0.l : 0, t0 && !t0.ch ? t0.s : 0, false);
+  if (t0 && t0.ch) applyHash(t0);
+  if (t0) setTimeout(() => $('#app').scrollIntoView({ block: 'start' }), 60);
+  renderTry(); setDist(20);
+  requestAnimationFrame(frame);
+};
+const fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+fontsReady.then(start);
+})();
