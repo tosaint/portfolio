@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ArduBot 競速循線車 · Line Racer</title>
+<meta name="description" content="ArduBot 競速循線車模擬器：在日本 Robotrace 等比賽賽道上，用滑桿調 Kp、Kd 與基礎速度，看偏差波形、速度地圖與圈速。A browser simulator of the ArduBot line racer on Japanese Robotrace courses: tune Kp, Kd and base speed with sliders and read the error trace, the speed map and the lap time.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout: the simulator is the page's first screen. The 3D view sits on the left and the instruments on the right;
+   on phones the 3D view stays pinned on top and the instruments scroll under it. The stage and the instruments are a
+   race engineer's screens and stay dark in both themes. Text sections follow in the same style as the other works. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 60px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+body.lock { overflow: hidden; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.tocbar { border-top: 1px solid var(--rule); }
+.top .tocbar .wrap { display: block; padding-block: 0; }
+.tocbar ol { list-style: none; margin: 0; padding: 6px 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tocbar ol::-webkit-scrollbar { display: none; }
+.tocbar li { flex: none; }
+.top .tocbar a { display: inline-block; padding: 4px 9px; border: 1px solid transparent; font: 400 12.5px var(--sans); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.top .tocbar a b { font: 400 11px var(--mono); color: var(--ink-3); margin-right: 5px; }
+.top .tocbar a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.top .tocbar a[aria-current] b { color: var(--paper); opacity: .7; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
+h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+.lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+.lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 12px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+
+/* simulator */
+.app { --s-bg: #0d0d0c; --s-card: #171715; --s-rule: #2e2d2a; --s-ink: #ece9e1; --s-dim: #96928a; --s-hot: #ff6b4f;
+  display: grid; grid-template-columns: minmax(0, 1fr) 400px; height: min(calc(100svh - 64px), 860px); min-height: 560px; border: 1px solid var(--rule); background: var(--s-card); color: var(--s-ink); scroll-margin-top: 104px; }
+.stage { position: relative; background: var(--s-bg); overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov { position: absolute; z-index: 3; }
+.tl { left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; } .tr { right: 10px; top: 10px; }
+.seg { display: inline-flex; gap: 1px; background: var(--s-rule); border: 1px solid var(--s-rule); }
+.seg button { border: 0; background: rgba(23,23,21,.9); color: var(--s-ink); padding: 6px 11px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; min-height: 36px; }
+.seg button small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .65; margin-left: 4px; }
+.seg button[aria-pressed="true"] { background: var(--s-ink); color: #141412; }
+.hud { left: 10px; bottom: 10px; padding: 8px 12px 9px; background: rgba(13,13,12,.74); pointer-events: none; font: 400 11px var(--mono); letter-spacing: .08em; color: var(--s-dim); }
+.hud b { display: block; font: 300 clamp(34px, 5vw, 52px)/1 var(--serif); letter-spacing: .01em; color: var(--s-ink); font-variant-numeric: tabular-nums; }
+.hud b small { font: 400 13px var(--mono); margin-left: 4px; color: var(--s-dim); }
+.hud span { display: block; margin-top: 4px; }
+.hud .st { color: var(--s-ink); font: 400 13px var(--sans); letter-spacing: .02em; }
+.hud .st.bad { color: var(--s-hot); }
+.hud .st.good { color: #9fd3a6; }
+.go { right: 12px; bottom: 12px; border: 1px solid var(--s-ink); background: var(--s-ink); color: #141412; min-width: 108px; min-height: 52px; padding: 0 18px; font: 500 16px var(--sans); cursor: pointer; }
+.go small { display: block; font: 400 10px var(--mono); letter-spacing: .1em; opacity: .7; }
+.go.stop { background: rgba(23,23,21,.9); color: var(--s-ink); border-color: var(--s-rule); }
+.panel { border-left: 1px solid var(--s-rule); min-height: 0; overflow: auto; padding: 14px 16px 22px; display: flex; flex-direction: column; gap: 18px; }
+.panel h3 { margin: 0 0 7px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--s-dim); }
+.panel h3 span { letter-spacing: .04em; text-transform: none; }
+.inst { display: block; width: 100%; background: var(--s-bg); border: 1px solid var(--s-rule); }
+#wave { height: 96px; }
+.legend { display: flex; align-items: center; gap: 8px; margin-top: 5px; font: 400 10.5px var(--mono); color: var(--s-dim); }
+.legend i { flex: 1; height: 5px; background: linear-gradient(90deg, #4a7bd0, #d9d3c0, #e2543b); }
+.sens { display: grid; grid-template-columns: 1fr 10px repeat(5, 1fr) 10px 1fr; gap: 3px; margin-top: 6px; }
+.sens div { grid-column: span 1; text-align: center; font: 400 10px var(--mono); color: var(--s-dim); }
+.sens div i { display: block; height: 22px; border: 1px solid var(--s-rule); background: #000; font-style: normal; line-height: 20px; font-size: 10.5px; color: #777; }
+.sens .gap { visibility: hidden; }
+.pwm { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; margin-top: 8px; font: 400 10.5px var(--mono); color: var(--s-dim); }
+.pwm .bar { position: relative; height: 8px; background: var(--s-bg); border: 1px solid var(--s-rule); }
+.pwm .bar i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--s-ink); }
+.pwm .bar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--s-dim); }
+.pwm output { color: var(--s-ink); min-width: 3.2em; text-align: right; }
+.row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--s-ink); }
+.row small { font: 400 10.5px var(--mono); color: var(--s-dim); margin-left: 6px; }
+.row output { font: 400 13px var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.panel input[type=range] { width: 100%; accent-color: var(--s-hot); height: 30px; margin: 0; }
+.sl { margin-bottom: 4px; }
+.hint { margin: 6px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--s-dim); }
+.hint b { color: var(--s-ink); font-weight: 400; }
+.laps { width: 100%; border-collapse: collapse; font: 400 12px var(--mono); }
+.laps td { padding: 6px 6px 6px 0; border-bottom: 1px solid var(--s-rule); vertical-align: baseline; white-space: nowrap; }
+.laps td.n { color: var(--s-dim); width: 2.4em; }
+.laps td.t { color: var(--s-ink); font-variant-numeric: tabular-nums; }
+.laps td.t.bad { color: var(--s-hot); font-family: var(--sans); white-space: normal; }
+.laps tr.best td.t { color: #9fd3a6; }
+.laps td.c { text-align: right; }
+.laps button { border: 1px solid var(--s-rule); background: none; color: var(--s-dim); font: 400 11px var(--mono); padding: 3px 6px; cursor: pointer; }
+.laps button:hover { color: var(--s-ink); border-color: var(--s-dim); }
+.laps .none td { color: var(--s-dim); font-family: var(--sans); white-space: normal; border: 0; }
+.code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 8px; }
+.code input { min-height: 40px; padding: 0 10px; border: 1px solid var(--s-rule); background: var(--s-bg); color: var(--s-ink); font: 400 13px var(--mono); letter-spacing: .04em; width: 100%; }
+.sbtn { border: 1px solid var(--s-rule); background: none; color: var(--s-ink); min-height: 40px; padding: 0 12px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; }
+.sbtn:hover { border-color: var(--s-dim); }
+.chipsel { display: flex; flex-wrap: wrap; gap: 4px; }
+.chipsel button { border: 1px solid var(--s-rule); background: none; padding: 4px 10px; min-height: 38px; font: 400 12.5px var(--sans); cursor: pointer; color: var(--s-ink); }
+.chipsel button small { font: 400 10px var(--mono); color: var(--s-dim); margin-left: 4px; }
+.chipsel button[aria-pressed="true"] { background: var(--s-ink); color: #141412; border-color: var(--s-ink); }
+.chipsel button[aria-pressed="true"] small { color: inherit; opacity: .7; }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #ece9e1; background: #ece9e1; color: #141412; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; }
+.fullx small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .75; margin-left: 5px; }
+.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; }
+.app.full .tr { display: none; }
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
+  .app { display: block; height: auto; min-height: 0; border: 0; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 84px)); z-index: 5; height: 38svh; min-height: 230px; box-shadow: 0 6px 14px rgba(0,0,0,.3); }
+  .panel { border-left: 0; overflow: visible; padding: 12px 16px 24px; gap: 16px; }
+  .b-err { order: 1; } .b-tune { order: 2; } .b-map { order: 3; } .b-laps { order: 4; } .b-track { order: 5; }
+  #wave { height: 70px; }
+  .panel input[type=range] { height: 26px; }
+  .sl { margin-bottom: 0; }
+  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42fr) minmax(0, 58fr); }
+  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+  .app.full .panel { overflow: auto; }
+  .seg button { padding: 5px 9px; }
+  .go { min-width: 92px; min-height: 48px; }
+}
+
+/* text sections */
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; scroll-margin-top: 104px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+@media (max-width: 860px) { .sechead { grid-template-columns: 1fr; gap: 14px; } .sec { padding-block: 40px 12px; margin-top: 40px; } }
+table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.t th, table.t td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.t th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+table.t td.p { font: 400 13px var(--mono); white-space: nowrap; color: var(--accent); }
+table.t td small { display: block; color: var(--ink-3); font-size: 12px; }
+.tscroll { overflow-x: auto; }
+@media (max-width: 700px) { .tscroll table.wide { min-width: 560px; } table.t { font-size: 13.5px; } }
+.steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; color: var(--ink-2); line-height: 1.75; }
+.steps li::before { content: counter(s, decimal-leading-zero); font: 400 12px var(--mono); color: var(--ink-3); padding-top: 4px; }
+.steps li b { display: block; font: 500 16px/1.5 var(--serif); letter-spacing: .04em; color: var(--ink); }
+.steps li small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+pre.sk { margin: 14px 0 0; padding: 16px; border: 1px solid var(--rule); background: var(--mat); overflow-x: auto; font: 400 12.5px/1.65 var(--mono); }
+.note { margin: 14px 0 0; padding: 12px 14px; background: var(--warn-bg); font-size: 14px; line-height: 1.75; }
+.note small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding-block: 40px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 44px; }
+footer.src h2 { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+footer.src p { margin: 0 0 8px; font-size: 13px; line-height: 1.75; color: var(--ink-2); }
+footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<header class="top" id="top"><div class="wrap">
+  <a href="https://tosaint.com/portfolio/">← tosaint</a>
+  <span>Work 022 · 2026</span>
+</div><nav class="tocbar" aria-label="本頁目錄 On this page"><div class="wrap"><ol id="toc">
+  <li><a href="#app">模擬器</a></li>
+  <li><a href="#car"><b>01</b>這台車</a></li>
+  <li><a href="#rules"><b>02</b>賽道與規則</a></li>
+  <li><a href="#tune"><b>03</b>怎麼調</a></li>
+  <li><a href="#model"><b>04</b>模型的假設</a></li>
+</ol></div></nav></header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 022 · 實作 Making · 2026</p>
+      <h1>ArduBot 競速循線車<small>Line Racer</small></h1>
+    </div>
+    <p class="lede">龍華科技大學蘇景暉教授設計的教學用競速循線車 ArduBot，放上日本 Robotrace 等比賽的賽道。三個滑桿調 Kp、Kd 和基礎速度，看偏差波形有沒有震盪、哪個彎慢下來，再看圈速。<span>ArduBot, a teaching line racer designed by Prof. 蘇景暉 of Lunghwa University of Science and Technology, on courses from Japan’s Robotrace and other contests. Three sliders set Kp, Kd and base speed; the error trace shows any oscillation, the map shows which bends cost time, and the clock gives the lap.</span></p>
+  </section>
+
+  <section class="app" id="app" aria-label="模擬器 Simulator">
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div class="ov tl">
+        <div class="seg" id="viewSeg"><button data-v="chase" aria-pressed="true">追車<small>Chase</small></button><button data-v="top" aria-pressed="false">俯瞰<small>Top</small></button></div>
+        <div class="seg" id="slowSeg"><button data-s="1" aria-pressed="true">1×</button><button data-s="0.25" aria-pressed="false">¼×</button></div>
+      </div>
+      <div class="ov tr"><div class="seg"><button id="fullBtn">展開<small>Expand</small></button></div></div>
+      <div class="ov hud"><b><span id="hT" style="display:inline;margin:0">0.000</span><small>s</small></b><span id="hV">0.00 m/s</span><span class="st" id="hS">準備 Ready</span></div>
+      <button class="ov go" id="goBtn">起跑<small>START</small></button>
+    </div>
+    <div class="panel" id="panel">
+      <div class="blk b-map"><h3>賽道 · 速度 Map<span id="mapInfo"></span></h3>
+      <canvas class="inst" id="map"></canvas>
+      <div class="legend"><span>慢 0.4</span><i></i><span>1.8 m/s 快</span></div></div>
+
+      <div class="blk b-err"><h3>偏差 Error<span id="eNow">0.0 mm</span></h3>
+      <canvas class="inst" id="wave"></canvas>
+      <div class="sens" id="sens" aria-label="感測器 Sensors"></div>
+      <div class="pwm"><span>左輪 L</span><div class="bar"><i id="bL"></i></div><output id="oL">0</output><span>右輪 R</span><div class="bar"><i id="bR"></i></div><output id="oR">0</output></div></div>
+
+      <div class="blk b-tune"><h3>調整 Tune</h3>
+      <div class="sl"><div class="row"><label for="kp">Kp<small>偏多少就修多少</small></label><output id="kpO"></output></div><input type="range" id="kp" min="0" max="20" step="0.5"></div>
+      <div class="sl"><div class="row"><label for="kd">Kd<small>偏得越快修越多</small></label><output id="kdO"></output></div><input type="range" id="kd" min="0" max="300" step="5"></div>
+      <div class="sl"><div class="row"><label for="base">基礎速度<small>Base PWM</small></label><output id="baseO"></output></div><input type="range" id="base" min="40" max="255" step="5"></div>
+      <div class="sl"><div class="row"><label for="vb">電池電壓<small>Battery</small></label><output id="vbO"></output></div><input type="range" id="vb" min="3.5" max="4.2" step="0.1"></div>
+      <p class="hint" id="hint"></p></div>
+
+      <div class="blk b-laps"><h3>成績 Laps<span id="bestO"></span></h3>
+      <table class="laps"><tbody id="laps"></tbody></table>
+      <div class="code"><input id="codeIn" aria-label="參數代碼 Settings code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="sbtn" id="codeCopy">複製</button></div>
+      <div class="code"><input id="codePaste" placeholder="貼上同學的代碼 Paste a code" aria-label="貼上代碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="sbtn" id="codeApply">套用</button></div></div>
+
+      <div class="blk b-track"><h3>賽道 Track</h3>
+      <div class="chipsel" id="trackSel"></div>
+      <p class="hint" id="trackNote"></p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="car">
+    <div class="sechead">
+      <h2><small>01 · The car</small>這台車</h2>
+      <div class="prose">
+        <p>ArduBot 是龍華科技大學蘇景暉教授為教學設計的競速循線自走車。電路板本身就是底盤：前面一道圓弧伸出去放感測器，後面扛著兩顆馬達和一顆 18650 電池。每顆馬達的銅小齒輪同時帶動同側前後兩個輪子，所以是四輪驅動、靠左右輪速差轉彎。</p>
+        <p class="e">ArduBot is a line racer that Prof. 蘇景暉 of Lunghwa University of Science and Technology designed for teaching. The circuit board is the chassis: an arc reaches forward to carry the sensors, and two motors and one 18650 cell ride behind. Each motor’s brass pinion drives the front and rear wheel on its side, so all four wheels are driven and the car steers by the speed difference between left and right.</p>
+        <p>五顆紅外線感測器（IR1 到 IR5）排在以車體轉動中心為圓心的圓弧上，用來算出線偏左還是偏右、偏多少。兩側各有一顆（IR-L、IR-R），讀賽道旁的白色標記：右邊是起點和終點，左邊是彎道的開始和結束。</p>
+        <p class="e">Five infrared sensors (IR1 to IR5) sit on an arc centred on the car’s turning centre and tell how far the line lies to the left or right. One more on each side (IR-L, IR-R) reads the white markers beside the course: start and goal on the right, the beginning and end of each bend on the left.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t wide">
+      <thead><tr><th>項目 Item</th><th>模擬用的數值 Value used</th><th>來源 Source</th></tr></thead>
+      <tbody>
+        <tr><td>主控 Controller<small>板上印 U1，32 腳</small></td><td>ATmega328P 等級的 AVR</td><td>照片判讀，待腳位表確認<small>read from the photograph; to be confirmed</small></td></tr>
+        <tr><td>馬達驅動 Motor driver</td><td>TB6612FNG</td><td>晶片印字<small>chip marking</small></td></tr>
+        <tr><td>左右輪距 Track</td><td class="p">128 mm</td><td rowspan="5">照片量測，以電池座長度為比例尺<small>measured on the photographs with the battery holder as the scale; to be checked on the car</small></td></tr>
+        <tr><td>輪徑 Wheel diameter</td><td class="p">29 mm</td></tr>
+        <tr><td>前感測器 Front sensors<small>到轉動中心的距離、間距</small></td><td class="p">78 mm · 約 9.5 mm</td></tr>
+        <tr><td>側感測器 Side sensors<small>往前、往側邊</small></td><td class="p">38 mm · 70 mm</td></tr>
+        <tr><td>車長 × 車寬 Size</td><td class="p">約 125 × 148 mm</td></tr>
+        <tr><td>重量 Mass<small>含一顆 18650</small></td><td class="p">180 g</td><td rowspan="3">假設值，量到實車後更新<small>assumed; to be replaced by measurements</small></td></tr>
+        <tr><td>空載極速 Top speed<small>4.0 V、PWM 255</small></td><td class="p">3.0 m/s</td></tr>
+        <tr><td>輪胎抓地係數 Grip μ</td><td class="p">1.0</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sec" id="rules">
+    <div class="sechead">
+      <h2><small>02 · Courses and rules</small>賽道與規則</h2>
+      <div class="prose">
+        <p>Robotrace 是日本ニューテクノロジー振興財團（NTF）在全日本マイクロマウス大會裡辦的競速循線項目。場地是黑色板面，上面用 1.9 cm 寬的白線畫出一圈，由直線和圓弧組成，最長 60 m；最小彎半徑依年度版本為 10 或 15 cm。線可以交叉，交叉點前後各 25 cm 是直線，車子遇到交叉要直走。</p>
+        <p class="e">Robotrace is the line-racing event of the All Japan Micromouse Contest run by the New Technology Foundation (NTF). The board is black and the course is one closed loop of white line 1.9 cm wide, built from straights and arcs and at most 60 m long; the tightest radius is 10 or 15 cm depending on the year’s rules. The line may cross itself, with 25 cm of straight before and after, and the robot goes straight on.</p>
+        <p>起點線和終點線都在直線上，終點線在起點線後方 1 m，兩條線上各有一座門（內寬 40 cm、高 25 cm）負責計時。車子從兩門之間出發，跑完一圈回來，要自己停在兩門之間至少 2 秒，成績才算數。起點和終點標記貼在前進方向的右側，彎道標記貼在左側。</p>
+        <p class="e">The start and goal lines lie on a straight, the goal line 1 m behind the start line, each under a gate (40 cm wide inside, 25 cm high) that does the timing. The robot leaves from between the gates, runs the lap and must stop by itself between them for at least 2 seconds for the time to count. Start and goal markers are on the right of the direction of travel, corner markers on the left.</p>
+        <p>模擬器照這個流程走：車頭通過起點門開始計時，通過終點門停錶；右側感測器讀到第二個標記就煞車。沒停在兩門之間、衝出賽道、甩尾或跟丟線，這一趟都不算。</p>
+        <p class="e">The simulator follows the same sequence: the clock starts when the nose passes the start gate and stops at the goal gate, and the car brakes when its right sensor reads the second marker. A run that does not stop between the gates, leaves the course, spins or loses the line does not count.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t" id="trackTable">
+      <thead><tr><th>賽道 Course</th><th>全長 Length</th><th>最小彎 Tightest</th><th>交叉 Crossings</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="note">賽道中心線沿用 Work 017 依公開賽道圖重建的資料。彎道標記的位置是程式依曲率變化點自動產生的，和大會原圖不一定相同；標記的大小與離線距離，規則本文沒有寫數字，這裡設成 19 mm 寬、離線 45 到 95 mm。<small>Centre lines reuse the data Work 017 rebuilt from the published drawings. Corner markers are placed by program where the curvature changes and may differ from the original drawings; the rules give no figures for a marker’s size or distance from the line, so they are set here to 19 mm wide, 45 to 95 mm from the line.</small></p>
+  </section>
+
+  <section class="sec" id="tune">
+    <div class="sechead">
+      <h2><small>03 · Tuning</small>怎麼調</h2>
+      <div class="prose">
+        <p>車上的程式每 2 毫秒做一次同樣的事：讀五顆感測器，算出線偏離車頭中心多少（偏差 e，單位 mm，偏右為正），再決定左右輪要差多少。</p>
+        <p class="e">Every 2 milliseconds the program on the car does the same thing: read the five sensors, work out how far the line is from the centre of the nose (the error e, in mm, positive to the right), and decide how much the two sides should differ.</p>
+        <pre class="sk">turn  = Kp * e + Kd * (e - lastE);
+left  = base + turn;     // 線在右邊：左輪快，車往右修
+right = base - turn;
+lastE = e;</pre>
+        <p style="margin-top:14px">Kp 管「偏多少就修多少」，Kd 管「偏得越快修越多」，可以把它想成煞住方向盤的手。這一版先用滑桿調這三個數字；程式本身等腳位表補上後再開放。</p>
+        <p class="e">Kp answers how far off the line is; Kd answers how fast it is drifting, and acts like a hand steadying the wheel. This version tunes the three numbers with sliders; the sketch itself opens up once the pin table is in.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><div><b>先求跑完</b>Kd 放 0、基礎速度放 80，Kp 從 2 往上加。太小會在彎道跟丟；夠大之後能跑完，但波形左右來回擺。<small>Finish first. With Kd at 0 and base speed at 80, raise Kp from 2. Too little and the car loses the line in bends; enough and it finishes, with the trace swinging from side to side.</small></div></li>
+      <li><div><b>用 Kd 把擺動壓下來</b>一次加 20 到 30。波形從鋸齒變成貼著中線的細線，就是夠了；再往上加，雜訊會被放大，輪子開始抖。<small>Calm it with Kd, 20 to 30 at a time. When the saw-tooth turns into a thin line along the centre, that is enough; more only amplifies noise and the wheels start to chatter.</small></div></li>
+      <li><div><b>加速，直到賽道圖告訴你哪裡不行</b>基礎速度每次加 5 到 10。車子開始在最小的彎往外滑，這時回頭把 Kp、Kd 再加一點，通常還能再快一些。<small>Speed up until the map shows where it fails. Add 5 to 10 at a time. When the car begins to slide wide in the tightest bends, a little more Kp and Kd usually buys a little more speed.</small></div></li>
+      <li><div><b>撞到物理的牆</b>過彎能有多快，由輪胎抓地力和彎的半徑決定：v ≈ √(μ·g·R)。半徑 10 cm 的彎大約只能到 1 m/s，再好的 Kp、Kd 也救不了。整圈只用一個速度，就只能照最小的彎來定。<small>The wall is physics. Cornering speed is set by tyre grip and radius: v ≈ √(μ·g·R). A 10 cm bend allows about 1 m/s whatever the gains. One speed for the whole lap has to be the speed of the tightest bend.</small></div></li>
+      <li><div><b>換電池再跑一次</b>把電池電壓從 4.2 V 拉到 3.6 V，同一組參數的圈速會變慢。比賽時剛充飽和跑了幾趟的車，是兩台不同的車。<small>Run it again on a tired cell. Pull the voltage from 4.2 V to 3.6 V and the same settings give a slower lap. A car just off the charger and the same car a few runs later are two different cars.</small></div></li>
+    </ol>
+    <p class="note">第 4 點就是 Robotrace 選手做「二次走行」的理由：第一圈用安全的速度跑，同時靠左側的彎道標記記下哪裡是直線、哪裡是彎；第二圈起在直線加速、進彎前減速。這是下一階段要加的內容。<small>Point 4 is why Robotrace entrants make a second run: lap one at a safe speed while the left-hand corner markers record where the straights and bends are, then faster on the straights and slower into the bends from lap two. That comes in the next stage.</small></p>
+    <div class="prose" style="margin-top:22px">
+      <p><b style="font-weight:500;color:var(--ink)">參數代碼</b>　每一趟的賽道和四個數字會編成一串代碼，例如 <code>AB-MM20-60-60-90-40</code>（賽道 MM20、Kp 6.0、Kd 60、基礎速度 90、電池 4.0 V）。貼給同學或交給老師，對方貼上就能重跑出同樣的成績：模擬裡的感測器雜訊每次都從同一個起點開始，所以同一串代碼的結果不會變。</p>
+      <p class="e">Settings code. Each run’s course and four numbers are packed into one code such as <code>AB-MM20-60-60-90-40</code> (course MM20, Kp 6.0, Kd 60, base speed 90, battery 4.0 V). Paste it to a classmate or hand it in and it replays the same lap: the simulated sensor noise always starts from the same seed, so one code always gives one result.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="model">
+    <div class="sechead">
+      <h2><small>04 · What is assumed</small>模型的假設</h2>
+      <div class="prose">
+        <p>這是教學用的簡化模型，不是實車的精確複製。下面幾點請當成「目前先這樣假設」，等實車數據和蘇教授的範例程式補上後會修正。</p>
+        <p class="e">This is a simplified teaching model, not a faithful copy of the car. Treat the points below as working assumptions, to be corrected when measurements from the real car and Prof. 蘇’s sample code are in.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t">
+      <thead><tr><th>項目 Item</th><th>模擬裡怎麼做 In the simulator</th></tr></thead>
+      <tbody>
+        <tr><td>馬達 Motors</td><td>推力隨 PWM 和電池電壓增加、隨輪速減少（直流馬達的反電動勢），所以加速需要時間，PWM 歸零時會自己煞車。<small>Drive force rises with PWM and battery voltage and falls with wheel speed (a DC motor’s back-EMF), so speed takes time to build and the car brakes itself when PWM drops to zero.</small></td></tr>
+        <tr><td>抓地力 Grip</td><td>加速、煞車和過彎共用同一份抓地力；需要的超過能給的，車子就往外滑。<small>Acceleration, braking and cornering share one budget of grip; ask for more than there is and the car slides wide.</small></td></tr>
+        <tr><td>感測器 Sensors</td><td>每顆看地面上直徑 8 mm 的一小塊，讀值是這塊被白線蓋住的比例，加上一點固定起點的雜訊。<small>Each sees a patch 8 mm across; its reading is the share of the patch covered by tape, plus a little noise from a fixed seed.</small></td></tr>
+        <tr><td>交叉 Crossings</td><td>五顆裡亮起的比一條線能蓋住的還多，就判定是交叉，方向維持不動直走。<small>When more sensors light than one tape can cover, it is a crossing and the steering is held.</small></td></tr>
+        <tr><td>標記 Markers</td><td>側感測器壓過一段 12 到 45 mm 寬的白色才算標記，而且前後 5 cm 內不能有交叉；右側標記只在直線上採計。這部分由模擬器代勞，這一版不開放修改。<small>A side sensor must cross 12 to 45 mm of white, with no crossing within 5 cm either side; right-hand markers count only on straights. The simulator does this for you in this version.</small></td></tr>
+        <tr><td>沒有編碼器 No encoders</td><td>照片上看不到輪速編碼器，所以車子不知道自己跑了多遠。<small>No wheel encoders are visible in the photographs, so the car does not know how far it has gone.</small></td></tr>
+        <tr><td>不含 Left out</td><td>板面接縫與高低差、輪胎沾灰、齒輪間隙、馬達個體差異。<small>Joints and steps in the board, dust on the tyres, gear backlash, differences between motors.</small></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer class="src">
+    <div>
+      <h2>The car · 車體</h2>
+      <p>ArduBot 由龍華科技大學電子工程系蘇景暉教授設計，電路板背面印有鬍子大叔創意整合行銷有限公司。3D 模型依實車照片重建，尺寸為估計值。本頁是獨立製作的教學模擬，不代表原設計者或廠商。</p>
+      <p>ArduBot was designed by Prof. 蘇景暉, Department of Electronic Engineering, Lunghwa University of Science and Technology; the back of the board carries the name Uncle Beard Integrated Marketing Co., Ltd. The 3D model is rebuilt from photographs of the car with estimated dimensions. This page is an independent teaching simulation and does not speak for the designer or the maker.</p>
+    </div>
+    <div>
+      <h2>Rules · 規則</h2>
+      <p>Robotrace 規則摘要依ニューテクノロジー振興財團公開的<a href="https://www.ntf.or.jp/archives/directory/jp/ntf-HP/mouse/taikai/24-rule-rt-j.pdf">ロボトレース競技規定</a>與 <a href="https://www.ntf.or.jp/archives/micromouse2008/rt_rule2008.pdf">2008 年版</a>整理，實際比賽請以當年度公告為準。</p>
+      <p>The Robotrace summary follows the rules published by the New Technology Foundation (linked above, with the 2008 edition). For a real contest, use that year’s rules.</p>
+    </div>
+    <div>
+      <h2>Courses · 賽道</h2>
+      <p>Robotrace 2020（龍華科技大學蘇景暉教授繪製）、MicroMouse 2020 短道、2018 九州地區大會、令和 4 年度第 23 回高校生ロボットコンテスト ライントレース部門。九州 2018 原圖未完全依比例，為近似重建。</p>
+      <p>Robotrace 2020 (drawn by Prof. 蘇景暉), the MicroMouse 2020 short track, the 2018 Kyushu regional and the 23rd High School Robot Contest line-trace division (2022). Kyushu 2018 is approximate, as its drawing is not fully to scale.</p>
+    </div>
+    <div>
+      <h2>Credit · 製作</h2>
+      <p>余致賢 ChihHsien Yu · 2026</p>
+      <p>相關作品 Related: <a href="../uno-rover/">Work 017 Arduino 循線避障車</a> · <a href="../arduino-lab/">Work 020 Arduino 接線實驗室</a></p>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/tracks.js?v=20261208a"></script>
+<script src="js/core.js?v=20261208a"></script>
+<script src="js/app.js?v=20261208a"></script>
+</body>
+</html>
