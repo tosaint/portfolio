@@ -2,7 +2,8 @@
    UNO R4 WiFi, 400-hole breadboard (numbered like the class boards: column 1 on the right
    when row a is at the back), HC-SR04, LED, resistor, buzzer, button, photoresistor,
    potentiometer, SG90, L298N, TT motor, 2×18650 holder and jumper wires. Units are millimetres.
-   Needs three.js r128 (global THREE). See README.md in this folder. */
+   Needs three.js r128 (global THREE). See README.md in this folder.
+   Pages with their own scene can call Scene3D.kit() instead of init() and add the parts themselves. */
 const P = 2.54;
 const BB = { cx: 40, cz: 0, w: 82.5, d: 54.6, h: 8.5 };
 const UNO = { cx: -47.5, cz: 0, w: 68.58, d: 53.34, y0: 2.0, t: 1.6 };
@@ -398,11 +399,13 @@ function legs(parent, list, top) { for (const p of list) stick(V(p.x, BB.h - .2,
 
 function buildHC(spec) {
   const g = new THREE.Group();
-  const face = spec.face || -1;      // −1: transducers look toward −z (away from the viewer)
+  const free = !spec.cols;           // no breadboard: placed by { x, y, z, rot }, transducers look toward +z before rot
+  const face = free ? 1 : spec.face || -1;      // −1: transducers look toward −z (away from the viewer)
   const cols = spec.cols, row = spec.row;
-  const cx = (colX(cols[0]) + colX(cols[3])) / 2, z = rowZ(row);
+  const cx = free ? spec.x || 0 : (colX(cols[0]) + colX(cols[3])) / 2, z = free ? spec.z || 0 : rowZ(row);
   const inner = new THREE.Group(); g.add(inner);
-  g.position.set(cx, BB.h, z); g.rotation.y = face < 0 ? Math.PI : 0;
+  if (free) { g.position.set(cx, spec.y || 0, z); g.rotation.y = spec.rot || 0; }
+  else { g.position.set(cx, BB.h, z); g.rotation.y = face < 0 ? Math.PI : 0; }
   box(4 * P, 2.5, 2.5, M.header, 0, 1.25, 0, inner);
   for (let i = 0; i < 4; i++) { const pin = box(.64, 5.5, .64, M.gold, (i - 1.5) * P, 2.75, 0, inner); pin.castShadow = false; }
   const front = new THREE.MeshStandardMaterial({ map: hcsr04Texture(false), roughness: .5 });
@@ -419,6 +422,10 @@ function buildHC(spec) {
   for (const [x, w] of [[-9, 5], [0, 6], [9, 5]]) box(w, 4, .9, M.chip, x, 13, -1.25, inner);
   const pins = {};
   const names = face < 0 ? ['GND', 'Echo', 'Trig', 'VCC'] : ['VCC', 'Trig', 'Echo', 'GND'];
+  if (free) {   /* pin tips (bottom ends) in the part's own frame, before x/y/z/rot */
+    names.forEach((n, i) => pins[n] = { x: (i - 1.5) * P, y: 0, z: 0 });
+    return { group: g, pins, face: 1 };
+  }
   names.forEach((n, i) => pins[n] = row + cols[i]);
   // world position of the transducer face, for the distance
   const faceZ = z + face * (0.8 + 12);
@@ -642,7 +649,7 @@ function buildL298N(spec) {
     return out;
   };
   const outA = term(2, -17.5, -6.1, 'z', [-1, 0, 0]);
-  term(2, 17.5, -6.1, 'z', [1, 0, 0]);
+  const outB = term(2, 17.5, -6.1, 'z', [1, 0, 0]);
   const pw = term(3, -8.5, 17.0, 'x', [0, 0, 1]);
   // 5V-EN jumper beside the power terminal
   box(2.5, 2.5, 5.1, M.header, -8.5, yt + 1.25, 9.6, inner);
@@ -653,13 +660,13 @@ function buildL298N(spec) {
   for (const i of [0, 5]) { const pn = box(.64, 8.4, .64, M.gold, 3 + i * P, yt + 4.2, 17.6 - P, inner); pn.castShadow = false; }
   const jm = new THREE.MeshStandardMaterial({ color: 0x151517, roughness: .5 });
   const jA = box(2.4, 6, 5.0, jm, 3, yt + 5.8, 17.6 - P / 2, inner);
-  box(2.4, 6, 5.0, jm, 3 + 5 * P, yt + 5.8, 17.6 - P / 2, inner);
+  const jB = box(2.4, 6, 5.0, jm, 3 + 5 * P, yt + 5.8, 17.6 - P / 2, inner);
   const sockets = {};
   const sk = (name, lp, ld, kind) => { sockets[name] = { x: 0, y: 0, z: 0, dir: T.d(...ld).normalize(), kind }; const w = T.p(...lp); sockets[name].x = w.x; sockets[name].y = w.y; sockets[name].z = w.z; };
-  sk('OUT1', outA[0].lp, [-1, 0, 0]); sk('OUT2', outA[1].lp, [-1, 0, 0]);
+  sk('OUT1', outA[0].lp, [-1, 0, 0]); sk('OUT2', outA[1].lp, [-1, 0, 0]); sk('OUT3', outB[0].lp, [1, 0, 0]); sk('OUT4', outB[1].lp, [1, 0, 0]);
   sk('V12', pw[0].lp, [0, 0, 1]); sk('GND', pw[1].lp, [0, 0, 1]); sk('V5', pw[2].lp, [0, 0, 1]);
   ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB'].forEach((n, i) => sk(n, [3 + i * P, yt + 2.5, 17.6], [0, 1, 0]));
-  return { group: g, sockets, jumperA: jA, pled, top: T.p(0, 34, 0) };
+  return { group: g, sockets, jumperA: jA, jumperB: jB, pled, top: T.p(0, 34, 0) };
 }
 function wheelTexture() {
   return canvasTex(512, 512, (c) => {
@@ -675,7 +682,7 @@ function buildMotor(spec) {
   const g = new THREE.Group(); const T = xf(spec);
   const inner = new THREE.Group(); g.add(inner); inner.position.set(spec.x, 0, spec.z); inner.rotation.y = spec.rot || 0;
   const hs = 36;
-  box(40, hs - 9.4, 24, M.wood, 2, (hs - 9.4) / 2, 0, inner);
+  if (spec.stand !== false) box(40, hs - 9.4, 24, M.wood, 2, (hs - 9.4) / 2, 0, inner);   /* stand: false for a motor bolted to a chassis */
   const yel = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: .45 });
   box(37, 18.8, 22.5, yel, 0, hs, 0, inner);
   const boss = cyl(4.5, 25, yel, 20, inner); boss.rotation.x = Math.PI / 2; boss.position.set(10, hs, 0);
@@ -693,7 +700,7 @@ function buildMotor(spec) {
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const tr = box(3.2, 1.0, 26.4, M.rubber, Math.cos(a) * 32.6, Math.sin(a) * 32.6, 0, wheel); tr.rotation.z = a; tr.castShadow = false; }
   const sockets = {};
   for (const [n, z] of [['A', -4.5], ['B', 4.5]]) { const w = T.p(-47.2, hs + 5.5, z); sockets[n] = { x: w.x, y: w.y, z: w.z, dir: T.d(-.6, .8, 0).normalize() }; }
-  return { group: g, wheel, sockets, spin: 0, top: T.p(10, hs + 40, 25.5) };
+  return { group: g, wheel, sockets, spin: 0, axle: T.p(10, hs, 0), top: T.p(10, hs + 40, 25.5) };
 }
 function buildBattery(spec) {
   const g = new THREE.Group(); const T = xf(spec);
@@ -726,7 +733,38 @@ function endpointOf(id, parts) {
   const h = holePos(id); if (!h) return null;
   return { p: V(h.x, h.y, h.z), dir: V(0, 1, 0), key: h.key, kind: h.kind };
 }
+/* explicit route: w.pts = [[x,y,z], …] in mm, first and last points are the two ends;
+   w.ends = [kindA, kindB], each 'pin' (into a female header), 'sock' (onto a male pin), 'bare' (stripped end) or 'none' (plain cut, where another wire carries on) */
+function routeEnd(p, q, kind) { const P0 = V(...p); return { p: P0, dir: V(...q).sub(P0).normalize(), key: '', kind: ['sock', 'bare', 'none'].includes(kind) ? kind : 'pin' }; }
+function buildRouteWire(w) {
+  const pts = w.pts, ends = w.ends || ['pin', 'pin'], n = pts.length;
+  const A = routeEnd(pts[0], pts[1], ends[0]), B = routeEnd(pts[n - 1], pts[n - 2], ends[1]);
+  const g = new THREE.Group(), HL = 14, color = WIRE_COL[w.color] || w.color;
+  const wm = new THREE.MeshStandardMaterial({ color, roughness: .45, emissive: color, emissiveIntensity: 0 });
+  const end = (E) => {
+    const hg = new THREE.Group(); g.add(hg);
+    const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), E.dir);
+    if (E.kind === 'none') return hg;
+    if (E.kind === 'bare') { const cu = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 4, 8), new THREE.MeshStandardMaterial({ color: 0xc8823c, metalness: .9, roughness: .35 })); cu.position.copy(E.p).addScaledVector(E.dir, .5); cu.quaternion.copy(q); hg.add(cu); return hg; }
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(2.5, HL, 2.5), M.black); hb.castShadow = true; hb.position.copy(E.p).addScaledVector(E.dir, HL / 2); hb.quaternion.copy(q); hg.add(hb);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(.95, .95, 2.2, 10), wm); neck.position.copy(E.p).addScaledVector(E.dir, HL + 1.1); neck.quaternion.copy(q); hg.add(neck);
+    if (E.kind === 'pin') { const pin = new THREE.Mesh(new THREE.BoxGeometry(.64, 6, .64), M.gold); pin.position.copy(E.p).addScaledVector(E.dir, -2.5); pin.quaternion.copy(q); hg.add(pin); }
+    return hg;
+  };
+  const hA = end(A), hB = end(B);
+  const off = E => E.kind === 'none' ? 0 : E.kind === 'bare' ? 2.4 : HL + 2;
+  const s0 = A.p.clone().addScaledVector(A.dir, off(A)), e0 = B.p.clone().addScaledVector(B.dir, off(B));
+  /* drop route points that sit inside either housing */
+  const mid = pts.slice(1, n - 1).map(q => V(...q)).filter(q => q.distanceTo(A.p) > off(A) + 3 && q.distanceTo(B.p) > off(B) + 3);
+  const lead = Math.min(10, s0.distanceTo(e0) / 4);
+  const ctrl = [s0, ...(A.kind === 'none' ? [] : [s0.clone().addScaledVector(A.dir, lead)]), ...mid, ...(B.kind === 'none' ? [] : [e0.clone().addScaledVector(B.dir, lead)]), e0];
+  const curve = new THREE.CatmullRomCurve3(ctrl, false, 'centripetal');
+  const tg = new THREE.TubeGeometry(curve, Math.max(48, ctrl.length * 16), w.r || .72, 8, false);
+  const tube = new THREE.Mesh(tg, wm); tube.castShadow = true; g.add(tube);
+  return { group: g, tube, hA, hB, mat: wm, curve, A, B, full: tg.index.count, color, mid: curve.getPoint(.5) };
+}
 function buildWire(w, parts) {
+  if (w.pts) return buildRouteWire(w);
   const A = endpointOf(w.from, parts), B = endpointOf(w.to, parts);
   if (!A || !B) throw new Error('bad wire ' + w.from + ' ' + w.to);
   const g = new THREE.Group();
@@ -857,6 +895,25 @@ function bindOrbit(el, hooks) {
 }
 
 /* ---------- init ---------- */
+let kitReady = false;
+function ensureKit() {
+  if (kitReady) return; kitReady = true;
+  mats();
+  headerTex = headerTopTexture();
+  glowTex = canvasTex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 128, 128); }, 1);
+}
+/* the soft studio environment the metal parts need; pass your renderer */
+function envMap(r) {
+  const pm = new THREE.PMREMGenerator(r);
+  const env = new THREE.Scene();
+  const eb = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x9a968c, side: THREE.BackSide })); env.add(eb);
+  const lp = (x, y, z, w, h, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  lp(0, 4.9, 0, 6, 6, 0xffffff); lp(-4.9, 2, 1, 3, 4, 0xfff2dc); lp(4.9, 1, -1, 3, 3, 0xdfe8ff); lp(0, -4.9, 0, 10, 10, 0x6b655b);
+  return pm.fromScene(env, .02).texture;
+}
+/* parts only, for a page that has its own renderer and scene: Scene3D.kit().build.mot({ … }) */
+S.kit = function () { ensureKit(); S.M = M; S.box = box; S.cyl = cyl; S.canvasTex = canvasTex; S.linearize = linearize; return S; };
+S.envMap = envMap;
 S.init = function (canvas, stage, opts) {
   opts = Object.assign({ desk: true, uno: true, breadboard: true, lab: true }, opts || {});
   stageEl = stage;
@@ -868,16 +925,9 @@ S.init = function (canvas, stage, opts) {
   scene = new THREE.Scene(); scene.background = new THREE.Color(0xebe4d6);
   scene.fog = new THREE.Fog(0xebe4d6, 900, 2200);
   camera = new THREE.PerspectiveCamera(30, 1, 2, 6000);
-  mats();
-  headerTex = headerTopTexture();
-  glowTex = canvasTex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 128, 128); }, 1);
+  kitReady = false; ensureKit();
   // environment for metals
-  const pm = new THREE.PMREMGenerator(renderer);
-  const env = new THREE.Scene();
-  const eb = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x9a968c, side: THREE.BackSide })); env.add(eb);
-  const lp = (x, y, z, w, h, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
-  lp(0, 4.9, 0, 6, 6, 0xffffff); lp(-4.9, 2, 1, 3, 4, 0xfff2dc); lp(4.9, 1, -1, 3, 3, 0xdfe8ff); lp(0, -4.9, 0, 10, 10, 0x6b655b);
-  scene.environment = pm.fromScene(env, .02).texture;
+  scene.environment = envMap(renderer);
   scene.add(new THREE.HemisphereLight(0xfffaf0, 0xb9ad98, .55));
   const sun = new THREE.DirectionalLight(0xffffff, 1.35); sun.position.set(-160, 420, 260); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -260; sc.right = 260; sc.top = 260; sc.bottom = -260; sc.near = 50; sc.far = 1200; sun.shadow.bias = -.0012; sun.shadow.normalBias = .5;
@@ -918,7 +968,7 @@ S.ray = function (e) {
 };
 S.orb = orb; S.V = V;
 const lin = f => (...a) => { const o = f(...a); linearize(o.group); return o; };
-S.build = { hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), btn: lin(buildButton), ldr: lin(buildLDR), pot: lin(buildPot), drv: lin(buildL298N), mot: lin(buildMotor), bat: lin(buildBattery), wire: lin(buildWire) };
+S.build = { uno: () => ({ group: linearize(buildUno()) }), hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), btn: lin(buildButton), ldr: lin(buildLDR), pot: lin(buildPot), drv: lin(buildL298N), mot: lin(buildMotor), bat: lin(buildBattery), wire: lin(buildWire) };
 S.setWireGrow = setWireGrow;
 S.marker = function (pos, color = 0xc8452e) {
   const m = new THREE.Mesh(new THREE.RingGeometry(1.25, 2.1, 28), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthTest: false }));
