@@ -76,6 +76,20 @@ h1 { margin: 0; font: 300 clamp(36px, 5.4vw, 64px)/1.15 var(--serif); letter-spa
 .qczh b { font: 300 22px/1.3 var(--serif); }
 .qczh span { font-size: 12.5px; color: var(--ink-3); }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.feel { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; margin: 4px 0 12px; font-size: 14px; color: var(--ink-2); }
+.feel i { display: inline-block; width: 18px; height: 3px; transform: translateY(-4px); }
+.feel b { font: 400 15px/1.6 var(--serif); color: var(--ink); }
+i.t-stable, .wk.t-stable::after, .bk.t-stable::after { background: var(--ink); }
+i.t-soft, .wk.t-soft::after, .bk.t-soft::after { background: var(--ink-3); }
+i.t-tense, .wk.t-tense::after, .bk.t-tense::after { background: var(--verm); }
+.wk::after, .bk::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3px; height: 3px; background: transparent; }
+.bk::after { bottom: 3px; }
+.tension { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; min-height: 1.8em; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.tension[hidden] { display: none; }
+.tension .tag { font: 400 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.tension b { font: 400 16px var(--serif); color: var(--ink); }
+.tension b.t-tense { color: var(--verm); }
+.tension b.t-soft { color: var(--ink-2); }
 
 /* ---------- lesson */
 .lesson { border-top: 1px solid var(--rule); padding-block: clamp(28px, 5vw, 48px); }
@@ -217,7 +231,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
     <ol class="levels" aria-label="關卡">
       <li class="open" data-lv="1"><button type="button"><span class="n">01</span><span class="t">五聲音階遊樂場</span><span class="s">Open</span></button></li>
       <li class="open" data-lv="2"><button type="button"><span class="n">02</span><span class="t">動機：一個點子反覆變化</span><span class="s">Open</span></button></li>
-      <li><span class="n">03</span><span class="t">持續音：底下墊一個低音</span><span class="s">Soon</span></li>
+      <li class="open" data-lv="3"><button type="button"><span class="n">03</span><span class="t">持續音：底下墊一個低音</span><span class="s">Open</span></button></li>
       <li><span class="n">04</span><span class="t">兩個和弦：1 和 5</span><span class="s">Soon</span></li>
       <li><span class="n">05</span><span class="t">四和弦套路：1–5–6–4</span><span class="s">Soon</span></li>
       <li><span class="n">06</span><span class="t">加入 4 和 7：七聲音階</span><span class="s">Soon</span></li>
@@ -306,7 +320,61 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <span class="k">4 · Make 小挑戰</span>
         <h3>起承轉合</h3>
         <p>自己寫一個一小節的動機（或用「給我一個動機」），再按下面的按鈕，網頁會幫你排出第一版四小節。這只是草稿，接著動手改，改到你喜歡為止。</p>
-        <button type="button" class="btn" id="l2-qczh">排成起承轉合</button>
+        <div class="btns">
+          <button type="button" class="btn" id="l2-qczh">排成起承轉合</button>
+          <button type="button" class="btn" data-goto="3">下一關：持續音 →</button>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="lesson" id="lesson-3" data-lv="3" hidden>
+    <p class="eyebrow">Level 03 · Drone</p>
+    <h2>持續音：底下墊一個低音</h2>
+    <p class="sub">和聲的第一步：旋律上面走，底下有一個音一直不動。</p>
+    <ol class="steps">
+      <li>
+        <span class="k">1 · Listen 先聽</span>
+        <h3>同一首，墊與不墊</h3>
+        <p>先聽一次光禿禿的〈茉莉花〉，再聽底下一直墊著 1 和 5 的版本。像笙、風笛、寺廟的低吟，整首歌好像突然有了地板。</p>
+        <div class="btns">
+          <button type="button" class="btn" id="l3-bare">不墊</button>
+          <button type="button" class="btn" id="l3-drone">墊 1 + 5</button>
+        </div>
+      </li>
+      <li>
+        <span class="k">2 · Play 自己玩</span>
+        <h3>一個一個音試</h3>
+        <p>按工作台上的「持續音常開」，低音會一直響著。再一個一個按琴鍵：哪些音一按下去就很安穩？哪些音聽起來有點擠、很想往旁邊走？琴鍵下方的小橫線，是網頁的答案。</p>
+        <button type="button" class="btn" id="l3-hold">打開持續音</button>
+      </li>
+      <li>
+        <span class="k">3 · Name 揭曉</span>
+        <h3>穩、柔、緊</h3>
+        <p>先猜猜看，再打開答案。</p>
+        <button type="button" class="btn" id="l3-reveal" aria-expanded="false">揭曉</button>
+        <div class="reveal" id="l3-answer">
+          <p style="margin-top:14px">兩個音同時響，就有了<b>和聲</b>。跟持續音比起來，每個音的感覺不一樣：</p>
+          <div class="feel">
+            <i class="t-stable"></i><b>穩</b><span>同音、八度、五度（1、5）。完全協和，可以停下來</span>
+            <i class="t-soft"></i><b>柔</b><span>三度、六度（3、6）。協和而有溫度，最常用來唱和聲</span>
+            <i class="t-tense"></i><b>緊</b><span>二度、四度、七度（2、4、7）。有張力，想往旁邊走</span>
+          </div>
+          <p>旋律好聽，往往就是「緊」走到「穩」：從 2 走回 1，從 7 走上 1'。</p>
+          <p>再試一件事：同樣的五個音，底下改墊 6 和 3，家就換成了 6，聽起來比較幽怨；墊 5 和 2，家換成 5。國樂把這叫做<b>調式</b>：宮調式停在 1，徵調式停在 5，羽調式停在 6。</p>
+          <div class="btns">
+            <button type="button" class="btn" id="l3-yu">羽調式：墊 6 + 3</button>
+            <button type="button" class="btn" id="l3-zhi">徵調式：墊 5 + 2</button>
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="k">4 · Make 小挑戰</span>
+        <h3>換一個家</h3>
+        <p>把伴奏換成「持續音 6 + 3」，只用五聲音階寫四小節，最後停在 6。寫完換成「1 + 5」再聽一次，結尾的感覺變了嗎？</p>
+        <div class="btns">
+          <button type="button" class="btn" id="l3-challenge">設定好，開始寫</button>
+        </div>
       </li>
     </ol>
   </section>
@@ -326,10 +394,15 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <label>伴奏
         <select id="accomp">
           <option value="none">無</option>
-          <option value="drone">持續音 1 + 5</option>
+          <option value="15">持續音 1 + 5</option>
+          <option value="1">持續音 1</option>
+          <option value="63">持續音 6 + 3</option>
+          <option value="52">持續音 5 + 2</option>
         </select>
       </label>
+      <button type="button" class="btn small" id="drone-hold" aria-pressed="false">持續音常開</button>
     </div>
+    <p class="tension" id="tension" hidden><span class="tag">對持續音</span><span id="tension-txt">按一個琴鍵聽聽看</span></p>
 
     <div class="keys-wrap" id="keys-wrap"><div class="keys" id="keys" aria-label="鋼琴"></div></div>
 
@@ -398,7 +471,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
     <div>
       <p>一般樂理課從音名、調號、和弦名稱開始，名詞還沒記住，耳朵已經累了。這裡倒過來：每一關先給你聽一段聲音，讓你自己玩到有感覺，最後才揭曉它的名字。</p>
       <p>第一關從五聲音階開始，因為它是國樂、民謠，也是很多流行歌旋律的底子，而且幾乎不會出錯。接下來一關加一件事：動機、持續音、兩個和弦、流行歌常用的 1–5–6–4、七聲音階，最後是七和弦的顏色。</p>
-      <p class="dim">目前開放第一、二關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
+      <p class="dim">目前開放第一到第三關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
     </div>
   </section>
 
@@ -619,7 +692,7 @@ const audio = (() => {
     hit(m, d, t) { inst().triggerAttackRelease(name(m), d, t); },
     down(m) { inst().triggerAttack(name(m)); },
     up(m) { inst().triggerRelease(name(m)); },
-    droneOn() { drone.triggerAttack(["C3", "G3"]); },
+    droneOn(ms) { drone.releaseAll(); drone.triggerAttack(ms.map(name)); },
     droneOff() { if (drone) drone.releaseAll(); },
   };
 })();
@@ -660,7 +733,7 @@ const held = new Map();
 async function press(m) {
   await audio.ensure();
   if (held.has(m)) return;
-  held.set(m, true); audio.down(m); keyByMidi[m] && keyByMidi[m].classList.add("on");
+  held.set(m, true); audio.down(m); keyByMidi[m] && keyByMidi[m].classList.add("on"); showTension(m);
   if ($("record").checked) append(itemFromMidi(m));
 }
 function release(m) {
@@ -735,26 +808,27 @@ async function play() {
       if (ev.it.t === "note") audio.hit(midiOf(ev.it), ev.d * 0.92, time);
       Tone.Draw.schedule(() => {
         const g = noteEls[ev.i]; if (g) { g.classList.add("on"); setTimeout(() => g.classList.remove("on"), ev.d * 1000 * 0.9); }
+        if (ev.it.t === "note") showTension(midiOf(ev.it));
         if (ev.it.t === "note") { const k = keyByMidi[midiOf(ev.it)]; if (k) { k.classList.add("on"); setTimeout(() => k.classList.remove("on"), ev.d * 1000 * 0.9); } }
       }, time);
     }, ev.t);
   });
   if ($("loop").checked) { T.loop = true; T.loopStart = 0; T.loopEnd = t; }
   else { T.loop = false; T.schedule(() => Tone.Draw.schedule(stop, Tone.now()), t + 0.05); }
-  if ($("accomp").value === "drone") audio.droneOn();
+  if (droneNotes() && !droneHeld) audio.droneOn(droneNotes());
   playing = true; playBtn.textContent = "■ 停止";
   T.start("+0.08");
 }
 function stop() {
   playing = false; playBtn.textContent = "▶ 播放";
   if (typeof Tone !== "undefined") { Tone.Transport.stop(); Tone.Transport.cancel(0); }
-  audio.droneOff();
+  if (!droneHeld) audio.droneOff();
   document.querySelectorAll(".nt.on, .wk.on, .bk.on").forEach((n) => n.classList.remove("on"));
 }
 function togglePlay() { playing ? stop() : play(); }
 playBtn.addEventListener("click", togglePlay);
 $("loop").addEventListener("change", () => { if (playing) { stop(); play(); } });
-$("accomp").addEventListener("change", () => { if (playing) { stop(); play(); } });
+$("accomp").addEventListener("change", () => { markKeys(); if (droneHeld) { if (droneNotes()) audio.droneOn(droneNotes()); else setHold(false); } if (playing) { stop(); play(); } });
 
 /* ---------------- level 1 ---------------- */
 const PENTA = ["5,", "6,", "1", "2", "3", "5", "6", "1'", "2'"];
@@ -938,9 +1012,58 @@ $("l2-qczh").addEventListener("click", () => {
 });
 $("l2-reveal").addEventListener("click", (e) => { const on = $("l2-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
 
+/* ---------------- drone (level 3) ---------------- */
+const DRONES = { "15": [48, 55], "1": [48], "63": [45, 52], "52": [43, 50] };
+let droneHeld = false;
+const droneNotes = () => DRONES[$("accomp").value] || null;
+const INTERVAL = ["同音", "小二度", "大二度", "小三度", "大三度", "完全四度", "增四度", "完全五度", "小六度", "大六度", "小七度", "大七度"];
+const FEEL = (iv) => ([0, 7].includes(iv) ? ["t-stable", "穩"] : [3, 4, 8, 9].includes(iv) ? ["t-soft", "柔"] : ["t-tense", "緊"]);
+function pcName(m) { const it = itemFromMidi(m); return (it.acc ? "#" : "") + it.deg; }
+function jpName(m) { const it = itemFromMidi(m); return (it.acc ? "#" : "") + it.deg + (it.oct > 0 ? "'".repeat(it.oct) : ",".repeat(-it.oct)); }
+function markKeys() {
+  const dn = droneNotes();
+  $("tension").hidden = !dn;
+  Object.entries(keyByMidi).forEach(([m, k]) => {
+    k.classList.remove("t-stable", "t-soft", "t-tense");
+    if (dn) k.classList.add(FEEL((((+m - dn[0]) % 12) + 12) % 12)[0]);
+  });
+  if (dn) $("tension-txt").textContent = "持續音 " + dn.map(pcName).join(" + ") + "，按一個琴鍵聽聽看";
+}
+function showTension(m) {
+  const dn = droneNotes(); if (!dn || (!droneHeld && !playing)) return;
+  const iv = (((m - dn[0]) % 12) + 12) % 12, [cls, word] = FEEL(iv);
+  const ivName = iv === 0 && Math.abs(m - dn[0]) >= 12 ? "八度" : INTERVAL[iv];
+  $("tension-txt").innerHTML = `${jpName(m)} 對持續音 ${pcName(dn[0])}：${ivName} · <b class="${cls}">${word}</b>`;
+}
+async function setHold(on) {
+  if (on && !droneNotes()) { $("accomp").value = "15"; markKeys(); }
+  droneHeld = on;
+  $("drone-hold").setAttribute("aria-pressed", String(on));
+  $("drone-hold").textContent = on ? "持續音：開" : "持續音常開";
+  if (on) { await audio.ensure(); if (typeof Tone !== "undefined") audio.droneOn(droneNotes()); }
+  else if (!playing) audio.droneOff();
+}
+$("drone-hold").addEventListener("click", () => setHold(!droneHeld));
+
+const YU = "[羽調式] 6, 1 2 3 | 2 1 6, - | 3 5 6 5 | 3 2 1 2 | 3 - 2 1 | 6, - - - |";
+const ZHI = "[徵調式] 5, 6, 1 2 | 3 2 1 - | 2 3 5 3 | 2 1 6, - | 1 2 3 2 | 5, - - - |";
+function useDrone(v) { $("accomp").value = v; markKeys(); if (droneHeld) setHold(true); }
+$("l3-bare").addEventListener("click", () => { setHold(false); useDrone("none"); bpmIn.value = 72; $("bpm-out").textContent = "72"; loadAndPlay(JASMINE); });
+$("l3-drone").addEventListener("click", () => { useDrone("15"); bpmIn.value = 72; $("bpm-out").textContent = "72"; loadAndPlay(JASMINE); });
+$("l3-hold").addEventListener("click", () => { stop(); setHold(true); $("bench").scrollIntoView({ behavior: "smooth", block: "start" }); });
+$("l3-yu").addEventListener("click", () => { useDrone("63"); bpmIn.value = 72; $("bpm-out").textContent = "72"; loadAndPlay(YU, { penta: true }); });
+$("l3-zhi").addEventListener("click", () => { useDrone("52"); bpmIn.value = 72; $("bpm-out").textContent = "72"; loadAndPlay(ZHI, { penta: true }); });
+$("l3-challenge").addEventListener("click", () => {
+  stop(); useDrone("63"); $("penta").checked = true; keysEl.classList.add("penta");
+  setText(""); $("record").checked = true;
+  $("msg").textContent = "已換成持續音 6 + 3，只留五聲音階。彈四小節，最後停在 6。";
+  $("bench").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("l3-reveal").addEventListener("click", (e) => { const on = $("l3-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
+
 /* ---------------- share ---------------- */
 $("share").addEventListener("click", async () => {
-  const url = location.href.split("#")[0] + "#m=" + encodeURIComponent(src.value.trim()) + "&bpm=" + bpmIn.value + "&lv=" + level;
+  const url = location.href.split("#")[0] + "#m=" + encodeURIComponent(src.value.trim()) + "&bpm=" + bpmIn.value + "&lv=" + level + ($("accomp").value !== "none" ? "&dr=" + $("accomp").value : "");
   try { await navigator.clipboard.writeText(url); $("msg").textContent = "連結已複製，貼給朋友，他打開就能聽。"; }
   catch (e) { history.replaceState(null, "", url); $("msg").textContent = "無法自動複製，網址列已經換成分享連結，請直接複製。"; }
 });
@@ -963,6 +1086,8 @@ fitKeys(); onChange();
 let lv0 = +h.get("lv") || 0;
 if (!lv0) { try { lv0 = +localStorage.getItem("compose.level") || 1; } catch (e) { lv0 = 1; } }
 setLevel(document.getElementById("lesson-" + lv0) ? lv0 : 1, false);
+if (DRONES[h.get("dr")]) $("accomp").value = h.get("dr");
+markKeys();
 let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { fitKeys(); renderScore(); }, 120); });
 document.fonts && document.fonts.ready.then(renderScore);
 })();
