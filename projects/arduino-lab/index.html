@@ -146,6 +146,14 @@ h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1
 .pred .skip { margin-top: 8px; border: 0; background: none; padding: 4px 0; font: 400 12px var(--sans); color: var(--ink-3); text-decoration: underline; cursor: pointer; min-height: 30px; }
 .pred .res { padding: 8px 10px; background: var(--ok-bg); } .pred .res.no { background: var(--warn-bg); }
 .pred .res strong { font-weight: 500; }
+.stb { margin: 0 0 10px; overflow-x: auto; }
+.stb table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; }
+.stb th { text-align: left; font: 400 10.5px var(--mono); letter-spacing: .06em; color: var(--ink-3); padding: 6px 8px; border-bottom: 1px solid var(--ink-3); white-space: nowrap; }
+.stb td { padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.stb code { font: 400 12px var(--mono); background: rgba(0,0,0,.06); padding: 1px 4px; white-space: nowrap; }
+.stb p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); } .stb p small { display: block; color: var(--ink-3); font-size: 11.5px; }
+.slink { margin: 0 0 10px; } .slink .btn { display: block; text-decoration: none; text-align: left; } .slink .btn small { display: block; color: var(--ink-3); font-size: 11px; }
+#drvRes small { display: block; }
 .hintbox { margin: 12px 0; padding: 10px 12px; background: var(--ok-bg); }
 .hintbox > b, .snip.fill > b { display: block; font: 400 10.5px var(--mono); letter-spacing: .14em; color: var(--ink-3); font-weight: 400; margin-bottom: 4px; }
 .wtab { font-size: 13px; } .wtab td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule); } .wtab td:first-child { white-space: nowrap; color: var(--ink-2); }
@@ -384,6 +392,8 @@ footer.src p { margin: 0 0 1em; }
           <h2 id="st"></h2>
           <ul class="parts" id="sp"></ul>
           <div class="blk how"><b>做法 · HOW</b><span id="sd"></span></div>
+          <div class="stb" id="stb" hidden></div>
+          <div class="slink" id="slink" hidden></div>
           <div class="snip" id="snip" hidden></div>
           <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
           <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
@@ -415,6 +425,7 @@ footer.src p { margin: 0 0 1em; }
           <button type="button" class="btn acc" id="upB" style="width:100%;margin-top:6px" hidden>上傳 Upload →</button>
           <h3>變數與腳位 · Variables and pins</h3>
           <div class="watch"><div><b>變數 VARIABLES</b><div class="vars" id="vars"></div></div><div><b>腳位 PINS</b><div class="pins" id="pins"></div></div></div>
+          <div id="drvBox" hidden><h3>L298N 手動切換 · Manual <small>按一下，程式跟著改 tap, and the code changes</small></h3><div class="two" id="drvBtns" style="grid-template-columns:repeat(3,1fr)"></div><p class="note" id="drvRes"></p></div>
           <div id="btnBox" hidden><h3>按鈕 · Button</h3><button type="button" class="btn pri" id="btnB" aria-pressed="false" style="width:100%">按住這裡＝按下按鈕 Hold to press</button><p class="note">也可以直接按住 3D 畫面裡的按鈕。 Or hold the button in the 3D view.</p></div>
           <div id="lightBox" hidden><h3>光線 · Light <output id="lightV">70%</output></h3><input type="range" id="light" min="0" max="100" value="70" aria-label="光線"><button type="button" class="btn" id="shadeB" aria-pressed="false" style="width:100%">按住＝用手遮住光敏電阻 Hold to cover</button></div>
           <div id="knobBox" hidden><h3>旋鈕 · Knob <output id="knobV">0°</output></h3><input type="range" id="knob" min="0" max="100" value="50" aria-label="旋鈕"></div>
@@ -573,16 +584,16 @@ footer.src p { margin: 0 0 1em; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261208"></script>
-<script src="../shared/arduino/parts3d.js?v=20261208d"></script>
-<script src="../shared/arduino/circuit.js?v=20261208"></script>
-<script src="js/lessons.js?v=20261208"></script>
-<script src="js/lessons_more.js?v=20261208"></script>
-<script src="js/u7.js?v=20261208d"></script>
-<script src="js/challenges.js?v=20261208d"></script>
-<script src="js/debug.js?v=20261208d"></script>
-<script src="js/tiers.js?v=20261208d"></script>
-<script src="js/ipo.js?v=20261208d"></script>
-<script src="js/app.js?v=20261208d"></script>
+<script src="../shared/arduino/interp.js?v=20261208e"></script>
+<script src="../shared/arduino/parts3d.js?v=20261208e"></script>
+<script src="../shared/arduino/circuit.js?v=20261208e"></script>
+<script src="js/lessons.js?v=20261208e"></script>
+<script src="js/lessons_more.js?v=20261208e"></script>
+<script src="js/u7.js?v=20261208e"></script>
+<script src="js/challenges.js?v=20261208e"></script>
+<script src="js/debug.js?v=20261208e"></script>
+<script src="js/tiers.js?v=20261208e"></script>
+<script src="js/ipo.js?v=20261208e"></script>
+<script src="js/app.js?v=20261208e"></script>
 </body>
 </html>

@@ -202,6 +202,12 @@ class HW {
         const a = this.c.net(k.A), b = this.c.net(k.B), o1 = this.c.net(dk.OUT1), o2 = this.c.net(dk.OUT2);
         if (a === o1 && b === o2) { v = r[d.id].v; drv = d.id; } else if (a === o2 && b === o1) { v = -r[d.id].v; drv = d.id; }
       }
+      // no driver: the motor's two leads straight on the battery (swap them and it reverses)
+      const bat = this.c.parts.find(q => q.type === 'bat');
+      if (!drv && bat && (!this.o.battery || this.o.battery())) {
+        const bk = this.c.pk[bat.id], a = this.c.net(k.A), b = this.c.net(k.B), P = this.c.net(bk.P), N = this.c.net(bk.N);
+        if (a === P && b === N) v = 1; else if (a === N && b === P) v = -1;
+      }
       r[p.id] = { v, drv };
     }
     return r;

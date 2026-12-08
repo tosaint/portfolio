@@ -27,7 +27,7 @@ function stateAt(l, s) {
     const steps = LESSONS[i].steps, last = i < l ? steps.length - 1 : s;
     for (let k = 0; k <= last; k++) {
       const x = steps[k];
-      (x.add || []).forEach(id => ids.push(id));
+      (x.add || []).forEach(id => { if (!ids.includes(id)) ids.push(id); });      // an introduction may already have put a part on the desk
       (x.remove || []).forEach(id => { const i = ids.indexOf(id); if (i >= 0) ids.splice(i, 1); });
       if (x.usb) st.usb = true;
       if (x.gate) st.gate = true;
@@ -126,7 +126,7 @@ const labelsEl = $('#labels');
 let labels = [];
 function setLabels(list) {
   labelsEl.innerHTML = ''; labels = [];
-  list.forEach((it, i) => { const d = document.createElement('div'); d.className = 'lb' + (it.u ? ' u' : ''); d.textContent = it.text; labelsEl.appendChild(d); labels.push({ el: d, p: it.p, o: 12 + (list.length > 2 ? (i % 2) * 22 : 0) }); d.style.setProperty('--o', (12 + (list.length > 2 ? (i % 2) * 22 : 0)) + 'px'); });
+  list.forEach((it, i) => { const d = document.createElement('div'); d.className = 'lb' + (it.u ? ' u' : ''); d.textContent = it.text; labelsEl.appendChild(d); const o = it.o !== undefined ? it.o : 12 + (list.length > 3 ? (i % 4) * 22 : list.length > 2 ? (i % 2) * 22 : 0); labels.push({ el: d, p: it.p, o }); d.style.setProperty('--o', o + 'px'); });
 }
 function stepMarks() {
   S3.clearMarkers();
@@ -135,6 +135,8 @@ function stepMarks() {
   const list = [];
   if (mode === 'build') {
     for (const h of st.mk || []) {
+      const sm = /^P:(\w+)\.(\w+)$/.exec(h), so = sm && built.get(sm[1]) && built.get(sm[1]).obj.sockets && built.get(sm[1]).obj.sockets[sm[2]];
+      if (sm) { if (so) { S3.marker(V(so.x, so.y, so.z)); list.push({ p: V(so.x, so.y + 2, so.z), text: (st.lab && st.lab[h]) || sm[2], u: true, o: 12 + list.length * 24 }); } continue; }
       const hp = holePos(h); if (!hp) continue;
       S3.marker(V(hp.x, hp.y, hp.z));
       const t = (st.lab && st.lab[h]) || holeName(h);
@@ -178,6 +180,18 @@ function linkedLines(code, pats) {
   lines.forEach((ln, i) => { if (pats.some(p => new RegExp(p).test(ln))) out.push(i + 1); });
   return out;
 }
+/* 「認識零件」的步驟（intro）另外編號，原本的 STEP 編號和連結都不變 */
+function stepNo(l, s) {
+  const steps = LESSONS[l].steps, intro = !!steps[s].intro;
+  let n = 0, N = 0; steps.forEach((x, i) => { if (!!x.intro === intro) { N++; if (i <= s) n++; } });
+  const p2 = v => String(v).padStart(2, '0');
+  return { intro, n, N, tag: intro ? 'i' + n : String(n), text: `${intro ? '認識零件 INTRO' : 'STEP'} ${p2(n)} / ${p2(N)}`, zh: intro ? `認識零件 ${n}` : `第 ${n} 步` };
+}
+function stepIdx(ls, tag) {
+  const intro = /^i/i.test(tag), n = +String(tag).replace(/^i/i, ''); let k = 0, last = 0;
+  for (let i = 0; i < ls.steps.length; i++) if (!!ls.steps[i].intro === intro) { last = i; if (++k === n) return i; }
+  return intro || n > 1 ? last : 0;
+}
 function renderBuild() {
   const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length, tier = tierOf(L);
   $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(TIER_NAME[tier][0])}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
@@ -194,11 +208,16 @@ function renderBuild() {
     return;
   }
   $('#vids').innerHTML = vidCards(ls.video);
-  $('#sn').textContent = `STEP ${String(SI + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+  $('#sn').textContent = stepNo(L, SI).text;
   $('#st').innerHTML = `${esc(st.t)}<span>${esc(st.te)}</span>`;
   $('#sp').innerHTML = (st.p || []).map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? `<small>× ${p[2]}</small>` : ''}</li>`).join('');
   $('#sp').hidden = !(st.p && st.p.length);
   $('#sd').innerHTML = `${esc(st.d)}<span class="e">${esc(st.de)}</span>`;
+  $('#stb').hidden = !st.tb;
+  $('#stb').innerHTML = st.tb ? `<table><thead><tr>${st.tb.h.map(x => `<th>${mdc(x)}</th>`).join('')}</tr></thead><tbody>${st.tb.r.map(r => `<tr>${r.map(x => `<td>${mdc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${st.tb.cap ? `<p>${mdc(st.tb.cap[0])}<small>${mdc(st.tb.cap[1])}</small></p>` : ''}` : '';
+  $('#slink').hidden = !st.link;
+  $('#slink').innerHTML = st.link ? `<a class="btn" href="${esc(st.link[0])}" target="_blank" rel="noopener">${esc(st.link[1])} ↗<small>${esc(st.link[2])}</small></a>` : '';
+  $('#runCta').textContent = ls.id === '6-0' ? '▶ 打開電池，看它轉 Switch on and watch' : '▶ 執行這支程式 Run it';
   $('#sc').innerHTML = `${esc(st.c)}<span class="e">${esc(st.ce)}</span>`;
   $('#sw').innerHTML = `${esc(st.w)}<span class="e">${esc(st.we)}</span>`;
   const code = lessonCode(), ll = linkedLines(code, st.code), lines = codeLines(code);
@@ -206,10 +225,10 @@ function renderBuild() {
   if (ll.length) { snip.hidden = false; snip.innerHTML = `<b>對應程式 · ${esc(ls.id)}.ino</b>` + ll.map(n => `<div><i>${n}</i>${esc(lines[n - 1].replace(/\s+$/, ''))}</div>`).join(''); }
   else snip.hidden = true;
   $('#runCta').hidden = !st.run;
-  $('#capn').textContent = `${ls.id} · STEP ${String(SI + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+  $('#capn').textContent = `${ls.id} · ${stepNo(L, SI).text}`;
   $('#capt').textContent = st.t;
   const dots = $('#dots'); dots.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
-  dots.innerHTML = ls.steps.map((x, i) => `<button type="button" data-i="${i}" class="${i < SI ? 'done' : ''}" ${i === SI ? 'aria-current="step"' : ''} title="${esc(x.t)}">${i + 1}</button>`).join('');
+  dots.innerHTML = ls.steps.map((x, i) => `<button type="button" data-i="${i}" class="${i < SI ? 'done' : ''}" ${i === SI ? 'aria-current="step"' : ''} title="${esc(x.t)}">${stepNo(L, i).tag}</button>`).join('');
   $('#prev').disabled = L === 0 && SI === 0;
   const lastAll = L === LESSONS.length - 1 && SI === N - 1;
   $('#next').textContent = SI < N - 1 ? '下一步 Next →' : lastAll ? '完成 Done' : `下一課 ${LESSONS[L + 1].id} →`;
@@ -241,7 +260,7 @@ function go(l, s, animate) {
   if (lessonChanged) renderTry();
   setHash();
   renderCodeTabs();
-  renderPredict();
+  renderPredict(); renderDrv();
 }
 
 /* ---------- 輸入 → 處理 → 輸出 ---------- */
@@ -296,6 +315,25 @@ $('#predict').addEventListener('click', e => {
   else if (b.dataset.show) pred[k].shown = true;
   else if (b.dataset.again) { pred[k] = { pick: null, shown: false }; }
   renderPredict();
+});
+
+/* ---------- 6-1：手動切換 ENA、IN1、IN2，程式跟著改 ---------- */
+const DRV_PINS = [[11, 'ENA'], [6, 'IN1'], [5, 'IN2']];
+const drvLine = pin => new RegExp('^(\\s*digitalWrite\\(' + pin + ',\\s*)(HIGH|LOW)', 'm');
+function renderDrv() {
+  const box = $('#drvBox'), on = mode === 'run' && !CH && LESSONS[L].id === '6-1';
+  const code = on ? lessonCode() : '', st = DRV_PINS.map(([p]) => (drvLine(p).exec(code) || [])[2]);
+  if (!on || st.some(x => !x)) { box.hidden = true; return; }
+  box.hidden = false;
+  const [e, a, b] = st.map(x => x === 'HIGH');
+  const res = !e ? ['停止：ENA 是 LOW', 'Stopped: ENA is LOW'] : a === b ? ['停止：IN1、IN2 一樣', 'Stopped: IN1 and IN2 match'] : b ? ['正轉', 'Forward'] : ['反轉', 'Reverse'];
+  $('#drvBtns').innerHTML = DRV_PINS.map(([p, n], i) => `<button type="button" class="btn${st[i] === 'HIGH' ? ' pri' : ''}" data-drv="${p}">${n}（D${p}）<br>${st[i]}</button>`).join('');
+  $('#drvRes').innerHTML = `馬達：<strong>${res[0]}</strong><small>Motor: ${res[1]}</small>`;
+}
+$('#drvBtns').addEventListener('click', e => {
+  const b = e.target.closest('[data-drv]'); if (!b) return;
+  const code = lessonCode().replace(drvLine(b.dataset.drv), (m, pre, v) => pre + (v === 'HIGH' ? 'LOW' : 'HIGH'));
+  edits[ckey()] = code; upload(code); setRunning(true); renderDrv();
 });
 
 /* ---------- 任務卡：練習與組合題先不給步驟 ---------- */
@@ -389,7 +427,7 @@ function setMode(m) {
     $('#chBanner').hidden = false; $('#chKind').textContent = CH.dbg ? '除錯關卡 · DEBUG' : '延伸挑戰 · CHALLENGE'; $('#chName').textContent = `${CH.id} · ${CH.t}`;
     const c = CH.cam || [[30, 14, -20], 480, 0, .8]; S3.focus(V(...c[0]), c[1], c[2], c[3]);
     $('#pbody').scrollTop = 0;
-    renderPredict(); renderDebug();
+    renderPredict(); renderDebug(); renderDrv();
     return;
   }
   if (m === 'run') {
@@ -810,20 +848,20 @@ document.addEventListener('click', e => {
   openModal('範例影片 · ' + b.dataset.t, `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0" title="${esc(b.dataset.t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><p class="note"><a href="https://youtu.be/${encodeURIComponent(b.dataset.yt)}" target="_blank" rel="noopener">在 YouTube 開啟 Open on YouTube ↗</a></p>`);
 });
 // #U5-5-2-3 = unit 5, lesson 5-2, step 3 ; #C7-1 = challenge C7-1
-function hashFor(l = L, s = SI) { return `${UNIT}-${LESSONS[l].id}` + (BR && l === L ? '' : `-${s + 1}`); }
+function hashFor(l = L, s = SI) { return `${UNIT}-${LESSONS[l].id}` + (BR && l === L ? '' : `-${stepNo(l, s).tag}`); }
 function linkFor(h) { return location.origin + location.pathname + '#' + h; }
 function setHash() { try { history.replaceState(null, '', '#' + (CH ? CH.id : hashFor())); } catch (e) {} }
 function fromHash() {
   const h = decodeURIComponent((location.hash || '').slice(1));
   let m = /^([CD])(\d)-(\d+)$/i.exec(h);
   if (m) { const u = 'U' + m[2]; const c = ((m[1].toUpperCase() === 'D' ? DEBUGS : CHALLENGES)[u] || []).find(x => x.id.toUpperCase() === h.toUpperCase()); if (c) return { u, ch: c }; }
-  m = /^(U\d)(?:-(\d-\d))?(?:-(\d+))?$/i.exec(h);
+  m = /^(U\d)(?:-(\d-\d))?(?:-(i?\d+))?$/i.exec(h);
   if (m && UNIT_LESSONS[m[1].toUpperCase()]) {
     const u = m[1].toUpperCase(), ls = UNIT_LESSONS[u];
     let l = m[2] ? ls.findIndex(x => x.id === m[2]) : 0;
     if (l < 0 && OLD_ID[m[2]]) l = ls.findIndex(x => x.id === OLD_ID[m[2]]);     // links made before the lessons were renumbered
     l = Math.max(0, l);
-    const st = m[3] ? Math.min(ls[l].steps.length, Math.max(1, +m[3])) - 1 : 0;
+    const st = m[3] ? stepIdx(ls[l], m[3]) : 0;
     if (m[3] && TIER[ls[l].id]) hintLv[ls[l].id] = Math.max(2, hintLv[ls[l].id] || 0);   // a link to a step opens the steps
     return { u, l, s: st };
   }
@@ -843,14 +881,14 @@ function qrSvg(text) {
 }
 $('#qrB').addEventListener('click', () => {
   const ls = LESSONS[L], st = ls.steps[SI], url = linkFor(hashFor());
-  openModal(`${ls.id} 第 ${SI + 1} 步 · ${st.t}`, `<div class="qrone"><div class="q">${qrSvg(url)}</div><div>
+  openModal(`${ls.id} ${stepNo(L, SI).zh} · ${st.t}`, `<div class="qrone"><div class="q">${qrSvg(url)}</div><div>
     <p>手機掃描就會打開這一步的 3D 畫面，可以放在實體麵包板旁邊對照。也可以貼在投影片或學習單上。</p>
     <p class="note" style="margin-top:-4px">Scan to open this step in 3D on a phone beside the real breadboard, or paste it on slides and worksheets.</p>
     <code>${esc(url)}</code>
     <div class="qrrow"><button type="button" class="btn" id="qCopy">複製連結 Copy link</button><button type="button" class="btn pri" id="qAll">這一課全部步驟 All steps</button></div></div></div><div id="qGrid"></div>`);
   $('#qCopy').addEventListener('click', () => { try { navigator.clipboard.writeText(url); $('#qCopy').textContent = '已複製 Copied'; } catch (e) {} });
   $('#qAll').addEventListener('click', () => {
-    $('#qGrid').innerHTML = `<div class="qrrow" style="margin-top:14px"><button type="button" class="btn pri" id="qPrint">列印 Print</button></div><div class="qrgrid">` + ls.steps.map((x, i) => `<figure>${qrSvg(linkFor(hashFor(L, i)))}<figcaption><b>${esc(ls.id)} · STEP ${i + 1}</b>${esc(x.t)}</figcaption></figure>`).join('') + '</div>';
+    $('#qGrid').innerHTML = `<div class="qrrow" style="margin-top:14px"><button type="button" class="btn pri" id="qPrint">列印 Print</button></div><div class="qrgrid">` + ls.steps.map((x, i) => `<figure>${qrSvg(linkFor(hashFor(L, i)))}<figcaption><b>${esc(ls.id)} · ${stepNo(L, i).intro ? '認識 ' : 'STEP '}${stepNo(L, i).n}</b>${esc(x.t)}</figcaption></figure>`).join('') + '</div>';
     $('#qPrint').addEventListener('click', () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); });
   });
 });
@@ -1129,7 +1167,8 @@ const TRY = {
   '7-3': [['拖動「旋鈕」，0 到 1023。', 'Drag Knob from 0 to 1023.'], ['轉到一半，約 512。', 'Halfway is about 512.'], ['數字最後一位會小小跳動：雜訊。', 'The last digit jitters: noise.']],
   '7-4': [['旋鈕轉到底，伺服到 180°。', 'Turn the knob fully: 180°.'], ['把 180 改成 90。', 'Change 180 to 90.'], ['把 0, 180 對調，旋鈕方向相反。', 'Swap 0 and 180 to reverse it.']],
   '7-5': [['慢慢轉旋鈕，看 LED 從暗到亮。', 'Turn the knob slowly and watch the LED brighten.'], ['看「腳位」的 D6：PWM 的數字。', 'See D6 under Pins: the PWM value.'], ['把 0, 255 對調，旋鈕方向相反。', 'Swap 0 and 255 to reverse the knob.']],
-  '6-1': [['看「腳位」：IN1 LOW、IN2 HIGH 時輪子正轉。', 'Watch the pins: IN1 LOW and IN2 HIGH turn the wheel forward.'], ['按「編輯」打開反轉那兩行，再上傳。', 'Edit, uncomment the two reverse lines and upload.'], ['關掉「電池開關」：Arduino 還亮著，馬達卻停了。', 'Switch the battery off: the Arduino stays on but the motor stops.']],
+  '6-0': [['開關「電池開關」，看輪子停下和轉動。', 'Flip the battery switch and watch the wheel stop and start.'], ['回到組裝，換到「兩條線對調」那一步再執行。', 'Back in Build, go to the swapped-leads step and run again.'], ['這裡沒有程式在控制：馬達只會全速。', 'No code is in charge here: the motor only knows full speed.']],
+  '6-1': [['用上面的三個按鈕切換 ENA、IN1、IN2，把 6-0 的對應表試一遍。', 'Use the three buttons above to flip ENA, IN1 and IN2 and try every row of the 6-0 table.'], ['看「腳位」：IN1 LOW、IN2 HIGH 時輪子正轉。', 'Watch the pins: IN1 LOW and IN2 HIGH turn the wheel forward.'], ['按「編輯」打開反轉那兩行，再上傳。', 'Edit, uncomment the two reverse lines and upload.'], ['關掉「電池開關」：Arduino 還亮著，馬達卻停了。', 'Switch the battery off: the Arduino stays on but the motor stops.']],
   '6-2': [['拖動 delay(2000)，改變正轉的時間。', 'Drag delay(2000) to change how long it runs forward.'], ['把停止的兩行都改成 HIGH，還是停止嗎？', 'Make both stop lines HIGH: does it still stop?'], ['+3：加上自己的倒車提醒節奏。', 'For +3: your own reversing rhythm.']],
   '6-3': [['打開「想像成車子」，看它在 10 cm 附近來回。', 'Turn on “as a car” and watch it shuffle around 10 cm.'], ['把 10 拖成 25，提早倒車。', 'Drag 10 to 25 to back off earlier.'], ['勾「Echo 線鬆脫」，比較原版和改良版。', 'Tick “loose Echo” and compare the original with the improved version.']],
   '6-4': [['把擋板慢慢推近，看三段變化。', 'Push the board in slowly and watch the three zones.'], ['拖動 analogWrite(11, 130) 的 130，速度跟著變。', 'Drag the 130 in analogWrite(11, 130).'], ['把 millis() / 300 改小，閃得更快。', 'Make millis() / 300 smaller to blink faster.']],
