@@ -592,7 +592,7 @@ function l298nTexture() {
   const s = 24, Wp = 43 * s, Hp = 43 * s;
   return canvasTex(Wp, Hp, (g) => {
     const X = x => (x + 21.5) * s, Z = z => (z + 21.5) * s;
-    g.fillStyle = '#b3242b'; g.fillRect(0, 0, Wp, Hp);
+    g.fillStyle = '#a3181f'; g.fillRect(0, 0, Wp, Hp);
     let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     g.strokeStyle = 'rgba(255,150,140,.22)'; g.lineWidth = .7 * s; g.lineCap = 'round';
     for (let i = 0; i < 22; i++) { g.beginPath(); let x = -19 + rnd() * 38, z = -19 + rnd() * 38; g.moveTo(X(x), Z(z)); x += (rnd() - .5) * 20; g.lineTo(X(x), Z(z)); z += (rnd() - .5) * 20; g.lineTo(X(x), Z(z)); g.stroke(); }
@@ -600,7 +600,7 @@ function l298nTexture() {
     g.fillStyle = '#f6efe6'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `700 ${1.55 * s}px ${MONO}`;
     g.fillText('OUT1', X(-12.2), Z(-10.0)); g.fillText('OUT2', X(-12.2), Z(-2.2));
-    g.fillText('OUT3', X(12.2), Z(-10.0)); g.fillText('OUT4', X(12.2), Z(-2.2));
+    g.fillText('OUT4', X(12.2), Z(-10.0)); g.fillText('OUT3', X(12.2), Z(-2.2));
     g.font = `700 ${1.3 * s}px ${MONO}`;
     g.fillText('+12V', X(-13.6), Z(12.2)); g.fillText('GND', X(-8.5), Z(12.2)); g.fillText('+5V', X(-3.4), Z(12.2));
     ['ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB'].forEach((t, i) => { g.save(); g.translate(X(3 + i * P), Z(12.4)); g.rotate(-Math.PI / 2); g.fillText(t, 0, 0); g.restore(); });
@@ -612,27 +612,53 @@ function buildL298N(spec) {
   const g = new THREE.Group(); const T = xf(spec);
   const inner = new THREE.Group(); g.add(inner); inner.position.set(spec.x, 0, spec.z); inner.rotation.y = spec.rot || 0;
   const y0 = 2.0, yt = y0 + 1.6;
-  const red = new THREE.MeshStandardMaterial({ color: 0x9c1f26, roughness: .55 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xb2262b, roughness: .55 });
   box(43, 1.6, 43, red, 0, y0 + .8, 0, inner);
   const top = new THREE.Mesh(new THREE.PlaneGeometry(43, 43), new THREE.MeshStandardMaterial({ map: l298nTexture(), roughness: .45 }));
   top.rotation.x = -Math.PI / 2; top.position.set(0, yt + .01, 0); inner.add(top);
   for (const [x, z] of [[-18.5, -18.5], [18.5, -18.5], [-18.5, 18.5], [18.5, 18.5]]) { const f = cyl(2.2, 2, M.rubber, 12, inner); f.position.set(x, 1, z); }
-  // heat sink with fins, L298 on its face
+  // heat sink: a U-shaped bracket whose fins rise above it and run back; the L298N is screwed to its front face
   const al = new THREE.MeshStandardMaterial({ color: 0x18181a, metalness: .6, roughness: .45 });
-  box(23, 25, 3, al, 0, yt + 12.5, -9.5, inner);
-  for (let i = 0; i < 7; i++) box(1.1, 25, 11, al, -11 + i * 3.65, yt + 12.5, -16.5, inner);
-  box(20, 10, 4.6, M.chip, 0, yt + 9, -5.7, inner);
-  const chipT = canvasTex(400, 200, (c) => { c.fillStyle = '#202022'; c.fillRect(0, 0, 400, 200); c.fillStyle = '#9a9b9f'; c.font = `600 44px ${MONO}`; c.textAlign = 'center'; c.fillText('L298N', 200, 90); c.font = `500 28px ${MONO}`; c.fillText('MULTIWATT15', 200, 140); }, 4);
-  const cf = new THREE.Mesh(new THREE.PlaneGeometry(19, 9.4), new THREE.MeshStandardMaterial({ map: chipT, roughness: .5 })); cf.position.set(0, yt + 9, -3.38); inner.add(cf);
-  for (let i = 0; i < 15; i++) { const l = box(.5, 4.2, .4, M.tin, -8.4 + i * 1.2, yt + 2.1, -5 + (i % 2) * 1.6, inner); l.castShadow = false; }
-  // capacitors, regulator, LED
-  const capM = new THREE.MeshStandardMaterial({ color: 0x1d1f24, roughness: .4 });
-  for (const [x, z] of [[-14, 4.5], [14, 4.5]]) { const c = cyl(3.2, 8.5, capM, 24, inner); c.position.set(x, yt + 4.25, z); const tp = cyl(3.0, .2, M.tin, 24, inner); tp.position.set(x, yt + 8.55, z); }
-  box(6.5, 2.3, 6, M.chip, -4, yt + 1.15, 4.5, inner);
+  box(23, 24, 2, al, 0, yt + 12, -10.5, inner);
+  for (const sx of [-11.5, 11.5]) box(1.4, 24, 9, al, sx, yt + 12, -6.6, inner);
+  for (let i = 0; i < 6; i++) {
+    const fx = -10.6 + i * 4.24;
+    box(1.1, 27, 8, al, fx, yt + 13.5, -15.2, inner);
+    const tip = box(1.1, 3.5, 2.2, al, fx, yt + 28.6, -11.9, inner); tip.castShadow = false;
+  }
+  box(20, 20, 3.4, M.chip, 0, yt + 11, -7.8, inner);
+  const chipT = canvasTex(400, 400, (c) => {
+    c.fillStyle = '#c9cbce'; c.fillRect(0, 0, 400, 190);
+    c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 190; i += 4) c.fillRect(0, i, 400, 1);
+    c.fillStyle = '#8d8f93'; c.beginPath(); c.arc(200, 105, 34, 0, 7); c.fill();
+    c.strokeStyle = '#55575b'; c.lineWidth = 8; c.beginPath(); c.moveTo(176, 105); c.lineTo(224, 105); c.moveTo(200, 81); c.lineTo(200, 129); c.stroke();
+    c.fillStyle = '#1e1e20'; c.fillRect(0, 190, 400, 210);
+    c.fillStyle = '#9a9b9f'; c.font = `600 50px ${MONO}`; c.textAlign = 'center'; c.fillText('L298N', 200, 285); c.font = `500 30px ${MONO}`; c.fillText('BW882612', 200, 330);
+  }, 4);
+  const cf = new THREE.Mesh(new THREE.PlaneGeometry(19.6, 19.6), new THREE.MeshStandardMaterial({ map: chipT, roughness: .45, metalness: .2 })); cf.position.set(0, yt + 11, -6.08); inner.add(cf);
+  for (let i = 0; i < 15; i++) {
+    const lx = -8.4 + i * 1.2, lz = i % 2 ? -1.6 : -3.4;
+    stick(V(lx, yt + 2.2, -6.3), V(lx, yt + 1.6, lz), .25, M.tin, inner); stick(V(lx, yt + 1.6, lz), V(lx, yt - .2, lz), .25, M.tin, inner);
+  }
+  // diodes along both edges
+  for (const sx of [-18.6, 18.6]) for (let i = 0; i < 4; i++) box(2.6, 1.1, 1.5, M.chip, sx, yt + .55, -16.5 + i * 3.1, inner).castShadow = false;
+  // 220 µF capacitors, 78M05 regulator, power LED
+  const capM = new THREE.MeshStandardMaterial({ color: 0xa9abaf, metalness: .55, roughness: .35 });
+  const capT = canvasTex(256, 256, (c) => {
+    c.fillStyle = '#c3c5c8'; c.beginPath(); c.arc(128, 128, 128, 0, 7); c.fill();
+    c.fillStyle = '#1b1b1d'; c.beginPath(); c.moveTo(178, 0); c.lineTo(256, 0); c.lineTo(256, 256); c.lineTo(178, 256); c.fill();
+    c.fillStyle = '#1b1b1d'; c.font = `700 52px ${SANS}`; c.textAlign = 'center'; c.fillText('220', 96, 92); c.fillText('35V', 96, 150); c.fillText('VT', 96, 206);
+  }, 4);
+  for (const [x, z] of [[-11.5, 4.5], [11.5, 8.5]]) {
+    const c = cyl(3.2, 8.5, capM, 28, inner); c.position.set(x, yt + 4.25, z);
+    const tp = new THREE.Mesh(new THREE.CircleGeometry(3.2, 28), new THREE.MeshStandardMaterial({ map: capT, roughness: .4, metalness: .3 })); tp.rotation.x = -Math.PI / 2; tp.position.set(x, yt + 8.52, z); inner.add(tp);
+    box(6.6, 1.2, 6.6, M.chip, x, yt + .6, z, inner);
+  }
+  box(6.5, 2.3, 6, M.chip, 0, yt + 1.15, 3.2, inner);
   const pled = new THREE.MeshStandardMaterial({ color: 0xffd0c8, emissive: 0xff3020, emissiveIntensity: 0, roughness: .3 });
-  box(1.6, .7, .8, pled, -16.5, yt + .35, 7.2, inner);
+  box(1.6, .7, .8, pled, -4.5, yt + .35, 9.4, inner);
   // blue screw terminals; openings face outward
-  const blue = new THREE.MeshStandardMaterial({ color: 0x2f7fdc, roughness: .5 });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x1d5cc4, roughness: .5 });
   const term = (n, cx, cz, along, face) => {
     // along: 'x' or 'z' axis for the row; face: outward unit vector (local)
     const L = n * 5.08, w = 8, h = 10;
