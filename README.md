@@ -55,7 +55,8 @@ projects/compose/       work page: 一音一課 One Note at a Time, learning to 
                        ((1) and (5) in the notation, block or broken accompaniment, tap a chord to switch it, a simple
                        harmoniser), Level 5 four-chord progressions (1–5–6–4, 6–4–1–5, 1–6–4–5,
                        4–5–3–6, canon; loop to improvise, lay over a melody, or write a melody with chord tones on beats 1
-                       and 3); later levels are listed as Soon.
+                       and 3), Level 6 the seven-note scale (half steps, 7 → 1 and 4 → 3 pairs, a passing-tone
+                       tool that adds 4 and 7 between thirds); later levels are listed as Soon.
                        [text] in the notation writes a label above that bar. Scores stay in the viewer's browser; share links carry the notation in the URL hash
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
