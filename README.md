@@ -51,7 +51,9 @@ projects/compose/       work page: 一音一課 One Note at a Time, learning to 
                        writes numbered notation (簡譜), the notation is drawn as an SVG staff and played with Tone.js
                        (Salamander piano samples, synth fallback). Level 1 is the pentatonic scale, Level 2 the motif (tools for
                        repeat, sequence, inversion, retrograde, rhythm, and a 起承轉合 builder); Level 3 the drone (held drone on 1+5, 1, 6+3
-                       or 5+2, keys marked stable/soft/tense against it, 宮/徵/羽 modes); later levels are listed as Soon.
+                       or 5+2, keys marked stable/soft/tense against it, 宮/徵/羽 modes), Level 4 the chords 1 and 5
+                       ((1) and (5) in the notation, block or broken accompaniment, tap a chord to switch it, a simple
+                       harmoniser); later levels are listed as Soon.
                        [text] in the notation writes a label above that bar. Scores stay in the viewer's browser; share links carry the notation in the URL hash
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images

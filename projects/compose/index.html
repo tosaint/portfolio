@@ -90,6 +90,19 @@ i.t-tense, .wk.t-tense::after, .bk.t-tense::after { background: var(--verm); }
 .tension b { font: 400 16px var(--serif); color: var(--ink); }
 .tension b.t-tense { color: var(--verm); }
 .tension b.t-soft { color: var(--ink-2); }
+.score .chord { cursor: pointer; }
+.score .chord text { font: 500 14px var(--serif); fill: var(--ink); }
+.score .chord .cn { font: 400 10.5px var(--mono); fill: var(--ink-3); }
+.score .chord rect { fill: transparent; stroke: var(--rule); stroke-width: .8; }
+.score .chord:hover rect { stroke: var(--ink-2); }
+.score .chord.on text { fill: var(--verm); }
+.score .chord.on rect { stroke: var(--verm); }
+.chord-row .btn.ch { font: 500 15px var(--serif); padding: 5px 12px; }
+.chord-row .btn.ch small { font: 400 10.5px var(--mono); color: inherit; opacity: .7; margin-left: 4px; }
+.stack { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 2px 28px; margin: 4px 0 12px; }
+.stack div { display: grid; gap: 0; text-align: center; font: 400 16px/1.35 var(--mono); }
+.stack div b { font: 500 18px var(--serif); margin-top: 4px; }
+.stack div span { font-size: 12px; color: var(--ink-3); font-family: var(--sans); }
 
 /* ---------- lesson */
 .lesson { border-top: 1px solid var(--rule); padding-block: clamp(28px, 5vw, 48px); }
@@ -232,7 +245,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <li class="open" data-lv="1"><button type="button"><span class="n">01</span><span class="t">五聲音階遊樂場</span><span class="s">Open</span></button></li>
       <li class="open" data-lv="2"><button type="button"><span class="n">02</span><span class="t">動機：一個點子反覆變化</span><span class="s">Open</span></button></li>
       <li class="open" data-lv="3"><button type="button"><span class="n">03</span><span class="t">持續音：底下墊一個低音</span><span class="s">Open</span></button></li>
-      <li><span class="n">04</span><span class="t">兩個和弦：1 和 5</span><span class="s">Soon</span></li>
+      <li class="open" data-lv="4"><button type="button"><span class="n">04</span><span class="t">兩個和弦：1 和 5</span><span class="s">Open</span></button></li>
       <li><span class="n">05</span><span class="t">四和弦套路：1–5–6–4</span><span class="s">Soon</span></li>
       <li><span class="n">06</span><span class="t">加入 4 和 7：七聲音階</span><span class="s">Soon</span></li>
       <li><span class="n">07</span><span class="t">七和弦與和弦的顏色</span><span class="s">Soon</span></li>
@@ -374,7 +387,53 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <p>把伴奏換成「持續音 6 + 3」，只用五聲音階寫四小節，最後停在 6。寫完換成「1 + 5」再聽一次，結尾的感覺變了嗎？</p>
         <div class="btns">
           <button type="button" class="btn" id="l3-challenge">設定好，開始寫</button>
+          <button type="button" class="btn" data-goto="4">下一關：兩個和弦 →</button>
         </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="lesson" id="lesson-4" data-lv="4" hidden>
+    <p class="eyebrow">Level 04 · Two chords</p>
+    <h2>兩個和弦：1 和 5</h2>
+    <p class="sub">持續音不動；和弦會換位置，跟著旋律走。</p>
+    <ol class="steps">
+      <li>
+        <span class="k">1 · Listen 先聽</span>
+        <h3>小蜜蜂，三個版本</h3>
+        <p>先聽只有旋律的〈小蜜蜂〉；再聽每一小節都墊同一個和弦 1，第二、六小節是不是怪怪的？最後聽 1 和 5 輪流的版本。</p>
+        <div class="btns">
+          <button type="button" class="btn" id="l4-bare">只有旋律</button>
+          <button type="button" class="btn" id="l4-all1">全部用 1</button>
+          <button type="button" class="btn" id="l4-15">1 和 5 輪流</button>
+        </div>
+      </li>
+      <li>
+        <span class="k">2 · Play 自己玩</span>
+        <h3>你來選和弦</h3>
+        <p>按工作台上的「1 · C」「5 · G」聽聽兩個和弦，琴鍵下的黑線標出和弦裡的音。再按「每小節放 1」，然後點譜上方的和弦方框，在 1 和 5 之間切換，邊換邊播放，找到最順的那一組。</p>
+        <button type="button" class="btn" id="l4-try">載入〈小蜜蜂〉，每小節放 1</button>
+      </li>
+      <li>
+        <span class="k">3 · Name 揭曉</span>
+        <h3>和弦、家、回家</h3>
+        <p>先猜猜看，再打開答案。</p>
+        <button type="button" class="btn" id="l4-reveal" aria-expanded="false">揭曉</button>
+        <div class="reveal" id="l4-answer">
+          <p style="margin-top:14px">從一個音開始，隔一個音往上疊三個，就是<b>和弦</b>：</p>
+          <div class="stack">
+            <div><span>5</span><span>3</span><span>1</span><b>1 · C</b><span>主和弦：家</span></div>
+            <div><span>2</span><span>7</span><span>5</span><b>5 · G</b><span>屬和弦：想回家</span></div>
+          </div>
+          <p>怎麼選？看旋律的音在哪個和弦裡。〈小蜜蜂〉第二小節是 4 2 2，2 在 5 和弦裡，在 1 和弦裡找不到，所以墊 1 會打架。</p>
+          <p>5 和弦裡有 7，上一關說過 7 很「緊」、很想走到 1，所以 5 和弦一響，耳朵就等著回到 1。<b>5 → 1</b> 是音樂裡最常見的結尾，叫做<b>終止式</b>。羅馬數字寫作 V → I。</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">4 · Make 小挑戰</span>
+        <h3>幫你的歌配和弦</h3>
+        <p>拿你在前幾關寫的旋律（或任何一段），只用 1 和 5，一小節一個和弦，最後兩小節用 5 → 1。卡住了就按「幫我配和弦」看網頁怎麼配，再比較跟你的哪裡不同。</p>
+        <button type="button" class="btn" id="l4-auto">幫我配和弦</button>
       </li>
     </ol>
   </section>
@@ -402,7 +461,15 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       </label>
       <button type="button" class="btn small" id="drone-hold" aria-pressed="false">持續音常開</button>
     </div>
-    <p class="tension" id="tension" hidden><span class="tag">對持續音</span><span id="tension-txt">按一個琴鍵聽聽看</span></p>
+    <p class="tension" id="tension" hidden><span class="tag" id="tension-tag">對持續音</span><span id="tension-txt">按一個琴鍵聽聽看</span></p>
+    <div class="tools-row chord-row" id="chord-row" hidden>
+      <span class="lbl">和弦</span>
+      <span id="chord-btns"></span>
+      <label class="check" style="display:inline-flex;gap:6px;align-items:center;font-size:13px;margin:0 6px"><select id="chord-style" style="background:transparent;border:0;border-bottom:1px solid var(--rule);font:400 13px var(--sans)"><option value="block">長音伴奏</option><option value="broken">分解伴奏</option><option value="off">不放和弦</option></select></label>
+      <button type="button" class="btn" id="chord-fill">每小節放 1</button>
+      <button type="button" class="btn" id="chord-auto">幫我配和弦</button>
+      <button type="button" class="btn" id="chord-clear">清掉和弦</button>
+    </div>
 
     <div class="keys-wrap" id="keys-wrap"><div class="keys" id="keys" aria-label="鋼琴"></div></div>
 
@@ -461,6 +528,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <code>#4　b7</code><span>升半音、降半音</span>
         <code>|</code><span>小節線；不打的話，每四拍自動分一小節</span>
         <code>[起]</code><span>方括號裡的字會寫在那一小節上方，當作標記，不會發聲</span>
+        <code>(1)　(5)</code><span>和弦：從這裡開始墊 1 和弦或 5 和弦，直到下一個和弦；<code>(57)</code> 是加上七度的七和弦</span>
       </div>
       <p class="dim">電腦鍵盤也能彈：<kbd>A</kbd> 到 <kbd>K</kbd> 是 1 到 1'，<kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> 是黑鍵；空白鍵播放或停止。輸入框裡打字時不會觸發。</p>
     </div>
@@ -471,7 +539,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
     <div>
       <p>一般樂理課從音名、調號、和弦名稱開始，名詞還沒記住，耳朵已經累了。這裡倒過來：每一關先給你聽一段聲音，讓你自己玩到有感覺，最後才揭曉它的名字。</p>
       <p>第一關從五聲音階開始，因為它是國樂、民謠，也是很多流行歌旋律的底子，而且幾乎不會出錯。接下來一關加一件事：動機、持續音、兩個和弦、流行歌常用的 1–5–6–4、七聲音階，最後是七和弦的顏色。</p>
-      <p class="dim">目前開放第一到第三關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
+      <p class="dim">目前開放第一到第四關，其他關卡會一關一關加上去。簡譜目前固定 1 = C，之後會加上轉調，例如胡琴常用的 1 = D。</p>
     </div>
   </section>
 
@@ -496,7 +564,7 @@ const NS = "http://www.w3.org/2000/svg";
 const JASMINE = "3 3_ 5_ 6_ 1'_ 1'_ 6_ | 5 5_ 6_ 5 - | 3 3_ 5_ 6_ 1'_ 1'_ 6_ | 5 5_ 6_ 5 - |\n5 5 5 3_ 5_ | 6 6 5 - | 3 2_ 3_ 5 3_ 2_ | 1 1_ 2_ 1 - |";
 
 /* ---------------- notation: parse and write ---------------- */
-const TOKEN = /(\[[^\]\n]{0,16}\])|(\|)|(-)|([#b♯♭]?)([0-7])(['’,，]*)(_*)(\.?)(['’,，]*)/g;
+const TOKEN = /(\[[^\]\n]{0,16}\])|(\|)|(-)|([#b♯♭]?)([0-7])(['’,，]*)(_*)(\.?)(['’,，]*)|\(([1-7])(7?)\)/g;
 function parse(text) {
   const items = []; let bad = "";
   const leftovers = text.replace(TOKEN, " ").replace(/[\s]/g, "");
@@ -504,9 +572,10 @@ function parse(text) {
   let m; TOKEN.lastIndex = 0;
   while ((m = TOKEN.exec(text))) {
     if (m[1]) { items.push({ t: "label", text: m[1].slice(1, -1).trim() }); continue; }
+    if (m[10]) { items.push({ t: "chord", deg: +m[10], sev: !!m[11] }); continue; }
     if (m[2]) { items.push({ t: "bar" }); continue; }
     if (m[3]) {
-      for (let i = items.length - 1; i >= 0; i--) { if (items[i].t === "bar") break; if (items[i].t === "label") continue; items[i].beats += 1; break; }
+      for (let i = items.length - 1; i >= 0; i--) { if (items[i].t === "bar") break; if (items[i].t === "label" || items[i].t === "chord") continue; items[i].beats += 1; break; }
       continue;
     }
     const marks = m[6] + m[9];
@@ -522,6 +591,7 @@ function parse(text) {
 function tokenOf(it) {
   if (it.t === "bar") return "|";
   if (it.t === "label") return "[" + it.text + "]";
+  if (it.t === "chord") return "(" + it.deg + (it.sev ? "7" : "") + ")";
   let s = it.t === "rest" ? "0" : (it.acc > 0 ? "#" : it.acc < 0 ? "b" : "") + it.deg + (it.oct > 0 ? "'".repeat(it.oct) : ",".repeat(-it.oct));
   let b = it.beats, extra = 0;
   if (b >= 2) { extra = Math.round(b) - 1; b = 1; }
@@ -555,12 +625,13 @@ const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag)
 function measuresOf(items) {
   const hasBars = items.some((i) => i.t === "bar");
   const out = []; let cur = [], beats = 0;
-  let label = "";
+  let label = "", chord = null;
   items.forEach((it, idx) => {
     if (it.t === "label") { label = it.text; return; }
+    if (it.t === "chord") { chord = { it, idx }; return; }
     if (it.t === "bar") { if (cur.length) out.push(cur); cur = []; beats = 0; return; }
     if (!cur.length && label) { cur.label = label; label = ""; }
-    cur.push({ it, idx }); beats += it.beats;
+    cur.push(chord ? { it, idx, chord } : { it, idx }); chord = null; beats += it.beats;
     if (!hasBars && beats >= 4 - 1e-6) { out.push(cur); cur = []; beats = 0; }
   });
   if (cur.length) out.push(cur);
@@ -569,7 +640,7 @@ function measuresOf(items) {
 
 function renderScore() {
   const W = Math.max(300, Math.floor(scoreBox.clientWidth || 600));
-  const H = 132, LS = 8; // system height, staff line spacing
+  const H = 150, LS = 8; // system height, staff line spacing
   const measures = measuresOf(parsed.items);
   const narrow = W < 560;
   const slotW = (it) => (narrow ? 19 : 24) + Math.min(it.beats, 4) * (narrow ? 11 : 15);
@@ -584,7 +655,7 @@ function renderScore() {
   const svg = el("svg", { viewBox: `0 0 ${W} ${systems.length * H + 8}`, role: "img" });
   noteEls = [];
   systems.forEach((s, si) => {
-    const top = si * H + 46; // top staff line (F5); room above for labels
+    const top = si * H + 64; // top staff line (F5); room above for labels
     const x1 = s.empty ? W - 8 : s.x;
     for (let i = 0; i < 5; i++) el("line", { class: "line", x1: 4, x2: x1, y1: top + i * LS, y2: top + i * LS }, svg);
     el("line", { class: "bar", x1: 4, x2: 4, y1: top, y2: top + 4 * LS }, svg);
@@ -596,8 +667,8 @@ function renderScore() {
     if (s.empty) { const h = el("text", { class: "hint", x: 84, y: top + H - 40 }, svg); h.textContent = "按下琴鍵，或在下面打簡譜"; return; }
     s.ms.forEach((ms, mi) => {
       let x = ms.x + 12;
-      if (ms.m.label) { const t = el("text", { class: "mlabel", x: ms.x + 8, y: top - 30 }, svg); t.textContent = ms.m.label; }
-      ms.m.forEach(({ it, idx }) => { drawNote(svg, it, idx, x + 6, top, LS); x += slotW(it); });
+      if (ms.m.label) { const t = el("text", { class: "mlabel", x: ms.x + 8, y: top - 46 }, svg); t.textContent = ms.m.label; }
+      ms.m.forEach(({ it, idx, chord }) => { if (chord) drawChord(svg, chord, x, top); drawNote(svg, it, idx, x + 6, top, LS); x += slotW(it); });
       const last = si === systems.length - 1 && mi === s.ms.length - 1;
       const bx = ms.x + ms.w;
       if (last) {
@@ -694,6 +765,7 @@ const audio = (() => {
     up(m) { inst().triggerRelease(name(m)); },
     droneOn(ms) { drone.releaseAll(); drone.triggerAttack(ms.map(name)); },
     droneOff() { if (drone) drone.releaseAll(); },
+    chord(ms, d, t, v) { inst().triggerAttackRelease(ms.map(name), d, t, v || 0.45); },
   };
 })();
 
@@ -799,7 +871,7 @@ async function play() {
   const items = parsed.items;
   const spb = 60 / +bpmIn.value;
   const evs = []; let t = 0;
-  items.forEach((it, i) => { if (it.t === "bar" || it.t === "label") return; evs.push({ it, i, t, d: it.beats * spb }); t += it.beats * spb; });
+  items.forEach((it, i) => { if (it.t !== "note" && it.t !== "rest") return; evs.push({ it, i, t, d: it.beats * spb }); t += it.beats * spb; });
   if (!evs.length) { $("msg").textContent = "先按幾個琴鍵，或打一段簡譜。"; return; }
   const T = Tone.Transport;
   T.stop(); T.cancel(0); T.position = 0;
@@ -813,6 +885,7 @@ async function play() {
       }, time);
     }, ev.t);
   });
+  scheduleChords(T, items, spb, t);
   if ($("loop").checked) { T.loop = true; T.loopStart = 0; T.loopEnd = t; }
   else { T.loop = false; T.schedule(() => Tone.Draw.schedule(stop, Tone.now()), t + 0.05); }
   if (droneNotes() && !droneHeld) audio.droneOn(droneNotes());
@@ -823,7 +896,8 @@ function stop() {
   playing = false; playBtn.textContent = "▶ 播放";
   if (typeof Tone !== "undefined") { Tone.Transport.stop(); Tone.Transport.cancel(0); }
   if (!droneHeld) audio.droneOff();
-  document.querySelectorAll(".nt.on, .wk.on, .bk.on").forEach((n) => n.classList.remove("on"));
+  document.querySelectorAll(".nt.on, .wk.on, .bk.on, .chord.on").forEach((n) => n.classList.remove("on"));
+  if (typeof curChord !== "undefined" && curChord && !chordSticky) { curChord = null; markKeys(); }
 }
 function togglePlay() { playing ? stop() : play(); }
 playBtn.addEventListener("click", togglePlay);
@@ -866,6 +940,8 @@ function setLevel(lv, scroll) {
   document.querySelectorAll(".lesson").forEach((x) => { x.hidden = +x.dataset.lv !== lv; });
   document.querySelectorAll(".levels li").forEach((li) => li.classList.toggle("cur", +li.dataset.lv === lv));
   $("motif-tools").hidden = lv < 2;
+  $("chord-row").hidden = lv < 4;
+  if (typeof chordButtons === "function") chordButtons();
   try { localStorage.setItem("compose.level", lv); } catch (e) {}
   if (scroll) $("lesson-" + lv).scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -1021,6 +1097,8 @@ const FEEL = (iv) => ([0, 7].includes(iv) ? ["t-stable", "穩"] : [3, 4, 8, 9].i
 function pcName(m) { const it = itemFromMidi(m); return (it.acc ? "#" : "") + it.deg; }
 function jpName(m) { const it = itemFromMidi(m); return (it.acc ? "#" : "") + it.deg + (it.oct > 0 ? "'".repeat(it.oct) : ",".repeat(-it.oct)); }
 function markKeys() {
+  if (curChord) { markChordKeys(); return; }
+  $("tension-tag").textContent = "對持續音";
   const dn = droneNotes();
   $("tension").hidden = !dn;
   Object.entries(keyByMidi).forEach(([m, k]) => {
@@ -1030,6 +1108,7 @@ function markKeys() {
   if (dn) $("tension-txt").textContent = "持續音 " + dn.map(pcName).join(" + ") + "，按一個琴鍵聽聽看";
 }
 function showTension(m) {
+  if (curChord) { chordTension(m); return; }
   const dn = droneNotes(); if (!dn || (!droneHeld && !playing)) return;
   const iv = (((m - dn[0]) % 12) + 12) % 12, [cls, word] = FEEL(iv);
   const ivName = iv === 0 && Math.abs(m - dn[0]) >= 12 ? "八度" : INTERVAL[iv];
@@ -1060,6 +1139,137 @@ $("l3-challenge").addEventListener("click", () => {
   $("bench").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("l3-reveal").addEventListener("click", (e) => { const on = $("l3-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
+
+/* ---------------- chords (level 4) ---------------- */
+const CH_NAME = { 1: "C", 2: "Dm", 3: "Em", 4: "F", 5: "G", 6: "Am", 7: "B°" };
+const CH7_NAME = { 1: "Cmaj7", 2: "Dm7", 3: "Em7", 4: "Fmaj7", 5: "G7", 6: "Am7", 7: "Bm7♭5" };
+let curChord = null, chordSticky = false;
+const allowedChords = () => (level >= 5 ? [1, 4, 5, 6] : [1, 5]);
+const chordName = (c) => (c.sev ? CH7_NAME : CH_NAME)[c.deg];
+function chordDegs(c) { const out = [0, 2, 4].concat(c.sev ? [6] : []).map((k) => ((c.deg - 1 + k) % 7) + 1); return out; }
+const chordPcs = (c) => chordDegs(c).map((d) => SEMI[d - 1]);
+function chordMidis(c) {
+  const pcs = chordPcs(c);
+  const bass = 43 + ((pcs[0] - 43) % 12 + 12) % 12;          // G2..F#3
+  const upper = pcs.map((pc) => 55 + ((pc - 55) % 12 + 12) % 12).sort((a, b) => a - b); // G3..F#4
+  return { bass, upper };
+}
+function drawChord(svg, ch, x, top) {
+  const c = ch.it, w = Math.max(30, chordName(c).length * 9 + 14);
+  const g = el("g", { class: "chord", "data-ci": ch.idx, transform: `translate(${x - 2} ${top - 34})` }, svg);
+  el("rect", { x: 0, y: -2, width: w, height: 30, rx: 2 }, g);
+  const a = el("text", { x: 6, y: 12 }, g); a.textContent = chordName(c);
+  const b = el("text", { class: "cn", x: 6, y: 24 }, g); b.textContent = "(" + c.deg + (c.sev ? "7" : "") + ")";
+  g.addEventListener("click", (e) => { e.stopPropagation(); cycleChord(ch.idx); });
+}
+function cycleChord(idx) {
+  const items = parse(src.value).items, c = items[idx]; if (!c || c.t !== "chord") return;
+  const A = allowedChords(); const i = A.indexOf(c.deg);
+  c.deg = A[(i + 1) % A.length];
+  stop(); setText(write(items));
+  previewChord(c);
+}
+async function previewChord(c) {
+  await audio.ensure(); if (typeof Tone === "undefined") return;
+  const { bass, upper } = chordMidis(c);
+  audio.chord([bass, ...upper], 1.4, undefined, 0.55);
+  curChord = c; chordSticky = true; markKeys();
+}
+function markChordKeys() {
+  const pcs = chordPcs(curChord);
+  $("tension").hidden = false;
+  $("tension-tag").textContent = "對和弦";
+  Object.entries(keyByMidi).forEach(([m, k]) => {
+    k.classList.remove("t-stable", "t-soft", "t-tense");
+    if (pcs.includes(+m % 12)) k.classList.add("t-stable");
+  });
+  $("tension-txt").textContent = `${curChord.deg} 和弦 ${chordName(curChord)} = ${chordDegs(curChord).join(" ")}，按一個琴鍵聽聽看`;
+}
+function chordTension(m) {
+  const pcs = chordPcs(curChord), inside = pcs.includes(m % 12);
+  $("tension-txt").innerHTML = `${jpName(m)} ${inside ? "在" : "不在"} ${curChord.deg} 和弦（${chordDegs(curChord).join(" ")}）裡 · ` +
+    (inside ? `<b class="t-stable">穩</b>` : `<b class="t-tense">緊</b>，想走到旁邊的和弦音`);
+}
+function scheduleChords(T, items, spb, total) {
+  const style = $("chord-style").value; if (style === "off") return;
+  const segs = []; let t = 0, cur = null;
+  items.forEach((it, i) => {
+    if (it.t === "chord") { if (cur) cur.end = t; cur = { c: it, i, start: t }; segs.push(cur); }
+    else if (it.t === "note" || it.t === "rest") t += it.beats * spb;
+  });
+  if (cur) cur.end = t;
+  segs.forEach((sg) => {
+    const len = sg.end - sg.start; if (len <= 0) return;
+    const { bass, upper } = chordMidis(sg.c);
+    T.schedule((time) => Tone.Draw.schedule(() => {
+      document.querySelectorAll(".chord.on").forEach((n) => n.classList.remove("on"));
+      const g = document.querySelector(`.chord[data-ci="${sg.i}"]`); if (g) g.classList.add("on");
+      curChord = sg.c; chordSticky = false; markKeys();
+    }, time), sg.start);
+    if (style === "block") {
+      T.schedule((time) => audio.chord([bass, ...upper], len * 0.96, time, 0.42), sg.start);
+    } else {
+      const pat = [bass, upper[1], upper[2] || upper[0], upper[1]];
+      for (let k = 0, tt = sg.start; tt < sg.end - 1e-3; k++, tt += spb) {
+        const m = pat[k % 4], at = tt;
+        T.schedule((time) => audio.chord([m], spb * 0.95, time, k % 4 === 0 ? 0.5 : 0.36), at);
+      }
+    }
+  });
+}
+function chordButtons() {
+  $("chord-btns").innerHTML = allowedChords().map((d) => `<button type="button" class="btn ch" data-ch="${d}">${d}<small>${CH_NAME[d]}</small></button>`).join(" ");
+}
+$("chord-btns").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ch]"); if (!b) return;
+  const c = { t: "chord", deg: +b.dataset.ch, sev: false };
+  previewChord(c);
+  if ($("record").checked) {
+    const items = parse(src.value).items;
+    const last = items[items.length - 1];
+    if (last && last.t === "chord") items[items.length - 1] = c; else items.push(c);
+    setText(write(items));
+  }
+});
+function withoutChords(items) { return items.filter((x) => x.t !== "chord"); }
+function setChordsPerBar(pickFn) {
+  let items = withoutChords(parse(src.value).items);
+  const ms = measuresOf(items);
+  if (!ms.length) { $("msg").textContent = "先寫一段旋律，再來配和弦。"; return false; }
+  const choice = ms.map((m, i) => pickFn(m, i, ms.length));
+  for (let i = ms.length - 1; i >= 0; i--) {
+    items.splice(ms[i][0].idx, 0, { t: "chord", deg: choice[i], sev: false });
+  }
+  stop(); setText(write(items)); return true;
+}
+function harmonize(m, i, n) {
+  const A = allowedChords();
+  if (i === n - 1 && A.includes(1)) return 1;
+  let best = A[0], bestScore = -1;
+  A.forEach((d) => {
+    const pcs = chordPcs({ deg: d });
+    let sc = 0;
+    m.forEach(({ it }, j) => { if (it.t !== "note") return; if (pcs.includes(midiOf(it) % 12)) sc += it.beats * (j === 0 ? 2 : 1); });
+    if (i === n - 2 && d === 5) sc += 0.5;            // lean toward 5 → 1 at the end
+    if (sc > bestScore + 1e-6) { best = d; bestScore = sc; }
+  });
+  return best;
+}
+$("chord-fill").addEventListener("click", () => setChordsPerBar(() => 1));
+$("chord-auto").addEventListener("click", () => { if (setChordsPerBar(harmonize)) play(); });
+$("chord-clear").addEventListener("click", () => { stop(); setText(write(withoutChords(parse(src.value).items))); curChord = null; markKeys(); });
+$("chord-style").addEventListener("change", () => { if (playing) { stop(); play(); } });
+
+const BEE = "5 3 3 - | 4 2 2 - | 1 2 3 4 | 5 5 5 - | 5 3 3 - | 4 2 2 - | 1 3 5 5 | 3 - - - |";
+const BEE_1 = "(1) 5 3 3 - | (1) 4 2 2 - | (1) 1 2 3 4 | (1) 5 5 5 - | (1) 5 3 3 - | (1) 4 2 2 - | (1) 1 3 5 5 | (1) 3 - - - |";
+const BEE_15 = "(1) 5 3 3 - | (5) 4 2 2 - | (1) 1 2 3 4 | 5 5 5 - | 5 3 3 - | (5) 4 2 2 - | (1) 1 3 5 5 | 3 - - - |";
+function beeSet(t) { setHold(false); $("accomp").value = "none"; bpmIn.value = 96; $("bpm-out").textContent = "96"; $("chord-style").value = "block"; loadAndPlay(t, { penta: false }); }
+$("l4-bare").addEventListener("click", () => beeSet(BEE));
+$("l4-all1").addEventListener("click", () => beeSet(BEE_1));
+$("l4-15").addEventListener("click", () => beeSet(BEE_15));
+$("l4-try").addEventListener("click", () => { stop(); setHold(false); $("accomp").value = "none"; setText(BEE); setChordsPerBar(() => 1); $("bench").scrollIntoView({ behavior: "smooth", block: "start" }); $("msg").textContent = "點譜上方的和弦方框，可以在 1 和 5 之間切換。"; });
+$("l4-auto").addEventListener("click", () => { $("bench").scrollIntoView({ behavior: "smooth", block: "start" }); if (setChordsPerBar(harmonize)) play(); });
+$("l4-reveal").addEventListener("click", (e) => { const on = $("l4-answer").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on)); e.currentTarget.textContent = on ? "收起" : "揭曉"; });
 
 /* ---------------- share ---------------- */
 $("share").addEventListener("click", async () => {
