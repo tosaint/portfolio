@@ -63,6 +63,11 @@ projects/compose/       work page: 一音一課 One Note at a Time, learning to 
                        recording); YIN pitch tracking, note splitting, best-fit major key and tuning, half-beat rhythm,
                        written in 1 = C. All in the browser, no upload.
                        [text] in the notation writes a label above that bar. Scores stay in the viewer's browser; share links carry the notation in the URL hash
+projects/ardubot/       work page: ArduBot 競速循線車 Line Racer, a simulator of Prof. 蘇景暉's teaching line racer on
+                       Robotrace and other competition courses. index.html is the page, js/core.js the physics and the
+                       on-board PD controller (no DOM, also runs in Node for testing), js/tracks.js the four courses
+                       (centre lines reused from uno-rover, ordered and resampled), js/app.js the 3D view, instruments,
+                       sliders, lap list and settings code (AB-<course>-<Kp×10>-<Kd>-<base>-<V×10>, also ?c= in the address)
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
 ```
