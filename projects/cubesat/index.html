@@ -343,6 +343,10 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
 .minib:hover .sysmini rect { stroke: var(--ink); }
 .batch .minib { margin-left: 10px; }
 @media print { .minib { display: none; } }
+.fx { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.fx button { border: 1px solid var(--rule); background: none; color: var(--ink); padding: 5px 10px; font: 400 12.5px var(--sans); cursor: pointer; }
+.fx button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fx button[data-fx=""][aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 </style>
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
@@ -395,6 +399,9 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
           <h3>操作 · Commands</h3>
           <div class="two"><button type="button" class="btn acc" id="bShot">拍照 Shoot</button><button type="button" class="btn acc" id="bTx">下傳 Downlink</button></div>
           <div class="two" style="margin-top:6px"><button type="button" class="btn" id="ffTw">到台灣上空 To Taiwan</button><button type="button" class="btn" id="ffSt">到地面站 To station</button></div>
+          <h3>拔掉看看 · Take one away</h3>
+          <div class="fx" id="fx"></div>
+          <p class="hint" id="fxMsg"></p>
           <h3>時間 · Time</h3>
           <div class="seg" id="warp"><button type="button" data-w="1" aria-pressed="false">×1</button><button type="button" data-w="60" aria-pressed="false">×60</button><button type="button" data-w="300" aria-pressed="true">×300</button><button type="button" data-w="1000" aria-pressed="false">×1000</button><button type="button" id="pause" aria-pressed="false">暫停</button></div>
           <h3>電池 · Battery <output id="rB" style="float:right;font:400 12px var(--mono);letter-spacing:0;text-transform:none;color:var(--ink)">—</output></h3>
@@ -768,25 +775,25 @@ const STORY = [
  { zh: '一張照片的旅程', en: 'The journey of one picture', subs: [], parts: [],
    t: 'FS-1 的任務只有一句話：從太空拍一張台灣的照片，傳回中壢。要做到這一句話，需要六個系統合作。下面這張圖就是整顆衛星：每一格是一個系統，紅線是電，藍線是資料。按「出發」，跟著這張照片走一遍。',
    e: 'The whole mission is one sentence: take a picture of Taiwan from orbit and send it home to Zhongli. That takes six systems working together. The map below is the whole satellite — red lines are power, blue lines are data.' },
- { zh: '擠進火箭', en: 'Packed into the rocket', subs: ['s'], parts: ['frame', 'top', 'sw'],
+ { fx: 'sw', zh: '擠進火箭', en: 'Packed into the rocket', subs: ['s'], parts: ['frame', 'top', 'sw'],
    t: '衛星收在彈射器裡，跟著火箭升空。框架的尺寸必須剛好，才塞得進去；分離開關被壓住，全機斷電。',
    w: '尺寸差一點就裝不進彈射器，這趟任務在地面就結束了。', e: 'It rides up inside a deployer, switched off, in a frame of exactly the standard size.' },
- { zh: '彈出，開機', en: 'Ejected and switched on', subs: ['p', 'b'], parts: ['sw', 'bat', 'nano'],
+ { fx: 'obc', zh: '彈出，開機', en: 'Ejected and switched on', subs: ['p', 'b'], parts: ['sw', 'bat', 'nano'],
    t: '到了軌道，彈簧把衛星推出去。分離開關一放開，電池的電流進主控，衛星醒來，開始檢查每個系統。',
    w: '沒有分離開關，發射商不會讓衛星上火箭；沒有主控，醒來也沒有人指揮。', e: 'A spring pushes it out; the switches release, the battery feeds the computer and it wakes.' },
- { zh: '展開天線', en: 'Antenna out', subs: ['c', 'b'], parts: ['fet', 'burn', 'ant'],
+ { fx: 'ant', zh: '展開天線', en: 'Antenna out', subs: ['c', 'b'], parts: ['fet', 'burn', 'ant'],
    t: '依規定等 30 分鐘後，主控打開 MOSFET，電熱絲燒斷釣魚線，捲尺天線彈開。從這一刻起，衛星才能和地面聯絡。',
    w: '天線沒展開，後面做的一切，地面都不會知道。', e: 'After the required thirty minutes the burn wire cuts the line and the tape antenna springs open.' },
- { zh: '陽光變成電', en: 'Sunlight into power', subs: ['p'], parts: ['panel', 'cn', 'bat', 'mt', 'ina'],
+ { fx: 'bat', zh: '陽光變成電', en: 'Sunlight into power', subs: ['p'], parts: ['panel', 'cn', 'bat', 'mt', 'ina'],
    t: '太陽能板發電，充電模組把電存進電池。衛星大約 90 分鐘繞地球一圈，其中三十多分鐘在地球的影子裡，只能靠電池。',
    w: '一進影子就斷電，每一圈都要重新開機一次。', e: 'Panels charge the cell. Each ninety-minute orbit has over thirty minutes in Earth’s shadow, on battery alone.' },
- { zh: '找到方向，轉向地面', en: 'Find the way, turn to Earth', subs: ['a', 'b'], parts: ['sun', 'icm', 'drv', 'wheel', 'coil'],
+ { fx: 'adcs', zh: '找到方向，轉向地面', en: 'Find the way, turn to Earth', subs: ['a', 'b'], parts: ['sun', 'icm', 'drv', 'wheel', 'coil'],
    t: '太陽感測器和九軸感測器告訴主控「現在朝哪裡」；主控算出要轉多少，叫飛輪和磁力線圈把鏡頭轉向地面。',
    w: '衛星慢慢亂轉，拍到的多半是漆黑的太空。', e: 'Sensors report the attitude; the computer has the wheel and coil turn the lens to Earth.' },
- { zh: '按下快門', en: 'Take the picture', subs: ['y', 'b'], parts: ['xiao', 'nano'],
+ { fx: 'cam', zh: '按下快門', en: 'Take the picture', subs: ['y', 'b'], parts: ['xiao', 'nano'],
    t: '飛到台灣上空時，主控叫相機拍照。相機板先把照片壓縮到大約 40 KB，再交給主控。',
    w: '其他系統都正常，卻沒有東西可以帶回家。', e: 'Over Taiwan the computer triggers the camera, which compresses the picture to about 40 KB.' },
- { zh: '飛過中壢，傳下來', en: 'Downlink over Zhongli', subs: ['c', 'b'], parts: ['lora', 'ant', 'nano'],
+ { fx: 'ant', zh: '飛過中壢，傳下來', en: 'Downlink over Zhongli', subs: ['c', 'b'], parts: ['lora', 'ant', 'nano'],
    t: '地面站只有在衛星飛過中壢上空的那幾分鐘聽得到。LoRa 每秒大約只能傳 220 個位元組，一張照片要傳三分鐘左右；這次傳不完，就等下一次過境接著傳。',
    w: '照片只能留在太空。', e: 'The station hears it for a few minutes per pass. At about 220 bytes a second one picture takes around three minutes.' },
  { zh: '地面站收到', en: 'On the ground', subs: ['c'], parts: ['gs'],
@@ -1359,7 +1366,7 @@ const dot=new T3.Points(dotG,new T3.PointsMaterial({color:0xff7a45,size:7,sizeAt
 
 
 /* ---------- 狀態 ---------- */
-let view = 'asm', k = 1, amode = 'flat', kk = { flat: 1, cube: 1 }, xray = false, explode = false, spread = false, ef = 0, anim = null, launched = false, orbit = 'iss', onlyNet = null, smode = false, si = 0, ssub = null, lblOnly = null, pmode = false, pi = 0, labelsOn = false, camTw = null;
+let view = 'asm', k = 1, amode = 'flat', kk = { flat: 1, cube: 1 }, xray = false, explode = false, spread = false, ef = 0, anim = null, launched = false, orbit = 'iss', onlyNet = null, fx = null, smode = false, si = 0, ssub = null, lblOnly = null, pmode = false, pi = 0, labelsOn = false, camTw = null;
 const sel = new Set();
 const setSel = () => { sel.clear(); ['cam', 'adcs', 'eps', 'obc', 'lora', 'ant', 'sp'].forEach(x => sel.add(x)); };
 const POW = { cam: .3, adcs: .25, bat: 0, eps: .05, obc: .25, lora: .05, ant: 0, sp: 0, gs: 0 };
@@ -1485,13 +1492,18 @@ function phys(t) {
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const base = () => [...sel].reduce((s, id) => s + (POW[id] || 0), 0);
 function step(dt) {
+  if (fx === 'sw' && S.ph) return S.ph;
   S.t += dt; const ph = phys(S.t); S.ph = ph;
-  S.fa = clamp((S.t - 1800) / 20, 0, 1);
+  S.fa = fx === 'ant' || fx === 'obc' ? 0 : clamp((S.t - 1800) / 20, 0, 1);
+  if (fx === 'ant' && !S.fxSaid && S.t > 1830) { S.fxSaid = 1; say('30 分鐘到了，燒斷線沒有作用，天線還綁在側面。', 'Thirty minutes are up, but the burn wire failed — the antenna is still tied down.'); }
   if (S.tx && !(ph.elev > 10 && !S.brown)) { S.tx = false; say('衛星飛出地面站視野，訊號中斷，下次過境從斷點續傳。', 'Out of the station’s view — the link drops; the next pass resumes where it stopped.'); }
-  S.gen = ph.sunlit ? GEN : 0; S.cons = S.brown ? .25 : base() + (S.tx ? TXW : 0);
+  S.gen = ph.sunlit && fx !== 'sp' ? GEN : 0; S.cons = S.brown ? .25 : base() + (S.tx ? TXW : 0);
+  if (fx === 'bat') { const dark = !ph.sunlit; if (dark !== S.brown) { S.brown = dark; S.tx = false; say(dark ? '飛進地球的影子：沒有電池，全機立刻斷電。' : '回到陽光下，衛星重新開機，剛才在做的事全部中斷。', dark ? 'Into Earth’s shadow — with no battery everything switches off at once.' : 'Back in sunlight: it reboots, and whatever it was doing is lost.'); } S.soc = 0; S.minSoc = 0; }
+  else {
   S.soc = clamp(S.soc + (S.gen - S.cons) * dt / 3600 / CAP, 0, 1); S.minSoc = Math.min(S.minSoc, S.soc);
-  if (!S.brown && S.soc <= .02) { S.brown = true; S.tx = false; say('電池耗盡，衛星進入安全模式，只剩主控運作。', 'Battery flat — safe mode, flight computer only.'); }
+  if (!S.brown && S.soc <= .02) { S.brown = true; S.tx = false; fx === 'sp' ? say('電池用完了。沒有太陽能板，電充不回來，衛星再也不會醒來。', 'The battery is flat, and with no panels it never recharges. The satellite will not wake again.') : say('電池耗盡，衛星進入安全模式，只剩主控運作。', 'Battery flat — safe mode, flight computer only.'); }
   if (S.brown && S.soc > .15) { S.brown = false; say('電量回到 15%，解除安全模式。', 'Back to 15 %, safe mode off.'); }
+  }
   if (S.tx) { const q = S.photos.find(x => !x.done); if (q) { q.sent += RATE * dt; if (q.sent >= PHOTO) { q.done = true; q.sent = PHOTO; S.done[3] = 1; say('照片完整傳回中壢地面站！這是你的衛星從太空拍的台灣。', 'The picture is down at Zhongli — Taiwan, from your satellite.'); if (!S.photos.some(x => !x.done)) S.tx = false; } } }
   if (!S.done[0] && S.fa >= 1) { S.done[0] = 1; say('電熱絲燒斷釣魚線，捲尺天線彈開了，可以通訊。', 'The burn wire cut the line and the tape antenna sprang open — the radio is live.'); }
   if (!S.done[1] && S.t >= period() && S.minSoc >= .2) S.done[1] = 1;
@@ -1502,14 +1514,14 @@ function step(dt) {
 function say(zh, en) { S.msg = [zh, en]; $('#capt').textContent = zh; }
 function launch() {
   if (amode !== 'cube') { kk[amode] = k; amode = 'cube'; } k = CSTEPS.length; kk.cube = k; spread = false; explode = false; $('#exp').setAttribute('aria-pressed', false); setSel(); sel.delete('gs'); const o = ORB[orbit];
-  Object.assign(S, { t: 0, alt: o.alt, inc: o.inc, u0: 0, raan: 200 * D2R, th0: 0, soc: .8, minSoc: .8, photos: [], tx: false, brown: false, fa: 0, hist: [], lastH: -1e9, lastG: -1e9, gtN: 0, done: [0, 0, 0, 0], warp: S.warp || 300, run: true, follow: false });
+  Object.assign(S, { t: 0, alt: o.alt, inc: o.inc, u0: 0, raan: 200 * D2R, th0: 0, soc: .8, minSoc: .8, photos: [], tx: false, brown: false, fa: 0, hist: [], lastH: -1e9, lastG: -1e9, gtN: 0, done: [0, 0, 0, 0], warp: S.warp || 300, run: true, follow: false, fxSaid: 0 });
   gtGeo.setDrawRange(0, 0);
   if (ring) { scO.remove(ring); ring.geometry.dispose(); }
   const rp = []; for (let i = 0; i < 180; i++) rp.push(posAt(i / 180 * period())); ring = line(rp, new T3.LineBasicMaterial({ color: 0x8fa4ff, transparent: true, opacity: .35 }), 1); scO.add(ring);
   if (satO) { scO.remove(satO); dispose(satO); }
   satO = buildLayered({ stage: 2, k: CSTEPS.length }); satO.scale.setScalar(.02); scO.add(satO);
   step(0); launched = true; $('#pause').setAttribute('aria-pressed', false); $('#pause').textContent = '暫停'; $('#follow').setAttribute('aria-pressed', false);
-  setView('orb'); say('衛星從彈射器彈出，分離開關放開、全機開機。依規範，30 分鐘後才能展開天線。', 'Ejected from the deployer: the switches release and it powers up. By the rules, the antenna waits thirty minutes.');
+  setView('orb'); if (fx === 'sw') { setRun(false); satO.visible = dot.visible = ring.visible = false; return say(GROUNDED[0], GROUNDED[1]); } if (fx) return say('衛星從彈射器彈出。' + FX[fx][3], 'Ejected — flying without: ' + FX[fx][1] + '.'); say('衛星從彈射器彈出，分離開關放開、全機開機。依規範，30 分鐘後才能展開天線。', 'Ejected from the deployer: the switches release and it powers up. By the rules, the antenna waits thirty minutes.');
 }
 
 /* ---------- 任務介面 ---------- */
@@ -1517,14 +1529,14 @@ const fmt = s => { s = Math.floor(s); const d = Math.floor(s / 86400), h = Math.
 const dur = s => s >= 3600 ? (s / 3600).toFixed(1) + ' 小時' : Math.round(s / 60) + ' 分鐘';
 function renderOrb() {
   const ph = S.ph, T = period(), sent = S.photos.filter(x => x.done).length, cur = S.photos.find(x => !x.done), pc = Math.round(S.soc * 100);
-  $('#rB').textContent = pc + ' %' + (S.brown ? ' · SAFE' : ''); $('#bB').style.width = pc + '%'; $('#bB').classList.toggle('low', S.soc < .2);
+  $('#rB').textContent = fx === 'bat' ? '沒有電池 None' + (S.brown ? ' · OFF' : '') : pc + ' %' + (S.brown ? ' · SAFE' : ''); $('#bB').style.width = pc + '%'; $('#bB').classList.toggle('low', S.soc < .2);
   $('#rT').textContent = 'T+ ' + fmt(S.t); $('#rA').textContent = `${S.alt} km · ${(T / 60).toFixed(1)} min`;
   $('#rSub').textContent = `${Math.abs(ph.lat).toFixed(1)}°${ph.lat >= 0 ? 'N' : 'S'} ${Math.abs(ph.lon).toFixed(1)}°${ph.lon >= 0 ? 'E' : 'W'}`;
   $('#rSun').textContent = ph.sunlit ? '日照 Sun' : '地影 Eclipse';
   const el = $('#rEl'); el.textContent = `${ph.elev.toFixed(0)}°` + (ph.elev > 10 ? ' · 可通訊' : ''); el.className = ph.elev > 10 ? 'ok' : '';
   $('#rTw').textContent = Math.round(ph.dTW).toLocaleString() + ' km';
   $('#rP').textContent = `${S.gen.toFixed(1)} / ${S.cons.toFixed(2)} W`;
-  $('#rD').textContent = S.fa >= 1 ? '已展開 Open' : S.t < 1800 ? `收折 Stowed · ${Math.ceil((1800 - S.t) / 60)} min` : '展開中';
+  $('#rD').textContent = fx === 'ant' && S.t >= 1800 ? '沒有展開 Failed' : fx === 'obc' ? '收折 Stowed' : S.fa >= 1 ? '已展開 Open' : S.t < 1800 ? `收折 Stowed · ${Math.ceil((1800 - S.t) / 60)} min` : '展開中';
   $('#rPh').textContent = `${S.photos.length} · ${sent}` + (S.tx && cur ? ` (${Math.round(cur.sent / PHOTO * 100)} %)` : '');
   $('#bTx').textContent = S.tx ? '停止 Stop' : '下傳 Downlink';
   const m2 = S.done[1] ? '' : S.t < T ? `進行中 ${Math.floor(S.t / T * 100)} %，目前最低 ${Math.round(S.minSoc * 100)} %` : `最低電量 ${Math.round(S.minSoc * 100)} %，低於 20 %`;
@@ -1533,7 +1545,7 @@ function renderOrb() {
     [S.done[2], '在白天的台灣上空拍照', 'Shoot Taiwan in daylight', S.done[2] ? '' : '星下點要在橘圈內；按「到台灣上空」'],
     [S.done[3], '把照片傳回中壢地面站', 'Get it down at Zhongli', S.done[3] ? '' : `仰角大於 10° 才能通訊；一張 ${PHOTO / 1000} KB 約 ${Math.round(PHOTO / RATE / 60)} 分鐘`]];
   $('#ms').innerHTML = L.map(([ok, t, e, s, x]) => `<li class="${ok ? 'ok' : x ? 'x' : ''}"><span>${t} <small style="display:inline">${e}</small>${s ? `<small>${s}</small>` : ''}</span></li>`).join('');
-  $('#capn').textContent = 'T+ ' + fmt(S.t) + (S.run ? '' : ' · PAUSED');
+  $('#capn').textContent = 'T+ ' + fmt(S.t) + (fx ? ' · 少了' + FX[fx][0] : '') + (S.run ? '' : ' · PAUSED');
 }
 function chart() {
   const c = $('#chart'), w = c.clientWidth, h = c.clientHeight; if (!w) return; const d = devicePixelRatio || 1; c.width = w * d; c.height = h * d;
@@ -1544,28 +1556,55 @@ function chart() {
   x.strokeStyle = cs.getPropertyValue('--ink'); x.lineWidth = 1.5; x.beginPath(); H.forEach((p, i) => i ? x.lineTo(sx(p.t), sy(p.v)) : x.moveTo(sx(p.t), sy(p.v))); x.stroke();
 }
 $('#warp').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; S.warp = +b.dataset.w; document.querySelectorAll('#warp [data-w]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-const setRun = r => { S.run = r; $('#pause').setAttribute('aria-pressed', !r); $('#pause').textContent = r ? '暫停' : '繼續'; };
+const setRun = r => { if (r && fx === 'sw') return say(GROUNDED[0], GROUNDED[1]); S.run = r; $('#pause').setAttribute('aria-pressed', !r); $('#pause').textContent = r ? '暫停' : '繼續'; };
 $('#pause').onclick = () => setRun(!S.run);
 $('#follow').onclick = () => { S.follow = !S.follow; $('#follow').setAttribute('aria-pressed', S.follow); camO(); };
 $('#bShot').onclick = () => { const ph = S.ph;
+  if (fx === 'sw') return say(GROUNDED[0], GROUNDED[1]); if (fx === 'obc') return say(NOOBC[0], NOOBC[1]);
+  if (fx === 'cam' && !S.brown) return say('沒有相機，什麼也拍不到。衛星一切正常，卻沒有東西可以帶回家。', 'No camera: everything works, and there is nothing to bring home.');
   if (S.brown) return say('安全模式中，相機無法開機。', 'Safe mode: the camera stays off.');
   if (ph.dTW > 400) return say(`不在台灣上空，星下點距台灣約 ${Math.round(ph.dTW).toLocaleString()} km。按「到台灣上空」快轉。`, 'Not over Taiwan — press To Taiwan.');
   if (!ph.day) return say('衛星在台灣上空，但台灣現在是晚上，拍出來一片黑。', 'Over Taiwan, but it is night there.');
+  if (fx === 'adcs') return say('位置對了，但衛星一直在亂轉，鏡頭沒有對著地面，拍到的是一片漆黑的太空。', 'Right place, but the satellite is tumbling — the lens points at black space.');
   S.photos.push({ sent: 0, done: false }); S.done[2] = 1; say('拍到了！照片先存在 XIAO 的 microSD。接著按「到地面站」，等中壢看得到衛星再下傳。', 'Got it, saved to the XIAO’s microSD. Now press To station and downlink when Zhongli can see you.'); renderOrb(); };
 $('#bTx').onclick = () => { const ph = S.ph;
   if (S.tx) { S.tx = false; say('停止下傳。', 'Downlink stopped.'); return renderOrb(); }
+  if (fx === 'sw') return say(GROUNDED[0], GROUNDED[1]); if (fx === 'obc') return say(NOOBC[0], NOOBC[1]);
+  if (fx === 'ant') return say('天線沒有展開，訊號出不去，地面站什麼都收不到。', 'The antenna never opened: nothing reaches the ground.');
   if (S.fa < 1) return say('天線還收著，無法通訊。', 'The antenna is still stowed.');
   if (S.brown) return say('安全模式中，LoRa 關閉。', 'Safe mode: the radio is off.');
   if (ph.elev < 10) return say(`地面站看不到衛星：仰角 ${ph.elev.toFixed(0)}°，要大於 10°。按「到地面站」快轉。`, 'The station cannot see the satellite — press To station.');
   if (!S.photos.some(x => !x.done)) return say('沒有待傳的照片，先去拍一張。', 'Nothing to send — take a picture first.');
   S.tx = true; if (!S.run) setRun(true); say('LoRa 下傳中：照片切成小封包、逐包編號送出。', 'Downlinking over LoRa, packet by numbered packet.'); renderOrb(); };
-function ff(cond, zh, en) { const t0 = S.t; let i = 0; while (cond(S.ph) && i++ < 2000) step(10);
+function ff(cond, zh, en) { if (fx === 'sw') return say(GROUNDED[0], GROUNDED[1]); const t0 = S.t; let i = 0; while (cond(S.ph) && i++ < 2000) step(10);
   for (let j = 0; j < 40000; j++) if (cond(step(10))) { setRun(false); say(`快轉 ${dur(S.t - t0)}：${zh}（已暫停）`, en); S.dirty = 1; return renderOrb(); }
   say('4 天內找不到符合的時機。', 'No match within four days.'); }
 $('#ffTw').onclick = () => ff(p => p.dTW < 380 && p.day, '正在白天的台灣上空，可以拍照。', 'Over Taiwan in daylight — shoot.');
 $('#ffSt').onclick = () => ff(p => p.elev > 12, '中壢地面站看得到衛星了，可以下傳。', 'Zhongli has you in view — downlink.');
 $('#oseg').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; orbit = b.dataset.o; document.querySelectorAll('#oseg [data-o]').forEach(x => x.setAttribute('aria-pressed', x === b)); launch(); });
 
+
+
+/* ---------- 拔掉看看：少一個系統再飛一次 ---------- */
+const FX = {
+  sp: ['太陽能板', 'solar panels', 'p', '這次少了太陽能板：把時間開到 ×300，看電池一路往下掉，用完以後會怎樣。'],
+  bat: ['電池', 'battery', 'p', '這次少了電池：看衛星飛進地球影子（電量圖的灰底）的那一刻。'],
+  obc: ['主控', 'computer', 'b', '這次少了主控：按「拍照」或「下傳」試試看。'],
+  adcs: ['姿態控制', 'attitude control', 'a', '這次少了姿態控制：按「到台灣上空」，再按「拍照」。'],
+  cam: ['相機', 'camera', 'y', '這次少了相機：按「到台灣上空」，再按「拍照」。'],
+  ant: ['天線展開', 'antenna release', 'c', '這次燒斷線失效，天線不會展開：按「到地面站」，再按「下傳」。'],
+  sw: ['分離開關', 'deployment switches', 's', '這次少了分離開關：看看發射商怎麼說。'],
+};
+const SUBFX = { p: 'bat', b: 'obc', a: 'adcs', c: 'ant', y: 'cam', s: 'sw' };
+const GROUNDED = ['發射商檢查時發現沒有分離開關，拒絕讓衛星上火箭。任務在地面就結束了。', 'No deployment switches: the launch provider refuses the satellite. The mission ends on the ground.'];
+const NOOBC = ['沒有回應。少了主控，沒有人聽指令，也沒有人指揮其他系統。', 'No response. Without the computer nobody hears the command or runs the other systems.'];
+function setFx(f) { fx = f && FX[f] ? f : null; renderFx(); launch(); }
+function renderFx() {
+  $('#fx').innerHTML = `<button type="button" data-fx="" aria-pressed="${!fx}">全部裝好</button>` + Object.entries(FX).map(([k, v]) => `<button type="button" data-fx="${k}" aria-pressed="${fx === k}">${v[0]}</button>`).join('');
+  $('#fxMsg').innerHTML = fx ? `${esc(FX[fx][3])}${miniBtn([FX[fx][2]])}` : '選一個拿掉，衛星會重新發射。看少了它，任務卡在哪一步。<br>Take one away and it relaunches without it — see where the mission stops.';
+}
+$('#fx').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (b) setFx(b.dataset.fx); });
+renderFx();
 
 /* ---------- 天空：真實衛星 ---------- */
 const SKY = { loaded: false, loading: false, sats: [], sel: 0, rate: 1, off: 0, passes: [], passFor: -1, passAt: 0, upAt: 0, trackAt: 0, updated: '', err: '' };
@@ -1823,7 +1862,7 @@ function renderStory() {
   $('#sysmap').innerHTML = sysSVG(new Set(sub ? [ssub] : st.subs));
   $('#yhB').textContent = sub ? '它負責什麼 · WHAT IT DOES' : si ? '發生什麼事 · WHAT HAPPENS' : '任務 · THE MISSION';
   $('#yh').innerHTML = `${esc(sub ? sub.what : st.t)}<span class="e">${esc(sub ? sub.e : st.e)}</span>`;
-  $('#ywB').hidden = !sub && !st.w; $('#yw').textContent = sub ? sub.without : st.w || '';
+  $('#ywB').hidden = !sub && !st.w; { const f = sub ? SUBFX[ssub] : st.fx; $('#yw').innerHTML = esc(sub ? sub.without : st.w || '') + (f ? `<span class="gos" style="margin-top:8px"><button type="button" class="btn go" data-fx="${f}">到軌道試試：少了${FX[f][0]} Try it →</button></span>` : ''); }
   const chips = ids.map(id => TOUR[PIDX[id]]).map(p => `<button type="button" class="btn go" data-part="${p.id}">${esc(p.zh)} →</button>`).join('');
   const stops = sub ? STORY.map((x, i) => [x, i]).filter(([x]) => x.subs.includes(ssub)).map(([x, i]) => `<button type="button" class="btn go" data-s="${i}">第 ${i} 站 ${esc(x.zh)} →</button>`).join('') : '';
   $('#ypB').hidden = !ids.length; $('#ypT').textContent = sub ? '它的零件，以及它在旅程的哪幾站 · PARTS AND STOPS' : '這一站用到的零件 · PARTS AT THIS STOP'; $('#yp').innerHTML = chips + stops;
@@ -1836,6 +1875,7 @@ function renderStory() {
   if (/^#part-/.test(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
 $('#pStory').addEventListener('click', e => {
+  const f = e.target.closest('[data-fx]'); if (f) return setFx(f.dataset.fx);
   const p = e.target.closest('[data-part]'); if (p) return openPart(p.dataset.part);
   const s = e.target.closest('[data-s]'); if (s) return openStory(+s.dataset.s);
   const g = e.target.closest('[data-sub]'); if (g) { ssub = ssub === g.dataset.sub ? null : g.dataset.sub; renderStory(); }
@@ -1911,7 +1951,7 @@ function setView(v) {
   stage.classList.toggle('space', v !== 'asm'); $('#pAsm').hidden = v !== 'asm' || pmode || smode; $('#pPart').hidden = v !== 'asm' || !pmode || smode; $('#pStory').hidden = v !== 'asm' || !smode; if (v !== 'asm') setLabels(false); $('#pOrb').hidden = v !== 'orb'; $('#pSky').hidden = v !== 'sky';
   $('#prev').hidden = $('#dots').hidden = v !== 'asm'; $('#xray').hidden = $('#exp').hidden = $('#spread').hidden = true; $('#follow').hidden = v !== 'orb'; $('#modeSeg').hidden = v !== 'asm';
   $('#lSt').hidden = $('#lSat').hidden = v === 'asm';
-  for (const o of [satO, ring, dot, gtLine]) if (o) o.visible = v === 'orb';
+  for (const o of [satO, ring, dot, gtLine]) if (o) o.visible = v === 'orb' && fx !== 'sw';
   for (const o of [skyPts, trkLine]) if (o) o.visible = v === 'sky';
   selPt.visible = v === 'sky' && SKY.loaded; visL.visible = false;
   if (v === 'orb') { sunL.position.set(10, 0, 0); sunM.position.set(70, 0, 0); $('#lSat').textContent = 'FS-1 ×50'; }
@@ -1966,7 +2006,7 @@ function loop(now) {
     dotG.attributes.position.setXYZ(0, ph.p.x, ph.p.y, ph.p.z); dotG.attributes.position.needsUpdate = true;
     visL.visible = ph.elev > 0; if (visL.visible) { visGeo.attributes.position.setXYZ(0, ph.g.x, ph.g.y, ph.g.z); visGeo.attributes.position.setXYZ(1, ph.p.x, ph.p.y, ph.p.z); visGeo.attributes.position.needsUpdate = true; visMat.color.set(ph.elev > 10 ? (S.tx ? 0xff7a45 : 0x7fff9a) : 0x55607a); }
     if (S.follow) { cam.position.add(ph.p.clone().sub(prev)); ctl.target.copy(ph.p); }
-    const gw = ph.g.clone().multiplyScalar(1.03); place($('#lSt'), gw, gw.clone().sub(cam.position).dot(gw) < 0); place($('#lSat'), ph.p, !occluded(ph.p));
+    const gw = ph.g.clone().multiplyScalar(1.03); place($('#lSt'), gw, gw.clone().sub(cam.position).dot(gw) < 0); place($('#lSat'), ph.p, fx !== 'sw' && !occluded(ph.p));
     if (now - ui > 150) { ui = now; renderOrb(); $('#capt').textContent = S.msg ? S.msg[0] : ''; }
     if (S.dirty) { S.dirty = 0; chart(); }
   }
