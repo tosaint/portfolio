@@ -47,6 +47,10 @@ projects/chip-odyssey/  work page: 造山者 觀影評量 A Chip Odyssey, a 22-q
                        造山者—世紀的賭注. Each answer reveals a die on a line-drawn wafer; 60 or more unlocks a canvas
                        certificate (dark or paper version, dated by solar term and moon phase as in Sky Lantern).
                        Progress is kept in the viewer's browser only. papers/ holds the printable quiz and answer key
+projects/compose/       work page: 一音一課 One Note at a Time, learning to compose by ear one level at a time. A browser piano
+                       writes numbered notation (簡譜), the notation is drawn as an SVG staff and played with Tone.js
+                       (Salamander piano samples, synth fallback). Level 1 is the pentatonic scale; later levels are listed
+                       as Soon. Scores stay in the viewer's browser; share links carry the notation in the URL hash
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
 ```
