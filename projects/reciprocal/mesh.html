@@ -118,17 +118,23 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </fieldset>
   <fieldset>
     <legend>形</legend>
-    <div class="seg" id="layout" role="group" aria-label="柱的排列"><button data-l="rows">雙排</button><button data-l="ring">環狀</button></div>
+    <div class="seg" id="layout" role="group" aria-label="柱的排列"><button data-l="rows">雙排</button><button data-l="ring">環狀</button><button data-l="umb">單柱傘</button></div>
     <div class="seg" id="nfSeg" role="group" aria-label="柱數" style="margin-top:6px"></div>
     <div class="seg" id="symSeg" role="group" aria-label="對稱" style="margin-top:6px"></div>
     <p class="note" id="symNote"></p>
-    <div class="row" id="Rrow"><label for="R">柱圈半徑</label><input type="range" id="R" min="60" max="145" step="1"><output id="R_o"></output></div>
+    <div class="row" id="Rrow"><label for="R" id="Rlab">柱圈半徑</label><input type="range" id="R" min="60" max="145" step="1"><output id="R_o"></output></div>
     <div class="row" id="Wrow"><label for="W">柱距（寬）</label><input type="range" id="W" min="120" max="400" step="5"><output id="W_o"></output></div>
     <div class="row" id="Lrow"><label for="L">柱距（深）</label><input type="range" id="L" min="100" max="280" step="5"><output id="L_o"></output></div>
-    <div class="row"><label for="crown">拱頂高</label><input type="range" id="crown" min="40" max="220" step="1"><output id="crown_o"></output></div>
+    <div class="row"><label for="crown" id="crownLab">拱頂高</label><input type="range" id="crown" min="40" max="220" step="1"><output id="crown_o"></output></div>
     <div class="row"><label for="liftL" id="liftLlab">寬邊拱</label><input type="range" id="liftL" min="0" max="180" step="1"><output id="liftL_o"></output></div>
     <div class="row" id="liftSrow"><label for="liftS">深邊拱</label><input type="range" id="liftS" min="0" max="180" step="1"><output id="liftS_o"></output></div>
-    <div class="row"><label for="footH">柱高</label><input type="range" id="footH" min="0" max="80" step="1"><output id="footH_o"></output></div>
+    <div class="row"><label for="footH">柱高</label><input type="range" id="footH" min="0" max="120" step="1"><output id="footH_o"></output></div>
+    <div id="umbBox">
+      <div class="row"><label for="petals">花瓣數</label><input type="range" id="petals" min="0" max="6" step="1"><output id="petals_o"></output></div>
+      <div class="row"><label for="lobe">花瓣外伸</label><input type="range" id="lobe" min="0" max="0.6" step="0.05"><output id="lobe_o"></output></div>
+      <div class="row"><label for="domeExp">外張曲度</label><input type="range" id="domeExp" min="1.2" max="4" step="0.1"><output id="domeExp_o"></output></div>
+      <p class="note">單柱傘：一根柱子在中央，傘面往外往上張開，和「互鎖傘」對照。竹籤靠夾子拉得住，所以可以做成一片一片高低起伏的花瓣。這裡只算接不接得上，沒有算懸挑的受力。</p>
+    </div>
   </fieldset>
   <fieldset>
     <legend>收束</legend>
@@ -292,7 +298,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $ = id => document.getElementById(id);
 const MATS = [{ name: '竹籤', d: 2, L: 64 }, { name: '烤肉串', d: 3, L: 180 }, { name: '竹筷', d: 5, L: 195 }];
 const rect = (W, L, h) => [[-W / 2, -L / 2, h], [W / 2, -L / 2, h], [-W / 2, L / 2, h], [W / 2, L / 2, h]];
-const DEF = { support: 'ground', pyr: 'pyr', pf: 'grad', pd: 'A', ps: 'out', ph: 10, plv: 4, pwl: 140, pwd: 30, pflip: false, laz: 135, lel: 32, shadow: true, layout: 'rows', nf: 4, sym: 'xz', Rr: 130, feet: MC.layoutFeet('rows', 4, 300, 230, 130, 0), crown: 130, liftL: 75, liftS: 60, edgeShape: 0.8, pinch: 0.6, gatherH: 50, ringR: 14,
+const DEF = { support: 'ground', pyr: 'pyr', pf: 'grad', pd: 'A', ps: 'out', ph: 10, plv: 4, pwl: 140, pwd: 30, pflip: false, laz: 135, lel: 32, shadow: true, layout: 'rows', umb: false, petals: 0, lobe: 0, domeExp: 2.2, nf: 4, sym: 'xz', Rr: 130, feet: MC.layoutFeet('rows', 4, 300, 230, 130, 0), crown: 130, liftL: 75, liftS: 60, edgeShape: 0.8, pinch: 0.6, gatherH: 50, ringR: 14,
   mat: 0, edge: 42, jitter: 0.3, phi: 10, custom: 0, emax: 4, tmode: 'auto', ntypes: 12, clipL: 8, board: 'A3', slen: 64, jtype: 'clip', nshape: 'ring', ngrow: 0, nthick: 0, ngrad: 'none', nflip: false, cap: true, tol: 0.2, wall: 1.2, overhang: 5, seed: 7, pull: 0.02,
   gmode: 'A', gstyle: 'hole', gc: 0.6, gw: 0.6, gflip: false, ov: {},
   sd: false, sdN: SD.doy(new Date()), sdT: 720, sdNorth: 0, sdFace: -1, sdLines: true, sdSee: true, sdMode: 'spot', sdPitch: 11, sdW: 0.8, sdTube: 12, sdHalf: false, sdBar: 2 };
@@ -301,7 +307,7 @@ try { const s = JSON.parse(localStorage.getItem('rf-pav9') || 'null'); if (s && 
 const SDHELP = $('sdHelp').textContent, sdOn = () => P.sd && P.support !== 'wall';
 const D = () => MATS[P.mat].d, maxEdge = () => P.slen - 2 * P.overhang - 6;
 const KS = { A3: 1, A4: 297 / 420, A5: 0.5 }, K = () => KS[P.board] || 1, HK = () => 0.4 + 0.6 * K();
-const SCALED = { R: [60, 145], W: [120, 400], L: [100, 280], crown: [40, 220], liftL: [0, 180], liftS: [0, 180], footH: [0, 80], gatherH: [10, 150], ringR: [4, 40] };
+const SCALED = { R: [60, 145], W: [120, 400], L: [100, 280], crown: [40, 220], liftL: [0, 180], liftS: [0, 180], footH: [0, 120], gatherH: [10, 150], ringR: [4, 40] };
 const nps = () => P.feet.length / 2;
 const W = () => P.layout === 'ring' ? 0 : (P.feet[nps() - 1][0] - P.feet[0][0] + P.feet[2 * nps() - 1][0] - P.feet[nps()][0]) / 2;
 const Ld = () => P.layout === 'ring' ? 0 : (P.feet[nps()][1] - P.feet[0][1] + P.feet[2 * nps() - 1][1] - P.feet[nps() - 1][1]) / 2;
@@ -319,7 +325,7 @@ addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLower
 
 // ---------- 控制項 ----------
 const mm = (f = 0) => v => `${(+v).toFixed(f)} mm`, num = f => v => (+v).toFixed(f);
-const FIELDS = { R: [mm(), 1], W: [mm(), 1], L: [mm(), 1], crown: [mm(), 1], liftL: [mm(), 1], liftS: [mm(), 1], footH: [mm(), 1], pinch: [num(2), 1], gatherH: [mm(), 1], ringR: [mm(), 1], edgeShape: [num(2), 1],
+const FIELDS = { petals: [v => +v ? v + ' 瓣' : '圓形', 1], lobe: [v => Math.round(v * 100) + '%', 1], domeExp: [num(1), 1], R: [mm(), 1], W: [mm(), 1], L: [mm(), 1], crown: [mm(), 1], liftL: [mm(), 1], liftS: [mm(), 1], footH: [mm(), 1], pinch: [num(2), 1], gatherH: [mm(), 1], ringR: [mm(), 1], edgeShape: [num(2), 1],
   ph: [mm(1), 0], plv: [v => v + ' 級', 0], pwl: [mm(), 0], pwd: [v => v + '°', 0], laz: [v => v + '°', 2], lel: [v => v + '°', 2],
   edge: [mm(), 1], jitter: [num(2), 1], phi: [v => v + '°', 1], emax: [mm(1), 1], ntypes: [v => v + ' 種', 0], gc: [num(2), 3], gw: [num(2), 3], tol: [mm(2), 0], wall: [mm(1), 0], clipL: [mm(1), 0], slen: [mm(), 1], sdN: [v => { const [m, d] = SD.dateOf(v), t = SD.termOf(+v); return `${m}/${d}` + (t ? ' ' + t : ''); }, 4], sdT: [v => SD.hhmm(v), 4], sdNorth: [v => v + '°', 4], sdPitch: [mm(1), 4], sdW: [mm(1), 4], sdBar: [mm(1), 4], sdTube: [mm(), 4], ngrow: [v => '+' + (+v).toFixed(1) + ' mm', 0], nthick: [v => '+' + (+v).toFixed(1) + ' mm', 0] };
 const getF = k => k === 'R' ? P.Rr : k === 'W' ? W() : k === 'L' ? Ld() : k === 'footH' ? P.feet[0][2] : P[k];
@@ -357,10 +363,11 @@ function syncInputs() {
   $('sdHelp').textContent = P.support === 'wall' ? '日晷只用在「地面」支承：光點要投在水平的底板上。' : SDHELP;
   ['laz', 'lel'].forEach(k => $(k).disabled = sdOn()); $('lightNote').style.display = sdOn() ? '' : 'none'; $('sdAuto').setAttribute('aria-pressed', P.sdFace < 0); document.querySelectorAll('#sdModeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sm === P.sdMode)); const dgm = P.sdMode === 'digit'; $('sdDigitBox').style.display = dgm ? '' : 'none'; $('sdPick').parentNode.style.display = dgm ? 'none' : ''; $('sdLines').parentNode.style.display = dgm ? 'none' : ''; if (window.syncOv) syncOv();
   $('footH').previousElementSibling.textContent = wall ? '離牆' : '柱高';
-  const ring = P.layout === 'ring';
+  const ring = P.layout === 'ring', umb = ring && !!P.umb;
+  $('umbBox').style.display = umb ? '' : 'none'; $('nfSeg').style.display = $('symSeg').style.display = umb ? 'none' : ''; $('Rlab').textContent = umb ? '傘半徑' : '柱圈半徑'; $('crownLab').textContent = umb ? '傘緣高' : '拱頂高';
   ['Rrow'].forEach(id => $(id).style.display = ring ? '' : 'none'); ['Wrow', 'Lrow', 'liftSrow'].forEach(id => $(id).style.display = ring ? 'none' : '');
-  $('liftLlab').textContent = ring ? '邊拱' : '寬邊拱';
-  document.querySelectorAll('#layout button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === P.layout));
+  $('liftLlab').textContent = umb ? '花瓣起伏' : ring ? '邊拱' : '寬邊拱';
+  document.querySelectorAll('#layout button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (umb ? 'umb' : P.layout)));
   const counts = ring ? [3, 4, 5, 6, 8] : [4, 6, 8];
   $('nfSeg').innerHTML = counts.map(n => `<button data-n="${n}" aria-pressed="${n === P.nf}">${ring ? n + ' 柱' : '2×' + n / 2}</button>`).join('');
   const syms = ring ? [['none', '自由'], ['rot', '旋轉對稱'], ['x', '左右']] : [['none', '自由'], ['x', '左右'], ['z', '前後'], ['xz', '雙向']];
@@ -378,7 +385,7 @@ $('gflip').addEventListener('change', e => { snap(); P.gflip = e.target.checked;
 document.querySelectorAll('#jmode button').forEach(b => b.addEventListener('click', () => { snap(); P.custom = +b.dataset.m; syncInputs(); rebuild(); }));
 document.querySelectorAll('#gmode button').forEach(b => b.addEventListener('click', () => { snap(); P.gmode = b.dataset.g; syncInputs(); remodel(); }));
 document.querySelectorAll('#gstyle button').forEach(b => b.addEventListener('click', () => { snap(); P.gstyle = b.dataset.s; syncInputs(); remodel(); }));
-$('layout').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P.layout = b.dataset.l; P.nf = P.layout === 'ring' ? 6 : 4; P.sym = P.layout === 'ring' ? 'rot' : 'xz'; relayout(); P.ov = {}; syncInputs(); rebuild(); });
+$('layout').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P.umb = b.dataset.l === 'umb'; P.layout = P.umb ? 'ring' : b.dataset.l; P.nf = P.umb ? 1 : P.layout === 'ring' ? 6 : 4; P.sym = P.umb ? 'none' : P.layout === 'ring' ? 'rot' : 'xz'; relayout(); if (P.umb) { const k = K(); P.feet[0][2] = 70 * k; P.Rr = 110 * k; P.crown = 150 * k; P.liftL = 0; P.gatherH = 30 * k; P.sd = false; } P.ov = {}; syncInputs(); rebuild(); });
 $('nfSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); const wl = curWL(); P.nf = +b.dataset.n; relayout(...wl); P.ov = {}; syncInputs(); rebuild(); });
 $('symSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P.sym = b.dataset.sym; if (P.sym !== 'none') relayout(...curWL()); syncInputs(); rebuild(); });
 const segH = (id, key, after) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P[key] = Object.values(b.dataset)[0]; syncInputs(); after(); });
@@ -654,7 +661,7 @@ function stats() {
   const holed = PC.filter((pl, pi) => !pyr[pi] && plateRing(pl, faceSolid[S.plates[pi].face]).inner).length;
   const nC = S.K.filter(c => c.kind === 'SP').length, nH = S.seams.reduce((a, s) => a + (s.K.length ? s.nclip : 0), 0);
   S.C.forEach(c => { c.tight = false; }); S.K.forEach(c => { c.tight = false; }); const sp = MC.spacing(S, P.clipL);
-  const inA3 = Math.max(...P.feet.map(f => Math.abs(f[0]))) + P.ringR <= 210 * K() + 0.5 && Math.max(...P.feet.map(f => Math.abs(f[1]))) + P.ringR <= 148.5 * K() + 0.5;
+  const ext = P.umb ? P.Rr * (1 + (P.lobe || 0) / 2) : P.ringR, inA3 = Math.max(...P.feet.map(f => Math.abs(f[0]))) + ext <= 210 * K() + 0.5 && Math.max(...P.feet.map(f => Math.abs(f[1]))) + ext <= 148.5 * K() + 0.5;
   $('kpis').innerHTML = [['竹籤', S.ns + ' 根'], ['板', `${S.np - nPyr} 片` + (nPyr ? `＋錐 ${nPyr}` : '')], ['接頭', ((nodeMode ? NN.length : S.C.length) + nC + nH + CAPS.length) + ' 個'], ['最大接點誤差', mx.toFixed(2) + ' mm'], ['與目標形差', S.dev.toFixed(1) + ' mm'], ['實際高度', ymax.toFixed(0) + ' mm'], [nodeMode ? '節點件' : '接頭種類', done ? (nodeMode ? NN.length + ' 個' : TY.types.length + ' 種') : '計算中']]
     .map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
   if (nodeMode) S.C.forEach(c => { c.tight = false; c.type = -1; });
@@ -1256,6 +1263,8 @@ const PRESETS = [
   { g: '變化', id: 'alt', name: '凸凹交錯', note: '三角錐一個凸、一個凹交錯 → 表面像摺過的紙，光影最碎。', set: { edge: 48, gstyle: 'hard', gc: 0.3, gw: 0.1, ps: 'alt', ph: 18, plv: 3, lel: 25, laz: 60 }, view: [260, 280, 420, 0, 55, 0] },
   { g: '變化', id: 'wall', name: '牆面浮雕', note: '支承改成掛牆，拱高壓低、三角錐做成波浪 → 一片掛在牆上的浮雕。', set: { support: 'wall', crown: 90, liftL: 50, liftS: 40, edge: 48, gstyle: 'hard', gc: 0.25, gw: 0.1, pf: 'wave', ph: 20, pwl: 140, lel: 35, laz: 140 } },
   { g: '變化', id: 'dots', name: '網點漸變', note: '漸變方式改成網點、板改成平板 → 線與面隨機交錯，像樹影。', set: { gstyle: 'dither', gc: 0.5, gw: 1, pyr: 'flat', crown: 150, liftL: 95, liftS: 80, edge: 38 }, view: [300, 250, 470, 0, 70, 0] },
+  { g: '單柱傘', id: 'umb', name: '單柱傘', note: '只有一根柱子在中央，傘面往外往上張開，傘緣沒有支撐。和「互鎖傘」同一個造型，換成竹籤與夾子來做。', set: { umb: true, footH: 70, R: 110, crown: 150, liftL: 0, gatherH: 30, pyr: 'flat', gc: 0.45, gw: 0.3 }, view: [300, 230, 420, 0, 80, 0] },
+  { g: '單柱傘', id: 'petal', name: '四瓣花', note: '傘緣分成四片花瓣：瓣尖伸得遠、翹得高，瓣與瓣之間收進來。這種高低起伏的花瓣，乾式堆疊的互鎖塊做不到。', set: { umb: true, footH: 70, R: 110, crown: 150, liftL: 45, petals: 4, lobe: 0.3, gatherH: 30, pyr: 'flat', gc: 0.45, gw: 0.3 }, view: [300, 230, 420, 0, 80, 0] },
   { g: '變化', id: 'sun', name: '日晷亭', note: '開啟日晷，拱頂壓低、屋面幾乎全是板 → 屋頂越低，刻度越緊湊，冬至中午的光點也還在底板內；板多，光點周圍才夠暗。按「播放一天」看光點沿著今天的橘線走，經過棕色的整點 8 字線就是那個整點。', set: { sd: true, crown: 95, liftL: 50, liftS: 40, gc: 0.3, gw: 0.25, pyr: 'flat', edge: 38 }, view: [260, 420, 360, 0, 20, 0] },
   { g: '變化', id: 'clock', name: '光點時鐘', note: '日晷改成光點拼字：屋頂改成平板，光要穿過的板換成 3D 列印的光格板（顏色代表季節），8 組季節板同時裝著。陽光在地上拼出「10」「10:30」這樣的點陣時間；換日期，字會換一組、換一個位置出現。按「看字」把鏡頭移到字的正上方，按「播放一天」看字一組一組浮現。', set: { sd: true, sdMode: 'digit', sdT: 600, mat: 1, slen: 180, clipL: 11, crown: 110, liftL: 55, liftS: 45, gc: 0.3, gw: 0.25, pyr: 'flat', edge: 110 }, view: [0, 430, 300, 0, 0, 20] },
   { g: '變化', id: 'bold', name: '粗枝大葉', note: '材料換成烤肉串、格子放大，接頭用斗形節點件 → 構件少而粗，每個節點都看得清楚。', set: { mat: 1, slen: 180, edge: 115, clipL: 11, gc: 0.45, jtype: 'node', nshape: 'dou' }, view: [330, 280, 430, 0, 60, 0] }
@@ -1270,6 +1279,7 @@ function applyPreset(id, quiet) {
   const pr = PRESETS.find(p => p.id === id); if (!pr) return;
   if (!quiet) snap();
   P = JSON.parse(JSON.stringify(DEF)); const st = pr.set;
+  if (st.umb) { P.umb = true; st.layout = 'ring'; st.nf = 1; st.sym = 'none'; }
   if (st.layout) { P.layout = st.layout; P.nf = st.nf || (st.layout === 'ring' ? 6 : 4); P.sym = st.sym || (st.layout === 'ring' ? 'rot' : 'xz'); relayout(); }
   for (const k in st) { if (['layout', 'nf', 'sym', 'board', 'feetH'].includes(k)) continue; if (k in BASEV) setF(k, st[k]); else P[k] = st[k]; }
   if (st.feetH) P.feet.forEach((f, i) => { f[2] = st.feetH[i % st.feetH.length] || 0; });

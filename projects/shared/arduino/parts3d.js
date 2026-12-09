@@ -386,9 +386,17 @@ function buildUno() {
 /* ---------- breadboard ---------- */
 function buildBreadboard() {
   const g = new THREE.Group(); g.name = 'bb';
-  const body = box(BB.w, BB.h, BB.d, M.bbSide, BB.cx, BB.h / 2, BB.cz, g);
-  void body;
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(BB.w, BB.d), new THREE.MeshStandardMaterial({ map: breadboardTexture(), roughness: .82 }));
+  const bodyM = M.bbSide.clone();
+  const body = box(BB.w, BB.h, BB.d, bodyM, BB.cx, BB.h / 2, BB.cz, g);
+  const topM = new THREE.MeshStandardMaterial({ map: breadboardTexture(), roughness: .82 });
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(BB.w, BB.d), topM);
+  // the metal clips under the holes: one per half-column, one along each rail (shown by S.bbXray)
+  const strips = new THREE.Group(); strips.visible = false; g.add(strips);
+  const stripM = new THREE.MeshStandardMaterial({ color: 0x8d939b, metalness: .7, roughness: .35 });
+  const bar = (x1, x2, z1, z2, key) => { const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x2 - x1) + 1.6, 1.4, Math.abs(z2 - z1) + 1.6), stripM); m.position.set((x1 + x2) / 2, BB.h - 1.6, (z1 + z2) / 2); m.userData.key = key; strips.add(m); };
+  for (let c = 1; c <= 30; c++) { bar(colX(c), colX(c), rowZ('a'), rowZ('e'), 'S:T' + c); bar(colX(c), colX(c), rowZ('f'), rowZ('j'), 'S:B' + c); }
+  for (const k in RAILZ) bar(colX(1), colX(30), BB.cz + RAILZ[k], BB.cz + RAILZ[k], 'R:' + k);
+  g.userData.xr = { body, bodyM, topM, strips, stripM, hiM: new THREE.MeshStandardMaterial({ color: 0xe0442c, emissive: 0xe0442c, emissiveIntensity: 1.2, metalness: .1, roughness: .5 }) };
   top.rotation.x = -Math.PI / 2; top.position.set(BB.cx, BB.h + .02, BB.cz); top.receiveShadow = true; g.add(top);
   const tr = box(colX(30) - colX(1) + 4, .6, 2.4, new THREE.MeshStandardMaterial({ color: 0xd3cfc4, roughness: .9 }), BB.cx, BB.h - .25, BB.cz, g); tr.castShadow = false;
   return g;
@@ -1078,6 +1086,19 @@ function envMap(r) {
   return pm.fromScene(env, .02).texture;
 }
 /* parts only, for a page that has its own renderer and scene: Scene3D.kit().build.mot({ … }) */
+/* breadboard x-ray: see the metal clips through the plastic; bbHighlight(key) lights the clip of one hole's group */
+S.bbXray = function (on) {
+  const x = S.bb && S.bb.userData.xr; if (!x || x.on === !!on) return; x.on = !!on;
+  if (!x.hiM.userData.lin) { x.hiM.userData.lin = true; x.hiM.color.convertSRGBToLinear(); x.hiM.emissive.convertSRGBToLinear(); }
+  x.topM.transparent = !!on; x.topM.opacity = on ? .25 : 1; x.topM.depthWrite = !on; x.topM.needsUpdate = true;
+  x.body.visible = !on;                   // the plastic block goes; the printed top stays as a faint sheet over the clips
+  x.strips.visible = !!on;
+  if (!on) S.bbHighlight(null);
+};
+S.bbHighlight = function (key) {
+  const x = S.bb && S.bb.userData.xr; if (!x) return;
+  x.strips.children.forEach(m => { m.material = m.userData.key === key ? x.hiM : x.stripM; });
+};
 S.ttCase = function (solid) {          // TT motors: opaque yellow case, or see-through to the gears
   const m = ttParts().mat.shell; m.transparent = !solid; m.opacity = solid ? 1 : .26; m.depthWrite = !!solid; m.needsUpdate = true;
 };

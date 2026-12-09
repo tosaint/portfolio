@@ -35,11 +35,18 @@ function stateAt(l, s) {
       (x.add || []).forEach(id => { if (!ids.includes(id)) ids.push(id); });      // an introduction may already have put a part on the desk
       (x.remove || []).forEach(id => { const i = ids.indexOf(id); if (i >= 0) ids.splice(i, 1); });
       if (x.usb) st.usb = true;
+      if (x.usbOff) st.usb = false;
       if (x.gate) st.gate = true;
       if (x.enaOff) st.enaOff = true;
       if (i === l && x.car) st.car = true;
       if (i === l && x.variant) st.variant = x.variant;
     }
+  }
+  // 2-0 的錯誤示範：把正確接法裡的零件換掉
+  const cur = LESSONS[l].steps[s];
+  if (cur && cur.faults && typeof BB_FAULTS !== 'undefined') {
+    const sw = BB_FAULTS[bbFault].swap;
+    for (const from in sw) { const i = ids.indexOf(from); if (i < 0) continue; if (sw[from]) ids[i] = sw[from]; else ids.splice(i, 1); }
   }
   st.ids = ids; return st;
 }
@@ -149,6 +156,8 @@ function stepMarks() {
       list.push({ p: V(hp.x, hp.y + (hp.kind === 'uno' ? 2 : 1), hp.z), text: t, u: hp.kind === 'uno' });
     }
     if (st.strips) stripHints(list);
+    if (st.faults) { const f = BB_FAULTS[bbFault]; for (const h of f.mk) { const hp = holePos(h); if (!hp) continue; S3.marker(V(hp.x, hp.y, hp.z), bbFault === 'ok' ? 0x2f9a5b : 0xc8452e); list.push({ p: V(hp.x, hp.y + 1, hp.z), text: f.lab[h] || holeName(h), u: bbFault !== 'ok' }); } }
+    if (st.pick && pickKey) { for (const h of ALL_HOLES) { const hp = holePos(h); if (hp.key === pickKey) S3.marker(V(hp.x, hp.y, hp.z), 0x2d6fd6); } const hp = holePos(pickHole); list.push({ p: V(hp.x, hp.y + 1, hp.z), text: pickHole.length > 4 ? holeName(pickHole) : pickHole, u: true }); }
   }
   setLabels(list);
 }
@@ -339,6 +348,10 @@ function go(l, s, animate) {
   sync(animate);
   renderBuild();
   const st = LESSONS[L].steps[SI];
+  if (!st.pick) { pickKey = null; pickHole = null; }
+  S3.bbXray(mode === 'build' && !CH && !BR && !!st.xray); if (st.xray && pickKey) S3.bbHighlight(pickKey);
+  liveGlow(mode === 'build' && !CH && !BR && !!st.live);
+  if (st.faults) document.querySelectorAll('#stepList .stp.on .swg[data-wg="bbfaults"]').forEach(el => WIDGETS.bbfaults(el));
   if (mode === 'build') {
     stepMarks();
     const cm = BR ? LESSONS[L].steps[LESSONS[L].steps.length - 1].cam : st.cam;
@@ -506,6 +519,68 @@ function renderHBLive(d) {
   const [ln2, src2] = hbLn;
   $('#hbLive').innerHTML = hbSvg(s) + `<p class="hbln">${ln2 ? `第 ${ln2} 行 <code>${esc(src2)}</code>` : ''}<small>ENA ${s.ena === 1 ? 'HIGH' : s.ena > 0 ? 'PWM ' + Math.round(s.ena * 255) : 'LOW'} · IN1 ${s.in1 ? 'HIGH' : 'LOW'} · IN2 ${s.in2 ? 'HIGH' : 'LOW'}${d.ref ? '' : ' · 沒有共地 no common ground'}</small></p>` + hbText(s);
 }
+
+/* ---------- 2-0：點孔看哪些相通、電路接好就亮、錯誤示範 ---------- */
+const ALL_HOLES = [];
+for (const r of 'abcdefghij') for (let c = 1; c <= 30; c++) ALL_HOLES.push(r + c);
+for (const k of ['T+', 'T-', 'B+', 'B-']) for (let c = 1; c <= 30; c++) if (!RAIL_SKIP.has(c)) ALL_HOLES.push(k + c);
+let pickKey = null, pickHole = null, glowOn = false;
+function pickText() {
+  if (!pickHole) return '<p>在畫面上點麵包板的任何一個孔。<small>Tap any hole on the breadboard.</small></p>';
+  const same = ALL_HOLES.filter(h => holePos(h).key === pickKey);
+  if (/^[TB][+-]/.test(pickHole)) return `<p><strong>${esc(holeName(pickHole))}</strong>：這一整排 ${same.length} 個孔都相通。<small>The whole rail, ${same.length} holes, is joined.</small></p>`;
+  const col = pickHole.slice(1), half = 'abcde'.includes(pickHole[0]) ? 'a～e' : 'f～j';
+  return `<p><strong>${esc(pickHole)}</strong>：和 ${same.map(esc).join('、')} 相通（第 ${col} 欄的 ${half}）。<small>${esc(pickHole)} is joined to ${same.join(', ')}.</small></p>`;
+}
+function doPick(e) {
+  const st = LESSONS[L].steps[SI]; if (mode !== 'build' || CH || BR || !st.pick) return;
+  const rc = S3.ray(e), p = new THREE.Vector3();
+  if (!rc.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), -BB.h), p)) return;
+  let best = null, bd = 1.5;
+  for (const h of ALL_HOLES) { const hp = holePos(h), d = Math.hypot(hp.x - p.x, hp.z - p.z); if (d < bd) { bd = d; best = h; } }
+  if (!best) return;
+  pickHole = best; pickKey = holePos(best).key;
+  if (st.xray) S3.bbHighlight(pickKey);
+  stepMarks();
+  document.querySelectorAll('#stepList .stp.on .swg[data-wg="bbpick"]').forEach(el => { el.innerHTML = pickText(); });
+}
+{ let down = null; const cv = $('#cv');
+  cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+  cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) doPick(e); down = null; }); }
+/* in the build view a step marked live shows what the circuit does without running a sketch (5V straight to the parts) */
+function liveGlow(on) {
+  if (!on) { if (glowOn) { renderOutputs({}); glowOn = false; } return; }
+  const hw = new Circuit.HW(makeCircuit(), { usb: stateAt(L, SI).usb });
+  const out = hw.outputs(0); renderOutputs(out); glowOn = true;
+  return out;
+}
+WIDGETS.bbpick = el => { el.innerHTML = pickText(); };
+WIDGETS.loop20 = el => {
+  el.innerHTML = `<svg viewBox="0 0 330 200" role="img" aria-label="LED 電路圖">
+    <rect x="40" y="30" width="250" height="140" class="bx" style="fill:none"/>
+    <g class="live"><line x1="40" y1="30" x2="110" y2="30"/></g>
+    <path d="M110 30 l6 -8 l12 16 l12 -16 l12 16 l12 -16 l12 16 l6 -8" class="ar" style="fill:none"/>
+    <line x1="182" y1="30" x2="290" y2="30"/>
+    <path d="M290 88 l-18 0 m18 0 l18 0 M290 88 l-12 -18 l24 0 z" style="fill:var(--accent);stroke:var(--accent)"/>
+    <line x1="278" y1="104" x2="302" y2="104" style="stroke:var(--accent)"/>
+    <text x="40" y="22" class="s">5V（e20）</text><text x="146" y="16" text-anchor="middle" class="s">電阻 220Ω（c20→c16）</text>
+    <text x="300" y="70" text-anchor="end" class="s">長腳 ＋ b16</text><text x="300" y="122" text-anchor="end" class="s">短腳 － b15</text>
+    <text x="40" y="190" class="s">GND（a15 → UNO GND）</text>
+    <path d="M200 30 l10 -5 l0 10 z M290 140 l-5 10 l10 0 z M150 170 l-10 -5 l0 10 z M40 100 l-5 -10 l10 0 z" style="fill:var(--accent);stroke:none"/>
+  </svg><p>箭頭是電流的方向：從 5V 出發，繞一圈回到 GND。<small>Arrows show the current: out of 5V, round the loop, back to GND.</small></p>`;
+};
+WIDGETS.bbfaults = el => {
+  const draw = () => {
+    const here = el.closest('.stp') && el.closest('.stp').classList.contains('on') && mode === 'build';
+    const f = BB_FAULTS[bbFault], out = here && glowOn ? liveGlow(true) : null, led = out && Object.entries(out).find(([id]) => /^l20/.test(id));
+    const lit = !!(led && led[1].on);
+    el.innerHTML = `<div class="two" style="grid-template-columns:1fr 1fr">${Object.entries(BB_FAULTS).map(([k, x]) => `<button type="button" class="btn${k === bbFault ? ' pri' : ''}" data-bf="${k}">${esc(x.t[0])}</button>`).join('')}</div>
+      ${!out ? '<p>捲到這一步，再點上面的按鈕。<small>Scroll to this step, then tap a button.</small></p>' : `<p class="res${lit && !f.hot ? '' : ' no'}" style="padding:8px 10px;margin-top:10px"><strong>${f.hot ? '⚠ 亮，但會燒掉' : lit ? '✓ LED 亮' : '✗ LED 不亮'}</strong><small>${f.hot ? 'Lit, but it will burn out' : lit ? 'The LED lights' : 'The LED stays dark'}</small></p>
+      <p>${esc(f.why[0])}<small>${esc(f.why[1])}</small></p>`}`;
+  };
+  el.onclick = e => { const b = e.target.closest('[data-bf]'); if (!b) return; bbFault = b.dataset.bf; quietGo = true; go(L, SI, false); quietGo = false; draw(); };
+  draw();
+};
 
 /* ---------- 6-1：手動切換 ENA、IN1、IN2，程式跟著改 ---------- */
 const DRV_PINS = [[11, 'ENA'], [6, 'IN1'], [5, 'IN2']];
@@ -1266,7 +1341,7 @@ let cIdx = 0, cImp = false;
 const SECT = {
   U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
     p2: ['只需要 UNO R4 WiFi 和一條 USB-C 傳輸線。', 'Only the UNO R4 WiFi and a USB-C cable.'] },
-  U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
+  U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['2-0 先不寫程式：點孔看麵包板哪些地方相通、認識 LED 的正負和電阻，再把常見錯誤一個一個點出來。接著從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Lesson 2-0 has no code: tap holes to see which are joined, meet the LED’s plus and minus and the resistor, then try the usual mistakes one by one. Next, light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
     p2: ['2-4（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 2-4 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
   U3: { h1: ['01 · Lessons', '按鈕單元'], p1: ['一顆按鈕和上拉電阻：沒按是 1、按下是 0。這個反過來的邏輯，是伺服單元的基礎。', 'One button and a pull-up: 1 when released, 0 when pressed. That inverted logic underpins the servo unit.'],
     p2: ['按鈕跨在溝槽上，8 欄接地、6 欄接 D2。', 'The button straddles the groove: column 8 to ground, column 6 to D2.'] },
@@ -1364,6 +1439,7 @@ const TRY = {
   '1-1': [['把 println 改成 print，看三行擠在一起。', 'Change println to print and see the lines run together.'], ['拖動 delay(1000)。', 'Drag delay(1000).'], ['打開「時間」，比較每一行相差幾毫秒。', 'Turn on Time and compare the gaps.']],
   '1-2': [['看「變數」裡的 count。', 'Watch count under Variables.'], ['把 count + 1 改成 count + 2。', 'Change count + 1 to count + 2.'], ['把 int count 搬進 loop 裡，會發生什麼？', 'Move int count inside loop: what happens?']],
   '1-3': [['等它倒數過 0。', 'Wait past 0.'], ['下一步換成有 if 的版本。', 'The next step brings in if.'], ['把 10 拖成 3，比較快倒數完。', 'Drag 10 to 3 for a quicker finish.']],
+  '2-0': [['回到第 2 步，點不同的孔，找出哪些相通。', 'Back at step 2, tap different holes and find which are joined.'], ['在第 8 步把每一種錯誤都點一次。', 'In step 8, try every mistake.']],
   '2-1': [['看三顆燈的亮度：紅色最亮。', 'Compare brightness: red is brightest.'], ['回到組裝第 3 步，看兩條跳線怎麼把三顆接到 5V。', 'Back to build step 3 to see how the links reach 5V.'], ['勾掉「訊號發光」，比較實際的樣子。', 'Untick “light the wires” for the plain view.']],
   '2-2': [['把兩個 100 拖成 500。', 'Drag both 100s to 500.'], ['把 delay 拖到 10，眼睛還看得出閃嗎？', 'Drag delay to 10: can you still see it blink?'], ['用「逐行」，看 HIGH、LOW 時紅線發光。', 'Step through and watch the red wire light on HIGH.']],
   '2-3': [['用 1/10 慢動作看兩顆輪流。', 'At 1/10, watch them take turns.'], ['讓兩顆同時亮、同時暗。', 'Make both go on and off together.'], ['截圖上傳 Classroom +1。', 'Screenshot to Classroom for +1.']],
