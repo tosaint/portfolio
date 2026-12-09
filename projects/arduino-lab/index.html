@@ -50,8 +50,9 @@ h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1
 @media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 10px; } .lede { display: none; } h1 small { margin: 2px 0 0; } }
 
 /* ---------- lab ---------- */
-.app { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: min(calc(100svh - 64px), 880px); min-height: 560px; border: 1px solid var(--rule); background: var(--mat); }
-.stage { position: relative; background: #ebe4d6; overflow: hidden; }
+/* The page scrolls; the 3D view stays pinned beside (desktop) or above (phone) the content. */
+.app { --st: calc(env(safe-area-inset-top, 0px) + var(--hh, 47px)); display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: start; border: 1px solid var(--rule); background: var(--mat); }
+.stage { position: sticky; top: var(--st); height: calc(100svh - var(--st)); min-height: 420px; background: #ebe4d6; overflow: hidden; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .ov { position: absolute; z-index: 3; }
 .tl { left: 10px; top: 10px; } .tr { right: 10px; top: 10px; }
@@ -72,15 +73,40 @@ h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1
 .lb::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--o, 12px); background: #2b2a27; }
 .lb.u { background: #c8452e; } .lb.u::after { background: #c8452e; }
 .lb.hi { background: #c8452e; }
-.panel { border-left: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; background: var(--mat); }
+.panel { border-left: 1px solid var(--rule); min-width: 0; background: var(--mat); }
+.phead { position: sticky; top: var(--st); z-index: 4; background: var(--mat); }
+.vtabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
+.vtabs button { border: 0; background: var(--mat); min-height: 44px; font: 500 14px var(--sans); letter-spacing: .08em; color: var(--ink-2); cursor: pointer; border-bottom: 3px solid transparent; }
+.vtabs button small { font: 400 10px var(--mono); letter-spacing: .06em; margin-left: 6px; color: var(--ink-3); }
+.vtabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); background: var(--paper); }
+.vtabs button[data-view="run"] { color: var(--accent); }
+.stp { padding: 20px 0 14px 14px; margin-left: -17px; border-left: 3px solid transparent; border-top: 1px solid var(--rule); transition: opacity .2s; scroll-margin-top: 200px; }
+.stp:not(.on) { opacity: .5; cursor: pointer; }
+.stp.on { border-left-color: var(--accent); }
+#stepList { padding-bottom: 28svh; }
+#stepList:empty { padding: 0; }
+details.fold { border-top: 1px solid var(--rule); margin-top: 14px; }
+details.fold > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 42px; font: 500 13.5px var(--sans); letter-spacing: .04em; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary small { font: 400 10.5px var(--mono); letter-spacing: .08em; color: var(--ink-3); margin-right: auto; margin-left: 8px; }
+details.fold > summary::after { content: "+"; font: 400 18px var(--mono); color: var(--ink-3); }
+details.fold[open] > summary::after { content: "−"; }
+details.fold > :last-child { margin-bottom: 12px; }
+#ipoF { margin: 0 0 14px; border-bottom: 1px solid var(--rule); } #ipoF .ipo { margin-bottom: 12px; }
+.cv { padding: 6px 0; font: 400 12px/1.7 var(--mono); color: #c9c4b8; overflow-x: auto; }
+.cv .ln { display: block; white-space: pre; padding: 0 10px 0 0; }
+.cv .ln i { display: inline-block; width: 2.6em; padding-right: .7em; text-align: right; color: #5f5b54; font-style: normal; user-select: none; }
+.cv .ln.lk { background: rgba(240,190,60,.22); box-shadow: inset 3px 0 0 #f0be3c; }
+.cv .cm { color: #77736b; } .cv .kw { color: #e39a6e; } .cv .fn { color: #9cc9a3; } .cv .st { color: #d7c27a; } .cv .nm { color: #f0b9ff; }
+#pCode .note { margin: 10px 0 12px; }
 .ltabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule); }
 .ltabs button { border: 0; background: var(--mat); padding: 7px 4px 6px; cursor: pointer; text-align: center; color: var(--ink-2); line-height: 1.25; }
 .ltabs button b { display: block; font: 400 12.5px var(--mono); color: var(--ink); font-weight: 400; }
 .ltabs button span { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ltabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .ltabs button[aria-pressed="true"] b { color: var(--paper); }
-.pbody { flex: 1; overflow: auto; padding: 18px 22px 22px; }
-.pnav { border-top: 1px solid var(--rule); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mat); }
+.pbody { padding: 18px 22px 22px; }
+.pnav { position: sticky; bottom: 0; z-index: 4; border-top: 1px solid var(--rule); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--mat); }
 .pnav .dots { flex-basis: 100%; order: -1; }
 .btn { border: 1px solid var(--rule); background: none; padding: 0 14px; min-height: 40px; font: 400 12px var(--mono); letter-spacing: .06em; cursor: pointer; color: var(--ink); }
 .btn:hover { border-color: var(--ink-3); }
@@ -107,6 +133,8 @@ h1 small { display: block; margin: 6px 0 0; font: 300 clamp(16px, 1.7vw, 21px)/1
 .snip { margin: 0 0 10px; background: #1b1b19; color: #b9b4a8; font: 400 11.5px/1.6 var(--mono); padding: 6px 0; overflow-x: auto; }
 .snip > b { display: block; padding: 0 10px 4px; font: 400 10.5px var(--mono); letter-spacing: .14em; color: #8e8a82; font-weight: 400; }
 .snip div { white-space: pre; padding: 0 10px; }
+.snip > b { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.snip > b button { border: 1px solid #3a3935; background: none; color: #cfcabf; font: 400 10.5px var(--mono); letter-spacing: .04em; padding: 3px 8px; min-height: 26px; cursor: pointer; }
 .snip i { font-style: normal; color: #6f6b63; display: inline-block; width: 2.2em; }
 .dots { display: grid; gap: 3px; }
 .dots button { border: 1px solid var(--rule); background: none; padding: 0; height: 26px; font: 400 10px var(--mono); color: var(--ink-3); cursor: pointer; }
@@ -270,20 +298,26 @@ label.ck small { color: var(--ink-3); font-size: 11.5px; }
 .try li { margin-bottom: 6px; }
 .try small { display: block; color: var(--ink-3); font-size: 12px; }
 .note { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; line-height: 1.6; }
-.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #2b2a27; background: #2b2a27; color: #f3f1ec; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; }
-.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); background: var(--mat); }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 10px); border: 1px solid #2b2a27; background: #2b2a27; color: #f3f1ec; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; }
+.app.full { position: fixed; inset: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); background: var(--mat); align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+.app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+.app.full .panel { display: flex; flex-direction: column; min-height: 0; }
+.app.full .phead { position: static; }
+.app.full .pbody { flex: 1; overflow: auto; }
+.app.full .pnav { position: static; }
 .app.full .tr { display: none; }
 @media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
-  .app { display: block; height: auto; min-height: 0; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
-  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 5; height: 46svh; min-height: 280px; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
-  .panel { border-left: 0; display: block; }
-  .pbody { overflow: visible; padding: 16px 16px 20px; }
-  .pnav { position: sticky; bottom: 0; z-index: 4; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
-  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 50fr) minmax(0, 50fr); }
-  .app.full .pnav { position: static; }
-  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
-  .app.full .panel { display: flex; min-height: 0; }
-  .app.full .pbody { overflow: auto; }
+  .app { --sh: max(40svh, 250px); display: block; border: 0; background: none; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { z-index: 5; height: var(--sh); min-height: 0; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .panel { border-left: 0; }
+  .phead { display: contents; }
+  .vtabs { position: sticky; top: calc(var(--st) + var(--sh)); z-index: 4; }
+  .pbody { padding: 16px 16px 20px; }
+  .stp { margin-left: -16px; padding-left: 13px; }
+  .pnav { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 45fr) minmax(0, 55fr); }
+  .app.full .phead { display: block; }
+  .app.full .vtabs { position: static; }
   .seg button { padding: 5px 9px; }
   .hud b { font-size: 22px; }
   .ltabs button span { font-size: 10.5px; }
@@ -365,9 +399,6 @@ footer.src p { margin: 0 0 1em; }
     <div class="stage" id="stage">
       <canvas id="cv" aria-label="3D 接線"></canvas>
       <div class="labels" id="labels" aria-hidden="true"></div>
-      <div class="ov tl seg" role="group" aria-label="模式">
-        <button type="button" data-view="build" aria-pressed="true">組裝<small>Build</small></button><button type="button" data-view="run" aria-pressed="false">執行<small>Run</small></button>
-      </div>
       <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
       <button type="button" class="fullx" id="fullX" hidden>✕ 收合</button>
       <div class="ov cap" id="cap"><b id="capn"></b><span id="capt"></span></div>
@@ -379,27 +410,21 @@ footer.src p { margin: 0 0 1em; }
       </div>
     </div>
     <div class="panel">
-      <div class="ltabs" id="ltabs" role="group" aria-label="課 Lessons"></div>
+      <div class="phead" id="phead">
+        <div class="ltabs" id="ltabs" role="group" aria-label="課 Lessons"></div>
+        <div class="vtabs" id="vtabs" role="group" aria-label="檢視 View">
+          <button type="button" data-view="build" aria-pressed="true">步驟<small>Steps</small></button><button type="button" data-view="code" aria-pressed="false">程式<small>Code</small></button><button type="button" data-view="run" aria-pressed="false">▶ 執行<small>Run</small></button>
+        </div>
+      </div>
       <div class="pbody" id="pbody">
         <article class="card" id="pBuild">
           <p class="goal" id="goal"></p>
-          <div class="ipo" id="ipo"></div>
+          <details class="fold" id="ipoF"><summary>輸入 → 處理 → 輸出<small>Input · Process · Output</small></summary><div class="ipo" id="ipo"></div></details>
           <div class="vids" id="vids"></div>
           <div id="brief" hidden></div>
-          <div id="stepCard">
-          <button type="button" class="qrb" id="toBrief" hidden style="margin-bottom:10px">← 回到任務卡 Back to the task</button>
-          <div class="numrow"><p class="num" id="sn"></p><button type="button" class="qrb" id="qrB" title="這一步的連結與 QR code">QR · 連結 Link</button></div>
-          <h2 id="st"></h2>
-          <ul class="parts" id="sp"></ul>
-          <div class="blk how"><b>做法 · HOW</b><span id="sd"></span></div>
-          <div class="stb" id="stb" hidden></div>
-          <div class="slink" id="slink" hidden></div>
-          <div class="snip" id="snip" hidden></div>
-          <div class="blk ok"><b>檢查 · CHECK</b><span id="sc"></span></div>
-          <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span id="sw"></span></div>
-          <button type="button" class="btn acc runcta" id="runCta" hidden>▶ 執行這支程式 Run it</button>
-          </div>
+          <div id="stepList"></div>
         </article>
+        <div id="pCode" hidden></div>
         <div class="ctl" id="pRun" hidden>
           <div class="chbar" id="chBanner" hidden><span id="chKind">延伸挑戰 · CHALLENGE</span><b id="chName"></b><button type="button" class="btn" id="chBack">← 回到單元 Back</button></div>
           <div id="dinoBox" hidden><h3>螢幕 · Screen <small>伺服按空白鍵 servo presses SPACE</small></h3><canvas id="dinoCv" width="360" height="120" style="width:100%;border:1px solid var(--rule);display:block"></canvas></div>
@@ -412,8 +437,6 @@ footer.src p { margin: 0 0 1em; }
             <button type="button" class="btn" id="resetB">↺ 重新開機</button>
           </div>
           <div class="seg" id="spdSeg" style="margin-top:6px"><button type="button" data-spd="1" aria-pressed="true">1×</button><button type="button" data-spd=".1" aria-pressed="false">1/10</button><button type="button" data-spd=".01" aria-pressed="false">1/100</button><button type="button" data-spd=".001" aria-pressed="false">1/1000</button></div>
-          <label class="ck"><input type="checkbox" id="ff" checked>慢動作時 delay 用 1× 快轉<small>skip delays in slow motion</small></label>
-          <p class="note" id="spdNote">慢動作看得到程式走到哪一行；1/1000 看得到聲波來回。<br>Slow motion shows the running line; at 1/1000 you can watch the sound go out and back.</p>
           <h3>程式 · Sketch <small>拖曳紫色數字可以直接改 drag a purple number</small></h3>
           <div class="codebox">
             <header><span id="codeName">5-0.ino</span><button type="button" id="editB" aria-pressed="false">編輯 Edit</button><button type="button" id="origB">原版</button><button type="button" id="impB">改良版</button></header>
@@ -423,8 +446,6 @@ footer.src p { margin: 0 0 1em; }
           </div>
           <div id="cerr" class="cerr" hidden></div>
           <button type="button" class="btn acc" id="upB" style="width:100%;margin-top:6px" hidden>上傳 Upload →</button>
-          <h3>變數與腳位 · Variables and pins</h3>
-          <div class="watch"><div><b>變數 VARIABLES</b><div class="vars" id="vars"></div></div><div><b>腳位 PINS</b><div class="pins" id="pins"></div></div></div>
           <div id="drvBox" hidden><h3>L298N 手動切換 · Manual <small>按一下，程式跟著改 tap, and the code changes</small></h3><div class="two" id="drvBtns" style="grid-template-columns:repeat(3,1fr)"></div><p class="note" id="drvRes"></p></div>
           <div id="btnBox" hidden><h3>按鈕 · Button</h3><button type="button" class="btn pri" id="btnB" aria-pressed="false" style="width:100%">按住這裡＝按下按鈕 Hold to press</button><p class="note">也可以直接按住 3D 畫面裡的按鈕。 Or hold the button in the 3D view.</p></div>
           <div id="lightBox" hidden><h3>光線 · Light <output id="lightV">70%</output></h3><input type="range" id="light" min="0" max="100" value="70" aria-label="光線"><button type="button" class="btn" id="shadeB" aria-pressed="false" style="width:100%">按住＝用手遮住光敏電阻 Hold to cover</button></div>
@@ -435,12 +456,21 @@ footer.src p { margin: 0 0 1em; }
           <label class="ck" id="faultRow"><input type="checkbox" id="fault">Echo 線鬆脫<small>loose Echo wire</small></label>
           <label class="ck u6only"><input type="checkbox" id="batB" checked>電池開關<small>battery switch</small></label>
           <label class="ck u6only"><input type="checkbox" id="carB" checked>想像成車子：擋板跟著輪子動<small>as a car: the board moves with the wheel</small></label>
+          <details class="fold" id="fSer"><summary>序列埠監控視窗<small>Serial Monitor</small></summary>
+          <div class="serial"><header><span>9600 baud</span><button type="button" id="tsB" aria-pressed="true">時間 Time</button><button type="button" id="clr">清除 Clear</button></header><pre id="ser"></pre></div>
+          </details>
+          <details class="fold" id="fWatch"><summary>變數與腳位<small>Variables and pins</small></summary>
+          <div class="watch"><div><b>變數 VARIABLES</b><div class="vars" id="vars"></div></div><div><b>腳位 PINS</b><div class="pins" id="pins"></div></div></div>
+          </details>
+          <details class="fold" id="fTry" open><summary>試試看<small>Try</small></summary>
+          <ol class="try" id="try"></ol>
+          </details>
+          <details class="fold" id="fOpt"><summary>顯示與聲音<small>Display and sound</small></summary><div>
+          <label class="ck"><input type="checkbox" id="ff" checked>慢動作時 delay 用 1× 快轉<small>skip delays in slow motion</small></label>
+          <p class="note" id="spdNote">慢動作看得到程式走到哪一行；1/1000 看得到聲波來回。<br>Slow motion shows the running line; at 1/1000 you can watch the sound go out and back.</p>
           <label class="ck"><input type="checkbox" id="sig" checked>訊號發光<small>light the wires that are HIGH</small></label>
           <label class="ck"><input type="checkbox" id="snd" checked>蜂鳴聲<small>sound</small></label>
-          <h3>序列埠監控視窗 · Serial Monitor</h3>
-          <div class="serial"><header><span>9600 baud</span><button type="button" id="tsB" aria-pressed="true">時間 Time</button><button type="button" id="clr">清除 Clear</button></header><pre id="ser"></pre></div>
-          <h3>試試看 · Try</h3>
-          <ol class="try" id="try"></ol>
+          </div></details>
         </div>
       </div>
       <div class="pnav" id="pnav">
@@ -584,16 +614,16 @@ footer.src p { margin: 0 0 1em; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261208e"></script>
-<script src="../shared/arduino/parts3d.js?v=20261208e"></script>
-<script src="../shared/arduino/circuit.js?v=20261208e"></script>
-<script src="js/lessons.js?v=20261208e"></script>
-<script src="js/lessons_more.js?v=20261208e"></script>
-<script src="js/u7.js?v=20261208e"></script>
-<script src="js/challenges.js?v=20261208e"></script>
-<script src="js/debug.js?v=20261208e"></script>
-<script src="js/tiers.js?v=20261208e"></script>
-<script src="js/ipo.js?v=20261208e"></script>
-<script src="js/app.js?v=20261208e"></script>
+<script src="../shared/arduino/interp.js?v=20261209a"></script>
+<script src="../shared/arduino/parts3d.js?v=20261209a"></script>
+<script src="../shared/arduino/circuit.js?v=20261209a"></script>
+<script src="js/lessons.js?v=20261209a"></script>
+<script src="js/lessons_more.js?v=20261209a"></script>
+<script src="js/u7.js?v=20261209a"></script>
+<script src="js/challenges.js?v=20261209a"></script>
+<script src="js/debug.js?v=20261209a"></script>
+<script src="js/tiers.js?v=20261209a"></script>
+<script src="js/ipo.js?v=20261209a"></script>
+<script src="js/app.js?v=20261209a"></script>
 </body>
 </html>
