@@ -85,6 +85,11 @@ projects/slide-adder/    work page: 不插電十進位計算機（滑條加法�
                        the middle and carry holes on its right edge; the slot's hook leg sits over the neighbour's carry
                        holes (after US 1,596,108, Kübler and Meuter). A slider pushed past 9 shows a red dot (value 10) and
                        must be cleared by hand with a 0 stroke; 示範加入 does it for you. Inventors' timeline and sources on the page
+                       The machine is an oblique projection, not 3D: the face is exactly the flat drawing (so dragging is
+                       unchanged), the case is drawn D deep to the lower right with a soft shadow on the paper, the cover is
+                       T thick so the left and top walls of each slot and window show, and the clearing lever stands out at
+                       the top. Sliders are brushed steel with round holes along both edges. The figures below stay flat
+                       line drawings.
                        adder.js holds everything: the machine, five guided lessons that start on load (LESSONS: one idea each,
                        the target slot is boxed and the stylus path dotted, slow see-through replays, progress in the
                        viewer's browser, 跳過引導 to leave), practice questions with hints, and the three figures under the
