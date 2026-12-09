@@ -85,16 +85,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <header>
   <div>
     <h1>互鎖傘</h1>
-    <p class="sub">一根柱子＋喇叭形傘面 · 互鎖塊、柱子、邊箍、胎架全部 3D 列印 · A5 以內 · v0.1</p>
+    <p class="sub">一根柱子＋喇叭形傘面 · 互鎖傘／花瓣殼 · 全部 3D 列印 · A5 以內 · v0.2</p>
   </div>
   <div class="status" id="status" data-s="amber" role="status" aria-live="polite"><i class="lamp"></i><span id="statusText">載入實體引擎…</span></div>
 </header>
 <main>
 <aside>
   <fieldset>
+    <legend>做法</legend>
+    <div class="seg" id="formSeg" role="group" aria-label="做法"><button data-f="lock">互鎖傘</button><button data-f="petal">花瓣殼</button></div>
+    <p class="note" id="formNote"></p>
+  </fieldset>
+  <fieldset id="petalBox">
+    <legend>花瓣殼</legend>
+    <div class="seg" id="shapeSeg" role="group" aria-label="傘緣形狀"><button data-s="round">圓形</button><button data-s="tri">三瓣</button><button data-s="wing">單側長瓣</button></div>
+    <p class="note">在畫面上拖藍色圓點：每個點管一個方向，往外拉伸得遠、往上拉翹得高。底板上的虛線是 A5。</p>
+    <div class="row"><label for="pt">殼厚</label><input type="range" id="pt" min="1.6" max="4" step="0.2"><output id="pt_o"></output></div>
+    <div class="row"><label for="h0">柱頭附近的孔</label><input type="range" id="h0" min="0" max="3" step="0.1"><output id="h0_o"></output></div>
+    <div class="row"><label for="h1">傘緣附近的孔</label><input type="range" id="h1" min="0" max="5" step="0.1"><output id="h1_o"></output></div>
+    <div class="row"><label for="hgap">孔與孔的間距</label><input type="range" id="hgap" min="2" max="10" step="0.5"><output id="hgap_o"></output></div>
+  </fieldset>
+  <fieldset>
     <legend>傘形</legend>
-    <div class="row"><label for="R">傘面半徑</label><input type="range" id="R" min="35" max="66" step="1"><output id="R_o"></output></div>
-    <div class="row"><label for="h">傘面高</label><input type="range" id="h" min="20" max="80" step="1"><output id="h_o"></output></div>
+    <div class="row" id="Rrow"><label for="R">傘面半徑</label><input type="range" id="R" min="35" max="66" step="1"><output id="R_o"></output></div>
+    <div class="row" id="hrow"><label for="h">傘面高</label><input type="range" id="h" min="20" max="80" step="1"><output id="h_o"></output></div>
     <div class="row"><label for="flare">外張曲度</label><input type="range" id="flare" min="1.2" max="4" step="0.1"><output id="flare_o"></output></div>
     <div class="row"><label for="rim">傘緣上翹</label><input type="range" id="rim" min="0" max="0.3" step="0.02"><output id="rim_o"></output></div>
     <p class="note">外張曲度越大，傘面在柱頭越陡、到傘緣越平。推力線留不留得在殼裡，主要看這兩個值和殼厚。</p>
@@ -105,7 +119,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="row"><label for="stemH">柱高</label><input type="range" id="stemH" min="15" max="90" step="1"><output id="stemH_o"></output></div>
     <div class="row"><label for="baseR">底盤半徑</label><input type="range" id="baseR" min="30" max="70" step="1"><output id="baseR_o"></output></div>
   </fieldset>
-  <fieldset>
+  <fieldset id="blockBox">
     <legend>塊</legend>
     <div class="row"><label for="N">每圈塊數</label><input type="range" id="N" min="6" max="16" step="2"><output id="N_o"></output></div>
     <div class="row"><label for="M">圈數</label><input type="range" id="M" min="2" max="5" step="1"><output id="M_o"></output></div>
@@ -130,11 +144,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="fig" id="fig">
     <div class="views" role="toolbar" aria-label="檢視">
       <button data-v="persp" aria-pressed="true">透視</button><button data-v="front">立面</button><button data-v="top">平面</button><button data-v="under">仰視</button>
-      <button id="cut" aria-pressed="false">剖開看推力線</button>
+      <button id="cut" aria-pressed="false">剖開看推力線</button><button id="hbtn" aria-pressed="true">控制點</button>
       <button id="undo">復原</button>
     </div>
     <div class="legend" id="legend"></div>
-    <div class="hint" style="left:12px;right:12px;display:flex;gap:10px;align-items:center"><label for="step" style="white-space:nowrap">組裝步驟</label><input type="range" id="step" min="0" max="6" step="1" style="flex:1"><span id="stepText" style="white-space:nowrap"></span></div>
+    <div class="hint" id="stepBar" style="left:12px;right:12px;display:flex;gap:10px;align-items:center"><label for="step" style="white-space:nowrap">組裝步驟</label><input type="range" id="step" min="0" max="6" step="1" style="flex:1"><span id="stepText" style="white-space:nowrap"></span></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="tables">
@@ -152,6 +166,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <span class="note" id="dlNote">內含每種塊的 STL、柱子 A、邊箍 B、兩半胎架 C、組裝說明、參數 JSON。</span>
   </div>
   <div class="notes">
+    <p><b>v0.2 新增：花瓣殼</b>。「做法」選花瓣殼：傘面是整片列印的薄殼，自己拉得住，所以傘緣可以不規則、一邊挑得遠一邊短。八個方向各有一個控制點，直接在畫面上拖：往外拉伸得遠，往上拉翹得高。孔沿著傘面一圈一圈交錯排，可以設定柱頭附近和傘緣附近各多大。檢查表會算重心偏離柱心多少、會不會倒。受力沒有計算：薄殼在這個尺寸的模型上通常沒問題，但還沒實際印過。</p>
     <p><b>想法</b>：像廣場上那種一根柱子撐開的花瓣傘。拱殼是兩邊撐住、中間受壓；傘是中間撐住、往外挑出去，傘緣會想往外張開，那是拉力，乾式堆疊的互鎖塊拉不住。所以在傘緣加一圈<b>邊箍</b>：邊箍受拉，把傘面往內箍住，傘面裡就只剩沿著母線、從傘緣斜向柱頭的壓力。邊箍的角色和互鎖面板的外框一樣。</p>
     <p><b>構成</b>：<b>A</b>＝底盤＋柱子＋柱頭（一體列印，柱頭接住最內圈的塊）。<b>塊</b>＝在攤平狀態做出交替斜面的互鎖塊，再捲成喇叭形；同一圈只有兩種塊交替。<b>B 邊箍</b>＝最後從上面套下去的一整圈。<b>C 胎架</b>＝兩半的喇叭形托盤，組裝時撐住塊，完成後往兩側抽出。</p>
     <p><b>組裝</b>：兩半胎架靠著柱子放好，從最內圈開始，每一塊從外側沿著傘面往柱頭推進去，一圈排滿再排下一圈；最後套上邊箍，抽出胎架。下方滑桿可以逐步預覽。</p>
@@ -170,16 +185,28 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 {
 const $ = id => document.getElementById(id);
-const DEF = { R: 62, h: 50, flare: 2.2, rim: 0.12, r0: 14, stemH: 45, baseR: 45, N: 8, M: 3, t: 7, alpha: 14, gap: 0.3, perf: 0.45, hoop: 6, plate: 3, bedX: 180, bedY: 200, laz: 140, lel: 40 };
+const SHAPES = { round: [[70, 70, 70, 70, 70, 70, 70, 70], [48, 48, 48, 48, 48, 48, 48, 48]], tri: [[88, 58, 46, 80, 70, 46, 62, 84], [60, 46, 40, 56, 52, 40, 46, 58]], wing: [[95, 80, 55, 40, 36, 40, 55, 80], [62, 58, 50, 44, 42, 44, 50, 58]] };
+const DEF = { form: 'lock', pr: SHAPES.wing[0].slice(), ph: SHAPES.wing[1].slice(), pt: 2.4, h0: 1, h1: 3, hgap: 4, R: 62, h: 50, flare: 2.2, rim: 0.12, r0: 14, stemH: 45, baseR: 45, N: 8, M: 3, t: 7, alpha: 14, gap: 0.3, perf: 0.45, hoop: 6, plate: 3, bedX: 180, bedY: 200, laz: 140, lel: 40 };
 let P = { ...DEF };
 try { const s = JSON.parse(localStorage.getItem('rf-umb') || 'null'); if (s && s.R) P = Object.assign(P, s); } catch (e) {}
 const hist = []; const snap = () => { hist.push(JSON.stringify(P)); if (hist.length > 60) hist.shift(); };
 $('undo').addEventListener('click', () => { if (!hist.length) return; P = JSON.parse(hist.pop()); syncInputs(); schedule(); });
 const tri = (c, holes) => THREE.ShapeUtils.triangulateShape(c.map(p => new THREE.Vector2(p[0], p[1])), holes.map(h => h.map(p => new THREE.Vector2(p[0], p[1]))));
 const mm = (f = 0) => v => `${(+v).toFixed(f)} mm`;
-const FIELDS = { R: mm(), h: mm(), flare: v => (+v).toFixed(1), rim: v => Math.round(v * 100) + '%', r0: mm(1), stemH: mm(), baseR: mm(), N: v => v + ' 塊', M: v => v + ' 圈', t: mm(1), alpha: v => v + '°', gap: mm(2), perf: v => +v ? Math.round(v * 100) + '%' : '不開孔', hoop: mm(1), bedX: mm(), bedY: mm(), laz: v => v + '°', lel: v => v + '°' };
+const FIELDS = { pt: mm(1), h0: v => +v ? '直徑 ' + (2 * v).toFixed(1) + ' mm' : '不開', h1: v => +v ? '直徑 ' + (2 * v).toFixed(1) + ' mm' : '不開', hgap: mm(1), R: mm(), h: mm(), flare: v => (+v).toFixed(1), rim: v => Math.round(v * 100) + '%', r0: mm(1), stemH: mm(), baseR: mm(), N: v => v + ' 塊', M: v => v + ' 圈', t: mm(1), alpha: v => v + '°', gap: mm(2), perf: v => +v ? Math.round(v * 100) + '%' : '不開孔', hoop: mm(1), bedX: mm(), bedY: mm(), laz: v => v + '°', lel: v => v + '°' };
 const NOGEO = ['bedX', 'bedY', 'laz', 'lel'];
-function syncInputs() { Object.keys(FIELDS).forEach(k => { $(k).value = P[k]; $(k + '_o').textContent = FIELDS[k](P[k]); }); }
+const isPetal = () => P.form === 'petal';
+function syncInputs() {
+  Object.keys(FIELDS).forEach(k => { $(k).value = P[k]; $(k + '_o').textContent = FIELDS[k](P[k]); });
+  const pt = isPetal();
+  document.querySelectorAll('#formSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === P.form));
+  document.querySelectorAll('#shapeSeg button').forEach(b => b.setAttribute('aria-pressed', JSON.stringify(SHAPES[b.dataset.s]) === JSON.stringify([P.pr, P.ph])));
+  $('petalBox').style.display = pt ? '' : 'none'; ['blockBox', 'Rrow', 'hrow', 'stepBar', 'cut'].forEach(id => $(id).style.display = pt ? 'none' : ''); $('hbtn').style.display = pt ? '' : 'none';
+  $('formNote').textContent = pt ? '整片列印的薄殼：傘緣可以不規則，一邊挑得遠、一邊短。傘面和柱子分開印，傘面的套筒套在柱頂。' : '互鎖塊一圈一圈排上去，傘緣用邊箍箍住；只能做對稱的圓傘。';
+}
+$('formSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.f === P.form) return; snap(); P.form = b.dataset.f; if (cut) $('cut').click(); if (isPetal()) { P.r0 = Math.min(P.r0, 13); P.stemH = Math.max(P.stemH, 55); } syncInputs(); setView('persp'); schedule(); });
+$('shapeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P.pr = SHAPES[b.dataset.s][0].slice(); P.ph = SHAPES[b.dataset.s][1].slice(); syncInputs(); schedule(); });
+$('hbtn').addEventListener('click', () => { handles.visible = !handles.visible; $('hbtn').setAttribute('aria-pressed', handles.visible); });
 Object.keys(FIELDS).forEach(k => { const el = $(k); el.addEventListener('pointerdown', snap); el.addEventListener('keydown', snap);
   el.addEventListener('input', () => { P[k] = +el.value; syncInputs(); if (k === 'laz' || k === 'lel') applyLight(); else if (NOGEO.includes(k)) report(); else schedule(); }); });
 
@@ -197,12 +224,13 @@ const table = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshSt
 { const a5 = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-105, -74], [105, -74], [105, 74], [-105, 74]].map(([x, z]) => new THREE.Vector3(x, -3.1, z))), new THREE.LineDashedMaterial({ color: 0x8b8f84, dashSize: 4, gapSize: 3 })); a5.computeLineDistances(); scene.add(a5); }
 const group = new THREE.Group(); scene.add(group);
 const thrustG = new THREE.Group(); scene.add(thrustG); thrustG.visible = false;
+const handles = new THREE.Group(); scene.add(handles); let PT = null;
 const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0); let cut = false;
 function applyLight() { const az = P.laz * Math.PI / 180, el = P.lel * Math.PI / 180, r = 500; sun.position.set(r * Math.cos(el) * Math.sin(az), r * Math.sin(el), r * Math.cos(el) * Math.cos(az)); }
 function setView(v) {
   document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   const H = P.stemH + P.h;
-  if (v === 'persp') camera.position.set(190, 170, 250);
+  if (v === 'persp') camera.position.set(190, 170, 250).multiplyScalar(isPetal() ? 1.25 : 1);
   if (v === 'front') camera.position.set(0, H * 0.55, 400);
   if (v === 'top') camera.position.set(0, 430, 0.01);
   if (v === 'under') camera.position.set(120, 8, 170);
@@ -222,8 +250,54 @@ const toGeo = man => { const g = man.getMesh(), np = g.numProp, V = new Float32A
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(V, 3)); geo.setIndex(new THREE.BufferAttribute(g.triVerts, 1)); const ng = geo.toNonIndexed(); geo.dispose(); ng.computeVertexNormals(); return ng; };
 const mk = (man, color, extra = {}) => { const m = new THREE.Mesh(toGeo(man), new THREE.MeshStandardMaterial({ color, roughness: .85, ...extra })); m.castShadow = m.receiveShadow = true; group.add(m); return m; };
 function schedule() { $('status').dataset.s = 'amber'; $('statusText').textContent = '計算中…'; clearTimeout(timer); timer = setTimeout(rebuild, 250); }
+// ---------- 花瓣殼 ----------
+const hMat = new THREE.MeshBasicMaterial({ color: 0x2f6fd0, depthTest: false, transparent: true, opacity: .9 });
+function drawHandles() {
+  handles.traverse(o => o.geometry && o.geometry.dispose()); handles.clear(); if (!isPetal() || !PT) return;
+  const big = matchMedia('(pointer: coarse)').matches ? 6.5 : 4.5;
+  P.pr.forEach((r, k) => { const a = PT.G.at(2 * Math.PI * k / P.pr.length, 1), m = new THREE.Mesh(new THREE.SphereGeometry(big, 16, 12), hMat); m.position.set(a[0], a[1], a[2]); m.renderOrder = 6; m.userData.k = k; handles.add(m); });
+}
+function rebuildPetal() {
+  let next;
+  try { next = UC.buildPetal(MF, P); } catch (err) { $('status').dataset.s = 'red'; $('statusText').textContent = '這個形做不出有效的實體，請把控制點拉開一點，或減小孔。'; console.error(err); return; }
+  group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); group.clear(); thrustG.clear();
+  PT = next; S = null; parts = { canopy: mk(PT.canopy, 0xf1ede2), column: mk(PT.column, 0x6b5a45) };
+  applyCut(); drawHandles(); reportPetal();
+  $('legend').innerHTML = '<div><i class="dot" style="background:#f1ede2"></i>傘面（整片列印）</div><div><i class="dot" style="background:#6b5a45"></i>柱子＋底盤</div><div><i class="dot" style="background:#2f6fd0"></i>控制點（可拖）</div>';
+  try { localStorage.setItem('rf-umb', JSON.stringify(P)); } catch (e) {}
+}
+function petalPrint() {
+  const up = m => m.rotate([90, 0, 0]), ground = m => { const q = m.boundingBox(); return m.translate([-(q.min[0] + q.max[0]) / 2, -(q.min[1] + q.max[1]) / 2, -q.min[2]]); };
+  return { canopy: ground(up(PT.canopy).rotate([180, 0, 0])), column: ground(up(PT.column)) };   // 傘面倒過來印（凹面朝下），柱子直立
+}
+function reportPetal() {
+  const pr = petalPrint(), dC = bx(pr.canopy), dK = bx(pr.column), okC = fits(dC[0], dC[1]), okK = fits(dK[0], dK[1]);
+  const q = PT.canopy.boundingBox(), a5 = (q.max[0] - q.min[0] <= 210 && q.max[2] - q.min[2] <= 148) || (q.max[0] - q.min[0] <= 148 && q.max[2] - q.min[2] <= 210);
+  const off = Math.hypot(PT.com[0], PT.com[2]), tip = off > P.baseR * 0.7, solid = PT.canopy.status() === 'NoError' && PT.canopy.decompose().length === 1;
+  $('jt').innerHTML = [['傘面（含套筒）', dC, okC], ['柱子＋底盤', dK, okK]].map(([n, d, ok]) => `<tr><td>${n}</td><td>${d.map(v => v.toFixed(0)).join(' × ')} mm</td><td class="n">1</td><td>${ok ? '放得下' : '<b style="color:var(--bad)">超過平台</b>'}</td></tr>`).join('');
+  const yes = v => v ? '通過' : '<b style="color:var(--bad)">未通過</b>';
+  $('ct').innerHTML = [['傘面是一整塊封閉實體', yes(solid)], ['傘面與柱子不重疊', yes(Math.abs(PT.canopy.intersect(PT.column).volume()) < 0.01)],
+    ['重心偏離柱心', `${off.toFixed(0)} mm · 底盤半徑 ${P.baseR} mm · ${tip ? '<b style="color:var(--bad)">可能會倒，請加大底盤或把長的那一瓣縮短</b>' : '站得住'}`],
+    ['傘面占地', `${(q.max[0] - q.min[0]).toFixed(0)} × ${(q.max[2] - q.min[2]).toFixed(0)} mm · ${a5 ? 'A5 以內' : '<b style="color:var(--bad)">超過 A5</b>'}`], ['孔數', PT.nholes + ' 個'], ['重量（實心 PLA）', `傘面約 ${Math.round(PT.cvol * 1.24e-3)} g，連柱子約 ${Math.round(PT.vol * 1.24e-3)} g`]]
+    .map(([k, v]) => `<tr><td>${k}</td><td class="n" style="white-space:normal">${v}</td></tr>`).join('');
+  const st = !solid ? 'red' : (tip || !okC || !okK || !a5) ? 'amber' : 'green'; $('status').dataset.s = st;
+  $('statusText').textContent = !solid ? '傘面不是一整塊，請調整控制點或孔' : `花瓣殼 · ${PT.nholes} 個孔 · 傘面約 ${Math.round(PT.cvol * 1.24e-3)} g` + (tip ? ' · 重心太偏，可能會倒' : !okC || !okK ? ' · 有零件超過列印平台' : !a5 ? ' · 超過 A5' : ' · 站得住、放得進平台');
+  $('kpis').innerHTML = [['最長的一瓣', Math.max(...P.pr).toFixed(0) + ' mm'], ['最短的一瓣', Math.min(...P.pr).toFixed(0) + ' mm'], ['總高', (q.max[1] + P.plate).toFixed(0) + ' mm'], ['孔數', PT.nholes + ' 個'], ['重量', Math.round(PT.vol * 1.24e-3) + ' g'], ['列印件數', '2 件']].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
+  $('dl').disabled = !downloads || !solid;
+}
+// 拖控制點：在「通過柱心與該方向」的直立面上移動 → 改那個方向的伸出長度與高度
+{ const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let dragK = -1;
+  const toPtr = e => { const r = renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera); };
+  renderer.domElement.addEventListener('pointerdown', e => { if (!isPetal() || !handles.visible) return; toPtr(e); const hit = ray.intersectObjects(handles.children)[0]; if (!hit) return; snap(); dragK = hit.object.userData.k; controls.enabled = false; renderer.domElement.setPointerCapture(e.pointerId); });
+  renderer.domElement.addEventListener('pointermove', e => { if (dragK < 0) return; toPtr(e); const a = 2 * Math.PI * dragK / P.pr.length, dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), new THREE.Vector3()), q = new THREE.Vector3();
+    if (!ray.ray.intersectPlane(pl, q)) return; P.pr[dragK] = Math.round(Math.max(P.r0 + 12, Math.min(125, q.dot(dir)))); P.ph[dragK] = Math.round(Math.max(8, Math.min(110, q.y - P.stemH)));
+    handles.children[dragK].position.set(dir.x * P.pr[dragK], P.stemH + P.ph[dragK], dir.z * P.pr[dragK]); $('statusText').textContent = `伸出 ${P.pr[dragK]} mm · 高 ${P.ph[dragK]} mm`; });
+  const end = () => { if (dragK < 0) return; dragK = -1; controls.enabled = true; syncInputs(); schedule(); };
+  renderer.domElement.addEventListener('pointerup', end); renderer.domElement.addEventListener('pointercancel', end); }
 function rebuild() {
   if (!MF) return;
+  if (isPetal()) return rebuildPetal();
+  PT = null; drawHandles();
   let next;
   try { next = UC.build(MF, P, tri); } catch (err) { $('status').dataset.s = 'red'; $('statusText').textContent = '這組參數做不出有效的實體，請調整（例如減少每圈塊數或加大柱頭半徑）。'; console.error(err); return; }
   group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); group.clear();
@@ -244,9 +318,10 @@ function rebuild() {
 }
 function legend() { $('legend').innerHTML = `<div><i class="dot" style="background:#e9e4d8"></i><i class="dot" style="background:#cfae72"></i>塊 × ${S.blocks.length}（每圈兩種交替）</div><div><i class="dot" style="background:#6b5a45"></i>A 底盤＋柱子＋柱頭</div><div><i class="dot" style="background:#2f6fd0"></i>B 邊箍（受拉）</div><div><i class="dot" style="background:#b9bdb4"></i>C 胎架（兩半）</div><div><i class="dot" style="background:#1f9d55"></i>推力線（剖開時顯示）</div>`; }
 function showStep() {
-  if (!parts.blocks) return;
+  if (!parts.blocks || isPetal()) return;
   const M = S.Q.M;
   parts.C.forEach((c, n) => { c.visible = step >= 1 && step <= M + 2; c.position.x = 0; });
+  if (!parts.B) return;
   parts.blocks.forEach(m => { m.visible = step >= m.userData.j + 2; });
   parts.B.visible = true; parts.B.position.y = step >= M + 2 ? 0 : 26;
   parts.B.material.transparent = step < M + 2; parts.B.material.opacity = step < M + 2 ? .35 : 1;
@@ -265,6 +340,7 @@ function printSolids() {
   return { A: ground(up(S.A)), B: ground(up(S.B).rotate([180, 0, 0])), C: S.C.map(c => ground(up(c).rotate([180, 0, 0]))), blocks: blocks.map(ground) };
 }
 function report() {
+  if (isPetal()) { if (PT) reportPetal(); return; }
   if (!S) return;
   const D = S.D, pr = printSolids(), rows = [];
   const row = (name, m, n) => { const d = bx(m), ok = fits(d[0], d[1]); rows.push({ name, d, n, ok }); return ok; };
@@ -306,6 +382,14 @@ function zip(files) {
   return new Blob([...parts, ...central, new Uint8Array(e.buffer)]);
 }
 $('dl').addEventListener('click', async () => {
+  if (isPetal() && PT && downloads) {
+    const pr = petalPrint(), files = [{ name: 'canopy.stl', data: toSTL(pr.canopy.getMesh(), 'canopy') }, { name: 'column_base.stl', data: toSTL(pr.column.getMesh(), 'column') },
+      { name: 'README.txt', data: `花瓣殼 列印包\r\n\r\n- canopy.stl：傘面（含套筒）。檔案是倒過來的（凹面朝下），需要支撐；也可以自己轉成別的方向。殼厚 ${P.pt} mm。\r\n- column_base.stl：柱子＋底盤，底盤朝下列印。\r\n\r\n組裝：傘面的套筒套在柱頂（間隙 0.15 mm，太緊就把柱頂磨一點），長的那一瓣朝哪一邊都可以。\r\n重心偏離柱心 ${Math.hypot(PT.com[0], PT.com[2]).toFixed(0)} mm，底盤半徑 ${P.baseR} mm。尚未實際列印驗證。\r\n` },
+      { name: 'params.json', data: JSON.stringify({ params: P }) }];
+    $('dl').disabled = true; $('dlNote').textContent = '打包中…';
+    try { await downloads.save({ filename: 'petal-canopy.zip', data: zip(files) }); $('dlNote').textContent = '已下載：傘面、柱子。'; } catch (err) { $('dlNote').textContent = err && err.code === 'declined' ? '已取消下載。' : '下載未完成（' + (err && err.code || '未知原因') + '）。'; } finally { $('dl').disabled = false; }
+    return;
+  }
   if (!S || !downloads) return;
   const pr = printSolids(), files = [];
   types.forEach((t, k) => files.push({ name: `blocks/${t.sig}_x${t.n}.stl`, data: toSTL(pr.blocks[k].getMesh(), t.sig) }));
@@ -320,6 +404,6 @@ $('dl').addEventListener('click', async () => {
 syncInputs();
 }
 </script>
-<script>window.RF_PRESETS={"key": "rf-umb", "list": [{"g": "基本", "id": "base", "name": "基準", "note": "一根柱子撐開的互鎖傘：三圈、每圈八塊，塊上開圓孔，傘緣一圈邊箍。", "do": []}, {"g": "基本", "id": "solid", "name": "不開孔", "note": "塊不開孔 → 傘面較重，邊箍拉力跟著變大。", "do": [["range", "perf", 0]]}, {"g": "基本", "id": "fine", "name": "塊加多", "note": "每圈十二塊、四圈 → 塊變小，傘面更圓順。", "do": [["range", "N", 12], ["range", "M", 4]]}, {"g": "變化", "id": "tall", "name": "高柱", "note": "柱子加高 → 更像廣場上的花瓣傘。", "do": [["range", "stemH", 75], ["range", "h", 45]]}, {"g": "變化", "id": "flat", "name": "平傘", "note": "傘面高壓低 → 傘面變平，邊箍要拉得更用力才箍得住（看「檢查」表的邊箍拉力）。", "do": [["range", "h", 30]]}, {"g": "變化", "id": "trumpet", "name": "喇叭太彎", "note": "外張曲度拉大、傘面加高 → 柱頭附近太陡、外圈太平，推力線跑出殼外（紅色）。按「剖開看推力線」看它從哪裡跑出去。", "do": [["range", "flare", 3], ["range", "h", 65]]}]};</script><script src="presets.js"></script>
+<script>window.RF_PRESETS={"key": "rf-umb", "list": [{"g": "基本", "id": "base", "name": "基準", "note": "一根柱子撐開的互鎖傘：三圈、每圈八塊，塊上開圓孔，傘緣一圈邊箍。", "do": []}, {"g": "基本", "id": "solid", "name": "不開孔", "note": "塊不開孔 → 傘面較重，邊箍拉力跟著變大。", "do": [["range", "perf", 0]]}, {"g": "基本", "id": "fine", "name": "塊加多", "note": "每圈十二塊、四圈 → 塊變小，傘面更圓順。", "do": [["range", "N", 12], ["range", "M", 4]]}, {"g": "花瓣殼", "id": "wing", "name": "單側長瓣", "note": "整片列印的薄殼：一邊挑得遠、翹得高，另一邊短。拖藍色圓點改每個方向的伸出與高度。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "wing"]]}, {"g": "花瓣殼", "id": "tri", "name": "三瓣", "note": "三片大小不一的花瓣。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "tri"]]}, {"g": "花瓣殼", "id": "pround", "name": "圓形薄殼", "note": "同樣的圓傘，改成整片薄殼來印：和互鎖傘比，輕很多，但少了一塊一塊堆起來的結構。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "round"]]}, {"g": "變化", "id": "tall", "name": "高柱", "note": "柱子加高 → 更像廣場上的花瓣傘。", "do": [["range", "stemH", 75], ["range", "h", 45]]}, {"g": "變化", "id": "flat", "name": "平傘", "note": "傘面高壓低 → 傘面變平，邊箍要拉得更用力才箍得住（看「檢查」表的邊箍拉力）。", "do": [["range", "h", 30]]}, {"g": "變化", "id": "trumpet", "name": "喇叭太彎", "note": "外張曲度拉大、傘面加高 → 柱頭附近太陡、外圈太平，推力線跑出殼外（紅色）。按「剖開看推力線」看它從哪裡跑出去。", "do": [["range", "flare", 3], ["range", "h", 65]]}]};</script><script src="presets.js"></script>
 </body>
 </html>

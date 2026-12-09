@@ -130,6 +130,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="row" id="liftSrow"><label for="liftS">深邊拱</label><input type="range" id="liftS" min="0" max="180" step="1"><output id="liftS_o"></output></div>
     <div class="row"><label for="footH">柱高</label><input type="range" id="footH" min="0" max="120" step="1"><output id="footH_o"></output></div>
     <div id="umbBox">
+      <div class="seg" id="ufreeSeg" role="group" aria-label="傘緣"><button data-uf="0">對稱花瓣</button><button data-uf="1">自由八點</button></div>
+      <p class="note" id="ufreeNote" style="display:none">自由八點：在「調形」模式拖傘緣上的八個藍色圓點，每個方向各自往外拉、往上拉，可以做成一邊長一邊短。</p>
       <div class="row"><label for="petals">花瓣數</label><input type="range" id="petals" min="0" max="6" step="1"><output id="petals_o"></output></div>
       <div class="row"><label for="lobe">花瓣外伸</label><input type="range" id="lobe" min="0" max="0.6" step="0.05"><output id="lobe_o"></output></div>
       <div class="row"><label for="domeExp">外張曲度</label><input type="range" id="domeExp" min="1.2" max="4" step="0.1"><output id="domeExp_o"></output></div>
@@ -298,7 +300,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $ = id => document.getElementById(id);
 const MATS = [{ name: '竹籤', d: 2, L: 64 }, { name: '烤肉串', d: 3, L: 180 }, { name: '竹筷', d: 5, L: 195 }];
 const rect = (W, L, h) => [[-W / 2, -L / 2, h], [W / 2, -L / 2, h], [-W / 2, L / 2, h], [W / 2, L / 2, h]];
-const DEF = { support: 'ground', pyr: 'pyr', pf: 'grad', pd: 'A', ps: 'out', ph: 10, plv: 4, pwl: 140, pwd: 30, pflip: false, laz: 135, lel: 32, shadow: true, layout: 'rows', umb: false, petals: 0, lobe: 0, domeExp: 2.2, nf: 4, sym: 'xz', Rr: 130, feet: MC.layoutFeet('rows', 4, 300, 230, 130, 0), crown: 130, liftL: 75, liftS: 60, edgeShape: 0.8, pinch: 0.6, gatherH: 50, ringR: 14,
+const DEF = { support: 'ground', pyr: 'pyr', pf: 'grad', pd: 'A', ps: 'out', ph: 10, plv: 4, pwl: 140, pwd: 30, pflip: false, laz: 135, lel: 32, shadow: true, layout: 'rows', umb: false, ufree: false, upr: null, uph: null, petals: 0, lobe: 0, domeExp: 2.2, nf: 4, sym: 'xz', Rr: 130, feet: MC.layoutFeet('rows', 4, 300, 230, 130, 0), crown: 130, liftL: 75, liftS: 60, edgeShape: 0.8, pinch: 0.6, gatherH: 50, ringR: 14,
   mat: 0, edge: 42, jitter: 0.3, phi: 10, custom: 0, emax: 4, tmode: 'auto', ntypes: 12, clipL: 8, board: 'A3', slen: 64, jtype: 'clip', nshape: 'ring', ngrow: 0, nthick: 0, ngrad: 'none', nflip: false, cap: true, tol: 0.2, wall: 1.2, overhang: 5, seed: 7, pull: 0.02,
   gmode: 'A', gstyle: 'hole', gc: 0.6, gw: 0.6, gflip: false, ov: {},
   sd: false, sdN: SD.doy(new Date()), sdT: 720, sdNorth: 0, sdFace: -1, sdLines: true, sdSee: true, sdMode: 'spot', sdPitch: 11, sdW: 0.8, sdTube: 12, sdHalf: false, sdBar: 2 };
@@ -366,6 +368,7 @@ function syncInputs() {
   const ring = P.layout === 'ring', umb = ring && !!P.umb;
   $('umbBox').style.display = umb ? '' : 'none'; $('nfSeg').style.display = $('symSeg').style.display = umb ? 'none' : ''; $('Rlab').textContent = umb ? '傘半徑' : '柱圈半徑'; $('crownLab').textContent = umb ? '傘緣高' : '拱頂高';
   ['Rrow'].forEach(id => $(id).style.display = ring ? '' : 'none'); ['Wrow', 'Lrow', 'liftSrow'].forEach(id => $(id).style.display = ring ? 'none' : '');
+  document.querySelectorAll('#ufreeSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.uf === '1') === !!P.ufree)); $('ufreeNote').style.display = umb && P.ufree ? '' : 'none'; ['petals', 'lobe', 'liftL', 'crown', 'R'].forEach(id => { const r = $(id).closest('.row'); if (r && id !== 'R') r.style.opacity = umb && P.ufree ? .4 : ''; });
   $('liftLlab').textContent = umb ? '花瓣起伏' : ring ? '邊拱' : '寬邊拱';
   document.querySelectorAll('#layout button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (umb ? 'umb' : P.layout)));
   const counts = ring ? [3, 4, 5, 6, 8] : [4, 6, 8];
@@ -386,6 +389,9 @@ document.querySelectorAll('#jmode button').forEach(b => b.addEventListener('clic
 document.querySelectorAll('#gmode button').forEach(b => b.addEventListener('click', () => { snap(); P.gmode = b.dataset.g; syncInputs(); remodel(); }));
 document.querySelectorAll('#gstyle button').forEach(b => b.addEventListener('click', () => { snap(); P.gstyle = b.dataset.s; syncInputs(); remodel(); }));
 $('layout').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P.umb = b.dataset.l === 'umb'; P.layout = P.umb ? 'ring' : b.dataset.l; P.nf = P.umb ? 1 : P.layout === 'ring' ? 6 : 4; P.sym = P.umb ? 'none' : P.layout === 'ring' ? 'rot' : 'xz'; relayout(); if (P.umb) { const k = K(); P.feet[0][2] = 70 * k; P.Rr = 110 * k; P.crown = 150 * k; P.liftL = 0; P.gatherH = 30 * k; P.sd = false; } P.ov = {}; syncInputs(); rebuild(); });
+$('ufreeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const on = b.dataset.uf === '1'; if (on === !!P.ufree) return; snap();
+  if (on && !(P.upr && P.upr.length === 8)) { const G = MC.umbSurface({ ...prm(), ufree: false }), f = P.feet[0]; P.upr = []; P.uph = []; for (let k = 0; k < 8; k++) { const q = G.at(k / 8, 1); P.upr.push(Math.round(Math.hypot(q[0] - f[0], q[2] - f[1]))); P.uph.push(Math.round(q[1] - f[2])); } }
+  P.ufree = on; P.ov = {}; syncInputs(); rebuild(); });
 $('nfSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); const wl = curWL(); P.nf = +b.dataset.n; relayout(...wl); P.ov = {}; syncInputs(); rebuild(); });
 $('symSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P.sym = b.dataset.sym; if (P.sym !== 'none') relayout(...curWL()); syncInputs(); rebuild(); });
 const segH = (id, key, after) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P[key] = Object.values(b.dataset)[0]; syncInputs(); after(); });
@@ -394,7 +400,7 @@ segH('jtSeg', 'jtype', () => refreshLook()); segH('nsSeg', 'nshape', () => refre
 $('nflip').addEventListener('change', e => { snap(); P.nflip = e.target.checked; refreshLook(); }); $('cap').addEventListener('change', e => { snap(); P.cap = e.target.checked; refreshLook(); });
 function setBoard(bdName) {
   const r = KS[bdName] / K(); P.board = bdName;
-  P.feet.forEach(f => { f[0] *= r; f[1] *= r; f[2] *= r; }); for (const q of ['Rr', 'crown', 'liftL', 'liftS', 'gatherH', 'ringR', 'pwl']) P[q] *= r;
+  P.feet.forEach(f => { f[0] *= r; f[1] *= r; f[2] *= r; }); for (const q of ['Rr', 'crown', 'liftL', 'liftS', 'gatherH', 'ringR', 'pwl']) P[q] *= r; for (const q of ['upr', 'uph']) if (P[q]) P[q] = P[q].map(v => Math.round(v * r));
   P.ringR = Math.max(4 * K(), P.ringR); P.ov = {};
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (!b || b.dataset.bd === P.board) return; snap(); setBoard(b.dataset.bd); syncInputs(); applyBoard(); setView(curView); rebuild(); });
@@ -559,6 +565,7 @@ function drawHandles() {
   addH('crown', 0, V3(hs.crown).add(new THREE.Vector3(0, 8 * hk, 0)), sph(6));
   hs.edges.forEach((ed, i) => addH(ed.kind, i, V3(ed.p), sph(5)));
   hs.shapes.forEach((sh, i) => addH('shape', i, V3(sh.p), new THREE.TetrahedronGeometry(5 * hk)));
+  (hs.urim || []).forEach((q, i) => addH('urim', i, V3(q), sph(6)));
   P.feet.forEach((f, i) => {
     addH('foot', i, new THREE.Vector3(f[0], f[2], f[1]), sph(6));
     addH('footH', i, new THREE.Vector3(f[0], f[2] + 20 * hk, f[1]), new THREE.ConeGeometry(4 * hk, 9 * hk, 16));
@@ -661,7 +668,7 @@ function stats() {
   const holed = PC.filter((pl, pi) => !pyr[pi] && plateRing(pl, faceSolid[S.plates[pi].face]).inner).length;
   const nC = S.K.filter(c => c.kind === 'SP').length, nH = S.seams.reduce((a, s) => a + (s.K.length ? s.nclip : 0), 0);
   S.C.forEach(c => { c.tight = false; }); S.K.forEach(c => { c.tight = false; }); const sp = MC.spacing(S, P.clipL);
-  const ext = P.umb ? P.Rr * (1 + (P.lobe || 0) / 2) : P.ringR, inA3 = Math.max(...P.feet.map(f => Math.abs(f[0]))) + ext <= 210 * K() + 0.5 && Math.max(...P.feet.map(f => Math.abs(f[1]))) + ext <= 148.5 * K() + 0.5;
+  const ext = P.umb ? (P.ufree && P.upr ? Math.max(...P.upr) * 0.75 : P.Rr * (1 + (P.lobe || 0) / 2)) : P.ringR, inA3 = Math.max(...P.feet.map(f => Math.abs(f[0]))) + ext <= 210 * K() + 0.5 && Math.max(...P.feet.map(f => Math.abs(f[1]))) + ext <= 148.5 * K() + 0.5;
   $('kpis').innerHTML = [['竹籤', S.ns + ' 根'], ['板', `${S.np - nPyr} 片` + (nPyr ? `＋錐 ${nPyr}` : '')], ['接頭', ((nodeMode ? NN.length : S.C.length) + nC + nH + CAPS.length) + ' 個'], ['最大接點誤差', mx.toFixed(2) + ' mm'], ['與目標形差', S.dev.toFixed(1) + ' mm'], ['實際高度', ymax.toFixed(0) + ' mm'], [nodeMode ? '節點件' : '接頭種類', done ? (nodeMode ? NN.length + ' 個' : TY.types.length + ' 種') : '計算中']]
     .map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
   if (nodeMode) S.C.forEach(c => { c.tight = false; c.type = -1; });
@@ -1043,7 +1050,8 @@ renderer.domElement.addEventListener('pointerdown', e => {
   snap();
   const { kind, i } = hit.object.userData, p0 = hit.object.position.clone();
   const vertical = ['crown', 'liftL', 'liftS', 'footH', 'gather', 'shape'].includes(kind) || (kind.startsWith('grad') && P.gmode === 'A');
-  drag = { kind, i, p0, vertical, n: vertical ? vertPlaneN() : new THREE.Vector3(0, 1, 0), start: JSON.parse(JSON.stringify(P)), partners: (kind === 'foot' || kind === 'footH') ? MC.partners(P, i) : [] };
+  const ua = kind === 'urim' ? 2 * Math.PI * i / P.upr.length : 0;
+  drag = { kind, i, p0, vertical, n: kind === 'urim' ? new THREE.Vector3(-Math.sin(ua), 0, Math.cos(ua)) : vertical ? vertPlaneN() : new THREE.Vector3(0, 1, 0), start: JSON.parse(JSON.stringify(P)), partners: (kind === 'foot' || kind === 'footH') ? MC.partners(P, i) : [] };
   controls.enabled = false; renderer.domElement.setPointerCapture(e.pointerId);
 });
 renderer.domElement.addEventListener('pointermove', e => {
@@ -1057,6 +1065,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   const st = drag.start, dy = q.y - drag.p0.y, kk = K(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   let val = '';
   switch (drag.kind) {
+    case 'urim': { const f = st.feet[0], a = 2 * Math.PI * drag.i / P.upr.length; P.upr[drag.i] = Math.round(clamp((q.x - f[0]) * Math.cos(a) + (q.z - f[1]) * Math.sin(a), 40 * kk, 190 * kk)); P.uph[drag.i] = Math.round(clamp(q.y - f[2], 10 * kk, 170 * kk)); val = `伸出 ${P.upr[drag.i]} mm · 高 ${P.uph[drag.i]} mm`; break; }
     case 'crown': P.crown = clamp(st.crown + dy, 30 * kk, 260 * kk); val = P.crown.toFixed(0) + ' mm'; break;
     case 'liftL': P.liftL = clamp(st.liftL + dy, 0, 200 * kk); val = P.liftL.toFixed(0) + ' mm'; break;
     case 'liftS': P.liftS = clamp(st.liftS + dy, 0, 200 * kk); val = P.liftS.toFixed(0) + ' mm'; break;
@@ -1265,6 +1274,7 @@ const PRESETS = [
   { g: '變化', id: 'dots', name: '網點漸變', note: '漸變方式改成網點、板改成平板 → 線與面隨機交錯，像樹影。', set: { gstyle: 'dither', gc: 0.5, gw: 1, pyr: 'flat', crown: 150, liftL: 95, liftS: 80, edge: 38 }, view: [300, 250, 470, 0, 70, 0] },
   { g: '單柱傘', id: 'umb', name: '單柱傘', note: '只有一根柱子在中央，傘面往外往上張開，傘緣沒有支撐。和「互鎖傘」同一個造型，換成竹籤與夾子來做。', set: { umb: true, footH: 70, R: 110, crown: 150, liftL: 0, gatherH: 30, pyr: 'flat', gc: 0.45, gw: 0.3 }, view: [300, 230, 420, 0, 80, 0] },
   { g: '單柱傘', id: 'petal', name: '四瓣花', note: '傘緣分成四片花瓣：瓣尖伸得遠、翹得高，瓣與瓣之間收進來。這種高低起伏的花瓣，乾式堆疊的互鎖塊做不到。', set: { umb: true, footH: 70, R: 110, crown: 150, liftL: 45, petals: 4, lobe: 0.3, gatherH: 30, pyr: 'flat', gc: 0.45, gw: 0.3 }, view: [300, 230, 420, 0, 80, 0] },
+  { g: '單柱傘', id: 'wing', name: '單側長瓣', note: '傘緣改成自由八點：一邊挑得遠、翹得高，另一邊短。在「調形」模式拖傘緣的藍色圓點，每個方向各自調。和「互鎖傘」頁的花瓣殼是同一個造型。', set: { umb: true, ufree: true, upr: [170, 140, 95, 70, 62, 70, 95, 140], uph: [110, 100, 85, 72, 68, 72, 85, 100], footH: 70, gatherH: 30, pyr: 'flat', gc: 0.45, gw: 0.3 }, view: [330, 260, 460, 20, 90, 0] },
   { g: '變化', id: 'sun', name: '日晷亭', note: '開啟日晷，拱頂壓低、屋面幾乎全是板 → 屋頂越低，刻度越緊湊，冬至中午的光點也還在底板內；板多，光點周圍才夠暗。按「播放一天」看光點沿著今天的橘線走，經過棕色的整點 8 字線就是那個整點。', set: { sd: true, crown: 95, liftL: 50, liftS: 40, gc: 0.3, gw: 0.25, pyr: 'flat', edge: 38 }, view: [260, 420, 360, 0, 20, 0] },
   { g: '變化', id: 'clock', name: '光點時鐘', note: '日晷改成光點拼字：屋頂改成平板，光要穿過的板換成 3D 列印的光格板（顏色代表季節），8 組季節板同時裝著。陽光在地上拼出「10」「10:30」這樣的點陣時間；換日期，字會換一組、換一個位置出現。按「看字」把鏡頭移到字的正上方，按「播放一天」看字一組一組浮現。', set: { sd: true, sdMode: 'digit', sdT: 600, mat: 1, slen: 180, clipL: 11, crown: 110, liftL: 55, liftS: 45, gc: 0.3, gw: 0.25, pyr: 'flat', edge: 110 }, view: [0, 430, 300, 0, 0, 20] },
   { g: '變化', id: 'bold', name: '粗枝大葉', note: '材料換成烤肉串、格子放大，接頭用斗形節點件 → 構件少而粗，每個節點都看得清楚。', set: { mat: 1, slen: 180, edge: 115, clipL: 11, gc: 0.45, jtype: 'node', nshape: 'dou' }, view: [330, 280, 430, 0, 60, 0] }
@@ -1283,6 +1293,7 @@ function applyPreset(id, quiet) {
   if (st.layout) { P.layout = st.layout; P.nf = st.nf || (st.layout === 'ring' ? 6 : 4); P.sym = st.sym || (st.layout === 'ring' ? 'rot' : 'xz'); relayout(); }
   for (const k in st) { if (['layout', 'nf', 'sym', 'board', 'feetH'].includes(k)) continue; if (k in BASEV) setF(k, st[k]); else P[k] = st[k]; }
   if (st.feetH) P.feet.forEach((f, i) => { f[2] = st.feetH[i % st.feetH.length] || 0; });
+  if (P.upr) { P.upr = P.upr.slice(); P.uph = P.uph.slice(); }
   if (st.board && st.board !== 'A3') setBoard(st.board);
   curPreset = id; syncInputs(); applyBoard(); applySupport();
   if (pr.view) { const c = 0.3 + 0.7 * K(); camera.position.set(pr.view[0] * c, pr.view[1] * c, pr.view[2] * c); controls.target.set(pr.view[3] * K(), pr.view[4] * K(), pr.view[5] * K()); controls.update(); document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'persp')); } else setView('persp');
