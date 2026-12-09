@@ -59,19 +59,24 @@ UC.build = function (W, P, tri, tie) {
   let Abody;
   if (P.fair) {
     // 柱頭順滑過渡：細柱往上像喇叭一樣張開，接到柱頭下緣時的半徑與斜率都跟傘面底面接上
-    let rtop = 0, y0 = 1e9; for (let q = 0; q < 32; q++) { const e = D.at2(2 * Math.PI * q / 32, -D.fwi), x = e.p[0] - t / 2 * e.nv[0], z = e.p[2] - t / 2 * e.nv[2]; rtop = Math.max(rtop, Math.hypot(x, z)); y0 = Math.min(y0, e.p[1] - t / 2 * e.nv[1]); }
-    rtop += 0.2; const sr = Math.max(3.5, Math.min(P.stemR || 6, rtop - 1)), qx = 2.2, fh = Math.min(y0 - 4, qx * (rtop - sr) / Math.max(0.15, m0.tr / m0.ty)), yb = y0 - fh, ns = 18, segs = [];
-    const rr = y => sr + (rtop - sr) * Math.pow((y - yb) / fh, qx);
-    for (let q = 0; q < ns; q++) { const ya = yb + fh * q / ns, yc = yb + fh * (q + 1) / ns; segs.push(M.cylinder(yc - ya + 0.01, rr(ya), rr(yc), 72, false).rotate([-90, 0, 0]).translate([0, ya, 0])); }
-    Abody = M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(sr, 0, yb + 0.01, 72), ...segs, cylY(D.rcol, y0 - 0.5, m0.y - D.fwi * m0.ty * 0.5), collar]);
+    // 每個方向各自一條曲線（Hermite）：起點在細柱上、切線朝上；終點在該方向的傘面底面上、切線等於傘面母線。所以側面輪廓從柱子到傘緣沒有折點。
+    const so = -D.fwi + 2.5, end = ph => { const e = D.at2(ph, so), c = Math.cos(ph), sn = Math.sin(ph); return { p: [e.p[0] - t / 2 * e.nv[0], e.p[1] - t / 2 * e.nv[1], e.p[2] - t / 2 * e.nv[2]], T: [e.tr * c, e.ty, e.tr * sn] }; };
+    let rtop = 0, y0 = 1e9; for (let q = 0; q < 48; q++) { const e = end(2 * Math.PI * q / 48); rtop = Math.max(rtop, Math.hypot(e.p[0], e.p[2])); y0 = Math.min(y0, e.p[1]); }
+    const sr = Math.max(3.5, Math.min(P.stemR || 6, rtop - 1)), fh = Math.min(y0 - 4, 2.2 * (rtop - sr) / Math.max(0.15, m0.tr / m0.ty)), yb = y0 - fh, circ = []; for (let q = 0; q < 96; q++) circ.push([Math.cos(2 * Math.PI * q / 96), Math.sin(2 * Math.PI * q / 96)]);
+    let horn = M.extrude([circ], 1, 30).warp(v => { const ph = Math.atan2(-v[1], v[0]), u = v[2], e = end(ph), P0 = [sr * Math.cos(ph), yb, sr * Math.sin(ph)], L = Math.hypot(e.p[0] - P0[0], e.p[1] - P0[1], e.p[2] - P0[2]), u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2, C = k => h00 * P0[k] + h10 * (k === 1 ? L : 0) + h01 * e.p[k] + h11 * L * e.T[k]; v[0] = C(0); v[1] = C(1); v[2] = C(2); });
+    if (horn.volume() < 0) throw new Error('horn orientation');
+    Abody = M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(sr, 0, yb + 0.01, 96), horn, cylY(D.rcol, y0 - 0.5, m0.y - D.fwi * m0.ty * 0.5), collar]);
   } else Abody = M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(D.rcol, 0, m0.y - D.fwi * m0.ty * 0.5), collar]);
   let mastY = 0;
-  if (tie) { let top = 0; for (let q = 0; q < 48; q++) top = Math.max(top, D.at2(2 * Math.PI * q / 48, D.Hs).y); mastY = top + 16; Abody = M.union([Abody, cylY(3, m0.y - D.fwi, mastY + 3, 32)]).subtract(M.cylinder(12, 0.9, 0.9, 16, true).rotate([0, 90, 0]).rotate([0, -tie.phi * 180 / Math.PI, 0]).translate([0, mastY, 0])); }
+  if (tie) { let top = 0; for (let q = 0; q < 48; q++) top = Math.max(top, D.at2(2 * Math.PI * q / 48, D.Hs).y); mastY = top + 16; Abody = M.union([Abody, P.fair ? M.union([M.cylinder(mastY - m0.y + D.fwi, Math.min(5.5, D.rcol - 1), 2.8, 48, false).rotate([-90, 0, 0]).translate([0, m0.y - D.fwi, 0]), M.sphere(2.8, 32).translate([0, mastY, 0])]) : cylY(3, m0.y - D.fwi, mastY + 3, 32)]).subtract(M.cylinder(12, 0.9, 0.9, 16, true).rotate([0, 90, 0]).rotate([0, -tie.phi * 180 / Math.PI, 0]).translate([0, mastY, 0])); }
   const A = biggest(Abody.subtract(hole));
   // B：邊箍（受拉），從上面套在最外圈的塊外面；有拉線時在拉線方向多一個穿線的耳
   let Bbody = ring(D.Hs / 2 - P.gap - 0.6, D.Hs / 2 + D.fwo, -t / 2, t / 2), ear = null;
+  if (P.fair) { // 圓鼻斷面：貼著塊的那一面保持全厚，往外收成半橢圓，傘緣看起來是一道圓邊而不是一條直帶
+    const ya = D.Hs / 2 - P.gap - 0.6, yc = D.Hs / 2 + 1.2, ye = D.Hs / 2 + D.fwo, pr = [[ya, -t / 2], [yc, -t / 2]], nq = 14; for (let q = 1; q < nq; q++) { const a = -Math.PI / 2 + Math.PI * q / nq; pr.push([yc + (ye - yc) * Math.cos(a), t / 2 * Math.sin(a)]); } pr.push([yc, t / 2], [ya, t / 2]);
+    Bbody = M.union([-1, 1].map(sd => warp(M.extrude([pr], D.W / 2 + 2, 0).transform([0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1]).translate([sd < 0 ? -D.W / 2 - 1 : -1, 0, 0])))); }
   if (tie) { const e = D.at2(tie.phi, D.Hs + D.fwo), c = Math.cos(tie.phi), sn = Math.sin(tie.phi), deg = -tie.phi * 180 / Math.PI; ear = [e.p[0] + c * 2.5, e.p[1], e.p[2] + sn * 2.5];
-    Bbody = M.union([Bbody, M.cube([8, 5, 7], true).rotate([0, deg, 0]).translate(ear)]).subtract(M.cylinder(14, 0.9, 0.9, 16, true).rotate([0, deg, 0]).translate([ear[0] + c * 0.8, ear[1], ear[2] + sn * 0.8])); }
+    Bbody = M.union([Bbody, P.fair ? M.cylinder(5, 4, 4, 40, true).rotate([-90, 0, 0]).translate(ear) : M.cube([8, 5, 7], true).rotate([0, deg, 0]).translate(ear)]).subtract(M.cylinder(14, 0.9, 0.9, 16, true).rotate([0, deg, 0]).translate([ear[0] + c * 0.8, ear[1], ear[2] + sn * 0.8])); }
   const B = biggest(Bbody.subtract(hole));
   // C：胎架（兩半），組裝時撐住塊，完成後往兩側抽出
   const cz1 = -t / 2 - 0.4, cz0 = cz1 - 2.4, yu = m0.y + cz0 * m0.tr;

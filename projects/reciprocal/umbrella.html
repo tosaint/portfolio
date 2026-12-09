@@ -178,7 +178,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <span class="note" id="dlNote">內含每種塊的 STL、柱子 A、邊箍 B、兩半胎架 C、組裝說明、參數 JSON。</span>
   </div>
   <div class="notes">
-    <p><b>v0.4</b>：柱子可選「柱頭順滑過渡」，細柱往上像喇叭一樣張開，半徑與斜率都接上傘面底面；列印包多一張俯視排列圖（每一塊標上檔名）。</p>
+    <p><b>v0.4</b>：柱子可選「柱頭順滑過渡」，細柱往上像喇叭一樣張開，每個方向各自接上傘面底面（位置與斜率都連續）；勾選時邊箍改成圓鼻斷面、桅杆下粗上細；列印包多一張俯視排列圖（每一塊標上檔名）。</p>
     <p><b>v0.3 新增：不規則的互鎖傘與拉線</b>。「傘緣」選不規則，拖八個藍色圓點改每個方向的伸出與高度。模擬器每次重算都檢查三件事：每個方向的推力線是否留在殼厚內；各方向往外推邊箍的力能不能互相抵消（邊箍是一個自由的環，抵不掉就會被推歪）；重心會不會讓整座傘倒。抵不掉時可以勾選「加拉線」：柱子往上延伸成桅杆，一條線從邊箍上的耳拉到桅杆頂，差的那一份力由線負擔。不規則時每一塊都不同，胎架分成四片各自往外抽。邊箍變成高低不平的一圈，要靠它本身的剛性；這一點和拉線的效果都還沒有實物驗證。</p>
     <p><b>v0.2 新增：花瓣殼</b>。「做法」選花瓣殼：傘面是整片列印的薄殼，自己拉得住，所以傘緣可以不規則、一邊挑得遠一邊短。八個方向各有一個控制點，直接在畫面上拖：往外拉伸得遠，往上拉翹得高。孔沿著傘面一圈一圈交錯排，可以設定柱頭附近和傘緣附近各多大。檢查表會算重心偏離柱心多少、會不會倒。受力沒有計算：薄殼在這個尺寸的模型上通常沒問題，但還沒實際印過。</p>
     <p><b>想法</b>：像廣場上那種一根柱子撐開的花瓣傘。拱殼是兩邊撐住、中間受壓；傘是中間撐住、往外挑出去，傘緣會想往外張開，那是拉力，乾式堆疊的互鎖塊拉不住。所以在傘緣加一圈<b>邊箍</b>：邊箍受拉，把傘面往內箍住，傘面裡就只剩沿著母線、從傘緣斜向柱頭的壓力。邊箍的角色和互鎖面板的外框一樣。</p>
@@ -228,8 +228,8 @@ $('rimSeg').addEventListener('click', e => { const b = e.target.closest('button'
 $('lshapeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P.lr = LSHAPES[b.dataset.s][0].slice(); P.lh = LSHAPES[b.dataset.s][1].slice(); syncInputs(); schedule(); });
 const LIMITS = { oval: { lr: [88, 62, 36, 62, 88, 62, 36, 62], lh: [59, 50, 41, 50, 59, 50, 41, 50], tie: false, baseR: 45 }, flat: { lr: [70, 60, 64, 68, 58, 68, 64, 60], lh: [28, 21, 24, 27, 20, 27, 24, 21], tie: false, baseR: 45 },
   crown: { lr: [64, 60, 64, 60, 64, 60, 64, 60], lh: [60, 44, 60, 44, 60, 44, 60, 44], tie: false, baseR: 45 }, lean: { lr: [64, 63, 60, 57, 56, 57, 60, 63], lh: [52, 51, 50, 49, 48, 49, 50, 51], tie: false, baseR: 45 }, tie: { lr: [84, 77, 60, 43, 36, 43, 60, 77], lh: [61, 58, 50, 42, 39, 42, 50, 58], tie: true, baseR: 60 },
-  long: { lr: [84, 77, 60, 43, 36, 43, 60, 77], lh: [61, 58, 50, 42, 39, 42, 50, 58], tie: true, baseR: 60, fair: true, stemR: 6, stemH: 90 } };
-$('lxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); const L = LIMITS[b.dataset.x]; P.irr = true; P.lr = L.lr.slice(); P.lh = L.lh.slice(); P.tie = L.tie; P.baseR = L.baseR; P.fair = !!L.fair; if (L.stemR) P.stemR = L.stemR; if (L.stemH) P.stemH = L.stemH; syncInputs(); setView('persp'); schedule(); });
+  long: { lr: [84, 77, 60, 43, 36, 43, 60, 77], lh: [61, 58, 50, 42, 39, 42, 50, 58], tie: true, baseR: 60, fair: true, stemR: 6, stemH: 90, flare: 2.4, rim: 0.08 } };
+$('lxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); const L = LIMITS[b.dataset.x]; P.irr = true; P.lr = L.lr.slice(); P.lh = L.lh.slice(); P.tie = L.tie; P.baseR = L.baseR; P.fair = !!L.fair; if (L.stemR) P.stemR = L.stemR; if (L.stemH) P.stemH = L.stemH; P.flare = L.flare || DEF.flare; P.rim = L.rim || DEF.rim; syncInputs(); setView('persp'); schedule(); });
 $('fair').addEventListener('change', e => { snap(); P.fair = e.target.checked; syncInputs(); schedule(); });
 $('tie').addEventListener('change', e => { snap(); P.tie = e.target.checked; schedule(); });
 $('hbtn').addEventListener('click', () => { handles.visible = !handles.visible; $('hbtn').setAttribute('aria-pressed', handles.visible); });
