@@ -65,4 +65,57 @@ UC.thrust = function (P, D, m) {
   // 整圈重量 = 2π·Wt；邊箍拉力 = H（每弧度的水平推力）
   return { ok: !!best, pts, weight: 2 * Math.PI * Wt, tension: best ? 1 / best.kk : 0, ratio: best ? (1 / best.kk) / (2 * Math.PI * Wt) : 0 };
 };
+// ---------- 花瓣殼：整片列印的薄殼，傘緣不規則、可以一邊長一邊短 ----------
+// P.pr[k]、P.ph[k]：第 k 個方向（共 K 個，等角）傘緣離柱心的距離與離柱頂的高度；中間用週期性的平滑曲線補
+UC.periodic = function (a) {
+  const K = a.length; return ph => { const x = ((ph / (2 * Math.PI) % 1) + 1) % 1 * K, i = Math.floor(x) % K, f = x - Math.floor(x), p0 = a[(i + K - 1) % K], p1 = a[i], p2 = a[(i + 1) % K], p3 = a[(i + 2) % K];
+    return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); };
+};
+UC.petalSurf = function (P) {
+  const Rf = UC.periodic(P.pr), Hf = UC.periodic(P.ph), r0 = P.r0, p = P.flare, k = P.rim;
+  const f = u => (1 - k) * (1 - Math.pow(Math.max(0, 1 - u), p)) + k * u;
+  const at = (ph, u) => { const R = Math.max(r0 + 8, Rf(ph)), r = r0 + (R - r0) * u; return [r * Math.cos(ph), P.stemH + Hf(ph) * f(u), r * Math.sin(ph)]; };
+  const nrm = (ph, u) => { const e = 1e-3, a = at(ph, Math.min(1, u + e)), b = at(ph, Math.max(0, u - e)), c = at(ph + e, u), d = at(ph - e, u), du = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dp = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+    let n = [du[1] * dp[2] - du[2] * dp[1], du[2] * dp[0] - du[0] * dp[2], du[0] * dp[1] - du[1] * dp[0]]; const L = Math.hypot(...n) || 1; n = n.map(v => v / L); return n[1] < 0 ? n.map(v => -v) : n; };
+  return { at, nrm, Rf, Hf };
+};
+UC.centroid = function (man) {
+  const g = man.getMesh(), np = g.numProp, V = g.vertProperties, T = g.triVerts; let vol = 0, cx = 0, cy = 0, cz = 0;
+  for (let q = 0; q < T.length; q += 3) { const a = T[q] * np, b = T[q + 1] * np, c = T[q + 2] * np, v = (V[a] * (V[b + 1] * V[c + 2] - V[b + 2] * V[c + 1]) - V[a + 1] * (V[b] * V[c + 2] - V[b + 2] * V[c]) + V[a + 2] * (V[b] * V[c + 1] - V[b + 1] * V[c])) / 6;
+    vol += v; cx += v * (V[a] + V[b] + V[c]) / 4; cy += v * (V[a + 1] + V[b + 1] + V[c + 1]) / 4; cz += v * (V[a + 2] + V[b + 2] + V[c + 2]) / 4; }
+  return { vol, c: [cx / vol, cy / vol, cz / vol] };
+};
+UC.buildPetal = function (W, P) {
+  const M = W.Manifold, G = UC.petalSurf(P), t = P.pt, nphi = 120, nu = 44, V = [], T = [], id = (i, j, top) => ((((i % nphi) + nphi) % nphi) * (nu + 1) + j) * 2 + (top ? 1 : 0);
+  for (let i = 0; i < nphi; i++) for (let j = 0; j <= nu; j++) { const ph = 2 * Math.PI * i / nphi, u = j / nu, a = G.at(ph, u), n = G.nrm(ph, u); V.push(a[0] - n[0] * t, a[1] - n[1] * t, a[2] - n[2] * t, a[0], a[1], a[2]); }
+  for (let i = 0; i < nphi; i++) {
+    for (let j = 0; j < nu; j++) { T.push(id(i, j, 1), id(i, j + 1, 1), id(i + 1, j + 1, 1), id(i, j, 1), id(i + 1, j + 1, 1), id(i + 1, j, 1)); T.push(id(i, j, 0), id(i + 1, j + 1, 0), id(i, j + 1, 0), id(i, j, 0), id(i + 1, j, 0), id(i + 1, j + 1, 0)); }
+    T.push(id(i, nu, 0), id(i + 1, nu, 0), id(i + 1, nu, 1), id(i, nu, 0), id(i + 1, nu, 1), id(i, nu, 1));   // 傘緣
+    T.push(id(i + 1, 0, 0), id(i, 0, 0), id(i, 0, 1), id(i + 1, 0, 0), id(i, 0, 1), id(i + 1, 0, 1));         // 柱頭內緣
+  }
+  const mkm = tt => new M(new W.Mesh({ numProp: 3, vertProperties: new Float32Array(V), triVerts: new Uint32Array(tt) }));
+  let shell = mkm(T); if (shell.volume() < 0) { const T2 = T.slice(); for (let q = 0; q < T2.length; q += 3) { const x = T2[q + 1]; T2[q + 1] = T2[q + 2]; T2[q + 2] = x; } shell = mkm(T2); }
+  // 開孔：沿母線一圈一圈交錯排，越往傘緣孔越大；離柱頭與傘緣留邊
+  const holes = [], cyl = (h, r) => M.cylinder(h, r, r, 10, true);
+  if (P.h0 > 0 || P.h1 > 0) {
+    let u = 0.16, ring = 0;
+    while (u < 0.97) {
+      const rh = P.h0 + (P.h1 - P.h0) * u, step = Math.max(2 * rh + P.hgap, 2.2); let per = 0, q = G.at(0, u), Lu = 0; { const a = G.at(0, Math.max(0, u - 0.01)), b = G.at(0, Math.min(1, u + 0.01)); Lu = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.02; }
+      for (let i = 1; i <= 90; i++) { const p2 = G.at(2 * Math.PI * i / 90, u); per += Math.hypot(p2[0] - q[0], p2[1] - q[1], p2[2] - q[2]); q = p2; }
+      const cnt = Math.max(4, Math.floor(per / step));
+      if (rh >= 0.5) for (let c = 0; c < cnt; c++) { const ph = 2 * Math.PI * (c + (ring % 2) * 0.5) / cnt, a = G.at(ph, u), Lr = (G.Rf(ph) - P.r0); if ((1 - u) * Math.hypot(Lr, G.Hf(ph)) < rh + 1.6) continue;
+        const n = G.nrm(ph, u), be = Math.acos(Math.max(-1, Math.min(1, n[2]))) * 180 / Math.PI, az = Math.atan2(n[1], n[0]) * 180 / Math.PI;
+        holes.push(cyl(t + 6, rh).rotate([0, be, az]).translate([a[0] - n[0] * t / 2, a[1] - n[1] * t / 2, a[2] - n[2] * t / 2])); }
+      u += step * 0.87 / Math.max(Lu, 1); ring++;
+    }
+  }
+  if (holes.length) shell = shell.subtract(M.union(holes));
+  const cylY = (r, y0, y1, seg) => M.cylinder(y1 - y0, r, r, seg || 72, false).rotate([-90, 0, 0]).translate([0, y0, 0]);
+  const rc = Math.max(3, P.r0 - 2.4), biggest = m => m.decompose().reduce((a, b) => (b.volume() > a.volume() ? b : a));
+  // 傘面＋套筒（套在柱頂）；柱子＋底盤
+  const canopy = biggest(M.union([shell, cylY(P.r0 + t + 0.8, P.stemH - 12, P.stemH + 0.8)]).subtract(cylY(rc + 0.15, P.stemH - 13, P.stemH + 60)));
+  const column = M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(rc, 0, P.stemH - 0.4)]);
+  const cg = UC.centroid(M.union([canopy, column])), cc = UC.centroid(canopy);
+  return { G, canopy, column, nholes: holes.length, rc, com: cg.c, vol: cg.vol, ccom: cc.c, cvol: cc.vol };
+};
 if (typeof module !== 'undefined') module.exports = UC;

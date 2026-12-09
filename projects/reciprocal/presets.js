@@ -19,11 +19,11 @@
     return '<div class="prow"><span class="plab">' + g + '</span>' + cfg.list.filter(function (p) { return (p.g || '範例') === g; }).map(function (p) { return '<button data-p="' + p.id + '" aria-pressed="false">' + p.name + '</button>'; }).join('') + '</div>';
   }).join('') + '</div><div id="pnote" aria-live="polite">按一個範例，看它改了哪些參數、造型怎麼跟著變。被改動的參數會標出來。</div>';
   var fig = document.querySelector('.fig'); if (!fig) return; fig.parentNode.insertBefore(bar, fig);
-  var dev = /dev/.test(location.hash);
+  var dev = /(^|[#&])make(&|$)/.test(location.hash);
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-p]'); if (!b) return;
     try { localStorage.removeItem(cfg.key); } catch (err) {}
-    location.hash = (dev ? 'dev&' : '') + 'p=' + b.dataset.p; location.reload();
+    location.hash = (dev ? 'make&' : '') + 'p=' + b.dataset.p; location.reload();
   });
   var m = /p=([\w-]+)/.exec(location.hash), pr = m && cfg.list.filter(function (p) { return p.id === m[1]; })[0];
   if (!pr) return;

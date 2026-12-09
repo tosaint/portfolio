@@ -67,15 +67,18 @@ MC.ringSurface = function (P) {
 MC.umbSurface = function (P) {
   const f = P.feet[0], cx = f[0], cz = f[1], n = P.petals || 0, pe = P.domeExp || 2.2;
   const wave = th => n ? 0.5 + 0.5 * Math.cos(2 * Math.PI * n * th) : 0;
+  // 自由八點：每個方向各自的伸出長度 P.upr[k] 與傘緣高 P.uph[k]（離柱頂），中間用週期性的平滑曲線補
+  const per = a => th => { const K = a.length, x = ((th % 1) + 1) % 1 * K, i = Math.floor(x) % K, t = x - Math.floor(x), p0 = a[(i + K - 1) % K], p1 = a[i], p2 = a[(i + 1) % K], p3 = a[(i + 2) % K]; return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t); };
+  const free = P.ufree && P.upr && P.uph ? { r: per(P.upr), h: per(P.uph) } : null;
   const at = (th, r) => {
-    const w = wave(th), Rr = P.Rr * (1 + (P.lobe || 0) * (w - 0.5)), top = P.crown + (n ? P.liftL * (w - 0.5) : 0), a = 2 * Math.PI * th;
+    const w = wave(th), Rr = free ? Math.max(30, free.r(th)) : P.Rr * (1 + (P.lobe || 0) * (w - 0.5)), top = free ? f[2] + free.h(th) : P.crown + (n ? P.liftL * (w - 0.5) : 0), a = 2 * Math.PI * th;
     const y = f[2] + (top - f[2]) * (0.88 * (1 - Math.pow(1 - r, pe)) + 0.12 * r);
     return gatherAt(P, [cx + Rr * r * Math.cos(a), y, cz + Rr * r * Math.sin(a)], f);
   };
   const prof = [0]; { let q = at(0, 0); for (let i = 1; i <= 120; i++) { const r = at(0, i / 120); prof.push(prof[i - 1] + v3.len(v3.sub(r, q))); q = r; } }
   const rOfS = t0 => { const t = t0 * prof[120]; let i = 1; while (i < 120 && prof[i] < t) i++; const a = prof[i - 1], b = prof[i]; return (i - 1 + (t - a) / Math.max(b - a, 1e-9)) / 120; };
   const perim = r => { let L = 0, q = at(0, r); for (let i = 1; i <= 120; i++) { const p = at(i / 120, r); L += v3.len(v3.sub(p, q)); q = p; } return L; };
-  return { at, arcR: prof[120], perim, N: Math.max(1, n), order: [0], cx, cz, rOfS, umb: true };
+  return { at, arcR: prof[120], perim, N: free ? 1 : Math.max(1, n), order: [0], cx, cz, rOfS, umb: true, free: free ? P.upr.length : 0 };
 };
 
 function finishMesh(V, F, bnd, UV) {
@@ -129,6 +132,7 @@ MC.mesh = function (P) {
     const M = finishMesh(V, F, bnd, UV); M.G = G;
     const hs = { crown: G.umb ? G.at(0, 1) : G.at(0, 0), edges: [], shapes: [] };
     for (let k = 0; k < N; k++) { hs.edges.push({ kind: 'liftL', p: G.at((k + 0.5) / N, 1) }); hs.shapes.push({ p: G.at((k + 0.15) / N, 1) }); }
+    if (G.free) { hs.edges = []; hs.shapes = []; hs.urim = Array.from({ length: G.free }, (_, k) => G.at(k / G.free, 1)); }
     M.hs = hs; return M;
   }
   const G = MC.rowsSurface(P), n = G.n;
