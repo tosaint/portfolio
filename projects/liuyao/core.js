@@ -32,6 +32,8 @@ const relOf = (me, x) => REL[(x - me + 5) % 5];
 const gen = (a, b) => (a + 1) % 5 === b, ctl = (a, b) => (a + 2) % 5 === b;
 const clash = (x, y) => (x + 6) % 12 === y, comb = (x, y) => (x + y) % 12 === 1;
 const bz = (b) => BR[b] + EL[BR_EL[b]];
+/* x 對 b 的作用：沖、合、生、剋；沒有關係回傳 null */
+const relate = (x, b) => (clash(x, b) ? "沖" : comb(x, b) ? "合" : gen(BR_EL[x], BR_EL[b]) ? "生" : ctl(BR_EL[x], BR_EL[b]) ? "剋" : null);
 
 /* 八宮：本宮、一世到五世、遊魂、歸魂 */
 const PAL = {};
@@ -350,6 +352,6 @@ function analyze(c, catKey, opt) {
 }
 function evalLine(c, l) { return evalBranch(c, l.br, { moving: l.moving, chg: l.chg, pos: l.pos }); }
 
-const api = { STEMS, BR, EL, BR_EL, TN, TL, TEL, HN, POS, REL, CATS, BEAST_MEAN, bz, hexInfo, ganzhi, sunLon, buildChart, valsFromNumbers, analyze, evalLine, monthStrong };
+const api = { relate, STEMS, BR, EL, BR_EL, TN, TL, TEL, HN, POS, REL, CATS, BEAST_MEAN, bz, hexInfo, ganzhi, sunLon, buildChart, valsFromNumbers, analyze, evalLine, monthStrong };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Liuyao = api;
 })(typeof window !== "undefined" ? window : globalThis);
