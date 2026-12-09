@@ -26,7 +26,6 @@ const face = (i, lab) => `<path d="${slotD(i)}" fill="none" stroke="#0a0806" str
 function build() {
   NC = +$('nc').value; v = Array(NC).fill(0); disp = Array(NC).fill(0); Wd = M * 2 + NC * CW; barY = 1104; quiz = null;
   const lw = Math.min(480, Wd - 120), cx = Wd / 2;
-  svg.setAttribute('viewBox', `0 0 ${Wd} ${H}`);
   svg.innerHTML = `<defs>
 <pattern id="gl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#d8d0b8"/><path d="M0 4h6v5h6" fill="none" stroke="#8a7d5e" stroke-width="1.2"/></pattern>
 <linearGradient id="met" x1="0" x2="1"><stop offset="0" stop-color="#77746c"/><stop offset=".5" stop-color="#bdbab1"/><stop offset="1" stop-color="#716e66"/></linearGradient>
@@ -54,8 +53,10 @@ ${cols(i => strip(i, `id="s${i}"`))}
 <g pointer-events="none">${cols(i => face(i, place(i)))}</g>
 <g id="hl" pointer-events="none"></g>
 <g id="sty" opacity="0" pointer-events="none">${STY}</g>`;
-  setOp(); render(); update(); $('log').innerHTML = '';
+  view(); setOp(); render(); update(); $('log').innerHTML = '';
 }
+// During the lessons only the slot panel is shown, so the teeth are large enough for a finger.
+function view() { svg.setAttribute('viewBox', tut ? `0 346 ${Wd} 470` : `0 0 ${Wd} ${H}`); }
 function setOp(val) { if (val != null) $('op').value = val; const c = $('cover'); if (c) c.setAttribute('opacity', (100 - $('op').value) / 100); }
 function render() {
   for (let i = 0; i < NC; i++) $('s' + i).setAttribute('transform', `translate(0 ${disp[i] * P})`);
@@ -80,17 +81,23 @@ function hl(i, n, up, boxOnly) {
 // ---------- pointer ----------
 function pt(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 function pick(p) {
-  const i = Math.floor((p.x - M) / CW); if (i < 0 || i >= NC) return null;
-  const lx = p.x - X(i); if (lx < 2 || lx > 76) return null;
-  const n = Math.round((Y0 - p.y) / P); return n >= (v[i] === 10 ? 0 : 1) && n <= 9 ? { i, n } : null;
+  if (p.y < yP(10.4) || p.y > yP(-0.8)) return null;
+  const g = tut && tut.target, r = (Y0 - p.y) / P;
+  // In a lesson a touch anywhere near the boxed tooth counts as that tooth: a fingertip covers two or three rows.
+  if (g && p.x > X(g.i) - 10 && p.x < X(g.i) + 100 && Math.abs(r - g.n) < 1.8) return { i: g.i, n: g.n };
+  const i = Math.floor((p.x - M + 6) / CW); if (i < 0 || i >= NC) return null;
+  const n = Math.round(r); return n >= (v[i] === 10 ? 0 : 1) && n <= 9 ? { i, n } : null;
 }
+// Touch: the page scrolls normally over the machine, except when the finger starts on a tooth.
+svg.addEventListener('touchstart', e => { if (!busy && e.touches.length === 1 && pick(pt(e.touches[0]))) e.preventDefault(); }, { passive: false });
+svg.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
 svg.addEventListener('pointerdown', e => {
-  if (busy) return; const h = pick(pt(e)); if (!h) return;
+  if (busy) return; const p0 = pt(e), h = pick(p0); if (!h) return;
   if (tut) { const g = tut.target; if (!g) return; if (g.i !== h.i || g.n !== h.n) { say(`先照上面的卡片做：${place(g.i)}位的 ${g.n}（橘色框）。`); return; } }
   else hl();
   const red = isRed(h.i, h.n);
   if (red && h.i > 0 && v[h.i - 1] === 10) { say(`${place(h.i - 1)}位的小窗還亮著<span class="r">紅點</span>，彎鉤勾不到進位孔。先在${place(h.i - 1)}位的 0 往上推，把它交給左邊。`); return; }
-  svg.setPointerCapture(e.pointerId); drag = { ...h, red, y0: yP(h.n), prog: 0 }; sty(X(h.i) + 52, yP(h.n));
+  svg.setPointerCapture(e.pointerId); drag = { ...h, red, y0: p0.y, prog: 0 }; sty(X(h.i) + 52, yP(h.n));
   say(red ? `${place(h.i)}位的 ${h.n} 露出<span class="r">紅齒</span>：往上推到頂` : `${place(h.i)}位的 ${h.n} 是白齒：往下拉到底`);
 });
 svg.addEventListener('pointermove', e => {
@@ -104,7 +111,7 @@ svg.addEventListener('pointermove', e => {
 });
 async function endDrag() {
   if (!drag) return; const { i, n, red, prog, tried } = drag; drag = null; busy = true;
-  const full = prog >= (red ? 10 - n : n) - .4;
+  const full = prog >= (red ? 10 - n : n) - .7;
   if (full) await stroke(i, n, red, prog, false);
   else { const s = disp[i]; await tween(t => { disp[i] = s + (v[i] - s) * t; }, 180); if (!tried) say('沒有拉到底，滑條回到原位。再試一次。'); }
   sty(0, 0, false); busy = false;
@@ -166,7 +173,7 @@ const LESSONS = [
     { c: 2, n: 0, tx: '百位也滿了。', sub: '同樣在百位的 0 往上推到頂。' },
     { tx: '999 + 1 = 1000', sub: '紅點要一個一個親手交出去。' } ] },
 ];
-let tut = null, quiz = null, done = 0, skipped = false;
+let tut = null, quiz = null, done = 0, skipped = false, forced = false;
 try { done = Math.min(LESSONS.length, +localStorage.getItem('adder-lesson') || 0); skipped = localStorage.getItem('adder-skip') === '1'; } catch (e) {}
 const save = () => { try { localStorage.setItem('adder-lesson', done); } catch (e) {} };
 const lock = on => { $('go').disabled = $('zero').disabled = $('nc').disabled = $('num').disabled = on; };
@@ -179,7 +186,7 @@ $('card').addEventListener('click', e => {
   if (b.dataset.l) tLesson(+b.dataset.l);
   else ({ next: tNext, skip: () => { try { localStorage.setItem('adder-skip', '1'); } catch (e) {} tEnd(); }, quiz: qNew, hint: qHint, again: qAgain })[b.dataset.a]?.();
 });
-function tLesson(L) { quiz = null; lock(true); tut = { L, S: 0 }; setState(LESSONS[L].set); setOp(25); $('log').innerHTML = ''; tStep(); }
+function tLesson(L) { quiz = null; lock(true); tut = { L, S: 0 }; if (NC !== 4) { forced = true; $('nc').value = 4; build(); } else view(); setState(LESSONS[L].set); setOp(25); $('log').innerHTML = ''; tStep(); }
 async function tStep() {
   const L = LESSONS[tut.L], st = tut.step = L.steps[tut.S]; tut.target = null; hl();
   const title = `第 ${tut.L + 1} 課　${L.t}`, skip = `<button class="btn quiet" data-a="skip">跳過引導</button>`;
@@ -200,7 +207,7 @@ function tNext() {
   tut.L + 1 < LESSONS.length ? tLesson(tut.L + 1) : tEnd();
 }
 function tEnd() {
-  tut = null; hl(); lock(false); setOp(55);
+  tut = null; hl(); lock(false); if (forced) { forced = false; $('nc').value = 6; build(); } else view(); setOp(55);
   card('自由練習', '自己加加看。', '拖動槽口，或在旁邊輸入數字看示範。上面的 1–5 可以重看任何一課。', `<button class="btn solid" data-a="quiz">出一題</button>`);
   say('白齒往下拉到底；露出紅齒就往上推到頂。');
 }
