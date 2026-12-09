@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>古董節拍器與調音器 · Antique Metronome and Tuner</title>
-<meta name="description" content="可以旋轉的 3D 古董節拍器與指針式調音器：照 1815 年梅爾策爾節拍器的造型，打開剖面看發條、齒輪與擒縱機構一拍一拍帶動擺錘；敲 D、A 音叉或開麥克風，讀指針調二胡。A 3D model of Maelzel’s 1815 metronome with its clockwork shown in motion, and a needle tuner with tuning forks and microphone pitch detection.">
+<title>節拍器與調音器 · Metronome and Tuner</title>
+<meta name="description" content="可以旋轉的 3D 節拍器與指針式調音器：照 1815 年梅爾策爾節拍器的造型，打開剖面看發條、齒輪與擒縱機構一拍一拍帶動擺錘；敲 D、A 音叉或開麥克風，讀指針調二胡。A 3D model of Maelzel’s 1815 metronome with its clockwork shown in motion, and a needle tuner with tuning forks and microphone pitch detection.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
@@ -55,19 +55,72 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 <section class="wrap head">
   <div>
     <p class="eyebrow">Work 023 · Metronome and tuner · 2026</p>
-    <h1>古董節拍器與調音器</h1>
-    <p class="en">Antique Metronome and Tuner</p>
+    <h1>節拍器與調音器</h1>
+    <p class="en">Metronome and Tuner</p>
   </div>
-  <p class="lede">練二胡時桌上常放的兩件東西，做成可以拿起來轉著看的 3D 模型。節拍器照 1815 年梅爾策爾的早期造型重做，可以打開剖面，看發條怎麼經過齒輪和擒縱叉，一拍一拍推動擺錘；調音器敲音叉就會響，指針告訴你差幾音分。拖曳畫面可旋轉視角。</p>
+  <p class="lede">練二胡時桌上常放的兩件東西。節拍器照梅爾策爾 1815 年的專利圖重新畫過，正視、側視和擒縱放大三張圖會跟著節拍一起動，分七步看懂發條怎麼一拍一拍推動擺錘；下面還有可以轉著看、拆開零件的 3D 模型。調音器敲音叉就會響，指針告訴你差幾音分。</p>
 </section>
 <div class="wrap bar">
   <div class="seg" role="tablist" aria-label="樂器">
     <button class="btn" id="tM" aria-pressed="true">節拍器</button>
     <button class="btn" id="tT" aria-pressed="false">調音器</button>
   </div>
-  <div class="seg" id="mtools"><button class="btn" id="cut" aria-pressed="false">看內部機構</button><button class="btn" id="slow" aria-pressed="false">慢動作 ¼</button></div>
 </div>
 
+<style>
+.tour { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 18px clamp(18px, 3vw, 36px); padding-bottom: 8px; }
+.plate { --pi: var(--ink); --pa: #b5532e; position: relative; background: var(--mat); border: 1px solid var(--rule); color: var(--pi); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plate { --pa: #ff8a65; } }
+:root[data-theme="dark"] .plate { --pa: #ff8a65; }
+.plate svg { display: block; width: 100%; height: auto; aspect-ratio: 1260 / 740; }
+.plate [data-p] { transition: opacity .35s; }
+.plate.focus [data-p]:not(.hi) { opacity: .16; }
+.plate .hi { color: var(--pa); }
+.plate text { font-family: Georgia, "Noto Serif TC", serif; fill: currentColor; stroke: none; }
+.plate .lt { font-style: italic; font-size: 17px; }
+.plate .ft { font-style: italic; font-size: 15px; }
+.plate .nt { font-size: 11px; }
+.steps ol { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.steps ol button { width: 100%; min-height: 44px; border: 1px solid var(--rule); background: var(--mat); cursor: pointer; font: 400 14px var(--mono); }
+.steps ol button[aria-current="step"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.steps h2 { margin: 0 0 6px; font: 500 21px/1.4 var(--serif); }
+.steps p.tx { margin: 0 0 14px; font-size: 15px; color: var(--ink-2); line-height: 1.85; }
+.bar3 { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding-block: 28px 12px; border-top: 1px solid var(--rule); margin-top: 26px; }
+.bar3 h2 { margin: 0; font: 500 19px var(--serif); }
+@media (max-width: 860px) { .tour { grid-template-columns: 1fr; } .plate svg { aspect-ratio: 3 / 4; } }
+</style>
+<section class="wrap tour" id="tour" aria-label="機構導覽">
+  <div class="plate" id="plate"><svg id="pv" viewBox="0 40 1260 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="節拍器機構線稿：正視、側視與擒縱俯視，跟著節拍器一起動"></svg></div>
+  <div class="steps">
+    <ol id="stepList"></ol>
+    <p class="eyebrow" id="sNo"></p>
+    <h2 id="sTitle"></h2>
+    <p class="tx" id="sText"></p>
+    <div class="row"><button class="btn" id="prev">上一步</button><button class="btn solid" id="next">下一步</button></div>
+  </div>
+</section>
+
+<section class="wrap panel" id="pM">
+  <div class="read"><b id="bpm">96</b><span>拍／分　M.M. ♩=</span><em id="term">Andante 行板</em></div>
+  <div class="dots" id="dots"></div>
+  <div class="row">
+    <button class="btn solid" id="play">開始</button>
+    <button class="btn" id="minus" aria-label="減慢">−</button>
+    <input type="range" id="sl" min="50" max="160" value="96" aria-label="速度">
+    <button class="btn" id="plus" aria-label="加快">＋</button>
+    <button class="btn" id="tap">點擊測速</button>
+    <button class="btn" id="slow" aria-pressed="false">慢動作 ¼</button>
+    <label>提示鈴 <select id="bar"><option value="0" selected>不響（原件沒有鈴）</option><option value="2">每 2 拍</option><option value="3">每 3 拍</option><option value="4">每 4 拍</option><option value="6">6 拍</option></select></label>
+  </div>
+  <div class="row wind">
+    <button class="btn" id="wind">上發條</button>
+    <div class="gauge" role="meter" aria-label="發條" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="gauge"><i id="eBar"></i></div>
+    <span class="small" id="eTxt">發條 100%</span>
+  </div>
+  <p class="hint" id="mh">拖曳擺桿上的梯形黃銅砝碼也能調速：砝碼越往上，擺得越慢。發條會一拍一拍用掉，快鬆完時擺幅變小，最後停下，再按「上發條」。刻度照原件只有 50–160。</p>
+</section>
+
+<div class="wrap bar3" id="bar3"><h2 id="h3">3D 模型・拖曳旋轉</h2><div class="seg" id="mtools"><button class="btn" id="cut" aria-pressed="false">看內部機構</button><button class="btn" id="boom" aria-pressed="false">拆開零件</button></div></div>
 <style>
 .case { position: relative; height: clamp(380px, 62vh, 660px); background: #140d08; }
 .case canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -101,24 +154,6 @@ input[type=range] { flex: 1 1 200px; accent-color: var(--ink); height: 44px; }
 .hint { color: var(--ink-3); font-size: 14px; max-width: 68ch; margin: 14px 0 0; line-height: 1.8; }
 @media (max-width: 600px) { .row .btn.solid { flex: 1 1 40%; } }
 </style>
-<section class="wrap panel" id="pM">
-  <div class="read"><b id="bpm">96</b><span>拍／分　M.M. ♩=</span><em id="term">Andante 行板</em></div>
-  <div class="dots" id="dots"></div>
-  <div class="row">
-    <button class="btn solid" id="play">開始</button>
-    <button class="btn" id="minus" aria-label="減慢">−</button>
-    <input type="range" id="sl" min="50" max="160" value="96" aria-label="速度">
-    <button class="btn" id="plus" aria-label="加快">＋</button>
-    <button class="btn" id="tap">點擊測速</button>
-    <label>提示鈴 <select id="bar"><option value="0" selected>不響（原件沒有鈴）</option><option value="2">每 2 拍</option><option value="3">每 3 拍</option><option value="4">每 4 拍</option><option value="6">6 拍</option></select></label>
-  </div>
-  <div class="row wind">
-    <button class="btn" id="wind">上發條</button>
-    <div class="gauge" role="meter" aria-label="發條" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="gauge"><i id="eBar"></i></div>
-    <span class="small" id="eTxt">發條 100%</span>
-  </div>
-  <p class="hint" id="mh">拖曳擺桿上的梯形黃銅砝碼也能調速：砝碼越往上，擺得越慢。發條會一拍一拍用掉，快鬆完時擺幅變小，最後停下，再按「上發條」。刻度照原件只有 50–160。</p>
-</section>
 
 <section class="wrap panel" id="pT" hidden>
   <div class="read"><b id="note">—</b><span id="hz">等待聲音</span><em id="cents">— 音分</em></div>
@@ -258,6 +293,7 @@ const pet=mk(new THREE.SphereGeometry(.05,16,12),M.gold,fl,0,.28,0);pet.scale.se
   const d=new THREE.Vector3(sx,0,sz).normalize(),q=new THREE.Vector3(-d.z,0,d.x);
   [-1,0,1].forEach(k=>mk(new THREE.SphereGeometry(.045,12,8),M.gold,met,sx*.78+d.x*.11+q.x*k*.06,.04,sz*.78+d.z*.11+q.z*k*.06));});
 
+const CASE=met.children.slice();
 // 刻度板：專利 Fig. 2 裡立在擺桿後面的那塊板，垂直站立，頂端伸出斜面之外
 const ZP=hw(YD)-.02;
 const lg=Math.log,B0=50,B1=160,weightY=b=>2.0-(lg(b)-lg(B0))/(lg(B1)-lg(B0))*1.55;
@@ -310,13 +346,13 @@ function gear(R,n,h,o={}){const s=new THREE.Shape(),st=Math.PI*2/n;
   const d=o.d||.02,g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:8});g.translate(0,0,-d/2);return g;}
 const mm=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o;};
 function onX(mesh,c,x){const h=new THREE.Group();h.position.set(x,c.y,c.z);h.rotation.y=Math.PI/2;h.add(mesh);mech.add(h);return mesh;}
-function axleX(c,x0,x1,r){const o=mk(new THREE.CylinderGeometry(r,r,x1-x0,10),M.steel,mech,(x0+x1)/2,c.y,c.z);o.rotation.z=Math.PI/2;return o;}
+const AXL=[];function axleX(c,x0,x1,r){const o=mk(new THREE.CylinderGeometry(r,r,x1-x0,10),M.steel,mech,(x0+x1)/2,c.y,c.z);o.rotation.z=Math.PI/2;AXL.push(o);return o;}
 const mech=new THREE.Group();met.add(mech);
 // 頂板 P 與兩支吊架 p
 const CX0=-.17,CX1=.44,PY=YC(300),PZ0=ZC(125),PZ1=ZC(595);
 const plateP=mk(new THREE.BoxGeometry(CX1-CX0+.06,.035,PZ1-PZ0),plateM,mech,(CX0+CX1)/2,PY,(PZ0+PZ1)/2);
 const cockZ=ZC(337),cockH=(615-300)*S2;
-[CX0,CX1].forEach(x=>mk(new THREE.BoxGeometry(.03,cockH,90*S2),plateM,mech,x,PY-cockH/2,cockZ));
+const COCKS=[CX0,CX1].map(x=>mk(new THREE.BoxGeometry(.03,cockH,90*S2),plateM,mech,x,PY-cockH/2,cockZ));
 const K=onX(mm(gear(KR,NK,.045,{square:true,spokes:3,arm:.12,hub:.16,rim:.1}),M.steel),KC,0);
 const Kp=onX(mm(gear(PIN,NPN,.022,{d:.04}),M.steel),KC,LX);
 axleX(KC,CX0,CX1,.013);
@@ -344,7 +380,19 @@ const LABELS=[['E 支點',()=>pend.localToWorld(new THREE.Vector3(0,0,RZ)),1],['
   .map(([t,f,always])=>{const el=document.createElement('div');el.className='lab';el.textContent=t;el.hidden=true;stage.appendChild(el);return {el,f,always};});
 let cut=false;
 function setCut(c){cut=c;tortS.visible=paintS.visible=lip.visible=!c;upLiner.material[2]=c?hideM:linerM;liner.visible=c;$('#cut').setAttribute('aria-pressed',c);$('#cut').textContent=c?'關上側板':'看內部機構';view();}
-$('#cut').onclick=()=>setCut(!cut);
+$('#cut').onclick=()=>{if(boom)setBoom(false);setCut(!cut);};
+// 爆炸圖：零件沿齒輪軸（x）一件件分開，頂板往上抬
+const BOOM=[[COCKS[0],-1.0],[K.parent,-.6],[Kp.parent,.45],[L.parent,.95],[Rh,.95],[Mbox.parent,1.5],[Mback.parent,1.5],[sprG.parent,1.5],[nW.parent,2.0],[oG.parent,2.0],[COCKS[1],2.4],[keyA,2.3]];
+BOOM.forEach(([o])=>o.userData.bx=o.position.x);plateP.userData.by=plateP.position.y;
+let boom=false,bk=0;
+const BL=[['p 吊架',COCKS[0],.42],['K 擒縱輪',K.parent,.3],['小齒輪',Kp.parent,.16],['L 大齒輪',L.parent,.34],['M 發條盒',Mbox.parent,-.36],['n・o 棘輪與掣子',nW.parent,-.2],['p 吊架',COCKS[1],.42],['P 頂板',plateP,.08],['a・b 擒縱片',palA,.05]]
+  .map(([t,o,dy])=>{const el=document.createElement('div');el.className='lab';el.textContent=t;el.hidden=true;stage.appendChild(el);return {el,f:()=>o.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,dy,0))};});
+function setBoom(b){boom=b;if(b&&cut)setCut(false);$('#boom').setAttribute('aria-pressed',b);$('#boom').textContent=b?'組回去':'拆開零件';view();}
+$('#boom').onclick=()=>setBoom(!boom);
+function boomStep(){const tg=boom?1:0;if(Math.abs(bk-tg)<.001&&!(boom&&bk<1))return;bk+=(tg-bk)*.1;if(Math.abs(bk-tg)<.002)bk=tg;
+  BOOM.forEach(([o,dx])=>o.position.x=o.userData.bx+bk*dx);plateP.position.y=plateP.userData.by+bk*.5;
+  const show=bk<.02;CASE.forEach(o=>o.visible=show);AXL.forEach(o=>o.visible=bk<.3);
+  if(!show&&liner.visible)liner.visible=false;}
 
 /* ---------- 調音器 ---------- */
 const tun=new THREE.Group();tun.position.x=-.9;scene.add(tun);tun.visible=false;
@@ -411,7 +459,7 @@ setBpm(96);dots();
 $('#sl').addEventListener('input',e=>setBpm(+e.target.value));
 $('#minus').onclick=()=>setBpm(S.bpm-1);$('#plus').onclick=()=>setBpm(S.bpm+1);
 $('#bar').onchange=e=>{S.bar=+e.target.value;S.beat=S.bar?Math.ceil(S.beat/S.bar)*S.bar:S.beat;dots();};
-function run(on){S.on=on;$('#play').textContent=on?'停止':'開始';if(on){S.first=S.next=ac.currentTime+30/rateBpm();S.start=ac.currentTime;S.beat=0;S.q=[];S.last=null;S.lastB=-1;S.base=Math.round(gearStep);}}
+function run(on){S.on=on;$('#play').textContent=on?'停止':'開始';if(on){S.first=S.next=ac.currentTime+30/rateBpm();S.start=ac.currentTime;S.beat=0;S.q=[];S.last=null;S.lastB=-1;S.base=Math.round(gearStep/2)*2;}}
 $('#play').onclick=()=>{audio();if(!S.on&&S.E<=0){$('#mh').textContent='發條已經鬆了，先按「上發條」。';return;}run(!S.on);};
 $('#slow').onclick=()=>{S.rate=S.rate===1?.25:1;$('#slow').setAttribute('aria-pressed',S.rate<1);if(S.on){run(false);run(true);}};
 let winding=0;$('#wind').onclick=()=>{winding=1;};
@@ -446,11 +494,170 @@ function analyse(now){an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampl
     const k=name+'|'+fm.toFixed(0)+'|'+ok;if(k!==shownKey){shownKey=k;drawDial(name,fm.toFixed(1)+' Hz',ok);}lampM.emissiveIntensity=ok?2.2:0;}
   else if(now-lastHeard>700){hist=[];cents=-62;lampM.emissiveIntensity=0;if(shownKey){shownKey='';drawDial('—','',false);$('#note').textContent='—';$('#hz').textContent='等待聲音';$('#cents').textContent='— 音分';$('#cents').className='';}}}
 
+/* ---------- 專利版畫風線稿：Fig. 1 正視、Fig. 2 側視、Fig. 6 擒縱俯視，三圖跟著同一個時鐘動 ---------- */
+const SVGNS='http://www.w3.org/2000/svg',pv=$('#pv');
+const VS=150,FX=255,GY=745,SXC=790,TX=1150,TY=300,TS=900;
+const fp=(x,y)=>[FX+x*VS,GY-y*VS], sp=(z,y)=>[SXC+z*VS,GY-y*VS];
+const f2=n=>Math.round(n*10)/10;
+const P=pts=>pts.map((p,i)=>(i?'L':'M')+f2(p[0])+' '+f2(p[1])).join('')+'Z';
+function el(tag,at,par){const e=document.createElementNS(SVGNS,tag);for(const k in at)e.setAttribute(k,at[k]);(par||pv).appendChild(e);return e;}
+function grp(p,par,extra){return el('g',Object.assign(p?{'data-p':p}:{},extra||{}),par);}
+const LN={fill:'none',stroke:'currentColor','stroke-width':1.2,'stroke-linejoin':'round','stroke-linecap':'round'};
+const HID=Object.assign({},LN,{'stroke-dasharray':'4 3','stroke-width':1});
+function gearD(cx,cy,R,n,h,type,s){let d='',st=Math.PI*2/n;
+  for(let i=0;i<n;i++){const a=i*st,pts=type==='square'?[[R-h,a],[R-h,a+st*.36],[R,a+st*.36],[R,a+st*.64],[R-h,a+st*.64]]:type==='saw'?[[R-h,a],[R,a+st*.06],[R,a+st*.2],[R-h,a+st*.55]]:[[R-h,a],[R-h,a+st*.18],[R,a+st*.34],[R,a+st*.62],[R-h,a+st*.78]];
+    pts.forEach(([rr,aa],j)=>{d+=(i||j?'L':'M')+f2(cx+Math.cos(aa)*rr*s)+' '+f2(cy-Math.sin(aa)*rr*s);});}
+  return d+'Z';}
+function spokesD(cx,cy,R,n,w,s){let d='';for(let k=0;k<n;k++){const a=k*2*Math.PI/n,c=Math.cos(a),si=Math.sin(a),nx=-si*w/2,ny=c*w/2;
+  d+=`M${f2(cx+nx*s)} ${f2(cy-ny*s)}L${f2(cx+(c*R+nx)*s)} ${f2(cy-(si*R+ny)*s)}M${f2(cx-nx*s)} ${f2(cy+ny*s)}L${f2(cx+(c*R-nx)*s)} ${f2(cy-(si*R-ny)*s)}`;}return d;}
+const circ=(cx,cy,r,at,par)=>el('circle',Object.assign({cx:f2(cx),cy:f2(cy),r:f2(r)},at),par);
+const txt=(x,y,t,cls,par,anchor)=>{const e=el('text',{x:f2(x),y:f2(y),class:cls||'lt','text-anchor':anchor||'middle'},par);e.textContent=t;return e;};
+// 斜線底紋（玳瑁紋木箱用）
+const defs=el('defs',{});const pat=el('pattern',{id:'hx',width:7,height:7,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);el('path',{d:'M0 0V7',stroke:'currentColor','stroke-width':.6,opacity:.35},pat);
+
+// ===== Fig. 1 正視 =====
+const g1=grp('',null,{});
+txt(FX,90,'Fig. 1  正視','ft',g1);
+{const c=grp('case',g1);
+  const lb=[fp(-HB,YB),fp(HB,YB),fp(hw(YD),YD),fp(-hw(YD),YD)];el('path',Object.assign({},LN,{d:P(lb),fill:'url(#hx)'}),c);
+  el('path',Object.assign({},LN,{d:P([fp(-hw(YD)-.03,YD-.02),fp(hw(YD)+.03,YD-.02),fp(hw(YD+.06)+.03,YD+.06),fp(-hw(YD+.06)-.03,YD+.06)])}),c);
+  el('path',Object.assign({},LN,{d:P([fp(-hw(YD+.06),YD+.06),fp(hw(YD+.06),YD+.06),fp(HT,YT),fp(-HT,YT)])}),c);
+  el('path',Object.assign({},LN,{d:P([fp(-hw(YD+.06)+.07,YD+.14),fp(hw(YD+.06)-.07,YD+.14),fp(HT-.05,YT-.1),fp(-HT+.05,YT-.1)]),'stroke-width':.8}),c);
+  el('path',Object.assign({},LN,{d:P([fp(-HT-.03,YT),fp(HT+.03,YT),fp(.14,YT+.24),fp(-.14,YT+.24)])}),c);
+  const [fx,fy]=fp(0,YT+.24);el('path',Object.assign({},LN,{d:`M${fx} ${fy}v-6M${fx-7} ${fy-6}h14M${fx} ${fy-8}c-7 -10 -7 -22 0 -32c7 10 7 22 0 32M${fx-4} ${fy-10}c-12 0 -15 -12 -8 -17M${fx+4} ${fy-10}c12 0 15 -12 8 -17`}),c);
+  [-1,1].forEach(s=>{const [x,y]=fp(s*.78,.1);el('path',Object.assign({},LN,{d:`M${x-16} ${y-6}c0 -14 32 -14 32 0c0 8 -6 14 -16 14s-16 -6 -16 -14M${x-10} ${y+8}v5M${x} ${y+8}v6M${x+10} ${y+8}v5`}),c);});
+  const [kx,ky]=fp(hw(LC.y)+.07,LC.y);el('path',Object.assign({},LN,{d:`M${kx-4} ${ky}h14M${kx+10} ${ky-22}v44h6v-44z`}),c);
+  txt(kx+26,ky+5,'m',null,c);
+  txt(fp(0,YT+.24)[0],fp(0,YT+.24)[1]-44,'A',null,c);txt(fp(-.9,0)[0]-16,fp(-.9,0)[1],'B',null,c);txt(fp(.9,0)[0]+16,fp(.9,0)[1],'C',null,c);}
+{const b=grp('board',g1);const [x0,y0]=fp(-.15,YD+SY1+.05),[x1,y1]=fp(.15,YD+SY0-.05);
+  el('rect',Object.assign({},LN,{x:x0,y:y0,width:x1-x0,height:y1-y0}),b);
+  el('path',Object.assign({},LN,{d:`M${FX} ${y0}V${y1}`,'stroke-width':.6}),b);
+  MARKS.forEach((m,i)=>{const y=GY-(YD+weightY(m))*VS,L=i%2===0;el('path',Object.assign({},LN,{d:`M${FX} ${f2(y)}H${f2(L?x0+3:x1-3)}`,'stroke-width':.6}),b);
+    const t=txt(L?FX-11:FX+11,y-2,m,'nt',b);});}
+const mechF=grp('',g1);
+{const P0=grp('P',mechF);const [a,b]=fp(CX0-.03,PY+.02),[c,d]=fp(CX1+.03,PY-.02);el('rect',Object.assign({},HID,{x:a,y:b,width:c-a,height:d-b}),P0);
+  [CX0,CX1].forEach(x=>{const [p,q]=fp(x-.015,PY),[r,t]=fp(x+.015,PY-cockH);el('rect',Object.assign({},HID,{x:p,y:q,width:r-p,height:t-q}),P0);});
+  txt(fp(CX1,0)[0]+16,fp(0,PY)[1]+4,'P',null,P0);}
+{const g=grp('L',mechF);const [a,b]=fp(LX-.012,LC.y+LR),[c,d]=fp(LX+.012,LC.y-LR);el('rect',Object.assign({},HID,{x:a,y:b,width:c-a,height:d-b}),g);txt(c+12,b+14,'L',null,g);}
+{const g=grp('M',mechF);const [a,b]=fp(LX-.125,LC.y+.19),[c,d]=fp(LX-.025,LC.y-.19);el('rect',Object.assign({},HID,{x:a,y:b,width:c-a,height:d-b,rx:3}),g);txt(a-10,b+12,'M',null,g);}
+{const g=grp('arb',mechF);[[LC.y,CX0,hw(LC.y)+.04],[KC.y,CX0,CX1]].forEach(([y,x0,x1])=>{const [a,b]=fp(x0,y),[c]=fp(x1,y);el('path',Object.assign({},HID,{d:`M${a} ${b}H${c}`}),g);});}
+{const g=grp('Kp',mechF);const [a,b]=fp(LX-.02,KC.y+PIN),[c,d]=fp(LX+.02,KC.y-PIN);el('rect',Object.assign({},HID,{x:a,y:b,width:c-a,height:d-b}),g);}
+const Kf=grp('K',mechF);{const [a,b]=fp(-.01,KC.y+KR),[c,d]=fp(.01,KC.y-KR);el('rect',Object.assign({},HID,{x:a,y:b,width:c-a,height:d-b}),Kf);txt(a-14,fp(0,KC.y)[1],'K',null,Kf);}
+const KfT=el('path',Object.assign({},HID,{'stroke-dasharray':'none','stroke-width':.8}),Kf);
+const pendF=grp('',g1);
+{const r=grp('pend',pendF);const [px,py]=fp(0,YD);
+  el('path',Object.assign({},LN,{d:`M${px} ${py}V${f2(py-2.2*VS)}`,'stroke-width':2}),r);
+  el('path',Object.assign({},HID,{d:`M${px} ${py}V${f2(py+.86*VS)}`,'stroke-width':1.6}),r);
+  circ(px,py+.86*VS,.1*VS,Object.assign({},HID),r);txt(px+24,py+.86*VS+5,'H',null,r);
+  circ(px,py,4,Object.assign({},LN),r);txt(px+18,py+16,'E',null,r);txt(px+14,py-2.2*VS+8,'D',null,r);}
+const wF=grp('F',pendF);el('path',Object.assign({},LN,{d:`M${-.12*VS} 0H${.12*VS}L${.06*VS} ${.15*VS}H${-.06*VS}Z`,fill:'var(--mat)'}),wF);txt(.2*VS,.11*VS,'F',null,wF);
+const palF=grp('ab',pendF);{const [px,py]=fp(0,YD),R=PAL*VS,sec=(s)=>{const a0=-Math.PI/2,a1=-Math.PI/2-s*PA;return `M${px} ${py}L${f2(px+Math.cos(a0)*R)} ${f2(py-Math.sin(a0)*R)}A${f2(R)} ${f2(R)} 0 0 ${s>0?1:0} ${f2(px+Math.cos(a1)*R)} ${f2(py-Math.sin(a1)*R)}Z`;};
+  el('path',Object.assign({},HID,{d:sec(1)}),palF);el('path',Object.assign({},HID,{d:sec(-1)}),palF);
+  txt(px-R*.55,py+R*.75,'a','ft',palF);txt(px+R*.55,py+R*.75,'b','ft',palF);}
+
+// ===== Fig. 2 側視（剖面，前方在右）=====
+const g2=grp('',null,{});
+txt(SXC,90,'Fig. 2  側視剖面','ft',g2);
+{const c=grp('case',g2);
+  el('path',Object.assign({},LN,{d:P([sp(-HB,YB),sp(HB,YB),sp(hw(YD),YD),sp(-hw(YD),YD)])}),c);
+  el('path',Object.assign({},LN,{d:P([sp(-hw(YD+.06),YD+.06),sp(hw(YD+.06),YD+.06),sp(HT,YT),sp(-HT,YT)])}),c);
+  el('path',Object.assign({},LN,{d:P([sp(-HT-.03,YT),sp(HT+.03,YT),sp(.14,YT+.24),sp(-.14,YT+.24)])}),c);
+  el('path',Object.assign({},LN,{d:`M${sp(-HB+.04,YB+.03).join(' ')}L${sp(-hw(YD)+.04,YD-.03).join(' ')}M${sp(HB-.04,YB+.03).join(' ')}L${sp(hw(YD)-.04,YD-.03).join(' ')}`,'stroke-width':.6}),c);
+  [-1,1].forEach(s=>{const [x,y]=sp(s*.78,.1);el('path',Object.assign({},LN,{d:`M${x-16} ${y-6}c0 -14 32 -14 32 0c0 8 -6 14 -16 14s-16 -6 -16 -14`}),c);});}
+{const b=grp('board',g2);const [a,y0]=sp(ZP-.11,YD+SY1+.05),[c,y1]=sp(ZP-.07,YD+SY0-.05);el('rect',Object.assign({},LN,{x:a,y:y0,width:c-a,height:y1-y0,fill:'url(#hx)'}),b);}
+{const r=grp('pend',g2);const [x,y]=sp(ZP+RZ,YD);el('path',Object.assign({},LN,{d:`M${x} ${y}V${f2(y-2.2*VS)}`,'stroke-width':2}),r);
+  el('path',Object.assign({},LN,{d:`M${x} ${y}V${f2(y+.86*VS)}`,'stroke-width':1.6}),r);
+  el('rect',Object.assign({},LN,{x:f2(x-.018*VS),y:f2(y+.76*VS),width:f2(.036*VS),height:f2(.2*VS),fill:'var(--mat)'}),r);txt(x+20,y+.9*VS,'H',null,r);}
+const wS2=grp('F',g2);el('rect',Object.assign({},LN,{x:f2(-.02*VS),y:0,width:f2(.04*VS),height:f2(.15*VS),fill:'var(--mat)'}),wS2);
+const g2m=grp('',g2);
+{const g=grp('M',g2m);const [cx,cy]=sp(LC.z,LC.y);circ(cx,cy,.19*VS,Object.assign({},LN,{fill:'var(--mat)'}),g);txt(cx+.13*VS,cy+.2*VS,'M',null,g);}
+const sprS=el('path',Object.assign({},LN,{'stroke-width':.7,'data-p':'M'}),g2m);
+const Lg=grp('L',g2m);{const [cx,cy]=sp(LC.z,LC.y);el('path',Object.assign({},LN,{d:gearD(cx,cy,LR,NL,.016,'',VS)+spokesD(cx,cy,LR-.03,4,.05,VS),'stroke-width':.9}),Lg);circ(cx,cy,LR*.3*VS,Object.assign({},LN),Lg);circ(cx,cy,.02*VS,Object.assign({},LN),Lg);}
+const Lt=txt(sp(LC.z,LC.y+LR)[0],sp(LC.z,LC.y+LR)[1]-8,'L',null,grp('L',g2m));
+const Rg=grp('R',g2m);{const [cx,cy]=sp(LC.z,LC.y-.12);el('path',Object.assign({},LN,{d:gearD(cx,cy,.05,6,.018,'',VS),'stroke-width':.8}),Rg);}
+const Kpg=grp('Kp',g2m);{const [cx,cy]=sp(KC.z,KC.y);el('path',Object.assign({},LN,{d:gearD(cx,cy,PIN,NPN,.022,'',VS)}),Kpg);}
+const Kg=grp('K',g2m);{const [cx,cy]=sp(KC.z,KC.y);el('path',Object.assign({},LN,{d:gearD(cx,cy,KR,NK,.045,'square',VS),fill:'var(--mat)','fill-opacity':.55}),Kg);
+  for(let k=0;k<3;k++){const a=k*2*Math.PI/3+Math.PI/2,c=Math.cos(a),s=Math.sin(a);el('path',Object.assign({},LN,{d:`M${f2(cx+c*.05*VS)} ${f2(cy-s*.05*VS)}Q${f2(cx+Math.cos(a+.5)*.2*VS)} ${f2(cy-Math.sin(a+.5)*.2*VS)} ${f2(cx+c*(KR-.06)*VS)} ${f2(cy-s*(KR-.06)*VS)}`}),Kg);}
+  circ(cx,cy,(KR-.055)*VS,Object.assign({},LN),Kg);circ(cx,cy,.04*VS,Object.assign({},LN),Kg);}
+txt(sp(KC.z-KR,KC.y)[0]-16,sp(0,KC.y)[1],'K',null,grp('K',g2m));
+{const g=grp('P',g2m);const [a,b]=sp(ZC(125),PY+.02),[c,d]=sp(ZC(595),PY-.02);el('rect',Object.assign({},LN,{x:a,y:b,width:c-a,height:d-b,fill:'url(#hx)'}),g);
+  const [p,q]=sp(cockZ-45*S2,PY),[r,t]=sp(cockZ+45*S2,PY-cockH);el('rect',Object.assign({},LN,{x:p,y:q,width:r-p,height:t-q,fill:'var(--mat)','fill-opacity':.85}),g);
+  txt(a-12,b+12,'P',null,g);txt(r+10,t-6,'p',null,g);}
+{const g=grp('I',g2m);const [a,y]=sp(KC.z-.08,YD),[c]=sp(ZP+RZ,YD);el('path',Object.assign({},LN,{d:`M${a} ${y}H${c}`,'stroke-width':1.8}),g);txt((a+c)/2,y-8,'I',null,g);}
+{const g=grp('ab',g2m);[.024,-.024].forEach((dz,i)=>{const [a,y]=sp(KC.z+dz-.006,YD),[c,y2]=sp(KC.z+dz+.006,YD-PAL);el('rect',Object.assign({},LN,{x:a,y,width:c-a,height:y2-y,fill:'currentColor'}),g);});
+  txt(sp(KC.z,YD)[0],sp(0,YD-PAL)[1]+16,'a b','ft',g);}
+
+// ===== Fig. 6 擒縱俯視放大 =====
+const g6=grp('',null,{});
+txt(TX,155,'Fig. 6  擒縱（俯視放大）','ft',g6);
+const tp=(z,x)=>[TX+(z-KC.z)*TS,TY-x*TS];
+{const [a,b]=tp(-.12,.13),[c,d]=tp(.12,-.13);el('rect',Object.assign({},LN,{x:a,y:b,width:c-a,height:d-b,'stroke-width':.6,'stroke-dasharray':'2 3'}),g6);
+  txt(c-4,b+16,'前 →','nt',g6,'end');txt(a+4,d-6,'K 的齒往後走 ←','nt',g6,'start');}
+const g6k=grp('K',g6),g6t=el('path',Object.assign({},LN,{fill:'var(--mat)'}),g6k);
+{const [a,b]=tp(-.12,.01),[c,d]=tp(.12,-.01);el('path',Object.assign({},LN,{d:`M${a} ${b}H${c}M${a} ${d}H${c}`,'stroke-width':.6}),g6k);}
+const g6p=grp('ab',g6),g6a=el('rect',Object.assign({},LN,{fill:'currentColor','fill-opacity':.25}),g6p),g6b=el('rect',Object.assign({},LN,{fill:'currentColor','fill-opacity':.25}),g6p);
+const g6la=txt(0,0,'a','ft',g6p),g6lb=txt(0,0,'b','ft',g6p);
+const g6s=txt(TX,TY+.15*TS+8,'','nt',g6);
+
+// ===== 動畫更新 =====
+const PITCH=KR*2*Math.PI/NK,TW=PITCH*.28,C0=.024+.007+TW/2,DP=.155;
+let lastSprE=-1;
+function tourDraw(){
+  const deg=-pang*180/Math.PI,[px,py]=fp(0,YD);
+  pendF.setAttribute('transform',`rotate(${f2(deg)} ${px} ${py})`);
+  wF.setAttribute('transform',`translate(${px} ${f2(GY-(YD+weightY(S.bpm))*VS)})`);
+  wS2.setAttribute('transform',`translate(${f2(sp(ZP+RZ,0)[0])} ${f2(GY-(YD+weightY(S.bpm))*VS)})`);
+  const kdeg=-gearStep*180/NK;
+  const [kx,ky]=sp(KC.z,KC.y),[lx,ly]=sp(LC.z,LC.y);
+  Kg.setAttribute('transform',`rotate(${f2(-kdeg)} ${kx} ${ky})`);Kpg.setAttribute('transform',`rotate(${f2(-kdeg)} ${kx} ${ky})`);
+  const ldeg=gearStep*180/NK*NPN/NL;Lg.setAttribute('transform',`rotate(${f2(-ldeg)} ${lx} ${ly})`);Rg.setAttribute('transform',`rotate(${f2(-ldeg)} ${lx} ${ly})`);
+  if(Math.abs(S.E-lastSprE)>.01){lastSprE=S.E;const r0=.022,r1=.08+(1-S.E)*.095;let d='';for(let i=0;i<=240;i++){const t=i/240,a=t*7*2*Math.PI,r=(r0+(r1-r0)*t)*VS;d+=(i?'L':'M')+f2(lx+Math.cos(a)*r)+' '+f2(ly-Math.sin(a)*r);}sprS.setAttribute('d',d);}
+  // 正視：擒縱輪側面看成一條線，齒的位置跟著轉
+  let d='';const [fx]=fp(0,0);for(let i=0;i<NK;i++){const a=i*2*Math.PI/NK+gearStep*Math.PI/NK,y=GY-(KC.y+Math.sin(a)*KR)*VS;d+=`M${f2(fx-5)} ${f2(y)}H${f2(fx+5)}`;}KfT.setAttribute('d',d);
+  // 俯視：齒一格一格往後，擒縱片 a、b 輪流擋在齒的路上
+  const g=gearStep;let t='';const i0=Math.floor((-.13-C0+(g-1)*PITCH/2)/PITCH),i1=Math.ceil((.13-C0+(g-1)*PITCH/2)/PITCH);
+  for(let i=i0;i<=i1;i++){const zc=KC.z+C0+i*PITCH-(g-1)*PITCH/2;if(Math.abs(zc-KC.z)>.115)continue;const [a,b]=tp(zc-TW/2,.012),[c,e]=tp(zc+TW/2,-.012);t+=`M${f2(a)} ${f2(b)}H${f2(c)}V${f2(e)}H${f2(a)}Z`;}
+  g6t.setAttribute('d',t);
+  const xe=Math.max(-.12,Math.min(.12,DP*Math.tan(pang)));
+  const [za0]=tp(KC.z+.024-.006,0),[za1]=tp(KC.z+.024+.006,0),[zb0]=tp(KC.z-.024-.006,0),[zb1]=tp(KC.z-.024+.006,0);
+  const yE=TY-xe*TS;
+  g6a.setAttribute('x',f2(za0));g6a.setAttribute('width',f2(za1-za0));g6a.setAttribute('y',f2(yE));g6a.setAttribute('height',f2(TY+.12*TS-yE));
+  g6b.setAttribute('x',f2(zb0));g6b.setAttribute('width',f2(zb1-zb0));g6b.setAttribute('y',f2(TY-.12*TS));g6b.setAttribute('height',f2(yE-(TY-.12*TS)));
+  g6la.setAttribute('x',f2(za0+6));g6la.setAttribute('y',f2(TY+.12*TS-6));g6lb.setAttribute('x',f2(zb0-8));g6lb.setAttribute('y',f2(TY-.12*TS+16));
+  g6s.textContent=Math.abs(pang)<.005?'':(pang>0?'a 擋住齒，b 讓開':'b 擋住齒，a 讓開');
+}
+
+// ===== 分步導覽 =====
+const STEPS=[
+ {t:'外觀',hi:[],d:[0,40,1260,740],m:[40,50,440,720],x:'1815 年專利裡的節拍器：上半是金字塔外殼，正面開口，刻度板 立在擺桿後面；下半是放機芯的木箱，底下四隻腳。Fig. 1 從正面看，Fig. 2 從側面剖開。按「開始」，三張圖都會跟著動。'},
+ {t:'雙配重擺 D–E–F–H',hi:['pend','F','board'],d:[40,40,470,720],m:[40,50,440,720],x:'擺桿在支點 E 上下兩邊都有重量：下方的擺錘 H 把它拉回中間，上方可滑動的砝碼 F 反過來拖住它。F 越往上，擺得越慢，所以短短一根就能慢到每分鐘 50 下。刻度板上的數字就是每分鐘擺幾下。'},
+ {t:'機架：頂板 P 與吊架 p',hi:['P','I'],d:[560,240,470,520],m:[580,250,440,520],x:'打開側板，機芯整個掛在一條頂板 P 下面，左右兩支吊架 p 撐住齒輪軸。擺軸 I 從前面的擺桿一路穿到後方，跟齒輪軸互相垂直。'},
+ {t:'動力：發條盒 M',hi:['M','L','R'],d:[630,330,360,330],m:[640,330,350,330],x:'發條捲在發條盒 M 裡，外端勾住盒壁、內端勾住方軸 m。從右側用鑰匙轉 m 上緊，棘輪 n 和掣子 o 不讓它倒轉，止上輪 R 數著圈數，上滿就卡住。放開後，發條推著盒子和大齒輪 L 慢慢轉。'},
+ {t:'輪系：130 → 8 → 30',hi:['L','Kp','K'],d:[610,320,400,400],m:[620,320,390,400],x:'大齒輪 L 有 130 齒，咬著擒縱輪軸上約 8 葉的小齒輪，所以 L 轉一圈，擒縱輪 K 轉約 16 圈。K 有 30 齒，每擺一下前進半齒，轉一圈是 60 拍；L 轉一圈大約 975 拍。'},
+ {t:'擒縱：a、b 輪流擋',hi:['ab','K','I'],d:[700,150,560,480],m:[1030,150,230,300],x:'擺軸後段有兩片一前一後的扇形鋼片 a、b，相鄰的邊排成一直線。擺向一邊時 a 擋住齒；擺過中線，齒從 a 的斜邊滑下、落到 b；再擺回中線又從 b 滑下，換下一齒落到 a。齒滑下時推擺一下補充能量，落下的撞擊就是「嗒」。Fig. 6 從上面往下看，建議開「慢動作」。'},
+ {t:'拆開來看',hi:[],d:[0,40,1260,740],m:[560,50,470,720],x:'下面的 3D 模型可以轉著看，按「拆開零件」，機芯會沿著齒輪軸一件一件分開：吊架、擒縱輪、小齒輪、大齒輪、發條盒、棘輪。',go:1}];
+let step=0,vb=[0,40,1260,740],vbT=null;
+$('#stepList').innerHTML=STEPS.map((s,i)=>`<li><button type="button" data-i="${i}" aria-label="第 ${i+1} 步：${s.t}">${i+1}</button></li>`).join('');
+const narrow=()=>$('#plate').clientWidth<700;
+function setStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[step];
+  $('#sNo').textContent=`Step ${step+1} / ${STEPS.length}`;$('#sTitle').textContent=s.t;$('#sText').textContent=s.x;
+  [...$('#stepList').querySelectorAll('button')].forEach((b,j)=>b.toggleAttribute('aria-current',j===step)&&b.setAttribute('aria-current','step'));
+  $('#plate').classList.toggle('focus',s.hi.length>0);pv.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('hi',s.hi.includes(e.dataset.p)));
+  [mechF,palF].forEach(g=>g.querySelectorAll('path,rect').forEach(x=>{if(x!==KfT)x.setAttribute('stroke-dasharray',step>=2?'none':'4 3');}));
+  const to=narrow()?s.m:s.d;vbT={from:vb.slice(),to,t0:performance.now()};
+  $('#prev').disabled=step===0;$('#next').textContent=step===STEPS.length-1?(s.go?'去拆開 3D':'完成'):'下一步';}
+$('#stepList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStep(+b.dataset.i);});
+$('#prev').onclick=()=>setStep(step-1);
+$('#next').onclick=()=>{if(step===STEPS.length-1){if(STEPS[step].go){$('#bar3').scrollIntoView({behavior:'smooth'});setBoom(true);}return;}setStep(step+1);};
+new ResizeObserver(()=>{vb=(narrow()?STEPS[step].m:STEPS[step].d).slice();pv.setAttribute('viewBox',vb.join(' '));}).observe($('#plate'));
+function tourView(now){if(!vbT)return;const k=Math.min(1,(now-vbT.t0)/600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;vb=vbT.from.map((v,i)=>v+(vbT.to[i]-v)*e);pv.setAttribute('viewBox',vb.map(f2).join(' '));if(k>=1)vbT=null;}
+setStep(0);
+
 /* ---------- 視角與互動 ---------- */
 let mode='M';
 function view(){const asp=stage.clientWidth/stage.clientHeight,k=asp<1?1.55:asp<1.4?1.2:1;
-  if(mode==='M'&&cut){controls.target.set(.1,1.3,.15);camera.position.set(-4.2*k,1.6,.8*k);}else if(mode==='M'){controls.target.set(0,2.2,0);camera.position.set(3.8*k,3.5,7.6*k);}else{controls.target.set(.9,1.0,0);camera.position.set(1.6*k,2.4,6.6*k);}controls.update();}
-function setMode(m){mode=m;met.visible=m==='M';tun.visible=m==='T';$('#pM').hidden=m!=='M';$('#pT').hidden=m!=='T';$('#mtools').hidden=m!=='M';
+  if(mode==='M'&&boom){controls.target.set(.7,1.15,0);camera.position.set(-2.6*k,2.4,4.6*k);}else if(mode==='M'&&cut){controls.target.set(.1,1.3,.15);camera.position.set(-4.2*k,1.6,.8*k);}else if(mode==='M'){controls.target.set(0,2.2,0);camera.position.set(3.8*k,3.5,7.6*k);}else{controls.target.set(.9,1.0,0);camera.position.set(1.6*k,2.4,6.6*k);}controls.update();}
+function setMode(m){mode=m;met.visible=m==='M';tun.visible=m==='T';$('#pM').hidden=m!=='M';$('#pT').hidden=m!=='T';$('#mtools').hidden=m!=='M';$('#tour').hidden=m!=='M';$('#pM').hidden=m!=='M';$('#h3').textContent=m==='M'?'3D 模型・拖曳旋轉':'指針調音器・拖曳旋轉';
   $('#tM').setAttribute('aria-pressed',m==='M');$('#tT').setAttribute('aria-pressed',m==='T');$('#cap').textContent=m==='M'?'After Maelzel’s metronome, London patent 1815':'Needle tuner · tuning forks D and A';view();}
 $('#tM').onclick=()=>setMode('M');$('#tT').onclick=()=>setMode('T');
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,drag=false;const plane=new THREE.Plane();
@@ -478,7 +685,9 @@ function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.
   pend.rotation.z=pang;
   K.rotation.z=-gearStep*Math.PI/NK;Kp.rotation.z=K.rotation.z;L.rotation.z=gearStep*Math.PI/NK*NPN/NL;Mback.rotation.z=L.rotation.z;Mbox.rotation.y=L.rotation.z;sprG.rotation.z=L.rotation.z;
   Rh.rotation.z=L.rotation.z;Rw.rotation.z=-S.E*5*Math.PI/3;
+  boomStep();if(mode==='M'&&!$('#tour').hidden){tourDraw();tourView(now);}
   const W=stage.clientWidth,H=stage.clientHeight;if(!(mode==='M'&&cut))LABELS.forEach(o=>{o.el.hidden=true;});
+  if(!(mode==='M'&&boom&&bk>.9))BL.forEach(o=>{o.el.hidden=true;});else BL.forEach(o=>{const v=o.f().project(camera);o.el.hidden=v.z>1;o.el.style.left=((v.x+1)/2*W)+'px';o.el.style.top=((1-v.y)/2*H)+'px';});
   if(mode==='M'&&cut)LABELS.forEach(o=>{const v=o.f().project(camera);o.el.hidden=v.z>1;o.el.style.left=((v.x+1)/2*W)+'px';o.el.style.top=((1-v.y)/2*H)+'px';});
   if(mode==='T'){if(ac&&++frameN%2===0)analyse(now);
     const tgt=Math.max(-62,Math.min(62,cents));nVel+=(tgt-nPos)*.08;nVel*=.72;nPos+=nVel;NP.rotation.z=-nPos/50*AMAX;
