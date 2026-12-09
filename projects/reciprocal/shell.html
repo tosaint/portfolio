@@ -85,24 +85,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <header>
   <div>
     <h1>拓樸互鎖拱殼</h1>
-    <p class="sub">筒形拱 · 塊、底座、端拱、胎架全部 3D 列印 · A5 以內 · v0.1</p>
+    <p class="sub">筒形拱／四邊拱中央凹 · 塊、底座、端拱、胎架全部 3D 列印 · A5 以內 · v0.2</p>
   </div>
   <div class="status" id="status" data-s="amber" role="status" aria-live="polite"><i class="lamp"></i><span id="statusText">載入實體引擎…</span></div>
 </header>
 <main>
 <aside>
   <fieldset>
+    <legend>造型</legend>
+    <div class="seg" id="formSeg" role="group" aria-label="造型"><button data-f="barrel">筒形拱</button><button data-f="dish">四邊拱中央凹</button></div>
+    <div class="row" id="sagRow"><label for="sag">中央下凹</label><input type="range" id="sag" min="0" max="30" step="1"><output id="sag_o"></output></div>
+    <p class="note" id="formNote"></p>
+  </fieldset>
+  <fieldset>
     <legend>拱</legend>
     <div class="row"><label for="span">跨距</label><input type="range" id="span" min="60" max="170" step="1"><output id="span_o"></output></div>
-    <div class="row"><label for="rise">拱高</label><input type="range" id="rise" min="12" max="70" step="1"><output id="rise_o"></output></div>
-    <div class="row"><label for="length">長度</label><input type="range" id="length" min="40" max="120" step="1"><output id="length_o"></output></div>
-    <p class="note">跨距與拱高量在殼厚的中線。拱高最多到跨距的一半（半圓）。</p>
+    <div class="row"><label for="rise">拱高</label><input type="range" id="rise" min="6" max="70" step="1"><output id="rise_o"></output></div>
+    <div class="row"><label for="length">長度</label><input type="range" id="length" min="40" max="130" step="1"><output id="length_o"></output></div>
+    <p class="note" id="archNote">跨距與拱高量在殼厚的中線。拱高最多到跨距的一半（半圓）。</p>
   </fieldset>
   <fieldset>
     <legend>塊</legend>
     <div class="row"><label for="N">沿拱塊數</label><input type="range" id="N" min="3" max="12" step="1"><output id="N_o"></output></div>
     <div class="row"><label for="M">沿長向排數</label><input type="range" id="M" min="2" max="8" step="1"><output id="M_o"></output></div>
-    <div class="row"><label for="t">殼厚</label><input type="range" id="t" min="5" max="16" step="0.5"><output id="t_o"></output></div>
+    <div class="row"><label for="t" id="tLab">殼厚</label><input type="range" id="t" min="5" max="16" step="0.5"><output id="t_o"></output></div>
     <div class="row"><label for="alpha">斜面角</label><input type="range" id="alpha" min="6" max="25" step="1"><output id="alpha_o"></output></div>
     <div class="row"><label for="gap">間隙</label><input type="range" id="gap" min="0.1" max="0.6" step="0.05"><output id="gap_o"></output></div>
   </fieldset>
@@ -149,6 +155,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <span class="note" id="dlNote">內含每種塊的 STL、底座 A、可拆端拱 B、胎架 C（都已轉成建議的列印方向）、組裝說明、參數 JSON。</span>
   </div>
   <div class="notes">
+    <p><b>v0.2 新增：四邊拱中央凹</b>。模仿互承亭的「中央凹」：上表面四條邊各拱起一道邊拱，中央往下凹（最多 30 mm），四個角與中央同高。互鎖塊只能互相擠壓、不能拉，中央不能像布一樣垂下去，所以做成「上凹下拱」：下表面仍是一道筒形拱，殼的厚度跟著變（邊厚、中央薄），壓力沿著下面的拱傳到兩側拱腳。做法是先建一座很厚的筒形拱，再把上表面削成凹面，所以每一塊的側面、滑入的方式、底座與端拱的構成都和筒形拱相同，只是幾乎每一塊都不一樣。綠色的線是推力線：把殼切成沿跨向的條帶，每條當成一道受自重的拱，找一條留在殼厚內的索線；找得到才算站得住（這是簡化的條帶計算，不是完整的殼分析，也沒有考慮塊與塊之間的滑動）。</p>
     <p><b>構成</b>：<b>A 底座</b>＝底板＋兩側拱腳＋固定的一端端拱（一體列印，底板同時當拉桿，抵住拱往外推的力）。<b>B 端拱</b>＝另一端的可拆端拱，用兩支圓榫插進 A，是整座拱的「鎖」。<b>C 胎架</b>＝貼著拱腹的薄拱殼，組裝時撐住塊，完成後沿長向抽出。<b>塊</b>＝在攤平狀態做出交替斜面的互鎖塊，再彎到圓筒上，所以自然帶有拱石的上寬下窄。</p>
     <p><b>組裝</b>：把胎架放進 A，從固定端拱那一側開始，一排一排把塊沿長向推進去（每一塊都是沿長向滑入，不是從上面放）；最後推上 B 端拱鎖住，再抽出胎架。貼著拱腳的那一面不做斜面，邊排的塊才滑得進去。下方滑桿可以逐步預覽。</p>
     <p><b>已用實體運算驗證</b>（每次重算都會檢查，結果列在「檢查」表）：塊與塊、塊與 A／B／胎架互不重疊；每一塊都被鄰塊或邊框上下夾住。另在開發測試中確認過：每一塊、B 端拱都能沿長向滑入，胎架能沿長向抽出，過程中不碰到其他零件。</p>
@@ -165,16 +172,24 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 {
 const $ = id => document.getElementById(id);
-const DEF = { span: 110, rise: 35, length: 90, N: 7, M: 4, t: 8, alpha: 12, gap: 0.3, frame: 8, footH: 6, plate: 3, bedX: 180, bedY: 200, laz: 140, lel: 35 };
+const DEF = { form: 'barrel', sag: 30, span: 110, rise: 35, length: 90, N: 7, M: 4, t: 8, alpha: 12, gap: 0.3, frame: 8, footH: 6, plate: 3, bedX: 180, bedY: 200, laz: 140, lel: 35 };
 let P = { ...DEF };
 try { const s = JSON.parse(localStorage.getItem('rf-shell') || 'null'); if (s && s.span) P = Object.assign(P, s); } catch (e) {}
 const hist = []; const snap = () => { hist.push(JSON.stringify(P)); if (hist.length > 60) hist.shift(); };
 $('undo').addEventListener('click', () => { if (!hist.length) return; P = JSON.parse(hist.pop()); syncInputs(); schedule(); });
 const tri = (c, holes) => THREE.ShapeUtils.triangulateShape(c.map(p => new THREE.Vector2(p[0], p[1])), holes.map(h => h.map(p => new THREE.Vector2(p[0], p[1]))));
 const mm = (f = 0) => v => `${(+v).toFixed(f)} mm`;
-const FIELDS = { span: mm(), rise: mm(), length: mm(), N: v => v + ' 塊', M: v => v + ' 排', t: mm(1), alpha: v => v + '°', gap: mm(2), frame: mm(1), footH: mm(), plate: mm(1), bedX: mm(), bedY: mm(), laz: v => v + '°', lel: v => v + '°' };
+const FIELDS = { sag: mm(), span: mm(), rise: mm(), length: mm(), N: v => v + ' 塊', M: v => v + ' 排', t: mm(1), alpha: v => v + '°', gap: mm(2), frame: mm(1), footH: mm(), plate: mm(1), bedX: mm(), bedY: mm(), laz: v => v + '°', lel: v => v + '°' };
 const NOGEO = ['bedX', 'bedY', 'laz', 'lel'];
-function syncInputs() { Object.keys(FIELDS).forEach(k => { $(k).value = P[k]; $(k + '_o').textContent = FIELDS[k](P[k]); }); }
+const isDish = () => P.form === 'dish';
+function syncInputs() {
+  Object.keys(FIELDS).forEach(k => { $(k).value = P[k]; $(k + '_o').textContent = FIELDS[k](P[k]); });
+  document.querySelectorAll('#formSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === P.form));
+  $('sagRow').style.display = isDish() ? '' : 'none'; $('tLab').textContent = isDish() ? '中央殼厚' : '殼厚';
+  $('formNote').textContent = isDish() ? '上表面四邊各拱起一道邊拱、中央下凹（模仿互承亭的「中央凹」）；下表面仍是一道筒形拱，壓力沿著它傳到兩側拱腳，所以乾式堆疊站得住，塊也照樣沿長向推入。殼因此邊厚、中央薄。' : '單向彎曲的筒形拱，殼厚均勻。';
+  $('archNote').textContent = isDish() ? '跨距與拱高量在拱腹（下表面）。拱高越小，整體越扁、越省料，但拱腳受的推力越大。' : '跨距與拱高量在殼厚的中線。拱高最多到跨距的一半（半圓）。';
+}
+$('formSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.f === P.form) return; snap(); P.form = b.dataset.f; syncInputs(); schedule(); });
 Object.keys(FIELDS).forEach(k => { const el = $(k); el.addEventListener('pointerdown', snap); el.addEventListener('keydown', snap);
   el.addEventListener('input', () => { P[k] = +el.value; if (k === 'span' || k === 'rise') P.rise = Math.min(P.rise, Math.floor(P.span / 2) - 1); syncInputs(); if (k === 'laz' || k === 'lel') applyLight(); else if (NOGEO.includes(k)) report(); else schedule(); }); });
 
@@ -191,6 +206,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.sha
 const table = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0xe6e6df, roughness: 1 })); table.rotation.x = -Math.PI / 2; table.position.y = -5.2; table.receiveShadow = true; scene.add(table);
 { const a5 = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-105, -74], [105, -74], [105, 74], [-105, 74]].map(([x, z]) => new THREE.Vector3(x, -5.1, z))), new THREE.LineDashedMaterial({ color: 0x8b8f84, dashSize: 4, gapSize: 3 })); a5.computeLineDistances(); scene.add(a5); }
 const group = new THREE.Group(); scene.add(group);
+const thrustG = new THREE.Group(); scene.add(thrustG); let TH = null, grams = 0;
 function applyLight() { const az = P.laz * Math.PI / 180, el = P.lel * Math.PI / 180, r = 500; sun.position.set(r * Math.cos(el) * Math.sin(az), r * Math.sin(el), r * Math.cos(el) * Math.cos(az)); }
 function setView(v) {
   document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
@@ -226,14 +242,19 @@ function rebuild() {
   const iv = (a, b) => a.intersect(b).volume(), U = MF.Manifold.union(S.blocks.map(b => b.solid));
   let bb = 0; for (let a = 0; a < S.blocks.length; a++) for (let b = a + 1; b < S.blocks.length; b++) if (Math.abs(S.blocks[a].i - S.blocks[b].i) <= 1 && Math.abs(S.blocks[a].j - S.blocks[b].j) <= 1) bb = Math.max(bb, iv(S.blocks[a].solid, S.blocks[b].solid));
   checks = { bb, frame: iv(U, S.A) + iv(U, S.B), cen: iv(U, S.C) + iv(S.A, S.C) + iv(S.B, S.C), loose: S.blocks.filter(b => !(b.lock.up && b.lock.down)).length, ok: [S.A, S.B, S.C].every(m => m.status() === 'NoError' && m.volume() > 0) };
+  // 推力線（只有中央凹）：畫在殼裡，綠＝留在殼厚內，紅＝跑出去
+  thrustG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); thrustG.clear(); TH = null;
+  if (S.D.dish) { TH = SC.thrust(S.D.dish, 1); TH.strips.forEach(st => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(st.pts.map(p => new THREE.Vector3(p[0], p[1], p[2]))), new THREE.LineBasicMaterial({ color: st.ok ? 0x1f9d55 : 0xd0382b, depthTest: false, transparent: true })); l.renderOrder = 5; thrustG.add(l); }); }
+  grams = (S.blocks.reduce((a, b) => a + b.solid.volume(), 0) + S.A.volume() + S.B.volume()) * 1.24e-3;
   $('step').max = P.M + 3; step = P.M + 3; $('step').value = step;
   paint(); showStep(); report();
   try { localStorage.setItem('rf-shell', JSON.stringify(P)); } catch (e) {}
 }
 function paint() {
   if (!parts.blocks) return;
-  parts.blocks.forEach(m => m.material.color.set(colorBy === 'type' ? HUES[types.findIndex(t => t.sig === m.userData.sig) % HUES.length] : 0xe9e4d8));
-  $('legend').innerHTML = (colorBy === 'type' ? types.map((t, k) => `<div><i class="dot" style="background:#${HUES[k % 6].toString(16).padStart(6, '0')}"></i>塊 K${k + 1} × ${t.n}</div>`).join('') : '') + '<div><i class="dot" style="background:#6b5a45"></i>A 底座＋拱腳＋固定端拱</div><div><i class="dot" style="background:#2f6fd0"></i>B 可拆端拱（鎖）</div><div><i class="dot" style="background:#b9bdb4"></i>C 胎架</div>';
+  const dish = S && S.D.dish;
+  parts.blocks.forEach(m => m.material.color.set(colorBy !== 'type' ? 0xe9e4d8 : dish ? HUES[(m.userData.i + m.userData.j) % 2 ? 1 : 0] : HUES[types.findIndex(t => t.sig === m.userData.sig) % HUES.length]));
+  $('legend').innerHTML = (dish ? `<div><i class="dot" style="background:#e9e4d8"></i>塊 × ${S.blocks.length}（每塊都不同）</div><div><i class="dot" style="background:#1f9d55"></i>推力線（在殼厚內）</div>` : colorBy === 'type' ? types.map((t, k) => `<div><i class="dot" style="background:#${HUES[k % 6].toString(16).padStart(6, '0')}"></i>塊 K${k + 1} × ${t.n}</div>`).join('') : '') + '<div><i class="dot" style="background:#6b5a45"></i>A 底座＋拱腳＋固定端拱</div><div><i class="dot" style="background:#2f6fd0"></i>B 可拆端拱（鎖）</div><div><i class="dot" style="background:#b9bdb4"></i>C 胎架</div>';
 }
 function showStep() {
   if (!parts.blocks) return;
@@ -251,7 +272,8 @@ const fits = (a, b) => (a <= P.bedX && b <= P.bedY) || (a <= P.bedY && b <= P.be
 function printSolids() {
   // 轉成建議的列印方向（STL 的 Z 向上）
   const A = S.A.rotate([90, 0, 0]), B = S.B, C = S.C;
-  const blocks = types.map(t => { const b = t.ex, th = ((b.i + 0.5) / P.N - 0.5) * 2 * S.D.beta * 180 / Math.PI; return b.solid.translate([0, S.D.c, 0]).rotate([0, 0, th]); });
+  // 中央凹的塊：拱腹那一面朝下平放（先轉到該塊在拱上的徑向），上表面朝上，不用高高立著印
+  const blocks = types.map(t => { const b = t.ex, th = ((b.i + 0.5) / P.N - 0.5) * 2 * S.D.beta * 180 / Math.PI, r = b.solid.translate([0, S.D.c, 0]).rotate([0, 0, th]); return S.D.dish ? r.rotate([90, 0, 0]) : r; });
   const ground = m => { const q = m.boundingBox(); return m.translate([-(q.min[0] + q.max[0]) / 2, -(q.min[1] + q.max[1]) / 2, -q.min[2]]); };
   return { A: ground(A), B: ground(B), C: ground(C), blocks: blocks.map(ground) };
 }
@@ -262,15 +284,17 @@ function report() {
   types.forEach((t, k) => row(`塊 K${k + 1}`, pr.blocks[k], t.n));
   const okA = row('A 底座', pr.A, 1), okB = row('B 端拱', pr.B, 1), okC = row('C 胎架', pr.C, 1);
   $('jt').innerHTML = rows.map(r => `<tr><td>${r.name}</td><td>${r.d.map(v => v.toFixed(0)).join(' × ')} mm</td><td class="n">${r.n}</td><td>${r.ok ? '放得下' : '<b style="color:var(--bad)">超過平台</b>'}</td></tr>`).join('');
-  const dA = bx(S.A), a5 = (dA[0] <= 210 && dA[2] <= 148) || (dA[0] <= 148 && dA[2] <= 210), geomOK = checks.bb < 0.01 && checks.frame < 0.01 && checks.cen < 0.01 && checks.ok && !checks.loose, bedOK = okA && okB && okC;
+  const dA = bx(S.A), thOK = !TH || TH.ok, a5 = (dA[0] <= 210 && dA[2] <= 148) || (dA[0] <= 148 && dA[2] <= 210), geomOK = checks.bb < 0.01 && checks.frame < 0.01 && checks.cen < 0.01 && checks.ok && !checks.loose && thOK, bedOK = okA && okB && okC;
   const yes = v => v ? '通過' : '<b style="color:var(--bad)">未通過</b>';
   $('ct').innerHTML = [['塊與塊重疊', `${checks.bb.toFixed(2)} mm³ · ${yes(checks.bb < 0.01)}`], ['塊與邊框重疊', `${checks.frame.toFixed(2)} mm³ · ${yes(checks.frame < 0.01)}`], ['胎架與其他零件重疊', `${checks.cen.toFixed(2)} mm³ · ${yes(checks.cen < 0.01)}`],
-    ['每塊都被上下夾住', checks.loose ? `<b style="color:var(--bad)">${checks.loose} 塊鬆脫</b>` : '通過'], ['A／B／C 實體封閉', yes(checks.ok)], ['整體占地', `${dA[0].toFixed(0)} × ${dA[2].toFixed(0)} mm · ${a5 ? 'A5 以內' : '<b style="color:var(--bad)">超過 A5</b>'}`], ['圓榫直徑', `${(2 * Math.min(2, D.ytop / 2 - 1.2)).toFixed(1)} mm` + (D.ytop < 7 ? '（偏細，請加高拱腳）' : '')]]
+    ['每塊都被上下夾住', checks.loose ? `<b style="color:var(--bad)">${checks.loose} 塊鬆脫</b>` : '通過'], ['A／B／C 實體封閉', yes(checks.ok)], ['整體占地', `${dA[0].toFixed(0)} × ${dA[2].toFixed(0)} mm · ${a5 ? 'A5 以內' : '<b style="color:var(--bad)">超過 A5</b>'}`], ['圓榫直徑', `${(2 * (D.pr || Math.min(2, D.ytop / 2 - 1.2))).toFixed(1)} mm` + (!D.dish && D.ytop < 7 ? '（偏細，請加高拱腳）' : '')],
+    ...(TH ? [['推力線留在殼厚內（簡化條帶計算）', TH.ok ? `通過 · 水平推力最大約為該條自重的 ${TH.ratio.toFixed(1)} 倍` : '<b style="color:var(--bad)">未通過：有條帶的推力線跑出殼外</b>'], ['每側拱腳的水平推力（實心 PLA 估算）', `約 ${Math.round(TH.force * 1.24e-3)} 克力`], ['殼厚', `中央 ${D.dish.tc.toFixed(0)} mm · 四角 ${(D.dish.tc + Math.min(P.rise, P.span / 2 - 1)).toFixed(0)} mm · 邊拱頂最厚 ${(D.dish.tc + D.dish.sag + Math.min(P.rise, P.span / 2 - 1)).toFixed(0)} mm`]] : []),
+    ['重量（實心 PLA，不含胎架）', `約 ${Math.round(grams)} g`]]
     .map(([k, v]) => `<tr><td>${k}</td><td class="n" style="white-space:normal">${v}</td></tr>`).join('');
   const st = !geomOK ? 'red' : (!bedOK || !a5) ? 'amber' : 'green';
   $('status').dataset.s = st;
-  $('statusText').textContent = !geomOK ? '幾何檢查未通過，請看「檢查」表' : `幾何檢查通過 · ${S.blocks.length} 塊、${types.length} 種` + (!bedOK ? ' · 有零件超過列印平台' : !a5 ? ' · 占地超過 A5' : ' · 全部放得進平台、A5 以內');
-  $('kpis').innerHTML = [['塊數', S.blocks.length + ' 塊'], ['塊的種類', types.length + ' 種'], ['拱半徑', D.R.toFixed(0) + ' mm'], ['拱的張角', (2 * D.beta * 180 / Math.PI).toFixed(0) + '°'], ['總高', dA[1].toFixed(0) + ' mm'], ['列印件數', `${S.blocks.length + 3} 件`]].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
+  $('statusText').textContent = !thOK ? '推力線跑出殼外：這個形站不住，請加大拱高或中央殼厚' : !geomOK ? '幾何檢查未通過，請看「檢查」表' : `幾何檢查通過 · ${S.blocks.length} 塊、${types.length} 種` + (!bedOK ? ' · 有零件超過列印平台' : !a5 ? ' · 占地超過 A5' : ' · 全部放得進平台、A5 以內');
+  $('kpis').innerHTML = [['塊數', S.blocks.length + ' 塊'], ['塊的種類', types.length + ' 種'], ['拱半徑', (D.dish ? D.dish.Ri : D.R).toFixed(0) + ' mm'], ['拱的張角', (2 * D.beta * 180 / Math.PI).toFixed(0) + '°'], ['總高', dA[1].toFixed(0) + ' mm'], ['列印件數', `${S.blocks.length + 3} 件`]].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
   $('dl').disabled = !downloads || !geomOK;
   if (downloads && !geomOK) $('dlNote').textContent = '幾何檢查未通過時不提供下載。';
 }
@@ -299,7 +323,7 @@ $('dl').addEventListener('click', async () => {
   types.forEach((t, k) => files.push({ name: `blocks/K${k + 1}_x${t.n}.stl`, data: toSTL(pr.blocks[k].getMesh(), 'K' + (k + 1)) }));
   files.push({ name: 'A_base.stl', data: toSTL(pr.A.getMesh(), 'A') }, { name: 'B_end_arch_key.stl', data: toSTL(pr.B.getMesh(), 'B') }, { name: 'C_centering.stl', data: toSTL(pr.C.getMesh(), 'C') });
   const grid = []; for (let j = 0; j < P.M; j++) grid.push(S.blocks.filter(b => b.j === j).map(b => 'K' + (types.findIndex(t => t.sig === b.sig) + 1)).join(' '));
-  files.push({ name: 'README.txt', data: `拓樸互鎖拱殼 v0.1 列印包\r\n\r\n零件\r\n- A_base.stl：底板＋拱腳＋固定端拱，底板朝下列印。\r\n- B_end_arch_key.stl：可拆端拱（鎖），外側端面朝下列印，圓榫朝上。\r\n- C_centering.stl：胎架，長向朝上列印。\r\n- blocks/K*.stl：互鎖塊，檔名 xN 為數量；長向朝上列印，需要支撐。同編號的塊可旋轉 180° 使用。\r\n\r\n每一排的塊（從固定端拱往 B 端，每排由左到右）\r\n${grid.map((g, j) => `第 ${j + 1} 排：${g}`).join('\r\n')}\r\n\r\n組裝\r\n1. 胎架 C 放進 A 的兩個拱腳之間。\r\n2. 從固定端拱開始，一排一排把塊沿長向推入（不是從上方放下）。\r\n3. 最後把 B 沿長向推上，圓榫插入 A 的拱腳。\r\n4. 沿長向抽出胎架。\r\n\r\n建議先印 2–3 塊與 B 試組，確認間隙（目前 ${P.gap} mm）與斜面角（${P.alpha}°）。尚未做受力計算與實物驗證。\r\n` });
+  files.push({ name: 'README.txt', data: `拓樸互鎖拱殼 v0.1 列印包\r\n\r\n零件\r\n- A_base.stl：底板＋拱腳＋固定端拱，底板朝下列印。\r\n- B_end_arch_key.stl：可拆端拱（鎖），外側端面朝下列印，圓榫朝上。\r\n- C_centering.stl：胎架，長向朝上列印。\r\n- blocks/K*.stl：互鎖塊，檔名 xN 為數量；${S.D.dish ? '四邊拱中央凹：每塊都不同，拱腹那一面朝下列印，需要少量支撐' : '長向朝上列印，需要支撐。同編號的塊可旋轉 180° 使用'}。\r\n\r\n每一排的塊（從固定端拱往 B 端，每排由左到右）\r\n${grid.map((g, j) => `第 ${j + 1} 排：${g}`).join('\r\n')}\r\n\r\n組裝\r\n1. 胎架 C 放進 A 的兩個拱腳之間。\r\n2. 從固定端拱開始，一排一排把塊沿長向推入（不是從上方放下）。\r\n3. 最後把 B 沿長向推上，圓榫插入 A 的拱腳。\r\n4. 沿長向抽出胎架。\r\n\r\n建議先印 2–3 塊與 B 試組，確認間隙（目前 ${P.gap} mm）與斜面角（${P.alpha}°）。尚未做受力計算與實物驗證。\r\n` });
   files.push({ name: 'params.json', data: JSON.stringify({ params: P, derived: S.D, checks, types: types.map((t, k) => ({ id: 'K' + (k + 1), count: t.n, sides: t.sig })) }) });
   $('dl').disabled = true; $('dlNote').textContent = '打包中…';
   try { await downloads.save({ filename: `interlock-vault_${P.N}x${P.M}.zip`, data: zip(files) }); $('dlNote').textContent = `已下載：${types.length} 種塊、A、B、C。`; }
@@ -309,6 +333,6 @@ $('dl').addEventListener('click', async () => {
 syncInputs();
 }
 </script>
-<script>window.RF_PRESETS={"key": "rf-shell", "list": [{"g": "基本", "id": "base", "name": "基準", "note": "筒形拱的互鎖殼：塊、底座、可拆端拱與胎架。", "do": []}, {"g": "基本", "id": "high", "name": "高拱", "note": "拱高加大 → 接近半圓，推力小。", "do": [["range", "rise", 55]]}, {"g": "基本", "id": "low", "name": "淺拱", "note": "拱高壓低 → 扁拱，兩側拱腳要頂得住往外的推力。", "do": [["range", "rise", 18]]}, {"g": "基本", "id": "many", "name": "塊數加多", "note": "沿拱與沿長向的塊數增加 → 塊變小，弧線更順。", "do": [["range", "N", 11], ["range", "M", 6]]}, {"g": "變化", "id": "thick", "name": "殼加厚", "note": "殼厚加大 → 斜面更長，鎖得更牢。", "do": [["range", "t", 14]]}, {"g": "變化", "id": "long", "name": "長筒", "note": "長度拉長、排數增加 → 一段隧道。", "do": [["range", "length", 120], ["range", "M", 6]]}, {"g": "變化", "id": "steep", "name": "斜面加大", "note": "斜面角加大 → 塊與塊咬得更深。", "do": [["range", "alpha", 22]]}, {"g": "變化", "id": "wide", "name": "大跨距", "note": "跨距與拱高一起加大 → 接近平台放得下的最大尺寸。", "do": [["range", "span", 160], ["range", "rise", 50]]}]};</script><script src="presets.js"></script>
+<script>window.RF_PRESETS={"key": "rf-shell", "list": [{"g": "基本", "id": "base", "name": "基準", "note": "筒形拱的互鎖殼：塊、底座、可拆端拱與胎架。", "do": []}, {"g": "基本", "id": "high", "name": "高拱", "note": "拱高加大 → 接近半圓，推力小。", "do": [["range", "rise", 55]]}, {"g": "基本", "id": "low", "name": "淺拱", "note": "拱高壓低 → 扁拱，兩側拱腳要頂得住往外的推力。", "do": [["range", "rise", 18]]}, {"g": "基本", "id": "many", "name": "塊數加多", "note": "沿拱與沿長向的塊數增加 → 塊變小，弧線更順。", "do": [["range", "N", 11], ["range", "M", 6]]}, {"g": "變化", "id": "thick", "name": "殼加厚", "note": "殼厚加大 → 斜面更長，鎖得更牢。", "do": [["range", "t", 14]]}, {"g": "變化", "id": "long", "name": "長筒", "note": "長度拉長、排數增加 → 一段隧道。", "do": [["range", "length", 120], ["range", "M", 6]]}, {"g": "變化", "id": "steep", "name": "斜面加大", "note": "斜面角加大 → 塊與塊咬得更深。", "do": [["range", "alpha", 22]]}, {"g": "下凹", "id": "dish", "name": "中央凹 30", "note": "造型改成四邊拱中央凹：上表面中央下凹 30 mm、四邊拱起，下表面仍是筒形拱。占地約 190 × 140 mm，底座一件印完。和互承亭的「中央凹」對照著看。", "do": [["seg", "#formSeg", "dish"], ["range", "span", 150], ["range", "rise", 9], ["range", "length", 124], ["range", "N", 6], ["range", "M", 4]]}, {"g": "下凹", "id": "dish15", "name": "淺凹 15", "note": "中央只下凹 15 mm → 殼薄一些、輕一些，邊拱也比較低。", "do": [["seg", "#formSeg", "dish"], ["range", "span", 150], ["range", "rise", 9], ["range", "length", 124], ["range", "N", 6], ["range", "M", 4], ["range", "sag", 15]]}, {"g": "下凹", "id": "dishflat", "name": "拱腹壓扁", "note": "拱腹的拱高壓到 6 mm → 整體更扁，但拱腳受的水平推力變大（看「檢查」表）。", "do": [["seg", "#formSeg", "dish"], ["range", "span", 150], ["range", "rise", 6], ["range", "length", 124], ["range", "N", 6], ["range", "M", 4]]}, {"g": "變化", "id": "wide", "name": "大跨距", "note": "跨距與拱高一起加大 → 接近平台放得下的最大尺寸。", "do": [["range", "span", 160], ["range", "rise", 50]]}]};</script><script src="presets.js"></script>
 </body>
 </html>
