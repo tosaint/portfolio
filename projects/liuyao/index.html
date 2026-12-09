@@ -32,7 +32,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
 .top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
 .eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
-h2 { margin: 0 0 14px; font: 500 20px/1.4 var(--serif); letter-spacing: .1em; }
+h2 { margin: 0 0 14px; font: 500 20px/1.4 var(--serif); letter-spacing: .1em; overflow-wrap: anywhere; }
+main { overflow-x: clip; }
 .small { font-size: 13px; color: var(--ink-2); line-height: 1.75; }
 .btn { background: none; border: 1px solid var(--ink-2); padding: 7px 14px; font-size: 14px; }
 .btn.main { background: var(--ink); color: var(--paper); border-color: var(--ink); padding: 10px 26px; letter-spacing: .2em; }
@@ -69,15 +70,19 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 @media (max-width: 900px) { .lab { grid-template-columns: 1fr; } }
 .form { display: grid; gap: 14px; }
 .form label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
-.form input, .form select, textarea { background: var(--mat); border: 1px solid var(--rule); padding: 8px 10px; width: 100%; border-radius: 0; }
+.form input, .form select, textarea, .pickrow select { background: var(--mat); border: 1px solid var(--rule); padding: 8px 10px; width: 100%; max-width: 100%; border-radius: 0; font-size: 16px; color: var(--ink); }
+.form input { -webkit-appearance: none; appearance: none; display: block; min-height: 42px; }
+.form input[type="datetime-local"] { min-width: 0; text-align: left; }
+.form input::-webkit-date-and-time-value { text-align: left; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.withbtn { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
-@media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
+.withbtn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.withbtn .btn { white-space: nowrap; }
+@media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
 .tabs { display: flex; border: 1px solid var(--ink-2); }
 .tabs button { flex: 1; background: none; border: 0; padding: 8px 6px; color: var(--ink-2); font-size: 14px; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
-.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.nums input { text-align: center; font: 400 20px var(--mono); font-variant-numeric: tabular-nums; }
+.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.nums input { text-align: center; padding-inline: 4px; font: 400 20px var(--mono); font-variant-numeric: tabular-nums; }
 .editor { display: grid; gap: 5px; }
 .erow { display: grid; grid-template-columns: 2.6em repeat(4, 1fr); gap: 4px; align-items: center; }
 .erow span { font-size: 12px; color: var(--ink-3); }
@@ -152,14 +157,30 @@ table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 
 .sy.ying { border-style: dashed; }
 .void { font: 400 10px var(--sans); border: 1px solid var(--he); color: var(--he); border-radius: 50%; padding: 0 3px; vertical-align: super; }
 .chg { color: var(--red); }
-.role { display: block; font: 400 10.5px var(--sans); color: var(--ink-3); }
+.role { display: block; font: 400 10.5px/1.35 var(--sans); color: var(--ink-3); white-space: normal; }
 .hid { visibility: hidden; }
-.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 0; margin-top: 14px; border: 1px solid var(--rule); }
-.side div { padding: 6px 8px; text-align: center; border-right: 1px solid var(--rule); }
+.pan th { white-space: nowrap; }
+@media (max-width: 520px) {
+  table.pan { min-width: 0; font-size: 16px; table-layout: fixed; }
+  .pan th { letter-spacing: 0; font-size: 10px; padding-inline: 0; }
+  .pan td { padding: 7px 0; }
+  .pan th:nth-child(1) { width: 8%; } .pan th:nth-child(2) { width: 17%; } .pan th:nth-child(3) { width: 10%; } .pan th:nth-child(4) { width: 21%; }
+  .pan th:nth-child(5) { width: 16%; } .pan th:nth-child(6) { width: 14%; } .pan th:nth-child(7) { width: 14%; }
+  .pan small { font-size: 9.5px; margin-left: 0; }
+  .bar { width: 40px; gap: 6px; } .mk { margin-left: 2px; width: .9em; font-size: 12px; }
+  .sy { padding: 0 3px; font-size: 13px; } .void { font-size: 9px; padding: 0 2px; }
+  .role { font-size: 9.5px; }
+}
+@media (max-width: 350px) { table.pan { font-size: 14.5px; } .bar { width: 34px; gap: 5px; } }
+.side { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin-top: 14px; border: 1px solid var(--rule); border-right: 0; border-bottom: 0; }
+.side div { padding: 6px 4px; text-align: center; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+@media (max-width: 520px) { .side { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .side span { display: block; font: 400 10.5px var(--mono); letter-spacing: .08em; color: var(--ink-3); }
 .side b { font: 500 16px var(--serif); }
 .replay { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-#stepMsg { font-size: 13px; color: var(--ink-2); flex: 1; min-width: 200px; }
+#stepMsg { font-size: 13px; color: var(--ink-2); flex: 1 1 100%; }
+.replay .btn { padding-inline: 12px; white-space: nowrap; }
+#lineBox h3 { overflow-wrap: anywhere; }
 #copyBox { margin-top: 10px; font: 12px/1.5 var(--mono); }
 #lineBox { margin-top: 14px; border: 1px solid var(--rule); background: var(--mat); padding: 12px 14px; }
 #lineBox h3 { margin: 0 0 8px; font: 500 15px var(--serif); }
@@ -192,18 +213,18 @@ table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 
 .verdict.good { border-left-color: var(--sheng); } .verdict.bad { border-left-color: var(--red); } .verdict.mix { border-left-color: var(--ke); }
 .verdict b { font: 500 22px var(--serif); letter-spacing: .08em; display: block; }
 .verdict p { margin: 6px 0 0; font-size: 15px; }
-.tri { display: grid; grid-template-columns: 2.6em 1fr; gap: 8px; margin-top: 8px; font-size: 14px; border-left: 3px solid var(--ink-3); padding-left: 10px; line-height: 1.7; }
+.tri { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; margin-top: 8px; font-size: 14px; border-left: 3px solid var(--ink-3); padding-left: 10px; line-height: 1.7; }
 .tri.good { border-color: var(--sheng); } .tri.bad { border-color: var(--red); } .tri.mix { border-color: var(--ke); }
 .pickrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .pickrow label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
-.pickrow select { background: var(--mat); border: 1px solid var(--rule); padding: 7px 8px; border-radius: 0; }
+@media (max-width: 520px) { .pickrow { grid-template-columns: 1fr; } }
 .blk { padding: 14px 0; border-top: 1px solid var(--rule); }
 .blk:first-child { border-top: 0; padding-top: 0; }
 .blk h3 { margin: 0 0 8px; font: 500 16px var(--serif); }
 .blk h3 i { font: 400 11px var(--mono); font-style: normal; color: var(--ink-3); margin-right: 10px; letter-spacing: .1em; }
 .blk h3 small { font: 400 13px var(--sans); color: var(--ink-3); margin-left: 8px; }
 .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.items li { display: grid; grid-template-columns: 1.9em 1fr; gap: 8px; align-items: start; font-size: 15px; line-height: 1.7; }
+.items li { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); gap: 8px; align-items: start; font-size: 15px; line-height: 1.7; }
 .chip { font: 500 13px/1.75 var(--serif); text-align: center; width: 1.75em; height: 1.75em; border: 1px solid var(--ink-3); color: var(--ink-2); border-radius: 50%; }
 .chip.k生, .chip.k旺 { border-color: var(--sheng); color: var(--sheng); } .chip.k合 { border-color: var(--he); color: var(--he); }
 .chip.k沖 { border-color: var(--red); color: var(--red); } .chip.k剋, .chip.k空, .chip.k墓 { border-color: var(--ke); color: var(--ke); }
@@ -226,9 +247,11 @@ cite { display: block; font: 400 11px var(--mono); font-style: normal; color: va
 <style>
 .logrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-top: 1px dashed var(--rule); }
 .logrow b { font: 500 15px var(--serif); }
-.logrow textarea { grid-column: 1 / -1; min-height: 2.6em; font-size: 14px; }
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 40px; }
-dl.gloss { margin: 0; display: grid; grid-template-columns: 6.6em 1fr; gap: 6px 12px; font-size: 14px; line-height: 1.7; }
+.logrow textarea { grid-column: 1 / -1; min-height: 2.6em; }
+.logrow .acts { flex-wrap: nowrap; align-items: start; } .logrow .btn { white-space: nowrap; padding-inline: 10px; }
+@media (max-width: 520px) { .logrow { grid-template-columns: 1fr; } }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px 40px; }
+dl.gloss { margin: 0; display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 6px 12px; font-size: 14px; line-height: 1.7; }
 dl.gloss dt { font: 500 15px var(--serif); } dl.gloss dd { margin: 0; color: var(--ink-2); }
 .src li { margin-bottom: 6px; }
 </style>
@@ -344,7 +367,7 @@ function render() {
   $("pair").innerHTML = `<div class="hx">${gly(c.bits, mvb)}<span class="small">本卦</span><b>${c.h.name}</b></div>` +
     (c.ch ? `<span class="arrow" aria-hidden="true">→</span><div class="hx">${gly(c.cb, mvb)}<span class="small">變卦</span><b>${c.ch.name}</b></div>` : "");
   $("meta").innerHTML = `<span>${fmt(state.date)}</span><span><b>${gz.year}</b>年 <b>${gz.month}</b>月 <b>${gz.day}</b>日 <b>${gz.hour}</b>時</span><span>${TN[c.h.pal.p]}宮${c.h.pal.type}卦</span><span>${mvs.length ? "動在" + mvs.map((l) => POS[l.pos - 1]).join("、") + "爻" : "無動爻"}</span>${state.nums ? `<span>占數 ${state.nums.join("・")}</span>` : ""}`;
-  const roleOf = (l) => { const r = []; if (l.shi) r.push("自己"); if (l === a.U && !a.uFu && !l.shi) r.push(a.cat.roles[a.main] && a.main === a.cat.main ? a.cat.roles[a.main] : "用神"); else if (a.cat.roles[l.rel] && !l.shi) r.push(a.cat.roles[l.rel]); if (l.ying && a.cat.roles["應"]) r.push(a.cat.roles["應"]); return r.join("・"); };
+  const roleOf = (l) => { const r = []; if (l.shi) r.push("自己"); if (l === a.U && !a.uFu && !l.shi) r.push(a.cat.roles[a.main] && a.main === a.cat.main ? a.cat.roles[a.main] : "用神"); else if (a.cat.roles[l.rel] && !l.shi) r.push(a.cat.roles[l.rel]); if (l.ying && a.cat.roles["應"]) r.push(a.cat.roles["應"]); return r.join("<br>"); };
   $("pan").innerHTML = `<thead><tr><th data-s="7">六獸</th><th data-s="6">六親</th><th data-s="5">世應</th><th data-s="1">本卦</th><th data-s="2">納支</th><th data-s="3">變爻</th><th data-s="8">伏神</th></tr></thead><tbody>` +
     [5, 4, 3, 2, 1, 0].map((i) => { const l = c.lines[i], key = l === a.U || l.shi;
       return `<tr tabindex="0" data-pos="${l.pos}" class="${i === 3 ? "mid" : ""} ${key ? "key" : ""} ${selLine === l.pos ? "sel" : ""}"><td data-s="7">${l.beast[0]}</td><td data-s="6">${l.rel[0]}<span class="role">${roleOf(l) || "&nbsp;"}</span></td>
