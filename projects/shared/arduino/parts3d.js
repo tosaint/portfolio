@@ -962,6 +962,17 @@ function buildWire(w, parts) {
     cu.position.copy(E.p).addScaledVector(E.dir, .5); cu.quaternion.copy(q); hg.add(cu);
     return hg;
   };
+  if (w.flat) {
+    // a pre-bent jumper lying flat on the breadboard: two short legs into the holes, the wire along the surface
+    const y = BB.h + .9, lin = (a, b) => new THREE.LineCurve3(a, b), cp = new THREE.CurvePath();
+    const a0 = V(A.p.x, y, A.p.z), b0 = V(B.p.x, y, B.p.z);
+    cp.add(lin(V(A.p.x, BB.h + .1, A.p.z), a0)); cp.add(lin(a0, b0)); cp.add(lin(b0, V(B.p.x, BB.h + .1, B.p.z)));
+    const tg = new THREE.TubeGeometry(cp, 48, .62, 8, false);
+    const tube = new THREE.Mesh(tg, wm); tube.castShadow = true; g.add(tube);
+    const hA = new THREE.Group(), hB = new THREE.Group(); g.add(hA); g.add(hB);
+    for (const [E, h] of [[A, hA], [B, hB]]) { const leg = cyl(.3, 2.4, M.tin, 8, h); leg.position.set(E.p.x, BB.h - .4, E.p.z); }
+    return { group: g, tube, hA, hB, mat: wm, curve: cp, A, B, full: tg.index.count, color, mid: cp.getPoint(.5) };
+  }
   const bare = !!w.bare, HB = bare ? 2.4 : HL;
   const hA = bare ? bareEnd(A) : housing(A), hB = bare ? bareEnd(B) : housing(B);
   const s0 = A.p.clone().addScaledVector(A.dir, HB + (bare ? 0 : 2)), e0 = B.p.clone().addScaledVector(B.dir, HB + (bare ? 0 : 2));

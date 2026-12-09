@@ -9,13 +9,13 @@ Object.assign(WIRES, {
   ma3: { from: 'a3', to: 'P:mot.A', color: 'red', lift: 10 },        // OUT1（第 3 腳）→ 馬達
   mb3: { from: 'a6', to: 'P:mot.B', color: 'cyan', lift: 6 },        // OUT2（第 6 腳）→ 馬達
   vU: { from: 'U:5V', to: 'a12', color: 'red' },                     // Arduino 5V → 第 12 欄
-  v8: { from: 'd8', to: 'd12', color: 'red' },                       // VCC2（第 8 腳）→ 5V（課堂借 Arduino 5V）
-  v16: { from: 'i1', to: 'c12', color: 'red', lift: 8 },             // VCC1（第 16 腳）→ 5V
+  v8: { from: 'd8', to: 'd12', color: 'red', flat: true },                       // VCC2（第 8 腳）→ 5V（課堂借 Arduino 5V）
+  v16: { from: 'i1', to: 'c12', color: 'red', flat: true },             // VCC1（第 16 腳）→ 5V
   gU: { from: 'U:GND.2', to: 'a11', color: 'blue' },                 // Arduino GND → 第 11 欄
-  g4: { from: 'c4', to: 'c11', color: 'cyan' },                      // GND（第 4 腳）
-  g5: { from: 'b5', to: 'b11', color: 'cyan' },                      // GND（第 5 腳）
-  g12: { from: 'h5', to: 'd11', color: 'cyan', lift: 4 },            // GND（第 12 腳）跨溝回第 11 欄
-  g13: { from: 'g4', to: 'e11', color: 'cyan', lift: 2 },            // GND（第 13 腳）
+  g4: { from: 'c4', to: 'c11', color: 'cyan', flat: true },                      // GND（第 4 腳）
+  g5: { from: 'b5', to: 'b11', color: 'cyan', flat: true },                      // GND（第 5 腳）
+  g12: { from: 'h5', to: 'd11', color: 'cyan', flat: true },            // GND（第 12 腳）跨溝回第 11 欄
+  g13: { from: 'g4', to: 'e11', color: 'cyan', flat: true },            // GND（第 13 腳）
   en3: { from: 'U:D11', to: 'b1', color: 'yellow', lift: 16 },       // D11 → EN1,2（第 1 腳）
   i13: { from: 'U:D6', to: 'c2', color: 'orange', lift: 12 },        // D6 → IN1（第 2 腳）
   i23: { from: 'U:D5', to: 'd7', color: 'pink', lift: 6 },           // D5 → IN2（第 7 腳）
