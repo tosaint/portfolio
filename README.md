@@ -103,7 +103,10 @@ projects/liuyao/        work page: 六爻卦盤 Liuyao Board (Work 025), six-lin
                        palaces, self/other lines, six relations, six animals, hidden lines, empty pair; month from the sun's
                        longitude, day changes at 23:00 (checked against lunar-python on 26,000 instants). Reading rules follow
                        the chapters of 增刪卜易 and each result carries its chapter name; the summary score is the page's own.
-                       index.html is the page: board with step replay, per-line reading, manual choice of 用神, a cast log
+                       index.html is the page: lines drawn one by one on casting, coins that flip, board in a double-ruled
+                       frame with relation arcs, a twelve-branch wheel (子丑 at the bottom, so 沖 is a diameter and 合 a
+                       horizontal chord), the reading as one step per page, a block of text to copy to any AI
+                       (board + the engine's reasons, never the score), per-line reading, manual choice of 用神, a cast log
                        kept in the viewer's browser (JSON export/import), share links as #g-<six lines>-<time>-<category>
 ```
 
