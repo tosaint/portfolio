@@ -297,7 +297,7 @@ function sector(sgn){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(0,-PAL);s.
 const palA=mk(sector(1),M.steel,pend,0,0,KC.z+.024-ZP),palB=mk(sector(-1),M.steel,pend,0,0,KC.z-.024-ZP);
 // 齒輪：在 xy 平面做好，再轉到 yz 平面（法線朝 x）
 function gear(R,n,h,o={}){const s=new THREE.Shape(),st=Math.PI*2/n;
-  for(let i=0;i<n;i++){const a=i*st,pts=o.saw?[[R-h,a],[R,a+st*.06],[R,a+st*.2],[R-h,a+st*.55]]:[[R-h,a],[R-h,a+st*.18],[R,a+st*.34],[R,a+st*.62],[R-h,a+st*.78]];
+  for(let i=0;i<n;i++){const a=i*st,pts=o.pin?[[R-h,a],[R-h*.15,a+st*.03],[R,a+st*.1],[R-h*.15,a+st*.17],[R-h,a+st*.2]]:o.saw?[[R-h,a],[R,a+st*.06],[R,a+st*.2],[R-h,a+st*.55]]:[[R-h,a],[R-h,a+st*.18],[R,a+st*.34],[R,a+st*.62],[R-h,a+st*.78]];
     pts.forEach(([rr,aa],j)=>{const x=Math.cos(aa)*rr,y=Math.sin(aa)*rr;(i||j)?s.lineTo(x,y):s.moveTo(x,y);});}
   s.closePath();
   for(let k=0;k<(o.spokes||0);k++){const a0=k*2*Math.PI/o.spokes+.2,a1=a0+2*Math.PI/o.spokes-.4,r0=R*.22,r1=R-h-R*.1,p=new THREE.Path();
@@ -307,7 +307,7 @@ const mm=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;r
 function onX(mesh,c,x){const h=new THREE.Group();h.position.set(x,c.y,c.z);h.rotation.y=Math.PI/2;h.add(mesh);mech.add(h);return mesh;}
 function axleX(c,x0,x1,r){const o=mk(new THREE.CylinderGeometry(r,r,x1-x0,10),M.steel,mech,(x0+x1)/2,c.y,c.z);o.rotation.z=Math.PI/2;return o;}
 const mech=new THREE.Group();met.add(mech);
-const K=onX(mm(gear(KR,NK,.05,{saw:true,spokes:5}),M.steel),KC,0);
+const K=onX(mm(gear(KR,NK,.07,{pin:true,spokes:5}),M.steel),KC,0);
 const Kp=onX(mm(gear(PIN,NPN,.018,{d:.035}),M.steel),KC,-.15);
 axleX(KC,-.5,.04,.012);
 const L=onX(mm(gear(LR,NL,.022,{spokes:5}),M.brass),LC,-.15);
