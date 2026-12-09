@@ -176,6 +176,20 @@ class HW {
         if (Math.abs(s.target - s.angle) <= step) s.angle = s.target; else s.angle += Math.sign(s.target - s.angle) * step;
         r[p.id] = { angle: s.angle, target: s.target };
       } else if (p.type === 'hc') r[p.id] = { powered: this.hcPowered(p) };
+      else if (p.type === 'l293') {
+        // L293D on the breadboard: pin 16 powers the logic (5V), pin 8 the motor; pins 4, 5, 12, 13 are joined inside
+        const bat = this.c.parts.find(q => q.type === 'bat'), batOn = !!(bat && (!this.o.battery || this.o.battery())), bk = bat ? this.c.pk[bat.id] : null;
+        const gnd = ['GND1', 'GND2', 'GND3', 'GND4'].some(n => this.isGnd(this.c.net(k[n])));
+        const logic = gnd && this.level(this.c.net(k.VCC1)) === 1;
+        const v2 = this.c.net(k.VCC2);
+        const src = bk && batOn && v2 === this.c.net(bk.P) && this.isGnd(this.c.net(bk.N)) ? 'bat' : gnd && this.c.has(k.VCC2, 'U:5V') && this.powered() ? 'usb' : null;
+        const ena = logic ? this.netDuty(this.c.net(k.EN1)) : 0;
+        const in1 = logic && this.level(this.c.net(k.IN1)) === 1 ? 1 : 0, in2 = logic && this.level(this.c.net(k.IN2)) === 1 ? 1 : 0;
+        const power = !!(logic && src);
+        // the chip loses about 2.4 V: of 7.4 V about two-thirds reaches the motor, of 5 V about a third
+        let v = 0; if (power && in1 !== in2) v = (in2 ? 1 : -1) * ena * (src === 'bat' ? .68 : .35);
+        r[p.id] = { power, ref: gnd, logic, src, ena, in1, in2, v };
+      }
       else if (p.type === 'drv') {
         const bat = this.c.parts.find(q => q.type === 'bat');
         const batOn = !!(bat && (!this.o.battery || this.o.battery()));
@@ -197,7 +211,7 @@ class HW {
     // motors follow the driver whose OUT1/OUT2 they are wired to
     for (const p of this.c.parts) if (p.type === 'mot') {
       const k = this.c.pk[p.id]; let v = 0, drv = null;
-      for (const d of this.c.parts) if (d.type === 'drv' && r[d.id]) {
+      for (const d of this.c.parts) if ((d.type === 'drv' || d.type === 'l293') && r[d.id]) {
         const dk = this.c.pk[d.id];
         const a = this.c.net(k.A), b = this.c.net(k.B), o1 = this.c.net(dk.OUT1), o2 = this.c.net(dk.OUT2);
         if (a === o1 && b === o2) { v = r[d.id].v; drv = d.id; } else if (a === o2 && b === o1) { v = -r[d.id].v; drv = d.id; }

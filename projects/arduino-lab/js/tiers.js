@@ -12,7 +12,7 @@ const NEEDS = {
   'C6-1': ['6-1', '3-1'], 'C6-2': ['6-3', '6-4'], 'C6-3': ['6-2', '3-1'],
   'C7-1': ['7-1', '4-1'], 'C7-2': ['7-5'], 'C7-3': ['7-2'], 'C7-4': ['7-3'],
 };
-const PART_NAME = { us: 'HC-SR04 超音波', bz: '有源蜂鳴器', bz2: '有源蜂鳴器', led: '紅色 LED', lr: '紅色 LED', lg: '綠色 LED', ly: '黃色 LED', r1: '220Ω 電阻', r2: '220Ω 電阻', r10k: '10kΩ 電阻',
+const PART_NAME = { l293: 'L293D 晶片', us: 'HC-SR04 超音波', bz: '有源蜂鳴器', bz2: '有源蜂鳴器', led: '紅色 LED', lr: '紅色 LED', lg: '綠色 LED', ly: '黃色 LED', r1: '220Ω 電阻', r2: '220Ω 電阻', r10k: '10kΩ 電阻',
   sv: 'SG90 伺服馬達', btn: '按鈕', ldr: '光敏電阻', pot: '可變電阻', drv: 'L298N 驅動板', mot: 'TT 馬達＋輪子', bat: '18650 電池盒' };
 const SOCK_NAME = { 'sv.SIG': '伺服 訊號（橘）', 'sv.VCC': '伺服 紅', 'sv.GND': '伺服 咖啡', 'mot.A': '馬達 紅線', 'mot.B': '馬達 黑線', 'bat.P': '電池 紅線', 'bat.N': '電池 黑線',
   'drv.OUT1': 'L298N OUT1', 'drv.OUT2': 'L298N OUT2', 'drv.V12': 'L298N +12V', 'drv.GND': 'L298N GND', 'drv.ENA': 'L298N ENA', 'drv.IN1': 'L298N IN1', 'drv.IN2': 'L298N IN2' };
