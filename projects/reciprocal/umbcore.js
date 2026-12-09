@@ -3,28 +3,42 @@
 // 受力想法：把傘面切成一瓣一瓣（像橘子瓣），每一瓣是一根從邊箍斜撐到柱頭的壓桿；邊箍受拉，把每一瓣往內推。
 // 需要 panelcore.js（PC）與 manifold（W）
 const UC = {};
-UC.derive = function (P) {
-  const r0 = P.r0, R = Math.max(P.R, r0 + 15), h = P.h, p = P.flare, k = P.rim, n = 400, rs = [], ys = [], ss = [0];
-  const Yf = r => { const u = (r - r0) / (R - r0); return P.stemH + h * ((1 - k) * (1 - Math.pow(Math.max(0, 1 - u), p)) + k * u); };
-  for (let q = 0; q <= n; q++) { const r = r0 + (R - r0) * q / n; rs.push(r); ys.push(Yf(r)); if (q) ss.push(ss[q - 1] + Math.hypot(rs[q] - rs[q - 1], ys[q] - ys[q - 1])); }
-  const Hs = ss[n];
-  // 母線上弧長 s 的點、切線（往外）、法線（朝上側）；超出兩端沿切線直線延伸
-  const at = s => {
-    let q = 0; const sc = Math.max(0, Math.min(Hs, s)); let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ss[m] <= sc) lo = m; else hi = m; } q = lo;
-    const f = (sc - ss[q]) / (ss[q + 1] - ss[q]), q0 = Math.max(0, Math.min(n - 2, s <= 0 ? 0 : s >= Hs ? n - 2 : q)), L = Math.hypot(rs[q0 + 2] - rs[q0], ys[q0 + 2] - ys[q0]);
-    const tr = (rs[q0 + 2] - rs[q0]) / L, ty = (ys[q0 + 2] - ys[q0]) / L, ex = s - sc;
-    return { r: rs[q] + f * (rs[q + 1] - rs[q]) + ex * tr, y: ys[q] + f * (ys[q + 1] - ys[q]) + ex * ty, tr, ty };
-  };
-  const Rref = (r0 + R) / 2, W = 2 * Math.PI * Rref, N = P.N - P.N % 2, M = P.M, rmid = []; for (let j = 0; j < M; j++) rmid.push(at((j + 0.5) * Hs / M).r);
-  const rcol = Math.max(3, r0 - 2.5);
-  return { r0, R, Hs, at, Rref, W, N, M, rmid, rcol, Yf, fwi: 6, fwo: P.hoop, ss, rs, ys };
+UC.per = function (a) {
+  const K = a.length; return ph => { const x = ((ph / (2 * Math.PI) % 1) + 1) % 1 * K, i = Math.floor(x) % K, f = x - Math.floor(x), p0 = a[(i + K - 1) % K], p1 = a[i], p2 = a[(i + 1) % K], p3 = a[(i + 2) % K];
+    return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); };
 };
-UC.build = function (W, P, tri) {
+// P.irr：傘緣不規則。P.lr[k]、P.lh[k] 是第 k 個方向傘緣離柱心的距離與離柱頂的高度（八個方向，中間平滑補）
+UC.derive = function (P) {
+  const irr = !!(P.irr && P.lr && P.lh), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const r0 = P.r0, R = Math.max(irr ? avg(P.lr) : P.R, r0 + 15), h = irr ? avg(P.lh) : P.h, p = P.flare, k = P.rim, n = 400, rs = [], ys = [], ss = [0];
+  const F = u => (1 - k) * (1 - Math.pow(Math.max(0, 1 - u), p)) + k * u;
+  const Rf = irr ? (f => ph => Math.max(r0 + 15, f(ph)))(UC.per(P.lr)) : () => R, Hf = irr ? UC.per(P.lh) : () => h;
+  for (let q = 0; q <= n; q++) { const r = r0 + (R - r0) * q / n; rs.push(r); ys.push(P.stemH + h * F(q / n)); if (q) ss.push(ss[q - 1] + Math.hypot(rs[q] - rs[q - 1], ys[q] - ys[q - 1])); }
+  const Hs = ss[n];
+  // 平均母線：弧長 s → 徑向比例 u（每個方向共用同一個 u，所以每一圈在各方向的比例位置相同）
+  const uOf = s => { const sc = Math.max(0, Math.min(Hs, s)); let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ss[m] <= sc) lo = m; else hi = m; } return (lo + (sc - ss[lo]) / (ss[lo + 1] - ss[lo])) / n; };
+  const base = (ph, sc) => { const u = uOf(sc), Rr = Rf(ph); return [r0 + (Rr - r0) * u, P.stemH + Hf(ph) * F(u)]; };
+  // 方向 ph、弧長 s 的點：r、y、母線切線（tr, ty）、三維位置 p 與曲面法線 nv（朝上側）；超出兩端沿切線直線延伸
+  const at2 = (ph, s) => {
+    const sc = Math.max(0, Math.min(Hs, s)), e = 0.25, a = base(ph, Math.max(0, sc - e)), b = base(ph, Math.min(Hs, sc + e)), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tr = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
+    const c = base(ph, sc), ex = s - sc, r = c[0] + ex * tr, y = c[1] + ex * ty, cs = Math.cos(ph), sn = Math.sin(ph);
+    let nv = [-ty * cs, tr, -ty * sn];
+    if (irr) { const de = 0.01, c1 = base(ph + de, sc), c0 = base(ph - de, sc), dp = [(c1[0] * Math.cos(ph + de) - c0[0] * Math.cos(ph - de)), c1[1] - c0[1], (c1[0] * Math.sin(ph + de) - c0[0] * Math.sin(ph - de))], ds = [tr * cs, ty, tr * sn];
+      let nn = [ds[1] * dp[2] - ds[2] * dp[1], ds[2] * dp[0] - ds[0] * dp[2], ds[0] * dp[1] - ds[1] * dp[0]]; const Ln = Math.hypot(...nn) || 1; nn = nn.map(v => v / Ln); if (nn[0] * nv[0] + nn[1] * nv[1] + nn[2] * nv[2] < 0) nn = nn.map(v => -v); nv = nn; }
+    return { r, y, tr, ty, p: [r * cs, y, r * sn], nv };
+  };
+  const at = s => at2(0, s);   // 對稱時用；不規則時只當代表值
+  const atMean = s => { const sc = Math.max(0, Math.min(Hs, s)), u = uOf(sc), e = 0.25, f = q => { const uu = uOf(q); return [r0 + (R - r0) * uu, P.stemH + h * F(uu)]; }, a = f(Math.max(0, sc - e)), b = f(Math.min(Hs, sc + e)), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, c = f(sc), tr = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L; return { r: c[0] + (s - sc) * tr, y: c[1] + (s - sc) * ty, tr, ty }; };
+  const Rref = (r0 + R) / 2, W = 2 * Math.PI * Rref, N = P.N - P.N % 2, M = P.M, rmid = []; for (let j = 0; j < M; j++) rmid.push(atMean((j + 0.5) * Hs / M).r);
+  const rcol = Math.max(3, r0 - 2.5);
+  return { irr, r0, R, Hs, at: irr ? atMean : at, at2, Rf, Hf, Rref, W, N, M, rmid, rcol, fwi: 6, fwo: P.hoop };
+};
+UC.build = function (W, P, tri, tie) {
   const D = UC.derive(P), M = W.Manifold, t = P.t, ta = Math.tan(P.alpha * Math.PI / 180), K = 12, rl = P.refine || 1.5;
   const Q = { W: D.W, H: D.Hs, N: D.N, M: D.M, t, alpha: P.alpha, bulge: 0, gap: P.gap, pattern: 'checker', edgeType: 'straight', seed: 1, randomTilt: false, flips: [], hole: 'none', frame: 0 };
   const E = PC.edges(Q); E.h.forEach(col => { col[Q.M].t = 0; });   // 貼邊箍的那一面不做斜面：邊箍才能從上面套下去
   let sgn = 1;
-  const bend = v => { const th = sgn * 2 * Math.PI * v[0] / D.W, m = D.at(v[1] + D.Hs / 2), r = m.r - v[2] * m.ty, y = m.y + v[2] * m.tr; v[0] = r * Math.cos(th); v[1] = y; v[2] = r * Math.sin(th); };
+  const bend = v => { const m = D.at2(sgn * 2 * Math.PI * v[0] / D.W, v[1] + D.Hs / 2), z = v[2]; v[0] = m.p[0] + z * m.nv[0]; v[1] = m.p[1] + z * m.nv[1]; v[2] = m.p[2] + z * m.nv[2]; };
   const warp = m => m.refineToLength(rl).warp(bend);
   { const probe = M.cube([4, 4, 4], true).warp(bend); if (probe.volume() < 0) sgn = -1; }
   // 每一圈的左右側面：間隙與斜面依該圈半徑換算回攤平座標
@@ -32,7 +46,7 @@ UC.build = function (W, P, tri) {
   const flat = (i, j, gap, hole) => { const G = ringQ(j, gap), z = t / 2, w = Q.W / Q.N, hh = Q.H / Q.M; return PC.toManifold(W, PC.loftMesh(PC.outline(G, E, i, j, -z, K), PC.outline(G, E, i, j, z, K), -z, z, hole || 0, -Q.W / 2 + (i + 0.5) * w, -Q.H / 2 + (j + 0.5) * hh, tri)); };
   const w = Q.W / Q.N, hh = Q.H / Q.M, holeR = j => P.perf > 0 ? Math.max(0, Math.min(P.perf * Math.min(w, hh * D.Rref / D.rmid[j]) / 2, Math.min(w, hh) / 2 - t / 2 * ta * D.Rref / D.rmid[j] - 2.2)) : 0;
   const blocks = [];
-  for (let j = 0; j < Q.M; j++) for (let i = 0; i < Q.N; i++) { const L = PC.lock(Q, E, i, j); blocks.push({ i, j, lock: L, sig: 'R' + (j + 1) + ((i + j) % 2 ? 'b' : 'a'), solid: warp(flat(i, j, undefined, holeR(j))) }); }
+  for (let j = 0; j < Q.M; j++) for (let i = 0; i < Q.N; i++) { const L = PC.lock(Q, E, i, j); blocks.push({ i, j, lock: L, phi: sgn * 2 * Math.PI * ((i + 0.5) / Q.N - 0.5), sig: D.irr ? 'R' + (j + 1) + '-' + (i + 1) : 'R' + (j + 1) + ((i + j) % 2 ? 'b' : 'a'), solid: warp(flat(i, j, undefined, holeR(j))) }); }
   const hp = []; for (let j = 0; j < Q.M; j++) for (let i = 0; i < Q.N; i++) hp.push(flat(i, j, -Math.max(P.gap, 0.02)));
   const hole = M.union(hp.map(b => warp(b.scale([1, 1, (t + 1) / t]))));   // 先彎再聯集：一整圈在攤平座標會自己疊到自己
   // 一整圈的環（攤平的長條彎成圈；分兩半重疊一點再聯集，避免接縫）
@@ -40,34 +54,56 @@ UC.build = function (W, P, tri) {
   const biggest = m => m.decompose().reduce((a, b) => (b.volume() > a.volume() ? b : a));
   const cylY = (r, y0, y1, seg) => M.cylinder(y1 - y0, r, r, seg || 64, false).rotate([-90, 0, 0]).translate([0, y0, 0]);
   const a = t / 2 * ta, m0 = D.at(0);
-  // A：底盤＋柱子＋柱頭（接住最內圈的塊）
+  // A：底盤＋柱子＋柱頭（接住最內圈的塊）；有拉線時柱子往上延伸成桅杆，頂端一個穿線孔
   const collar = ring(-D.Hs / 2 - D.fwi, -D.Hs / 2 + a + P.gap + 0.6, -t / 2, t / 2);
-  const A = biggest(M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(D.rcol, 0, m0.y - D.fwi * m0.ty * 0.5), collar]).subtract(hole));
-  // B：邊箍（受拉），從上面套在最外圈的塊外面
-  const B = biggest(ring(D.Hs / 2 - P.gap - 0.6, D.Hs / 2 + D.fwo, -t / 2, t / 2).subtract(hole));
+  let Abody = M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(D.rcol, 0, m0.y - D.fwi * m0.ty * 0.5), collar]);
+  let mastY = 0;
+  if (tie) { let top = 0; for (let q = 0; q < 48; q++) top = Math.max(top, D.at2(2 * Math.PI * q / 48, D.Hs).y); mastY = top + 16; Abody = M.union([Abody, cylY(3, m0.y - D.fwi, mastY + 3, 32)]).subtract(M.cylinder(12, 0.9, 0.9, 16, true).rotate([0, 90, 0]).rotate([0, -tie.phi * 180 / Math.PI, 0]).translate([0, mastY, 0])); }
+  const A = biggest(Abody.subtract(hole));
+  // B：邊箍（受拉），從上面套在最外圈的塊外面；有拉線時在拉線方向多一個穿線的耳
+  let Bbody = ring(D.Hs / 2 - P.gap - 0.6, D.Hs / 2 + D.fwo, -t / 2, t / 2), ear = null;
+  if (tie) { const e = D.at2(tie.phi, D.Hs + D.fwo), c = Math.cos(tie.phi), sn = Math.sin(tie.phi), deg = -tie.phi * 180 / Math.PI; ear = [e.p[0] + c * 2.5, e.p[1], e.p[2] + sn * 2.5];
+    Bbody = M.union([Bbody, M.cube([8, 5, 7], true).rotate([0, deg, 0]).translate(ear)]).subtract(M.cylinder(14, 0.9, 0.9, 16, true).rotate([0, deg, 0]).translate([ear[0] + c * 0.8, ear[1], ear[2] + sn * 0.8])); }
+  const B = biggest(Bbody.subtract(hole));
   // C：胎架（兩半），組裝時撐住塊，完成後往兩側抽出
   const cz1 = -t / 2 - 0.4, cz0 = cz1 - 2.4, yu = m0.y + cz0 * m0.tr;
   const cen = M.union([ring(-D.Hs / 2 + 1.5, D.Hs / 2 - 1, cz0, cz1), cylY(D.r0 + t + 1, 0.2, yu + 1.5).subtract(cylY(D.at(-D.fwi).r + t / 2 * m0.ty + 0.6, -1, yu + 3))]).subtract(M.union([hole, A]));
-  const big = 400, C = [1, -1].map(sd => biggest(cen.intersect(M.cube([big, big, big], true).translate([sd * (big / 2 + 0.2), big / 2 - 10, 0]))));
-  return { D, Q, E, blocks, A, B, C };
+  // 對稱時分兩半；不規則時分四片，各自沿自己的方向抽出（傘面各方向高低不同，半片橫著抽會卡到）
+  const big = 400, C = D.irr ? [0, 1, 2, 3].map(q => biggest(cen.intersect(M.cube([big, big, big], false).translate([0.2, -10, 0.2]).rotate([0, 90 * q, 0])))) : [1, -1].map(sd => biggest(cen.intersect(M.cube([big, big, big], true).translate([sd * (big / 2 + 0.2), big / 2 - 10, 0]))));
+  const Cdir = C.map(c => { const q = c.boundingBox(), x = (q.min[0] + q.max[0]) / 2, z = (q.min[2] + q.max[2]) / 2, L = Math.hypot(x, z) || 1; return [x / L, 0, z / L]; });
+  return { D, Q, E, blocks, A, B, C, Cdir, tie: tie ? { ...tie, mastY, ear } : null };
 };
 // 簡化的推力線檢查（橘子瓣模型）：每一瓣只靠沿母線的壓力傳力，環向拉力全部由邊箍負擔。
 // 單位：每弧度。V(r) = 這個半徑以外的重量；水平推力 H 沿整瓣不變；推力線斜率 dy/dr = V / H。
-UC.thrust = function (P, D, m) {
-  const n = 160, pts = [], t = P.t; let V = D.fwo * t * (D.R + D.fwo / 2);   // 邊箍的重量（體積／弧度）
+// 不規則時每個方向各算一次，得到每個方向「推力線留得在殼裡」的推力範圍 [Hmin, Hmax]；
+// 邊箍是一個自由的環，各方向推它的力要互相抵消：在各自的範圍內找一組推力，使合力為零。找不到就是不平衡，差的那一份由拉線補。
+UC.lune = function (P, D, ph, m) {
+  const n = 120, t = P.t; let V = D.fwo * t * (D.at2(ph, D.Hs).r + D.fwo / 2);
   const rr = [], lo = [], hi = [], G = [0]; let prev = null;
-  for (let q = 0; q <= n; q++) { const s = D.Hs * (1 - q / n), a = D.at(s), c = Math.max(0.2, a.tr); rr.push(a.r); lo.push(a.y - (t / 2 - m) / c); hi.push(a.y + (t / 2 - m) / c);
-    if (prev) { const ds = prev.s - s, dr = prev.r - a.r; V += t * (prev.r + a.r) / 2 * ds * (1 - (P.perf > 0 ? 0.25 * P.perf * P.perf : 0)); G.push(G[q - 1] + (prev.V + V) / 2 * dr); } prev = { s, r: a.r, V }; }
-  const Wt = V; let best = null;
-  // y(r) = yrim − G/H：從推力最小（線最陡）往大的找
-  for (let e = 0; e <= 400 && !best; e++) { const kk = 200 / (G[n] || 1) * Math.pow(0.97, e); let aa = -1e9, bb = 1e9; for (let q = 0; q <= n; q++) { aa = Math.max(aa, lo[q] + kk * G[q]); bb = Math.min(bb, hi[q] + kk * G[q]); } if (aa <= bb) best = { kk, y0: (aa + bb) / 2 }; }
-  for (let q = 0; q <= n; q++) pts.push([rr[q], best ? best.y0 - best.kk * G[q] : (lo[q] + hi[q]) / 2]);
-  // 整圈重量 = 2π·Wt；邊箍拉力 = H（每弧度的水平推力）
-  return { ok: !!best, pts, weight: 2 * Math.PI * Wt, tension: best ? 1 / best.kk : 0, ratio: best ? (1 / best.kk) / (2 * Math.PI * Wt) : 0 };
+  for (let q = 0; q <= n; q++) { const s = D.Hs * (1 - q / n), a = D.at2(ph, s), c = Math.max(0.2, a.tr); rr.push(a.r); lo.push(a.y - (t / 2 - m) / c); hi.push(a.y + (t / 2 - m) / c);
+    if (prev) { const ds = Math.hypot(prev.r - a.r, prev.y - a.y), dr = prev.r - a.r; V += t * (prev.r + a.r) / 2 * ds * (1 - (P.perf > 0 ? 0.25 * P.perf * P.perf : 0)); G.push(G[q - 1] + (prev.V + V) / 2 * dr); } prev = { r: a.r, y: a.y, V }; }
+  // y(r) = y0 − kk·G：可行的 kk（= 1/H）範圍
+  const feas = kk => { let aa = -1e9, bb = 1e9; for (let q = 0; q <= n; q++) { aa = Math.max(aa, lo[q] + kk * G[q]); bb = Math.min(bb, hi[q] + kk * G[q]); } return aa <= bb ? (aa + bb) / 2 : null; };
+  let kmax = null, kmin = null;
+  for (let e = 0; e <= 420; e++) { const kk = 200 / (G[n] || 1) * Math.pow(0.97, e), ok = feas(kk) !== null; if (ok && kmax === null) kmax = kk; if (ok) kmin = kk; else if (kmax !== null) break; }
+  const line = kk => { const y0 = feas(kk); return rr.map((r, q) => [r, y0 === null ? (lo[q] + hi[q]) / 2 : y0 - kk * G[q]]); };
+  return { ok: kmax !== null, Hmin: kmax ? 1 / kmax : 0, Hmax: kmin ? 1 / kmin : 0, W: V, line, rr, lo, hi };
+};
+UC.thrust = function (P, D, m, useTie) {
+  const nd = D.irr ? 32 : 1, L = []; for (let q = 0; q < nd; q++) L.push({ ph: 2 * Math.PI * q / nd, ...UC.lune(P, D, 2 * Math.PI * q / nd, m) });
+  const ok = L.every(l => l.ok), dphi = 2 * Math.PI / nd, bad = L.filter(l => !l.ok).map(l => l.ph);
+  let H = L.map(l => l.Hmin), res = [0, 0];
+  if (ok && nd > 1) { for (let it = 0; it < 400; it++) { let fx = 0, fz = 0; L.forEach((l, q) => { fx += H[q] * Math.cos(l.ph); fz += H[q] * Math.sin(l.ph); }); res = [fx * dphi, fz * dphi]; if (Math.hypot(fx, fz) * dphi < 1e-6) break; L.forEach((l, q) => { H[q] = Math.max(l.Hmin, Math.min(l.Hmax, H[q] - 2 / nd * (fx * Math.cos(l.ph) + fz * Math.sin(l.ph)))); }); } }
+  const weight = L.reduce((a, l) => a + l.W, 0) * dphi * (nd === 1 ? 1 : 1), tension = H.reduce((a, b) => a + b, 0) / nd;
+  const resid = Math.hypot(res[0], res[1]), balanced = ok && (nd === 1 || resid < 0.02 * tension * 2 * Math.PI);
+  // 拉線：綁在合力指向的那一邊（推得最兇的方向），把邊箍往柱頂拉回來
+  const tiePhi = Math.atan2(res[1], res[0]);
+  const lines = (nd === 1 ? [0] : [0, 8, 16, 24]).map(q => ({ ph: L[q].ph, ok: L[q].ok, pts: L[q].line(1 / Math.max(H[q], 1e-9)) }));
+  return { ok, balanced: balanced || (ok && !!useTie), needTie: ok && !balanced, bad, weight: nd === 1 ? 2 * Math.PI * L[0].W : weight, tension, resid, tiePhi, lines, pts: lines[0].pts };
 };
 // ---------- 花瓣殼：整片列印的薄殼，傘緣不規則、可以一邊長一邊短 ----------
 // P.pr[k]、P.ph[k]：第 k 個方向（共 K 個，等角）傘緣離柱心的距離與離柱頂的高度；中間用週期性的平滑曲線補
-UC.periodic = function (a) {
+UC.periodic = UC.per; UC._periodicOld = function (a) {
   const K = a.length; return ph => { const x = ((ph / (2 * Math.PI) % 1) + 1) % 1 * K, i = Math.floor(x) % K, f = x - Math.floor(x), p0 = a[(i + K - 1) % K], p1 = a[i], p2 = a[(i + 1) % K], p3 = a[(i + 2) % K];
     return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); };
 };
