@@ -420,7 +420,6 @@ function hbSvg(s) {
         <circle cx="165" cy="111" r="24" class="m"/><text x="165" y="108" text-anchor="middle" class="mt">馬達</text><text x="165" y="122" text-anchor="middle" class="mt s">${run ? (fwd ? '正轉 ↻' : '反轉 ↺') : '停'}</text>
         ${run ? `<path d="${fwd ? 'M214 100 l-14 0 m6 -5 l-6 5 l6 5' : 'M116 100 l14 0 m-6 -5 l6 5 l-6 5'}" class="ar"/>` : ''}</g>
         <text x="90" y="100" text-anchor="end" dx="-6" class="s">OUT1</text><text x="240" y="100" dx="6" class="s">OUT2</text>
-        ${hb.ena > 0 && hb.ena < 1 ? `<text x="165" y="168" text-anchor="middle" class="s">ENA PWM ${Math.round(hb.ena * 255)}：${Math.round(hb.ena * 100)}% 的時間接通</text>` : ''}
       </svg>`;
 }
 function hbText(s) {
