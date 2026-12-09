@@ -107,17 +107,17 @@ input[type=range] { flex: 1 1 200px; accent-color: var(--ink); height: 44px; }
   <div class="row">
     <button class="btn solid" id="play">開始</button>
     <button class="btn" id="minus" aria-label="減慢">−</button>
-    <input type="range" id="sl" min="40" max="208" value="96" aria-label="速度">
+    <input type="range" id="sl" min="50" max="160" value="96" aria-label="速度">
     <button class="btn" id="plus" aria-label="加快">＋</button>
     <button class="btn" id="tap">點擊測速</button>
-    <label>小節 <select id="bar"><option value="0">不響鈴</option><option value="2">2 拍</option><option value="3">3 拍</option><option value="4" selected>4 拍</option><option value="6">6 拍</option></select></label>
+    <label>提示鈴 <select id="bar"><option value="0" selected>不響（原件沒有鈴）</option><option value="2">每 2 拍</option><option value="3">每 3 拍</option><option value="4">每 4 拍</option><option value="6">6 拍</option></select></label>
   </div>
   <div class="row wind">
     <button class="btn" id="wind">上發條</button>
     <div class="gauge" role="meter" aria-label="發條" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="gauge"><i id="eBar"></i></div>
     <span class="small" id="eTxt">發條 100%</span>
   </div>
-  <p class="hint" id="mh">拖曳擺桿上的梯形黃銅砝碼也能調速：砝碼越往上，擺得越慢。發條會一拍一拍用掉，快鬆完時擺幅變小，最後停下，再按「上發條」。每小節第一拍敲一下鈴。</p>
+  <p class="hint" id="mh">拖曳擺桿上的梯形黃銅砝碼也能調速：砝碼越往上，擺得越慢。發條會一拍一拍用掉，快鬆完時擺幅變小，最後停下，再按「上發條」。刻度照原件只有 50–160。</p>
 </section>
 
 <section class="wrap panel" id="pT" hidden>
@@ -141,11 +141,11 @@ footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; font: 400 
 <section class="wrap notes">
   <div>
     <h2>造型的來源</h2>
-    <p>參考梅爾策爾（J. N. Maelzel）1815 年在倫敦取得專利的早期節拍器，以及專利附圖（J. Farey 繪）。上半部是黑漆金字塔，正面開口露出黃銅刻度；下半部是玳瑁紋彩繪木箱，底下四隻金色獅爪腳，頂端一朵百合花飾。砝碼照附圖的 F 做成上寬下窄的梯形，箱子裡還有一顆下擺錘 H。</p>
+    <p>外觀參考一台早期的梅爾策爾（J. N. Maelzel）節拍器：上半部黑漆金字塔，正面開口；下半部玳瑁紋彩繪木箱，四隻金色獅爪腳，頂端百合花飾。內部和比例照他 1815 年 12 月 5 日的英國專利：刻度板垂直立在擺桿後面，頂端伸出斜面之外，刻度只有 50 到 160；砝碼 F 是上寬下窄的梯形，箱內掛著下擺錘 H。原理其實來自阿姆斯特丹的溫克爾（D. N. Winkel）約 1814 年做的雙配重擺，梅爾策爾加上刻度後申請了專利。</p>
   </div>
   <div>
     <h2>機構怎麼動</h2>
-    <p>發條在發條盒裡慢慢鬆開，帶著大齒輪 L 轉，再經小齒輪 R 帶動擒縱輪 K。擒縱叉和擺桿裝在同一根軸 E 上：每擺一次就放走半顆齒，齒尖順勢推擒縱叉一下，補回擺動損失的能量，同時發出「嗒」。按「看內部機構」可以打開剖面，配合「慢動作」看清楚。箱內是簡化的教學模型（錨式擒縱），齒數與比例不是原件尺寸。</p>
+    <p>照專利的文字：發條捲在發條盒 M 裡，外端勾住盒壁、內端勾住方軸 m；上發條時轉 m，棘輪 n 和掣子 o 不讓它倒轉，止上輪 R 數著圈數，上滿就卡住。放開後發條帶著盒子和大齒輪 L 轉，L 推動擒縱輪 K 軸上的小齒輪。擺軸 I 從擺桿前後貫穿到箱內，後端裝著兩片一前一後的扇形鋼片 a、b，相鄰的邊排成一直線。擺桿往一邊擺時，前片 a 擋住 K 的齒；擺過中線，齒從 a 的斜邊滑下、落到後片 b；再擺回中線，又從 b 滑下、換下一齒落到 a。齒滑過斜邊時推擺一下，補回損失的能量；齒落下的撞擊就是「嗒」，所以聲音出在擺桿經過正中間的時候。擺軸末端頂著一片薄板，讓聲音更響。按「看內部機構」會打開右側板，看到的就是專利 Fig. 2 那個方向。齒數專利沒有寫，這裡的 30 齒和 64:8 齒比是推估值。</p>
   </div>
   <div>
     <h2>為什麼砝碼往上就變慢</h2>
@@ -153,7 +153,11 @@ footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; font: 400 
   </div>
   <div>
     <h2>節拍為什麼不會飄</h2>
-    <p>網頁的計時器會被畫面更新拖慢，所以聲音不是「時間到才播」，而是每 25 毫秒往前看 0.12 秒，把下一拍預先排進音訊硬體的時鐘。擺錘的角度也從同一個時鐘算出來，擺到最旁邊時正好響。</p>
+    <p>網頁的計時器會被畫面更新拖慢，所以聲音不是「時間到才播」，而是每 25 毫秒往前看 0.12 秒，把下一拍預先排進音訊硬體的時鐘。擺桿的角度也從同一個時鐘算出來，經過正中間時正好響。</p>
+  </div>
+  <div>
+    <h2>原始資料</h2>
+    <p>專利全文與附圖：Specification of the Patent granted to John Maelzel … a Metronome or Musical Time-keeper（1815 年 12 月 5 日），刊於 <i>The Repertory of Arts, Manufactures, and Agriculture</i>, 2nd series, vol. 33（London, 1818），pp. 7–13, Plate I。可以在 <a href="https://archive.org/details/bub_gb_-b8-AAAAcAAJ">Internet Archive</a> 讀到掃描本；原件存英國國家檔案館（C54/9605）。同年 9 月 14 日他也取得法國專利。</p>
   </div>
   <div>
     <h2>調音器怎麼聽音</h2>
@@ -212,7 +216,9 @@ M.table.map.wrapS=M.table.map.wrapT=THREE.RepeatWrapping;M.table.map.repeat.set(
 const table=new THREE.Mesh(new THREE.PlaneGeometry(40,40),M.table);table.rotation.x=-Math.PI/2;table.receiveShadow=true;scene.add(table);
 const mk=(geo,mat,par,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o;};
 
-/* ---------- 節拍器：照 1815 年梅爾策爾的造型 ---------- */
+/* ---------- 節拍器：照梅爾策爾 1815 年英國專利（Repertory of Arts, 2nd ser. vol. 33, 1818, pp. 7–13）重建 ----------
+   座標：x 左右、y 上下、z 前後。擺軸 I 沿 z 前後貫穿，擺桿在正面垂直擺動；齒輪軸全部沿 x，
+   所以從側面看（專利 Fig. 2 的剖面）才看得到 L、K 兩個齒輪的正面。 */
 const tortT=tex(512,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#15100c');gr.addColorStop(.5,'#271a10');gr.addColorStop(1,'#80501c');g.fillStyle=gr;g.fillRect(0,0,w,h);
   let r=21;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
   for(let i=0;i<240;i++){const y=Math.pow(rnd(),.55)*h,x=rnd()*w,sz=6+rnd()*30*(y/h+.3),amb=rnd()<Math.pow(y/h,1.6);
@@ -221,12 +227,10 @@ const tortT=tex(512,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.ad
   g.lineWidth=1;for(let i=0;i<80;i++){g.strokeStyle=`rgba(225,205,165,${.15+rnd()*.3})`;let x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<5;k++){x+=(rnd()-.5)*60;y+=(rnd()-.5)*60;g.lineTo(x,y);}g.stroke();}});
 const paintT=tex(256,256,(g,w,h)=>{g.fillStyle='#0b0a0a';g.fillRect(0,0,w,h);let r=5;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
   for(let i=0;i<500;i++){g.fillStyle=`rgba(${120+rnd()*60|0},${110+rnd()*50|0},${95+rnd()*40|0},${rnd()*.22})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*2);}});
-const tortM=std({map:tortT,roughness:.3,metalness:.05});
-const tortF=tortM.clone(),tortR=tortM.clone();
+const tortM=std({map:tortT,roughness:.3,metalness:.05}),tortS=tortM.clone();
 const paintM=std({map:paintT,roughness:.45,metalness:0,envMapIntensity:.5});
-const recessM=std({color:0x0d0907,roughness:.85,envMapIntensity:.3});
 const hideM=new THREE.MeshBasicMaterial({visible:false}),linerM=std({color:0x0a0705,roughness:.95,side:THREE.BackSide,envMapIntensity:.15});
-// 截頭金字塔，六個面各自一組材質：前、後、左、右、上、下
+const plateM=std({color:0x6e5524,metalness:.7,roughness:.5}),boardM=std({map:wood('#3a2214','#180b05',17),roughness:.6});
 function frustum(b,t,y0,y1){const B=[[-b,y0,b],[b,y0,b],[b,y0,-b],[-b,y0,-b]],T=[[-t,y1,t],[t,y1,t],[t,y1,-t],[-t,y1,-t]];
   const F=[[B[0],B[1],T[1],T[0]],[B[2],B[3],T[3],T[2]],[B[3],B[0],T[0],T[3]],[B[1],B[2],T[2],T[1]],[T[0],T[1],T[2],T[3]],[B[3],B[2],B[1],B[0]]];
   const pos=[],uv=[],g=new THREE.BufferGeometry(),U=[[0,0],[1,0],[1,1],[0,1]];
@@ -235,11 +239,13 @@ function frustum(b,t,y0,y1){const B=[[-b,y0,b],[b,y0,b],[b,y0,-b],[-b,y0,-b]],T=
 function bar(a,b,r,mat,par){const A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),d=Bv.clone().sub(A);const o=mk(new THREE.CylinderGeometry(r,r,d.length(),8),mat,par);o.position.copy(A).add(Bv).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;}
 const met=new THREE.Group();scene.add(met);
 const YB=.22,YD=1.55,YT=3.85,HB=.95,HT=.28,SLOPE=(HB-HT)/(YT-YB),hw=y=>HB-(y-YB)*SLOPE;
-mk(frustum(HB,hw(YD),YB,YD),[tortF,tortM,tortM,tortR,paintM,paintM],met);
+// 外殼：下段玳瑁紋木箱（左側面可打開），上段黑漆金字塔、正面開口
+mk(frustum(HB,hw(YD),YB,YD),[tortM,tortM,tortM,tortS,paintM,paintM],met);
+const liner=mk(frustum(HB-.03,hw(YD)-.03,YB+.03,YD-.03),[linerM,linerM,linerM,hideM,linerM,linerM],met);liner.visible=false;
 mk(frustum(hw(YD)+.03,hw(YD+.06)+.03,YD-.02,YD+.06),M.gold,met);
-const liner=mk(frustum(HB-.03,hw(YD)-.03,YB+.03,YD-.03),[hideM,linerM,linerM,hideM,linerM,linerM],met);liner.visible=false;
-mk(frustum(hw(YD+.06),HT,YD+.06,YT),[recessM,paintM,paintM,paintM,paintM,paintM],met);
-[-1,1].forEach(s=>bar([s*hw(YD+.06),YD+.06,hw(YD+.06)+.005],[s*HT,YT,HT+.005],.022,paintM,met));
+mk(frustum(hw(YD+.06),HT,YD+.06,YT),[hideM,paintM,paintM,paintM,paintM,hideM],met);
+mk(frustum(hw(YD+.06)-.025,HT-.025,YD+.06,YT-.02),[hideM,linerM,linerM,linerM,linerM,hideM],met);
+[-1,1].forEach(s=>bar([s*hw(YD+.06),YD+.06,hw(YD+.06)],[s*HT,YT,HT],.024,paintM,met));
 mk(frustum(HT+.03,.14,YT,YT+.24),paintM,met);
 mk(frustum(HT+.05,HT+.04,YT-.01,YT+.03),paintM,met);
 const fl=new THREE.Group();fl.position.y=YT+.24;met.add(fl);
@@ -252,64 +258,83 @@ const pet=mk(new THREE.SphereGeometry(.05,16,12),M.gold,fl,0,.28,0);pet.scale.se
   const d=new THREE.Vector3(sx,0,sz).normalize(),q=new THREE.Vector3(-d.z,0,d.x);
   [-1,0,1].forEach(k=>mk(new THREE.SphereGeometry(.045,12,8),M.gold,met,sx*.78+d.x*.11+q.x*k*.06,.04,sz*.78+d.z*.11+q.z*k*.06));});
 
-// 擺桿座標框：貼著正面、跟著斜面傾斜，支點 E 在上下兩段的交界
-const frame=new THREE.Group();frame.position.set(0,YD,hw(YD)+.02);frame.rotation.x=-Math.atan(SLOPE);met.add(frame);
-const lg=Math.log,B0=40,B1=208,weightY=b=>2.05-(lg(b)-lg(B0))/(lg(B1)-lg(B0))*1.6;
-const bpmFromY=y=>Math.exp(lg(B0)+(2.05-y)/1.6*(lg(B1)-lg(B0)));
-const MARKS=[40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208];
+// 刻度板：專利 Fig. 2 裡立在擺桿後面的那塊板，垂直站立，頂端伸出斜面之外
+const ZP=hw(YD)-.02;
+const lg=Math.log,B0=50,B1=160,weightY=b=>2.0-(lg(b)-lg(B0))/(lg(B1)-lg(B0))*1.55;
+const bpmFromY=y=>Math.exp(lg(B0)+(2.0-y)/1.55*(lg(B1)-lg(B0)));
+const MARKS=[50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160];
 const TERMS=[[40,'Grave','極慢板'],[46,'Largo','廣板'],[60,'Larghetto','小廣板'],[66,'Adagio','慢板'],[76,'Andante','行板'],[108,'Moderato','中板'],[120,'Allegro','快板'],[168,'Presto','急板'],[200,'Prestissimo','最急板']];
-const SH=1216,pyOf=b=>(2.15-weightY(b))/1.9*SH;
-const strip=tex(128,SH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#9c7a33');gr.addColorStop(.5,'#d8b665');gr.addColorStop(1,'#a8853a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+const SY0=.3,SY1=2.1,SH=1600,pyOf=b=>(SY1-weightY(b))/(SY1-SY0)*SH;
+const strip=tex(160,SH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#9c7a33');gr.addColorStop(.5,'#d8b665');gr.addColorStop(1,'#a8853a');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.fillStyle='rgba(60,40,10,.08)';for(let i=0;i<h;i+=2)g.fillRect(0,i,w,1);
-  g.strokeStyle='#3a2a10';g.fillStyle='#3a2a10';g.textBaseline='middle';g.textAlign='left';g.font='italic 20px Georgia,serif';
-  MARKS.forEach(b=>{const y=pyOf(b);g.lineWidth=1.6;g.beginPath();g.moveTo(10,y);g.lineTo(34,y);g.stroke();g.fillText(b,42,y);});});
-mk(new THREE.PlaneGeometry(.2,1.9),std({map:strip,metalness:.7,roughness:.35}),frame,.04,1.2,-.012);
-const swing=new THREE.Group();frame.add(swing);
-mk(new THREE.BoxGeometry(.028,2.3,.028),M.steel,swing,0,1.1,.05);
-const arbor=mk(new THREE.CylinderGeometry(.018,.018,.42,10),M.steel,swing,0,0,-.14);arbor.rotation.x=Math.PI/2;
-mk(new THREE.BoxGeometry(.022,.85,.022),M.steel,swing,0,-.42,-.12);
-const bob=mk(new THREE.SphereGeometry(.085,20,14),M.brass,swing,0,-.85,-.12);
-const wt=new THREE.Group();swing.add(wt);
+  g.strokeStyle='#3a2a10';g.fillStyle='#3a2a10';g.lineWidth=1.4;g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke();
+  g.textBaseline='middle';g.textAlign='center';g.font='italic 24px Georgia,serif';
+  MARKS.forEach((b,i)=>{const y=pyOf(b),L=i%2===0;g.beginPath();g.moveTo(L?w/2:w/2,y);g.lineTo(L?8:w-8,y);g.stroke();g.fillText(b,L?w*.27:w*.73,y-13);});});
+mk(new THREE.BoxGeometry(.3,SY1-SY0+.1,.04),boardM,met,0,YD+(SY0+SY1)/2,ZP-.09);
+mk(new THREE.PlaneGeometry(.22,SY1-SY0),std({map:strip,metalness:.7,roughness:.35}),met,0,YD+(SY0+SY1)/2,ZP-.068);
+
+// 擺：擺軸 I 前後貫穿，前端掛擺桿 D–E、砝碼 F、下擺錘 H；後端裝兩片扇形擒縱片 a、b
+const pend=new THREE.Group();pend.position.set(0,YD,ZP);met.add(pend);
+const RZ=.03;
+mk(new THREE.BoxGeometry(.026,2.2,.026),M.steel,pend,0,1.1,RZ);
+mk(new THREE.BoxGeometry(.022,.86,.022),M.steel,pend,0,-.43,RZ);
+const bobH=mk(new THREE.CylinderGeometry(.1,.1,.035,28),M.brass,pend,0,-.86,RZ);bobH.rotation.x=Math.PI/2;
+const wt=new THREE.Group();pend.add(wt);
 const wS=new THREE.Shape();wS.moveTo(-.12,0);wS.lineTo(.12,0);wS.lineTo(.06,-.15);wS.lineTo(-.06,-.15);wS.closePath();
 const wG=new THREE.ExtrudeGeometry(wS,{depth:.03,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1});wG.translate(0,0,-.015);
-const wMesh=mk(wG,M.brass,wt,0,0,.05);wMesh.userData.drag=1;
-const keyA=new THREE.Group();met.add(keyA);
-// 機構：齒輪、擒縱輪與擒縱叉都在擺桿座標框裡，平行於正面
+const wMesh=mk(wG,M.brass,wt,0,0,RZ);wMesh.userData.drag=1;
+// 擒縱輪 K 與大齒輪 L 的位置（都在 yz 平面）
+const KR=.36,NK=30,KC=new THREE.Vector3(0,YD-.37-KR,-.15);
+const PIN=.055,NPN=8,LR=.4,NL=64;
+const LC=new THREE.Vector3(-.15,KC.y+.30,KC.z+Math.sqrt((LR+PIN)**2-.09));
+const IZ=KC.z-.2-ZP;
+const axI=mk(new THREE.CylinderGeometry(.016,.016,RZ-IZ+.04,10),M.steel,pend,0,0,(RZ+IZ)/2);axI.rotation.x=Math.PI/2;
+mk(new THREE.BoxGeometry(.12,.1,.03),M.brass,met,0,YD,ZP+.06);
+mk(new THREE.BoxGeometry(.1,.12,.025),M.brass,met,0,YD,KC.z-.22);
+const PAL=.385,PA=.6;
+function sector(sgn){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(0,-PAL);s.absarc(0,0,PAL,-Math.PI/2,-Math.PI/2-sgn*PA,sgn>0);s.lineTo(0,0);
+  const g=new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1,curveSegments:16});g.translate(0,0,-.006);return g;}
+const palA=mk(sector(1),M.steel,pend,0,0,KC.z+.024-ZP),palB=mk(sector(-1),M.steel,pend,0,0,KC.z-.024-ZP);
+// 齒輪：在 xy 平面做好，再轉到 yz 平面（法線朝 x）
 function gear(R,n,h,o={}){const s=new THREE.Shape(),st=Math.PI*2/n;
-  for(let i=0;i<n;i++){const a=i*st,pts=o.saw?[[R-h,a],[R,a+st*.08],[R-h*.55,a+st*.6]]:[[R-h,a],[R-h,a+st*.18],[R,a+st*.34],[R,a+st*.62],[R-h,a+st*.78]];
+  for(let i=0;i<n;i++){const a=i*st,pts=o.pin?[[R-h,a],[R-h*.15,a+st*.03],[R,a+st*.1],[R-h*.15,a+st*.17],[R-h,a+st*.2]]:o.saw?[[R-h,a],[R,a+st*.06],[R,a+st*.2],[R-h,a+st*.55]]:[[R-h,a],[R-h,a+st*.18],[R,a+st*.34],[R,a+st*.62],[R-h,a+st*.78]];
     pts.forEach(([rr,aa],j)=>{const x=Math.cos(aa)*rr,y=Math.sin(aa)*rr;(i||j)?s.lineTo(x,y):s.moveTo(x,y);});}
   s.closePath();
-  for(let k=0;k<(o.spokes||0);k++){const a0=k*2*Math.PI/o.spokes+.2,a1=a0+2*Math.PI/o.spokes-.4,r0=R*.24,r1=R-h-R*.1,p=new THREE.Path();
+  for(let k=0;k<(o.spokes||0);k++){const a0=k*2*Math.PI/o.spokes+.2,a1=a0+2*Math.PI/o.spokes-.4,r0=R*.22,r1=R-h-R*.1,p=new THREE.Path();
     p.moveTo(Math.cos(a0)*r0,Math.sin(a0)*r0);p.absarc(0,0,r1,a0,a1,false);p.lineTo(Math.cos(a1)*r0,Math.sin(a1)*r0);p.absarc(0,0,r0,a1,a0,true);s.holes.push(p);}
   const d=o.d||.02,g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:6});g.translate(0,0,-d/2);return g;}
-const mech=new THREE.Group();frame.add(mech);
-const NK=15,KC=[0,-.4],LC=[.26,-.67],RATIO=10;
-const K=mk(gear(.2,NK,.06,{saw:true,spokes:4}),M.steel,mech,KC[0],KC[1],-.28);
-const Rp=mk(gear(.045,6,.016,{d:.03}),M.steel,mech,KC[0],KC[1],-.33);
-const L=mk(gear(.33,60,.022,{spokes:5}),M.brass,mech,LC[0],LC[1],-.335);
-const ax1=mk(new THREE.CylinderGeometry(.012,.012,.22,8),M.steel,mech,KC[0],KC[1],-.33);ax1.rotation.x=Math.PI/2;
-const ax2=mk(new THREE.CylinderGeometry(.016,.016,.2,8),M.steel,mech,LC[0],LC[1],-.38);ax2.rotation.x=Math.PI/2;
-const drum=mk(new THREE.CylinderGeometry(.29,.29,.07,40),std({color:0x3a2c1c,metalness:.6,roughness:.45}),mech,LC[0],LC[1],-.385);drum.rotation.x=Math.PI/2;
-mk(new THREE.BoxGeometry(.95,1.0,.015),std({color:0x2b2621,metalness:.5,roughness:.6}),mech,.15,-.55,-.45);
-const sprG=new THREE.Group();sprG.position.set(LC[0],LC[1],-.31);mech.add(sprG);
+const mm=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o;};
+function onX(mesh,c,x){const h=new THREE.Group();h.position.set(x,c.y,c.z);h.rotation.y=Math.PI/2;h.add(mesh);mech.add(h);return mesh;}
+function axleX(c,x0,x1,r){const o=mk(new THREE.CylinderGeometry(r,r,x1-x0,10),M.steel,mech,(x0+x1)/2,c.y,c.z);o.rotation.z=Math.PI/2;return o;}
+const mech=new THREE.Group();met.add(mech);
+const K=onX(mm(gear(KR,NK,.07,{pin:true,spokes:5}),M.steel),KC,0);
+const Kp=onX(mm(gear(PIN,NPN,.018,{d:.035}),M.steel),KC,-.15);
+axleX(KC,-.5,.04,.012);
+const L=onX(mm(gear(LR,NL,.022,{spokes:5}),M.brass),LC,-.15);
+axleX(LC,-hw(LC.y)-.06,-.1,.018);
+const Mbox=onX(mm(new THREE.CylinderGeometry(.29,.29,.09,40,1,true),std({color:0x8a6a2c,metalness:.85,roughness:.35,side:THREE.DoubleSide})),LC,-.25);Mbox.rotation.x=Math.PI/2;
+const Mback=onX(mm(new THREE.CircleGeometry(.29,40),std({color:0x5a4520,metalness:.8,roughness:.45,side:THREE.DoubleSide})),LC,-.205);
+const sprG=new THREE.Group();onX(sprG,LC,-.27);
 const sprM=std({color:0x46494e,metalness:.85,roughness:.3});let spr=null,sprE=-1;
 function spring(E){if(spr&&Math.abs(E-sprE)<.01)return;sprE=E;if(spr){sprG.remove(spr);spr.geometry.dispose();}
   const r0=.03,r1=.11+(1-E)*.15,pts=[];for(let i=0;i<=300;i++){const t=i/300,a=t*7*2*Math.PI,r=r0+(r1-r0)*t;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}
   spr=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),420,.0055,5,false),sprM);spr.castShadow=true;sprG.add(spr);}
-const anc=new THREE.Group();anc.position.z=-.28;swing.add(anc);
-mk(new THREE.CylinderGeometry(.04,.04,.03,20),M.steel,anc,0,0,0).rotation.x=Math.PI/2;
-const pallets=[-1,1].map(s=>{bar([0,0,0],[s*.15,-.235,0],.012,M.steel,anc);const p=mk(new THREE.BoxGeometry(.03,.07,.025),M.steel,anc,s*.15,-.26,0);p.rotation.z=s*.35;return p;});
-// 背面的上發條鑰匙，接在發條盒軸上
-frame.updateMatrixWorld(true);met.updateMatrixWorld(true);
-{const v=frame.localToWorld(new THREE.Vector3(LC[0],LC[1],-.385));keyA.position.set(v.x,v.y,-hw(v.y)-.03);
-  const sh=mk(new THREE.CylinderGeometry(.03,.03,.12,12),M.brass,keyA,0,0,-.06);sh.rotation.x=Math.PI/2;
-  mk(new THREE.BoxGeometry(.3,.12,.03),M.brass,keyA,0,0,-.13);}
-// 標籤
-const LABELS=[['E 支點',()=>frame.localToWorld(new THREE.Vector3(0,0,.05)),1],['F 砝碼',()=>wMesh.getWorldPosition(new THREE.Vector3()),1],['H 下擺錘',()=>bob.getWorldPosition(new THREE.Vector3()),0],
-  ['擒縱叉',()=>pallets[0].getWorldPosition(new THREE.Vector3()),0],['K 擒縱輪',()=>frame.localToWorld(new THREE.Vector3(-.26,-.5,-.28)),0],['R 小齒輪',()=>frame.localToWorld(new THREE.Vector3(.12,-.36,-.33)),0],
-  ['L 發條與大齒輪',()=>frame.localToWorld(new THREE.Vector3(LC[0]+.18,LC[1]-.2,-.335)),0]].map(([t,f,always])=>{const el=document.createElement('div');el.className='lab';el.textContent=t;el.hidden=true;stage.appendChild(el);return {el,f,always};});
+const nW=onX(mm(gear(.1,16,.03,{saw:true,d:.025}),M.steel),LC,-.4);
+const oG=new THREE.Group();onX(oG,{y:LC.y+.16,z:LC.z+.04},-.4);
+mk(new THREE.BoxGeometry(.16,.025,.02),M.steel,oG,-.07,0,0);mk(new THREE.CylinderGeometry(.015,.015,.03,10),M.brass,oG,0,0,0).rotation.x=Math.PI/2;
+const Rh=new THREE.Group();onX(Rh,LC,-.36);
+const Rw=mk(gear(.07,6,.025,{d:.02}),M.brass,Rh,0,-.17,0);
+const plateP=mk(new THREE.BoxGeometry(.02,1.0,1.05),plateM,mech,-.5,(KC.y+LC.y)/2+.08,(KC.z+LC.z)/2+.02);
+const keyA=new THREE.Group();keyA.position.set(-hw(LC.y)-.07,LC.y,LC.z);met.add(keyA);
+mk(new THREE.BoxGeometry(.03,.3,.12),M.brass,keyA,-.03,0,0);mk(new THREE.CylinderGeometry(.03,.03,.08,12),M.brass,keyA,0,0,0).rotation.z=Math.PI/2;
+// 標籤（照專利的字母）
+const W3=(x,y,z)=>()=>new THREE.Vector3(x,y,z);
+const LABELS=[['E 支點',()=>pend.localToWorld(new THREE.Vector3(0,0,RZ)),1],['F 砝碼',()=>wMesh.getWorldPosition(new THREE.Vector3()),1],['H 下擺錘',()=>bobH.getWorldPosition(new THREE.Vector3()),0],
+  ['I 擺軸',W3(0,YD+.05,(ZP+KC.z)/2),0],['a・b 擒縱片',W3(0,YD-.3,KC.z),0],['K 擒縱輪',W3(0,KC.y-.12,KC.z-.18),0],['L 大齒輪',W3(-.15,LC.y+.3,LC.z+.12),0],
+  ['M 發條盒',W3(-.27,LC.y-.18,LC.z-.12),0]]
+  .map(([t,f,always])=>{const el=document.createElement('div');el.className='lab';el.textContent=t;el.hidden=true;stage.appendChild(el);return {el,f,always};});
 let cut=false;
-function setCut(c){cut=c;tortF.visible=tortR.visible=!c;liner.visible=c;$('#cut').setAttribute('aria-pressed',c);$('#cut').textContent=c?'關上外殼':'看內部機構';view();}
+function setCut(c){cut=c;tortS.visible=!c;liner.visible=c;$('#cut').setAttribute('aria-pressed',c);$('#cut').textContent=c?'關上側板':'看內部機構';view();}
 $('#cut').onclick=()=>setCut(!cut);
 
 /* ---------- 調音器 ---------- */
@@ -366,18 +391,18 @@ function tick(t,bell){const a=ac;if(!noise){noise=a.createBuffer(1,a.sampleRate*
   const o=a.createOscillator();o.frequency.setValueAtTime(950,t);o.frequency.exponentialRampToValueAtTime(480,t+.03);const og=a.createGain();og.gain.setValueAtTime(.3,t);og.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.06);
   if(bell)[[2093,.22,1.4],[2637*1.01,.1,.9],[5530,.05,.3]].forEach(([fr,v,d])=>{const b=a.createOscillator();b.frequency.value=fr;const bg=a.createGain();bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(v,t+.004);bg.gain.exponentialRampToValueAtTime(.0004,t+d);b.connect(bg).connect(a.destination);b.start(t);b.stop(t+d+.05);});}
 
-const S={on:false,bpm:96,bar:4,next:0,beat:0,last:null,q:[],rate:1,base:0,E:1,lastB:-1};
+const S={on:false,bpm:96,bar:0,next:0,beat:0,last:null,q:[],rate:1,base:0,E:1,lastB:-1};
 const rateBpm=()=>S.bpm*S.rate;
 function sched(){while(S.next<ac.currentTime+.12){const bell=S.bar>0&&S.beat%S.bar===0;tick(S.next,bell);S.q.push({t:S.next,b:S.beat});S.beat++;S.next+=60/rateBpm();}}
 setInterval(()=>{if(S.on)sched();},25);
 const termOf=b=>{let r=TERMS[0];TERMS.forEach(t=>{if(b>=t[0])r=t;});return r;};
-function setBpm(b){S.bpm=Math.max(40,Math.min(208,Math.round(b)));$('#bpm').textContent=S.bpm;$('#sl').value=S.bpm;const t=termOf(S.bpm);$('#term').textContent=t[1]+' '+t[2];wt.position.y=weightY(S.bpm);}
+function setBpm(b){S.bpm=Math.max(50,Math.min(160,Math.round(b)));$('#bpm').textContent=S.bpm;$('#sl').value=S.bpm;const t=termOf(S.bpm);$('#term').textContent=t[1]+' '+t[2];wt.position.y=weightY(S.bpm);}
 function dots(){const n=S.bar||1;$('#dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===0&&S.bar?'one':''}"></i>`).join('');}
 setBpm(96);dots();
 $('#sl').addEventListener('input',e=>setBpm(+e.target.value));
 $('#minus').onclick=()=>setBpm(S.bpm-1);$('#plus').onclick=()=>setBpm(S.bpm+1);
 $('#bar').onchange=e=>{S.bar=+e.target.value;S.beat=S.bar?Math.ceil(S.beat/S.bar)*S.bar:S.beat;dots();};
-function run(on){S.on=on;$('#play').textContent=on?'停止':'開始';if(on){S.next=ac.currentTime+.1;S.beat=0;S.q=[];S.last=null;S.lastB=-1;S.base=Math.round(gearStep);}}
+function run(on){S.on=on;$('#play').textContent=on?'停止':'開始';if(on){S.first=S.next=ac.currentTime+30/rateBpm();S.start=ac.currentTime;S.beat=0;S.q=[];S.last=null;S.lastB=-1;S.base=Math.round(gearStep);}}
 $('#play').onclick=()=>{audio();if(!S.on&&S.E<=0){$('#mh').textContent='發條已經鬆了，先按「上發條」。';return;}run(!S.on);};
 $('#slow').onclick=()=>{S.rate=S.rate===1?.25:1;$('#slow').setAttribute('aria-pressed',S.rate<1);if(S.on){run(false);run(true);}};
 let winding=0;$('#wind').onclick=()=>{winding=1;};
@@ -415,34 +440,35 @@ function analyse(now){an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampl
 /* ---------- 視角與互動 ---------- */
 let mode='M';
 function view(){const asp=stage.clientWidth/stage.clientHeight,k=asp<1?1.55:asp<1.4?1.2:1;
-  if(mode==='M'&&cut){controls.target.set(.12,1.05,0);camera.position.set(1.3*k,1.55,4.3*k);}else if(mode==='M'){controls.target.set(0,2.2,0);camera.position.set(3.8*k,3.5,7.6*k);}else{controls.target.set(.9,1.0,0);camera.position.set(1.6*k,2.4,6.6*k);}controls.update();}
+  if(mode==='M'&&cut){controls.target.set(-.1,1.02,.1);camera.position.set(4.0*k,1.45,1.0*k);}else if(mode==='M'){controls.target.set(0,2.2,0);camera.position.set(3.8*k,3.5,7.6*k);}else{controls.target.set(.9,1.0,0);camera.position.set(1.6*k,2.4,6.6*k);}controls.update();}
 function setMode(m){mode=m;met.visible=m==='M';tun.visible=m==='T';$('#pM').hidden=m!=='M';$('#pT').hidden=m!=='T';$('#mtools').hidden=m!=='M';
   $('#tM').setAttribute('aria-pressed',m==='M');$('#tT').setAttribute('aria-pressed',m==='T');$('#cap').textContent=m==='M'?'After Maelzel’s metronome, London patent 1815':'Needle tuner · tuning forks D and A';view();}
 $('#tM').onclick=()=>setMode('M');$('#tT').onclick=()=>setMode('T');
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,drag=false;const plane=new THREE.Plane();
 function aim(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);}
 renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};
-  if(mode==='M'){aim(e);if(ray.intersectObject(wt,true)[0]){drag=true;controls.enabled=false;const n=new THREE.Vector3(0,0,1).applyQuaternion(frame.getWorldQuaternion(new THREE.Quaternion()));plane.setFromNormalAndCoplanarPoint(n,frame.getWorldPosition(new THREE.Vector3()));}}});
-renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;aim(e);const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){frame.worldToLocal(p);setBpm(bpmFromY(Math.max(.45,Math.min(2.05,p.y))));}});
+  if(mode==='M'){aim(e);if(ray.intersectObject(wt,true)[0]){drag=true;controls.enabled=false;plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,0,1),pend.getWorldPosition(new THREE.Vector3()));}}});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;aim(e);const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){setBpm(bpmFromY(Math.max(.45,Math.min(2.0,p.y-YD))));}});
 addEventListener('pointerup',e=>{if(drag){drag=false;controls.enabled=true;return;}
   if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&mode==='T'&&e.target===renderer.domElement){aim(e);const h=ray.intersectObject(tun,true)[0];if(h&&h.object.userData.fork)strike(h.object.userData.fork);}down=null;});
 
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});ro.observe(stage);
 setMode('M');
 
-let pend=0,gearStep=0,keyAng=0,lastT=performance.now();const AMP=.42,v3=new THREE.Vector3();
+let pang=0,gearStep=0,keyAng=0,lastT=performance.now();const AMP=.42;
 spring(1);showE();
 function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   const amp=AMP*(.3+.7*Math.min(1,S.E/.25));
-  if(winding){S.E=Math.min(1,S.E+dt*.9);keyAng+=dt*7;keyA.rotation.z=keyAng;spring(S.E);showE();if(S.E>=1){winding=0;$('#mh').textContent='發條上好了。';}}
+  if(winding){S.E=Math.min(1,S.E+dt*.9);keyAng+=dt*7;keyA.rotation.x=keyAng;nW.rotation.z=keyAng;oG.rotation.z=Math.abs(Math.sin(keyAng*8))*.12;spring(S.E);showE();if(S.E>=1){winding=0;oG.rotation.z=0;$('#mh').textContent='發條上好了。';}}
   if(ac&&S.on){const t=ac.currentTime;while(S.q.length&&S.q[0].t<=t)S.last=S.q.shift();
     if(S.last&&S.last.b!==S.lastB){S.lastB=S.last.b;if(S.last.b>0){S.E=Math.max(0,S.E-1/360);spring(S.E);showE();if(S.E<=0){run(false);$('#mh').textContent='發條鬆完，擺錘停了。按「上發條」再開始。';}}}
-    if(S.last&&S.on){const ph=S.last.b+(t-S.last.t)*rateBpm()/60;pend=amp*Math.cos(Math.PI*ph);
-      const c=Math.floor(ph),f=Math.min(1,(ph-c)/.06),e=f*f*(3-2*f);gearStep=S.base+c+(S.last.b>0||c>0?e:0);const bi=S.bar?S.last.b%S.bar:0,fresh=(t-S.last.t)<.15;[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i===bi&&fresh));}
-    else pend+=(amp-pend)*.25;}
-  else{pend*=.93;[...$('#dots').children].forEach(d=>d.classList.remove('on'));}
-  swing.rotation.z=pend;
-  K.rotation.z=-gearStep*Math.PI/NK;Rp.rotation.z=K.rotation.z;L.rotation.z=gearStep*Math.PI/NK/RATIO;drum.rotation.y=-L.rotation.z;sprG.rotation.z=L.rotation.z;
+    if(S.on){const ph=(t-S.first)*rateBpm()/60,tg=amp*Math.sin(Math.PI*ph);pang=(t-S.start<.35)?pang+(tg-pang)*.3:tg;
+      if(ph>=0){const c=Math.floor(ph),f=Math.min(1,(ph-c)/.05),e=f*f*(3-2*f);gearStep=S.base+c+e;}
+      if(S.last){const bi=S.bar?S.last.b%S.bar:0,fresh=(t-S.last.t)<.15;[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i===bi&&fresh));}}}
+  else{pang*=.93;[...$('#dots').children].forEach(d=>d.classList.remove('on'));}
+  pend.rotation.z=pang;
+  K.rotation.z=-gearStep*Math.PI/NK;Kp.rotation.z=K.rotation.z;L.rotation.z=gearStep*Math.PI/NK*NPN/NL;Mback.rotation.z=L.rotation.z;Mbox.rotation.y=L.rotation.z;sprG.rotation.z=L.rotation.z;
+  Rh.rotation.z=L.rotation.z;Rw.rotation.z=-S.E*5*Math.PI/3;
   const W=stage.clientWidth,H=stage.clientHeight;if(!(mode==='M'&&cut))LABELS.forEach(o=>{o.el.hidden=true;});
   if(mode==='M'&&cut)LABELS.forEach(o=>{const v=o.f().project(camera);o.el.hidden=v.z>1;o.el.style.left=((v.x+1)/2*W)+'px';o.el.style.top=((1-v.y)/2*H)+'px';});
   if(mode==='T'){if(ac&&++frameN%2===0)analyse(now);
