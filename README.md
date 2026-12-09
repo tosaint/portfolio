@@ -68,9 +68,11 @@ projects/ardubot/       work page: ArduBot 競速循線車 Line Racer, a simulat
                        on-board PD controller (no DOM, also runs in Node for testing), js/tracks.js the four courses
                        (centre lines reused from uno-rover, ordered and resampled), js/app.js the 3D view, instruments,
                        sliders, lap list and settings code (AB-<course>-<Kp×10>-<Kd>-<base>-<V×10>, also ?c= in the address)
-projects/metronome/     work page: 古董節拍器與調音器 Antique Metronome and Tuner (Work 023). A 3D metronome in four styles
-                       (walnut pyramid, piano lacquer, Art Deco tower, clock tower; the choice is remembered in the browser),
-                       ticks scheduled ahead on the Web Audio clock, a draggable brass weight; a needle tuner with D and A
+projects/metronome/     work page: 古董節拍器與調音器 Antique Metronome and Tuner (Work 023). A 3D model after Maelzel's
+                       1815 patent metronome (black pyramid, tortoiseshell case, paw feet, trapezoid weight). 看內部機構
+                       opens the case: mainspring, great wheel L, pinion R, escape wheel K and the pallets on the pendulum
+                       arbor move with each tick (a simplified anchor escapement); the spring runs down and is wound with a
+                       key; slow motion at 1/4. Ticks are scheduled ahead on the Web Audio clock. A needle tuner with D and A
                        tuning forks, a detune mode and microphone pitch detection (normalised autocorrelation, no upload)
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images

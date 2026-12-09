@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>古董節拍器與調音器 · Antique Metronome and Tuner</title>
-<meta name="description" content="可以旋轉的 3D 古董節拍器與指針式調音器：四種節拍器造型，拖曳黃銅砝碼調速；敲 D、A 音叉或開麥克風，讀指針調二胡。A 3D antique metronome in four styles and a needle tuner with tuning forks and microphone pitch detection.">
+<meta name="description" content="可以旋轉的 3D 古董節拍器與指針式調音器：照 1815 年梅爾策爾節拍器的造型，打開剖面看發條、齒輪與擒縱機構一拍一拍帶動擺錘；敲 D、A 音叉或開麥克風，讀指針調二胡。A 3D model of Maelzel’s 1815 metronome with its clockwork shown in motion, and a needle tuner with tuning forks and microphone pitch detection.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
@@ -58,20 +58,22 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
     <h1>古董節拍器與調音器</h1>
     <p class="en">Antique Metronome and Tuner</p>
   </div>
-  <p class="lede">練二胡時桌上常放的兩件東西，做成可以拿起來轉著看的 3D 模型。節拍器有四種老式造型，擺錘上的黃銅砝碼可以直接拖曳；調音器敲音叉就會響，指針告訴你差幾音分。拖曳畫面可旋轉視角。</p>
+  <p class="lede">練二胡時桌上常放的兩件東西，做成可以拿起來轉著看的 3D 模型。節拍器照 1815 年梅爾策爾的早期造型重做，可以打開剖面，看發條怎麼經過齒輪和擒縱叉，一拍一拍推動擺錘；調音器敲音叉就會響，指針告訴你差幾音分。拖曳畫面可旋轉視角。</p>
 </section>
 <div class="wrap bar">
   <div class="seg" role="tablist" aria-label="樂器">
     <button class="btn" id="tM" aria-pressed="true">節拍器</button>
     <button class="btn" id="tT" aria-pressed="false">調音器</button>
   </div>
-  <div class="seg" id="styles" aria-label="節拍器造型"></div>
+  <div class="seg" id="mtools"><button class="btn" id="cut" aria-pressed="false">看內部機構</button><button class="btn" id="slow" aria-pressed="false">慢動作 ¼</button></div>
 </div>
 
 <style>
 .case { position: relative; height: clamp(380px, 62vh, 660px); background: #140d08; }
 .case canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .case .load { position: absolute; inset: 0; display: grid; place-items: center; color: #b9a98d; font-size: 14px; }
+.case .lab { position: absolute; left: 0; top: 0; transform: translate(-50%, -150%); padding: 1px 8px; font: 400 12px/1.7 var(--sans); color: #f1e6cc; background: rgba(20,13,8,.8); border: 1px solid #6b5536; white-space: nowrap; pointer-events: none; }
+.case .lab[hidden] { display: none; }
 .case .cap { position: absolute; left: max(16px, 2vw); bottom: 12px; margin: 0; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #8d7d63; pointer-events: none; }
 </style>
 <div class="case" id="stage"><div class="load">正在擺上工作檯…</div><p class="cap" id="cap"></p></div>
@@ -92,6 +94,10 @@ input[type=range] { flex: 1 1 200px; accent-color: var(--ink); height: 44px; }
 .dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--ink-3); }
 .dots i.on { background: var(--ink); border-color: var(--ink); }
 .dots i.one.on { background: var(--brass); border-color: var(--brass); }
+.wind { margin-top: 10px; }
+.gauge { flex: 0 1 180px; height: 10px; border: 1px solid var(--ink-3); }
+.gauge i { display: block; height: 100%; width: 100%; background: var(--brass); }
+.small { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hint { color: var(--ink-3); font-size: 14px; max-width: 68ch; margin: 14px 0 0; line-height: 1.8; }
 @media (max-width: 600px) { .row .btn.solid { flex: 1 1 40%; } }
 </style>
@@ -106,7 +112,12 @@ input[type=range] { flex: 1 1 200px; accent-color: var(--ink); height: 44px; }
     <button class="btn" id="tap">點擊測速</button>
     <label>小節 <select id="bar"><option value="0">不響鈴</option><option value="2">2 拍</option><option value="3">3 拍</option><option value="4" selected>4 拍</option><option value="6">6 拍</option></select></label>
   </div>
-  <p class="hint">刻度尺照老節拍器的標準速度值排列（40、42、44…208）。砝碼越往上，擺得越慢；每小節第一拍敲一下鈴。</p>
+  <div class="row wind">
+    <button class="btn" id="wind">上發條</button>
+    <div class="gauge" role="meter" aria-label="發條" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="gauge"><i id="eBar"></i></div>
+    <span class="small" id="eTxt">發條 100%</span>
+  </div>
+  <p class="hint" id="mh">拖曳擺桿上的梯形黃銅砝碼也能調速：砝碼越往上，擺得越慢。發條會一拍一拍用掉，快鬆完時擺幅變小，最後停下，再按「上發條」。每小節第一拍敲一下鈴。</p>
 </section>
 
 <section class="wrap panel" id="pT" hidden>
@@ -129,8 +140,16 @@ footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; font: 400 
 </style>
 <section class="wrap notes">
   <div>
-    <h2>四種造型</h2>
-    <p>經典胡桃木是最常見的金字塔形；黑色鋼琴漆配金色鑲邊；裝飾藝術版本把金字塔改成三層階梯塔，淺色楓木夾烏木線；拱頂鐘樓像老座鐘，紅木配半圓拱頂。換造型時擺錘照常擺，不會打斷節拍。</p>
+    <h2>造型的來源</h2>
+    <p>參考梅爾策爾（J. N. Maelzel）1815 年在倫敦取得專利的早期節拍器，以及專利附圖（J. Farey 繪）。上半部是黑漆金字塔，正面開口露出黃銅刻度；下半部是玳瑁紋彩繪木箱，底下四隻金色獅爪腳，頂端一朵百合花飾。砝碼照附圖的 F 做成上寬下窄的梯形，箱子裡還有一顆下擺錘 H。</p>
+  </div>
+  <div>
+    <h2>機構怎麼動</h2>
+    <p>發條在發條盒裡慢慢鬆開，帶著大齒輪 L 轉，再經小齒輪 R 帶動擒縱輪 K。擒縱叉和擺桿裝在同一根軸 E 上：每擺一次就放走半顆齒，齒尖順勢推擒縱叉一下，補回擺動損失的能量，同時發出「嗒」。按「看內部機構」可以打開剖面，配合「慢動作」看清楚。箱內是簡化的教學模型（錨式擒縱），齒數與比例不是原件尺寸。</p>
+  </div>
+  <div>
+    <h2>為什麼砝碼往上就變慢</h2>
+    <p>擺桿兩頭都有重量：支點下方的擺錘 H 把它拉回中間，支點上方的砝碼 F 卻反過來拖著它。F 推得越高，拖住的力量越大，擺一趟就越久，所以刻度從上到下是由慢到快。</p>
   </div>
   <div>
     <h2>節拍為什麼不會飄</h2>
@@ -193,86 +212,105 @@ M.table.map.wrapS=M.table.map.wrapT=THREE.RepeatWrapping;M.table.map.repeat.set(
 const table=new THREE.Mesh(new THREE.PlaneGeometry(40,40),M.table);table.rotation.x=-Math.PI/2;table.receiveShadow=true;scene.add(table);
 const mk=(geo,mat,par,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o;};
 
-/* ---------- 節拍器：共用的刻度、擺錘與砝碼 ---------- */
+/* ---------- 節拍器：照 1815 年梅爾策爾的造型 ---------- */
+const tortT=tex(512,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#15100c');gr.addColorStop(.5,'#271a10');gr.addColorStop(1,'#80501c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  let r=21;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  for(let i=0;i<240;i++){const y=Math.pow(rnd(),.55)*h,x=rnd()*w,sz=6+rnd()*30*(y/h+.3),amb=rnd()<Math.pow(y/h,1.6);
+    g.fillStyle=amb?`rgba(${170+rnd()*40|0},${100+rnd()*40|0},${25+rnd()*25|0},${.2+rnd()*.35})`:`rgba(10,8,6,${.4+rnd()*.4})`;g.beginPath();g.ellipse(x,y,sz,sz*(.35+rnd()*.6),rnd()*3,0,7);g.fill();}
+  for(let i=0;i<46;i++){g.fillStyle=`rgba(232,232,226,${.45+rnd()*.45})`;const x=rnd()*w,y=rnd()*h*.75;g.beginPath();g.ellipse(x,y,3+rnd()*11,2+rnd()*6,rnd()*3,0,7);g.fill();}
+  g.lineWidth=1;for(let i=0;i<80;i++){g.strokeStyle=`rgba(225,205,165,${.15+rnd()*.3})`;let x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<5;k++){x+=(rnd()-.5)*60;y+=(rnd()-.5)*60;g.lineTo(x,y);}g.stroke();}});
+const paintT=tex(256,256,(g,w,h)=>{g.fillStyle='#0b0a0a';g.fillRect(0,0,w,h);let r=5;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  for(let i=0;i<500;i++){g.fillStyle=`rgba(${120+rnd()*60|0},${110+rnd()*50|0},${95+rnd()*40|0},${rnd()*.22})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*2);}});
+const tortM=std({map:tortT,roughness:.3,metalness:.05});
+const tortF=tortM.clone(),tortR=tortM.clone();
+const paintM=std({map:paintT,roughness:.45,metalness:0,envMapIntensity:.5});
+const recessM=std({color:0x0d0907,roughness:.85,envMapIntensity:.3});
+const hideM=new THREE.MeshBasicMaterial({visible:false}),linerM=std({color:0x0a0705,roughness:.95,side:THREE.BackSide,envMapIntensity:.15});
+// 截頭金字塔，六個面各自一組材質：前、後、左、右、上、下
+function frustum(b,t,y0,y1){const B=[[-b,y0,b],[b,y0,b],[b,y0,-b],[-b,y0,-b]],T=[[-t,y1,t],[t,y1,t],[t,y1,-t],[-t,y1,-t]];
+  const F=[[B[0],B[1],T[1],T[0]],[B[2],B[3],T[3],T[2]],[B[3],B[0],T[0],T[3]],[B[1],B[2],T[2],T[1]],[T[0],T[1],T[2],T[3]],[B[3],B[2],B[1],B[0]]];
+  const pos=[],uv=[],g=new THREE.BufferGeometry(),U=[[0,0],[1,0],[1,1],[0,1]];
+  F.forEach((q,i)=>{[0,1,2,0,2,3].forEach(k=>{pos.push(...q[k]);uv.push(...U[k]);});g.addGroup(i*6,6,i);});
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g;}
+function bar(a,b,r,mat,par){const A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),d=Bv.clone().sub(A);const o=mk(new THREE.CylinderGeometry(r,r,d.length(),8),mat,par);o.position.copy(A).add(Bv).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;}
 const met=new THREE.Group();scene.add(met);
-const bodyG=new THREE.Group();met.add(bodyG);
-const Y0=.34,PIV=.85;
-const frame=new THREE.Group();met.add(frame);
-mk(new THREE.PlaneGeometry(.46,2.7),M.slot,frame,0,1.45,-.016);
-const trim=[-.24,.24].map(x=>mk(new THREE.BoxGeometry(.025,2.72,.02),M.brass,frame,x,1.45,-.01));
-const lg=Math.log,B0=40,B1=208,weightY=b=>2.55-(lg(b)-lg(B0))/(lg(B1)-lg(B0))*2.15;
-const bpmFromY=y=>Math.exp(lg(B0)+(2.55-y)/2.15*(lg(B1)-lg(B0)));
+const YB=.22,YD=1.55,YT=3.85,HB=.95,HT=.28,SLOPE=(HB-HT)/(YT-YB),hw=y=>HB-(y-YB)*SLOPE;
+mk(frustum(HB,hw(YD),YB,YD),[tortF,tortM,tortM,tortR,paintM,paintM],met);
+mk(frustum(hw(YD)+.03,hw(YD+.06)+.03,YD-.02,YD+.06),M.gold,met);
+const liner=mk(frustum(HB-.03,hw(YD)-.03,YB+.03,YD-.03),[hideM,linerM,linerM,hideM,linerM,linerM],met);liner.visible=false;
+mk(frustum(hw(YD+.06),HT,YD+.06,YT),[recessM,paintM,paintM,paintM,paintM,paintM],met);
+[-1,1].forEach(s=>bar([s*hw(YD+.06),YD+.06,hw(YD+.06)+.005],[s*HT,YT,HT+.005],.022,paintM,met));
+mk(frustum(HT+.03,.14,YT,YT+.24),paintM,met);
+mk(frustum(HT+.05,HT+.04,YT-.01,YT+.03),paintM,met);
+const fl=new THREE.Group();fl.position.y=YT+.24;met.add(fl);
+mk(new THREE.CylinderGeometry(.05,.07,.06,20),M.gold,fl,0,.03,0);
+mk(new THREE.SphereGeometry(.05,16,12),M.gold,fl,0,.1,0);
+mk(new THREE.CylinderGeometry(.06,.06,.035,20),M.gold,fl,0,.17,0);
+const pet=mk(new THREE.SphereGeometry(.05,16,12),M.gold,fl,0,.28,0);pet.scale.set(.8,2.4,.6);
+[-1,1].forEach(s=>{const c=mk(new THREE.TorusGeometry(.075,.022,8,20,Math.PI*1.2),M.gold,fl,s*.075,.22,0);c.rotation.z=s<0?-.1:Math.PI-1.03;});
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{const P=mk(new THREE.SphereGeometry(.12,18,12),M.gold,met,sx*.78,.11,sz*.78);P.scale.set(1,.85,1);
+  const d=new THREE.Vector3(sx,0,sz).normalize(),q=new THREE.Vector3(-d.z,0,d.x);
+  [-1,0,1].forEach(k=>mk(new THREE.SphereGeometry(.045,12,8),M.gold,met,sx*.78+d.x*.11+q.x*k*.06,.04,sz*.78+d.z*.11+q.z*k*.06));});
+
+// 擺桿座標框：貼著正面、跟著斜面傾斜，支點 E 在上下兩段的交界
+const frame=new THREE.Group();frame.position.set(0,YD,hw(YD)+.02);frame.rotation.x=-Math.atan(SLOPE);met.add(frame);
+const lg=Math.log,B0=40,B1=208,weightY=b=>2.05-(lg(b)-lg(B0))/(lg(B1)-lg(B0))*1.6;
+const bpmFromY=y=>Math.exp(lg(B0)+(2.05-y)/1.6*(lg(B1)-lg(B0)));
 const MARKS=[40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208];
 const TERMS=[[40,'Grave','極慢板'],[46,'Largo','廣板'],[60,'Larghetto','小廣板'],[66,'Adagio','慢板'],[76,'Andante','行板'],[108,'Moderato','中板'],[120,'Allegro','快板'],[168,'Presto','急板'],[200,'Prestissimo','最急板']];
-const SH=1880,pyOf=b=>(2.7-weightY(b))/2.5*SH;
-const strip=tex(256,SH,(g,w,h)=>{g.fillStyle='#ecdcb8';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,80,30,.12)';for(let i=0;i<h;i+=3)g.fillRect(0,i,w,1);
-  g.fillStyle='#24160c';g.strokeStyle='#24160c';g.textBaseline='middle';
-  MARKS.forEach(b=>{const y=pyOf(b);g.lineWidth=2;g.beginPath();g.moveTo(138,y);g.lineTo(166,y);g.stroke();g.font='600 26px "Noto Serif TC",serif';g.textAlign='left';g.fillText(b,172,y);});
-  TERMS.forEach(([b,n],i)=>{const nx=TERMS[i+1]?TERMS[i+1][0]:216,y1=pyOf(b),y2=pyOf(Math.min(nx,208));g.strokeStyle='rgba(36,22,12,.35)';g.beginPath();g.moveTo(16,y1);g.lineTo(126,y1);g.stroke();
-    g.save();g.translate(78,(y1+y2)/2);g.rotate(-Math.PI/2);g.font='italic 22px Georgia,serif';g.textAlign='center';g.fillStyle='#4a2f18';g.fillText(n,0,0);g.restore();});});
-const sm=new THREE.Mesh(new THREE.PlaneGeometry(.38,2.5),std({map:strip,roughness:.8}));sm.position.set(0,1.45,-.008);frame.add(sm);
-const plate=tex(256,64,(g)=>{g.fillStyle='#2a1a0e';g.fillRect(0,0,256,64);g.fillStyle='#e9c879';g.font='600 30px "Noto Serif TC",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('一音一課',128,34);});
-const plM=std({map:plate,metalness:.6,roughness:.35});
-const pl=mk(new THREE.BoxGeometry(.56,.16,.012),[M.brass,M.brass,M.brass,M.brass,plM,M.brass],frame,0,-.33,0);
+const SH=1216,pyOf=b=>(2.15-weightY(b))/1.9*SH;
+const strip=tex(128,SH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#9c7a33');gr.addColorStop(.5,'#d8b665');gr.addColorStop(1,'#a8853a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(60,40,10,.08)';for(let i=0;i<h;i+=2)g.fillRect(0,i,w,1);
+  g.strokeStyle='#3a2a10';g.fillStyle='#3a2a10';g.textBaseline='middle';g.textAlign='left';g.font='italic 20px Georgia,serif';
+  MARKS.forEach(b=>{const y=pyOf(b);g.lineWidth=1.6;g.beginPath();g.moveTo(10,y);g.lineTo(34,y);g.stroke();g.fillText(b,42,y);});});
+mk(new THREE.PlaneGeometry(.2,1.9),std({map:strip,metalness:.7,roughness:.35}),frame,.04,1.2,-.012);
 const swing=new THREE.Group();frame.add(swing);
-mk(new THREE.CylinderGeometry(.016,.016,2.95,10),M.steel,swing,0,1.275,.04);
-const hub=mk(new THREE.CylinderGeometry(.07,.07,.07,24),M.brass,frame,0,0,.02);hub.rotation.x=Math.PI/2;
-const bob=mk(new THREE.SphereGeometry(.09,20,14),M.brass,swing,0,-.22,.04);
+mk(new THREE.BoxGeometry(.028,2.3,.028),M.steel,swing,0,1.1,.05);
+const arbor=mk(new THREE.CylinderGeometry(.018,.018,.42,10),M.steel,swing,0,0,-.14);arbor.rotation.x=Math.PI/2;
+mk(new THREE.BoxGeometry(.022,.85,.022),M.steel,swing,0,-.42,-.12);
+const bob=mk(new THREE.SphereGeometry(.085,20,14),M.brass,swing,0,-.85,-.12);
 const wt=new THREE.Group();swing.add(wt);
-const wMesh=mk(new THREE.CylinderGeometry(.08,.125,.17,28),M.brass,wt,0,-.085,.04);
-const wLip=mk(new THREE.BoxGeometry(.05,.03,.1),M.brass,wt,0,-.015,.12);
-const wRing=mk(new THREE.TorusGeometry(.105,.012,8,28),M.brass,wt,0,-.16,.04);wRing.rotation.x=Math.PI/2;
-[wMesh,wLip,wRing].forEach(o=>o.userData.drag=1);
-const brassParts=[...trim,hub,bob,wMesh,wLip,wRing];
-
-/* ---------- 四種造型：只換外殼，刻度與擺錘共用 ---------- */
-function pyramid(body,base,trimM){const RB=1.06,RT=.36,BH=3.6,hwB=RB*Math.SQRT1_2,hwT=RT*Math.SQRT1_2,slope=(hwB-hwT)/BH;
-  mk(new THREE.BoxGeometry(2.3,.28,2.3),base,bodyG,0,.14,0);mk(new THREE.BoxGeometry(2.05,.06,2.05),trimM,bodyG,0,.31,0);
-  mk(new THREE.CylinderGeometry(RT,RB,BH,4,1),body,bodyG,0,Y0+BH/2,0).rotation.y=Math.PI/4;
-  mk(new THREE.CylinderGeometry(.03,RT+.05,.42,4),body,bodyG,0,Y0+BH+.21,0).rotation.y=Math.PI/4;
-  mk(new THREE.BoxGeometry(2*hwT+.1,.05,2*hwT+.1),trimM,bodyG,0,Y0+BH,0);
-  mk(new THREE.SphereGeometry(.07,20,14),trimM,bodyG,0,Y0+BH+.45,0);
-  return {z:hwB-(PIV-Y0)*slope+.02,tilt:Math.atan(slope),keyX:.72};}
-const STYLES=[
- {id:'classic',name:'經典胡桃木',cap:'Classic · walnut pyramid',build:()=>pyramid(M.walnutF,M.dark,M.brass),metal:M.brass},
- {id:'lacquer',name:'黑色鋼琴漆',cap:'Piano lacquer · gold trim',build:()=>pyramid(M.lacq,M.lacqB,M.gold),metal:M.gold},
- {id:'deco',name:'裝飾藝術階梯塔',cap:'Art Deco · stepped maple tower',metal:M.gold,build:()=>{
-   mk(new THREE.BoxGeometry(2.2,.26,1.7),M.ebony,bodyG,0,.13,0);mk(new THREE.BoxGeometry(2.0,.06,1.55),M.gold,bodyG,0,.29,0);
-   const FZ=.62;let y=Y0;[[1.7,1.24,1.45],[1.3,1.0,1.25],[.92,.8,1.05]].forEach(([w,d,h],i)=>{
-     mk(new THREE.BoxGeometry(w,h,d),M.maple,bodyG,0,y+h/2,FZ-d/2);y+=h;
-     mk(new THREE.BoxGeometry(w+.06,.07,d+.03),i===2?M.gold:M.ebony,bodyG,0,y+.035,FZ-d/2+.015);y+=.07;
-     [-1,1].forEach(s=>mk(new THREE.BoxGeometry(.03,h,.03),M.ebony,bodyG,s*(w/2-.09),y-.07-h/2,FZ+.005));});
-   const fan=mk(new THREE.CylinderGeometry(.46,.46,.05,32,1,false,-Math.PI/2,Math.PI),M.gold,bodyG,0,y,FZ-.12);fan.rotation.x=-Math.PI/2;
-   for(let i=1;i<6;i++){const a=Math.PI*i/6,r=mk(new THREE.BoxGeometry(.02,.4,.07),M.ebony,bodyG,Math.cos(a)*.22,y+Math.sin(a)*.22,FZ-.12);r.rotation.z=a-Math.PI/2;}
-   return {z:FZ+.02,tilt:0,keyX:.87};}},
- {id:'tower',name:'拱頂鐘樓',cap:'Clock tower · mahogany arch',metal:M.brass,build:()=>{
-   mk(new THREE.BoxGeometry(2.0,.28,1.6),M.dark,bodyG,0,.14,0);
-   [[-.85,-.65],[.85,-.65],[-.85,.65],[.85,.65]].forEach(([x,z])=>mk(new THREE.SphereGeometry(.1,16,10),M.brass,bodyG,x,.05,z));
-   const W=1.5,D=1.1,H=3.0,FZ=.55;
-   mk(new THREE.BoxGeometry(W,H,D),M.mahog,bodyG,0,Y0+H/2,FZ-D/2);
-   const arch=mk(new THREE.CylinderGeometry(W/2,W/2,D,40,1,false,-Math.PI/2,Math.PI),M.mahog,bodyG,0,Y0+H,FZ-D/2);arch.rotation.x=Math.PI/2;arch.rotation.y=Math.PI;
-   const rim=mk(new THREE.TorusGeometry(W/2,.035,10,40,Math.PI),M.brass,bodyG,0,Y0+H,FZ+.01);
-   mk(new THREE.BoxGeometry(W+.12,.1,D+.1),M.dark,bodyG,0,Y0+H-.02,FZ-D/2);
-   mk(new THREE.BoxGeometry(W+.1,.12,D+.08),M.dark,bodyG,0,Y0+.06,FZ-D/2);
-   [-1,1].forEach(s=>mk(new THREE.CylinderGeometry(.045,.045,H-.2,16),M.brass,bodyG,s*(W/2+.01),Y0+H/2,FZ+.01));
-   mk(new THREE.SphereGeometry(.08,20,14),M.brass,bodyG,0,Y0+H+W/2+.06,FZ-D/2);
-   return {z:FZ+.02,tilt:0,keyX:.77};}},
-];
-const keyG=new THREE.Group();met.add(keyG);
-const k1=mk(new THREE.CylinderGeometry(.03,.03,.22,12),M.brass,keyG,.1,0,0);k1.rotation.z=Math.PI/2;
-const k2=mk(new THREE.BoxGeometry(.04,.26,.12),M.brass,keyG,.22,0,0);
-let curStyle=0;
-function setStyle(i){curStyle=i;const S=STYLES[i];
-  while(bodyG.children.length){const c=bodyG.children.pop();c.geometry.dispose();}
-  const r=S.build();frame.position.set(0,PIV,r.z);frame.rotation.x=-r.tilt;keyG.position.set(r.keyX,1.0,0);
-  [...brassParts,k1,k2].forEach(o=>o.material=S.metal);
-  pl.material=[S.metal,S.metal,S.metal,S.metal,plM,S.metal];
-  [...$('#styles').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-  $('#cap').textContent=S.cap;try{localStorage.setItem('metronome-style',S.id);}catch(e){}}
-$('#styles').innerHTML=STYLES.map((s,i)=>`<button class="btn" data-i="${i}" aria-pressed="false">${s.name}</button>`).join('');
-$('#styles').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStyle(+b.dataset.i);});
-let saved=0;try{const v=localStorage.getItem('metronome-style');saved=Math.max(0,STYLES.findIndex(s=>s.id===v));}catch(e){}
-setStyle(saved);
+const wS=new THREE.Shape();wS.moveTo(-.12,0);wS.lineTo(.12,0);wS.lineTo(.06,-.15);wS.lineTo(-.06,-.15);wS.closePath();
+const wG=new THREE.ExtrudeGeometry(wS,{depth:.03,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1});wG.translate(0,0,-.015);
+const wMesh=mk(wG,M.brass,wt,0,0,.05);wMesh.userData.drag=1;
+const keyA=new THREE.Group();met.add(keyA);
+// 機構：齒輪、擒縱輪與擒縱叉都在擺桿座標框裡，平行於正面
+function gear(R,n,h,o={}){const s=new THREE.Shape(),st=Math.PI*2/n;
+  for(let i=0;i<n;i++){const a=i*st,pts=o.saw?[[R-h,a],[R,a+st*.08],[R-h*.55,a+st*.6]]:[[R-h,a],[R-h,a+st*.18],[R,a+st*.34],[R,a+st*.62],[R-h,a+st*.78]];
+    pts.forEach(([rr,aa],j)=>{const x=Math.cos(aa)*rr,y=Math.sin(aa)*rr;(i||j)?s.lineTo(x,y):s.moveTo(x,y);});}
+  s.closePath();
+  for(let k=0;k<(o.spokes||0);k++){const a0=k*2*Math.PI/o.spokes+.2,a1=a0+2*Math.PI/o.spokes-.4,r0=R*.24,r1=R-h-R*.1,p=new THREE.Path();
+    p.moveTo(Math.cos(a0)*r0,Math.sin(a0)*r0);p.absarc(0,0,r1,a0,a1,false);p.lineTo(Math.cos(a1)*r0,Math.sin(a1)*r0);p.absarc(0,0,r0,a1,a0,true);s.holes.push(p);}
+  const d=o.d||.02,g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:6});g.translate(0,0,-d/2);return g;}
+const mech=new THREE.Group();frame.add(mech);
+const NK=15,KC=[0,-.4],LC=[.26,-.67],RATIO=10;
+const K=mk(gear(.2,NK,.06,{saw:true,spokes:4}),M.steel,mech,KC[0],KC[1],-.28);
+const Rp=mk(gear(.045,6,.016,{d:.03}),M.steel,mech,KC[0],KC[1],-.33);
+const L=mk(gear(.33,60,.022,{spokes:5}),M.brass,mech,LC[0],LC[1],-.335);
+const ax1=mk(new THREE.CylinderGeometry(.012,.012,.22,8),M.steel,mech,KC[0],KC[1],-.33);ax1.rotation.x=Math.PI/2;
+const ax2=mk(new THREE.CylinderGeometry(.016,.016,.2,8),M.steel,mech,LC[0],LC[1],-.38);ax2.rotation.x=Math.PI/2;
+const drum=mk(new THREE.CylinderGeometry(.29,.29,.07,40),std({color:0x3a2c1c,metalness:.6,roughness:.45}),mech,LC[0],LC[1],-.385);drum.rotation.x=Math.PI/2;
+mk(new THREE.BoxGeometry(.95,1.0,.015),std({color:0x2b2621,metalness:.5,roughness:.6}),mech,.15,-.55,-.45);
+const sprG=new THREE.Group();sprG.position.set(LC[0],LC[1],-.31);mech.add(sprG);
+const sprM=std({color:0x46494e,metalness:.85,roughness:.3});let spr=null,sprE=-1;
+function spring(E){if(spr&&Math.abs(E-sprE)<.01)return;sprE=E;if(spr){sprG.remove(spr);spr.geometry.dispose();}
+  const r0=.03,r1=.11+(1-E)*.15,pts=[];for(let i=0;i<=300;i++){const t=i/300,a=t*7*2*Math.PI,r=r0+(r1-r0)*t;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}
+  spr=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),420,.0055,5,false),sprM);spr.castShadow=true;sprG.add(spr);}
+const anc=new THREE.Group();anc.position.z=-.28;swing.add(anc);
+mk(new THREE.CylinderGeometry(.04,.04,.03,20),M.steel,anc,0,0,0).rotation.x=Math.PI/2;
+const pallets=[-1,1].map(s=>{bar([0,0,0],[s*.15,-.235,0],.012,M.steel,anc);const p=mk(new THREE.BoxGeometry(.03,.07,.025),M.steel,anc,s*.15,-.26,0);p.rotation.z=s*.35;return p;});
+// 背面的上發條鑰匙，接在發條盒軸上
+frame.updateMatrixWorld(true);met.updateMatrixWorld(true);
+{const v=frame.localToWorld(new THREE.Vector3(LC[0],LC[1],-.385));keyA.position.set(v.x,v.y,-hw(v.y)-.03);
+  const sh=mk(new THREE.CylinderGeometry(.03,.03,.12,12),M.brass,keyA,0,0,-.06);sh.rotation.x=Math.PI/2;
+  mk(new THREE.BoxGeometry(.3,.12,.03),M.brass,keyA,0,0,-.13);}
+// 標籤
+const LABELS=[['E 支點',()=>frame.localToWorld(new THREE.Vector3(0,0,.05)),1],['F 砝碼',()=>wMesh.getWorldPosition(new THREE.Vector3()),1],['H 下擺錘',()=>bob.getWorldPosition(new THREE.Vector3()),0],
+  ['擒縱叉',()=>pallets[0].getWorldPosition(new THREE.Vector3()),0],['K 擒縱輪',()=>frame.localToWorld(new THREE.Vector3(-.26,-.5,-.28)),0],['R 小齒輪',()=>frame.localToWorld(new THREE.Vector3(.12,-.36,-.33)),0],
+  ['L 發條與大齒輪',()=>frame.localToWorld(new THREE.Vector3(LC[0]+.18,LC[1]-.2,-.335)),0]].map(([t,f,always])=>{const el=document.createElement('div');el.className='lab';el.textContent=t;el.hidden=true;stage.appendChild(el);return {el,f,always};});
+let cut=false;
+function setCut(c){cut=c;tortF.visible=tortR.visible=!c;liner.visible=c;$('#cut').setAttribute('aria-pressed',c);$('#cut').textContent=c?'關上外殼':'看內部機構';view();}
+$('#cut').onclick=()=>setCut(!cut);
 
 /* ---------- 調音器 ---------- */
 const tun=new THREE.Group();tun.position.x=-.9;scene.add(tun);tun.visible=false;
@@ -328,8 +366,9 @@ function tick(t,bell){const a=ac;if(!noise){noise=a.createBuffer(1,a.sampleRate*
   const o=a.createOscillator();o.frequency.setValueAtTime(950,t);o.frequency.exponentialRampToValueAtTime(480,t+.03);const og=a.createGain();og.gain.setValueAtTime(.3,t);og.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.06);
   if(bell)[[2093,.22,1.4],[2637*1.01,.1,.9],[5530,.05,.3]].forEach(([fr,v,d])=>{const b=a.createOscillator();b.frequency.value=fr;const bg=a.createGain();bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(v,t+.004);bg.gain.exponentialRampToValueAtTime(.0004,t+d);b.connect(bg).connect(a.destination);b.start(t);b.stop(t+d+.05);});}
 
-const S={on:false,bpm:96,bar:4,next:0,beat:0,last:null,q:[]};
-function sched(){while(S.next<ac.currentTime+.12){const bell=S.bar>0&&S.beat%S.bar===0;tick(S.next,bell);S.q.push({t:S.next,b:S.beat});S.beat++;S.next+=60/S.bpm;}}
+const S={on:false,bpm:96,bar:4,next:0,beat:0,last:null,q:[],rate:1,base:0,E:1,lastB:-1};
+const rateBpm=()=>S.bpm*S.rate;
+function sched(){while(S.next<ac.currentTime+.12){const bell=S.bar>0&&S.beat%S.bar===0;tick(S.next,bell);S.q.push({t:S.next,b:S.beat});S.beat++;S.next+=60/rateBpm();}}
 setInterval(()=>{if(S.on)sched();},25);
 const termOf=b=>{let r=TERMS[0];TERMS.forEach(t=>{if(b>=t[0])r=t;});return r;};
 function setBpm(b){S.bpm=Math.max(40,Math.min(208,Math.round(b)));$('#bpm').textContent=S.bpm;$('#sl').value=S.bpm;const t=termOf(S.bpm);$('#term').textContent=t[1]+' '+t[2];wt.position.y=weightY(S.bpm);}
@@ -338,7 +377,11 @@ setBpm(96);dots();
 $('#sl').addEventListener('input',e=>setBpm(+e.target.value));
 $('#minus').onclick=()=>setBpm(S.bpm-1);$('#plus').onclick=()=>setBpm(S.bpm+1);
 $('#bar').onchange=e=>{S.bar=+e.target.value;S.beat=S.bar?Math.ceil(S.beat/S.bar)*S.bar:S.beat;dots();};
-$('#play').onclick=()=>{audio();S.on=!S.on;$('#play').textContent=S.on?'停止':'開始';if(S.on){S.next=ac.currentTime+.1;S.beat=0;S.q=[];S.last=null;}};
+function run(on){S.on=on;$('#play').textContent=on?'停止':'開始';if(on){S.next=ac.currentTime+.1;S.beat=0;S.q=[];S.last=null;S.lastB=-1;S.base=Math.round(gearStep);}}
+$('#play').onclick=()=>{audio();if(!S.on&&S.E<=0){$('#mh').textContent='發條已經鬆了，先按「上發條」。';return;}run(!S.on);};
+$('#slow').onclick=()=>{S.rate=S.rate===1?.25:1;$('#slow').setAttribute('aria-pressed',S.rate<1);if(S.on){run(false);run(true);}};
+let winding=0;$('#wind').onclick=()=>{winding=1;};
+function showE(){const v=Math.round(S.E*100);$('#eBar').style.width=v+'%';$('#eTxt').textContent='發條 '+v+'%';$('#gauge').setAttribute('aria-valuenow',v);}
 let taps=[];$('#tap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>1)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));};
 
 let A4=440,micOn=false;
@@ -372,28 +415,36 @@ function analyse(now){an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampl
 /* ---------- 視角與互動 ---------- */
 let mode='M';
 function view(){const asp=stage.clientWidth/stage.clientHeight,k=asp<1?1.55:asp<1.4?1.2:1;
-  if(mode==='M'){controls.target.set(0,2.25,0);camera.position.set(3.8*k,3.7,7.6*k);}else{controls.target.set(.9,1.0,0);camera.position.set(1.6*k,2.4,6.6*k);}controls.update();}
-function setMode(m){mode=m;met.visible=m==='M';tun.visible=m==='T';$('#pM').hidden=m!=='M';$('#pT').hidden=m!=='T';$('#styles').hidden=m!=='M';
-  $('#tM').setAttribute('aria-pressed',m==='M');$('#tT').setAttribute('aria-pressed',m==='T');$('#cap').textContent=m==='M'?STYLES[curStyle].cap:'Needle tuner · tuning forks D and A';view();}
+  if(mode==='M'&&cut){controls.target.set(.12,1.05,0);camera.position.set(1.3*k,1.55,4.3*k);}else if(mode==='M'){controls.target.set(0,2.2,0);camera.position.set(3.8*k,3.5,7.6*k);}else{controls.target.set(.9,1.0,0);camera.position.set(1.6*k,2.4,6.6*k);}controls.update();}
+function setMode(m){mode=m;met.visible=m==='M';tun.visible=m==='T';$('#pM').hidden=m!=='M';$('#pT').hidden=m!=='T';$('#mtools').hidden=m!=='M';
+  $('#tM').setAttribute('aria-pressed',m==='M');$('#tT').setAttribute('aria-pressed',m==='T');$('#cap').textContent=m==='M'?'After Maelzel’s metronome, London patent 1815':'Needle tuner · tuning forks D and A';view();}
 $('#tM').onclick=()=>setMode('M');$('#tT').onclick=()=>setMode('T');
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,drag=false;const plane=new THREE.Plane();
 function aim(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);}
 renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};
   if(mode==='M'){aim(e);if(ray.intersectObject(wt,true)[0]){drag=true;controls.enabled=false;const n=new THREE.Vector3(0,0,1).applyQuaternion(frame.getWorldQuaternion(new THREE.Quaternion()));plane.setFromNormalAndCoplanarPoint(n,frame.getWorldPosition(new THREE.Vector3()));}}});
-renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;aim(e);const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){frame.worldToLocal(p);setBpm(bpmFromY(Math.max(.4,Math.min(2.55,p.y))));}});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;aim(e);const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){frame.worldToLocal(p);setBpm(bpmFromY(Math.max(.45,Math.min(2.05,p.y))));}});
 addEventListener('pointerup',e=>{if(drag){drag=false;controls.enabled=true;return;}
   if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&mode==='T'&&e.target===renderer.domElement){aim(e);const h=ray.intersectObject(tun,true)[0];if(h&&h.object.userData.fork)strike(h.object.userData.fork);}down=null;});
 
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});ro.observe(stage);
 setMode('M');
 
-let pend=0;const AMP=.42;
-function loop(){requestAnimationFrame(loop);const now=performance.now();
+let pend=0,gearStep=0,keyAng=0,lastT=performance.now();const AMP=.42,v3=new THREE.Vector3();
+spring(1);showE();
+function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  const amp=AMP*(.3+.7*Math.min(1,S.E/.25));
+  if(winding){S.E=Math.min(1,S.E+dt*.9);keyAng+=dt*7;keyA.rotation.z=keyAng;spring(S.E);showE();if(S.E>=1){winding=0;$('#mh').textContent='發條上好了。';}}
   if(ac&&S.on){const t=ac.currentTime;while(S.q.length&&S.q[0].t<=t)S.last=S.q.shift();
-    if(S.last){const ph=S.last.b+(t-S.last.t)*S.bpm/60;pend=AMP*Math.cos(Math.PI*ph);const bi=S.bar?S.last.b%S.bar:0,fresh=(t-S.last.t)<.15;[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i===bi&&fresh));}
-    else pend+=(AMP-pend)*.25;}
+    if(S.last&&S.last.b!==S.lastB){S.lastB=S.last.b;if(S.last.b>0){S.E=Math.max(0,S.E-1/360);spring(S.E);showE();if(S.E<=0){run(false);$('#mh').textContent='發條鬆完，擺錘停了。按「上發條」再開始。';}}}
+    if(S.last&&S.on){const ph=S.last.b+(t-S.last.t)*rateBpm()/60;pend=amp*Math.cos(Math.PI*ph);
+      const c=Math.floor(ph),f=Math.min(1,(ph-c)/.06),e=f*f*(3-2*f);gearStep=S.base+c+(S.last.b>0||c>0?e:0);const bi=S.bar?S.last.b%S.bar:0,fresh=(t-S.last.t)<.15;[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i===bi&&fresh));}
+    else pend+=(amp-pend)*.25;}
   else{pend*=.93;[...$('#dots').children].forEach(d=>d.classList.remove('on'));}
   swing.rotation.z=pend;
+  K.rotation.z=-gearStep*Math.PI/NK;Rp.rotation.z=K.rotation.z;L.rotation.z=gearStep*Math.PI/NK/RATIO;drum.rotation.y=-L.rotation.z;sprG.rotation.z=L.rotation.z;
+  const W=stage.clientWidth,H=stage.clientHeight;if(!(mode==='M'&&cut))LABELS.forEach(o=>{o.el.hidden=true;});
+  if(mode==='M'&&cut)LABELS.forEach(o=>{const v=o.f().project(camera);o.el.hidden=v.z>1;o.el.style.left=((v.x+1)/2*W)+'px';o.el.style.top=((1-v.y)/2*H)+'px';});
   if(mode==='T'){if(ac&&++frameN%2===0)analyse(now);
     const tgt=Math.max(-62,Math.min(62,cents));nVel+=(tgt-nPos)*.08;nVel*=.72;nPos+=nVel;NP.rotation.z=-nPos/50*AMAX;
     for(const n in forks){const F=forks[n];if(F.ring>.002){F.ring*=.988;const o=Math.sin(now*.9)*.006*F.ring;F.pr[0].position.x=-.1-o;F.pr[1].position.x=.1+o;}}}
