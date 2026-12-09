@@ -200,7 +200,7 @@ async function tStep() {
     card(title, st.tx, st.sub, skip); say(st.own ? '橘色框是要按住的地方。往哪邊，看齒的顏色。' : '橘色框是要按住的地方，虛線是筆尖要走的路。');
   } else card(title, st.tx, st.sub, skip, `<button class="btn solid" data-a="next">${tut.S === L.steps.length - 1 ? (tut.L === LESSONS.length - 1 ? '完成' : '下一課') : '下一步'}</button>`);
 }
-function tDone() { if (tut.step.try) tut.S++; tut.target = null; hl(); setTimeout(() => { if (tut) tNext(); }, 900); }
+function tDone() { if (tut.step.try) tut.S++; tut.target = null; hl(); const t = tut; setTimeout(() => { if (tut === t) tNext(); }, 900); }
 function tNext() {
   if (++tut.S < LESSONS[tut.L].steps.length) return tStep();
   done = Math.max(done, tut.L + 1); save();
