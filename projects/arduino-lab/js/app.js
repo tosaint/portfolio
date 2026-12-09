@@ -202,7 +202,7 @@ function stepCardHtml(l, i) {
     ${st.p && st.p.length ? `<ul class="parts">${st.p.map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? `<small>× ${p[2]}</small>` : ''}</li>`).join('')}</ul>` : ''}
     <div class="blk how"><b>做法 · HOW</b><span>${esc(st.d)}<span class="e">${esc(st.de)}</span></span></div>
     ${st.wg ? `<div class="swg" data-wg="${st.wg}"></div>` : ''}
-    ${st.tb ? `<div class="stb">${tbHtml(st.tb)}</div>` : ''}
+    ${(Array.isArray(st.tb) ? st.tb : st.tb ? [st.tb] : []).map(t => `<div class="stb">${t.title ? `<b>${mdc(t.title[0])}<small>${mdc(t.title[1])}</small></b>` : ''}${tbHtml(t)}</div>`).join('')}
     ${st.link ? `<div class="slink"><a class="btn" href="${esc(st.link[0])}" target="_blank" rel="noopener">${esc(st.link[1])} ↗<small>${esc(st.link[2])}</small></a></div>` : ''}
     ${ll.length ? `<div class="snip"><b>對應程式 · ${esc(ls.id)}.ino<button type="button" data-view="code">完整程式 Full code →</button></b>${ll.map(n => `<div><i>${n}</i>${esc(lines[n - 1].replace(/\s+$/, ''))}</div>`).join('')}</div>` : ''}
     <div class="blk ok"><b>檢查 · CHECK</b><span>${esc(st.c)}<span class="e">${esc(st.ce)}</span></span></div>
