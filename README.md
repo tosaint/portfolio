@@ -80,7 +80,7 @@ projects/metronome/     work page: 節拍器與調音器 Metronome and Tuner (Wo
                        hanging cocks, great wheel L 130 teeth above, escapement wheel K 30 square teeth below, pinion ~8 leaves. Case after an early surviving
                        example (tortoiseshell base, paw feet). Ticks are scheduled ahead on the Web Audio clock. A needle
                        tuner with D and A tuning forks, a detune mode and microphone pitch detection (no upload)
-projects/slide-adder/    work page: 滑條加法器 Slide Adder (Work 024), an Addiator-type pocket adder (Addimax face) as one flat SVG
+projects/slide-adder/    work page: 不插電十進位計算機（滑條加法器）Slide Adder (Work 024), an Addiator-type pocket adder (Addimax face) as one flat SVG
                        with a fading cover. Each slider has white teeth 0-9 and red teeth 10-19 on its left edge, digits in
                        the middle and carry holes on its right edge; the slot's hook leg sits over the neighbour's carry
                        holes (after US 1,596,108, Kübler and Meuter). A slider pushed past 9 shows a red dot (value 10) and
