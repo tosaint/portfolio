@@ -56,7 +56,15 @@ UC.build = function (W, P, tri, tie) {
   const a = t / 2 * ta, m0 = D.at(0);
   // A：底盤＋柱子＋柱頭（接住最內圈的塊）；有拉線時柱子往上延伸成桅杆，頂端一個穿線孔
   const collar = ring(-D.Hs / 2 - D.fwi, -D.Hs / 2 + a + P.gap + 0.6, -t / 2, t / 2);
-  let Abody = M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(D.rcol, 0, m0.y - D.fwi * m0.ty * 0.5), collar]);
+  let Abody;
+  if (P.fair) {
+    // 柱頭順滑過渡：細柱往上像喇叭一樣張開，接到柱頭下緣時的半徑與斜率都跟傘面底面接上
+    let rtop = 0, y0 = 1e9; for (let q = 0; q < 32; q++) { const e = D.at2(2 * Math.PI * q / 32, -D.fwi), x = e.p[0] - t / 2 * e.nv[0], z = e.p[2] - t / 2 * e.nv[2]; rtop = Math.max(rtop, Math.hypot(x, z)); y0 = Math.min(y0, e.p[1] - t / 2 * e.nv[1]); }
+    rtop += 0.2; const sr = Math.max(3.5, Math.min(P.stemR || 6, rtop - 1)), qx = 2.2, fh = Math.min(y0 - 4, qx * (rtop - sr) / Math.max(0.15, m0.tr / m0.ty)), yb = y0 - fh, ns = 18, segs = [];
+    const rr = y => sr + (rtop - sr) * Math.pow((y - yb) / fh, qx);
+    for (let q = 0; q < ns; q++) { const ya = yb + fh * q / ns, yc = yb + fh * (q + 1) / ns; segs.push(M.cylinder(yc - ya + 0.01, rr(ya), rr(yc), 72, false).rotate([-90, 0, 0]).translate([0, ya, 0])); }
+    Abody = M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(sr, 0, yb + 0.01, 72), ...segs, cylY(D.rcol, y0 - 0.5, m0.y - D.fwi * m0.ty * 0.5), collar]);
+  } else Abody = M.union([cylY(P.baseR, -P.plate, 0, 96), cylY(D.rcol, 0, m0.y - D.fwi * m0.ty * 0.5), collar]);
   let mastY = 0;
   if (tie) { let top = 0; for (let q = 0; q < 48; q++) top = Math.max(top, D.at2(2 * Math.PI * q / 48, D.Hs).y); mastY = top + 16; Abody = M.union([Abody, cylY(3, m0.y - D.fwi, mastY + 3, 32)]).subtract(M.cylinder(12, 0.9, 0.9, 16, true).rotate([0, 90, 0]).rotate([0, -tie.phi * 180 / Math.PI, 0]).translate([0, mastY, 0])); }
   const A = biggest(Abody.subtract(hole));
