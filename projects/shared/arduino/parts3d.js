@@ -844,13 +844,15 @@ function buildMotor(spec) {
   for (const [n, z] of [['A', -4.5], ['B', 4.5]]) { const w = T.p(-47.2, hs + 5.5, z); sockets[n] = { x: w.x, y: w.y, z: w.z, dir: T.d(-.6, .8, 0).normalize() }; }
   return { group: g, wheel, sockets, spin: 0, axle: T.p(10, hs, 0), top: T.p(10, hs + 40, 25.5), turn(a) { thM -= a * TT.RATIO; pose(); } };
 }
-/* L293D, 16-pin DIP across the groove: pins 1–8 along row e from column c0, pins 9–16 back along row f.
-   spec: { c0: first column (pin 1), notch faces column c0 }. */
+/* L293D, 16-pin DIP across the groove: pins 1–8 along row1 from column c0, pins 9–16 back along the other row.
+   spec: { c0: column of pin 1 (the notch end), dir, row1 }. */
 const L293_PINS = ['EN1', 'IN1', 'OUT1', 'GND1', 'GND2', 'OUT2', 'IN2', 'VCC2', 'EN2', 'IN3', 'OUT3', 'GND3', 'GND4', 'OUT4', 'IN4', 'VCC1'];
 function buildL293D(spec) {
-  const g = new THREE.Group(), c0 = spec.c0 || 3, pins = {};
-  L293_PINS.forEach((n, i) => { pins[n] = i < 8 ? 'e' + (c0 + i) : 'f' + (c0 + 15 - i); });
-  const x1 = colX(c0), x8 = colX(c0 + 7), cx = (x1 + x8) / 2, cz = (rowZ('e') + rowZ('f')) / 2, len = Math.abs(x8 - x1) + 2.6, wid = 6.35, hgt = 3.3, y0 = BB.h + 1.1;
+  // row1: the row of pins 1–8 ('e' or 'f'); dir: +1 if the pin numbers count up the columns, −1 if down.
+  // Seen from above, a DIP's pins run anticlockwise from pin 1, so row1 and dir together fix which end the notch is at.
+  const g = new THREE.Group(), c0 = spec.c0 || 3, d = spec.dir || 1, r1 = spec.row1 || 'e', r2 = r1 === 'e' ? 'f' : 'e', pins = {};
+  L293_PINS.forEach((n, i) => { pins[n] = i < 8 ? r1 + (c0 + d * i) : r2 + (c0 + d * (15 - i)); });
+  const x1 = colX(c0), x8 = colX(c0 + 7 * d), cx = (x1 + x8) / 2, cz = (rowZ('e') + rowZ('f')) / 2, len = Math.abs(x8 - x1) + 2.6, wid = 6.35, hgt = 3.3, y0 = BB.h + 1.1;
   const tex = canvasTex(512, 160, c => {
     c.fillStyle = '#1d1d1f'; c.fillRect(0, 0, 512, 160);
     c.fillStyle = '#d9d6cf'; c.font = `600 54px ${SANS}`; c.textAlign = 'center'; c.fillText('L293D', 256, 78);
@@ -862,11 +864,14 @@ function buildL293D(spec) {
   const top = new THREE.Mesh(new THREE.PlaneGeometry(len - .6, wid - .4), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }));
   top.rotation.x = -Math.PI / 2; if (sgn < 0) top.rotation.z = Math.PI; top.position.set(cx, y0 + hgt + .02, cz); g.add(top);   // reads the right way from the pin-1 side
   // notch at the pin-1 end and the dot beside pin 1
-  const nx = x1 - sgn * 1.3;
-  const notch = new THREE.Mesh(new THREE.CircleGeometry(1, 20, Math.PI, Math.PI), new THREE.MeshStandardMaterial({ color: 0x3a3a3e, roughness: .7 }));
-  notch.rotation.x = -Math.PI / 2; notch.rotation.z = sgn > 0 ? -Math.PI / 2 : Math.PI / 2; notch.position.set(nx + sgn * .02, y0 + hgt + .04, cz); g.add(notch);
-  const dot = new THREE.Mesh(new THREE.CircleGeometry(.55, 16), new THREE.MeshStandardMaterial({ color: 0x55555a, roughness: .5 }));
-  dot.rotation.x = -Math.PI / 2; dot.position.set(x1, y0 + hgt + .05, rowZ('e') + 1.2); g.add(dot);
+  const nx = x1 - sgn * 1.3, notchM = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: .9 });
+  // the notch: a half-round recess cut into the pin-1 end, seen on the top face and down the end face
+  const notch = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24, sgn > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), notchM);
+  notch.rotation.x = -Math.PI / 2; notch.position.set(nx, y0 + hgt + .04, cz); g.add(notch);
+  const notchE = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24, Math.PI, Math.PI), notchM);
+  notchE.rotation.y = sgn > 0 ? -Math.PI / 2 : Math.PI / 2; notchE.position.set(nx - sgn * .02, y0 + hgt, cz); g.add(notchE);
+  const dot = new THREE.Mesh(new THREE.CircleGeometry(.6, 16), new THREE.MeshStandardMaterial({ color: 0x5a5a60, roughness: .4 }));
+  dot.rotation.x = -Math.PI / 2; dot.position.set(x1, y0 + hgt + .05, cz + Math.sign(rowZ(r1) - cz) * 1.6); g.add(dot);
   // sixteen bent legs
   for (const n of L293_PINS) {
     const h = holePos(pins[n]), side = Math.sign(h.z - cz);
@@ -965,9 +970,12 @@ function buildWire(w, parts) {
   if (w.flat) {
     // a pre-bent jumper lying flat on the breadboard: two short legs into the holes, the wire along the surface
     const y = BB.h + .9, lin = (a, b) => new THREE.LineCurve3(a, b), cp = new THREE.CurvePath();
-    const a0 = V(A.p.x, y, A.p.z), b0 = V(B.p.x, y, B.p.z);
-    cp.add(lin(V(A.p.x, BB.h + .1, A.p.z), a0)); cp.add(lin(a0, b0)); cp.add(lin(b0, V(B.p.x, BB.h + .1, B.p.z)));
-    const tg = new THREE.TubeGeometry(cp, 48, .62, 8, false);
+    // via: holes the wire bends over, so it runs along the rows and columns instead of cutting across
+    const pts = [V(A.p.x, y, A.p.z)].concat((w.via || []).map(h => { const p = holePos(h); return V(p.x, y, p.z); }), [V(B.p.x, y, B.p.z)]);
+    cp.add(lin(V(A.p.x, BB.h + .1, A.p.z), pts[0]));
+    for (let i = 1; i < pts.length; i++) cp.add(lin(pts[i - 1], pts[i]));
+    cp.add(lin(pts[pts.length - 1], V(B.p.x, BB.h + .1, B.p.z)));
+    const tg = new THREE.TubeGeometry(cp, 48 + 24 * (w.via || []).length, .62, 8, false);
     const tube = new THREE.Mesh(tg, wm); tube.castShadow = true; g.add(tube);
     const hA = new THREE.Group(), hB = new THREE.Group(); g.add(hA); g.add(hB);
     for (const [E, h] of [[A, hA], [B, hB]]) { const leg = cyl(.3, 2.4, M.tin, 8, h); leg.position.set(E.p.x, BB.h - .4, E.p.z); }
