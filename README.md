@@ -110,6 +110,13 @@ projects/liuyao/        work page: 六爻卦盤 Liuyao Board (Work 025), six-lin
                        by one while the matching line is drawn on the wheel, which stays pinned on phones), a block of text to copy to any AI
                        (board + the engine's reasons, never the score), per-line reading, manual choice of 用神, a cast log
                        kept in the viewer's browser (JSON export/import), share links as #g-<six lines>-<time>-<category>
+projects/starbook-one/  work page: 赤道儀操作教室 STAR BOOK ONE Lab (Work 026). The STAR BOOK ONE controller (built from the AP manual,
+                       Manual_AP_UGE: LCD, MOUNT and DISP. menus, 4-Speed, tracking, hemisphere, reverse keys, power, factory reset)
+                       drives a three.js German equatorial mount under the real sky of Zhongli (24.96 N, 121.22 E). sky.json holds
+                       Hipparcos stars to mag 8 and constellation lines from d3-celestial (Olaf Frohn, BSD-3), J2000, no precession.
+                       The eyepiece (910 mm refractor + diagonal, 20 or 6 mm) and finder (6x, 7 degrees) are drawn on a canvas;
+                       hand push drags the tube to a point on the sky. Seven guided steps, three challenges, model switch
+                       (AP, AP-SM single-axis with DEC knob, SX2 at x999)
 ```
 
 ```
