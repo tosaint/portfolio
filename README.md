@@ -68,7 +68,7 @@ projects/ardubot/       work page: ArduBot 競速循線車 Line Racer, a simulat
                        on-board PD controller (no DOM, also runs in Node for testing), js/tracks.js the four courses
                        (centre lines reused from uno-rover, ordered and resampled), js/app.js the 3D view, instruments,
                        sliders, lap list and settings code (AB-<course>-<Kp×10>-<Kd>-<base>-<V×10>, also ?c= in the address)
-projects/metronome/     work page: 古董節拍器與調音器 Antique Metronome and Tuner (Work 023). The metronome follows Maelzel's
+projects/metronome/     work page: 節拍器與調音器 Metronome and Tuner (Work 023). The metronome follows Maelzel's
                        English patent of 5 Dec 1815 (Repertory of Arts, 2nd ser. vol. 33, 1818, pp. 7-13, Plate I; scan on
                        archive.org, id bub_gb_-b8-AAAAcAAJ): pendulum axis I front to back, two sector pallets a/b over the
                        escapement wheel K, great wheel L on spring box M, arbor m with ratchet n, click o and stop-wheel R,
