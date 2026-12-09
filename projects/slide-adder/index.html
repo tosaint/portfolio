@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑條加法器 · Slide Adder</title>
+<meta name="description" content="可以操作的滑條加法器（Addiator / Addimax 型）：把外殼調成透明，看每一位數的滑條、紅白齒與進位孔怎麼動；白齒往下拉，紅齒往上推再繞過彎鉤進位。附發明者與年表。A working slide adder of the Addiator type with a see-through cover: sliders, red and white teeth and the hook that carries one.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&family=Montserrat:wght@600;700&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout: same paper, ink and line as the other works. The adder itself keeps its brass and black enamel and lies on
+   the paper like an object on a museum label; the cover fades to show the sliders behind it. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --brass: #a5802e; --red: #c23a2a;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --brass: #d4ad55; --red: #ff7a66; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --brass: #d4ad55; --red: #ff7a66; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+a { color: inherit; }
+button, select, input { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="../../">← tosaint</a>
+  <span>Work 024 · 2026</span>
+</div></header>
+
+<style>
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 24px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; text-wrap: balance; }
+.en { margin: 4px 0 0; font: 300 clamp(16px, 1.7vw, 20px)/1.3 var(--serif); color: var(--ink-2); }
+.lede { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.85; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; gap: 10px; padding-block: 18px 12px; } }
+</style>
+<main>
+<section class="wrap head">
+  <div>
+    <p class="eyebrow">Work 024 · Slide adder · 2026</p>
+    <h1>滑條加法器</h1>
+    <p class="en">Slide Adder, after the Addiator</p>
+  </div>
+  <p class="lede">一片黃銅殼、幾條有齒的鐵片、一支筆。沒有齒輪，也沒有彈簧，進位靠的是槽口頂端一個小彎鉤。這裡把外殼調成透明，讓滑條、紅白齒和進位孔都看得見；先跟著五個小練習動手拉一遍，再往下看圖解。</p>
+</section>
+
+<style>
+.lab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px clamp(18px, 3vw, 40px); align-items: start; }
+.stage { position: relative; background: var(--mat); border: 1px solid var(--rule); padding: 14px 10px 10px; }
+#dev { display: block; width: 100%; max-width: 620px; max-height: 78vh; margin: 0 auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; cursor: grab; }
+#hint { margin: 10px 4px 0; min-height: 3.4em; font-size: 14px; line-height: 1.7; color: var(--ink-2); text-align: center; }
+.r { color: var(--red); font-weight: 500; }
+.card { position: sticky; top: 50px; z-index: 5; margin: 0 0 10px; padding: 8px 12px 10px; border: 1px solid var(--rule); background: var(--paper); }
+.card .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.card .ti { font: 400 12px var(--mono); letter-spacing: .1em; color: var(--ink-3); }
+.dots { display: flex; gap: 4px; }
+.dots button { width: 32px; height: 32px; border: 1px solid var(--rule); background: var(--mat); font: 400 12px var(--mono); cursor: pointer; }
+.dots button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.dots button.ok { border-color: var(--brass); color: var(--brass); }
+.card .tx { margin: 6px 0 8px; font: 500 clamp(17px, 2.4vw, 20px)/1.5 var(--serif); min-height: 3em; }
+.card .tx small { display: block; font: 400 14px/1.6 var(--sans); color: var(--ink-2); }
+.card .ac { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.card .ac span { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.quiet { border-color: transparent; background: none; color: var(--ink-3); padding: 0 8px; text-decoration: underline; }
+@keyframes pulse { 50% { opacity: .25; } }
+#hl rect { animation: pulse 1.1s ease-in-out infinite; }
+.side { display: grid; gap: 14px; }
+.read { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+#total { font: 300 clamp(30px, 5vw, 46px)/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+#raw { font: 400 13px var(--mono); letter-spacing: .2em; color: var(--ink-3); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.row label { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; flex: 1 1 200px; }
+.row input[type=range] { flex: 1; accent-color: var(--brass); height: 44px; }
+.row input[type=text] { flex: 1 1 150px; height: 44px; padding: 0 12px; border: 1px solid var(--rule); background: var(--mat); font: 400 16px var(--mono); }
+.btn, select { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule); background: var(--mat); cursor: pointer; font-size: 14px; letter-spacing: .04em; }
+.btn:hover { border-color: var(--ink-2); }
+.btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.key { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); display: grid; gap: 2px; }
+.key i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 1px solid var(--ink-3); vertical-align: -1px; }
+#log { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); max-height: 11.5em; overflow: auto; border-top: 1px solid var(--rule); }
+#log li { padding: 3px 0; border-bottom: 1px dotted var(--rule); }
+#log b { font-weight: 500; color: var(--ink); }
+@media (max-width: 860px) { .lab { grid-template-columns: 1fr; } #dev { max-height: calc(100vh - 290px); min-height: 320px; } }
+</style>
+<section class="wrap lab">
+  <div class="stage">
+    <div class="card" id="card"></div>
+    <svg id="dev" role="img" aria-label="滑條加法器正面透視圖"></svg>
+    <p id="hint" aria-live="polite">按住數字旁的槽口，白齒往下拉到底；露出紅齒就往上推到頂。</p>
+  </div>
+  <div class="side">
+    <div class="read"><span id="total">0</span><span id="raw"></span></div>
+    <div class="row"><label>外殼透明度 <input type="range" id="op" min="0" max="100" value="55"></label></div>
+    <ul class="key">
+      <li><i style="background:#f1efe8"></i>白齒：滑條的第 0–9 格，露在槽口時往下拉</li>
+      <li><i style="background:#c23a2a"></i>紅齒：第 10–19 格，露在槽口時往上推、繞過彎鉤</li>
+      <li><i style="background:#1a1611"></i>進位孔：滑條右緣的一排孔，右邊那一位的彎鉤勾住它往下帶一格</li>
+      <li><i style="background:#c23a2a;border-radius:50%"></i>小窗裡的紅點：這一位滿 10 了，還沒交給左邊</li>
+    </ul>
+    <div class="row">
+      <input type="text" id="num" inputmode="numeric" placeholder="要加的數，例如 789" aria-label="要加的數">
+      <button class="btn solid" id="go">示範加入</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="zero">拉歸零桿</button>
+      <label style="flex:0 1 auto">位數 <select id="nc"><option>4</option><option>6</option><option>9</option></select></label>
+    </div>
+    <ul id="log"></ul>
+  </div>
+</section>
+
+<style>
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px clamp(24px, 4vw, 56px); padding-block: 36px 8px; border-top: 1px solid var(--rule); margin-top: 32px; align-items: start; }
+.figs h2 { margin: 0 0 4px; font: 500 18px/1.5 var(--serif); }
+.figs p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.fr { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; }
+.fr figure { margin: 0; background: var(--mat); border: 1px solid var(--rule); padding: 8px 6px 6px; }
+.fr.two { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+#figA { grid-template-columns: minmax(0, 420px); }
+.fr svg { display: block; width: 100%; height: auto; color: var(--ink-2); }
+.fr figcaption { font-size: 13px; line-height: 1.55; color: var(--ink-2); padding: 6px 2px 0; text-align: center; }
+.fr figcaption b { display: block; font-weight: 500; color: var(--ink); }
+</style>
+<section class="wrap figs" id="figs">
+  <div><h2>圖解一　一條滑條</h2><p>把外殼拿掉，一位數就是這樣一片鐵片。四樣東西都固定在上面，一起上下移動。</p><div class="fr" id="figA"></div></div>
+  <div><h2>圖解二　紅齒怎麼出現</h2><p>槽口不動，動的是滑條。小窗的數字越大，滑條降得越低，紅色段就露出越多。</p><div class="fr" id="figB"></div></div>
+  <div><h2>圖解三　彎鉤進位三步</h2><p>以 5 + 7 為例。左邊是十位，右邊是個位。</p><div class="fr two" id="figC"></div></div>
+</section>
+
+<style>
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px clamp(24px, 4vw, 56px); padding-block: 28px 24px; border-top: 1px solid var(--rule); margin-top: 24px; }
+.notes h2 { margin: 0 0 6px; font: 500 18px/1.5 var(--serif); }
+.notes p, .notes li { font-size: 15px; color: var(--ink-2); }
+.notes p { margin: 0 0 18px; }
+.notes ol, .notes ul { margin: 0 0 18px; padding-left: 1.3em; }
+.notes .wide { grid-column: 1 / -1; }
+.tl { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 4px clamp(24px, 4vw, 56px); }
+.tl li { border-top: 1px solid var(--rule); padding: 10px 0 8px; }
+.tl b { display: block; font: 400 12px var(--mono); letter-spacing: .1em; color: var(--ink-3); }
+.tl strong { font: 500 16px var(--serif); color: var(--ink); }
+footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); }
+</style>
+<section class="wrap notes">
+  <div>
+    <h2>裡面其實沒有機構</h2>
+    <p>外殼裡只有一塊分隔板和幾條並排的鐵片滑條，一位數一條。滑條左緣有一排齒，從槽口露出來讓筆尖插入；下段十格是白的，上段十格是紅的，顏色固定印在滑條上。滑條中段印著數字，從殼上的小圓窗看出去就是這一位的答案。滑條往下移幾格，小窗的數字就加幾。</p>
+  </div>
+  <div>
+    <h2>白往下，紅往上</h2>
+    <p>小窗是 d 的時候，滑條已經下移 d 格，上面的紅色段也跟著降下來，正好蓋住槽口 10−d 到 9。所以紅齒不是另外的提示燈，它就是「這一格再往下拉會超過 9」這件事本身。遇到紅齒改成往上推到頂：推了 10−n 格，等於加 n 再減 10。</p>
+  </div>
+  <div>
+    <h2>彎鉤怎麼進位</h2>
+    <p>槽口頂端往左彎出一小段，底下露出來的已經是左邊那條滑條的右緣。筆尖推到頂之後往左橫移，離開自己的齒、落進鄰條的進位孔，再往下帶一格，左邊那一位就加了 1。減 10 和進 1 用同一筆完成，中間沒有任何零件傳動。</p>
+  </div>
+  <div>
+    <h2>遇到 9 怎麼辦</h2>
+    <p>左邊如果已經是 9，被帶下一格後小窗會出現紅點，意思是這一位現在是 10。實機不會自己連鎖進位：要在那一位的 0 槽往上推到頂、再繞一次彎鉤，把它交給更左邊。這裡的手動操作照實機來，要自己補這一筆；「示範加入」會替你補，並在紀錄裡寫出來。</p>
+  </div>
+  <div>
+    <h2>歸零</h2>
+    <p>殼內沿著邊框繞著一圈硬鋼絲。把頂端的拉桿拉起，鋼絲的下緣從底部往上掃，把所有滑條一起推回最上面的位置，每個小窗回到 0。</p>
+  </div>
+  <div>
+    <h2>減法在背面</h2>
+    <p>雙面機型翻過來是減法，向左邊借位也是靠繞過彎鉤完成。彎鉤的位置各機型不同：有的減法面把彎鉤放在槽口底部，動作和加法上下顛倒；也有兩面排法相同的。這一頁只做了正面的加法。</p>
+  </div>
+
+  <div class="wide">
+    <h2>發明者與年表</h2>
+    <ul class="tl">
+      <li><b>1666–1675 · 巴黎</b><strong>克洛德·佩羅 Claude Perrault</strong><br>醫生、建築師，為了手上大量的計算做出最早的滑條加法器 Abaque rhabdologique。沒有進位機構，進位要自己記。</li>
+      <li><b>約 1700–1711 · 法國</b><strong>塞薩·卡茲 César Caze</strong><br>把佩羅的設計簡化、改成算錢用，1711 年取得特許。仍然沒有進位。</li>
+      <li><b>1846 · 聖彼得堡</b><strong>海因里希·庫默 Heinrich Kummer</strong><br>旅居俄國的德國音樂家、業餘機械師。看過斯洛尼姆斯基（H. S. Slonimski）的計算器後借用其進位想法，把木條換成兩側有齒的金屬帶，並讓筆尖繞過鉤形槽口完成進位。這一頁的彎鉤就是他的發明。</li>
+      <li><b>1889 · 巴黎</b><strong>路易·特龍塞 Louis-J. Troncet</strong><br>小學教師、校長。他的 Arithmographe 由 Larousse 出版，附乘法表裝成小冊，賣得極廣，後來這類器具常被統稱為「特龍塞式」。</li>
+      <li><b>1918–1920 · 柏林</b><strong>奧托·莫伊特 Otto Meuter、卡爾·屈布勒 Carl Kübler</strong><br>莫伊特 1918 年做出 MEUM，銷路不好，把事業和新型專利賣給紡織工程師出身的屈布勒（1875–1953）。屈布勒 1920 年成立 Addiator 公司，據稱第一年就賣出十萬台以上。兩人共同具名的美國專利 1,596,108（1921 年申請，1926 年核准，德國優先權 1919 年）寫明了白區往下、色區往上再轉移，以及滿十的記號。</li>
+      <li><b>1920 年代–1970 年代 · 柏林、沃爾法赫</b><strong>Addiator 與 Addimax</strong><br>Addiator 成了這類加法器的代名詞，出過十進位、英制長度、英鎊、十六進位等幾十種機型；柏林廠做到 1962 年，之後在黑森林的沃爾法赫（Wolfach）生產，1970 年代被電子計算機取代。Addimax 是 Addiator 黃銅機型上的名稱，收藏目錄裡標有 Addimax 的機型（Triplex、Addfeet Junior、Hexadat）多定在 1950 到 1970 年代。</li>
+    </ul>
+  </div>
+
+  <div>
+    <h2>這台是哪一台</h2>
+    <p>起點是一段介紹 Addimax 的短片，片中說它是「一百年前」的德國計算器。一百年指的比較接近 Addiator 這個設計（1920 年）；Addimax 這個名稱目前查到的實例都在戰後。片中那一台的確切型號和年份沒有查到，所以這一頁的比例和面板只是照畫面估的，不是實測。</p>
+  </div>
+  <div>
+    <h2>模擬與實機不同的地方</h2>
+    <ul>
+      <li>齒、進位孔和數字的位置是依原理推算後畫的，沒有拆過實機量測。專利裡滑條上是兩排孔或邊緣齒槽，各廠做法不同。</li>
+      <li>紅齒推到頂之後，往左橫移和往下帶一格由程式接手完成；實機這一段也是手的動作。</li>
+      <li>左邊已經出現紅點時，這裡會擋下再一次進位並提醒先處理；專利另有連續幾個滿十記號的設計，沒有做。</li>
+      <li>最左邊一位的進位沒有地方去，會記成溢位。</li>
+    </ul>
+  </div>
+  <div>
+    <h2>資料來源</h2>
+    <ul>
+      <li>C. Kübler, O. Meuter, <a href="https://patents.google.com/patent/US1596108">US Patent 1,596,108, Calculating machine</a>（1926）</li>
+      <li>Jaap Scherphuis, <a href="https://jaapsch.net/mechcalc/addiator.htm">The Addiator</a>：用法、公司史、專利表</li>
+      <li>John Wolff's Web Museum, <a href="https://www.johnwolff.au/calculators/addiators/addiators.htm">Slide Adding Machines</a>：內部構造、歸零鋼絲</li>
+      <li>Smithsonian NMAH, <a href="https://www.si.edu/spotlight/adders/notched-band-adders">Notched Band Adders</a>、<a href="https://www.si.edu/object/troncet-arithmographe:nmah_690248">Troncet Arithmographe</a></li>
+      <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Slide_calculator">Slide calculator</a>：佩羅、卡茲、庫默</li>
+      <li>International Slide Rule Museum, <a href="https://sliderulemuseum.com/Adders.shtml">Mechanical Slide &amp; Rotary Adders</a></li>
+      <li>Maths Instruments, <a href="https://mathsinstruments.me.uk/page24.html">Addiator</a>；MechaniCalculator, <a href="https://mechanicalculator.com/addiator/duplex-size/">Duplex-size</a>：Addimax 機型與年代</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="wrap">tosaint.com · Work 024 · Built by hand. No template.</footer>
+
+<script src="adder.js"></script>
+</body>
+</html>
