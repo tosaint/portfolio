@@ -860,7 +860,7 @@ function buildL293D(spec) {
   const bodyM = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: .55 });
   const body = box(len, hgt, wid, bodyM, cx, y0 + hgt / 2, cz, g);
   const top = new THREE.Mesh(new THREE.PlaneGeometry(len - .6, wid - .4), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }));
-  top.rotation.x = -Math.PI / 2; top.position.set(cx, y0 + hgt + .02, cz); g.add(top);
+  top.rotation.x = -Math.PI / 2; if (sgn < 0) top.rotation.z = Math.PI; top.position.set(cx, y0 + hgt + .02, cz); g.add(top);   // reads the right way from the pin-1 side
   // notch at the pin-1 end and the dot beside pin 1
   const nx = x1 - sgn * 1.3;
   const notch = new THREE.Mesh(new THREE.CircleGeometry(1, 20, Math.PI, Math.PI), new THREE.MeshStandardMaterial({ color: 0x3a3a3e, roughness: .7 }));
@@ -900,7 +900,7 @@ function buildBattery(spec) {
 }
 
 /* ---------- jumper wires ---------- */
-const WIRE_COL = { red: 0xd8281f, black: 0x1c1c1c, blue: 0x2457d6, green: 0x1d9b45, yellow: 0xf1c21b, pink: 0xf25aa7, purple: 0x7e4cc4, orange: 0xf08a1c, brown: 0x6e3d1e, white: 0xeeeeee, grey: 0x8a8a8a };
+const WIRE_COL = { cyan: 0x4fb8d6, red: 0xd8281f, black: 0x1c1c1c, blue: 0x2457d6, green: 0x1d9b45, yellow: 0xf1c21b, pink: 0xf25aa7, purple: 0x7e4cc4, orange: 0xf08a1c, brown: 0x6e3d1e, white: 0xeeeeee, grey: 0x8a8a8a };
 function endpointOf(id, parts) {
   const m = /^P:(\w+)\.(\w+)$/.exec(id);
   if (m) { const p = parts[m[1]]; const s = p && p.sockets && p.sockets[m[2]]; if (s) return { p: V(s.x, s.y, s.z), dir: s.dir.clone(), key: 'P:' + m[1] + '.' + m[2], kind: 'sock' }; return null; }
@@ -962,6 +962,17 @@ function buildWire(w, parts) {
     cu.position.copy(E.p).addScaledVector(E.dir, .5); cu.quaternion.copy(q); hg.add(cu);
     return hg;
   };
+  if (w.flat) {
+    // a pre-bent jumper lying flat on the breadboard: two short legs into the holes, the wire along the surface
+    const y = BB.h + .9, lin = (a, b) => new THREE.LineCurve3(a, b), cp = new THREE.CurvePath();
+    const a0 = V(A.p.x, y, A.p.z), b0 = V(B.p.x, y, B.p.z);
+    cp.add(lin(V(A.p.x, BB.h + .1, A.p.z), a0)); cp.add(lin(a0, b0)); cp.add(lin(b0, V(B.p.x, BB.h + .1, B.p.z)));
+    const tg = new THREE.TubeGeometry(cp, 48, .62, 8, false);
+    const tube = new THREE.Mesh(tg, wm); tube.castShadow = true; g.add(tube);
+    const hA = new THREE.Group(), hB = new THREE.Group(); g.add(hA); g.add(hB);
+    for (const [E, h] of [[A, hA], [B, hB]]) { const leg = cyl(.3, 2.4, M.tin, 8, h); leg.position.set(E.p.x, BB.h - .4, E.p.z); }
+    return { group: g, tube, hA, hB, mat: wm, curve: cp, A, B, full: tg.index.count, color, mid: cp.getPoint(.5) };
+  }
   const bare = !!w.bare, HB = bare ? 2.4 : HL;
   const hA = bare ? bareEnd(A) : housing(A), hB = bare ? bareEnd(B) : housing(B);
   const s0 = A.p.clone().addScaledVector(A.dir, HB + (bare ? 0 : 2)), e0 = B.p.clone().addScaledVector(B.dir, HB + (bare ? 0 : 2));

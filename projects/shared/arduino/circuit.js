@@ -186,8 +186,8 @@ class HW {
         const ena = logic ? this.netDuty(this.c.net(k.EN1)) : 0;
         const in1 = logic && this.level(this.c.net(k.IN1)) === 1 ? 1 : 0, in2 = logic && this.level(this.c.net(k.IN2)) === 1 ? 1 : 0;
         const power = !!(logic && src);
-        // the chip loses about 2.4 V: of 7.4 V about two-thirds reaches the motor, of 5 V about a third
-        let v = 0; if (power && in1 !== in2) v = (in2 ? 1 : -1) * ena * (src === 'bat' ? .68 : .35);
+        // the chip loses about 2.4 V: of 7.4 V about two-thirds reaches the motor, of 5 V a little under half
+        let v = 0; if (power && in1 !== in2) v = (in2 ? 1 : -1) * ena * (src === 'bat' ? .68 : .45);
         r[p.id] = { power, ref: gnd, logic, src, ena, in1, in2, v };
       }
       else if (p.type === 'drv') {
