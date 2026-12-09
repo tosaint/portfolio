@@ -31,9 +31,11 @@ PC.edges = function (P) {
 // 每條邊是一條「絕對座標」的曲線（弧＋斜面位移），相鄰兩塊取樣同一條曲線，只差間隙，因此不會互相干涉
 PC.outline = function (P, E, i, j, z, K) {
   const w = P.W / P.N, hh = P.H / P.M, x0 = -P.W / 2 + i * w, y0 = -P.H / 2 + j * hh, ta = Math.tan(P.alpha * Math.PI / 180), g = P.gap / 2, bul = P.bulge;
+  // 可選：左右側面（直向邊）用自己的間隙與斜率（互鎖傘：攤平座標的 x 是角度，要依半徑換算）
+  const gx = P.gapX === undefined ? g : P.gapX / 2, tx = P.taX === undefined ? ta : P.taX;
   const L = E.v[i][j], R = E.v[i + 1][j], B = E.h[i][j], T = E.h[i][j + 1];
   const S = u => Math.sin(Math.PI * Math.min(1.25, Math.max(-0.25, u)));   // 不截斷：端點外平滑延伸，避免折點
-  const XL = y => x0 + L.t * z * ta + g + L.b * bul * hh * S((y - y0) / hh), XR = y => x0 + w + R.t * z * ta - g + R.b * bul * hh * S((y - y0) / hh);
+  const XL = y => x0 + L.t * z * tx + gx + L.b * bul * hh * S((y - y0) / hh), XR = y => x0 + w + R.t * z * tx - gx + R.b * bul * hh * S((y - y0) / hh);
   const YB = x => y0 + B.t * z * ta + g + B.b * bul * w * S((x - x0) / w), YT = x => y0 + hh + T.t * z * ta - g + T.b * bul * w * S((x - x0) / w);
   const corner = (Xf, Yf, x, y) => { for (let k = 0; k < 12; k++) { x = Xf(y); y = Yf(x); } return [Xf(y), y]; };
   const BL = corner(XL, YB, x0, y0), BR = corner(XR, YB, x0 + w, y0), TR = corner(XR, YT, x0 + w, y0 + hh), TL = corner(XL, YT, x0, y0 + hh), pts = [];

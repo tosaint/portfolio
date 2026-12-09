@@ -40,6 +40,7 @@ MC.rowsSurface = function (P) {
   return { at, arcU: arc(t => at(t, 0.5)), arcV: arc(t => at(0.5, t)), n };
 };
 MC.ringSurface = function (P) {
+  if (P.umb) return MC.umbSurface(P);
   const N = P.feet.length, cx = P.feet.reduce((s, f) => s + f[0], 0) / N, cz = P.feet.reduce((s, f) => s + f[1], 0) / N;
   const ang = P.feet.map(f => Math.atan2(f[1] - cz, f[0] - cx));
   // 依角度排序的柱
@@ -59,6 +60,22 @@ MC.ringSurface = function (P) {
   const arcR = () => prof[120];
   const perim = r => { let L = 0, q = at(0, r); for (let i = 1; i <= 120; i++) { const p = at(i / 120, r); L += v3.len(v3.sub(p, q)); q = p; } return L; };
   return { at, arcR: arcR(), perim, N, order, cx, cz, rOfS };
+};
+
+// 單柱傘：只有一根柱子在中央，傘面從柱頂往外往上張開；傘緣可以做成幾片花瓣（半徑與高度隨角度起伏）
+// P.feet = [[x, z, 柱高]]；P.Rr 傘半徑、P.crown 傘緣高（離底板）、P.domeExp 外張曲度、P.petals 花瓣數、P.liftL 花瓣尖比瓣間高出多少、P.lobe 花瓣尖比瓣間多伸出的比例
+MC.umbSurface = function (P) {
+  const f = P.feet[0], cx = f[0], cz = f[1], n = P.petals || 0, pe = P.domeExp || 2.2;
+  const wave = th => n ? 0.5 + 0.5 * Math.cos(2 * Math.PI * n * th) : 0;
+  const at = (th, r) => {
+    const w = wave(th), Rr = P.Rr * (1 + (P.lobe || 0) * (w - 0.5)), top = P.crown + (n ? P.liftL * (w - 0.5) : 0), a = 2 * Math.PI * th;
+    const y = f[2] + (top - f[2]) * (0.88 * (1 - Math.pow(1 - r, pe)) + 0.12 * r);
+    return gatherAt(P, [cx + Rr * r * Math.cos(a), y, cz + Rr * r * Math.sin(a)], f);
+  };
+  const prof = [0]; { let q = at(0, 0); for (let i = 1; i <= 120; i++) { const r = at(0, i / 120); prof.push(prof[i - 1] + v3.len(v3.sub(r, q))); q = r; } }
+  const rOfS = t0 => { const t = t0 * prof[120]; let i = 1; while (i < 120 && prof[i] < t) i++; const a = prof[i - 1], b = prof[i]; return (i - 1 + (t - a) / Math.max(b - a, 1e-9)) / 120; };
+  const perim = r => { let L = 0, q = at(0, r); for (let i = 1; i <= 120; i++) { const p = at(i / 120, r); L += v3.len(v3.sub(p, q)); q = p; } return L; };
+  return { at, arcR: prof[120], perim, N: Math.max(1, n), order: [0], cx, cz, rOfS, umb: true };
 };
 
 function finishMesh(V, F, bnd, UV) {
@@ -110,7 +127,7 @@ MC.mesh = function (P) {
     for (let k = 0; k < loops[1].length; k++) F.push([0, loops[1][k], loops[1][(k + 1) % loops[1].length]]);
     for (let j = 1; j < rings; j++) zip(loops[j], loops[j + 1], V, F, true, keys[j], keys[j + 1]);
     const M = finishMesh(V, F, bnd, UV); M.G = G;
-    const hs = { crown: G.at(0, 0), edges: [], shapes: [] };
+    const hs = { crown: G.umb ? G.at(0, 1) : G.at(0, 0), edges: [], shapes: [] };
     for (let k = 0; k < N; k++) { hs.edges.push({ kind: 'liftL', p: G.at((k + 0.5) / N, 1) }); hs.shapes.push({ p: G.at((k + 0.15) / N, 1) }); }
     M.hs = hs; return M;
   }
@@ -144,6 +161,7 @@ MC.mesh = function (P) {
 
 // ---- 柱的配置與對稱 ----
 MC.layoutFeet = function (layout, nf, W, L, R, h) {
+  if (layout === 'ring' && nf === 1) return [[0, 0, h]];   // 單柱傘：柱子在中央
   if (layout === 'ring') return Array.from({ length: nf }, (_, k) => { const a = -Math.PI / 2 + Math.PI / nf + 2 * Math.PI * k / nf; return [R * Math.cos(a), R * Math.sin(a), h]; });
   const n = nf / 2, out = [];
   for (const z of [-L / 2, L / 2]) for (let k = 0; k < n; k++) out.push([-W / 2 + W * k / (n - 1), z, h]);
