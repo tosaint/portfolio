@@ -9,48 +9,68 @@ const X = i => M + i * CW, place = i => PL[9 - NC + i], cols = f => Array.from({
 // Slot: straight run over the slider's own teeth, flat top, short leg on the left over the neighbour's carry holes.
 const slotD = i => { const x = X(i); return `M${x+38} 772V472H${x+22}V501H${x+4}V460A12 12 0 0 1 ${x+16} 448H${x+54}A12 12 0 0 1 ${x+66} 460V772Z`; };
 const say = h => { $('hint').innerHTML = h; };
-const STY = `<line x1="0" y1="0" x2="46" y2="70" stroke="#111" stroke-width="10" stroke-linecap="round"/><line x1="0" y1="0" x2="46" y2="70" stroke="#666" stroke-width="3"/><circle r="6" fill="#ddd" stroke="#222" stroke-width="2"/>`;
+// Stylus: tip at the origin, body running down to the right.
+const STY = `<g transform="rotate(-33)"><rect x="-5.5" y="22" width="11" height="74" rx="5" fill="#17150f"/><rect x="-3.2" y="26" width="1.6" height="66" rx=".8" fill="#fff" opacity=".28"/><rect x="-4.6" y="13" width="9.2" height="11" fill="url(#met)" stroke="#2b2823" stroke-width=".8"/><path d="M-4.6 16.5h9.2M-4.6 19.5h9.2" stroke="#2b2823" stroke-width=".7"/><path d="M0 0L-3.8 13H3.8Z" fill="#d9d6cc" stroke="#2b2823" stroke-width=".8"/></g>`;
+// Round holes punched along the slider's edges: the left ones take the stylus, the right ones take the neighbour's hook.
+const hole = (cx, y, r) => `M${cx-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const notchL = (x, y) => hole(x + 52, y, 7.5);
+const notchR = (x, y) => hole(x + 113, y, 6.5);
+const RED = '#c23a2a';
 
-function strip(i, id) {
-  const x = X(i); let s = `<g ${id}><rect x="${x+34}" y="${yP(23.6)}" width="90" height="${24.2*P}" rx="4" fill="url(#met)" stroke="#2e2b25"/>`;
-  for (let u = 0; u <= 19; u++) s += `<rect x="${x+41}" y="${yP(u)-8}" width="22" height="16" rx="2" fill="${u >= 10 ? '#c23a2a' : '#f1efe8'}" stroke="#0006"/>`;
-  for (let u = 10; u <= 19; u++) s += `<rect x="${x+105}" y="${yP(u)-8}" width="16" height="16" rx="2" fill="#1a1611" stroke="#0008"/>`;
-  for (let d = 0; d <= 9; d++) s += `<text x="${x+84}" y="${yP(12+d)+7}" class="dg">${d}</text>`;
-  return s + `<circle cx="${x+84}" cy="${yP(22)}" r="8" fill="#c23a2a" stroke="#0006"/></g>`;
+function strip(i, attr) {
+  const x = X(i); let nl = '', nr = '', sep = '', tx = '';
+  for (let u = 0; u <= 19; u++) nl += notchL(x, yP(u));
+  for (let u = 10; u <= 19; u++) nr += notchR(x, yP(u));
+  for (let u = 0; u <= 20; u++) sep += `M${x+35} ${yP(u)+15}h33`;
+  for (let d = 0; d <= 9; d++) tx += `<text x="${x+84}" y="${yP(12+d)+8}" class="dg" fill="#fff" opacity=".55">${d}</text><text x="${x+84}" y="${yP(12+d)+7}" class="dg">${d}</text>`;
+  return `<g ${attr}><rect x="${x+34}" y="${yP(23.6)}" width="90" height="${24.2*P}" rx="4" fill="url(#met)"/>
+<rect x="${x+34}" y="${yP(23.6)}" width="90" height="${24.2*P}" rx="4" fill="url(#hair)" stroke="#2b2823"/>
+<rect x="${x+35}" y="${yP(19)-15}" width="33" height="${10*P}" fill="${RED}"/><rect x="${x+35}" y="${yP(9)-15}" width="33" height="${10*P}" fill="#efede6"/>
+<path d="${sep}" stroke="#000" stroke-opacity=".22"/><path d="${nl}${nr}" fill="#0e0c09" stroke="#000" stroke-opacity=".55" stroke-width="1.5"/><path d="${nl}${nr}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" transform="translate(.8 1)"/>
+<path d="M${x+35.5} ${yP(23.4)}V${yP(-0.4)}" stroke="#fff" stroke-opacity=".5"/><path d="M${x+122.5} ${yP(23.4)}V${yP(-0.4)}" stroke="#000" stroke-opacity=".35"/>
+${tx}<circle cx="${x+84}" cy="${yP(22)}" r="8.5" fill="${RED}" stroke="#5c170f"/><circle cx="${x+81.5}" cy="${yP(22)-2.5}" r="2.4" fill="#fff" opacity=".35"/></g>`;
 }
 const holes = i => `<path d="${slotD(i)}" fill="#000"/><circle cx="${X(i)+84}" cy="400" r="15" fill="#000"/>`;
-const face = (i, lab) => `<path d="${slotD(i)}" fill="none" stroke="#0a0806" stroke-width="3"/><circle cx="${X(i)+84}" cy="400" r="15" fill="none" stroke="#8f8a7c" stroke-width="3"/>` +
-  Array.from({ length: 10 }, (_, n) => `<text x="${X(i)+30}" y="${yP(n)+6}" class="nl" fill="#e3c45c" stroke="#16130e" stroke-width="3" paint-order="stroke">${n}</text>`).join('') +
+// Every other group of three digits sits on a brass plate, as on the machine, so thousands are easy to read off.
+const onBrass = i => NC > 4 && Math.floor((NC - 1 - i) / 3) % 2 === 1;
+const face = (i, lab, brass) => `<path d="${slotD(i)}" fill="none" stroke="#0a0806" stroke-width="3"/><path d="${slotD(i)}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1" transform="translate(1.6 1.8)"/>` +
+  `<circle cx="${X(i)+84}" cy="400" r="15" fill="none" stroke="#0a0806" stroke-opacity=".8" stroke-width="2.5"/><path d="M${X(i)+71} 407a15 15 0 0 0 26 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>` +
+  Array.from({ length: 10 }, (_, n) => `<text x="${X(i)+30}" y="${yP(n)+6.5}" class="nl" ${brass ? 'fill="#1a1509"' : 'fill="#e6c869" stroke="#16130e" stroke-width="2.5" paint-order="stroke"'}>${n}</text>`).join('') +
   `<text x="${X(i)+52}" y="796" class="pl">${lab}</text>`;
 
 function build() {
   NC = +$('nc').value; v = Array(NC).fill(0); disp = Array(NC).fill(0); Wd = M * 2 + NC * CW; barY = 1104; quiz = null;
   const lw = Math.min(480, Wd - 120), cx = Wd / 2;
   svg.innerHTML = `<defs>
-<pattern id="gl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#d8d0b8"/><path d="M0 4h6v5h6" fill="none" stroke="#8a7d5e" stroke-width="1.2"/></pattern>
+<pattern id="gl" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#dbd3bb"/><path d="M0 3h4.5v3.5h4.5" fill="none" stroke="#8a7d5e" stroke-width=".8"/><path d="M0 4h4.5v3.5h4.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/></pattern>
+<pattern id="hair" width="3" height="40" patternUnits="userSpaceOnUse"><path d="M.5 0v40" stroke="#fff" stroke-opacity=".13"/><path d="M2 0v40" stroke="#000" stroke-opacity=".07"/></pattern>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1e6"/><stop offset=".5" stop-color="#8f8b80"/><stop offset="1" stop-color="#d8d4c8"/></linearGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7b653"/><stop offset="1" stop-color="#bf9a3a"/></linearGradient>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".7"/></filter>
 <linearGradient id="met" x1="0" x2="1"><stop offset="0" stop-color="#77746c"/><stop offset=".5" stop-color="#bdbab1"/><stop offset="1" stop-color="#716e66"/></linearGradient>
 <linearGradient id="brs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2bf5c"/><stop offset=".5" stop-color="#b48a2c"/><stop offset="1" stop-color="#d9b453"/></linearGradient>
 <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff9a3c"/></marker>
 <mask id="holes"><rect width="${Wd}" height="${H}" fill="#fff"/>${cols(holes)}</mask>
-<style>.dg{font:700 21px Montserrat,sans-serif;text-anchor:middle;fill:#15130f}.nl{font:700 17px Montserrat,sans-serif;text-anchor:middle}.pl{font:500 15px "Noto Sans TC",sans-serif;text-anchor:middle;fill:#f0dc9a}.fl{font:400 17px "Noto Sans TC",sans-serif;fill:currentColor}</style></defs>
+<style>.dg{font:600 23px "Barlow Semi Condensed",Montserrat,sans-serif;text-anchor:middle;fill:#15130f}.nl{font:600 19px "Barlow Semi Condensed",Montserrat,sans-serif;text-anchor:middle}.ld{font:600 23px "Barlow Semi Condensed",Montserrat,sans-serif;text-anchor:middle;fill:currentColor;stroke:none}.ll{font:600 19px "Barlow Semi Condensed",Montserrat,sans-serif;text-anchor:middle;fill:currentColor;stroke:none}.lp{font:500 15px "Noto Sans TC",sans-serif;text-anchor:middle;fill:currentColor;stroke:none}.pl{font:500 15px "Noto Sans TC",sans-serif;text-anchor:middle;fill:#f0dc9a}.fl{font:400 17px "Noto Sans TC",sans-serif;fill:currentColor}</style></defs>
 <rect width="${Wd}" height="${H}" rx="22" fill="#231d16"/>
 ${cols(i => `<rect x="${X(i)+31}" y="22" width="96" height="${H-44}" rx="3" fill="#120f0b" stroke="#3b3226"/>`)}
 ${cols(i => strip(i, `id="s${i}"`))}
 <path id="bar" d="" fill="none" stroke="#c9c5ba" stroke-width="5" stroke-linejoin="round"/>
-<g id="cover" mask="url(#holes)">
- <rect width="${Wd}" height="${H}" rx="22" fill="url(#brs)"/>
+<g id="cover" filter="url(#sh)"><g mask="url(#holes)">
+ <rect width="${Wd}" height="${H}" rx="22" fill="url(#brs)"/><rect x="5" y="5" width="${Wd-10}" height="${H-10}" rx="18" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
  <rect x="22" y="20" width="${Wd-44}" height="330" fill="url(#gl)" stroke="#b38b2a" stroke-width="5"/>
  <rect x="${cx-lw/2}" y="125" width="${lw}" height="100" rx="20" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
  <text x="${cx}" y="196" text-anchor="middle" style="font:700 ${Math.min(76, lw/5.6)}px Montserrat,sans-serif;fill:#e0bd55">ADDIMAX</text>
  <rect x="18" y="364" width="${Wd-36}" height="436" fill="#16130e"/>
- ${cols(i => `<circle cx="${X(i)+84}" cy="400" r="20" fill="#3a352c"/>`)}
+ ${cols(i => onBrass(i) ? `<rect x="${X(i)-1}" y="372" width="${CW+1}" height="414" fill="url(#plate)"/>` : '')}
+ ${cols(i => `<circle cx="${X(i)+84}" cy="400" r="20.5" fill="url(#ring)"/>`)}
  <rect x="22" y="814" width="${Wd-44}" height="306" fill="url(#gl)" stroke="#b38b2a" stroke-width="5"/>
  <rect x="${cx-70}" y="850" width="140" height="110" rx="16" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
  <path d="M${cx-12} 868h24v28h28v24h-28v28h-24v-28h-28v-24h28z" fill="#e0bd55"/>
  <rect x="${cx-Math.min(210, lw/2)}" y="1000" width="${Math.min(420, lw)}" height="80" rx="40" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
  <text x="${cx}" y="1054" text-anchor="middle" style="font:700 ${Math.min(52, lw/8)}px Montserrat,sans-serif;fill:#e0bd55">ADDITION</text>
-</g>
-<g pointer-events="none">${cols(i => face(i, place(i)))}</g>
+</g></g>
+<g pointer-events="none">${cols(i => face(i, place(i), onBrass(i)))}</g>
 <g id="hl" pointer-events="none"></g>
 <g id="sty" opacity="0" pointer-events="none">${STY}</g>`;
   view(); setOp(); render(); update(); $('log').innerHTML = '';
@@ -257,23 +277,33 @@ $('zero').addEventListener('click', async () => {
 // ---------- figures under the machine ----------
 // A small window on the same drawing: vals are slider values from left to right.
 let mk = 0;
+function stripLine(i, d) {
+  const x = X(i); let nl = '', nr = '', tx = '';
+  for (let u = 0; u <= 19; u++) nl += notchL(x, yP(u));
+  for (let u = 10; u <= 19; u++) nr += notchR(x, yP(u));
+  for (let k = 0; k <= 9; k++) tx += `<text x="${x+84}" y="${yP(12+k)+8}" class="ld">${k}</text>`;
+  return `<g transform="translate(0 ${d * P})" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="${x+34}" y="${yP(23.6)}" width="90" height="${24.2*P}" rx="4" style="fill:var(--mat)"/>
+<rect x="${x+35}" y="${yP(19)-15}" width="33" height="${10*P}" fill="${RED}" stroke="none"/><path d="M${x+68} ${yP(19)-15}V${yP(0)+15}" stroke-width="1"/>
+<path d="${nl}${nr}" style="fill:var(--mat)"/>${tx}<circle cx="${x+84}" cy="${yP(22)}" r="8" fill="${RED}" stroke="none"/></g>`;
+}
+// Figures are fine line drawings of the same geometry: the part seen through a slot or window is drawn at full
+// strength, the rest of the slider faintly, as if the cover were tracing paper.
 function mini(vals, labs, extra = '') {
-  const n = vals.length, id = 'mk' + (++mk), idx = vals.map((_, i) => i);
-  return `<svg viewBox="${X(0) - 8} 372 ${n * CW + 46} 436" aria-hidden="true"><defs><mask id="${id}"><rect x="0" y="0" width="${Wd}" height="${H}" fill="#fff"/>${idx.map(holes).join('')}</mask></defs>
-<rect x="${X(0) - 8}" y="372" width="${n * CW + 46}" height="436" fill="#231d16"/>
-${idx.map(i => strip(i, `transform="translate(0 ${vals[i] * P})"`)).join('')}
-<rect x="${X(0) - 8}" y="372" width="${n * CW + 46}" height="436" fill="#16130e" opacity=".55" mask="url(#${id})"/>
-${idx.map(i => face(i, labs[i])).join('')}${extra}</svg>`;
+  const n = vals.length, id = 'mk' + (++mk), idx = vals.map((_, i) => i), sl = idx.map(i => stripLine(i, vals[i])).join('');
+  return `<svg viewBox="${X(0) - 8} 372 ${n * CW + 46} 436" aria-hidden="true"><defs><clipPath id="${id}">${idx.map(i => `<path d="${slotD(i)}"/><circle cx="${X(i)+84}" cy="400" r="15"/>`).join('')}</clipPath></defs>
+<g opacity=".3">${sl}</g><g clip-path="url(#${id})">${sl}</g>
+${idx.map(i => `<path d="${slotD(i)}" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="${X(i)+84}" cy="400" r="15" fill="none" stroke="currentColor" stroke-width="2.6"/>` +
+    Array.from({ length: 10 }, (_, k) => `<text x="${X(i)+30}" y="${yP(k)+6.5}" class="ll">${k}</text>`).join('') + `<text x="${X(i)+52}" y="798" class="lp">${labs[i]}</text>`).join('')}${extra}</svg>`;
 }
 const pen = (x, y) => `<g transform="translate(${x} ${y})">${STY}</g>`;
 const arr = d => `<path d="${d}" fill="none" stroke="#ff9a3c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>`;
 const figure = (svg, b, cap) => `<figure>${svg}<figcaption><b>${b}</b>${cap}</figcaption></figure>`;
 function figs() {
   const x = X(0), lead = (y, x1, t, end) => `<path d="M${x1} ${y}H${end ? x + 20 : x + 138}" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${end ? x + 14 : x + 144}" y="${y + 6}" class="fl" ${end ? 'text-anchor="end"' : ''}>${t}</text>`;
-  $('figA').innerHTML = `<figure><svg viewBox="${x - 150} 36 520 760" role="img" aria-label="一條滑條：左緣白齒與紅齒，中間數字與紅點，右緣進位孔">${strip(0, '')}
+  $('figA').innerHTML = `<figure><svg viewBox="${x - 150} 36 520 760" role="img" aria-label="一條滑條：左緣白齒與紅齒，中間數字與紅點，右緣進位孔">${stripLine(0, 0)}
 ${lead(yP(4.5), x + 40, '白齒 0–9', 1)}${lead(yP(14.5), x + 40, '紅齒 10–19', 1)}
 ${lead(yP(22), x + 94, '紅點：滿 10')}${lead(yP(17), x + 94, '')}<text x="${x + 144}" y="${yP(17) - 4}" class="fl">數字 0–9</text><text x="${x + 144}" y="${yP(17) + 20}" class="fl">從小窗看出去</text>
-${lead(yP(12.5), x + 122, '')}<text x="${x + 144}" y="${yP(12.5) - 4}" class="fl">進位孔</text><text x="${x + 144}" y="${yP(12.5) + 20}" class="fl">給右邊的彎鉤勾</text>
+${lead(yP(12.5), x + 126, '')}<text x="${x + 144}" y="${yP(12.5) - 4}" class="fl">進位孔</text><text x="${x + 144}" y="${yP(12.5) + 20}" class="fl">給右邊的彎鉤勾</text>
 </svg>
 <figcaption>齒在左緣、數字在中間、進位孔在右緣。整片往下移一格，三樣東西都跟著下移一格。</figcaption></figure>`;
   $('figB').innerHTML = [[0, '全部是白齒', '每個數都可以直接往下拉。'], [5, '5 到 9 變紅', '剩 4 格，加 5 以上會超過 9。'], [9, '1 到 9 全紅', '已經到底，加什麼都要進位。']]
