@@ -98,6 +98,13 @@ projects/slide-adder/    work page: 不插電十進位計算機（滑條加法�
                        machine (one slider, how red appears, the three steps of a carry) drawn by the same code
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
 images/                other images
+projects/liuyao/        work page: 六爻卦盤 Liuyao Board (Work 025), six-line (najia) divination as a checkable rule system.
+                       core.js is the engine (no DOM, also runs in Node): casting by three numbers, coins or hand, najia, eight
+                       palaces, self/other lines, six relations, six animals, hidden lines, empty pair; month from the sun's
+                       longitude, day changes at 23:00 (checked against lunar-python on 26,000 instants). Reading rules follow
+                       the chapters of 增刪卜易 and each result carries its chapter name; the summary score is the page's own.
+                       index.html is the page: board with step replay, per-line reading, manual choice of 用神, a cast log
+                       kept in the viewer's browser (JSON export/import), share links as #g-<six lines>-<time>-<category>
 ```
 
 ```

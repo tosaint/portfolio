@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六爻卦盤 · Liuyao Board</title>
+<meta name="description" content="六爻卦盤：把納甲筮法（文王卦）的排盤與判讀寫成可以逐條檢查的規則。數字、搖錢或手動起卦，排出納甲、世應、六親、六獸、伏神與旬空，再依《增刪卜易》各章通則列出用神的生剋沖合，每條標出章名。A six-line (najia) divination board whose reading rules can be checked one by one against the 1690 manual Zengshan Buyi.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout: same paper, ink and line as the other works. The board is a ruled table like a page from a woodblock manual;
+   red is kept for moving lines only, and the four relations (生 剋 沖 合) each get one quiet colour. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5;
+  --red: #b5382a; --sheng: #3f6b52; --he: #3e5f8a; --ke: #8a6a1e;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --red: #ff7a66; --sheng: #7fc39c; --he: #8fb0e0; --ke: #d4ad55; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --red: #ff7a66; --sheng: #7fc39c; --he: #8fb0e0; --ke: #d4ad55; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+a { color: inherit; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, tr:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+h2 { margin: 0 0 14px; font: 500 20px/1.4 var(--serif); letter-spacing: .1em; }
+.small { font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+.btn { background: none; border: 1px solid var(--ink-2); padding: 7px 14px; font-size: 14px; }
+.btn.main { background: var(--ink); color: var(--paper); border-color: var(--ink); padding: 10px 26px; letter-spacing: .2em; }
+.btn:disabled { opacity: .4; cursor: default; }
+section.block { padding-block: clamp(22px, 3vw, 36px); border-top: 1px solid var(--rule); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="../../">← tosaint</a>
+  <span>Work 025 · 2026</span>
+</div></header>
+
+<style>
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 24px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; text-wrap: balance; }
+.en { margin: 4px 0 0; font: 300 clamp(16px, 1.7vw, 20px)/1.3 var(--serif); color: var(--ink-2); }
+.lede { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.85; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; gap: 10px; padding-block: 18px 12px; } }
+</style>
+<main>
+<section class="wrap head">
+  <div>
+    <p class="eyebrow">Work 025 · Six-line board · 2026</p>
+    <h1>六爻卦盤</h1>
+    <p class="en">納甲筮法的排盤與判讀 · Liuyao Board</p>
+  </div>
+  <p class="lede">六爻的斷語常被說得很玄，其實背後是一套寫在書裡的規則。這一頁把排盤和判讀都寫成程式：起一卦，它排出卦盤，再照《增刪卜易》的章法一條一條列出理由，每條後面標著章名，可以回原書對。它不替人決定事情，只讓「這句斷語從哪裡來」看得見。</p>
+</section>
+
+<style>
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px clamp(20px, 4vw, 56px); align-items: start; }
+@media (max-width: 900px) { .lab { grid-template-columns: 1fr; } }
+.form { display: grid; gap: 14px; }
+.form label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.form input, .form select, textarea { background: var(--mat); border: 1px solid var(--rule); padding: 8px 10px; width: 100%; border-radius: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.withbtn { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+@media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
+.tabs { display: flex; border: 1px solid var(--ink-2); }
+.tabs button { flex: 1; background: none; border: 0; padding: 8px 6px; color: var(--ink-2); font-size: 14px; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.nums input { text-align: center; font: 400 20px var(--mono); font-variant-numeric: tabular-nums; }
+.editor { display: grid; gap: 5px; }
+.erow { display: grid; grid-template-columns: 2.6em repeat(4, 1fr); gap: 4px; align-items: center; }
+.erow span { font-size: 12px; color: var(--ink-3); }
+.erow.next span { color: var(--red); }
+.erow button { background: var(--mat); border: 1px solid var(--rule); padding: 6px 2px; font-size: 13px; }
+.erow button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.erow button.mv[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+</style>
+<section class="wrap block lab" style="border-top:0;padding-top:8px">
+  <div>
+    <h2>起卦</h2>
+    <form class="form" id="f">
+      <label>問的事<input id="q" type="text" maxlength="40" placeholder="一事一問，例如：這份新工作適合我嗎"></label>
+      <div class="row2">
+        <label>問事類別（決定用神）<select id="cat"></select></label>
+        <label>起卦時間<span class="withbtn"><input id="dt" type="datetime-local"><button type="button" class="btn" id="now">現在</button></span></label>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabNum" aria-selected="true">數字起卦</button>
+        <button type="button" role="tab" id="tabCoin" aria-selected="false">搖錢・手動</button>
+      </div>
+      <div id="paneNum">
+        <div class="nums">
+          <label><span id="lb1">第一數（下卦）</span><input id="n1" type="number" min="1" inputmode="numeric" value="1"></label>
+          <label><span id="lb2">第二數（上卦）</span><input id="n2" type="number" min="1" inputmode="numeric" value="3"></label>
+          <label>第三數（動爻）<input id="n3" type="number" min="1" inputmode="numeric" value="4"></label>
+        </div>
+        <label style="margin-top:10px">上下卦順序<select id="order"><option value="lo">第一數下卦、第二數上卦（本頁預設）</option><option value="up">第一數上卦、第二數下卦（梅花易數常見）</option></select></label>
+        <p class="small" style="margin:8px 0 0">心裡想著問題，隨意給三個正整數。前兩數除以 8 取餘配先天八卦（1乾 2兌 3離 4震 5巽 6坎 7艮 8坤），第三數除以 6 取餘定動爻。</p>
+      </div>
+      <div id="paneCoin" hidden>
+        <div class="editor" id="editor"></div>
+        <div class="acts" style="margin-top:10px">
+          <button type="button" class="btn" id="toss">搖一爻</button>
+          <button type="button" class="btn" id="tossAll">六爻一次搖完</button>
+          <button type="button" class="btn" id="tossReset">重來</button>
+        </div>
+        <p class="small" id="tossMsg" style="margin:8px 0 0" aria-live="polite">三枚銅錢搖六次，由初爻往上；也可以直接點選每一爻。老陽、老陰是動爻。</p>
+      </div>
+      <div class="acts"><button class="btn main" type="submit">起卦</button><span class="small" id="formMsg"></span></div>
+    </form>
+  </div>
+
+<style>
+.pair { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.hx { display: grid; gap: 6px; justify-items: center; }
+.hx b { font: 500 20px var(--serif); letter-spacing: .08em; }
+.gly { display: grid; gap: 5px; width: 78px; }
+.gly i { display: flex; gap: 10px; height: 8px; }
+.gly i::before, .gly i::after { content: ""; flex: 1; background: var(--ink); }
+.gly i.y::after { display: none; }
+.gly i.m::before, .gly i.m::after { background: var(--red); }
+.arrow { font-size: 20px; color: var(--ink-3); }
+.meta { margin: 12px 0 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--ink-2); }
+.meta b { font: 500 15px var(--serif); color: var(--ink); }
+.tblwrap { overflow-x: auto; }
+table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 17px var(--serif); text-align: center; }
+.pan th { font: 400 11px/1.3 var(--mono); letter-spacing: .08em; color: var(--ink-3); padding: 6px 2px; border-bottom: 1px solid var(--ink); border-top: 1px solid var(--ink); }
+.pan td { padding: 8px 2px; border-bottom: 1px dashed var(--rule); white-space: nowrap; }
+.pan tr.mid td { border-bottom: 1px solid var(--ink-3); }
+.pan tbody tr { cursor: pointer; }
+.pan tbody tr.sel td { background: var(--mat); }
+.pan tr.key td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.pan small { font: 400 11px var(--sans); color: var(--ink-3); margin-left: 1px; }
+.bar { display: inline-flex; gap: 8px; width: 52px; height: 8px; vertical-align: middle; }
+.bar::before, .bar::after { content: ""; flex: 1; background: var(--ink); }
+.bar.y::after { display: none; }
+.bar.m::before, .bar.m::after { background: var(--red); }
+.mk { color: var(--red); font: 500 13px var(--sans); margin-left: 4px; display: inline-block; width: 1em; }
+.sy { display: inline-block; border: 1px solid var(--ink); padding: 0 4px; font-size: 14px; line-height: 1.5; }
+.sy.ying { border-style: dashed; }
+.void { font: 400 10px var(--sans); border: 1px solid var(--he); color: var(--he); border-radius: 50%; padding: 0 3px; vertical-align: super; }
+.chg { color: var(--red); }
+.role { display: block; font: 400 10.5px var(--sans); color: var(--ink-3); }
+.hid { visibility: hidden; }
+.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 0; margin-top: 14px; border: 1px solid var(--rule); }
+.side div { padding: 6px 8px; text-align: center; border-right: 1px solid var(--rule); }
+.side span { display: block; font: 400 10.5px var(--mono); letter-spacing: .08em; color: var(--ink-3); }
+.side b { font: 500 16px var(--serif); }
+.replay { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+#stepMsg { font-size: 13px; color: var(--ink-2); flex: 1; min-width: 200px; }
+#copyBox { margin-top: 10px; font: 12px/1.5 var(--mono); }
+#lineBox { margin-top: 14px; border: 1px solid var(--rule); background: var(--mat); padding: 12px 14px; }
+#lineBox h3 { margin: 0 0 8px; font: 500 15px var(--serif); }
+.warn { margin: 10px 0 0; font-size: 13px; color: var(--ke); }
+</style>
+  <div>
+    <h2 id="qTitle">卦盤</h2>
+    <div class="pair" id="pair"></div>
+    <div class="meta" id="meta"></div>
+    <div class="tblwrap"><table class="pan" id="pan"></table></div>
+    <div class="side" id="side"></div>
+    <p class="warn" id="warn" hidden>起卦時間離節氣交接不到一個多小時，月建可能差一個月，請對照萬年曆。</p>
+    <div class="replay">
+      <button type="button" class="btn" id="replay">重播排卦</button>
+      <button type="button" class="btn" id="prev" aria-label="上一步">‹</button>
+      <button type="button" class="btn" id="next" aria-label="下一步">›</button>
+      <button type="button" class="btn" id="copy">複製文字卦盤</button>
+      <button type="button" class="btn" id="link">複製連結</button>
+      <span id="stepMsg" aria-live="polite">點卦盤上任一爻，看那一爻單獨的判讀。</span>
+    </div>
+    <textarea id="copyBox" rows="11" readonly hidden aria-label="文字卦盤"></textarea>
+    <div id="lineBox" hidden></div>
+  </div>
+</section>
+
+<style>
+.read { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px clamp(20px, 4vw, 56px); align-items: start; }
+@media (max-width: 900px) { .read { grid-template-columns: 1fr; } }
+.verdict { border: 1px solid var(--rule); border-left: 4px solid var(--ink-3); padding: 12px 14px; background: var(--mat); }
+.verdict.good { border-left-color: var(--sheng); } .verdict.bad { border-left-color: var(--red); } .verdict.mix { border-left-color: var(--ke); }
+.verdict b { font: 500 22px var(--serif); letter-spacing: .08em; display: block; }
+.verdict p { margin: 6px 0 0; font-size: 15px; }
+.tri { display: grid; grid-template-columns: 2.6em 1fr; gap: 8px; margin-top: 8px; font-size: 14px; border-left: 3px solid var(--ink-3); padding-left: 10px; line-height: 1.7; }
+.tri.good { border-color: var(--sheng); } .tri.bad { border-color: var(--red); } .tri.mix { border-color: var(--ke); }
+.pickrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.pickrow label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.pickrow select { background: var(--mat); border: 1px solid var(--rule); padding: 7px 8px; border-radius: 0; }
+.blk { padding: 14px 0; border-top: 1px solid var(--rule); }
+.blk:first-child { border-top: 0; padding-top: 0; }
+.blk h3 { margin: 0 0 8px; font: 500 16px var(--serif); }
+.blk h3 i { font: 400 11px var(--mono); font-style: normal; color: var(--ink-3); margin-right: 10px; letter-spacing: .1em; }
+.blk h3 small { font: 400 13px var(--sans); color: var(--ink-3); margin-left: 8px; }
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.items li { display: grid; grid-template-columns: 1.9em 1fr; gap: 8px; align-items: start; font-size: 15px; line-height: 1.7; }
+.chip { font: 500 13px/1.75 var(--serif); text-align: center; width: 1.75em; height: 1.75em; border: 1px solid var(--ink-3); color: var(--ink-2); border-radius: 50%; }
+.chip.k生, .chip.k旺 { border-color: var(--sheng); color: var(--sheng); } .chip.k合 { border-color: var(--he); color: var(--he); }
+.chip.k沖 { border-color: var(--red); color: var(--red); } .chip.k剋, .chip.k空, .chip.k墓 { border-color: var(--ke); color: var(--ke); }
+.note { margin: 6px 0 0; font-size: 15px; }
+cite { display: block; font: 400 11px var(--mono); font-style: normal; color: var(--ink-3); letter-spacing: .04em; }
+</style>
+<section class="wrap block read">
+  <div>
+    <h2>解卦</h2>
+    <div id="verdict"></div>
+    <div class="pickrow">
+      <label>用神<select id="yong"></select></label>
+      <label id="candWrap" hidden>用神兩現，取哪一爻<select id="cand"></select></label>
+    </div>
+    <p class="small" style="margin-top:12px">上面的「綜合傾向」是程式把各條理由加總後的排序，權重是這一頁自己定的，古書沒有這種算分法。真正該看的是右邊每一條理由成不成立。</p>
+  </div>
+  <div id="read"></div>
+</section>
+
+<style>
+.logrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-top: 1px dashed var(--rule); }
+.logrow b { font: 500 15px var(--serif); }
+.logrow textarea { grid-column: 1 / -1; min-height: 2.6em; font-size: 14px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 40px; }
+dl.gloss { margin: 0; display: grid; grid-template-columns: 6.6em 1fr; gap: 6px 12px; font-size: 14px; line-height: 1.7; }
+dl.gloss dt { font: 500 15px var(--serif); } dl.gloss dd { margin: 0; color: var(--ink-2); }
+.src li { margin-bottom: 6px; }
+</style>
+<section class="wrap block">
+  <h2>卦例紀錄</h2>
+  <p class="small" style="max-width:62ch">每次起卦會記在這台裝置的瀏覽器裡，不會上傳。事情有結果後回來補一句，日子久了就是自己的卦例本，可以回頭看哪些規則對得上、哪些對不上。</p>
+  <div class="acts" style="margin:10px 0 4px">
+    <button type="button" class="btn" id="exp">匯出 JSON</button>
+    <label class="btn" style="cursor:pointer">匯入<input id="imp" type="file" accept="application/json" hidden></label>
+    <span class="small" id="logMsg"></span>
+  </div>
+  <div id="log"></div>
+</section>
+
+<section class="wrap block">
+  <h2>名詞</h2>
+  <div class="cols">
+    <dl class="gloss">
+      <dt>世・應</dt><dd>世爻是問卦的人自己，應爻是對方或所面對的環境。</dd>
+      <dt>用神</dt><dd>代表所問之事的那一爻，例如問工作看官鬼、問錢看妻財。</dd>
+      <dt>元神・忌神</dt><dd>生用神的是元神，剋用神的是忌神。</dd>
+      <dt>月建・日辰</dt><dd>起卦當月、當日的地支，是衡量每一爻旺衰的尺。</dd>
+      <dt>動爻・變爻</dt><dd>老陽（○）、老陰（✕）會變，變出來的爻只回頭作用在原來那一爻。</dd>
+    </dl>
+    <dl class="gloss">
+      <dt>月破</dt><dd>被月建沖的爻，當月無力，出月或填實、逢合後才可用。</dd>
+      <dt>旬空</dt><dd>日柱所在一旬裡輪空的兩個地支；旺相或發動的不算真空。</dd>
+      <dt>暗動</dt><dd>旺相的靜爻被日辰沖，表面不動、實際已動。</dd>
+      <dt>伏神</dt><dd>本卦缺的六親，藏在本宮首卦同一爻位之下。</dd>
+      <dt>入墓</dt><dd>五行各有墓庫（木未、火戌、金丑、水土辰），入墓則被收住，待沖開。</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2>依據與限制</h2>
+  <div class="cols small">
+    <ul class="src" style="margin:0;padding-left:1.2em">
+      <li>裝卦：京房納甲、八宮世應、六親、六獸（依日干）、伏神（本宮首卦）。六十四卦逐一檢查過宮位與卦名。</li>
+      <li>干支：日柱由儒略日推算，23:00 換日；月建以太陽黃經定節氣。與開源曆法庫 lunar-python 比對 26,000 個時刻，日柱、時柱全部相同；年柱、月柱只在交節前後一個多小時內有出入，這種時刻頁面會提醒。</li>
+      <li>起卦：數字起卦是梅花易數一系的報數法，《增刪卜易》用的是三錢搖卦，所以兩種都放。</li>
+      <li>判讀：野鶴老人《增刪卜易》（李文輝編，1690 年序）。章名依通行本目錄：用神章、用神元神忌神仇神章、月將章、日辰章、動變生剋沖合章、六合章、三合章、六沖章、暗動章、動散章、反伏章、旬空章、生旺墓絕章、月破章、飛伏神章、進神退神章、兩現章、歸魂遊魂章。</li>
+    </ul>
+    <ul class="src" style="margin:0;padding-left:1.2em">
+      <li>已寫入的規則：旺相休囚、月破、日破、暗動、動散（旺相不散）、旬空真假、回頭生剋、進退神、伏吟反吟、六合與合絆、合中帶剋、三合局、入墓與化墓、飛伏、元神忌神同動時的連續相生，以及動爻自身無力時作用打折。</li>
+      <li>沒有寫的：三刑六害、神煞、卦身、獨發獨靜、隨鬼入墓的細例、各門類的專章斷法。三合局只判「至少兩個動爻在局中」的情形。</li>
+      <li>用神兩現時程式先取發動、不空不破、旺相的一爻；古人取捨不一，所以可以手動切換比較。</li>
+      <li>全部運算在瀏覽器內由固定規則完成，沒有使用 AI，同一卦永遠得到同樣的結果。</li>
+      <li>這是一套傳統規則的整理，不是預測的保證。健康、財務、法律上的事，請以專業意見與實際條件為準。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<script src="core.js"></script>
+<script>
+const { BR, EL, BR_EL, TN, POS, CATS, bz } = Liuyao;
+const $ = (id) => document.getElementById(id);
+const VN = { 7: "少陽", 8: "少陰", 9: "老陽", 6: "老陰" };
+const p2 = (n) => String(n).padStart(2, "0");
+const stamp = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}`;
+const unstamp = (s) => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12));
+const fmt = (d) => `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const fmtLocal = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const state = { vals: [7, 7, 7, 9, 8, 7], date: new Date(2026, 10, 30, 22, 37), q: "這份新工作適合我嗎", cat: "career", nums: [1, 3, 4], sample: true, main: "", pos: 0 };
+const edit = { vals: [7, 7, 7, 9, 8, 7], at: 0 };
+let chart, step = 8, timer = null, mode = "num", dtDirty = false, selLine = 0;
+
+/* 起卦表單 */
+Object.entries(CATS).forEach(([k, v]) => { const o = document.createElement("option"); o.value = k; o.textContent = v.label; $("cat").append(o); });
+function drawEditor() {
+  $("editor").innerHTML = [5, 4, 3, 2, 1, 0].map((i) => `<div class="erow ${i === edit.at ? "next" : ""}"><span>${POS[i]}爻</span>${[7, 8, 9, 6].map((v) =>
+    `<button type="button" class="${v === 9 || v === 6 ? "mv" : ""}" data-i="${i}" data-v="${v}" aria-pressed="${edit.vals[i] === v}">${VN[v]}${v === 9 ? " ○" : v === 6 ? " ✕" : ""}</button>`).join("")}</div>`).join("");
+  $("toss").disabled = edit.at > 5;
+  $("toss").textContent = edit.at > 5 ? "六爻已搖完" : `搖${POS[edit.at]}爻`;
+}
+$("editor").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; edit.vals[+b.dataset.i] = +b.dataset.v; drawEditor(); });
+function tossOne() { const coins = [0, 0, 0].map(() => (Math.random() < 0.5 ? 3 : 2)), sum = coins[0] + coins[1] + coins[2]; return { sum, face: coins.map((c) => (c === 3 ? "背" : "字")).join(" ") }; }
+$("toss").onclick = () => { if (edit.at > 5) return; const t = tossOne(); edit.vals[edit.at] = t.sum; $("tossMsg").textContent = `${POS[edit.at]}爻：${t.face} → ${VN[t.sum]}${edit.at === 5 ? "。六爻搖完，按「起卦」排盤。" : ""}`; edit.at++; drawEditor(); };
+$("tossAll").onclick = () => { edit.vals = [0, 0, 0, 0, 0, 0].map(() => tossOne().sum); edit.at = 6; $("tossMsg").textContent = "六爻搖完，按「起卦」排盤。"; drawEditor(); };
+$("tossReset").onclick = () => { edit.at = 0; $("tossMsg").textContent = "從初爻重新搖起。"; drawEditor(); };
+function setTab(m) { mode = m; $("tabNum").setAttribute("aria-selected", m === "num"); $("tabCoin").setAttribute("aria-selected", m === "coin"); $("paneNum").hidden = m !== "num"; $("paneCoin").hidden = m !== "coin"; }
+$("tabNum").onclick = () => setTab("num"); $("tabCoin").onclick = () => setTab("coin");
+$("order").onchange = () => { const up = $("order").value === "up"; $("lb1").textContent = up ? "第一數（上卦）" : "第一數（下卦）"; $("lb2").textContent = up ? "第二數（下卦）" : "第二數（上卦）"; };
+$("dt").addEventListener("input", () => { dtDirty = true; });
+$("now").onclick = () => { dtDirty = false; $("dt").value = fmtLocal(new Date()); };
+
+$("f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (mode === "num") {
+    const n = ["n1", "n2", "n3"].map((id) => Math.max(1, Math.floor(+$(id).value) || 1));
+    state.vals = Liuyao.valsFromNumbers(n, $("order").value === "up"); state.nums = n;
+  } else { state.vals = edit.vals.slice(); state.nums = null; }
+  if (!dtDirty) $("dt").value = fmtLocal(new Date());
+  const d = new Date($("dt").value); state.date = isNaN(d) ? new Date() : d;
+  state.q = $("q").value.trim(); state.cat = $("cat").value; state.sample = false; state.main = ""; state.pos = 0; selLine = 0;
+  render(); saveLog(); setHash();
+  $("qTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("cat").addEventListener("change", () => { state.cat = $("cat").value; state.main = ""; state.pos = 0; if (chart) { render(); if (!state.sample) setHash(); } });
+$("yong").addEventListener("change", () => { state.main = $("yong").value; state.pos = 0; render(); });
+$("cand").addEventListener("change", () => { state.pos = +$("cand").value; render(); });
+
+/* 畫面 */
+const gly = (bits, mv) => `<div class="gly">${[5, 4, 3, 2, 1, 0].map((i) => `<i class="${bits[i] ? "y" : ""} ${mv[i] ? "m" : ""}"></i>`).join("")}</div>`;
+const li = (i) => `<li><span class="chip k${i.k}">${i.k}</span><span>${i.txt}${i.src ? `<cite>《增刪卜易》${i.src}</cite>` : ""}</span></li>`;
+const none = '<li><span class="chip">平</span><span>日月與動爻對它沒有明顯作用</span></li>';
+function render() {
+  const c = chart = Liuyao.buildChart(state.vals, state.date), a = Liuyao.analyze(c, state.cat, { main: state.main || undefined, pos: state.pos || undefined }), gz = c.gz, mvs = c.lines.filter((l) => l.moving), mvb = c.lines.map((l) => l.moving);
+  $("qTitle").textContent = (state.sample ? "範例：" : "") + (state.q ? `問「${state.q}」` : "卦盤");
+  $("pair").innerHTML = `<div class="hx">${gly(c.bits, mvb)}<span class="small">本卦</span><b>${c.h.name}</b></div>` +
+    (c.ch ? `<span class="arrow" aria-hidden="true">→</span><div class="hx">${gly(c.cb, mvb)}<span class="small">變卦</span><b>${c.ch.name}</b></div>` : "");
+  $("meta").innerHTML = `<span>${fmt(state.date)}</span><span><b>${gz.year}</b>年 <b>${gz.month}</b>月 <b>${gz.day}</b>日 <b>${gz.hour}</b>時</span><span>${TN[c.h.pal.p]}宮${c.h.pal.type}卦</span><span>${mvs.length ? "動在" + mvs.map((l) => POS[l.pos - 1]).join("、") + "爻" : "無動爻"}</span>${state.nums ? `<span>占數 ${state.nums.join("・")}</span>` : ""}`;
+  const roleOf = (l) => { const r = []; if (l.shi) r.push("自己"); if (l === a.U && !a.uFu && !l.shi) r.push(a.cat.roles[a.main] && a.main === a.cat.main ? a.cat.roles[a.main] : "用神"); else if (a.cat.roles[l.rel] && !l.shi) r.push(a.cat.roles[l.rel]); if (l.ying && a.cat.roles["應"]) r.push(a.cat.roles["應"]); return r.join("・"); };
+  $("pan").innerHTML = `<thead><tr><th data-s="7">六獸</th><th data-s="6">六親</th><th data-s="5">世應</th><th data-s="1">本卦</th><th data-s="2">納支</th><th data-s="3">變爻</th><th data-s="8">伏神</th></tr></thead><tbody>` +
+    [5, 4, 3, 2, 1, 0].map((i) => { const l = c.lines[i], key = l === a.U || l.shi;
+      return `<tr tabindex="0" data-pos="${l.pos}" class="${i === 3 ? "mid" : ""} ${key ? "key" : ""} ${selLine === l.pos ? "sel" : ""}"><td data-s="7">${l.beast[0]}</td><td data-s="6">${l.rel[0]}<span class="role">${roleOf(l) || "&nbsp;"}</span></td>
+      <td data-s="5">${l.shi ? '<span class="sy">世</span>' : l.ying ? '<span class="sy ying">應</span>' : ""}</td>
+      <td data-s="1"><span class="bar ${l.yang ? "y" : ""} ${l.moving ? "m" : ""}"></span><span class="mk">${l.moving ? (l.yang ? "○" : "✕") : ""}</span></td>
+      <td data-s="2">${BR[l.br]}<small>${EL[BR_EL[l.br]]}</small>${l.void ? '<span class="void">空</span>' : ""}</td>
+      <td data-s="3" class="chg">${l.chg ? `${l.chg.rel[0]}${BR[l.chg.br]}<small>${EL[BR_EL[l.chg.br]]}</small>` : ""}</td>
+      <td data-s="8">${l.fu ? `${l.fu.rel[0]}${BR[l.fu.br]}<small>${EL[BR_EL[l.fu.br]]}</small>` : ""}</td></tr>`; }).join("") + "</tbody>";
+  $("side").innerHTML = [["日辰", gz.day], ["月建", gz.month], ["年", gz.year], ["時", gz.hour], ["旬空", BR[gz.void[0]] + BR[gz.void[1]]], ["宮位", TN[c.h.pal.p] + EL[c.pe]]].map((x) => `<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  $("warn").hidden = !gz.nearTerm;
+  // 解卦
+  const tri = [["助力", "good", a.tri.help], ["壓力", "bad", a.tri.press], ["留意", "mix", a.tri.watch]].filter((x) => x[2].length).map((x) => `<div class="tri ${x[1]}"><b>${x[0]}</b><span>${x[2].join("；")}</span></div>`).join("");
+  $("verdict").innerHTML = `<div class="verdict ${a.verdict.tone}"><span class="small">${a.cat.label}・綜合傾向（程式排序）</span><b>${a.verdict.label}</b><p>${a.verdict.text}</p></div>${tri}`;
+  $("yong").innerHTML = `<option value="">依類別：${a.cat.main === "世" ? "世爻" : a.cat.main === "應" ? "應爻" : a.cat.main}</option>` + ["世", "應", "兄弟", "子孫", "妻財", "官鬼", "父母"].map((m) => `<option value="${m}">${m === "世" || m === "應" ? m + "爻" : m}</option>`).join("");
+  $("yong").value = state.main;
+  $("candWrap").hidden = a.pick.cands.length < 2;
+  $("cand").innerHTML = a.pick.cands.map((x) => `<option value="${x.pos}">${x.txt}</option>`).join(""); $("cand").value = a.pick.chosen;
+  const NUM = "一二三四五六七"; let sn = 0; const sh = (t, s) => `<div class="blk"><h3><i>${NUM[sn++]}</i>${t}<small>${s}</small></h3>`;
+  const pn = (n) => (Array.isArray(n) ? `<p class="note">${n[0]}${n[1] ? `<cite>《增刪卜易》${n[1]}</cite>` : ""}</p>` : `<p class="note">${n}</p>`);
+  $("read").innerHTML =
+    sh("定用神", "抓主角") + `<p class="note">${a.pick.why}<cite>《增刪卜易》用神章${a.pick.cands.length > 1 ? "、兩現章" : ""}</cite></p><p class="note">元神（生用神的爻）：${a.pick.yuan}。忌神（剋用神的爻）：${a.pick.ji}。<cite>《增刪卜易》用神元神忌神仇神章</cite></p></div>` +
+    a.blocks.map((b) => sh(b.title, b.where) + `<ul class="items">${b.e.items.map(li).join("") || none}</ul></div>`).join("") +
+    sh("世應與卦體", "看彼此關係") + (a.rel ? `<ul class="items">${li(a.rel)}</ul>` : "") + (a.notes.map(pn).join("") || (a.rel ? "" : pn("世應之間沒有明顯的生剋沖合。"))) + "</div>" +
+    sh("應期", "什麼時候") + a.timing.map(pn).join("") + "<cite>《增刪卜易》各門類應期總注章</cite></div>" +
+    sh("取象參考", "人、地") + a.image.map(pn).join("") + "<cite>六獸、方位類象，僅供聯想</cite></div>";
+  $("copyBox").hidden = true; showStep(8, selLine ? "" : "點卦盤上任一爻，看那一爻單獨的判讀。"); drawLine();
+}
+function drawLine() {
+  const box = $("lineBox"); if (!selLine || !chart) { box.hidden = true; return; }
+  const l = chart.lines[selLine - 1], e = Liuyao.evalLine(chart, l);
+  box.hidden = false;
+  box.innerHTML = `<h3>${POS[l.pos - 1]}爻　${l.rel}　${l.gan}${bz(l.br)}　${l.beast}${l.shi ? "　世" : l.ying ? "　應" : ""}${l.moving ? `　發動，化${l.chg.rel}${l.chg.gan}${bz(l.chg.br)}` : l.dark ? "　暗動" : "　靜"}</h3>` +
+    `<ul class="items">${e.items.map(li).join("") || none}</ul>` + (l.pow.length ? `<p class="note">這一爻雖動，但${l.pow.join("、")}，去生剋別爻的力量有限。</p>` : "") +
+    (l.fu ? `<p class="note">爻下伏神：${l.fu.rel}${l.fu.gan}${bz(l.fu.br)}。</p>` : "");
+}
+$("pan").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-pos]"); if (!tr) return; selLine = selLine === +tr.dataset.pos ? 0 : +tr.dataset.pos; document.querySelectorAll("#pan tr[data-pos]").forEach((r) => r.classList.toggle("sel", +r.dataset.pos === selLine)); drawLine(); });
+$("pan").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { const tr = e.target.closest("tr[data-pos]"); if (tr) { e.preventDefault(); tr.click(); } } });
+
+/* 排卦重播 */
+const STEP_TXT = ["", "① 本卦：由下往上畫出六爻，○ 老陽、✕ 老陰是動爻。", "② 裝卦：依上下卦納入地支，內卦配下三爻、外卦配上三爻。", "③ 變卦：動爻陰陽互換，寫出變出的地支。", "④ 宮位：依八宮卦序找出本卦所屬的宮與五行。", "⑤ 世應：依卦在宮中的次序定世爻，隔兩位為應爻。", "⑥ 六親：以宮的五行為「我」，和各爻地支比生剋。", "⑦ 六獸：依日干起青龍、朱雀、勾陳、螣蛇、白虎、玄武。", "⑧ 伏神：本卦缺的六親，到本宮首卦同一爻位去找。"];
+function showStep(n, msg) { step = n; document.querySelectorAll("#pan [data-s]").forEach((el) => el.classList.toggle("hid", +el.dataset.s > n)); const s = $("side").children[5]; if (s) s.classList.toggle("hid", n < 4); if (msg != null) $("stepMsg").textContent = msg; }
+$("replay").onclick = () => { clearInterval(timer); let n = 1; showStep(1, STEP_TXT[1]); const slow = matchMedia("(prefers-reduced-motion:reduce)").matches ? 1 : 1700;
+  timer = setInterval(() => { n++; if (n > 8) { clearInterval(timer); showStep(8, "排盤完成。"); return; } showStep(n, STEP_TXT[n]); }, slow); };
+$("prev").onclick = () => { clearInterval(timer); const n = Math.max(1, step - 1); showStep(n, STEP_TXT[n]); };
+$("next").onclick = () => { clearInterval(timer); const n = Math.min(8, step + 1); showStep(n, STEP_TXT[n]); };
+
+/* 文字卦盤、連結 */
+function chartText() {
+  const c = chart, gz = c.gz, a = Liuyao.analyze(c, state.cat, { main: state.main || undefined, pos: state.pos || undefined });
+  return [`問：${state.q || "（未填）"}`, `${fmt(state.date)}　${gz.year}年 ${gz.month}月 ${gz.day}日 ${gz.hour}時　旬空${BR[gz.void[0]]}${BR[gz.void[1]]}`,
+    `${c.h.name}${c.ch ? " 之 " + c.ch.name : ""}（${TN[c.h.pal.p]}宮${c.h.pal.type}）`,
+    ...[5, 4, 3, 2, 1, 0].map((i) => { const l = c.lines[i]; return `${l.beast[0]} ${l.rel[0]} ${l.yang ? "▅▅▅▅▅" : "▅▅ ▅▅"} ${l.gan}${BR[l.br]}${EL[BR_EL[l.br]]}${l.shi ? " 世" : l.ying ? " 應" : "　 "}${l.moving ? (l.yang ? " ○→" : " ✕→") + l.chg.rel[0] + BR[l.chg.br] : ""}${l.void ? " 空" : ""}${l.fu ? " 伏" + l.fu.rel[0] + BR[l.fu.br] : ""}`; }),
+    `${a.uName}：${a.blocks[0].where}　元神：${a.pick.yuan}　忌神：${a.pick.ji}`, `程式綜合：${a.verdict.label}`].join("\n");
+}
+async function copyOut(t, ok) { const box = $("copyBox"); box.value = t; try { await navigator.clipboard.writeText(t); $("stepMsg").textContent = ok; } catch (err) { box.hidden = false; box.select(); $("stepMsg").textContent = "無法自動複製，請長按下方文字手動複製。"; } }
+$("copy").onclick = () => copyOut(chartText(), "已複製文字卦盤。");
+const hashOf = () => `g-${state.vals.join("")}-${stamp(state.date)}-${state.cat}`;
+function setHash() { try { history.replaceState(null, "", "#" + hashOf()); } catch (e) {} }
+$("link").onclick = () => copyOut(location.href.split("#")[0] + "#" + hashOf(), "已複製連結。連結只帶卦象、時間與類別，不含問的事。");
+function loadHash() {
+  const m = /^#g-([6-9]{6})-(\d{12})-([a-zA-Z]+)$/.exec(location.hash); if (!m) return false;
+  const d = unstamp(m[2]); if (isNaN(d)) return false;
+  Object.assign(state, { vals: m[1].split("").map(Number), date: d, cat: CATS[m[3]] ? m[3] : "general", q: "", nums: null, sample: false, main: "", pos: 0 });
+  return true;
+}
+window.addEventListener("hashchange", () => { if (loadHash()) { syncForm(); render(); } });
+
+/* 卦例紀錄（只存在這台裝置） */
+const KEY = "liuyao.log.v1";
+function readLog() { try { const a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function writeLog(a) { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 200))); return true; } catch (e) { return false; } }
+function saveLog() {
+  const a = readLog(); a.unshift({ id: Date.now().toString(36), q: state.q, vals: state.vals.join(""), t: stamp(state.date), cat: state.cat, nums: state.nums, note: "" });
+  if (!writeLog(a)) $("logMsg").textContent = "這個瀏覽器不允許儲存，紀錄不會保留。"; drawLog();
+}
+function drawLog() {
+  const a = readLog();
+  $("log").innerHTML = a.length ? a.map((r) => { let nm = ""; try { const c = Liuyao.buildChart(r.vals.split("").map(Number), unstamp(r.t)); nm = c.h.name + (c.ch ? " 之 " + c.ch.name : ""); } catch (e) {}
+    return `<div class="logrow" data-id="${esc(r.id)}"><div><b>${esc(r.q || "（未填問題）")}</b><div class="small">${nm}　${fmt(unstamp(r.t))}　${esc((CATS[r.cat] || CATS.general).label)}</div></div>
+    <div class="acts"><button type="button" class="btn" data-act="load">載入</button><button type="button" class="btn" data-act="del">刪除</button></div>
+    <textarea placeholder="事後結果、應驗日期…" aria-label="事後紀錄">${esc(r.note || "")}</textarea></div>`; }).join("") : '<p class="small">還沒有紀錄。起一卦之後會出現在這裡。</p>';
+}
+$("log").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-act]"); if (!b) return; const id = b.closest(".logrow").dataset.id, a = readLog(), r = a.find((x) => x.id === id); if (!r) return;
+  if (b.dataset.act === "del") { writeLog(a.filter((x) => x.id !== id)); drawLog(); return; }
+  Object.assign(state, { vals: r.vals.split("").map(Number), date: unstamp(r.t), cat: CATS[r.cat] ? r.cat : "general", q: r.q || "", nums: r.nums || null, sample: false, main: "", pos: 0 });
+  selLine = 0; syncForm(); render(); setHash(); $("qTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("log").addEventListener("input", (e) => { if (e.target.tagName !== "TEXTAREA") return; const id = e.target.closest(".logrow").dataset.id, a = readLog(), r = a.find((x) => x.id === id); if (r) { r.note = e.target.value; writeLog(a); } });
+$("exp").onclick = () => { const blob = new Blob([JSON.stringify(readLog(), null, 1)], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "liuyao-log.json"; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
+$("imp").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const inc = JSON.parse(await f.text()); if (!Array.isArray(inc)) throw 0;
+    const ok = inc.filter((r) => r && /^[6-9]{6}$/.test(r.vals) && /^\d{12}$/.test(r.t)).map((r) => ({ id: String(r.id || Math.random().toString(36).slice(2)), q: String(r.q || "").slice(0, 40), vals: r.vals, t: r.t, cat: String(r.cat || "general"), nums: Array.isArray(r.nums) ? r.nums.slice(0, 3).map(Number) : null, note: String(r.note || "").slice(0, 2000) }));
+    const cur = readLog(), ids = new Set(cur.map((x) => x.id)); writeLog(cur.concat(ok.filter((x) => !ids.has(x.id)))); drawLog(); $("logMsg").textContent = `匯入 ${ok.length} 筆。`;
+  } catch (err) { $("logMsg").textContent = "這個檔案不是本頁匯出的紀錄格式。"; }
+  e.target.value = "";
+});
+
+function syncForm() { $("q").value = state.sample ? "" : state.q; $("cat").value = state.cat; edit.vals = state.vals.slice(); edit.at = 6; drawEditor(); if (state.nums) ["n1", "n2", "n3"].forEach((id, i) => { $(id).value = state.nums[i]; }); }
+loadHash(); $("dt").value = fmtLocal(new Date()); syncForm(); edit.at = 0; drawEditor(); render(); drawLog();
+</script>
+</body>
+</html>
