@@ -424,7 +424,7 @@ function hbSvg(s) {
 }
 function hbText(s) {
       const hb = s, run = s.power !== false && hb.ena && hb.in1 !== hb.in2, fwd = run && hb.in2;
-      return `<p>${s.power === false ? '電池沒開：開關怎麼接都沒有電可以送。' : !hb.ena ? 'ENA 是 LOW：四個開關全部斷開，馬達不動。' : !run ? 'IN1、IN2 一樣：馬達兩端接到同一邊，沒有電壓差，不轉。' : fwd ? '右上＋左下接通：電流從 OUT2 流向 OUT1，正轉。' : '左上＋右下接通：電流從 OUT1 流向 OUT2，反轉。'}<small>${!hb.ena ? 'ENA LOW: all four switches open, the motor is still.' : !run ? 'IN1 and IN2 match: both motor ends sit on the same rail, no voltage, no turning.' : fwd ? 'Top-right and bottom-left closed: current runs OUT2 to OUT1, forward.' : 'Top-left and bottom-right closed: current runs OUT1 to OUT2, reverse.'}</small></p>`;
+      return `<p>${s.power !== false && hb.ena > 0 && hb.ena < 1 ? `ENA 是 PWM ${Math.round(hb.ena * 255)}：只有 ${Math.round(hb.ena * 100)}% 的時間接通，所以比較慢。` : ''}${s.power === false ? '電池沒開：開關怎麼接都沒有電可以送。' : !hb.ena ? 'ENA 是 LOW：四個開關全部斷開，馬達不動。' : !run ? 'IN1、IN2 一樣：馬達兩端接到同一邊，沒有電壓差，不轉。' : fwd ? '右上＋左下接通：電流從 OUT2 流向 OUT1，正轉。' : '左上＋右下接通：電流從 OUT1 流向 OUT2，反轉。'}<small>${!hb.ena ? 'ENA LOW: all four switches open, the motor is still.' : !run ? 'IN1 and IN2 match: both motor ends sit on the same rail, no voltage, no turning.' : fwd ? 'Top-right and bottom-left closed: current runs OUT2 to OUT1, forward.' : 'Top-left and bottom-right closed: current runs OUT1 to OUT2, reverse.'}</small></p>`;
 }
 const WIDGETS = {
   hbridge(el) {
