@@ -7,6 +7,11 @@ const S3 = Scene3D;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 let L = 0, SI = 0, mode = 'build', view = 'build', UNIT = 'U1', CH = null;
+/* 第 6 單元用哪一顆驅動：L298N 模組或 L293D 晶片（記在這台瀏覽器，連結也帶著） */
+let DRIVER = 'l298n';
+try { if (localStorage.getItem('lab-driver') === 'l293d') DRIVER = 'l293d'; } catch (e) {}
+if (/-L293D$/i.test(decodeURIComponent(location.hash || ''))) DRIVER = 'l293d';
+UNIT_LESSONS.U6 = u6Lessons(DRIVER);
 const ckey = () => CH ? 'CH:' + CH.id : LESSONS[L].id;
 let BR = false;                 // brief: a practice lesson showing its task card, steps still hidden
 const hintLv = {};              // lesson id → hints opened so far (1 wiring table, 2 steps, 3 code)
@@ -21,7 +26,7 @@ const R = { light: .7, knob: .5, dinoLight: .9, batOn: true, car: true, motV: 0,
 
 /* ---------- which items exist at lesson l, step s ---------- */
 function stateAt(l, s) {
-  if (CH) return { ids: CH.rig.slice(), usb: true, gate: !!CH.gate, enaOff: !!CH.enaOff, car: !!CH.car, variant: null };
+  if (CH) return { ids: DRIVER === 'l293d' && !CH.dbg && UNIT === 'U6' ? rig293(CH.rig) : CH.rig.slice(), usb: true, gate: !!CH.gate, enaOff: !!CH.enaOff, car: !!CH.car, variant: null };
   const ids = [], st = { usb: false, gate: false, variant: null, enaOff: false, car: false };
   for (let i = 0; i <= l; i++) {
     const steps = LESSONS[i].steps, last = i < l ? steps.length - 1 : s;
@@ -48,8 +53,9 @@ function lessonCode(l = L, s = SI) {
 
 /* ---------- scene sync ---------- */
 function specOf(id) {
-  if (PARTS[id]) return Object.assign({ id, kind: 'part' }, PARTS[id]);
-  if (WIRES[id]) return Object.assign({ id, kind: 'wire' }, WIRES[id], id === 'echo' && fault ? { loose: true } : {});
+  const o = UNIT === 'U6' && DRIVER === 'l293d' && OVR293[id] || {};      // the L293D takes columns 3–10, so the button moves over
+  if (PARTS[id]) return Object.assign({ id, kind: 'part' }, PARTS[id], o);
+  if (WIRES[id]) return Object.assign({ id, kind: 'wire' }, WIRES[id], o, id === 'echo' && fault ? { loose: true } : {});
   return null;
 }
 function partsMap() { const o = {}; for (const [id, b] of built) if (b.kind === 'part') o[id] = b.obj; return o; }
@@ -215,7 +221,7 @@ function renderBuild() {
   const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length, tier = tierOf(L);
   $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(TIER_NAME[tier][0])}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
   $('#brief').hidden = !BR;
-  renderIpo();
+  renderIpo(); renderDrvPick();
   $('#vids').innerHTML = vidCards(ls.video);
   const list = $('#stepList');
   if (BR) {
@@ -358,6 +364,23 @@ function ipoHtml(id) {
   if (g) h += `<div class="same"><p>${esc(g.t[0])}<small>${esc(g.t[1])}</small></p>${g.ids.map(j => j === id ? `<span class="chip" aria-current="true">${j}<small>${esc(g.tag[j])}</small></span>` : `<button type="button" class="chip" data-jump="${j}">${j}<small>${esc(g.tag[j])}</small></button>`).join('')}</div>`;
   return h;
 }
+function setDriver(d) {
+  if (d === DRIVER) return;
+  DRIVER = d; try { localStorage.setItem('lab-driver', d); } catch (e) {}
+  UNIT_LESSONS.U6 = u6Lessons(d);
+  if (UNIT !== 'U6') return;
+  if (mode === 'run') setMode('build');
+  CH = null; LESSONS = UNIT_LESSONS.U6; listKey = '';
+  for (const id of [...built.keys()]) dropItem(id);
+  const l = L, s = Math.min(SI, LESSONS[l].steps.length - 1); L = -1; buildTabs(); renderSections();
+  quietGo = true; go(l, s, false); quietGo = false; renderTry();
+  lastCand = s; scrollToStep(false);
+}
+function renderDrvPick() {
+  const box = $('#drvPick'); box.hidden = UNIT !== 'U6' || !!CH;
+  box.querySelectorAll('[data-drvpick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.drvpick === DRIVER)));
+}
+$('#drvPick').addEventListener('click', e => { const b = e.target.closest('[data-drvpick]'); if (b) setDriver(b.dataset.drvpick); });
 function renderIpo() { const h = CH ? '' : ipoHtml(LESSONS[L].id); $('#ipo').innerHTML = h; $('#ipoF').hidden = !h; }
 
 /* ---------- 先預測，再執行 ---------- */
@@ -1035,11 +1058,11 @@ document.addEventListener('click', e => {
   openModal('範例影片 · ' + b.dataset.t, `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0" title="${esc(b.dataset.t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><p class="note"><a href="https://youtu.be/${encodeURIComponent(b.dataset.yt)}" target="_blank" rel="noopener">在 YouTube 開啟 Open on YouTube ↗</a></p>`);
 });
 // #U5-5-2-3 = unit 5, lesson 5-2, step 3 ; #C7-1 = challenge C7-1
-function hashFor(l = L, s = SI) { return `${UNIT}-${LESSONS[l].id}` + (BR && l === L ? '' : `-${stepNo(l, s).tag}`); }
+function hashFor(l = L, s = SI) { return `${UNIT}-${LESSONS[l].id}` + (BR && l === L ? '' : `-${stepNo(l, s).tag}`) + (UNIT === 'U6' && DRIVER === 'l293d' ? '-L293D' : ''); }
 function linkFor(h) { return location.origin + location.pathname + '#' + h; }
-function setHash() { try { history.replaceState(null, '', '#' + (CH ? CH.id : hashFor())); } catch (e) {} }
+function setHash() { try { history.replaceState(null, '', '#' + (CH ? CH.id + (UNIT === 'U6' && DRIVER === 'l293d' && !CH.dbg ? '-L293D' : '') : hashFor())); } catch (e) {} }
 function fromHash() {
-  const h = decodeURIComponent((location.hash || '').slice(1));
+  const h = decodeURIComponent((location.hash || '').slice(1)).replace(/-L293D$/i, '');
   let m = /^([CD])(\d)-(\d+)$/i.exec(h);
   if (m) { const u = 'U' + m[2]; const c = ((m[1].toUpperCase() === 'D' ? DEBUGS : CHALLENGES)[u] || []).find(x => x.id.toUpperCase() === h.toUpperCase()); if (c) return { u, ch: c }; }
   m = /^(U\d)(?:-(\d-\d))?(?:-(i?\d+))?$/i.exec(h);
@@ -1212,9 +1235,9 @@ function frame(now) {
     const dtv = Math.max(0, vt1 - vt0) / 1e6;
     const out = R.hw.outputs(dtv * 1e6);
     renderOutputs(out, vt0, vt1);
-    renderHBLive(out.drv && built.has('drv') ? out.drv : null);
+    renderHBLive(out.drv && built.has('drv') ? out.drv : out.l293 && built.has('l293') ? out.l293 : null);
     if (out.mot) {
-      const tgt = out.mot.v * (out.mot.drv ? .73 : 1);    // through the L298N about 2 V of the battery's 7.4 V is lost
+      const tgt = out.mot.v * (out.mot.drv === 'drv' ? .73 : 1);    // through the L298N about 2 V of the battery's 7.4 V is lost (the L293D's loss is in the circuit model)
       R.motV += (tgt - R.motV) * (1 - Math.exp(-dtv / .12));
       const mot = built.get('mot');
       if (mot) mot.obj.turn(-R.motV * 200 / 60 * 2 * Math.PI * dtv);

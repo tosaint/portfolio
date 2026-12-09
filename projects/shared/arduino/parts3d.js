@@ -836,6 +836,38 @@ function buildMotor(spec) {
   for (const [n, z] of [['A', -4.5], ['B', 4.5]]) { const w = T.p(-47.2, hs + 5.5, z); sockets[n] = { x: w.x, y: w.y, z: w.z, dir: T.d(-.6, .8, 0).normalize() }; }
   return { group: g, wheel, sockets, spin: 0, axle: T.p(10, hs, 0), top: T.p(10, hs + 40, 25.5), turn(a) { thM -= a * TT.RATIO; pose(); } };
 }
+/* L293D, 16-pin DIP across the groove: pins 1–8 along row e from column c0, pins 9–16 back along row f.
+   spec: { c0: first column (pin 1), notch faces column c0 }. */
+const L293_PINS = ['EN1', 'IN1', 'OUT1', 'GND1', 'GND2', 'OUT2', 'IN2', 'VCC2', 'EN2', 'IN3', 'OUT3', 'GND3', 'GND4', 'OUT4', 'IN4', 'VCC1'];
+function buildL293D(spec) {
+  const g = new THREE.Group(), c0 = spec.c0 || 3, pins = {};
+  L293_PINS.forEach((n, i) => { pins[n] = i < 8 ? 'e' + (c0 + i) : 'f' + (c0 + 15 - i); });
+  const x1 = colX(c0), x8 = colX(c0 + 7), cx = (x1 + x8) / 2, cz = (rowZ('e') + rowZ('f')) / 2, len = Math.abs(x8 - x1) + 2.6, wid = 6.35, hgt = 3.3, y0 = BB.h + 1.1;
+  const tex = canvasTex(512, 160, c => {
+    c.fillStyle = '#1d1d1f'; c.fillRect(0, 0, 512, 160);
+    c.fillStyle = '#d9d6cf'; c.font = `600 54px ${SANS}`; c.textAlign = 'center'; c.fillText('L293D', 256, 78);
+    c.font = `400 28px ${SANS}`; c.fillStyle = '#9b988f'; c.fillText('ST  2416', 256, 124);
+  });
+  const sgn = Math.sign(x8 - x1) || 1;                          // +1 if the pin numbers run toward +x
+  const bodyM = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: .55 });
+  const body = box(len, hgt, wid, bodyM, cx, y0 + hgt / 2, cz, g);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(len - .6, wid - .4), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }));
+  top.rotation.x = -Math.PI / 2; top.position.set(cx, y0 + hgt + .02, cz); g.add(top);
+  // notch at the pin-1 end and the dot beside pin 1
+  const nx = x1 - sgn * 1.3;
+  const notch = new THREE.Mesh(new THREE.CircleGeometry(1, 20, Math.PI, Math.PI), new THREE.MeshStandardMaterial({ color: 0x3a3a3e, roughness: .7 }));
+  notch.rotation.x = -Math.PI / 2; notch.rotation.z = sgn > 0 ? -Math.PI / 2 : Math.PI / 2; notch.position.set(nx + sgn * .02, y0 + hgt + .04, cz); g.add(notch);
+  const dot = new THREE.Mesh(new THREE.CircleGeometry(.55, 16), new THREE.MeshStandardMaterial({ color: 0x55555a, roughness: .5 }));
+  dot.rotation.x = -Math.PI / 2; dot.position.set(x1, y0 + hgt + .05, rowZ('e') + 1.2); g.add(dot);
+  // sixteen bent legs
+  for (const n of L293_PINS) {
+    const h = holePos(pins[n]), side = Math.sign(h.z - cz);
+    box(.5, .3, 1.4, M.tin, h.x, y0 + 1.2, cz + side * (wid / 2 + .6), g).castShadow = false;
+    stick(V(h.x, y0 + 1.2, cz + side * (wid / 2 + 1.2)), V(h.x, BB.h - .2, h.z), .25, M.tin, g);
+  }
+  void body;
+  return { group: g, pins, top: V(cx, y0 + hgt + 8, cz) };
+}
 function buildBattery(spec) {
   const g = new THREE.Group(); const T = xf(spec);
   const inner = new THREE.Group(); g.add(inner); inner.position.set(spec.x, 0, spec.z); inner.rotation.y = spec.rot || 0;
@@ -1105,7 +1137,7 @@ S.ray = function (e) {
 };
 S.orb = orb; S.V = V;
 const lin = f => (...a) => { const o = f(...a); linearize(o.group); return o; };
-S.build = { uno: () => ({ group: linearize(buildUno()) }), hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), btn: lin(buildButton), ldr: lin(buildLDR), pot: lin(buildPot), drv: lin(buildL298N), mot: lin(buildMotor), bat: lin(buildBattery), wire: lin(buildWire) };
+S.build = { uno: () => ({ group: linearize(buildUno()) }), hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), btn: lin(buildButton), ldr: lin(buildLDR), pot: lin(buildPot), drv: lin(buildL298N), l293: lin(buildL293D), mot: lin(buildMotor), bat: lin(buildBattery), wire: lin(buildWire) };
 S.setWireGrow = setWireGrow;
 S.marker = function (pos, color = 0xc8452e) {
   const m = new THREE.Mesh(new THREE.RingGeometry(1.25, 2.1, 28), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthTest: false }));
