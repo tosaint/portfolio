@@ -10,13 +10,14 @@ const X = i => M + i * CW, place = i => PL[9 - NC + i], cols = f => Array.from({
 const slotD = (i, o = 0) => { const x = X(i) + o; return `M${x+38} ${772+o}V${472+o}H${x+22}V${501+o}H${x+4}V${460+o}A12 12 0 0 1 ${x+16} ${448+o}H${x+54}A12 12 0 0 1 ${x+66} ${460+o}V${772+o}Z`; };
 // The machine is drawn as an oblique projection: the face is untouched, the case is D deep to the lower right,
 // and the cover is T thick, so the left and top walls of every opening show.
-const D = 20, T = 4.5;
+const D = 46, T = 7;
+let BT = 0, BB = H, HH = H, cmp = false;   // in the lessons the body is drawn shorter so the whole object fits on a phone
 const say = h => { $('hint').innerHTML = h; };
 // Stylus: tip at the origin, body running down to the right.
 const STY = `<g transform="translate(9 11) rotate(-33)" opacity=".26"><rect x="-5.5" y="4" width="11" height="92" rx="5" fill="#000"/></g><g transform="rotate(-33)"><rect x="-5.5" y="22" width="11" height="74" rx="5" fill="#17150f"/><rect x="-3.2" y="26" width="1.6" height="66" rx=".8" fill="#fff" opacity=".28"/><rect x="-4.6" y="13" width="9.2" height="11" fill="url(#met)" stroke="#2b2823" stroke-width=".8"/><path d="M-4.6 16.5h9.2M-4.6 19.5h9.2" stroke="#2b2823" stroke-width=".7"/><path d="M0 0L-3.8 13H3.8Z" fill="#d9d6cc" stroke="#2b2823" stroke-width=".8"/></g>`;
 // Round holes punched along the slider's edges: the left ones take the stylus, the right ones take the neighbour's hook.
 const hole = (cx, y, r) => `M${cx-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
-const notchL = (x, y) => hole(x + 52, y, 7.5);
+const notchL = (x, y) => hole(x + 54, y, 7);
 const notchR = (x, y) => hole(x + 113, y, 6.5);
 const RED = '#c23a2a';
 
@@ -43,6 +44,7 @@ const face = (i, lab, brass) => `<path d="${slotD(i)}" fill="none" stroke="#0a08
 
 function build() {
   NC = +$('nc').value; v = Array(NC).fill(0); disp = Array(NC).fill(0); Wd = M * 2 + NC * CW; barY = 1104; quiz = null;
+  cmp = !!tut; BT = cmp ? 214 : 0; BB = cmp ? 940 : H; HH = BB - BT;
   const lw = Math.min(480, Wd - 120), cx = Wd / 2;
   svg.innerHTML = `<defs>
 <pattern id="gl" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#dbd3bb"/><path d="M0 3h4.5v3.5h4.5" fill="none" stroke="#8a7d5e" stroke-width=".8"/><path d="M0 4h4.5v3.5h4.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/></pattern>
@@ -50,7 +52,10 @@ function build() {
 <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1e6"/><stop offset=".5" stop-color="#8f8b80"/><stop offset="1" stop-color="#d8d4c8"/></linearGradient>
 <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7b653"/><stop offset="1" stop-color="#bf9a3a"/></linearGradient>
 <linearGradient id="side" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7826"/><stop offset="1" stop-color="#6d5216"/></linearGradient>
-<filter id="gs" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="13"/></filter>
+<filter id="gs" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="20"/></filter>
+<linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6a1e"/><stop offset="1" stop-color="#4a380e"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".34" stop-color="#fff" stop-opacity=".13"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="bc"><rect x="8" y="${BT+8}" width="${Wd-16}" height="${HH-16}" rx="16"/></clipPath>
 <clipPath id="hc">${cols(i => `<path d="${slotD(i)}"/><circle cx="${X(i)+84}" cy="400" r="15"/>`)}</clipPath>
 <filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".7"/></filter>
 <linearGradient id="met" x1="0" x2="1"><stop offset="0" stop-color="#77746c"/><stop offset=".5" stop-color="#bdbab1"/><stop offset="1" stop-color="#716e66"/></linearGradient>
@@ -58,37 +63,41 @@ function build() {
 <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff9a3c"/></marker>
 <mask id="holes"><rect width="${Wd}" height="${H}" fill="#fff"/>${cols(holes)}</mask>
 <style>.dg{font:600 23px "Barlow Semi Condensed",Montserrat,sans-serif;text-anchor:middle;fill:#15130f}.nl{font:600 19px "Barlow Semi Condensed",Montserrat,sans-serif;text-anchor:middle}.ld{font:600 23px "Barlow Semi Condensed",Montserrat,sans-serif;text-anchor:middle;fill:currentColor;stroke:none}.ll{font:600 19px "Barlow Semi Condensed",Montserrat,sans-serif;text-anchor:middle;fill:currentColor;stroke:none}.lp{font:500 15px "Noto Sans TC",sans-serif;text-anchor:middle;fill:currentColor;stroke:none}.pl{font:500 15px "Noto Sans TC",sans-serif;text-anchor:middle;fill:#f0dc9a}.fl{font:400 17px "Noto Sans TC",sans-serif;fill:currentColor}</style></defs>
-<rect x="${D+8}" y="${D+20}" width="${Wd}" height="${H}" rx="26" fill="#000" opacity=".3" filter="url(#gs)"/>
-<g id="knob">${Array.from({ length: 7 }, (_, k) => `<rect x="${Wd-176+6-k}" y="${-24+6-k}" width="112" height="40" rx="6" fill="${k < 6 ? 'url(#side)' : 'url(#brs)'}" stroke="#3d2e0a" stroke-width="${k < 6 ? 0 : 1}"/>`).join('')}<path d="M${Wd-160} -14h80M${Wd-160} -8h80M${Wd-160} -2h80" stroke="#3d2e0a" stroke-opacity=".45"/></g>
-${Array.from({ length: D }, (_, k) => `<rect x="${D-k}" y="${D-k}" width="${Wd}" height="${H}" rx="22" fill="url(#side)"${k ? '' : ' stroke="#3d2e0a" stroke-width="1.5"'}/>`).join('')}
-<path d="M24 ${H}H${Wd-10}l${D} ${D}H${24+D}Z" fill="#000" opacity=".2"/>
-<rect width="${Wd}" height="${H}" rx="22" fill="#231d16"/>
+<rect x="${D+16}" y="${BT+D+34}" width="${Wd}" height="${HH}" rx="30" fill="#000" opacity=".36" filter="url(#gs)"/>
+<g id="knob">${Array.from({ length: 13 }, (_, k) => `<rect x="${Wd-176+12-k}" y="${BT-26+12-k}" width="112" height="44" rx="6" fill="${k < 12 ? 'url(#side)' : 'url(#brs)'}" stroke="#3d2e0a" stroke-width="${k < 12 ? 0 : 1}"/>`).join('')}<path d="M${Wd-160} ${BT-16}h80M${Wd-160} ${BT-10}h80M${Wd-160} ${BT-4}h80" stroke="#3d2e0a" stroke-opacity=".45"/></g>
+${Array.from({ length: D }, (_, k) => `<rect x="${D-k}" y="${BT+D-k}" width="${Wd}" height="${HH}" rx="22" fill="url(#side)"${k ? '' : ' stroke="#3d2e0a" stroke-width="1.5"'}/>`).join('')}
+<path d="M14 ${BB-4}H${Wd-8}l${D} ${D}H${14+D}Z" fill="#000" opacity=".28"/>
+<path d="M${Wd-7} ${BB-7}l${D} ${D}" stroke="#3d2e0a" stroke-opacity=".7" stroke-width="1.5"/>
+<path d="M${Wd} ${BT+24}l${D} ${D}V${BB+D-24}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+<rect y="${BT}" width="${Wd}" height="${HH}" rx="22" fill="#231d16"/>
+<g clip-path="url(#bc)">
 ${cols(i => `<rect x="${X(i)+31}" y="22" width="96" height="${H-44}" rx="3" fill="#120f0b" stroke="#3b3226"/>`)}
 ${cols(i => strip(i, `id="s${i}"`))}
 <path id="bar" d="" fill="none" stroke="#c9c5ba" stroke-width="5" stroke-linejoin="round"/>
+</g>
 <g id="cover" filter="url(#sh)"><g mask="url(#holes)">
- <rect width="${Wd}" height="${H}" rx="22" fill="url(#brs)"/><rect x="5" y="5" width="${Wd-10}" height="${H-10}" rx="18" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
- <rect x="22" y="20" width="${Wd-44}" height="330" fill="url(#gl)" stroke="#b38b2a" stroke-width="5"/>
- <rect x="${cx-lw/2}" y="125" width="${lw}" height="100" rx="20" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
- <text x="${cx}" y="196" text-anchor="middle" style="font:700 ${Math.min(76, lw/5.6)}px Montserrat,sans-serif;fill:#e0bd55">ADDIMAX</text>
+ <rect y="${BT}" width="${Wd}" height="${HH}" rx="22" fill="url(#brs)"/><rect x="5" y="${BT+5}" width="${Wd-10}" height="${HH-10}" rx="18" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
+ <rect x="22" y="${BT+20}" width="${Wd-44}" height="${330-BT}" fill="url(#gl)" stroke="#b38b2a" stroke-width="5"/>
+ ${cmp ? `<rect x="${cx-lw/2}" y="256" width="${lw}" height="72" rx="18" fill="#15120c" stroke="#c9a640" stroke-width="5"/><text x="${cx}" y="311" text-anchor="middle" style="font:700 54px Montserrat,sans-serif;fill:#e0bd55">ADDIMAX</text>`
+   : `<rect x="${cx-lw/2}" y="125" width="${lw}" height="100" rx="20" fill="#15120c" stroke="#c9a640" stroke-width="6"/><text x="${cx}" y="196" text-anchor="middle" style="font:700 ${Math.min(76, lw/5.6)}px Montserrat,sans-serif;fill:#e0bd55">ADDIMAX</text>`}
  <rect x="18" y="364" width="${Wd-36}" height="436" fill="#16130e"/>
  ${cols(i => onBrass(i) ? `<rect x="${X(i)-1}" y="372" width="${CW+1}" height="414" fill="url(#plate)"/>` : '')}
  ${cols(i => `<circle cx="${X(i)+84}" cy="400" r="20.5" fill="url(#ring)"/>`)}
- <rect x="22" y="814" width="${Wd-44}" height="306" fill="url(#gl)" stroke="#b38b2a" stroke-width="5"/>
- <rect x="${cx-70}" y="850" width="140" height="110" rx="16" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
- <path d="M${cx-12} 868h24v28h28v24h-28v28h-24v-28h-28v-24h28z" fill="#e0bd55"/>
- <rect x="${cx-Math.min(210, lw/2)}" y="1000" width="${Math.min(420, lw)}" height="80" rx="40" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
- <text x="${cx}" y="1054" text-anchor="middle" style="font:700 ${Math.min(52, lw/8)}px Montserrat,sans-serif;fill:#e0bd55">ADDITION</text>
+ <rect x="22" y="814" width="${Wd-44}" height="${BB-834}" fill="url(#gl)" stroke="#b38b2a" stroke-width="5"/>
+ ${cmp ? `<rect x="${cx-150}" y="832" width="300" height="70" rx="35" fill="#15120c" stroke="#c9a640" stroke-width="5"/><text x="${cx}" y="883" text-anchor="middle" style="font:700 42px Montserrat,sans-serif;fill:#e0bd55">ADDITION</text>`
+   : `<rect x="${cx-70}" y="850" width="140" height="110" rx="16" fill="#15120c" stroke="#c9a640" stroke-width="6"/><path d="M${cx-12} 868h24v28h28v24h-28v28h-24v-28h-28v-24h28z" fill="#e0bd55"/>
+ <rect x="${cx-Math.min(210, lw/2)}" y="1000" width="${Math.min(420, lw)}" height="80" rx="40" fill="#15120c" stroke="#c9a640" stroke-width="6"/><text x="${cx}" y="1054" text-anchor="middle" style="font:700 ${Math.min(52, lw/8)}px Montserrat,sans-serif;fill:#e0bd55">ADDITION</text>`}
+ <rect y="${BT}" width="${Wd}" height="${HH}" rx="22" fill="url(#gloss)"/>
 </g></g>
-<g id="walls" clip-path="url(#hc)" pointer-events="none">${cols(i => `<path fill-rule="evenodd" fill="#5a4412" d="${slotD(i)}${slotD(i, T)}${hole(X(i)+84, 400, 15)}${hole(X(i)+84+T*.7, 400+T*.7, 15)}"/><path d="${slotD(i, T)}${hole(X(i)+84+T*.7, 400+T*.7, 15)}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>`)}</g>
-<rect width="${Wd}" height="${H}" rx="22" fill="none" stroke="#f6e3a0" stroke-opacity=".55" stroke-width="1.2" pointer-events="none"/>
+<g id="walls" clip-path="url(#hc)" pointer-events="none">${cols(i => `<path fill-rule="evenodd" fill="url(#wall)" d="${slotD(i)}${slotD(i, T)}${hole(X(i)+84, 400, 15)}${hole(X(i)+84+T*.6, 400+T*.6, 15)}"/><path d="${slotD(i, T)}${hole(X(i)+84+T*.6, 400+T*.6, 15)}" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1.4"/>`)}</g>
+<rect y="${BT}" width="${Wd}" height="${HH}" rx="22" fill="none" stroke="#f6e3a0" stroke-opacity=".6" stroke-width="1.4" pointer-events="none"/>
 <g pointer-events="none">${cols(i => face(i, place(i), onBrass(i)))}</g>
 <g id="hl" pointer-events="none"></g>
 <g id="sty" opacity="0" pointer-events="none">${STY}</g>`;
   view(); setOp(); render(); update(); $('log').innerHTML = '';
 }
-// During the lessons only the slot panel is shown, so the teeth are large enough for a finger.
-function view() { svg.setAttribute('viewBox', tut ? `0 346 ${Wd + D + 6} 470` : `-14 -44 ${Wd + D + 54} ${H + D + 92}`); }
+// The view always holds the whole object with its side faces and shadow.
+function view() { svg.setAttribute('viewBox', `-8 ${BT - 40} ${Wd + D + 40} ${HH + D + 112}`); }
 function setOp(val) { if (val != null) $('op').value = val; const c = $('cover'), o = (100 - $('op').value) / 100; if (c) { c.setAttribute('opacity', o); $('walls').setAttribute('opacity', o); } }
 function render() {
   for (let i = 0; i < NC; i++) $('s' + i).setAttribute('transform', `translate(0 ${disp[i] * P})`);
@@ -219,7 +228,7 @@ $('card').addEventListener('click', e => {
   if (b.dataset.l) tLesson(+b.dataset.l);
   else ({ next: tNext, skip: () => { try { localStorage.setItem('adder-skip', '1'); } catch (e) {} tEnd(); }, quiz: qNew, hint: qHint, again: qAgain })[b.dataset.a]?.();
 });
-function tLesson(L) { quiz = null; lock(true); tut = { L, S: 0 }; if (NC !== 4) { forced = true; $('nc').value = 4; build(); } else view(); setState(LESSONS[L].set); setOp(25); $('log').innerHTML = ''; tStep(); }
+function tLesson(L) { quiz = null; lock(true); tut = { L, S: 0 }; if (NC !== 4) forced = true; $('nc').value = 4; build(); setState(LESSONS[L].set); setOp(0); $('log').innerHTML = ''; tStep(); }
 async function tStep() {
   const L = LESSONS[tut.L], st = tut.step = L.steps[tut.S]; tut.target = null; hl();
   const title = `第 ${tut.L + 1} 課　${L.t}`, skip = `<button class="btn quiet" data-a="skip">跳過引導</button>`;
@@ -227,7 +236,7 @@ async function tStep() {
     card(title, st.tx, st.sub, skip); busy = true;
     const i = NC - 1 - st.replay.c, n = st.replay.n; setState(st.replay.set); setOp(88); await wait(700);
     SP = 3; sty(X(i) + 52, yP(n)); await wait(500); await stroke(i, n, isRed(i, n), 0, true); SP = 1;
-    await wait(1400); sty(0, 0, false); setOp(25); busy = false; if (tut && tut.step === st) tNext();
+    await wait(1400); sty(0, 0, false); setOp(0); busy = false; if (tut && tut.step === st) tNext();
   } else if (st.c != null) {
     const i = NC - 1 - st.c; tut.target = { i, n: st.n }; hl(i, st.n, !st.try && isRed(i, st.n), st.own);
     card(title, st.tx, st.sub, skip); say(st.own ? '橘色框是要按住的地方。往哪邊，看齒的顏色。' : '橘色框是要按住的地方，虛線是筆尖要走的路。');
@@ -240,7 +249,7 @@ function tNext() {
   tut.L + 1 < LESSONS.length ? tLesson(tut.L + 1) : tEnd();
 }
 function tEnd() {
-  tut = null; hl(); lock(false); if (forced) { forced = false; $('nc').value = 6; build(); } else view(); setOp(55);
+  tut = null; hl(); lock(false); if (forced) { forced = false; $('nc').value = 6; } build(); setOp(40);
   card('自由練習', '自己加加看。', '拖動槽口，或在旁邊輸入數字看示範。上面的 1–5 可以重看任何一課。', `<button class="btn solid" data-a="quiz">出一題</button>`);
   say('白齒往下拉到底；露出紅齒就往上推到頂。');
 }

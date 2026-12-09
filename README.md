@@ -90,6 +90,8 @@ projects/slide-adder/    work page: 不插電十進位計算機（滑條加法�
                        T thick so the left and top walls of each slot and window show, and the clearing lever stands out at
                        the top. Sliders are brushed steel with round holes along both edges. The figures below stay flat
                        line drawings.
+                       During the lessons the body is drawn shorter (cmp, BT/BB in build) with four digits and an opaque
+                       cover, so the whole object, its side faces and its shadow fit on a phone.
                        adder.js holds everything: the machine, five guided lessons that start on load (LESSONS: one idea each,
                        the target slot is boxed and the stylus path dotted, slow see-through replays, progress in the
                        viewer's browser, 跳過引導 to leave), practice questions with hints, and the three figures under the
