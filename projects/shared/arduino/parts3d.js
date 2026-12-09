@@ -711,60 +711,110 @@ function wheelTexture() {
     c.fillStyle = '#c8452e'; c.beginPath(); c.arc(256, 70, 18, 0, 7); c.fill();
   }, 4);
 }
-/* TT gear motor, drawn to the measurements of the teardown page (projects/tt-motor):
-   gearbox 37.2 × 22.3 × 18.8 mm, output shaft 11.18 mm from the rounded front end, flat-sided Ø20 can 25 mm long.
-   Local frame: the output shaft runs along z through (10, hs); the motor points to −x. */
+/* TT gear motor: the same model as the teardown simulator (projects/tt-motor/sim.html), in its measurements.
+   A clear amber case in two halves with screw tubes, locating pins and corner posts; inside it the 8T motor pinion,
+   26T crown gear, 9/36, 16/28 and 14/30 pairs on two axles (1:48.75), all meshing and turning; a flat-sided 130 motor.
+   Local frame of this part: the output shaft runs along z through (10, hs); the motor points to −x.
+   turn(a) advances the output shaft by a radians and the whole train with it. */
+const TT = { Z: { m: 8, crown: 26, cp: 9, g36: 36, p16: 16, g28: 28, p14: 14, out: 30 }, CD: 11.15, XB: 11.18, L: 37.2, W: 11.15, H: 9.4, WALL: 1 };
+TT.XA = TT.XB + TT.CD; TT.MA = 2 * TT.CD / (TT.Z.cp + TT.Z.g36); TT.MB = 2 * TT.CD / (TT.Z.p16 + TT.Z.g28); TT.MC = .5; TT.RC = TT.MC * TT.Z.crown / 2;
+TT.RATIO = (TT.Z.crown / TT.Z.m) * (TT.Z.g36 / TT.Z.cp) * (TT.Z.g28 / TT.Z.p16) * (TT.Z.out / TT.Z.p14);
+let ttKit = null;
+function ttParts() {
+  if (ttKit) return ttKit;
+  const { Z, XA, XB, L, W, H, WALL, MA, MB, MC } = TT, PI = Math.PI;
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .55, metalness: .02 }, o));
+  const mat = {
+    m: std(0xc9a06f), c: std(0x93b2c0), g36: std(0xa6a77a), g28: std(0xb98f7b), out: std(0xf6f3ec),
+    steel: std(0xb9c0c7, { roughness: .35, metalness: .55 }), can: std(0xa9b0b7, { roughness: .4, metalness: .6 }), cap: std(0x2a2d31, { roughness: .7 }),
+    brass: std(0xc9a24a, { roughness: .4, metalness: .6 }),
+    shell: std(0xd99a00, { roughness: .3, side: THREE.DoubleSide, transparent: true, opacity: .26, depthWrite: false }),
+  };
+  const ex = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 });
+  const hole = (shape, x, y, r) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, PI * 2, true); shape.holes.push(p); };
+  const disc = r => { const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, PI * 2, false); return sh; };
+  const ring = (ro, ri) => { const sh = disc(ro); hole(sh, 0, 0, ri); return sh; };
+  function gearShape(z, m, bore, extra) {                    // involute profile, 20° pressure angle
+    const r = m * z / 2, pa = 20 * PI / 180, rb = r * Math.cos(pa), ra = r + .9 * m, rf = r - 1.15 * m;
+    const half = .92 * PI / (2 * z) + (Math.tan(pa) - pa);
+    const tA = Math.sqrt(Math.max(ra * ra / (rb * rb) - 1, 0)), t0 = rf > rb ? Math.sqrt(rf * rf / (rb * rb) - 1) : 0, N = 4, fl = [];
+    for (let i = 0; i <= N; i++) { const t = t0 + (tA - t0) * i / N; fl.push([rb * Math.sqrt(1 + t * t), Math.max(half - (t - Math.atan(t)), .004)]); }
+    const pts = [], pitch = 2 * PI / z, P = (rad, a) => pts.push(new THREE.Vector2(rad * Math.cos(a), rad * Math.sin(a)));
+    for (let k = 0; k < z; k++) { const c = k * pitch; P(rf, c - fl[0][1]); for (let i = 0; i <= N; i++) P(fl[i][0], c - fl[i][1]); for (let i = N; i >= 0; i--) P(fl[i][0], c + fl[i][1]); P(rf, c + fl[0][1]); P(rf, c + pitch / 2); }
+    const shape = new THREE.Shape(pts);
+    if (bore) hole(shape, 0, 0, bore);
+    if (extra) for (let k = 0; k < extra.n; k++) { const a = k * 2 * PI / extra.n; hole(shape, extra.r * Math.cos(a), extra.r * Math.sin(a), extra.rad); }
+    return shape;
+  }
+  const G = {};                                              // geometries, built once and shared by every motor
+  G.g36 = ex(gearShape(Z.g36, MA, 2.9, { n: 6, r: 6.4, rad: 1.25 }), 1.8); G.p16 = ex(gearShape(Z.p16, MB, 2.9), 4.2);
+  G.g28 = ex(gearShape(Z.g28, MB, 1.05, { n: 5, r: 5.25, rad: .8 }), 1.8); G.p14 = ex(gearShape(Z.p14, MB, 1.05), 2.8);
+  G.out = ex(gearShape(Z.out, MB, 2.6, { n: 5, r: 5.3, rad: 1 }), 2); G.cp = ex(gearShape(Z.cp, MA, 1.05), 3.5); G.pin = ex(gearShape(Z.m, MC, 0), 4.6);
+  { const d = disc(7.4); hole(d, 0, 0, 1.05); for (let k = 0; k < 4; k++) { const a = k * PI / 2 + PI / 4; hole(d, 3.9 * Math.cos(a), 3.9 * Math.sin(a), .75); } G.crownDisk = ex(d, 1.8);
+    const tp = new THREE.Shape([new THREE.Vector2(-.42, 0), new THREE.Vector2(.42, 0), new THREE.Vector2(.2, 1.05), new THREE.Vector2(-.2, 1.05)]);
+    G.crownTooth = new THREE.ExtrudeGeometry(tp, { depth: 2, bevelEnabled: false });
+    G.crownTooth.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0))); G.crownTooth.translate(5.3, 0, -2.6); }
+  { const a0 = Math.asin(1.85 / 2.7), sh = new THREE.Shape(); sh.absarc(0, 0, 2.7, -a0, a0, false); sh.absarc(0, 0, 2.7, PI - a0, PI + a0, false); hole(sh, 0, 0, 1); G.shaft = ex(sh, 35.8); }
+  const canShape = k => { const a1 = Math.acos(7.4 / 10), sh = new THREE.Shape(); sh.absarc(0, 0, 10 * k, a1, PI - a1, false); sh.absarc(0, 0, 10 * k, PI + a1, 2 * PI - a1, false); return sh; };
+  G.can = ex(canShape(1), 25); G.cap = ex(canShape(.97), 2.2);
+  // case
+  const outline = (inset, xEnd) => { const x0 = inset, w = W - inset, rc = 5 - inset, sh = new THREE.Shape(); sh.moveTo(xEnd, -w); sh.lineTo(x0 + rc, -w); sh.absarc(x0 + rc, -w + rc, rc, -PI / 2, PI, true); sh.lineTo(x0, w - rc); sh.absarc(x0 + rc, w - rc, rc, PI, PI / 2, true); sh.lineTo(xEnd, w); sh.lineTo(xEnd, -w); return sh; };
+  const D = H - WALL, RN = 3.5, WX0 = L + 1.9, WX1 = L + 4.7, CRL = 11;
+  const plate = top => { const sh = outline(0, L); hole(sh, XB, 0, 2.75); hole(sh, XA, 0, 1); hole(sh, 35.2, 7.65, 1.5); hole(sh, 35.2, -7.65, 1.5); if (top) { hole(sh, 33.33, 9.65, 1); hole(sh, 33.33, -9.65, 1); } return sh; };
+  G.plateTop = ex(plate(true), WALL); G.plateBot = ex(plate(false), WALL);
+  G.wall = ex(new THREE.Shape(outline(0, L).getPoints(10).concat(outline(WALL, L).getPoints(10).reverse())), D);
+  const V2 = a => a.map(p => new THREE.Vector2(p[0], p[1]));
+  const partition = sg => { const p = [[0, -W], [sg * H, -W], [sg * H, W], [0, W], [0, RN]]; for (let i = 1; i < 16; i++) { const t = i * PI / 16; p.push([sg * RN * Math.sin(t), RN * Math.cos(t)]); } p.push([0, -RN]); return new THREE.Shape(V2(p)); };
+  const cradle = (sg, win) => { const f = 8.4, R = 10.2, fl = 7.4 * 1.02, p1 = Math.asin(fl / R), arc = (a0, a1, sy) => { const a = []; for (let i = 0; i <= 10; i++) { const t = a0 + (a1 - a0) * i / 10; a.push([sg * R * Math.sin(t), sy * R * Math.cos(t)]); } return a; };
+    if (!win) return [new THREE.Shape(V2([[0, W]].concat(arc(0, p1, 1), arc(p1, 0, -1), [[0, -W], [sg * f, -W], [sg * f, W]])))];
+    return [new THREE.Shape(V2([[0, W]].concat(arc(0, p1, 1), [[sg * fl, 2], [sg * f, 2], [sg * f, W]]))), new THREE.Shape(V2([[0, -W]].concat(arc(0, p1, -1), [[sg * fl, -2], [sg * f, -2], [sg * f, -W]])))]; };
+  G.part = [1, -1].map(sg => ex(partition(sg), WALL));
+  G.cradle = [1, -1].map(sg => ({ a: cradle(sg, false).map(sh => ex(sh, WX0 - L)), w: cradle(sg, true).map(sh => ex(sh, WX1 - WX0)), b: cradle(sg, false).map(sh => ex(sh, L + CRL - WX1)) }));
+  G.boss = ex(ring(3.2, 2.75), .8); G.tube = ex(ring(2, 1.5), D); G.pinTube = ex(ring(1.45, 1), D); G.pinPost = ex(disc(1.45), D); G.locPin = ex(disc(1), 2.5);
+  G.post = ex(disc(1.4), D); G.postPin = ex(disc(.9), 2.5); G.postTube = ex(ring(1.4, 1), D); G.pinBoss = ex(ring(1.9, 1), 1.5);
+  { const base = -PI / 2, ro = 3.8, ri = 2.75, a = Math.asin(.6 / ro), b2 = Math.asin(.6 / ri), sh = new THREE.Shape(); sh.absarc(0, 0, ro, base + a, base + 2 * PI - a, false); sh.absarc(0, 0, ri, base + 2 * PI - b2, base + b2, true); G.collar = ex(sh, 2.4); }
+  { const tab = new THREE.Shape(); tab.moveTo(-5, -2.5); tab.lineTo(0, -2.5); tab.lineTo(0, 2.5); tab.lineTo(-5, 2.5); tab.lineTo(-5, -2.5); hole(tab, -2.5, 0, 1.25); G.ear = ex(tab, 1.25); }
+  G.screw = new THREE.CylinderGeometry(1.4, 1.4, 2 * H - .6, 12); G.screw.rotateX(PI / 2);
+  G.head = new THREE.CylinderGeometry(2.5, 2.5, 1, 16); G.head.rotateX(PI / 2);
+  return (ttKit = { G, mat, WX0, WX1, D });
+}
 function buildMotor(spec) {
   const g = new THREE.Group(); const T = xf(spec);
   const inner = new THREE.Group(); g.add(inner); inner.position.set(spec.x, 0, spec.z); inner.rotation.y = spec.rot || 0;
-  const hs = 36, W = 11.15, H = 9.4, LEN = 37.2, xf0 = 10 + 11.18, xr = xf0 - LEN;       // front end, rear end of the gearbox
+  const { Z, XA, XB, L, W, H, RC } = TT, { G, mat, WX0, WX1, D } = ttParts(), PI = Math.PI, hs = 36;
   if (spec.stand !== false) box(40, hs - W, 24, M.wood, 2, (hs - W) / 2, 0, inner);       /* stand: false for a motor bolted to a chassis */
-  const body = new THREE.Group(); body.position.y = hs; inner.add(body);
-  const yel = new THREE.MeshStandardMaterial({ color: 0xe2a90f, roughness: .45 });
-  const yelD = new THREE.MeshStandardMaterial({ color: 0x8a6408, roughness: .7 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2620, roughness: .8 });
-  const ext = (shape, depth, mat, z0, parent = body) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 }), mat); m.position.z = z0; m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
-  const disc = (r, x, y, z, mat, back) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), mat); m.position.set(x, y, z); if (back) m.rotation.y = Math.PI; body.add(m); return m; };
-  const outline = (i) => { const sh = new THREE.Shape(), rc = 5 - i; sh.moveTo(xr, -W + i); sh.lineTo(xf0 - 5, -W + i); sh.absarc(xf0 - 5, -W + 5, rc, -Math.PI / 2, 0, false); sh.lineTo(xf0 - i, W - 5); sh.absarc(xf0 - 5, W - 5, rc, 0, Math.PI / 2, false); sh.lineTo(xr, W - i); sh.closePath(); return sh; };
-  // two half shells with the parting line between them
-  ext(outline(0), H - .15, yel, .15); ext(outline(0), H - .15, yel, -H); ext(outline(.35), .3, yelD, -.15);
-  // mounting ear at the front, with its hole
-  const ear = new THREE.Shape(); ear.moveTo(xf0 - .5, -2.6); ear.lineTo(xf0 + 3, -2.6); ear.absarc(xf0 + 3, 0, 2.6, -Math.PI / 2, Math.PI / 2, false); ear.lineTo(xf0 - .5, 2.6); ear.closePath();
-  const eh = new THREE.Path(); eh.absarc(xf0 + 3, 0, 1.25, 0, Math.PI * 2, true); ear.holes.push(eh);
-  ext(ear, 2.5, yel, -1.25);
-  // on each face: the boss round the shaft, two case screws, the idler pin and the two through holes for mounting
-  for (const sz of [1, -1]) {
-    const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.6, 1, 24), yel); boss.rotation.x = Math.PI / 2; boss.position.set(10, 0, sz * (H + .5)); boss.castShadow = true; body.add(boss);
-    for (const sy of [1, -1]) {
-      const sx = xf0 - 35.2, y = sy * 7.65;
-      if (sz > 0) { const hd = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.7, 1.1, 18), M.tin); hd.rotation.x = Math.PI / 2; hd.position.set(sx, y, H + .55); body.add(hd); const sl = box(3.4, .5, .3, dark, sx, y, H + 1.12, body); sl.rotation.z = .5 * sy; sl.castShadow = false; }
-      else disc(1.5, sx, y, -H - .02, dark, true);
-      disc(1.45, xf0 - 17.6, sy * 8.6, sz * (H + .02), dark, sz < 0);        // mounting holes
-    }
-    disc(1.0, xf0 - 22.33, 0, sz * (H + .02), M.tin, sz < 0);                 // end of the idler pin
+  // the teardown's frame (x from the rounded end toward the motor, z along the gear axes), turned half a turn so the motor points to −x
+  const mech = new THREE.Group(); mech.position.set(10 + XB, hs, 0); mech.rotation.z = PI; inner.add(mech);
+  const put = (geom, m, x = 0, y = 0, z = 0, parent = mech) => { const me = new THREE.Mesh(geom, m); me.position.set(x, y, z); me.castShadow = m !== mat.shell; parent.add(me); return me; };
+  const alongX = (geom, x0, m, parent = mech) => { const me = new THREE.Mesh(geom, m); me.rotation.y = PI / 2; me.position.x = x0; me.castShadow = m !== mat.shell; parent.add(me); return me; };
+  const cylZ = (r, zA, zB, m, parent) => { const ge = new THREE.CylinderGeometry(r, r, zB - zA, 20); ge.rotateX(PI / 2); return put(ge, m, 0, 0, (zA + zB) / 2, parent); };
+  const cylX = (r, xA, xB, m, parent) => { const ge = new THREE.CylinderGeometry(r, r, xB - xA, 20); ge.rotateZ(PI / 2); return put(ge, m, (xA + xB) / 2, 0, 0, parent); };
+  // gear train
+  const crown = new THREE.Group(); crown.position.x = XA; mech.add(crown);
+  put(G.crownDisk, mat.c, 0, 0, -4.4, crown); for (let k = 0; k < Z.crown; k++) put(G.crownTooth, mat.c, 0, 0, 0, crown).rotation.z = k * 2 * PI / Z.crown;
+  put(G.cp, mat.c, 0, 0, -2.6, crown); cylZ(2.2, -6.8, -4.4, mat.c, crown);
+  const g36 = new THREE.Group(); g36.position.x = XB; mech.add(g36); put(G.g36, mat.g36, 0, 0, -1.2, g36); put(G.p16, mat.g36, 0, 0, .6, g36);
+  const g28 = new THREE.Group(); g28.position.x = XA; mech.add(g28); put(G.g28, mat.g28, 0, 0, 3, g28); put(G.p14, mat.g28, 0, 0, 4.8, g28);
+  const out = new THREE.Group(); out.position.x = XB; mech.add(out); put(G.out, mat.out, 0, 0, 5.6, out); put(G.shaft, mat.out, 0, 0, -17.9, out);
+  cylZ(1, -H, H, mat.steel, mech).position.x = XA;
+  // motor: can, end cap, bearing, shaft and pinion
+  alongX(G.can, L, mat.can); alongX(G.cap, L + 25, mat.cap); cylX(3, L - 1.4, L, mat.can, mech); cylX(2.4, L + 27.2, L + 28.4, mat.brass, mech);
+  cylX(1, 26.2, L - 1.4, mat.steel, mech);
+  const pinG = new THREE.Group(); pinG.rotation.y = PI / 2; pinG.position.x = XA + RC - 2.3; mech.add(pinG); const pinion = put(G.pin, mat.m, 0, 0, 0, pinG);
+  // case: two halves
+  put(G.plateBot, mat.shell, 0, 0, -H); put(G.plateTop, mat.shell, 0, 0, D); put(G.wall, mat.shell, 0, 0, -D); put(G.wall, mat.shell, 0, 0, 0);
+  [0, 1].forEach(i => { alongX(G.part[i], L - TT.WALL, mat.shell); G.cradle[i].a.forEach(q => alongX(q, L, mat.shell)); G.cradle[i].w.forEach(q => alongX(q, WX0, mat.shell)); G.cradle[i].b.forEach(q => alongX(q, WX1, mat.shell)); });
+  put(G.boss, mat.shell, XB, 0, H); put(G.boss, mat.shell, XB, 0, -H - .8); put(G.ear, mat.shell, 0, 0, -1.25); put(G.ear, mat.shell);
+  for (const sg of [1, -1]) {
+    put(G.tube, mat.shell, 35.2, sg * 7.65, -D); put(G.tube, mat.shell, 35.2, sg * 7.65, 0); put(G.pinTube, mat.shell, 33.33, sg * 9.65, 0); put(G.pinPost, mat.shell, 33.33, sg * 9.65, -D);
+    put(G.locPin, mat.shell, 33.33, sg * 9.65, 0); put(G.post, mat.shell, 2.74, sg * 8.41, -D); put(G.postPin, mat.shell, 2.74, sg * 8.41, 0); put(G.postTube, mat.shell, 2.74, sg * 8.41, 0);
+    put(G.screw, mat.steel, 35.2, sg * 7.65, .2); put(G.head, mat.steel, 35.2, sg * 7.65, H + .5);
   }
-  // cradle that grips the motor, and the flat-sided can
-  box(11, 2 * W, 16.8, yel, xr - 5.5, 0, 0, body);
-  const a1 = Math.acos(7.4 / 10), can = new THREE.Shape(); can.absarc(0, 0, 10, a1, Math.PI - a1, false); can.absarc(0, 0, 10, Math.PI + a1, 2 * Math.PI - a1, false); can.closePath();
-  // the can's cross-section is drawn in (z, y) and extruded along −x
-  const alongX = (shape, len, mat, x0) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false, curveSegments: 28 }), mat); m.rotation.y = -Math.PI / 2; m.rotation.order = 'YXZ'; m.rotation.z = Math.PI / 2; m.position.x = x0; m.castShadow = true; body.add(m); return m; };
-  alongX(can, 25, M.metal, xr);
-  const capSh = new THREE.Shape(); capSh.absarc(0, 0, 9.7, a1, Math.PI - a1, false); capSh.absarc(0, 0, 9.7, Math.PI + a1, 2 * Math.PI - a1, false); capSh.closePath();
-  alongX(capSh, 2.4, M.white, xr - 25);
-  const xe = xr - 27.4;                                                       // outer face of the end cap
-  const bush = cyl(2.6, 1.6, M.gold, 18, body); bush.rotation.z = Math.PI / 2; bush.position.set(xe - .8, 0, 0);
-  const tip = cyl(1, 1.2, M.metal, 12, body); tip.rotation.z = Math.PI / 2; tip.position.set(xe - 2.1, 0, 0);
-  for (const sz of [1, -1]) box(7, 3.4, .12, dark, xr - 17, 0, sz * 7.41, body).castShadow = false;      // vent slot on each flat
-  for (const z of [-4.5, 4.5]) { box(xe - (-47.6), 3.2, .5, M.gold, (xe - 47.6) / 2, 4.6, z, body); box(1.2, 1.2, .56, dark, -46.4, 4.6, z, body).castShadow = false; }
-  // clear strap that hooks over the back of the motor
-  const clear = new THREE.MeshStandardMaterial({ color: 0xf4f1e6, roughness: .25, transparent: true, opacity: .45 });
-  for (const sy of [1, -1]) box(xr - 11 - xe + 1.2, 1, 6, clear, (xr - 11 + xe - 1.2) / 2, sy * 10.6, 0, body).castShadow = false;
-  box(1, 22.2, 6, clear, xe - .9, 0, 0, body).castShadow = false;
-  // D-shaped output shaft, out of both faces; it turns with the wheel
-  const b = Math.acos(1.85 / 2.7), dsh = new THREE.Shape(); dsh.absarc(0, 0, 2.7, -Math.PI / 2 + b, Math.PI / 2 - b, false); dsh.absarc(0, 0, 2.7, Math.PI / 2 + b, 3 * Math.PI / 2 - b, false); dsh.closePath();
-  const shaft = new THREE.Group(); shaft.position.set(10, hs, 0); inner.add(shaft);
-  const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(dsh, { depth: 35.8, bevelEnabled: false, curveSegments: 16 }), M.white); sm.position.z = -17.9; sm.castShadow = true; shaft.add(sm);
-  for (const sz of [1, -1]) { const hole = new THREE.Mesh(new THREE.CircleGeometry(.9, 12), dark); hole.position.z = sz * 17.92; if (sz < 0) hole.rotation.y = Math.PI; shaft.add(hole); }
+  put(G.collar, mat.shell, XB, 0, -D); put(G.pinBoss, mat.shell, XA, 0, -D);
+  mech.traverse(o => { if (o.material === mat.shell) o.renderOrder = 2; });
+  // terminals, where the wires land
+  for (const z of [-4.5, 4.5]) { box(4.4, 3.2, .5, M.gold, -45.4, hs + 4.6, z, inner); box(1.2, 1.2, .56, M.header, -46.4, hs + 4.6, z, inner).castShadow = false; }
+  // wheel on the D shaft
   const wheel = new THREE.Group(); wheel.position.set(10, hs, 25.5); inner.add(wheel);
   const tyre = cyl(32.5, 26, new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: .9 }), 48, wheel); tyre.rotation.x = Math.PI / 2;
   const wt = wheelTexture();
@@ -774,9 +824,17 @@ function buildMotor(spec) {
   }
   const hub = cyl(5.2, 2.4, new THREE.MeshStandardMaterial({ color: 0xf1c93a, roughness: .5 }), 24, wheel); hub.rotation.x = Math.PI / 2; hub.position.z = -14.1;
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const tr = box(3.2, 1.0, 26.4, M.rubber, Math.cos(a) * 32.6, Math.sin(a) * 32.6, 0, wheel); tr.rotation.z = a; tr.castShadow = false; }
+  // kinematics: each pair phased so a tooth meets a gap
+  let thM = 0, out0 = null;
+  const pose = () => {
+    const thC = thM * Z.m / Z.crown + PI / Z.crown, th36 = 2 * PI + PI / Z.g36 - (thC - PI) * Z.cp / Z.g36, th28 = PI + PI / Z.g28 - th36 * Z.p16 / Z.g28, thO = 2 * PI + PI / Z.out - (th28 - PI) * Z.p14 / Z.out;
+    pinion.rotation.z = thM; crown.rotation.z = thC; g36.rotation.z = th36; g28.rotation.z = th28; out.rotation.z = thO;
+    if (out0 === null) out0 = thO; wheel.rotation.z = thO - out0;
+  };
+  pose();
   const sockets = {};
   for (const [n, z] of [['A', -4.5], ['B', 4.5]]) { const w = T.p(-47.2, hs + 5.5, z); sockets[n] = { x: w.x, y: w.y, z: w.z, dir: T.d(-.6, .8, 0).normalize() }; }
-  return { group: g, wheel, shaft, sockets, spin: 0, axle: T.p(10, hs, 0), top: T.p(10, hs + 40, 25.5) };
+  return { group: g, wheel, sockets, spin: 0, axle: T.p(10, hs, 0), top: T.p(10, hs + 40, 25.5), turn(a) { thM -= a * TT.RATIO; pose(); } };
 }
 function buildBattery(spec) {
   const g = new THREE.Group(); const T = xf(spec);

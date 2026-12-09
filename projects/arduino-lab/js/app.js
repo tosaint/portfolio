@@ -1187,7 +1187,7 @@ function frame(now) {
       const tgt = out.mot.v * 0.9;                        // fraction of no-load speed (7.4 V less the L298N's drop)
       R.motV += (tgt - R.motV) * (1 - Math.exp(-dtv / .12));
       const mot = built.get('mot');
-      if (mot) { mot.obj.wheel.rotation.z -= R.motV * 200 / 60 * 2 * Math.PI * dtv; if (mot.obj.shaft) mot.obj.shaft.rotation.z = mot.obj.wheel.rotation.z; }
+      if (mot) mot.obj.turn(-R.motV * 200 / 60 * 2 * Math.PI * dtv);
       if (R.car && stateAt(L, curS()).car && !R.noObs && !R.dragObs) setDist(R.dist - R.motV * 200 / 60 * 20.4 * .55 * dtv, true);
     }
     setBuzz(Object.keys(out).some(k => out[k].on && built.get(k) && built.get(k).spec.type === 'buzzer'));
