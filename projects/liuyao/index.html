@@ -160,6 +160,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 #arcs { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 #arcs path { fill: none; stroke: var(--c); stroke-width: 1.4; }
 #arcs polygon { fill: var(--c); }
+#arcs g.hot path { stroke-width: 2.8; }
 #arcs circle { fill: var(--mat); stroke: var(--c); }
 #arcs text { fill: var(--c); font: 500 10px var(--serif); text-anchor: middle; dominant-baseline: central; }
 table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 17px var(--serif); text-align: center; }
@@ -232,8 +233,17 @@ table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 
 </section>
 
 <style>
-.read { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 20px clamp(20px, 4vw, 56px); align-items: start; }
-@media (max-width: 900px) { .read { grid-template-columns: 1fr; } }
+.read { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: clamp(20px, 4vw, 56px); align-items: start; }
+.read > h2, .read > .wheelwrap, .read > .pickrow { grid-column: 1; }
+.read > .rcol { grid-column: 2; grid-row: 1 / span 4; }
+/* 手機：圓盤釘在上方，文字在下面捲，唸到哪句線就畫到哪 */
+@media (max-width: 900px) {
+  .read { display: block; }
+  .read > .wheelwrap { position: sticky; top: 48px; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); margin: 0 -16px 14px; padding: 2px 16px 6px; }
+  #wheel { max-width: 300px; } #wheel .tag { font-size: 13px; } .legend { font-size: 11px; }
+  .read > .pickrow { margin: 0 0 18px; }
+  #read .blk { scroll-margin-top: 350px; }
+}
 #wheel { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
 #wheel .ring { fill: none; stroke: var(--rule); }
 #wheel .node { fill: var(--mat); stroke: var(--ink-3); }
@@ -247,6 +257,10 @@ table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 
 #wheel .tag.dm { fill: var(--ink); font-weight: 500; }
 #wheel .rl { fill: none; stroke: var(--c); stroke-width: 1.5; }
 #wheel .rl.dash { stroke-dasharray: 4 3; }
+#wheel g[data-key] { cursor: pointer; }
+#wheel g.hot .rl { stroke-width: 3.2; }
+#wheel g.hot .rc { stroke-width: 2; }
+#wheel .hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; }
 #wheel .ah { fill: var(--c); }
 #wheel .rc { fill: var(--paper); stroke: var(--c); }
 #wheel .rt { fill: var(--c); font: 500 10px var(--serif); text-anchor: middle; dominant-baseline: central; }
@@ -267,7 +281,7 @@ table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 
 .dots button { width: 26px; height: 14px; padding: 0; border: 0; background: linear-gradient(var(--rule), var(--rule)) center / 100% 4px no-repeat; }
 .dots button[aria-current="true"] { background-image: linear-gradient(var(--ink), var(--ink)); }
 .blk { padding: 14px 0; border-top: 1px solid var(--rule); }
-#read.paged .blk { display: none; border-top: 0; padding-top: 0; min-height: 11em; }
+#read.paged .blk { display: none; border-top: 0; padding-top: 0; min-height: 15em; }
 #read.paged .blk.on { display: block; animation: fadein .3s both; }
 .blk:first-child { border-top: 0; padding-top: 0; }
 .blk h3 { margin: 0 0 10px; font: 500 18px var(--serif); letter-spacing: .06em; }
@@ -276,6 +290,20 @@ table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 
 .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .items li { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); gap: 8px; align-items: start; font-size: 15px; line-height: 1.7; }
 .note { margin: 6px 0 0; font-size: 15px; }
+.what { margin: 0 0 12px; border-left: 2px solid var(--rule); padding-left: 12px; }
+.what summary { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); cursor: pointer; }
+.what p { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.8; }
+.narr { margin: 0 0 10px; font-size: 16.5px; line-height: 2.05; }
+.sen { transition: opacity .35s, background-color .25s; border-radius: 2px; }
+.sen[data-key]:not([data-key=""]) { cursor: pointer; text-decoration: underline dotted var(--ink-3); text-underline-offset: 5px; }
+.sen.off { opacity: .14; }
+.sen.hot { background: color-mix(in srgb, var(--ke) 20%, transparent); }
+.playrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 16px; }
+#read:not(.paged) .playrow { display: none; }
+.rules { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); }
+.items li.hot { background: color-mix(in srgb, var(--ke) 12%, transparent); }
+.items li[data-key]:not([data-key=""]) { cursor: pointer; }
+.gl { display: block; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
 cite { display: block; font: 400 11px var(--mono); font-style: normal; color: var(--ink-3); letter-spacing: .04em; }
 .verdict { border: 1px solid var(--rule); border-left: 4px solid var(--ink-3); padding: 12px 14px; background: var(--mat); }
 .verdict.good { border-left-color: var(--sheng); } .verdict.bad { border-left-color: var(--red); } .verdict.mix { border-left-color: var(--ke); }
@@ -285,16 +313,16 @@ cite { display: block; font: 400 11px var(--mono); font-style: normal; color: va
 .tri.good { border-color: var(--sheng); } .tri.bad { border-color: var(--red); } .tri.mix { border-color: var(--ke); }
 </style>
 <section class="wrap block read">
-  <div>
     <h2>解卦</h2>
+    <div class="wheelwrap">
     <svg id="wheel" viewBox="0 22 380 306" role="img" aria-label="十二地支圓盤：標出日辰、月建與六爻的位置，並畫出目前這一步的生剋沖合"></svg>
     <p class="legend"><span class="k生"><i></i>生</span><span class="k剋"><i></i>剋</span><span class="k沖"><i></i>沖（對角）</span><span class="k合"><i></i>合（橫線）</span></p>
+    </div>
     <div class="pickrow">
       <label>用神<select id="yong"></select></label>
       <label id="candWrap" hidden>用神兩現，取哪一爻<select id="cand"></select></label>
     </div>
-  </div>
-  <div>
+  <div class="rcol">
     <div class="pager">
       <button type="button" class="btn" id="sPrev">‹ 上一步</button>
       <span id="sNo"></span>
@@ -436,7 +464,20 @@ $("cand").addEventListener("change", () => { state.pos = +$("cand").value; rende
 
 /* 卦盤 */
 const gly = (bits, mv, a) => `<div class="gly ${a ? "a" : ""}">${[5, 4, 3, 2, 1, 0].map((i) => `<i style="--n:${i}" class="${bits[i] ? "y" : ""} ${mv[i] ? "m" : ""}"></i>`).join("")}</div>`;
-const li = (i) => `<li><span class="chip k${i.k}">${i.k}</span><span>${i.txt}${i.src ? `<cite>《增刪卜易》${i.src}</cite>` : ""}</span></li>`;
+const li = (i) => `<li data-key="${i.from || ""}"><span class="chip k${i.k}">${i.k}</span><span>${i.txt}${i.gloss ? `<span class="gl">${i.gloss}</span>` : ""}${i.src ? `<cite>《增刪卜易》${i.src}</cite>` : ""}</span></li>`;
+const WHAT = {
+  pick: "六爻不是整張卦一起看，而是先找出「誰代表這件事」。這一爻叫用神，問工作看官鬼、問錢看妻財、問長輩看父母；世爻永遠是問卦的你。主角抓錯，後面全錯，所以這一步最重要。",
+  yong: "主角有沒有力，要過三關。第一關是月份：它在這個季節是旺是衰。第二關是起卦當天：日子對它是扶是沖。第三關是卦裡動的爻：誰動了來幫它、誰動了來傷它。三關看完，才知道這件事站不站得住。輕重的排序是程式定的。",
+  shi: "事情有力，還要看你自己接不接得住。用同樣三關再看一次世爻：月份、當天、動爻。世爻弱，代表自己的條件、體力或心意是變數。",
+  rel: "最後看兩邊怎麼牽在一起：這件事是來找你，還是你去追它；對方（應爻）對你是幫是擋。再看整張卦的體質，例如六沖主散、六合主成、歸魂主回頭。",
+  time: "六爻推時間不是算命盤，而是看主角現在卡在哪裡：被沖破的等填實，落空的等出空，被合住的等沖開，安靜的等輪到它。地支同時代表月份和日子，所以會有遠近兩種可能。",
+  img: "卦除了吉凶，還帶一些形象：地支有方位，六獸有性情。這些是聯想的線索，不是判斷的依據，對不上就略過。",
+  sum: "把前面每一步的理由加起來排個輕重。這個加總是這一頁自己的做法，古書並不算分，所以它只是索引，方便你回頭找最關鍵的那一條。"
+};
+const what = (k) => `<details class="what"><summary>這一步在做什麼</summary><p>${WHAT[k]}</p></details>`;
+const sens = (arr) => `<p class="narr">${arr.map((x, i) => `<span class="sen" data-n="${i}" data-key="${x.key || ""}">${x.t}</span>`).join("")}</p>`;
+const playRow = (arr) => (arr.some((x) => x.key) ? '<div class="playrow"><button type="button" class="btn" data-act="play">▸ 逐句播放</button><span class="small">有虛線的句子可以點，圓盤上對應的線會加粗。</span></div>' : "");
+const ruleList = (e) => `<p class="rules">依據的規則</p><ul class="items">${e.items.map(li).join("") || none}</ul>`;
 const none = '<li><span class="chip">平</span><span>日月與動爻對它沒有明顯作用</span></li>';
 function render(anim) {
   const c = chart = Liuyao.buildChart(state.vals, state.date), a = reading = Liuyao.analyze(c, state.cat, opt()), gz = c.gz, mvs = c.lines.filter((l) => l.moving), mvb = c.lines.map((l) => l.moving);
@@ -463,13 +504,14 @@ function render(anim) {
   // 解卦：一步一頁
   const pn = (n) => (Array.isArray(n) ? `<p class="note">${n[0]}${n[1] ? `<cite>《增刪卜易》${n[1]}</cite>` : ""}</p>` : `<p class="note">${n}</p>`);
   const tri = [["助力", "good", a.tri.help], ["壓力", "bad", a.tri.press], ["留意", "mix", a.tri.watch]].filter((x) => x[2].length).map((x) => `<div class="tri ${x[1]}"><b>${x[0]}</b><span>${x[2].join("；")}</span></div>`).join("");
-  steps = [{ key: "pick", t: "定用神", s: "先抓主角", h: `<p class="note">${a.pick.why}<cite>《增刪卜易》用神章${a.pick.cands.length > 1 ? "、兩現章" : ""}</cite></p><p class="note">元神（生用神的爻）：${a.pick.yuan}。忌神（剋用神的爻）：${a.pick.ji}。<cite>《增刪卜易》用神元神忌神仇神章</cite></p>` },
-    { key: "yong", t: a.blocks[0].title, s: a.blocks[0].where, h: `<ul class="items">${a.blocks[0].e.items.map(li).join("") || none}</ul>` }];
-  if (a.blocks[1]) steps.push({ key: "shi", t: a.blocks[1].title, s: a.blocks[1].where, h: `<ul class="items">${a.blocks[1].e.items.map(li).join("") || none}</ul>` });
-  steps.push({ key: "rel", t: "世應與卦體", s: "看彼此關係", h: (a.rel ? `<ul class="items">${li(a.rel)}</ul>` : "") + (a.notes.map(pn).join("") || (a.rel ? "" : pn("世應之間沒有明顯的生剋沖合。"))) },
-    { key: "time", t: "應期", s: "什麼時候", h: a.timing.map(pn).join("") + "<cite>《增刪卜易》各門類應期總注章</cite>" },
-    { key: "img", t: "取象參考", s: "人、地", h: a.image.map(pn).join("") + "<cite>六獸、方位類象，僅供聯想</cite>" },
-    { key: "sum", t: "綜合", s: "程式排序，不是古法", h: `<div class="verdict ${a.verdict.tone}"><span class="small">${a.cat.label}・綜合傾向</span><b>${a.verdict.label}</b><p>${a.verdict.text}</p></div>${tri}<p class="small" style="margin-top:12px">這個傾向是程式把前面各條理由加總後的排序，權重是這一頁自己定的，古書沒有這種算分法。該看的是前面每一條理由成不成立。</p>` });
+  const st = a.story, blockStep = (key, b) => ({ key, t: b.title, s: b.where, narr: b.narr, h: what(key) + sens(b.narr) + playRow(b.narr) + ruleList(b.e) });
+  steps = [{ key: "pick", t: "定用神", s: "先抓主角", narr: st.pick, h: what("pick") + sens(st.pick) + `<p class="rules">依據的規則</p><p class="note">元神：${a.pick.yuan}。忌神：${a.pick.ji}。<span class="gl">元神是生用神的爻，忌神是剋用神的爻。</span><cite>《增刪卜易》用神章${a.pick.cands.length > 1 ? "、兩現章" : ""}、用神元神忌神仇神章</cite></p>` },
+    blockStep("yong", a.blocks[0])];
+  if (a.blocks[1]) steps.push(blockStep("shi", a.blocks[1]));
+  steps.push({ key: "rel", t: "世應與卦體", s: "看彼此關係", narr: st.rel, h: what("rel") + sens(st.rel) + playRow(st.rel) + (a.rel ? `<p class="rules">依據的規則</p><ul class="items">${li(Object.assign({ from: "pair-0" }, a.rel))}</ul>` : "") + a.notes.filter((n) => n[1]).map((n) => `<cite>《增刪卜易》${n[1]}</cite>`).filter((x, i, arr) => arr.indexOf(x) === i).join("") },
+    { key: "time", t: "應期", s: "什麼時候", narr: st.time, h: what("time") + sens(st.time) + "<cite>《增刪卜易》各門類應期總注章</cite>" },
+    { key: "img", t: "取象參考", s: "人、地", narr: st.img, h: what("img") + sens(st.img) + "<cite>六獸、方位類象，僅供聯想</cite>" },
+    { key: "sum", t: "綜合", s: "程式排序，不是古法", narr: [], h: what("sum") + `<div class="verdict ${a.verdict.tone}"><span class="small">${a.cat.label}・綜合傾向</span><b>${a.verdict.label}</b><p>${a.verdict.text}</p></div>${tri}` });
   const NUM = "一二三四五六七";
   $("read").innerHTML = steps.map((s, i) => `<div class="blk" data-i="${i}"><h3><i>${NUM[i]}</i>${s.t}<small>${s.s}</small></h3>${s.h}</div>`).join("");
   $("dots").innerHTML = steps.map((s, i) => `<button type="button" data-i="${i}" aria-label="第${NUM[i]}步：${s.t}"></button>`).join("");
@@ -478,13 +520,15 @@ function render(anim) {
   showStep(8, ""); goStep(stepIdx);
 }
 
+let playN = null, hot = null, ptimer = null;
+const shown = (key) => playN == null || steps[stepIdx].narr.slice(0, playN).some((x) => x.key === key);
 /* 焦點：這一步在看誰、誰在作用它。圓盤與卦盤的弧線都由它畫 */
 function targetFocus(pos, tb, isFu) {
   const c = chart, gz = c.gz, T = c.lines[pos - 1], rels = [], arcs = [], rows = [pos];
   const push = (a, k, o) => { if (k && a !== tb) rels.push(Object.assign({ a, b: tb, k }, o)); };
-  push(gz.mb, relate(gz.mb, tb)); push(gz.db, relate(gz.db, tb));
-  c.lines.forEach((M) => { if (!(M.moving || M.dark) || (M.pos === pos && !isFu)) return; const k = relate(M.br, tb); if (!k) return; if (M.br !== tb && !rels.some((r) => r.a === M.br && !r.dash)) rels.push({ a: M.br, b: tb, k }); arcs.push({ from: M.pos, to: pos, k }); rows.push(M.pos); });
-  if (!isFu && T.chg && !rels.some((r) => r.a === T.chg.br)) push(T.chg.br, relate(T.chg.br, tb), { dash: true });
+  push(gz.mb, relate(gz.mb, tb), { key: "month" }); push(gz.db, relate(gz.db, tb), { key: "day" });
+  c.lines.forEach((M) => { if (!(M.moving || M.dark) || (M.pos === pos && !isFu)) return; const k = relate(M.br, tb); if (!k) return; if (M.br !== tb && !rels.some((r) => r.a === M.br && !r.dash)) rels.push({ a: M.br, b: tb, k, key: "line-" + M.pos }); arcs.push({ from: M.pos, to: pos, k, key: "line-" + M.pos }); rows.push(M.pos); });
+  if (!isFu && T.chg && !rels.some((r) => r.a === T.chg.br)) push(T.chg.br, relate(T.chg.br, tb), { dash: true, key: "chg" });
   return { tb, rels, arcs, rows, dim: true, day: gz.db === tb ? "臨" : relate(gz.db, tb), month: gz.mb === tb ? "臨" : relate(gz.mb, tb) };
 }
 function pairRel(x, y) { const k = relate(x, y); if (k) return { a: x, b: y, k }; const k2 = relate(y, x); return k2 ? { a: y, b: x, k: k2 } : null; }
@@ -494,7 +538,7 @@ function focusFor(key) {
   if (key === "shi") return targetFocus(S.pos, S.br, false);
   if (key === "rel") {
     const rels = [], arcs = [], rows = [U.pos, S.pos];
-    const add = (L1, b1, L2, b2) => { const r = pairRel(b1, b2); if (!r) return; rels.push(r); if (L1.pos === L2.pos) return; const fromFirst = r.a === b1; arcs.push({ from: fromFirst ? L1.pos : L2.pos, to: fromFirst ? L2.pos : L1.pos, k: r.k }); };
+    const add = (L1, b1, L2, b2) => { const r = pairRel(b1, b2); if (!r) return; r.key = "pair-" + rels.length; rels.push(r); if (L1.pos === L2.pos) return; const fromFirst = r.a === b1; arcs.push({ from: fromFirst ? L1.pos : L2.pos, to: fromFirst ? L2.pos : L1.pos, k: r.k, key: r.key }); };
     if (U !== S || a.uFu) add(U, ub, S, S.br);
     if (a.Y && a.Y !== U) { add(a.Y, a.Y.br, S, S.br); rows.push(a.Y.pos); }
     return { tb: S.br, rels, arcs, rows, dim: true };
@@ -513,8 +557,8 @@ function drawArcs() {
   svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   if (!focus || step < 8) { svg.innerHTML = ""; return; }
   const at = (pos) => { const td = document.querySelector(`#pan tr[data-pos="${pos}"] td[data-s="1"]`), r = td.getBoundingClientRect(); return [r.right - wr.left + wrap.scrollLeft - 1, r.top - wr.top + r.height / 2]; };
-  svg.innerHTML = focus.arcs.map((a, i) => { const [x, y1] = at(a.from), [, y2] = at(a.to), dx = Math.min(58, 16 + 11 * Math.abs(a.from - a.to)) + (i % 2) * 5, my = (y1 + y2) / 2;
-    return `<g class="k${a.k}"><path d="M${x} ${y1}C${x + dx} ${y1},${x + dx} ${y2},${x + 5} ${y2}"/><polygon points="${x},${y2} ${x + 7},${y2 - 3.5} ${x + 7},${y2 + 3.5}"/><circle cx="${x + dx * 0.75}" cy="${my}" r="7.5"/><text x="${x + dx * 0.75}" y="${my}">${a.k}</text></g>`; }).join("");
+  svg.innerHTML = focus.arcs.filter((a) => shown(a.key)).map((a, i) => { const [x, y1] = at(a.from), [, y2] = at(a.to), dx = Math.min(58, 16 + 11 * Math.abs(a.from - a.to)) + (i % 2) * 5, my = (y1 + y2) / 2;
+    return `<g class="k${a.k} ${hot && hot === a.key ? "hot" : ""}"><path d="M${x} ${y1}C${x + dx} ${y1},${x + dx} ${y2},${x + 5} ${y2}"/><polygon points="${x},${y2} ${x + 7},${y2 - 3.5} ${x + 7},${y2 + 3.5}"/><circle cx="${x + dx * 0.75}" cy="${my}" r="7.5"/><text x="${x + dx * 0.75}" y="${my}">${a.k}</text></g>`; }).join("");
 }
 
 /* 十二地支圓盤：子丑在下、午未在上，六沖是對角線、六合是橫線 */
@@ -522,12 +566,12 @@ function drawWheel() {
   const c = chart, gz = c.gz, f = focus, cx = 190, cy = 175, R = 104, NR = 17;
   const ang = (b) => (75 + b * 30) * Math.PI / 180, pt = (b, r) => [cx + r * Math.cos(ang(b)), cy + r * Math.sin(ang(b))];
   let s = `<circle class="ring" cx="${cx}" cy="${cy}" r="${R}"/>`;
-  (f.rels || []).forEach((r) => {
+  (f.rels || []).filter((r) => shown(r.key)).forEach((r) => {
     const [x1, y1] = pt(r.a, R), [x2, y2] = pt(r.b, R), dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
     const gap = NR + (r.k === "合" ? 2 : 9), sx = x1 + ux * (NR + 2), sy = y1 + uy * (NR + 2), ex = x2 - ux * gap, ey = y2 - uy * gap;
     const mx = (sx + ex) / 2, my = (sy + ey) / 2, pull = r.k === "沖" ? 0 : 0.22, qx = mx + (cx - mx) * pull, qy = my + (cy - my) * pull;
     const lx = 0.25 * sx + 0.5 * qx + 0.25 * ex, ly = 0.25 * sy + 0.5 * qy + 0.25 * ey, tx = ex - qx, ty = ey - qy, tl = Math.hypot(tx, ty) || 1, ax = tx / tl, ay = ty / tl;
-    s += `<g class="k${r.k}"><path class="rl ${r.dash ? "dash" : ""}" d="M${sx} ${sy}Q${qx} ${qy} ${ex} ${ey}"/>` +
+    s += `<g class="k${r.k} ${hot && hot === r.key ? "hot" : ""}" data-key="${r.key || ""}"><path class="hit" d="M${sx} ${sy}Q${qx} ${qy} ${ex} ${ey}"/><path class="rl ${r.dash ? "dash" : ""}" d="M${sx} ${sy}Q${qx} ${qy} ${ex} ${ey}"/>` +
       (r.k === "合" ? "" : `<polygon class="ah" points="${ex + ax * 8},${ey + ay * 8} ${ex - ay * 4},${ey + ax * 4} ${ex + ay * 4},${ey - ax * 4}"/>`) +
       `<circle class="rc" cx="${lx}" cy="${ly}" r="8"/><text class="rt" x="${lx}" y="${ly}">${r.k}</text></g>`;
   });
@@ -546,14 +590,38 @@ function drawWheel() {
 }
 
 /* 解卦步驟 */
+function paint() {
+  const blk = document.querySelector(`#read .blk[data-i="${stepIdx}"]`);
+  document.querySelectorAll("#read .sen, #read .items li").forEach((el) => el.classList.remove("off", "hot"));
+  if (blk) { blk.querySelectorAll(".sen").forEach((el) => { el.classList.toggle("off", playN != null && +el.dataset.n >= playN); el.classList.toggle("hot", playN != null ? +el.dataset.n === playN - 1 : !!hot && el.dataset.key === hot); });
+    blk.querySelectorAll(".items li").forEach((el) => el.classList.toggle("hot", !!hot && el.dataset.key === hot)); }
+  drawArcs(); drawWheel();
+}
+function stopPlay() { clearInterval(ptimer); ptimer = null; playN = null; document.querySelectorAll('[data-act="play"]').forEach((b) => { b.textContent = "▸ 逐句播放"; }); }
+function play(btn) {
+  if (ptimer) { stopPlay(); hot = null; paint(); return; }
+  const ss = steps[stepIdx].narr; selLine = 0; $("lineBox").hidden = true; applyFocus(focusFor(steps[stepIdx].key));
+  playN = 1; hot = ss[0].key || null; btn.textContent = "■ 停止"; paint();
+  if (matchMedia("(max-width: 900px)").matches) btn.closest(".blk").scrollIntoView({ behavior: "smooth", block: "start" });
+  ptimer = setInterval(() => { if (playN >= ss.length) { stopPlay(); hot = null; paint(); return; } playN++; hot = ss[playN - 1].key || null; paint(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 700 : 2800);
+}
+$("read").addEventListener("click", (e) => {
+  const pb = e.target.closest('[data-act="play"]'); if (pb) { play(pb); return; }
+  const el = e.target.closest(".sen[data-key], .items li[data-key]"); if (!el || !el.dataset.key) return;
+  const i = +el.closest(".blk").dataset.i; stopPlay();
+  if (i !== stepIdx || selLine) { stepIdx = i; selLine = 0; $("lineBox").hidden = true; applyFocus(focusFor(steps[i].key)); }
+  hot = hot === el.dataset.key ? null : el.dataset.key; paint();
+});
+$("wheel").addEventListener("click", (e) => { const g = e.target.closest("g[data-key]"); if (!g || !g.dataset.key) return; stopPlay(); hot = hot === g.dataset.key ? null : g.dataset.key; paint(); });
 function goStep(i) {
+  stopPlay(); hot = null;
   stepIdx = Math.max(0, Math.min(steps.length - 1, i)); selLine = 0; $("lineBox").hidden = true;
   const all = $("sAll").checked; $("read").classList.toggle("paged", !all);
   document.querySelectorAll("#read .blk").forEach((b) => b.classList.toggle("on", +b.dataset.i === stepIdx));
   document.querySelectorAll("#dots button").forEach((b) => b.setAttribute("aria-current", +b.dataset.i === stepIdx));
   $("sNo").textContent = all ? "全部展開" : `${stepIdx + 1} / ${steps.length}`;
   $("sPrev").disabled = all || stepIdx === 0; $("sNext").disabled = all || stepIdx === steps.length - 1;
-  applyFocus(focusFor(all ? "yong" : steps[stepIdx].key));
+  applyFocus(focusFor(all ? "yong" : steps[stepIdx].key)); paint();
   $("stepMsg").textContent = "點卦盤上任一爻，看那一爻單獨的判讀；再點一次回到目前這一步。";
 }
 $("sPrev").onclick = () => goStep(stepIdx - 1); $("sNext").onclick = () => goStep(stepIdx + 1);
@@ -566,12 +634,12 @@ function drawLine() {
   const l = chart.lines[selLine - 1], e = Liuyao.evalLine(chart, l);
   box.hidden = false;
   box.innerHTML = `<h3>${POS[l.pos - 1]}爻　${l.rel}　${l.gan}${bz(l.br)}　${l.beast}${l.shi ? "　世" : l.ying ? "　應" : ""}${l.moving ? `　發動，化${l.chg.rel}${l.chg.gan}${bz(l.chg.br)}` : l.dark ? "　暗動" : "　靜"}</h3>` +
-    `<ul class="items">${e.items.map(li).join("") || none}</ul>` + (l.pow.length ? `<p class="note">這一爻雖動，但${l.pow.join("、")}，去生剋別爻的力量有限。</p>` : "") +
+    sens(e.narr) + `<ul class="items">${e.items.map(li).join("") || none}</ul>` + (l.pow.length ? `<p class="note">這一爻雖動，但${l.pow.join("、")}，去生剋別爻的力量有限。</p>` : "") +
     (l.fu ? `<p class="note">爻下伏神：${l.fu.rel}${l.fu.gan}${bz(l.fu.br)}。</p>` : "");
 }
 $("pan").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-pos]"); if (!tr) return; const p = +tr.dataset.pos;
   if (selLine === p) { goStep(stepIdx); return; }
-  selLine = p; applyFocus(targetFocus(p, chart.lines[p - 1].br, false)); drawLine(); });
+  stopPlay(); hot = null; selLine = p; applyFocus(targetFocus(p, chart.lines[p - 1].br, false)); drawLine(); paint(); });
 $("pan").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { const tr = e.target.closest("tr[data-pos]"); if (tr) { e.preventDefault(); tr.click(); } } });
 window.addEventListener("resize", () => { if (chart) drawArcs(); });
 

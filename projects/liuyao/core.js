@@ -142,9 +142,11 @@ function srcOf(t) {
 }
 function evalBranch(c, b, o) {
   const e = BR_EL[b], items = [], gz = c.gz, m = gz.mb, me = BR_EL[m], d = gz.db, de = BR_EL[d]; let s = 0;
-  const add = (k, txt, v, src) => { items.push({ k, txt, v, src: src == null ? srcOf(txt) : src }); s += v; };
+  let cur = "";                                 // 這一條是誰造成的：month、day、line-<爻位>、chg
+  const add = (k, txt, v, src) => { items.push({ k, txt, v, src: src == null ? srcOf(txt) : src, from: cur }); s += v; };
   const strong = monthStrong(gz, b); let dark = false, held = false, tomb = false;
   // 月建
+  cur = "month";
   if (b === m) add("旺", `臨月建，${BR[m]}月當令，力量最足`, 3);
   else if (clash(m, b)) add("沖", `月建${BR[m]}沖${BR[b]}，為月破，根基受損`, -3);
   else if (comb(m, b)) add("合", `與月建${BR[m]}相合，得月令扶助${ctl(me, e) ? "（合中帶剋，助力打折）" : ""}`, ctl(me, e) ? 1 : 2);
@@ -154,6 +156,7 @@ function evalBranch(c, b, o) {
   else if (gen(e, me)) add("衰", `${bz(b)}生月建${bz(m)}，氣被洩，為休`, -1);
   else add("衰", `${bz(b)}剋月建${bz(m)}，耗力，為囚`, -1);
   // 日辰
+  cur = "day";
   if (b === d) add("旺", `臨日辰${BR[d]}，當日最有力`, 3);
   else if (clash(d, b)) {
     if (o.moving) { if (strong) add("動", `動爻逢日辰${BR[d]}沖，但旺相有氣，沖之不散`, 0); else add("沖", `休囚的動爻逢日辰${BR[d]}沖，可能被沖散（原書說這種情形其實少見）`, -1); }
@@ -173,6 +176,7 @@ function evalBranch(c, b, o) {
     else add("墓", `休囚又入日墓（${EL[e]}墓在${BR[d]}）：受困難伸，要等${BR[(d + 6) % 12]}日月沖開墓庫`, -1);
   }
   // 旬空
+  cur = "";
   const isVoid = gz.void.includes(b);
   if (isVoid) {
     if (o.moving || dark || strong) add("空", `落旬空，但旺相或發動，不算真空：出旬或逢${BR[b]}、${BR[(b + 6) % 12]}日即可用`, -1);
@@ -205,8 +209,9 @@ function evalBranch(c, b, o) {
   });
   eff.forEach((f) => {
     if (f.M.pow.length && !f.bridge) { f.v = Math.sign(f.v); f.txt += `；但它自身${f.M.pow.join("、")}，力量有限`; }
-    add(f.k, f.txt, f.v, f.src);
+    cur = "line-" + f.M.pos; add(f.k, f.txt, f.v, f.src);
   });
+  cur = "";
   // 三合局
   c.ju.forEach((j) => {
     const nm = j.b.map((x) => BR[x]).join("");
@@ -216,6 +221,7 @@ function evalBranch(c, b, o) {
     else if (j.e === e) add("旺", `卦中${nm}三合成${j.n}局，同氣相助`, 1);
   });
   // 自身動變
+  cur = "chg";
   if (o.moving && o.chg) {
     const v = o.chg.br, ve = BR_EL[v];
     if (v === b) add("衰", "化出同支，為伏吟，反覆拖延", -1);
@@ -231,6 +237,75 @@ function evalBranch(c, b, o) {
     if (clash(m, v)) add("沖", "變爻逢月破，變化後支撐不足", -1);
   }
   return { score: s, items, dark, held, tomb, isVoid, broken: clash(m, b), b };
+}
+
+/* 白話：每條規則的 [比對, 這一卦的白話說法, 名詞解釋] */
+const WORDS = [
+  [/臨月建/, "正當令，是這個月最有力的角色", "臨月建：這一爻的地支和月份相同，等於主場作戰。"],
+  [/為月破/, "在起卦這個月被沖破，眼前不實在、使不上力", "月破：地支和月份正好相對。像樹長在不對的季節，當月使不上力，要等出了這個月，或日後被填實、被合住。"],
+  [/與月建.相合/, "得到這個月份的扶持", "月合：地支和月份相合，得月令拉抬。"],
+  [/同五行，為旺/, "在這個月份氣勢正旺", "旺：五行和月份相同，氣勢最盛。"],
+  [/，為相/, "得這個月份滋養，底氣足", "相：被月份所生，力量僅次於旺。"],
+  [/受月令壓制/, "被這個月份壓著，先天就吃虧", "月剋：被月份所剋，整個月都受制。"],
+  [/，為休/, "力氣往月份那邊洩掉，偏弱", "休：自己去生月份，氣被洩掉。"],
+  [/，為囚/, "和月份相抗，力氣耗掉不少，偏弱", "囚：自己去剋月份，剋不動反而耗力。"],
+  [/臨日辰/, "起卦當天正好輪到它當值，眼下很有力", "臨日：地支和起卦日相同，當天最有力。"],
+  [/沖之不散/, "雖被起卦當天沖到，但本身夠旺，沖不散", "動散：動爻被日辰沖。原書說旺相有氣的沖不散。"],
+  [/可能被沖散/, "本來就弱，又被起卦當天沖到，力量可能散掉", "動散：動爻被日辰沖。休囚的才可能散，原書也說這種情形少見。"],
+  [/為暗動/, "表面沒動靜，其實已被起卦當天引動，私下正在進行", "暗動：旺相的靜爻被日辰沖，不動而動。"],
+  [/為日破/, "本來就弱，又被起卦當天沖破，站不住", "日破：休囚的靜爻被日辰沖，等於被打散。"],
+  [/合絆/, "想動卻被起卦當天絆住，暫時卡著，要等沖開", "合絆：動爻被日辰合住，動不了，逢沖才解。"],
+  [/合起得助/, "被起卦當天拉了一把，站得起來", "合起：靜爻被日辰相合，等於被扶起來。"],
+  [/同五行比扶/, "在起卦當天有同類幫襯", "比扶：日辰和它五行相同，互相幫襯。"],
+  [/^日辰..生/, "在起卦當天得到滋養", "日生：被日辰所生。日辰的作用是眼前、立即的。"],
+  [/^日辰..剋/, "在起卦當天受到壓制", "日剋：被日辰所剋。"],
+  [/入日墓：旺相/, "被起卦當天收住，有點施展不開", "入墓：五行各有墓庫，入墓像被收進倉庫。旺相的不算凶。"],
+  [/休囚又入日墓/, "又弱又被關住，要等墓庫被沖開", "入墓：休囚又入墓，像被關起來，要等沖開墓庫的日月。"],
+  [/不算真空/, "目前還沒到位，但不是真的沒有，過幾天出了空就落實", "旬空：這十天裡輪空的地支。旺相或發動的只是暫時不在，出旬就回來。"],
+  [/為真空/, "落空又無力，有名無實", "真空：旬空又休囚，等於沒有。"],
+  [/用神不上卦/, "還沒浮上檯面，藏在別的事情底下", "伏神：本卦沒有這個六親，到本宮首卦借來，藏在同一爻位之下。"],
+  [/飛神..生伏神/, "上面那一爻肯帶它，有機會浮出來", "飛生伏：壓在上面的飛神去生伏神，伏神容易被引出。"],
+  [/飛神..剋伏神/, "被上面那一爻壓著，出不來", "飛剋伏：飛神剋伏神，伏神難出。"],
+  [/三合成.局來生/, "卦裡有三股力量結成一局，合力幫它", "三合局：三個地支結黨成局，力量遠大於單爻。"],
+  [/三合成.局來剋/, "卦裡有三股力量結成一局，合力傷它", "三合局：三個地支結黨成局，力量遠大於單爻。"],
+  [/三合/, "和別的爻結成一局，聲勢壯大", "三合局：三個地支結黨成局，力量遠大於單爻。"],
+  [/為伏吟/, "動了卻原地打轉，拖著沒進展", "伏吟：動了，變出來的地支卻一樣，等於沒動，主拖延憂悶。"],
+  [/化進神/, "一動就往前進，越走越有力", "進神：變出同五行的下一位地支，像往前走一步。"],
+  [/化退神/, "一動反而往後退，後勁不足", "退神：變出同五行的前一位地支，像往後退一步。"],
+  [/回頭沖/, "一動就被反彈回來，事情反反覆覆", "回頭沖：變出的地支回頭沖自己，又叫反吟。"],
+  [/回頭生/, "動了之後背後有後援", "回頭生：變出的地支回頭生自己，越動越有力。"],
+  [/回頭剋/, "動了反而傷到自己", "回頭剋：變出的地支回頭剋自己，原書視為大忌。"],
+  [/動而逢合/, "動了之後被牽住，不過談得攏", "化合：變出的地支和自己相合，動而又合。"],
+  [/氣往外洩/, "動了之後力氣往外流", "化洩：自己去生變爻，氣被帶走。"],
+  [/化入墓/, "動了之後反被收住", "化墓：變出的地支正是自己的墓庫。"],
+  [/變爻落空/, "變化之後的結果暫時落空", "化空：變爻落在旬空，結果要等出旬。"],
+  [/變爻逢月破/, "變化之後撐不住", "化破：變爻被月建沖破。"]
+];
+const ACT = { 沖: "動起來衝撞@", 合: "動起來拉住@、與@相合", 生: "動起來幫@", 剋: "動起來傷@", 旺: "和@同一國，動起來互相幫襯" };
+/* 把一爻的條目接成一段白話。每句帶 key，畫面用它對到圓盤上的線 */
+function narrate(c, cat, e, subj, pron) {
+  pron = pron || "它";
+  const out = []; let prev = 0, first = true;
+  e.items.forEach((it) => {
+    let frag = null, own = false;
+    const m = /^line-(\d)$/.exec(it.from || "");
+    if (m) {
+      const M = c.lines[+m[1] - 1], role = cat.roles[M.rel], nm = role && role !== "忌神" ? `「${role}」（${POS[M.pos - 1]}爻${M.rel}）` : `${POS[M.pos - 1]}爻${M.rel}`;
+      own = true;
+      if (/貪生忘剋/.test(it.txt)) { frag = `${nm}本來要傷${pron}，卻先去幫了中間那一爻，結果繞一圈反而幫到${pron}`; it.gloss = "貪生忘剋：忌神、元神同時發動，忌神先去生元神，元神再生用神，剋就化掉了。"; }
+      else { frag = `${nm}${M.moving ? "" : "暗中"}${(ACT[it.k] || "動起來作用在@身上").replace(/@/g, pron)}`; if (/力量有限/.test(it.txt)) frag += "，不過那股力量自己也不穩，影響有限"; it.gloss = "動爻生剋：卦裡只有動的爻（含暗動）才能去生、剋、沖、合別的爻。"; }
+    } else {
+      const w = WORDS.find((x) => x[0].test(it.txt));
+      if (w) { frag = w[1]; it.gloss = w[2]; if (/合中帶剋/.test(it.txt)) frag += "，只是扶持裡帶著摩擦"; }
+    }
+    if (!frag) return;
+    const pol = Math.sign(it.v), conn = first ? "" : pol === 0 ? "另外，" : prev !== 0 && pol !== prev ? "不過，" : pol < 0 ? "而且，" : "再加上，";
+    out.push({ t: conn + (own ? "" : first ? subj : pron) + frag.replace(/它/g, pron) + "。", key: it.from || "" });
+    if (pol !== 0) prev = pol; first = false;
+  });
+  const pos = e.items.some((i) => i.v > 0), neg = e.items.some((i) => i.v < 0);
+  out.push({ t: !e.items.length ? `${subj}沒有受到日月和動爻的明顯作用，平平穩穩。` : pos && neg ? (e.score >= 1 ? `合起來看，幫${pron}的力量大過傷${pron}的。` : e.score <= -1 ? `合起來看，傷${pron}的力量還是比較大。` : "合起來看，兩邊拉扯，還分不出高下。") : pos ? "合起來看，沒有明顯的阻力。" : neg ? "合起來看，沒有力量來救，處境吃力。" : "合起來看，沒有大起大落。", key: "" });
+  return out;
 }
 
 const CATS = {
@@ -348,9 +423,25 @@ function analyze(c, catKey, opt) {
     `用神臨${U.beast}：${BEAST_MEAN[U.beast]}。世爻臨${S.beast}：${BEAST_MEAN[S.beast]}。`];
   const blocks = [{ title: subj, where: uFu ? `伏於${POS[U.pos - 1]}爻・${bz(ub)}` : `${POS[U.pos - 1]}爻・${bz(ub)}${U.moving ? "・發動" : ""}`, e: eU }];
   if (sep) blocks.push({ title: "世爻（自己）", where: `${POS[S.pos - 1]}爻・${S.rel}${bz(S.br)}${S.moving ? "・發動" : ""}`, e: eS });
-  return { cat, main, U, S, Y, uFu, uName, blocks, rel, notes, pick, tri, image, verdict: { label, tone, text }, timing, total };
+  // 白話敘述：每一步一段，逐句帶 key
+  const uSubj = main === "世" ? "你自己（世爻）" : main === "應" ? "對方（應爻）" : role ? `${role}（${main}爻）` : `${main}爻`;
+  blocks[0].narr = narrate(c, cat, eU, uSubj, main === "世" ? "你" : "它");
+  if (blocks[1]) blocks[1].narr = narrate(c, cat, eS, "你自己（世爻）", "你");
+  const plainList = (a) => (a.length ? a.map((l) => `${POS[l.pos - 1]}爻的${l.rel}${l.moving ? "（正在動）" : l.dark ? "（暗中在動）" : "（沒有動）"}`).join("、") : "卦裡沒有");
+  const story = {
+    pick: [{ t: main === "世" ? `這一類問題直接看你自己，所以用世爻當主角，它在${POS[S.pos - 1]}爻。` : main === "應" ? `看的是對方的事，所以用應爻當主角，它在${POS[U.pos - 1]}爻；你自己是${POS[S.pos - 1]}爻的世爻。` : `${opt.main ? "你指定" : `你問的是「${cat.label}」，所以`}用「${main}」這一爻來代表這件事${role ? `，也就是${role}` : ""}。`, key: "" }]
+      .concat(special ? [] : [{ t: uFu ? `卦裡六爻都沒有${main}，表示這件事還沒浮上檯面；它藏在${POS[U.pos - 1]}爻底下。你自己是${POS[S.pos - 1]}爻的世爻。` : U === S ? `它正好落在世爻上（${POS[U.pos - 1]}爻），代表這件事握在你自己手上。` : `它在${POS[U.pos - 1]}爻；你自己是${POS[S.pos - 1]}爻的世爻。`, key: "" }])
+      .concat([{ t: `會幫主角的（元神）：${plainList(L.filter((l) => gen(BR_EL[l.br], ue)))}。會傷主角的（忌神）：${plainList(L.filter((l) => ctl(BR_EL[l.br], ue)))}。沒有動的爻只是站在那裡，動了才真的出手。`, key: "" }]),
+    rel: (rel ? [{ t: `這件事和你之間：${rel.txt.split("，").slice(1).join("，") || rel.txt}。`, key: "pair-0" }] : []).concat(notes.map((n) => ({ t: n[0], key: /^應爻/.test(n[0]) ? "pair-1" : "" }))),
+    time: [{ t: "時間怎麼推：看主角現在缺什麼，等到補上的那個日子或月份。", key: "" }].concat(timing.map((t) => ({ t, key: "" })),
+      [{ t: `對照國曆：${[...new Set([ub, (ub + 6) % 12, (13 - ub) % 12, c.gz.mb])].map((b) => `${BR[b]}月約 ${b || 12} 月上旬起的一個月`).join("、")}；${BR[ub]}日則每十二天輪到一次。`, key: "" }]),
+    img: image.map((t) => ({ t, key: "" })),
+    sum: [{ t: text, key: "" }]
+  };
+  if (!story.rel.length) story.rel.push({ t: "你和這件事、和對方之間，沒有明顯的生剋沖合。", key: "" });
+  return { cat, main, U, S, Y, uFu, uName, blocks, rel, notes, pick, tri, image, story, verdict: { label, tone, text }, timing, total };
 }
-function evalLine(c, l) { return evalBranch(c, l.br, { moving: l.moving, chg: l.chg, pos: l.pos }); }
+function evalLine(c, l) { const e = evalBranch(c, l.br, { moving: l.moving, chg: l.chg, pos: l.pos }); e.narr = narrate(c, CATS.general, e, "這一爻"); return e; }
 
 const api = { relate, STEMS, BR, EL, BR_EL, TN, TL, TEL, HN, POS, REL, CATS, BEAST_MEAN, bz, hexInfo, ganzhi, sunLon, buildChart, valsFromNumbers, analyze, evalLine, monthStrong };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Liuyao = api;
