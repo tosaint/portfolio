@@ -402,13 +402,14 @@ let predPaused = false;
 function predKey() {
   if (CH || mode !== 'run') return null;
   const v = stateAt(L, SI).variant, k = v || LESSONS[L].id;
-  return PREDICT[k] ? k : null;
+  return PREDICT[k] ? k + (UNIT === 'U6' && DRIVER === 'l293d' && PREDICT293[k] ? '@293' : '') : null;
 }
+const predOf = key => { const k = key.replace('@293', ''); return UNIT === 'U6' && DRIVER === 'l293d' && PREDICT293[k] || PREDICT[k]; };
 function renderPredict() {
   const box = $('#predict'), k = predKey();
   const resume = () => { if (predPaused) { predPaused = false; setRunning(true); } };
   if (!k) { box.hidden = true; box.innerHTML = ''; resume(); return; }
-  const p = PREDICT[k], s = pred[k] || (pred[k] = { pick: null, shown: false });
+  const p = predOf(k), s = pred[k] || (pred[k] = { pick: null, shown: false });
   box.hidden = false;
   let h = `<b>先預測，再執行 · PREDICT</b><p class="q">${esc(p.q[0])}<small>${esc(p.q[1])}</small></p>`;
   if (s.pick === null) {
@@ -1389,7 +1390,7 @@ const WT = {
     ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
   ],
 };
-const SW = { black: '#1c1c1c', red: '#d8281f', green: '#1d9b45', yellow: '#f1c21b', blue: '#2457d6', pink: '#f25aa7', purple: '#7e4cc4', orange: '#f08a1c', brown: '#6e3d1e', white: '#eeeeee', grey: '#8a8a8a' };
+const SW = { cyan: '#4fb8d6', black: '#1c1c1c', red: '#d8281f', green: '#1d9b45', yellow: '#f1c21b', blue: '#2457d6', pink: '#f25aa7', purple: '#7e4cc4', orange: '#f08a1c', brown: '#6e3d1e', white: '#eeeeee', grey: '#8a8a8a' };
 function renderUnits() {
   $('#units').innerHTML = UNITS.map(u => `<li><button type="button" data-u="${u.id}" ${u.soon ? 'disabled' : `aria-pressed="${u.id === UNIT}"`}><b>${u.id}</b>${esc(u.t)}${u.soon ? '<small>製作中 soon</small>' : ''}</button></li>`).join('');
 }
