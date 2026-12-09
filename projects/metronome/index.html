@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>古董節拍器與調音器 · Antique Metronome and Tuner</title>
+<meta name="description" content="可以旋轉的 3D 古董節拍器與指針式調音器：四種節拍器造型，拖曳黃銅砝碼調速；敲 D、A 音叉或開麥克風，讀指針調二胡。A 3D antique metronome in four styles and a needle tuner with tuning forks and microphone pitch detection.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout: same paper, ink and line as the other works. The 3D stage is a dark display case in both themes, like the
+   glass cabinet of an old music shop; the controls sit under it on the paper. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --brass: #a5802e; --ok: #3f7a43;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --brass: #d4ad55; --ok: #8fcf8a; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --brass: #d4ad55; --ok: #8fcf8a; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+a { color: inherit; }
+button, select { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="../../">← tosaint</a>
+  <span>Work 023 · 2026</span>
+</div></header>
+
+<style>
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 24px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; text-wrap: balance; }
+.en { margin: 4px 0 0; font: 300 clamp(16px, 1.7vw, 20px)/1.3 var(--serif); color: var(--ink-2); }
+.lede { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.85; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; padding-bottom: 14px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule); background: var(--mat); cursor: pointer; font-size: 14px; letter-spacing: .04em; }
+.btn:hover { border-color: var(--ink-2); }
+.btn[aria-pressed="true"], .btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; gap: 10px; padding-block: 18px 12px; } }
+</style>
+<main>
+<section class="wrap head">
+  <div>
+    <p class="eyebrow">Work 023 · Metronome and tuner · 2026</p>
+    <h1>古董節拍器與調音器</h1>
+    <p class="en">Antique Metronome and Tuner</p>
+  </div>
+  <p class="lede">練二胡時桌上常放的兩件東西，做成可以拿起來轉著看的 3D 模型。節拍器有四種老式造型，擺錘上的黃銅砝碼可以直接拖曳；調音器敲音叉就會響，指針告訴你差幾音分。拖曳畫面可旋轉視角。</p>
+</section>
+<div class="wrap bar">
+  <div class="seg" role="tablist" aria-label="樂器">
+    <button class="btn" id="tM" aria-pressed="true">節拍器</button>
+    <button class="btn" id="tT" aria-pressed="false">調音器</button>
+  </div>
+  <div class="seg" id="styles" aria-label="節拍器造型"></div>
+</div>
+
+<style>
+.case { position: relative; height: clamp(380px, 62vh, 660px); background: #140d08; }
+.case canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.case .load { position: absolute; inset: 0; display: grid; place-items: center; color: #b9a98d; font-size: 14px; }
+.case .cap { position: absolute; left: max(16px, 2vw); bottom: 12px; margin: 0; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #8d7d63; pointer-events: none; }
+</style>
+<div class="case" id="stage"><div class="load">正在擺上工作檯…</div><p class="cap" id="cap"></p></div>
+
+<style>
+.panel { padding-block: 22px 8px; }
+.read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; }
+.read b { font: 300 clamp(46px, 7vw, 68px)/1 var(--serif); font-variant-numeric: tabular-nums; min-width: 2.3ch; }
+.read span { color: var(--ink-2); white-space: nowrap; font-size: 14px; }
+.read em { font-style: normal; font: 400 17px var(--serif); padding: 2px 12px; border: 1px solid var(--rule); }
+.read em.ok { border-color: var(--ok); color: var(--ok); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.row label { display: flex; align-items: center; gap: 8px; color: var(--ink-2); min-height: 44px; font-size: 14px; }
+.row select { min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); background: var(--mat); font-size: 16px; }
+.row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--ink); }
+input[type=range] { flex: 1 1 200px; accent-color: var(--ink); height: 44px; }
+.dots { display: flex; gap: 8px; margin: 0 0 14px; min-height: 14px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--ink-3); }
+.dots i.on { background: var(--ink); border-color: var(--ink); }
+.dots i.one.on { background: var(--brass); border-color: var(--brass); }
+.hint { color: var(--ink-3); font-size: 14px; max-width: 68ch; margin: 14px 0 0; line-height: 1.8; }
+@media (max-width: 600px) { .row .btn.solid { flex: 1 1 40%; } }
+</style>
+<section class="wrap panel" id="pM">
+  <div class="read"><b id="bpm">96</b><span>拍／分　M.M. ♩=</span><em id="term">Andante 行板</em></div>
+  <div class="dots" id="dots"></div>
+  <div class="row">
+    <button class="btn solid" id="play">開始</button>
+    <button class="btn" id="minus" aria-label="減慢">−</button>
+    <input type="range" id="sl" min="40" max="208" value="96" aria-label="速度">
+    <button class="btn" id="plus" aria-label="加快">＋</button>
+    <button class="btn" id="tap">點擊測速</button>
+    <label>小節 <select id="bar"><option value="0">不響鈴</option><option value="2">2 拍</option><option value="3">3 拍</option><option value="4" selected>4 拍</option><option value="6">6 拍</option></select></label>
+  </div>
+  <p class="hint">刻度尺照老節拍器的標準速度值排列（40、42、44…208）。砝碼越往上，擺得越慢；每小節第一拍敲一下鈴。</p>
+</section>
+
+<section class="wrap panel" id="pT" hidden>
+  <div class="read"><b id="note">—</b><span id="hz">等待聲音</span><em id="cents">— 音分</em></div>
+  <div class="row">
+    <button class="btn solid" id="fD">敲 D 音叉</button>
+    <button class="btn solid" id="fA">敲 A 音叉</button>
+    <button class="btn" id="micb">開啟麥克風</button>
+    <label><input type="checkbox" id="det"> 走音示範</label>
+    <label>標準音 A4 <select id="a4"><option>440</option><option>442</option></select> Hz</label>
+  </div>
+  <p class="hint" id="st">二胡定弦：內弦 D4、外弦 A4。勾選「走音示範」後再敲音叉，音叉會隨機偏高或偏低 8–30 音分，先讀指針說出要往哪邊調，再看答案。</p>
+</section>
+
+<style>
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px clamp(24px, 4vw, 56px); padding-block: 36px 24px; border-top: 1px solid var(--rule); margin-top: 32px; }
+.notes h2 { margin: 0 0 6px; font: 500 18px/1.5 var(--serif); }
+.notes p { margin: 0 0 18px; font-size: 15px; color: var(--ink-2); }
+footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); }
+</style>
+<section class="wrap notes">
+  <div>
+    <h2>四種造型</h2>
+    <p>經典胡桃木是最常見的金字塔形；黑色鋼琴漆配金色鑲邊；裝飾藝術版本把金字塔改成三層階梯塔，淺色楓木夾烏木線；拱頂鐘樓像老座鐘，紅木配半圓拱頂。換造型時擺錘照常擺，不會打斷節拍。</p>
+  </div>
+  <div>
+    <h2>節拍為什麼不會飄</h2>
+    <p>網頁的計時器會被畫面更新拖慢，所以聲音不是「時間到才播」，而是每 25 毫秒往前看 0.12 秒，把下一拍預先排進音訊硬體的時鐘。擺錘的角度也從同一個時鐘算出來，擺到最旁邊時正好響。</p>
+  </div>
+  <div>
+    <h2>調音器怎麼聽音</h2>
+    <p>把一小段聲音和自己錯開不同距離比對（正規化自相關），找出最先重複的週期，再換算成最接近的音名和差幾音分。音叉的聲音也送進同一個分析器，所以不開麥克風也能看指針動。麥克風只在你的瀏覽器裡分析，不會上傳。</p>
+  </div>
+</section>
+<footer class="wrap">tosaint.com · Work 023 · Built by hand. No template.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);stage.querySelector('.load').remove();
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x140d08);scene.fog=new THREE.Fog(0x140d08,11,24);
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.enablePan=false;controls.maxPolarAngle=1.48;controls.minDistance=3;controls.maxDistance=15;
+
+const pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene();es.background=new THREE.Color(0x2a1d12);
+[[0,6,0,0xfff0d4,8],[6,2,5,0xffcf90,4],[-6,3,-2,0x8a9ab8,3]].forEach(([x,y,z,c,s])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);es.add(p);});
+scene.environment=pm.fromScene(es,.04).texture;
+scene.add(new THREE.HemisphereLight(0xffe8c8,0x2a1a10,.35));
+const key=new THREE.DirectionalLight(0xffd9a0,1.5);key.position.set(4,7,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+Object.assign(key.shadow.camera,{left:-5,right:5,top:6,bottom:-3});key.shadow.bias=-.0006;scene.add(key);
+const rimL=new THREE.DirectionalLight(0x9fb8ff,.3);rimL.position.set(-5,4,-4);scene.add(rimL);
+
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
+function wood(base,dark,seed){return tex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);let r=seed;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  for(let i=0;i<80;i++){g.strokeStyle=dark;g.globalAlpha=.06+rnd()*.2;g.lineWidth=.5+rnd()*2.5;g.beginPath();const y=rnd()*h,a=rnd()*5;g.moveTo(0,y);for(let x=0;x<=w;x+=8)g.lineTo(x,y+Math.sin(x*.025+i)*a);g.stroke();}});}
+const std=(o)=>new THREE.MeshStandardMaterial(o);
+const M={
+  walnut:std({map:wood('#5a3520','#2a140a',5),roughness:.5}),
+  walnutF:std({map:wood('#5e3620','#2a1309',7),roughness:.45,flatShading:true}),
+  dark:std({map:wood('#3a2214','#180b05',3),roughness:.55}),
+  lacq:std({color:0x050506,roughness:.22,metalness:.1,envMapIntensity:.55,flatShading:true}),
+  lacqB:std({color:0x050506,roughness:.25,metalness:.1,envMapIntensity:.55}),
+  maple:std({map:wood('#b4824f','#7a4f28',9),roughness:.45}),
+  ebony:std({color:0x17110d,roughness:.35}),
+  mahog:std({map:wood('#6a2618','#2e0d06',13),roughness:.4}),
+  table:std({map:wood('#2e1d12','#110904',11),roughness:.85}),
+  brass:std({color:0xd0a752,metalness:1,roughness:.3}),
+  gold:std({color:0xe2bd63,metalness:1,roughness:.18}),
+  steel:std({color:0xd8dcdf,metalness:1,roughness:.2}),
+  black:std({color:0x121212,roughness:.4}),
+  slot:std({color:0x0d0805,roughness:.9}),
+};
+M.table.map.wrapS=M.table.map.wrapT=THREE.RepeatWrapping;M.table.map.repeat.set(5,5);
+const table=new THREE.Mesh(new THREE.PlaneGeometry(40,40),M.table);table.rotation.x=-Math.PI/2;table.receiveShadow=true;scene.add(table);
+const mk=(geo,mat,par,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o;};
+
+/* ---------- 節拍器：共用的刻度、擺錘與砝碼 ---------- */
+const met=new THREE.Group();scene.add(met);
+const bodyG=new THREE.Group();met.add(bodyG);
+const Y0=.34,PIV=.85;
+const frame=new THREE.Group();met.add(frame);
+mk(new THREE.PlaneGeometry(.46,2.7),M.slot,frame,0,1.45,-.016);
+const trim=[-.24,.24].map(x=>mk(new THREE.BoxGeometry(.025,2.72,.02),M.brass,frame,x,1.45,-.01));
+const lg=Math.log,B0=40,B1=208,weightY=b=>2.55-(lg(b)-lg(B0))/(lg(B1)-lg(B0))*2.15;
+const bpmFromY=y=>Math.exp(lg(B0)+(2.55-y)/2.15*(lg(B1)-lg(B0)));
+const MARKS=[40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208];
+const TERMS=[[40,'Grave','極慢板'],[46,'Largo','廣板'],[60,'Larghetto','小廣板'],[66,'Adagio','慢板'],[76,'Andante','行板'],[108,'Moderato','中板'],[120,'Allegro','快板'],[168,'Presto','急板'],[200,'Prestissimo','最急板']];
+const SH=1880,pyOf=b=>(2.7-weightY(b))/2.5*SH;
+const strip=tex(256,SH,(g,w,h)=>{g.fillStyle='#ecdcb8';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,80,30,.12)';for(let i=0;i<h;i+=3)g.fillRect(0,i,w,1);
+  g.fillStyle='#24160c';g.strokeStyle='#24160c';g.textBaseline='middle';
+  MARKS.forEach(b=>{const y=pyOf(b);g.lineWidth=2;g.beginPath();g.moveTo(138,y);g.lineTo(166,y);g.stroke();g.font='600 26px "Noto Serif TC",serif';g.textAlign='left';g.fillText(b,172,y);});
+  TERMS.forEach(([b,n],i)=>{const nx=TERMS[i+1]?TERMS[i+1][0]:216,y1=pyOf(b),y2=pyOf(Math.min(nx,208));g.strokeStyle='rgba(36,22,12,.35)';g.beginPath();g.moveTo(16,y1);g.lineTo(126,y1);g.stroke();
+    g.save();g.translate(78,(y1+y2)/2);g.rotate(-Math.PI/2);g.font='italic 22px Georgia,serif';g.textAlign='center';g.fillStyle='#4a2f18';g.fillText(n,0,0);g.restore();});});
+const sm=new THREE.Mesh(new THREE.PlaneGeometry(.38,2.5),std({map:strip,roughness:.8}));sm.position.set(0,1.45,-.008);frame.add(sm);
+const plate=tex(256,64,(g)=>{g.fillStyle='#2a1a0e';g.fillRect(0,0,256,64);g.fillStyle='#e9c879';g.font='600 30px "Noto Serif TC",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('一音一課',128,34);});
+const plM=std({map:plate,metalness:.6,roughness:.35});
+const pl=mk(new THREE.BoxGeometry(.56,.16,.012),[M.brass,M.brass,M.brass,M.brass,plM,M.brass],frame,0,-.33,0);
+const swing=new THREE.Group();frame.add(swing);
+mk(new THREE.CylinderGeometry(.016,.016,2.95,10),M.steel,swing,0,1.275,.04);
+const hub=mk(new THREE.CylinderGeometry(.07,.07,.07,24),M.brass,frame,0,0,.02);hub.rotation.x=Math.PI/2;
+const bob=mk(new THREE.SphereGeometry(.09,20,14),M.brass,swing,0,-.22,.04);
+const wt=new THREE.Group();swing.add(wt);
+const wMesh=mk(new THREE.CylinderGeometry(.08,.125,.17,28),M.brass,wt,0,-.085,.04);
+const wLip=mk(new THREE.BoxGeometry(.05,.03,.1),M.brass,wt,0,-.015,.12);
+const wRing=mk(new THREE.TorusGeometry(.105,.012,8,28),M.brass,wt,0,-.16,.04);wRing.rotation.x=Math.PI/2;
+[wMesh,wLip,wRing].forEach(o=>o.userData.drag=1);
+const brassParts=[...trim,hub,bob,wMesh,wLip,wRing];
+
+/* ---------- 四種造型：只換外殼，刻度與擺錘共用 ---------- */
+function pyramid(body,base,trimM){const RB=1.06,RT=.36,BH=3.6,hwB=RB*Math.SQRT1_2,hwT=RT*Math.SQRT1_2,slope=(hwB-hwT)/BH;
+  mk(new THREE.BoxGeometry(2.3,.28,2.3),base,bodyG,0,.14,0);mk(new THREE.BoxGeometry(2.05,.06,2.05),trimM,bodyG,0,.31,0);
+  mk(new THREE.CylinderGeometry(RT,RB,BH,4,1),body,bodyG,0,Y0+BH/2,0).rotation.y=Math.PI/4;
+  mk(new THREE.CylinderGeometry(.03,RT+.05,.42,4),body,bodyG,0,Y0+BH+.21,0).rotation.y=Math.PI/4;
+  mk(new THREE.BoxGeometry(2*hwT+.1,.05,2*hwT+.1),trimM,bodyG,0,Y0+BH,0);
+  mk(new THREE.SphereGeometry(.07,20,14),trimM,bodyG,0,Y0+BH+.45,0);
+  return {z:hwB-(PIV-Y0)*slope+.02,tilt:Math.atan(slope),keyX:.72};}
+const STYLES=[
+ {id:'classic',name:'經典胡桃木',cap:'Classic · walnut pyramid',build:()=>pyramid(M.walnutF,M.dark,M.brass),metal:M.brass},
+ {id:'lacquer',name:'黑色鋼琴漆',cap:'Piano lacquer · gold trim',build:()=>pyramid(M.lacq,M.lacqB,M.gold),metal:M.gold},
+ {id:'deco',name:'裝飾藝術階梯塔',cap:'Art Deco · stepped maple tower',metal:M.gold,build:()=>{
+   mk(new THREE.BoxGeometry(2.2,.26,1.7),M.ebony,bodyG,0,.13,0);mk(new THREE.BoxGeometry(2.0,.06,1.55),M.gold,bodyG,0,.29,0);
+   const FZ=.62;let y=Y0;[[1.7,1.24,1.45],[1.3,1.0,1.25],[.92,.8,1.05]].forEach(([w,d,h],i)=>{
+     mk(new THREE.BoxGeometry(w,h,d),M.maple,bodyG,0,y+h/2,FZ-d/2);y+=h;
+     mk(new THREE.BoxGeometry(w+.06,.07,d+.03),i===2?M.gold:M.ebony,bodyG,0,y+.035,FZ-d/2+.015);y+=.07;
+     [-1,1].forEach(s=>mk(new THREE.BoxGeometry(.03,h,.03),M.ebony,bodyG,s*(w/2-.09),y-.07-h/2,FZ+.005));});
+   const fan=mk(new THREE.CylinderGeometry(.46,.46,.05,32,1,false,-Math.PI/2,Math.PI),M.gold,bodyG,0,y,FZ-.12);fan.rotation.x=-Math.PI/2;
+   for(let i=1;i<6;i++){const a=Math.PI*i/6,r=mk(new THREE.BoxGeometry(.02,.4,.07),M.ebony,bodyG,Math.cos(a)*.22,y+Math.sin(a)*.22,FZ-.12);r.rotation.z=a-Math.PI/2;}
+   return {z:FZ+.02,tilt:0,keyX:.87};}},
+ {id:'tower',name:'拱頂鐘樓',cap:'Clock tower · mahogany arch',metal:M.brass,build:()=>{
+   mk(new THREE.BoxGeometry(2.0,.28,1.6),M.dark,bodyG,0,.14,0);
+   [[-.85,-.65],[.85,-.65],[-.85,.65],[.85,.65]].forEach(([x,z])=>mk(new THREE.SphereGeometry(.1,16,10),M.brass,bodyG,x,.05,z));
+   const W=1.5,D=1.1,H=3.0,FZ=.55;
+   mk(new THREE.BoxGeometry(W,H,D),M.mahog,bodyG,0,Y0+H/2,FZ-D/2);
+   const arch=mk(new THREE.CylinderGeometry(W/2,W/2,D,40,1,false,-Math.PI/2,Math.PI),M.mahog,bodyG,0,Y0+H,FZ-D/2);arch.rotation.x=Math.PI/2;arch.rotation.y=Math.PI;
+   const rim=mk(new THREE.TorusGeometry(W/2,.035,10,40,Math.PI),M.brass,bodyG,0,Y0+H,FZ+.01);
+   mk(new THREE.BoxGeometry(W+.12,.1,D+.1),M.dark,bodyG,0,Y0+H-.02,FZ-D/2);
+   mk(new THREE.BoxGeometry(W+.1,.12,D+.08),M.dark,bodyG,0,Y0+.06,FZ-D/2);
+   [-1,1].forEach(s=>mk(new THREE.CylinderGeometry(.045,.045,H-.2,16),M.brass,bodyG,s*(W/2+.01),Y0+H/2,FZ+.01));
+   mk(new THREE.SphereGeometry(.08,20,14),M.brass,bodyG,0,Y0+H+W/2+.06,FZ-D/2);
+   return {z:FZ+.02,tilt:0,keyX:.77};}},
+];
+const keyG=new THREE.Group();met.add(keyG);
+const k1=mk(new THREE.CylinderGeometry(.03,.03,.22,12),M.brass,keyG,.1,0,0);k1.rotation.z=Math.PI/2;
+const k2=mk(new THREE.BoxGeometry(.04,.26,.12),M.brass,keyG,.22,0,0);
+let curStyle=0;
+function setStyle(i){curStyle=i;const S=STYLES[i];
+  while(bodyG.children.length){const c=bodyG.children.pop();c.geometry.dispose();}
+  const r=S.build();frame.position.set(0,PIV,r.z);frame.rotation.x=-r.tilt;keyG.position.set(r.keyX,1.0,0);
+  [...brassParts,k1,k2].forEach(o=>o.material=S.metal);
+  pl.material=[S.metal,S.metal,S.metal,S.metal,plM,S.metal];
+  [...$('#styles').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  $('#cap').textContent=S.cap;try{localStorage.setItem('metronome-style',S.id);}catch(e){}}
+$('#styles').innerHTML=STYLES.map((s,i)=>`<button class="btn" data-i="${i}" aria-pressed="false">${s.name}</button>`).join('');
+$('#styles').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStyle(+b.dataset.i);});
+let saved=0;try{const v=localStorage.getItem('metronome-style');saved=Math.max(0,STYLES.findIndex(s=>s.id===v));}catch(e){}
+setStyle(saved);
+
+/* ---------- 調音器 ---------- */
+const tun=new THREE.Group();tun.position.x=-.9;scene.add(tun);tun.visible=false;
+mk(new THREE.BoxGeometry(2.6,.12,1.1),M.dark,tun,0,.06,0);
+mk(new THREE.BoxGeometry(2.4,1.9,.9),M.walnut,tun,0,1.07,0);
+mk(new THREE.BoxGeometry(2.5,.08,1),M.dark,tun,0,2.06,0);
+const DC=new THREE.Vector3(0,1.12,.45);
+mk(new THREE.TorusGeometry(.82,.06,16,72),M.brass,tun,DC.x,DC.y,DC.z+.01);
+const dialC=document.createElement('canvas');dialC.width=dialC.height=512;const dg=dialC.getContext('2d');
+const dialT=new THREE.CanvasTexture(dialC);dialT.encoding=THREE.sRGBEncoding;dialT.anisotropy=4;
+const AMAX=.91,ang=c=>-Math.PI/2+c/50*AMAX;
+function drawDial(note,sub,ok){const g=dg;g.fillStyle='#efe2c2';g.fillRect(0,0,512,512);
+  const gr=g.createRadialGradient(256,256,90,256,256,262);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(110,70,20,.4)');g.fillStyle=gr;g.fillRect(0,0,512,512);
+  const px=256,py=368,R=198;g.lineCap='round';
+  g.strokeStyle='rgba(70,130,64,.6)';g.lineWidth=16;g.beginPath();g.arc(px,py,R-10,ang(-5),ang(5));g.stroke();
+  g.strokeStyle='rgba(150,50,30,.35)';[[-50,-25],[25,50]].forEach(([a,b])=>{g.beginPath();g.arc(px,py,R-10,ang(a),ang(b));g.stroke();});
+  for(let c=-50;c<=50;c+=5){const a=ang(c),L=c%25===0?28:c%10===0?18:10;g.strokeStyle='#1a120c';g.lineWidth=c%25===0?3:1.5;g.beginPath();g.moveTo(px+Math.cos(a)*R,py+Math.sin(a)*R);g.lineTo(px+Math.cos(a)*(R-L),py+Math.sin(a)*(R-L));g.stroke();}
+  g.fillStyle='#1a120c';g.textAlign='center';g.textBaseline='middle';g.font='600 22px "Noto Serif TC",serif';
+  [-50,-25,0,25,50].forEach(c=>{const a=ang(c);g.fillText(c>0?'+'+c:c,px+Math.cos(a)*(R+26),py+Math.sin(a)*(R+26));});
+  g.font='600 34px Georgia,serif';[[-38,'♭'],[38,'♯']].forEach(([c,t])=>{const a=ang(c);g.fillText(t,px+Math.cos(a)*(R-62),py+Math.sin(a)*(R-62));});
+  g.font='18px "Noto Serif TC",serif';g.fillStyle='#6a5236';g.fillText('音　分',256,py-92);
+  g.fillStyle=ok?'#2f6a34':'#1a120c';g.font='600 52px "Noto Serif TC",Georgia,serif';g.fillText(note,256,432);
+  g.font='18px Georgia,serif';g.fillStyle='#5a4630';g.fillText(sub,256,474);dialT.needsUpdate=true;}
+drawDial('—','',false);
+mk(new THREE.CircleGeometry(.8,64),std({map:dialT,roughness:.75}),tun,DC.x,DC.y,DC.z+.002).castShadow=false;
+const NP=new THREE.Group();NP.position.set(DC.x,DC.y-.35,DC.z+.02);tun.add(NP);
+mk(new THREE.BoxGeometry(.016,.68,.006),M.black,NP,0,.32,0);
+mk(new THREE.BoxGeometry(.04,.12,.006),M.black,NP,0,-.05,0);
+const nh=mk(new THREE.CylinderGeometry(.045,.045,.03,20),M.brass,NP,0,0,.01);nh.rotation.x=Math.PI/2;
+const glass=new THREE.Mesh(new THREE.CircleGeometry(.8,64),std({color:0xffffff,transparent:true,opacity:.07,roughness:.05,metalness:.2}));glass.position.set(DC.x,DC.y,DC.z+.06);tun.add(glass);
+const lampM=std({color:0x234a22,emissive:0x40ff50,emissiveIntensity:0,roughness:.2});
+mk(new THREE.SphereGeometry(.075,20,14),lampM,tun,.95,1.82,.45);
+mk(new THREE.TorusGeometry(.085,.015,8,24),M.brass,tun,.95,1.82,.45);
+const knob=mk(new THREE.CylinderGeometry(.09,.1,.07,24),M.brass,tun,-.95,1.82,.48);knob.rotation.x=Math.PI/2;
+[[-1.08,.3],[1.08,.3],[-1.08,1.95],[1.08,1.95]].forEach(([x,y])=>mk(new THREE.SphereGeometry(.03,10,8),M.brass,tun,x,y,.45));
+mk(new THREE.BoxGeometry(1.6,.36,.75),M.walnut,tun,2.45,.18,.15);
+const forks={};
+function makeFork(name,x,len){const g=new THREE.Group();g.position.set(x,.36,.15);tun.add(g);
+  const parts=[mk(new THREE.CylinderGeometry(.03,.035,.28,12),M.steel,g,0,.14,0)];
+  const yoke=mk(new THREE.TorusGeometry(.1,.028,10,24,Math.PI),M.steel,g,0,.38,0);yoke.rotation.z=Math.PI;parts.push(yoke);
+  const pr=[-1,1].map(s=>{const p=mk(new THREE.BoxGeometry(.05,len,.05),M.steel,g,s*.1,.38+len/2,0);parts.push(p);return p;});
+  const lab=tex(96,96,(c)=>{c.fillStyle='#2a1a0e';c.fillRect(0,0,96,96);c.fillStyle='#e9c879';c.font='600 64px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText(name,48,52);});
+  const L=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),std({map:lab,metalness:.5,roughness:.4}));L.position.set(x,.18,.53);tun.add(L);parts.push(L);
+  parts.forEach(p=>p.userData.fork=name);forks[name]={pr,ring:0};}
+makeFork('D',2.05,1.15);makeFork('A',2.85,.95);
+
+/* ---------- 音訊 ---------- */
+let ac=null,an=null,buf=null,noise=null;
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);const z=ac.createGain();z.gain.value=0;an.connect(z).connect(ac.destination);}
+  if(ac.state==='suspended')ac.resume();return ac;}
+function tick(t,bell){const a=ac;if(!noise){noise=a.createBuffer(1,a.sampleRate*.05|0,a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);}
+  const s=a.createBufferSource();s.buffer=noise;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2300;f.Q.value=2.5;const g=a.createGain();g.gain.value=1.6;s.connect(f).connect(g).connect(a.destination);s.start(t);
+  const o=a.createOscillator();o.frequency.setValueAtTime(950,t);o.frequency.exponentialRampToValueAtTime(480,t+.03);const og=a.createGain();og.gain.setValueAtTime(.3,t);og.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.06);
+  if(bell)[[2093,.22,1.4],[2637*1.01,.1,.9],[5530,.05,.3]].forEach(([fr,v,d])=>{const b=a.createOscillator();b.frequency.value=fr;const bg=a.createGain();bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(v,t+.004);bg.gain.exponentialRampToValueAtTime(.0004,t+d);b.connect(bg).connect(a.destination);b.start(t);b.stop(t+d+.05);});}
+
+const S={on:false,bpm:96,bar:4,next:0,beat:0,last:null,q:[]};
+function sched(){while(S.next<ac.currentTime+.12){const bell=S.bar>0&&S.beat%S.bar===0;tick(S.next,bell);S.q.push({t:S.next,b:S.beat});S.beat++;S.next+=60/S.bpm;}}
+setInterval(()=>{if(S.on)sched();},25);
+const termOf=b=>{let r=TERMS[0];TERMS.forEach(t=>{if(b>=t[0])r=t;});return r;};
+function setBpm(b){S.bpm=Math.max(40,Math.min(208,Math.round(b)));$('#bpm').textContent=S.bpm;$('#sl').value=S.bpm;const t=termOf(S.bpm);$('#term').textContent=t[1]+' '+t[2];wt.position.y=weightY(S.bpm);}
+function dots(){const n=S.bar||1;$('#dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===0&&S.bar?'one':''}"></i>`).join('');}
+setBpm(96);dots();
+$('#sl').addEventListener('input',e=>setBpm(+e.target.value));
+$('#minus').onclick=()=>setBpm(S.bpm-1);$('#plus').onclick=()=>setBpm(S.bpm+1);
+$('#bar').onchange=e=>{S.bar=+e.target.value;S.beat=S.bar?Math.ceil(S.beat/S.bar)*S.bar:S.beat;dots();};
+$('#play').onclick=()=>{audio();S.on=!S.on;$('#play').textContent=S.on?'停止':'開始';if(S.on){S.next=ac.currentTime+.1;S.beat=0;S.q=[];S.last=null;}};
+let taps=[];$('#tap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>1)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));};
+
+let A4=440,micOn=false;
+$('#a4').onchange=e=>{A4=+e.target.value;};
+function strike(n){const a=audio();const f0=n==='D'?A4*Math.pow(2,-7/12):A4;
+  const dc=$('#det').checked?(Math.random()<.5?-1:1)*(8+Math.random()*22):0;const f=f0*Math.pow(2,dc/1200),t=a.currentTime;
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.45,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+5.5);g.connect(a.destination);g.connect(an);
+  const o=a.createOscillator();o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+5.6);
+  const o2=a.createOscillator();o2.frequency.value=f*6.27;const g2=a.createGain();g2.gain.setValueAtTime(.12,t);g2.gain.exponentialRampToValueAtTime(.0005,t+.18);o2.connect(g2).connect(a.destination);o2.start(t);o2.stop(t+.2);
+  forks[n].ring=1;}
+$('#fD').onclick=()=>strike('D');$('#fA').onclick=()=>strike('A');
+$('#micb').onclick=async()=>{const a=audio();if(micOn)return;try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});a.createMediaStreamSource(st).connect(an);micOn=true;$('#micb').textContent='麥克風已開啟';$('#st').textContent='麥克風收音中。拉一個長音，指針停在綠色區、右上的燈亮起就準了。';}
+  catch(e){$('#st').textContent='沒有取得麥克風權限。請在瀏覽器網址列旁允許麥克風後再按一次；也可以先敲音叉試試。';}};
+
+function detect(b,sr){let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];if(Math.sqrt(r/b.length)<.006)return 0;
+  const n=b.length,minL=Math.floor(sr/1400),maxL=Math.min(Math.floor(sr/55),n>>1),W=n-maxL,ns=new Float32Array(maxL+2);
+  for(let t=minL;t<=maxL;t++){let c=0,m=0;for(let i=0;i<W;i++){const x=b[i],y=b[i+t];c+=x*y;m+=x*x+y*y;}ns[t]=m?2*c/m:0;}
+  let t=minL,best=0;const pk=[];while(t<maxL&&ns[t]>0)t++;
+  for(;t<maxL;t++){if(ns[t]>0){let p=t;while(t<maxL&&ns[t]>0){if(ns[t]>ns[p])p=t;t++;}pk.push(p);if(ns[p]>best)best=ns[p];}}
+  const k=pk.find(p=>ns[p]>=.9*best);if(!k||best<.6)return 0;
+  const a=ns[k-1],c=ns[k],d=ns[k+1],den=a-2*c+d,sh=den?(a-d)/(2*den):0;return sr/(k+sh);}
+const NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+let hist=[],lastHeard=0,shownKey='',cents=-62,nPos=-62,nVel=0,frameN=0;
+function analyse(now){an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);
+  if(f){hist.push(f);if(hist.length>5)hist.shift();lastHeard=now;const fm=[...hist].sort((x,y)=>x-y)[hist.length>>1];
+    const nn=12*Math.log2(fm/A4)+69,ni=Math.round(nn);cents=(nn-ni)*100;const name=NAMES[(ni%12+12)%12]+(Math.floor(ni/12)-1),ok=Math.abs(cents)<5;
+    $('#note').textContent=name;$('#hz').textContent=fm.toFixed(1)+' Hz';const ce=$('#cents');ce.textContent=(cents>0?'+':'')+cents.toFixed(0)+' 音分'+(ok?'・準':cents>0?'・偏高':'・偏低');ce.className=ok?'ok':'';
+    const k=name+'|'+fm.toFixed(0)+'|'+ok;if(k!==shownKey){shownKey=k;drawDial(name,fm.toFixed(1)+' Hz',ok);}lampM.emissiveIntensity=ok?2.2:0;}
+  else if(now-lastHeard>700){hist=[];cents=-62;lampM.emissiveIntensity=0;if(shownKey){shownKey='';drawDial('—','',false);$('#note').textContent='—';$('#hz').textContent='等待聲音';$('#cents').textContent='— 音分';$('#cents').className='';}}}
+
+/* ---------- 視角與互動 ---------- */
+let mode='M';
+function view(){const asp=stage.clientWidth/stage.clientHeight,k=asp<1?1.55:asp<1.4?1.2:1;
+  if(mode==='M'){controls.target.set(0,2.25,0);camera.position.set(3.8*k,3.7,7.6*k);}else{controls.target.set(.9,1.0,0);camera.position.set(1.6*k,2.4,6.6*k);}controls.update();}
+function setMode(m){mode=m;met.visible=m==='M';tun.visible=m==='T';$('#pM').hidden=m!=='M';$('#pT').hidden=m!=='T';$('#styles').hidden=m!=='M';
+  $('#tM').setAttribute('aria-pressed',m==='M');$('#tT').setAttribute('aria-pressed',m==='T');$('#cap').textContent=m==='M'?STYLES[curStyle].cap:'Needle tuner · tuning forks D and A';view();}
+$('#tM').onclick=()=>setMode('M');$('#tT').onclick=()=>setMode('T');
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,drag=false;const plane=new THREE.Plane();
+function aim(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);}
+renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};
+  if(mode==='M'){aim(e);if(ray.intersectObject(wt,true)[0]){drag=true;controls.enabled=false;const n=new THREE.Vector3(0,0,1).applyQuaternion(frame.getWorldQuaternion(new THREE.Quaternion()));plane.setFromNormalAndCoplanarPoint(n,frame.getWorldPosition(new THREE.Vector3()));}}});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;aim(e);const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){frame.worldToLocal(p);setBpm(bpmFromY(Math.max(.4,Math.min(2.55,p.y))));}});
+addEventListener('pointerup',e=>{if(drag){drag=false;controls.enabled=true;return;}
+  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&mode==='T'&&e.target===renderer.domElement){aim(e);const h=ray.intersectObject(tun,true)[0];if(h&&h.object.userData.fork)strike(h.object.userData.fork);}down=null;});
+
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});ro.observe(stage);
+setMode('M');
+
+let pend=0;const AMP=.42;
+function loop(){requestAnimationFrame(loop);const now=performance.now();
+  if(ac&&S.on){const t=ac.currentTime;while(S.q.length&&S.q[0].t<=t)S.last=S.q.shift();
+    if(S.last){const ph=S.last.b+(t-S.last.t)*S.bpm/60;pend=AMP*Math.cos(Math.PI*ph);const bi=S.bar?S.last.b%S.bar:0,fresh=(t-S.last.t)<.15;[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i===bi&&fresh));}
+    else pend+=(AMP-pend)*.25;}
+  else{pend*=.93;[...$('#dots').children].forEach(d=>d.classList.remove('on'));}
+  swing.rotation.z=pend;
+  if(mode==='T'){if(ac&&++frameN%2===0)analyse(now);
+    const tgt=Math.max(-62,Math.min(62,cents));nVel+=(tgt-nPos)*.08;nVel*=.72;nPos+=nVel;NP.rotation.z=-nPos/50*AMAX;
+    for(const n in forks){const F=forks[n];if(F.ring>.002){F.ring*=.988;const o=Math.sin(now*.9)*.006*F.ring;F.pr[0].position.x=-.1-o;F.pr[1].position.x=.1+o;}}}
+  controls.update();renderer.render(scene,camera);}
+loop();
+}
+</script>
+</body>
+</html>
