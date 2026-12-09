@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const S3 = Scene3D;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-let L = 0, SI = 0, mode = 'build', UNIT = 'U1', CH = null;
+let L = 0, SI = 0, mode = 'build', view = 'build', UNIT = 'U1', CH = null;
 const ckey = () => CH ? 'CH:' + CH.id : LESSONS[L].id;
 let BR = false;                 // brief: a practice lesson showing its task card, steps still hidden
 const hintLv = {};              // lesson id → hints opened so far (1 wiring table, 2 steps, 3 code)
@@ -192,14 +192,35 @@ function stepIdx(ls, tag) {
   for (let i = 0; i < ls.steps.length; i++) if (!!ls.steps[i].intro === intro) { last = i; if (++k === n) return i; }
   return intro || n > 1 ? last : 0;
 }
+const tbHtml = tb => `<table><thead><tr>${tb.h.map(x => `<th>${mdc(x)}</th>`).join('')}</tr></thead><tbody>${tb.r.map(r => `<tr>${r.map(x => `<td>${mdc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${tb.cap ? `<p>${mdc(tb.cap[0])}<small>${mdc(tb.cap[1])}</small></p>` : ''}`;
+function stepCardHtml(l, i) {
+  const ls = LESSONS[l], st = ls.steps[i];
+  const code = lessonCode(l, i), ll = linkedLines(code, st.code), lines = codeLines(code);
+  return `<section class="stp" data-i="${i}">
+    <div class="numrow"><p class="num">${stepNo(l, i).text}</p><button type="button" class="qrb" data-qr="${i}" title="這一步的連結與 QR code">QR · 連結 Link</button></div>
+    <h2>${esc(st.t)}<span>${esc(st.te)}</span></h2>
+    ${st.p && st.p.length ? `<ul class="parts">${st.p.map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? `<small>× ${p[2]}</small>` : ''}</li>`).join('')}</ul>` : ''}
+    <div class="blk how"><b>做法 · HOW</b><span>${esc(st.d)}<span class="e">${esc(st.de)}</span></span></div>
+    ${st.wg ? `<div class="swg" data-wg="${st.wg}"></div>` : ''}
+    ${st.tb ? `<div class="stb">${tbHtml(st.tb)}</div>` : ''}
+    ${st.link ? `<div class="slink"><a class="btn" href="${esc(st.link[0])}" target="_blank" rel="noopener">${esc(st.link[1])} ↗<small>${esc(st.link[2])}</small></a></div>` : ''}
+    ${ll.length ? `<div class="snip"><b>對應程式 · ${esc(ls.id)}.ino<button type="button" data-view="code">完整程式 Full code →</button></b>${ll.map(n => `<div><i>${n}</i>${esc(lines[n - 1].replace(/\s+$/, ''))}</div>`).join('')}</div>` : ''}
+    <div class="blk ok"><b>檢查 · CHECK</b><span>${esc(st.c)}<span class="e">${esc(st.ce)}</span></span></div>
+    <div class="blk warn"><b>常見狀況 · WATCH OUT</b><span>${esc(st.w)}<span class="e">${esc(st.we)}</span></span></div>
+    ${st.run ? `<button type="button" class="btn acc runcta" data-run="${i}">${ls.id === '6-0' ? '▶ 打開電池，看它轉 Switch on and watch' : '▶ 執行這支程式 Run it'}</button>` : ''}
+  </section>`;
+}
+let listKey = '';
 function renderBuild() {
   const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length, tier = tierOf(L);
   $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(TIER_NAME[tier][0])}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
-  $('#brief').hidden = !BR; $('#stepCard').hidden = BR; $('#toBrief').hidden = BR || tier < 2;
+  $('#brief').hidden = !BR;
   renderIpo();
+  $('#vids').innerHTML = vidCards(ls.video);
+  const list = $('#stepList');
   if (BR) {
     renderBrief();
-    $('#vids').innerHTML = vidCards(ls.video);
+    list.innerHTML = ''; listKey = '';
     $('#capn').textContent = `${ls.id} · ${TIER_NAME[tier][0]}`; $('#capt').textContent = ls.t;
     $('#dots').innerHTML = '';
     $('#prev').disabled = L === 0;
@@ -207,24 +228,14 @@ function renderBuild() {
     $('#next').textContent = lastL ? '完成 Done' : `下一課 ${LESSONS[L + 1].id} →`; $('#next').disabled = lastL;
     return;
   }
-  $('#vids').innerHTML = vidCards(ls.video);
-  $('#sn').textContent = stepNo(L, SI).text;
-  $('#st').innerHTML = `${esc(st.t)}<span>${esc(st.te)}</span>`;
-  $('#sp').innerHTML = (st.p || []).map(p => `<li>${esc(p[0])}${p[1] ? `<small>${esc(p[1])}</small>` : ''}${p[2] ? `<small>× ${p[2]}</small>` : ''}</li>`).join('');
-  $('#sp').hidden = !(st.p && st.p.length);
-  $('#sd').innerHTML = `${esc(st.d)}<span class="e">${esc(st.de)}</span>`;
-  $('#stb').hidden = !st.tb;
-  $('#stb').innerHTML = st.tb ? `<table><thead><tr>${st.tb.h.map(x => `<th>${mdc(x)}</th>`).join('')}</tr></thead><tbody>${st.tb.r.map(r => `<tr>${r.map(x => `<td>${mdc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${st.tb.cap ? `<p>${mdc(st.tb.cap[0])}<small>${mdc(st.tb.cap[1])}</small></p>` : ''}` : '';
-  $('#slink').hidden = !st.link;
-  $('#slink').innerHTML = st.link ? `<a class="btn" href="${esc(st.link[0])}" target="_blank" rel="noopener">${esc(st.link[1])} ↗<small>${esc(st.link[2])}</small></a>` : '';
-  $('#runCta').textContent = ls.id === '6-0' ? '▶ 打開電池，看它轉 Switch on and watch' : '▶ 執行這支程式 Run it';
-  $('#sc').innerHTML = `${esc(st.c)}<span class="e">${esc(st.ce)}</span>`;
-  $('#sw').innerHTML = `${esc(st.w)}<span class="e">${esc(st.we)}</span>`;
-  const code = lessonCode(), ll = linkedLines(code, st.code), lines = codeLines(code);
-  const snip = $('#snip');
-  if (ll.length) { snip.hidden = false; snip.innerHTML = `<b>對應程式 · ${esc(ls.id)}.ino</b>` + ll.map(n => `<div><i>${n}</i>${esc(lines[n - 1].replace(/\s+$/, ''))}</div>`).join(''); }
-  else snip.hidden = true;
-  $('#runCta').hidden = !st.run;
+  // every step of the lesson is on the page; scrolling (or Next) moves the 3D view from one to the next
+  const key = `${UNIT}|${ls.id}|${edits[ls.id] === undefined ? '' : edits[ls.id].length}`;
+  if (key !== listKey) {
+    listKey = key;
+    list.innerHTML = (tier >= 2 ? '<button type="button" class="qrb" id="toBrief" style="margin-bottom:12px">← 回到任務卡 Back to the task</button>' : '') + ls.steps.map((x, i) => stepCardHtml(L, i)).join('');
+    list.querySelectorAll('.swg').forEach(el => WIDGETS[el.dataset.wg](el));
+  }
+  list.querySelectorAll('.stp').forEach(c => c.classList.toggle('on', +c.dataset.i === SI));
   $('#capn').textContent = `${ls.id} · ${stepNo(L, SI).text}`;
   $('#capt').textContent = st.t;
   const dots = $('#dots'); dots.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
@@ -234,10 +245,82 @@ function renderBuild() {
   $('#next').textContent = SI < N - 1 ? '下一步 Next →' : lastAll ? '完成 Done' : `下一課 ${LESSONS[L + 1].id} →`;
   $('#next').disabled = lastAll;
 }
+
+/* ---------- 程式分頁：整支程式，標出目前這一步對應的行 ---------- */
+function renderCodePane() {
+  const ls = LESSONS[L], id = ls.id, tier = tierOf(L), lv = hintLv[id] || 0, box = $('#pCode');
+  let h = `<div class="numrow"><p class="num">${esc(id)}.ino · 程式 SKETCH</p>${tier >= 2 && lv < 3 ? '' : '<button type="button" class="qrb" id="pcCopy">複製 Copy</button>'}</div>`;
+  if (tier >= 2 && lv < 3) {
+    const bc = blankCode(L);
+    h += `<p class="note">${tier === 3 ? '這一題的程式要自己寫。真的卡住了，再打開完整程式。' : '這一課有幾行要自己填。真的卡住了，再打開完整程式。'}<br>${tier === 3 ? 'This sketch is yours to write. Open the full code only when really stuck.' : 'A few lines here are yours to fill in. Open the full code only when really stuck.'}</p>`;
+    if (tier === 2 && bc.n) h += `<div class="snip fill"><b>程式填空 · ${esc(id)}.ino · 填 ${bc.n} 行</b><pre>${bc.html}</pre></div>`;
+    h += '<button type="button" class="btn" id="pcHint" style="width:100%">提示 3：完整程式並執行 Full code, and run</button>';
+  } else {
+    const code = lessonCode(), link = new Set(BR ? [] : linkedLines(code, ls.steps[SI].code));
+    let off = 0;
+    h += `<div class="codebox"><div class="cv">${code.split('\n').map((ln, i) => { const r = `<span class="ln${link.has(i + 1) ? ' lk' : ''}"><i>${i + 1}</i>${hlLine(ln, off) || ' '}</span>`; off += ln.length + 1; return r; }).join('')}</div></div>
+      <p class="note">${link.size ? `黃色標出的是「${esc(ls.steps[SI].t)}」這一步用到的行。` : '這一步沒有對應的程式行。'}按下面的「下一步」，3D 接線和標記會一起換。<br>${link.size ? 'Yellow marks the lines this step uses. ' : 'No lines belong to this step. '}Press Next below and the wiring and the marks move together.</p>
+      <button type="button" class="btn acc" data-view="run" style="width:100%">▶ 執行這支程式 Run it</button>`;
+  }
+  box.innerHTML = h;
+}
+$('#pCode').addEventListener('click', e => {
+  if (e.target.closest('#pcCopy')) { try { navigator.clipboard.writeText(lessonCode()); e.target.closest('#pcCopy').textContent = '已複製 Copied'; } catch (x) {} }
+  if (e.target.closest('#pcHint')) { hintLv[LESSONS[L].id] = 3; setMode('run'); }
+});
+
+/* ---------- 捲動和步驟同步 ---------- */
+let scrollLock = 0, quietGo = false, lastCand = -1;
+const isFull = () => $('#app').classList.contains('full');
+const headEl = () => getComputedStyle($('#phead')).display === 'contents' || isFull() ? $('#vtabs') : $('#phead');
+// where the sticky header's lower edge sits once it is pinned
+function pinnedLine() {
+  if (isFull()) return $('#pbody').getBoundingClientRect().top;
+  const el = headEl(); return (parseFloat(getComputedStyle(el).top) || 0) + el.offsetHeight;
+}
+function scrollBody(dy, smooth) {
+  if (Math.abs(dy) < 2) return;
+  scrollLock = performance.now() + (smooth ? 900 : 120);
+  const o = { top: dy, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' };
+  if (isFull()) $('#pbody').scrollBy(o); else window.scrollBy(o);
+}
+function scrollToStep(smooth) {
+  const c = SI > 0 && $(`#stepList .stp[data-i="${SI}"]`);
+  if (c) { scrollBody(c.getBoundingClientRect().top - pinnedLine() - 12, smooth); return; }
+  const top = $('#pbody').getBoundingClientRect().top - pinnedLine();
+  if (top < 0) scrollBody(top, smooth);                 // first step: only ever scroll back up to the lesson's heading
+}
+function candidate() {
+  const line = headEl().getBoundingClientRect().bottom + (innerWidth > 860 ? 130 : 70);
+  let k = 0; document.querySelectorAll('#stepList .stp').forEach((c, i) => { if (c.getBoundingClientRect().top <= line) k = i; });
+  return k;
+}
+let syncQ = false;
+function onScroll() {
+  if (syncQ) return; syncQ = true;
+  requestAnimationFrame(() => {
+    syncQ = false;
+    if (view !== 'build' || mode !== 'build' || BR || CH || !$('#stepList .stp')) return;
+    const app = $('#app').getBoundingClientRect(); if (app.bottom < innerHeight * .5 || app.top > innerHeight * .6) return;
+    const k = candidate();
+    if (performance.now() < scrollLock) { lastCand = k; return; }
+    if (k === lastCand) return;                         // a step picked by hand stays until the scroll moves on to another
+    lastCand = k;
+    if (k !== SI) { quietGo = true; go(L, k, true); quietGo = false; }
+  });
+}
+addEventListener('scroll', onScroll, { passive: true }); $('#pbody').addEventListener('scroll', onScroll, { passive: true });
+$('#stepList').addEventListener('click', e => {
+  if (e.target.closest('#toBrief')) { hintLv[LESSONS[L].id] = 1; go(L, 0, false); return; }
+  const c = e.target.closest('.stp'); if (!c) return;
+  const i = +c.dataset.i, qr = e.target.closest('[data-qr]'), run = e.target.closest('[data-run]');
+  if (e.target.closest('.swg, a, [data-view]') && i === SI) return;
+  if (i !== SI) { quietGo = !!(qr || run); go(L, i, true); quietGo = false; }
+  if (run) setMode('run'); else if (qr) openQr();
+});
 $('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(L, +b.dataset.i, true); });
 $('#prev').addEventListener('click', () => { if (SI > 0 && !BR) go(L, SI - 1, false); else if (L > 0) go(L - 1, LESSONS[L - 1].steps.length - 1, false); });
 $('#next').addEventListener('click', () => { if (SI < LESSONS[L].steps.length - 1 && !BR) go(L, SI + 1, true); else if (L < LESSONS.length - 1) go(L + 1, 0, true); });
-$('#runCta').addEventListener('click', () => setMode('run'));
 
 function go(l, s, animate) {
   if (CH && CH.batOff) setBat(true);
@@ -261,6 +344,8 @@ function go(l, s, animate) {
   setHash();
   renderCodeTabs();
   renderPredict(); renderDrv();
+  if (view === 'code') renderCodePane();
+  if (view === 'build' && !quietGo) scrollToStep(true);
 }
 
 /* ---------- 輸入 → 處理 → 輸出 ---------- */
@@ -273,7 +358,7 @@ function ipoHtml(id) {
   if (g) h += `<div class="same"><p>${esc(g.t[0])}<small>${esc(g.t[1])}</small></p>${g.ids.map(j => j === id ? `<span class="chip" aria-current="true">${j}<small>${esc(g.tag[j])}</small></span>` : `<button type="button" class="chip" data-jump="${j}">${j}<small>${esc(g.tag[j])}</small></button>`).join('')}</div>`;
   return h;
 }
-function renderIpo() { const h = CH ? '' : ipoHtml(LESSONS[L].id); $('#ipo').innerHTML = h; $('#ipo').hidden = !h; }
+function renderIpo() { const h = CH ? '' : ipoHtml(LESSONS[L].id); $('#ipo').innerHTML = h; $('#ipoF').hidden = !h; }
 
 /* ---------- 先預測，再執行 ---------- */
 const pred = {};               // key → { pick: null 還沒猜 | -1 跳過 | 選項編號, shown: 已對答案 }
@@ -413,20 +498,31 @@ $('#brief').addEventListener('click', e => {
   hintLv[id] = Math.max(hintLv[id] || 0, n);
   if (n === 1) renderBrief(); else if (n === 2) go(L, 0, true); else setMode('run');
 });
-$('#toBrief').addEventListener('click', () => { hintLv[LESSONS[L].id] = 1; go(L, 0, false); });
 
 /* ---------- mode ---------- */
-document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.view)));
+document.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+// three views over two modes: 步驟 and 程式 are both the build mode; 執行 runs the sketch
+function setView(v) {
+  if (v !== 'code') { if (v !== view) setMode(v); return; }
+  if (CH) return;
+  view = 'code';
+  if (mode === 'run') { mode = 'build'; stopRun(); }
+  showView(); quietGo = true; go(L, SI, false); quietGo = false; viewTop();
+}
+function showView() {
+  document.querySelectorAll('#vtabs [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  $('#pBuild').hidden = view !== 'build'; $('#pCode').hidden = view !== 'code'; $('#pRun').hidden = view !== 'run'; $('#pnav').hidden = mode !== 'build';
+  $('#cap').hidden = mode !== 'build'; $('#hud').hidden = mode !== 'run';
+}
+function viewTop() { const top = $('#pbody').getBoundingClientRect().top - pinnedLine(); if (top < 0) scrollBody(top, false); if (isFull()) $('#pbody').scrollTop = 0; }
 function setMode(m) {
-  mode = m;
-  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === m)));
-  $('#pBuild').hidden = m !== 'build'; $('#pRun').hidden = m !== 'run'; $('#pnav').hidden = m !== 'build';
-  $('#cap').hidden = m !== 'build'; $('#hud').hidden = m !== 'run';
+  mode = m; view = m; listKey = '';
+  showView();
   if (m === 'run' && CH) {
     initAudio(); sync(false); stepMarks(); upload(lessonCode()); renderTry(); setRunning(true);
     $('#chBanner').hidden = false; $('#chKind').textContent = CH.dbg ? '除錯關卡 · DEBUG' : '延伸挑戰 · CHALLENGE'; $('#chName').textContent = `${CH.id} · ${CH.t}`;
     const c = CH.cam || [[30, 14, -20], 480, 0, .8]; S3.focus(V(...c[0]), c[1], c[2], c[3]);
-    $('#pbody').scrollTop = 0;
+    viewTop();
     renderPredict(); renderDebug(); renderDrv();
     return;
   }
@@ -438,10 +534,11 @@ function setMode(m) {
     go(L, SI, false);
     stepMarks();
     const cs = LESSONS[L].steps[SI].cam; if (cs) S3.focus(V(...cs[0]), cs[1], cs[2], cs[3]); else S3.focus(V(-8, 18, -95), 490, .18, .86);
-    $('#pbody').scrollTop = 0;
+    viewTop();
   } else {
     stopRun();
-    go(Math.max(0, L), SI, false);
+    quietGo = true; go(Math.max(0, L), SI, false); quietGo = false;
+    scrollToStep(false);
   }
 }
 
@@ -482,9 +579,17 @@ function upload(code) {
   R.m = new Interp.Machine(prog, R.hw);
   R.vPrev = 0; R.lastLine = 0;
   for (const p of circ.parts) if (p.type === 'servo') R.hw.servo[p.id].angle = R.hw.servo[p.id].target = 0;
+  foldDefaults(code);
   renderCode(code);
   $('#codeName').textContent = (CH ? CH.id + ' ' + CH.t : LESSONS[L].id + '.ino') + (edits[ckey()] !== undefined ? ' · 已修改 edited' : '');
   return true;
+}
+/* which folded panels start open: the serial monitor when the sketch prints, the pins when it does not or when debugging */
+let foldKey = '';
+function foldDefaults(code) {
+  const k = UNIT + ckey(); if (k === foldKey) return; foldKey = k;
+  const ser = /Serial\./.test(code);
+  $('#fSer').open = ser; $('#fWatch').open = !ser || !!(CH && CH.dbg);
 }
 function setRunning(on) { R.running = on; $('#play').textContent = on ? '❚❚ 暫停 Pause' : '▶ 繼續 Play'; }
 $('#play').addEventListener('click', () => { if (!R.m || R.m.done) upload(lessonCode()); setRunning(!R.running || !R.m); });
@@ -879,7 +984,7 @@ function qrSvg(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 }
-$('#qrB').addEventListener('click', () => {
+function openQr() {
   const ls = LESSONS[L], st = ls.steps[SI], url = linkFor(hashFor());
   openModal(`${ls.id} ${stepNo(L, SI).zh} · ${st.t}`, `<div class="qrone"><div class="q">${qrSvg(url)}</div><div>
     <p>手機掃描就會打開這一步的 3D 畫面，可以放在實體麵包板旁邊對照。也可以貼在投影片或學習單上。</p>
@@ -891,7 +996,7 @@ $('#qrB').addEventListener('click', () => {
     $('#qGrid').innerHTML = `<div class="qrrow" style="margin-top:14px"><button type="button" class="btn pri" id="qPrint">列印 Print</button></div><div class="qrgrid">` + ls.steps.map((x, i) => `<figure>${qrSvg(linkFor(hashFor(L, i)))}<figcaption><b>${esc(ls.id)} · ${stepNo(L, i).intro ? '認識 ' : 'STEP '}${stepNo(L, i).n}</b>${esc(x.t)}</figcaption></figure>`).join('') + '</div>';
     $('#qPrint').addEventListener('click', () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); });
   });
-});
+}
 
 /* ---------- 延伸挑戰與除錯關卡：共用的進入點 ---------- */
 function setBat(on) { const b = $('#batB'); if (b.checked !== on) { b.checked = on; b.dispatchEvent(new Event('change')); } }
@@ -1196,9 +1301,11 @@ const start = () => {
   const t0 = fromHash();
   if (t0) { UNIT = t0.u; LESSONS = UNIT_LESSONS[t0.u]; buildTabs(); }
   renderUnits(); renderSections();
-  go(t0 && !t0.ch ? t0.l : 0, t0 && !t0.ch ? t0.s : 0, false);
+  const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header.top').offsetHeight + 'px');
+  setHH(); addEventListener('resize', setHH);
+  quietGo = true; go(t0 && !t0.ch ? t0.l : 0, t0 && !t0.ch ? t0.s : 0, false); quietGo = false;
   if (t0 && t0.ch) applyHash(t0);
-  if (t0) setTimeout(() => $('#app').scrollIntoView({ block: 'start' }), 60);
+  if (t0) setTimeout(() => { $('#app').scrollIntoView({ block: 'start' }); if (!t0.ch) scrollToStep(false); }, 60);
   renderTry(); setDist(20);
   requestAnimationFrame(frame);
 };
