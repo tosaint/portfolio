@@ -52,7 +52,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
     <h1>滑條加法器</h1>
     <p class="en">Slide Adder, after the Addiator</p>
   </div>
-  <p class="lede">一片黃銅殼、幾條有齒的鐵片、一支筆。沒有齒輪，也沒有彈簧，進位靠的是槽口頂端一個小彎鉤。這裡把外殼調成透明，讓滑條、紅白齒和進位孔都看得見；用手指拖動槽口，或輸入數字看它一位一位算。</p>
+  <p class="lede">一片黃銅殼、幾條有齒的鐵片、一支筆。沒有齒輪，也沒有彈簧，進位靠的是槽口頂端一個小彎鉤。這裡把外殼調成透明，讓滑條、紅白齒和進位孔都看得見；先跟著五個小練習動手拉一遍，再往下看圖解。</p>
 </section>
 
 <style>
@@ -61,6 +61,20 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 #dev { display: block; width: 100%; max-width: 620px; max-height: 78vh; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 #hint { margin: 10px 4px 0; min-height: 3.4em; font-size: 14px; line-height: 1.7; color: var(--ink-2); text-align: center; }
 .r { color: var(--red); font-weight: 500; }
+.card { position: sticky; top: 50px; z-index: 5; margin: 0 0 10px; padding: 8px 12px 10px; border: 1px solid var(--rule); background: var(--paper); }
+.card .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.card .ti { font: 400 12px var(--mono); letter-spacing: .1em; color: var(--ink-3); }
+.dots { display: flex; gap: 4px; }
+.dots button { width: 32px; height: 32px; border: 1px solid var(--rule); background: var(--mat); font: 400 12px var(--mono); cursor: pointer; }
+.dots button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.dots button.ok { border-color: var(--brass); color: var(--brass); }
+.card .tx { margin: 6px 0 8px; font: 500 clamp(17px, 2.4vw, 20px)/1.5 var(--serif); min-height: 3em; }
+.card .tx small { display: block; font: 400 14px/1.6 var(--sans); color: var(--ink-2); }
+.card .ac { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.card .ac span { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.quiet { border-color: transparent; background: none; color: var(--ink-3); padding: 0 8px; text-decoration: underline; }
+@keyframes pulse { 50% { opacity: .25; } }
+#hl rect { animation: pulse 1.1s ease-in-out infinite; }
 .side { display: grid; gap: 14px; }
 .read { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
 #total { font: 300 clamp(30px, 5vw, 46px)/1.1 var(--serif); font-variant-numeric: tabular-nums; }
@@ -78,10 +92,11 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 #log { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); max-height: 11.5em; overflow: auto; border-top: 1px solid var(--rule); }
 #log li { padding: 3px 0; border-bottom: 1px dotted var(--rule); }
 #log b { font-weight: 500; color: var(--ink); }
-@media (max-width: 860px) { .lab { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .lab { grid-template-columns: 1fr; } #dev { max-height: calc(100vh - 290px); min-height: 320px; } }
 </style>
 <section class="wrap lab">
   <div class="stage">
+    <div class="card" id="card"></div>
     <svg id="dev" role="img" aria-label="滑條加法器正面透視圖"></svg>
     <p id="hint" aria-live="polite">按住數字旁的槽口，白齒往下拉到底；露出紅齒就往上推到頂。</p>
   </div>
@@ -107,7 +122,25 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 </section>
 
 <style>
-.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px clamp(24px, 4vw, 56px); padding-block: 36px 24px; border-top: 1px solid var(--rule); margin-top: 32px; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px clamp(24px, 4vw, 56px); padding-block: 36px 8px; border-top: 1px solid var(--rule); margin-top: 32px; align-items: start; }
+.figs h2 { margin: 0 0 4px; font: 500 18px/1.5 var(--serif); }
+.figs p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.fr { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; }
+.fr figure { margin: 0; background: var(--mat); border: 1px solid var(--rule); padding: 8px 6px 6px; }
+.fr.two { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+#figA { grid-template-columns: minmax(0, 420px); }
+.fr svg { display: block; width: 100%; height: auto; color: var(--ink-2); }
+.fr figcaption { font-size: 13px; line-height: 1.55; color: var(--ink-2); padding: 6px 2px 0; text-align: center; }
+.fr figcaption b { display: block; font-weight: 500; color: var(--ink); }
+</style>
+<section class="wrap figs" id="figs">
+  <div><h2>圖解一　一條滑條</h2><p>把外殼拿掉，一位數就是這樣一片鐵片。四樣東西都固定在上面，一起上下移動。</p><div class="fr" id="figA"></div></div>
+  <div><h2>圖解二　紅齒怎麼出現</h2><p>槽口不動，動的是滑條。小窗的數字越大，滑條降得越低，紅色段就露出越多。</p><div class="fr" id="figB"></div></div>
+  <div><h2>圖解三　彎鉤進位三步</h2><p>以 5 + 7 為例。左邊是十位，右邊是個位。</p><div class="fr two" id="figC"></div></div>
+</section>
+
+<style>
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px clamp(24px, 4vw, 56px); padding-block: 28px 24px; border-top: 1px solid var(--rule); margin-top: 24px; }
 .notes h2 { margin: 0 0 6px; font: 500 18px/1.5 var(--serif); }
 .notes p, .notes li { font-size: 15px; color: var(--ink-2); }
 .notes p { margin: 0 0 18px; }
@@ -186,147 +219,6 @@ footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; font: 400 
 </main>
 <footer class="wrap">tosaint.com · Work 024 · Built by hand. No template.</footer>
 
-<script>
-{
-const P = 30, Y0 = 760, CW = 100, M = 40, H = 1140, yP = p => Y0 - p * P, BOT = yP(-0.6);
-const PL = ['億', '千萬', '百萬', '十萬', '萬', '千', '百', '十', '個'];
-const $ = id => document.getElementById(id), svg = $('dev');
-let NC = innerWidth < 600 ? 6 : 9, v = [], disp = [], busy = false, drag = null, Wd = 0, barY = 1104;
-const X = i => M + i * CW, place = i => PL[9 - NC + i], cols = f => Array.from({ length: NC }, (_, i) => f(i)).join('');
-// Slot: straight run over the slider's own teeth, flat top, short leg on the left over the neighbour's carry holes.
-const slotD = i => { const x = X(i); return `M${x+38} 772V472H${x+22}V501H${x+4}V460A12 12 0 0 1 ${x+16} 448H${x+54}A12 12 0 0 1 ${x+66} 460V772Z`; };
-const say = h => { $('hint').innerHTML = h; };
-
-function strip(i) {
-  const x = X(i); let s = `<g id="s${i}"><rect x="${x+34}" y="${yP(23.6)}" width="90" height="${24.2*P}" rx="4" fill="url(#met)" stroke="#2e2b25"/>`;
-  for (let u = 0; u <= 19; u++) s += `<rect x="${x+41}" y="${yP(u)-8}" width="22" height="16" rx="2" fill="${u >= 10 ? '#c23a2a' : '#f1efe8'}" stroke="#0006"/>`;
-  for (let u = 10; u <= 19; u++) s += `<rect x="${x+105}" y="${yP(u)-8}" width="16" height="16" rx="2" fill="#1a1611" stroke="#0008"/>`;
-  for (let d = 0; d <= 9; d++) s += `<text x="${x+84}" y="${yP(12+d)+7}" class="dg">${d}</text>`;
-  return s + `<circle cx="${x+84}" cy="${yP(22)}" r="8" fill="#c23a2a" stroke="#0006"/></g>`;
-}
-function build() {
-  NC = +$('nc').value; v = Array(NC).fill(0); disp = Array(NC).fill(0); Wd = M * 2 + NC * CW; barY = 1104;
-  const lw = Math.min(480, Wd - 120), cx = Wd / 2;
-  svg.setAttribute('viewBox', `0 0 ${Wd} ${H}`);
-  svg.innerHTML = `<defs>
-<pattern id="gl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#d8d0b8"/><path d="M0 4h6v5h6" fill="none" stroke="#8a7d5e" stroke-width="1.2"/></pattern>
-<linearGradient id="met" x1="0" x2="1"><stop offset="0" stop-color="#77746c"/><stop offset=".5" stop-color="#bdbab1"/><stop offset="1" stop-color="#716e66"/></linearGradient>
-<linearGradient id="brs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2bf5c"/><stop offset=".5" stop-color="#b48a2c"/><stop offset="1" stop-color="#d9b453"/></linearGradient>
-<mask id="holes"><rect width="${Wd}" height="${H}" fill="#fff"/>${cols(i => `<path d="${slotD(i)}" fill="#000"/><circle cx="${X(i)+84}" cy="400" r="15" fill="#000"/>`)}</mask>
-<style>.dg{font:700 21px Montserrat,sans-serif;text-anchor:middle;fill:#15130f}.nl{font:700 17px Montserrat,sans-serif;text-anchor:middle}.pl{font:500 15px "Noto Sans TC",sans-serif;text-anchor:middle;fill:#f0dc9a}</style></defs>
-<rect width="${Wd}" height="${H}" rx="22" fill="#231d16"/>
-${cols(i => `<rect x="${X(i)+31}" y="22" width="96" height="${H-44}" rx="3" fill="#120f0b" stroke="#3b3226"/>`)}
-${cols(strip)}
-<path id="bar" d="" fill="none" stroke="#c9c5ba" stroke-width="5" stroke-linejoin="round"/>
-<g id="cover" mask="url(#holes)">
- <rect width="${Wd}" height="${H}" rx="22" fill="url(#brs)"/>
- <rect x="22" y="20" width="${Wd-44}" height="330" fill="url(#gl)" stroke="#b38b2a" stroke-width="5"/>
- <rect x="${cx-lw/2}" y="125" width="${lw}" height="100" rx="20" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
- <text x="${cx}" y="196" text-anchor="middle" style="font:700 ${Math.min(76, lw/5.6)}px Montserrat,sans-serif;fill:#e0bd55">ADDIMAX</text>
- <rect x="18" y="364" width="${Wd-36}" height="436" fill="#16130e"/>
- ${cols(i => `<circle cx="${X(i)+84}" cy="400" r="20" fill="#3a352c"/>`)}
- <rect x="22" y="814" width="${Wd-44}" height="306" fill="url(#gl)" stroke="#b38b2a" stroke-width="5"/>
- <rect x="${cx-70}" y="850" width="140" height="110" rx="16" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
- <path d="M${cx-12} 868h24v28h28v24h-28v28h-24v-28h-28v-24h28z" fill="#e0bd55"/>
- <rect x="${cx-Math.min(210, lw/2)}" y="1000" width="${Math.min(420, lw)}" height="80" rx="40" fill="#15120c" stroke="#c9a640" stroke-width="6"/>
- <text x="${cx}" y="1054" text-anchor="middle" style="font:700 ${Math.min(52, lw/8)}px Montserrat,sans-serif;fill:#e0bd55">ADDITION</text>
-</g>
-<g pointer-events="none">${cols(i => `<path d="${slotD(i)}" fill="none" stroke="#0a0806" stroke-width="3"/><circle cx="${X(i)+84}" cy="400" r="15" fill="none" stroke="#8f8a7c" stroke-width="3"/>` +
-    Array.from({ length: 10 }, (_, n) => `<text x="${X(i)+30}" y="${yP(n)+6}" class="nl" fill="#e3c45c" stroke="#16130e" stroke-width="3" paint-order="stroke">${n}</text>`).join('') +
-    `<text x="${X(i)+52}" y="796" class="pl">${place(i)}</text>`)}</g>
-<g id="sty" opacity="0" pointer-events="none"><line x1="0" y1="0" x2="46" y2="70" stroke="#111" stroke-width="10" stroke-linecap="round"/><line x1="0" y1="0" x2="46" y2="70" stroke="#666" stroke-width="3"/><circle r="6" fill="#ddd" stroke="#222" stroke-width="2"/></g>`;
-  setOp(); render(); update(); $('log').innerHTML = '';
-}
-function setOp() { const c = $('cover'); if (c) c.setAttribute('opacity', (100 - $('op').value) / 100); }
-function render() {
-  for (let i = 0; i < NC; i++) $('s' + i).setAttribute('transform', `translate(0 ${disp[i] * P})`);
-  $('bar').setAttribute('d', `M26 40V${barY}H${Wd-10}V40`);
-}
-function sty(x, y, on = true) { const s = $('sty'); s.setAttribute('transform', `translate(${x} ${y})`); s.setAttribute('opacity', on ? 1 : 0); }
-function update() {
-  $('raw').textContent = v.map(x => x === 10 ? '●' : x).join('');
-  $('total').textContent = v.reduce((a, x) => a * 10 + x, 0).toLocaleString('zh-TW');
-}
-function addLog(h) { const li = document.createElement('li'); li.innerHTML = h; $('log').prepend(li); while ($('log').children.length > 40) $('log').lastChild.remove(); }
-function tween(fn, ms) { return new Promise(res => { const t0 = performance.now(); const st = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; fn(e); render(); k < 1 ? requestAnimationFrame(st) : res(); }; requestAnimationFrame(st); }); }
-const wait = ms => new Promise(r => setTimeout(r, ms));
-
-function pt(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
-function pick(p) {
-  const i = Math.floor((p.x - M) / CW); if (i < 0 || i >= NC) return null;
-  const lx = p.x - X(i); if (lx < 2 || lx > 76) return null;
-  const n = Math.round((Y0 - p.y) / P); return n >= (v[i] === 10 ? 0 : 1) && n <= 9 ? { i, n } : null;
-}
-const isRed = (i, n) => v[i] + n >= 10;
-
-svg.addEventListener('pointerdown', e => {
-  if (busy) return; const h = pick(pt(e)); if (!h) return;
-  const red = isRed(h.i, h.n);
-  if (red && h.i > 0 && v[h.i - 1] === 10) { say(`${place(h.i - 1)}位的小窗還亮著<span class="r">紅點</span>，彎鉤勾不到進位孔。先在${place(h.i - 1)}位的 0 槽往上推，把它交給左邊。`); return; }
-  svg.setPointerCapture(e.pointerId); drag = { ...h, red, y0: yP(h.n), prog: 0 }; sty(X(h.i) + 52, yP(h.n));
-  say(red ? `${place(h.i)}位槽口 ${h.n} 露出<span class="r">紅齒</span>：往上推到頂` : `${place(h.i)}位槽口 ${h.n} 是白齒：往下拉到底`);
-});
-svg.addEventListener('pointermove', e => {
-  if (!drag) return; const d = (pt(e).y - drag.y0) / P, { i, n } = drag;
-  if (!drag.red) { drag.prog = Math.min(Math.max(d, 0), n); disp[i] = v[i] + drag.prog; sty(X(i) + 52, yP(n) + drag.prog * P); if (d < -.6) say('白齒只能往下拉'); }
-  else { drag.prog = Math.min(Math.max(-d, 0), 10 - n); disp[i] = v[i] - drag.prog; sty(X(i) + 52, yP(n) - drag.prog * P); if (d > .6) say('<span class="r">紅齒</span>往下拉不到底，要往上推'); }
-  render();
-});
-async function endDrag() {
-  if (!drag) return; const { i, n, red, prog } = drag; drag = null; busy = true;
-  if (prog >= (red ? 10 - n : n) - .4) await stroke(i, n, red, prog, false);
-  else { const s = disp[i]; await tween(t => { disp[i] = s + (v[i] - s) * t; }, 180); say('沒有拉到底，滑條回到原位'); }
-  sty(0, 0, false); busy = false;
-}
-svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
-
-async function stroke(i, n, red, from, auto) {
-  const d0 = v[i], x = X(i), shown = d => d === 10 ? '●' : d;
-  if (!red) {
-    await tween(t => { const p = from + (n - from) * t; disp[i] = v[i] + p; sty(x + 52, yP(n) + p * P); }, Math.max(140, (n - from) * 120));
-    v[i] += n; disp[i] = v[i];
-    const m = `<b>${place(i)}位 +${n}</b>　白齒往下拉 ${n} 格，${d0} → ${v[i]}`; say(m); addLog(m); update(); return;
-  }
-  const up = 10 - n;
-  await tween(t => { const p = from + (up - from) * t; disp[i] = v[i] - p; sty(x + 52, yP(n) - p * P); }, Math.max(140, (up - from) * 120));
-  v[i] -= up; disp[i] = v[i]; update();
-  await tween(t => { sty(x + 52 - 39 * t, yP(10)); }, 260);
-  const L = i - 1;
-  if (L < 0) { await tween(t => { sty(x + 13, yP(10) + P * t); }, 240); const m = `<b>${place(i)}位 +${n}</b>　<span class="r">紅齒</span>往上推 ${up} 格，${shown(d0)} → ${v[i]}；左邊沒有滑條，進位<span class="r">溢位</span>`; say(m); addLog(m); return; }
-  const s = disp[L]; await tween(t => { disp[L] = s + t; sty(x + 13, yP(10) + P * t); }, 300);
-  v[L] += 1; disp[L] = v[L]; update();
-  let m = `<b>${place(i)}位 +${n}</b>　<span class="r">紅齒</span>往上推 ${up} 格，${shown(d0)} → ${v[i]}；繞過彎鉤，${place(L)}位帶下一格`;
-  if (v[L] === 10) m += `，出現<span class="r">紅點</span>`;
-  addLog(m);
-  if (v[L] === 10) {
-    if (auto) { say(m); await wait(500); sty(X(L) + 52, yP(0)); await wait(350); await stroke(L, 0, true, 0, true); }
-    else say(m + `。接著在${place(L)}位的 0 槽往上推到頂。`);
-  } else say(m);
-}
-
-$('op').addEventListener('input', setOp);
-$('nc').value = NC; $('nc').addEventListener('change', () => { if (!busy) build(); else $('nc').value = NC; });
-const num = $('num'); num.addEventListener('input', () => { num.value = num.value.replace(/\D/g, '').slice(0, NC); });
-num.addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
-$('go').addEventListener('click', async () => {
-  const s = num.value.replace(/\D/g, '').slice(0, NC); if (!s || busy) return;
-  busy = true; $('go').disabled = $('zero').disabled = true; addLog(`加入 <b>${Number(s).toLocaleString('zh-TW')}</b>`);
-  for (let i = NC - 1; i >= 0; i--) if (v[i] === 10) { sty(X(i) + 52, yP(0)); await wait(350); await stroke(i, 0, true, 0, true); }
-  const ds = s.padStart(NC, '0').split('').map(Number);
-  for (let i = NC - 1; i >= 0; i--) { const n = ds[i]; if (!n) continue; sty(X(i) + 52, yP(n)); await wait(380); await stroke(i, n, isRed(i, n), 0, true); await wait(220); }
-  sty(0, 0, false); busy = false; $('go').disabled = $('zero').disabled = false; num.value = '';
-});
-$('zero').addEventListener('click', async () => {
-  if (busy) return; busy = true; const s = disp.slice();
-  await tween(t => { barY = 1104 - (1104 - BOT) * t; for (let i = 0; i < NC; i++) disp[i] = Math.min(s[i], (barY - BOT) / P); }, 700);
-  v.fill(0); disp.fill(0); update();
-  await tween(t => { barY = BOT + (1104 - BOT) * t; }, 400);
-  addLog('<b>歸零</b>　鋼絲把所有滑條推回頂端'); say('已歸零。試試在個位的槽口 4 往下拉。'); busy = false;
-});
-
-build();
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
-}
-</script>
+<script src="adder.js"></script>
 </body>
 </html>
