@@ -483,7 +483,7 @@ const LESSON_60 = { id: '6-0', t: '認識 TT 馬達與 L298N', te: 'Meet the TT 
     c: '輪子壓進白色的 D 型軸；馬達放在木塊上，輪子離開桌面。', ce: 'The wheel presses onto the white D-shaft; the motor sits on a block with the wheel off the desk.',
     w: '想看外殼裡面的齒輪怎麼咬合，可以打開下面的拆解頁。', we: 'To see how the gears mesh inside, open the teardown below.',
     link: ['../tt-motor/', 'TT 減速馬達拆解', 'TT gear motor teardown'],
-    add: ['mot'], cam: [[176, 20, -60], 240, .5, .72] },
+    add: ['mot'], cam: [[176, 30, -66], 170, 3.9, .95] },
   { t: '電池直接接馬達', te: 'Battery straight to the motor',
     p: [['18650 電池盒', 'battery holder', 1]],
     d: '電池盒的紅線接馬達的一條線，黑線接另一條，打開電池盒的開關。現在沒有 Arduino，也沒有程式。按下面的按鈕看它轉。', de: 'Join the battery’s red lead to one motor lead and the black to the other, then switch the battery on. No Arduino and no code yet. Press the button below to watch it run.',

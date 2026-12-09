@@ -711,18 +711,60 @@ function wheelTexture() {
     c.fillStyle = '#c8452e'; c.beginPath(); c.arc(256, 70, 18, 0, 7); c.fill();
   }, 4);
 }
+/* TT gear motor, drawn to the measurements of the teardown page (projects/tt-motor):
+   gearbox 37.2 × 22.3 × 18.8 mm, output shaft 11.18 mm from the rounded front end, flat-sided Ø20 can 25 mm long.
+   Local frame: the output shaft runs along z through (10, hs); the motor points to −x. */
 function buildMotor(spec) {
   const g = new THREE.Group(); const T = xf(spec);
   const inner = new THREE.Group(); g.add(inner); inner.position.set(spec.x, 0, spec.z); inner.rotation.y = spec.rot || 0;
-  const hs = 36;
-  if (spec.stand !== false) box(40, hs - 9.4, 24, M.wood, 2, (hs - 9.4) / 2, 0, inner);   /* stand: false for a motor bolted to a chassis */
-  const yel = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: .45 });
-  box(37, 18.8, 22.5, yel, 0, hs, 0, inner);
-  const boss = cyl(4.5, 25, yel, 20, inner); boss.rotation.x = Math.PI / 2; boss.position.set(10, hs, 0);
-  const can = cyl(10, 25, M.metal, 32, inner); can.rotation.z = Math.PI / 2; can.position.set(-31, hs, 0);
-  const capW = cyl(10.2, 3, M.white, 32, inner); capW.rotation.z = Math.PI / 2; capW.position.set(-45, hs, 0);
-  for (const z of [-4.5, 4.5]) box(2.2, 3, .5, M.tin, -47, hs + 4, z, inner);
-  const sh = cyl(2.7, 46, M.white, 14, inner); sh.rotation.x = Math.PI / 2; sh.position.set(10, hs, 0);
+  const hs = 36, W = 11.15, H = 9.4, LEN = 37.2, xf0 = 10 + 11.18, xr = xf0 - LEN;       // front end, rear end of the gearbox
+  if (spec.stand !== false) box(40, hs - W, 24, M.wood, 2, (hs - W) / 2, 0, inner);       /* stand: false for a motor bolted to a chassis */
+  const body = new THREE.Group(); body.position.y = hs; inner.add(body);
+  const yel = new THREE.MeshStandardMaterial({ color: 0xe2a90f, roughness: .45 });
+  const yelD = new THREE.MeshStandardMaterial({ color: 0x8a6408, roughness: .7 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2620, roughness: .8 });
+  const ext = (shape, depth, mat, z0, parent = body) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 }), mat); m.position.z = z0; m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+  const disc = (r, x, y, z, mat, back) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), mat); m.position.set(x, y, z); if (back) m.rotation.y = Math.PI; body.add(m); return m; };
+  const outline = (i) => { const sh = new THREE.Shape(), rc = 5 - i; sh.moveTo(xr, -W + i); sh.lineTo(xf0 - 5, -W + i); sh.absarc(xf0 - 5, -W + 5, rc, -Math.PI / 2, 0, false); sh.lineTo(xf0 - i, W - 5); sh.absarc(xf0 - 5, W - 5, rc, 0, Math.PI / 2, false); sh.lineTo(xr, W - i); sh.closePath(); return sh; };
+  // two half shells with the parting line between them
+  ext(outline(0), H - .15, yel, .15); ext(outline(0), H - .15, yel, -H); ext(outline(.35), .3, yelD, -.15);
+  // mounting ear at the front, with its hole
+  const ear = new THREE.Shape(); ear.moveTo(xf0 - .5, -2.6); ear.lineTo(xf0 + 3, -2.6); ear.absarc(xf0 + 3, 0, 2.6, -Math.PI / 2, Math.PI / 2, false); ear.lineTo(xf0 - .5, 2.6); ear.closePath();
+  const eh = new THREE.Path(); eh.absarc(xf0 + 3, 0, 1.25, 0, Math.PI * 2, true); ear.holes.push(eh);
+  ext(ear, 2.5, yel, -1.25);
+  // on each face: the boss round the shaft, two case screws, the idler pin and the two through holes for mounting
+  for (const sz of [1, -1]) {
+    const boss = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.6, 1, 24), yel); boss.rotation.x = Math.PI / 2; boss.position.set(10, 0, sz * (H + .5)); boss.castShadow = true; body.add(boss);
+    for (const sy of [1, -1]) {
+      const sx = xf0 - 35.2, y = sy * 7.65;
+      if (sz > 0) { const hd = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.7, 1.1, 18), M.tin); hd.rotation.x = Math.PI / 2; hd.position.set(sx, y, H + .55); body.add(hd); const sl = box(3.4, .5, .3, dark, sx, y, H + 1.12, body); sl.rotation.z = .5 * sy; sl.castShadow = false; }
+      else disc(1.5, sx, y, -H - .02, dark, true);
+      disc(1.45, xf0 - 17.6, sy * 8.6, sz * (H + .02), dark, sz < 0);        // mounting holes
+    }
+    disc(1.0, xf0 - 22.33, 0, sz * (H + .02), M.tin, sz < 0);                 // end of the idler pin
+  }
+  // cradle that grips the motor, and the flat-sided can
+  box(11, 2 * W, 16.8, yel, xr - 5.5, 0, 0, body);
+  const a1 = Math.acos(7.4 / 10), can = new THREE.Shape(); can.absarc(0, 0, 10, a1, Math.PI - a1, false); can.absarc(0, 0, 10, Math.PI + a1, 2 * Math.PI - a1, false); can.closePath();
+  // the can's cross-section is drawn in (z, y) and extruded along −x
+  const alongX = (shape, len, mat, x0) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false, curveSegments: 28 }), mat); m.rotation.y = -Math.PI / 2; m.rotation.order = 'YXZ'; m.rotation.z = Math.PI / 2; m.position.x = x0; m.castShadow = true; body.add(m); return m; };
+  alongX(can, 25, M.metal, xr);
+  const capSh = new THREE.Shape(); capSh.absarc(0, 0, 9.7, a1, Math.PI - a1, false); capSh.absarc(0, 0, 9.7, Math.PI + a1, 2 * Math.PI - a1, false); capSh.closePath();
+  alongX(capSh, 2.4, M.white, xr - 25);
+  const xe = xr - 27.4;                                                       // outer face of the end cap
+  const bush = cyl(2.6, 1.6, M.gold, 18, body); bush.rotation.z = Math.PI / 2; bush.position.set(xe - .8, 0, 0);
+  const tip = cyl(1, 1.2, M.metal, 12, body); tip.rotation.z = Math.PI / 2; tip.position.set(xe - 2.1, 0, 0);
+  for (const sz of [1, -1]) box(7, 3.4, .12, dark, xr - 17, 0, sz * 7.41, body).castShadow = false;      // vent slot on each flat
+  for (const z of [-4.5, 4.5]) { box(xe - (-47.6), 3.2, .5, M.gold, (xe - 47.6) / 2, 4.6, z, body); box(1.2, 1.2, .56, dark, -46.4, 4.6, z, body).castShadow = false; }
+  // clear strap that hooks over the back of the motor
+  const clear = new THREE.MeshStandardMaterial({ color: 0xf4f1e6, roughness: .25, transparent: true, opacity: .45 });
+  for (const sy of [1, -1]) box(xr - 11 - xe + 1.2, 1, 6, clear, (xr - 11 + xe - 1.2) / 2, sy * 10.6, 0, body).castShadow = false;
+  box(1, 22.2, 6, clear, xe - .9, 0, 0, body).castShadow = false;
+  // D-shaped output shaft, out of both faces; it turns with the wheel
+  const b = Math.acos(1.85 / 2.7), dsh = new THREE.Shape(); dsh.absarc(0, 0, 2.7, -Math.PI / 2 + b, Math.PI / 2 - b, false); dsh.absarc(0, 0, 2.7, Math.PI / 2 + b, 3 * Math.PI / 2 - b, false); dsh.closePath();
+  const shaft = new THREE.Group(); shaft.position.set(10, hs, 0); inner.add(shaft);
+  const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(dsh, { depth: 35.8, bevelEnabled: false, curveSegments: 16 }), M.white); sm.position.z = -17.9; sm.castShadow = true; shaft.add(sm);
+  for (const sz of [1, -1]) { const hole = new THREE.Mesh(new THREE.CircleGeometry(.9, 12), dark); hole.position.z = sz * 17.92; if (sz < 0) hole.rotation.y = Math.PI; shaft.add(hole); }
   const wheel = new THREE.Group(); wheel.position.set(10, hs, 25.5); inner.add(wheel);
   const tyre = cyl(32.5, 26, new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: .9 }), 48, wheel); tyre.rotation.x = Math.PI / 2;
   const wt = wheelTexture();
@@ -730,10 +772,11 @@ function buildMotor(spec) {
     const face = new THREE.Mesh(new THREE.CircleGeometry(26, 48), new THREE.MeshStandardMaterial({ map: wt, roughness: .5 }));
     face.position.z = zz; if (zz < 0) face.rotation.y = Math.PI; wheel.add(face);
   }
+  const hub = cyl(5.2, 2.4, new THREE.MeshStandardMaterial({ color: 0xf1c93a, roughness: .5 }), 24, wheel); hub.rotation.x = Math.PI / 2; hub.position.z = -14.1;
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const tr = box(3.2, 1.0, 26.4, M.rubber, Math.cos(a) * 32.6, Math.sin(a) * 32.6, 0, wheel); tr.rotation.z = a; tr.castShadow = false; }
   const sockets = {};
   for (const [n, z] of [['A', -4.5], ['B', 4.5]]) { const w = T.p(-47.2, hs + 5.5, z); sockets[n] = { x: w.x, y: w.y, z: w.z, dir: T.d(-.6, .8, 0).normalize() }; }
-  return { group: g, wheel, sockets, spin: 0, axle: T.p(10, hs, 0), top: T.p(10, hs + 40, 25.5) };
+  return { group: g, wheel, shaft, sockets, spin: 0, axle: T.p(10, hs, 0), top: T.p(10, hs + 40, 25.5) };
 }
 function buildBattery(spec) {
   const g = new THREE.Group(); const T = xf(spec);
