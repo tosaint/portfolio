@@ -73,7 +73,8 @@ projects/metronome/     work page: 古董節拍器與調音器 Antique Metronome
                        archive.org, id bub_gb_-b8-AAAAcAAJ): pendulum axis I front to back, two sector pallets a/b over the
                        escapement wheel K, great wheel L on spring box M, arbor m with ratchet n, click o and stop-wheel R,
                        vertical scale board 50-160; the tick falls as the rod passes the middle. 看內部機構 opens the right
-                       side (the view of the patent's Fig. 2). Tooth counts are estimates. Case after an early surviving
+                       side. The movement follows the French patent drawing of 14 Sep 1815 (Meinel 2023, Abb. 3): top plate P with two
+                       hanging cocks, great wheel L 130 teeth above, escapement wheel K 30 square teeth below, pinion ~8 leaves. Case after an early surviving
                        example (tortoiseshell base, paw feet). Ticks are scheduled ahead on the Web Audio clock. A needle
                        tuner with D and A tuning forks, a detune mode and microphone pitch detection (no upload)
 projects/clhs4bar/      redirect only: the old address of Horse Linkage, kept for worksheets already printed
