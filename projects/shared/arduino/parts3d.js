@@ -1046,6 +1046,9 @@ function envMap(r) {
   return pm.fromScene(env, .02).texture;
 }
 /* parts only, for a page that has its own renderer and scene: Scene3D.kit().build.mot({ … }) */
+S.ttCase = function (solid) {          // TT motors: opaque yellow case, or see-through to the gears
+  const m = ttParts().mat.shell; m.transparent = !solid; m.opacity = solid ? 1 : .26; m.depthWrite = !!solid; m.needsUpdate = true;
+};
 S.kit = function () { ensureKit(); S.M = M; S.box = box; S.cyl = cyl; S.canvasTex = canvasTex; S.linearize = linearize; return S; };
 S.envMap = envMap;
 S.init = function (canvas, stage, opts) {

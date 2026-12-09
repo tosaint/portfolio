@@ -404,27 +404,40 @@ $('#predict').addEventListener('click', e => {
 
 /* ---------- 步驟卡裡的小圖：H 橋、接線總覽、L293D 腳位 ---------- */
 const hb = { ena: 1, in1: 0, in2: 1 };
-const WIDGETS = {
-  hbridge(el) {
-    const draw = () => {
+/* the H-bridge picture: s = { ena: 0..1, in1, in2, power } */
+function hbSvg(s) {
+      const hb = s, pw = s.power !== false;
       const L = hb.ena ? (hb.in1 ? 'hi' : 'lo') : 'off', Rr = hb.ena ? (hb.in2 ? 'hi' : 'lo') : 'off';
-      const run = hb.ena && hb.in1 !== hb.in2, fwd = run && hb.in2;      // 6-1：IN1 LOW、IN2 HIGH ＝ 正轉
+      const run = pw && hb.ena && hb.in1 !== hb.in2, fwd = run && hb.in2;      // 6-1：IN1 LOW、IN2 HIGH ＝ 正轉
       const sw = (x, y, closed, live, name) => `<g class="${live ? 'live' : ''}"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 14}"/><line x1="${x}" y1="${y + 14}" x2="${closed ? x : x + 16}" y2="${y + 44}"/><line x1="${x}" y1="${y + 44}" x2="${x}" y2="${y + 58}"/><circle cx="${x}" cy="${y + 14}" r="2.5"/><circle cx="${x}" cy="${y + 44}" r="2.5"/><text x="${x - 12}" y="${y + 33}" text-anchor="end">${name}</text><text x="${x - 12}" y="${y + 46}" text-anchor="end" class="s">${closed ? '接通' : '斷開'}</text></g>`;
       const liveL = run, liveTop = side => run && (side === 'L' ? hb.in1 : hb.in2), liveBot = side => run && (side === 'L' ? !hb.in1 : !hb.in2);
-      el.innerHTML = `<svg viewBox="0 0 330 250" role="img" aria-label="H 橋示意圖">
+      return `<svg viewBox="0 0 330 250" role="img" aria-label="H 橋示意圖">
         <g class="${run ? 'live' : ''}"><line x1="60" y1="24" x2="270" y2="24"/><line x1="60" y1="226" x2="270" y2="226"/></g>
-        <text x="165" y="16" text-anchor="middle">＋ 電池 battery</text><text x="165" y="244" text-anchor="middle">GND</text>
+        <text x="165" y="16" text-anchor="middle">${pw ? '＋ 電池 battery' : '＋ 電池（沒開） battery off'}</text><text x="165" y="244" text-anchor="middle">GND</text>
         ${sw(90, 24, L === 'hi', liveTop('L'), '左上')}${sw(90, 140, L === 'lo', liveBot('L'), '左下')}
         ${sw(240, 24, Rr === 'hi', liveTop('R'), '右上')}${sw(240, 140, Rr === 'lo', liveBot('R'), '右下')}
         <g class="${liveL ? 'live' : ''}"><line x1="90" y1="82" x2="90" y2="140"/><line x1="240" y1="82" x2="240" y2="140"/><line x1="90" y1="111" x2="141" y2="111"/><line x1="189" y1="111" x2="240" y2="111"/>
         <circle cx="165" cy="111" r="24" class="m"/><text x="165" y="108" text-anchor="middle" class="mt">馬達</text><text x="165" y="122" text-anchor="middle" class="mt s">${run ? (fwd ? '正轉 ↻' : '反轉 ↺') : '停'}</text>
         ${run ? `<path d="${fwd ? 'M214 100 l-14 0 m6 -5 l-6 5 l6 5' : 'M116 100 l14 0 m-6 -5 l6 5 l-6 5'}" class="ar"/>` : ''}</g>
         <text x="90" y="100" text-anchor="end" dx="-6" class="s">OUT1</text><text x="240" y="100" dx="6" class="s">OUT2</text>
-      </svg>
-      <div class="two" style="grid-template-columns:repeat(3,1fr)">${[['ena', 'ENA'], ['in1', 'IN1'], ['in2', 'IN2']].map(([k, n]) => `<button type="button" class="btn${hb[k] ? ' pri' : ''}" data-hb="${k}">${n}<br>${hb[k] ? 'HIGH' : 'LOW'}</button>`).join('')}</div>
-      <p>${!hb.ena ? 'ENA 是 LOW：四個開關全部斷開，馬達不動。' : !run ? 'IN1、IN2 一樣：馬達兩端接到同一邊，沒有電壓差，不轉。' : fwd ? '右上＋左下接通：電流從 OUT2 流向 OUT1，正轉。' : '左上＋右下接通：電流從 OUT1 流向 OUT2，反轉。'}<small>${!hb.ena ? 'ENA LOW: all four switches open, the motor is still.' : !run ? 'IN1 and IN2 match: both motor ends sit on the same rail, no voltage, no turning.' : fwd ? 'Top-right and bottom-left closed: current runs OUT2 to OUT1, forward.' : 'Top-left and bottom-right closed: current runs OUT1 to OUT2, reverse.'}</small></p>`;
+        ${hb.ena > 0 && hb.ena < 1 ? `<text x="165" y="168" text-anchor="middle" class="s">ENA PWM ${Math.round(hb.ena * 255)}：${Math.round(hb.ena * 100)}% 的時間接通</text>` : ''}
+      </svg>`;
+}
+function hbText(s) {
+      const hb = s, run = s.power !== false && hb.ena && hb.in1 !== hb.in2, fwd = run && hb.in2;
+      return `<p>${s.power === false ? '電池沒開：開關怎麼接都沒有電可以送。' : !hb.ena ? 'ENA 是 LOW：四個開關全部斷開，馬達不動。' : !run ? 'IN1、IN2 一樣：馬達兩端接到同一邊，沒有電壓差，不轉。' : fwd ? '右上＋左下接通：電流從 OUT2 流向 OUT1，正轉。' : '左上＋右下接通：電流從 OUT1 流向 OUT2，反轉。'}<small>${!hb.ena ? 'ENA LOW: all four switches open, the motor is still.' : !run ? 'IN1 and IN2 match: both motor ends sit on the same rail, no voltage, no turning.' : fwd ? 'Top-right and bottom-left closed: current runs OUT2 to OUT1, forward.' : 'Top-left and bottom-right closed: current runs OUT1 to OUT2, reverse.'}</small></p>`;
+}
+const WIDGETS = {
+  hbridge(el) {
+    const draw = () => {
+      el.innerHTML = hbSvg(hb) + `<div class="two" style="grid-template-columns:repeat(3,1fr)">${[['ena', 'ENA'], ['in1', 'IN1'], ['in2', 'IN2']].map(([k, n]) => `<button type="button" class="btn${hb[k] ? ' pri' : ''}" data-hb="${k}">${n}<br>${hb[k] ? 'HIGH' : 'LOW'}</button>`).join('')}</div>` + hbText(hb);
     };
     el.onclick = e => { const b = e.target.closest('[data-hb]'); if (b) { hb[b.dataset.hb] ^= 1; draw(); } };
+    draw();
+  },
+  ttcase(el) {
+    const draw = () => { el.innerHTML = `<div class="two"><button type="button" class="btn${ttSolid ? ' pri' : ''}" data-tc="1">實體 Solid</button><button type="button" class="btn${ttSolid ? '' : ' pri'}" data-tc="0">透視 See-through</button></div><p>${ttSolid ? '實際的 TT 馬達外殼是不透明的黃色塑膠。' : '透視模式看得到外殼裡的齒輪。'}<small>${ttSolid ? 'A real TT motor has an opaque yellow case.' : 'See-through shows the gears inside the case.'}</small></p>`; };
+    el.onclick = e => { const b = e.target.closest('[data-tc]'); if (b) { ttSolid = b.dataset.tc === '1'; S3.ttCase(ttSolid); draw(); } };
     draw();
   },
   wiring(el) {
@@ -454,6 +467,23 @@ const WIDGETS = {
     </svg><p>紅色是這一課會用到的腳；灰色是第二顆馬達用的。<small>Red pins are used here; grey ones serve a second motor.</small></p>`;
   },
 };
+
+let ttSolid = false;
+/* ---------- 執行時的 H 橋：跟著板子上的 ENA、IN1、IN2 和正在執行的那一行 ---------- */
+let hbKey = '', hbT = 0, hbLn = [0, ''];
+function renderHBLive(d) {
+  const box = $('#fHB');
+  if (!d) { if (!box.hidden) { box.hidden = true; hbKey = ''; hbLn = [0, '']; } return; }
+  box.hidden = false;
+  const now = performance.now(), s = { ena: d.ena, in1: d.in1, in2: d.in2, power: d.power && (d.ref || d.ena === 1) };
+  const st = [s.ena.toFixed(2), s.in1, s.in2, s.power].join('|');
+  if (st === hbKey && now - hbT < 250) return;                     // the line shown refreshes a few times a second
+  const ln = R.m ? R.m.line : 0, src = ln ? (shownCode.split('\n')[ln - 1] || '').replace(/\/\/.*$/, '').trim() : '';
+  if (src && src !== '}' && src !== '{') hbLn = [ln, src];
+  hbKey = st; hbT = now;
+  const [ln2, src2] = hbLn;
+  $('#hbLive').innerHTML = hbSvg(s) + `<p class="hbln">${ln2 ? `第 ${ln2} 行 <code>${esc(src2)}</code>` : ''}<small>ENA ${s.ena === 1 ? 'HIGH' : s.ena > 0 ? 'PWM ' + Math.round(s.ena * 255) : 'LOW'} · IN1 ${s.in1 ? 'HIGH' : 'LOW'} · IN2 ${s.in2 ? 'HIGH' : 'LOW'}${d.ref ? '' : ' · 沒有共地 no common ground'}</small></p>` + hbText(s);
+}
 
 /* ---------- 6-1：手動切換 ENA、IN1、IN2，程式跟著改 ---------- */
 const DRV_PINS = [[11, 'ENA'], [6, 'IN1'], [5, 'IN2']];
@@ -596,7 +626,7 @@ function setMode(m) {
 }
 
 /* ---------- running the sketch ---------- */
-function stopRun() { R.motV = 0; R.m = null; R.hw = null; setBuzz(false); renderOutputs({}); }
+function stopRun() { R.motV = 0; R.m = null; R.hw = null; setBuzz(false); renderOutputs({}); renderHBLive(null); }
 function serialOut(s, t) {
   R.serPend = (R.serPend || '') + s;
   let i;
@@ -1183,8 +1213,9 @@ function frame(now) {
     const dtv = Math.max(0, vt1 - vt0) / 1e6;
     const out = R.hw.outputs(dtv * 1e6);
     renderOutputs(out, vt0, vt1);
+    renderHBLive(out.drv && built.has('drv') ? out.drv : null);
     if (out.mot) {
-      const tgt = out.mot.v * 0.9;                        // fraction of no-load speed (7.4 V less the L298N's drop)
+      const tgt = out.mot.v * (out.mot.drv ? .73 : 1);    // through the L298N about 2 V of the battery's 7.4 V is lost
       R.motV += (tgt - R.motV) * (1 - Math.exp(-dtv / .12));
       const mot = built.get('mot');
       if (mot) mot.obj.turn(-R.motV * 200 / 60 * 2 * Math.PI * dtv);
@@ -1326,7 +1357,7 @@ const TRY = {
   '7-4': [['旋鈕轉到底，伺服到 180°。', 'Turn the knob fully: 180°.'], ['把 180 改成 90。', 'Change 180 to 90.'], ['把 0, 180 對調，旋鈕方向相反。', 'Swap 0 and 180 to reverse it.']],
   '7-5': [['慢慢轉旋鈕，看 LED 從暗到亮。', 'Turn the knob slowly and watch the LED brighten.'], ['看「腳位」的 D6：PWM 的數字。', 'See D6 under Pins: the PWM value.'], ['把 0, 255 對調，旋鈕方向相反。', 'Swap 0 and 255 to reverse the knob.']],
   '6-0': [['開關「電池開關」，看輪子停下和轉動。', 'Flip the battery switch and watch the wheel stop and start.'], ['回到組裝，換到「兩條線對調」那一步再執行。', 'Back in Build, go to the swapped-leads step and run again.'], ['這裡沒有程式在控制：馬達只會全速。', 'No code is in charge here: the motor only knows full speed.']],
-  '6-1': [['用上面的三個按鈕切換 ENA、IN1、IN2，把 6-0 的對應表試一遍。', 'Use the three buttons above to flip ENA, IN1 and IN2 and try every row of the 6-0 table.'], ['看「腳位」：IN1 LOW、IN2 HIGH 時輪子正轉。', 'Watch the pins: IN1 LOW and IN2 HIGH turn the wheel forward.'], ['按「編輯」打開反轉那兩行，再上傳。', 'Edit, uncomment the two reverse lines and upload.'], ['關掉「電池開關」：Arduino 還亮著，馬達卻停了。', 'Switch the battery off: the Arduino stays on but the motor stops.']],
+  '6-1': [['用上面的三個按鈕切換 ENA、IN1、IN2，把 6-0 的對應表試一遍。', 'Use the three buttons above to flip ENA, IN1 and IN2 and try every row of the 6-0 table.'], ['切到 1/10 或 1/100 慢動作，看齒輪一級一級帶動。', 'Slow to 1/10 or 1/100 and watch each gear drive the next.'], ['看「腳位」：IN1 LOW、IN2 HIGH 時輪子正轉。', 'Watch the pins: IN1 LOW and IN2 HIGH turn the wheel forward.'], ['按「編輯」打開反轉那兩行，再上傳。', 'Edit, uncomment the two reverse lines and upload.'], ['關掉「電池開關」：Arduino 還亮著，馬達卻停了。', 'Switch the battery off: the Arduino stays on but the motor stops.']],
   '6-2': [['拖動 delay(2000)，改變正轉的時間。', 'Drag delay(2000) to change how long it runs forward.'], ['把停止的兩行都改成 HIGH，還是停止嗎？', 'Make both stop lines HIGH: does it still stop?'], ['+3：加上自己的倒車提醒節奏。', 'For +3: your own reversing rhythm.']],
   '6-3': [['打開「想像成車子」，看它在 10 cm 附近來回。', 'Turn on “as a car” and watch it shuffle around 10 cm.'], ['把 10 拖成 25，提早倒車。', 'Drag 10 to 25 to back off earlier.'], ['勾「Echo 線鬆脫」，比較原版和改良版。', 'Tick “loose Echo” and compare the original with the improved version.']],
   '6-4': [['把擋板慢慢推近，看三段變化。', 'Push the board in slowly and watch the three zones.'], ['拖動 analogWrite(11, 130) 的 130，速度跟著變。', 'Drag the 130 in analogWrite(11, 130).'], ['把 millis() / 300 改小，閃得更快。', 'Make millis() / 300 smaller to blink faster.']],
