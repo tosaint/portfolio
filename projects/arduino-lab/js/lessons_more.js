@@ -278,8 +278,105 @@ const LESSONS_U1 = [
     variant: '1-3b', code: ['if \\(count > 0', 'else'], cam: [[-30, 8, 8], 300, -.15, .76], run: true },
   ] },
 ];
-const LESSONS_U2 = [
-{ id: '2-1', t: '認識麵包板：三顆 LED 並聯', te: 'Breadboard: three LEDs in parallel', tag: '例題', pts: '',
+/* ---------- 2-0 認識麵包板與 LED：不寫程式，看懂導通、正負和電阻 ---------- */
+CODE['2-0'] = `// 2-0 不用程式：UNO 的 5V 直接當電源
+void setup() {
+}
+
+void loop() {
+}`;
+Object.assign(PARTS, {
+  l20: { type: 'led', a: 'b16', k: 'b15', color: 'red', name: ['紅色 LED', 'red LED'] },
+  r20: { type: 'res', a: 'c20', b: 'c16', ohm: 220, name: ['220Ω 電阻', 'resistor'] },
+  l20s: { type: 'led', a: 'b16', k: 'd16', color: 'red' },      // 錯誤示範：兩腳同一欄
+  l20r: { type: 'led', a: 'b15', k: 'b16', color: 'red' },      // 錯誤示範：接反
+  r20s: { type: 'res', a: 'b20', b: 'e20', ohm: 220 },          // 錯誤示範：電阻兩腳同一欄
+});
+Object.assign(WIRES, {
+  w20v: { from: 'U:5V', to: 'e20', color: 'red' },
+  w20g: { from: 'a15', to: 'U:GND.2', color: 'blue', lift: 6 },
+  w20gx: { from: 'f15', to: 'U:GND.2', color: 'blue', lift: 6 },  // 錯誤示範：接地線跨錯溝
+  w20vx: { from: 'U:5V', to: 'e16', color: 'red' },               // 錯誤示範：沒有電阻
+});
+/* 2-0 第 8 步可以點的錯誤示範：把正確接法裡的某幾樣換掉 */
+const BB_FAULTS = {
+  ok: { t: ['正確接法', 'Correct'], swap: {}, mk: ['e20', 'c20', 'c16', 'b16', 'b15', 'a15'], lab: { e20: '5V 進來', b16: 'LED ＋', b15: 'LED －', a15: '回 GND' },
+    why: ['電流一路走得通：5V → 第 20 欄 → 電阻 → 第 16 欄 → LED 長腳 → 短腳 → 第 15 欄 → GND。', 'The current has a path all the way: 5V → column 20 → resistor → column 16 → long leg → short leg → column 15 → GND.'] },
+  same: { t: ['LED 兩腳插同一欄', 'Both LED legs in one column'], swap: { l20: 'l20s' }, mk: ['b16', 'd16'], lab: { b16: '長腳', d16: '短腳' },
+    why: ['兩支腳都在第 16 欄，同一條金屬片把兩腳直接接在一起，電流從金屬片走掉，不會經過 LED。', 'Both legs sit in column 16; one metal clip joins them, so the current takes the clip and skips the LED.'] },
+  rev: { t: ['LED 插反', 'LED reversed'], swap: { l20: 'l20r' }, mk: ['b15', 'b16'], lab: { b15: '長腳', b16: '短腳' },
+    why: ['長腳接到 GND 那一邊，短腳接到電阻那一邊。LED 只讓電流從長腳流向短腳，反過來就擋住，不亮也不會壞。', 'The long leg is on the GND side, the short one on the resistor side. An LED passes current only from long leg to short, so reversed it blocks: dark, but unharmed.'] },
+  rcol: { t: ['電阻沒有跨欄', 'Resistor within one column'], swap: { r20: 'r20s' }, mk: ['b20', 'e20'], lab: { b20: '電阻', e20: '電阻' },
+    why: ['電阻兩腳都在第 20 欄，等於沒接；第 16 欄沒有任何東西把電送過來，LED 不亮。電阻一定要跨在兩個不同的欄。', 'Both resistor legs are in column 20, so it connects nothing; column 16 gets no power and the LED stays dark. A resistor must bridge two different columns.'] },
+  gap: { t: ['接地線跨錯溝', 'Ground wire across the groove'], swap: { w20g: 'w20gx' }, mk: ['b15', 'f15'], lab: { b15: 'LED －', f15: '藍線' },
+    why: ['藍線插在 f15，和 LED 短腳的 b15 雖然同一欄，但中間隔著溝，a～e 和 f～j 是兩條不同的金屬片。電流回不到 GND。', 'The blue wire is in f15. It shares a column number with the LED’s b15, but the groove lies between: a–e and f–j are separate clips, so the current cannot get back to GND.'] },
+  nores: { t: ['沒有電阻', 'No resistor'], swap: { r20: null, w20v: 'w20vx' }, mk: ['e16'], lab: { e16: '5V 直接進 LED' }, hot: true,
+    why: ['5V 直接接到 LED，沒有電阻限制電流。模擬裡它會很亮，實際上電流會大到把 LED 燒掉，甚至傷到 Arduino 的腳位。', 'With 5V straight on the LED and nothing to limit the current, it glows very bright here; in real life the current burns the LED out, and can harm the Arduino too.'] },
+};
+let bbFault = 'ok';
+const LESSON_20 = { id: '2-0', t: '認識麵包板與 LED', te: 'The breadboard and the LED', tag: '例題', pts: '',
+  goal: '接線之前，先弄懂麵包板哪些孔相通、LED 為什麼分正負、電阻在做什麼。', goale: 'Before wiring: which holes are joined, why an LED has a plus and a minus, and what the resistor does.',
+  steps: [
+  { t: '麵包板的編號', te: 'How the holes are named',
+    p: [['麵包板', 'breadboard', 1]],
+    d: '直的一排叫「欄」，印著 1～30；橫的一排叫「列」，印著 a～j。孔的名字像座位號碼：a26 就是第 26 欄、a 列。之後每一步都會用這種名字告訴你插哪裡。', de: 'Each upright line of holes is a column, numbered 1–30; each crosswise line is a row, lettered a–j. A hole is named like a seat: a26 is column 26, row a. Every later step uses these names.',
+    wg: 'bbpick',
+    c: '在畫面上點幾個孔，看名字對不對得上麵包板上印的字。', ce: 'Tap a few holes and check the names against the print on the board.',
+    w: '有些麵包板的 1 在左邊、有些在右邊，以你手上那塊印的為準。', we: 'Some boards count from the left, some from the right; go by the print on yours.',
+    pick: true, mk: ['a26', 'j1', 'e15'], lab: { a26: 'a26', j1: 'j1', e15: 'e15' }, cam: [[40, 8, 0], 175, 0, 1.25] },
+  { t: '背面的金屬片', te: 'The metal clips underneath',
+    p: [],
+    d: '把麵包板翻過來，撕掉背膠，會看到一條一條的金屬片。每一個孔底下都是金屬夾子，插進去的腳被夾住；同一條金屬片上的孔就是相通的。畫面已經把塑膠變透明，點任何一個孔，和它相通的孔會一起亮。', de: 'Turn a breadboard over and peel off the backing: strips of metal. Under every hole is a metal clip that grips the leg; holes on one strip are joined. The plastic is see-through here: tap any hole and every hole joined to it lights up.',
+    wg: 'bbpick',
+    c: '點 c12：a12～e12 這 5 個孔一起亮。', ce: 'Tap c12: a12 to e12, five holes, light together.',
+    w: '同一欄但不同金屬片的孔不相通，下一步就會看到。', we: 'Holes in one column but on different clips are not joined; the next step shows where.',
+    pick: true, xray: true, cam: [[40, 4, 0], 125, 0, 1.15] },
+  { t: '中間的溝和電源軌', te: 'The groove and the power rails',
+    p: [],
+    d: '中間那條溝把每一欄切成兩半：a～e 一組、f～j 另一組，兩組不相通。最上面和最下面各有兩排「電源軌」，標著紅色 ＋ 和藍色 －，是橫著整排相通的，通常一排接 5V、一排接 GND，讓很多零件共用。', de: 'The groove down the middle cuts each column in two: a–e and f–j, not joined to each other. Along the top and bottom run two power rails each, marked red + and blue −; each is joined along its whole length, one usually on 5V and one on GND for many parts to share.',
+    wg: 'bbpick',
+    c: '點 c12 再點 h12：兩組各亮各的。點 ＋ 軌：整排一起亮。', ce: 'Tap c12, then h12: each lights only its own half. Tap a + rail: the whole row lights.',
+    w: '有些長麵包板的電源軌在中間斷開（看紅藍線有沒有斷），要用跳線接起來。', we: 'On some long boards the rails break in the middle (look for a gap in the red and blue lines); bridge it with a jumper.',
+    pick: true, xray: true, mk: ['T+3', 'B-3'], lab: { 'T+3': '＋ 軌', 'B-3': '－ 軌' }, cam: [[40, 4, 0], 135, 0, 1.15] },
+  { t: 'LED 的正負', te: 'The LED’s plus and minus',
+    p: [['紅色 LED', 'red LED', 1]],
+    d: 'LED 是「發光二極體」，電流只能從一個方向通過：從長腳（＋，陽極 A）流到短腳（－，陰極 K）。腳剪短了也認得出來：底座邊緣削平的那一側是 －；對著光看，裡面比較大片的金屬也是 －。', de: 'An LED is a light-emitting diode: current passes one way only, from the long leg (+, anode A) to the short leg (−, cathode K). With trimmed legs you can still tell: the flat on the rim marks −, and so does the larger piece of metal you see inside against the light.',
+    tb: { h: ['看哪裡 look at', '＋ 陽極 anode', '－ 陰極 cathode'], r: [['腳的長短 legs', '長腳', '短腳'], ['底座邊緣 rim', '圓的', '削平'], ['裡面的金屬 inside', '小片', '大片'], ['電路符號 symbol', '三角形那端', '直線那端']] },
+    c: 'LED 長腳插 b16、短腳插 b15。拉近看，削平的那一側朝向 b15。', ce: 'Long leg in b16, short leg in b15. Zoom in: the flat faces b15.',
+    w: '插反了 LED 不會亮，但也不會壞，拔起來轉個方向就好。', we: 'Reversed, it stays dark but unharmed; just turn it round.',
+    add: ['l20'], mk: ['b16', 'b15'], lab: { b16: '長腳 ＋', b15: '短腳 －' }, cam: [[colX(15.5), 10, rowZ('b')], 120, .4, .85] },
+  { t: '為什麼一定要電阻', te: 'Why the resistor is a must',
+    p: [['220Ω 電阻', 'resistor', 1]],
+    d: '紅色 LED 只需要大約 2 V，Arduino 給的是 5 V。多出來的 3 V 要有東西「吃掉」，那就是電阻。沒有電阻，電流會大到把 LED 燒掉。電阻沒有正負，兩腳隨便插，但一定要跨在兩個不同的欄。', de: 'A red LED needs about 2 V; the Arduino gives 5 V. The extra 3 V has to go somewhere, and the resistor takes it. Without one the current grows big enough to burn the LED. A resistor has no plus or minus, but it must bridge two different columns.',
+    tb: { h: ['', '計算 working'], r: [['電阻要吃掉的電壓', '5 V − 2 V = 3 V'], ['電流 ＝ 電壓 ÷ 電阻', '3 V ÷ 220 Ω ≈ 0.014 A ＝ 14 mA'], ['LED 適合的電流', '大約 10～20 mA，剛好']], cap: ['電阻越大，電流越小，LED 越暗。', 'A larger resistor means less current and a dimmer LED.'] },
+    c: '電阻一腳插 c20、一腳插 c16，跨過第 17～19 欄。第 16 欄就是 LED 長腳那一欄。', ce: 'Resistor from c20 to c16, spanning columns 17 to 19. Column 16 is the LED’s long-leg column.',
+    w: '電阻上的色環代表阻值：220Ω 是「紅紅棕」。', we: 'The colour bands give the value: 220 Ω is red-red-brown.',
+    add: ['r20'], mk: ['c20', 'c16'], lab: { c20: '電阻', c16: '電阻' }, cam: [[colX(17.5), 10, rowZ('c')], 140, .3, .9] },
+  { t: '不同顏色，不同電壓', te: 'Different colours, different voltages',
+    p: [],
+    d: '每種顏色的 LED 需要的電壓不一樣：紅、黃比較低，綠、藍、白比較高。用同一顆 220Ω 電阻接不同顏色，電阻吃掉的電壓不同，電流就不同，所以亮度會不一樣。2-1 三顆 LED 並聯時紅燈最亮，就是這個原因。', de: 'Each colour needs a different voltage: red and yellow less, green, blue and white more. On the same 220 Ω resistor the leftover voltage, and so the current, differs, and so does the brightness. That is why red shines brightest among the three LEDs in 2-1.',
+    tb: { h: ['顏色 colour', '需要的電壓 voltage', '220Ω 時的電流 current'], r: [['紅 red', '2.0～2.2 V', '約 13 mA'], ['黃 yellow', '2.0～2.2 V', '約 13 mA'], ['綠 green', '3.0～3.2 V', '約 8 mA'], ['藍 blue', '3.0～3.2 V', '約 8 mA'], ['白 white', '3.0～3.2 V', '約 8 mA']],
+      cap: ['手機、燈條裡的 LED 是貼在電路板上的小方塊（SMD，例如 1206、5050），原理一樣。', 'The LEDs in phones and light strips are tiny surface-mount squares (SMD, such as 1206 or 5050); they work the same way.'] },
+    c: '說出為什麼綠燈接同一顆電阻會比紅燈暗。', ce: 'Say why a green LED on the same resistor is dimmer than a red one.',
+    w: '藍、白 LED 的電壓接近 3.3 V，用 3.3 V 供電時可能幾乎不亮。', we: 'Blue and white LEDs need close to 3.3 V, so on a 3.3 V supply they may barely light.',
+    cam: [[colX(17.5), 10, rowZ('c')], 140, .3, .9] },
+  { t: '接成一個迴路', te: 'Close the loop',
+    p: [['紅色杜邦線', 'red jumper', 1], ['藍色杜邦線', 'blue jumper', 1], ['USB-C 傳輸線', 'USB-C cable', 1]],
+    d: '紅線從 UNO 的 5V 接到 e20，藍線從 a15 接到 UNO 的 GND，插上 USB。電流走一整圈：5V → 第 20 欄 → 電阻 → 第 16 欄 → LED 長腳 → 短腳 → 第 15 欄 → GND。對照下面的電路圖，每一段在麵包板上都找得到。', de: 'A red wire from the UNO’s 5V to e20, a blue wire from a15 to the UNO’s GND, then USB. The current makes a full loop: 5V → column 20 → resistor → column 16 → long leg → short leg → column 15 → GND. Every part of the diagram below is somewhere on the board.',
+    wg: 'loop20',
+    c: 'LED 亮起來。', ce: 'The LED lights.',
+    w: '電流一定要能「走回」GND。少了任何一段，整圈就斷了，LED 不亮。', we: 'The current must be able to get back to GND. Break any link and the loop is open: no light.',
+    add: ['w20v', 'w20g'], usb: true, live: true, mk: ['e20', 'a15'], lab: { e20: '5V', a15: 'GND' }, cam: [[0, 12, 0], 300, .1, .8] },
+  { t: '常見錯誤：點點看', te: 'Common mistakes: try them',
+    p: [],
+    d: '下面每一個按鈕都是學生常犯的一種錯誤。點一下，3D 會換成那種接法，看 LED 亮不亮、標記出問題在哪裡。', de: 'Each button below is a mistake students often make. Tap one and the 3D board switches to that wiring: does the LED light, and where is the problem?',
+    wg: 'bbfaults',
+    c: '每一種錯誤都說得出「電流在哪裡斷掉」。', ce: 'For each mistake, say where the current is cut off.',
+    w: '接線不亮時，先從 5V 開始，一欄一欄跟著電流走到 GND。', we: 'When nothing lights, start at 5V and follow the current column by column to GND.',
+    faults: true, live: true, cam: [[colX(17), 6, rowZ('c')], 200, .15, 1.05] },
+  ] };
+const LESSONS_U2 = [LESSON_20,
+{ id: '2-1', t: '三顆 LED 並聯', te: 'Three LEDs in parallel', tag: '例題', pts: '',
   goal: '用 5V 直接點亮三顆 LED，認識麵包板哪些孔相通。', goale: 'Light three LEDs straight from 5V and learn which holes are joined.',
   steps: [
   { t: '插上三顆 LED', te: 'Three LEDs',
@@ -287,7 +384,7 @@ const LESSONS_U2 = [
     d: '長腳（＋）插 a26、a21、a16；短腳（－）全部插進上方內側那排 － 軌。三顆的 － 就接在一起了。', de: 'Long legs (+) in a26, a21 and a16; all short legs (−) into the inner − rail at the top, which joins them.',
     c: '短腳都在同一排電源軌上。', ce: 'All the short legs share one rail.',
     w: 'LED 有方向，接反不會亮。', we: 'LEDs have a direction; reversed they stay dark.',
-    add: ['lr', 'lg', 'ly'], mk: ['a26', 'a21', 'a16', 'T-26', 'T-21', 'T-16'], lab: { a26: '紅 ＋', a21: '綠 ＋', a16: '黃 ＋' }, cam: [[30, 10, -10], 160, 0, .7] },
+    add: ['lr', 'lg', 'ly'], remove: ['l20', 'r20', 'w20v', 'w20g'], usbOff: true, mk: ['a26', 'a21', 'a16', 'T-26', 'T-21', 'T-16'], lab: { a26: '紅 ＋', a21: '綠 ＋', a16: '黃 ＋' }, cam: [[30, 10, -10], 160, 0, .7] },
   { t: '一顆 220Ω 電阻接地', te: 'One 220 Ω resistor to ground',
     p: [['220Ω 電阻', 'resistor', 1], ['藍色杜邦線', 'blue jumper', 1]],
     d: '電阻從 － 軌（靠近第 11 欄）接到 d11，再用藍線從 e11 接到 UNO 的 GND。三顆 LED 共用這顆電阻。', de: 'The resistor runs from the − rail (near column 11) to d11, and a blue wire goes from e11 to the UNO’s GND. All three LEDs share this resistor.',
