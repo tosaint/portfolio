@@ -107,7 +107,7 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
     <input type="range" id="ang" min="0" max="360" step="1" value="36" aria-label="手轉曲柄角度"></div>
   <div class="ends"><span>手轉曲柄 0°</span><span>360°</span></div>
   <div class="rowc" id="shellrow"><label for="shell">外殼</label>
-    <input type="range" id="shell" min="0" max="100" step="1" value="0"></div>
+    <input type="range" id="shell" min="0" max="100" step="1" value="45"></div>
   <div class="ends" id="shellends" style="padding-left:42px"><span>實體</span><span>只看機構</span></div>
   <div class="btns">
     <button type="button" id="v-all">全景</button>
@@ -327,7 +327,7 @@ if(typeof document==='undefined'){
   const COL={frame:0x6d8494,arm:0x8a8f5c,rod:0x8b6f58,accent:0xe8642a,steel:0xb9bec2,white:0xe6e3d6,black:0x3a3f43,wood:0xb89468,table:0x9aa3a6};
   const HEX={frame:'#6d8494',arm:'#8a8f5c',rod:'#8b6f58',accent:'#e8642a',steel:'#9aa0a4'};
   const pc=p=>p==='crank'?'accent':(p==='rod'||p==='push')?'rod':p==='blade'?'steel':p==='frame'?'frame':'arm';
-  const st={type:'parallel',phase:.1,playing:!matchMedia('(prefers-reduced-motion:reduce)').matches,speed:1,shell:0,ch:0,step:0,leverOpen:false,bladeOn:true,teethUp:false,fix:{},sel:null,goal:null};
+  const st={type:'parallel',phase:.1,playing:!matchMedia('(prefers-reduced-motion:reduce)').matches,speed:1,shell:.45,ch:0,step:0,leverOpen:false,bladeOn:true,teethUp:false,fix:{},sel:null,goal:null};
   const SPEEDS=[['慢',6],['中',18],['快',45]];
 
   const cv=$('cv'), stage=$('stage');
@@ -616,7 +616,7 @@ if(typeof document==='undefined'){
     st.leverOpen=false; st.bladeOn=true; st.teethUp=false; st.sel=null;
     if(st.type!=='parallel') pickType('parallel');
     $('shellrow').hidden=$('shellends').hidden=false;
-    if(n===0){setShell(0); applySel(); applyState(); fitCam(false); pose();}
+    if(n===0){setShell(.45); applySel(); applyState(); fitCam(false); pose();}
     if(n===1) applyStep(0);
     if(n===2){setPlay(false); setShell(0); applyState(); focusRow(0); pose();}
   }
