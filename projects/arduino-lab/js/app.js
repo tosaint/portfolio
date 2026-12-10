@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const S3 = Scene3D;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-let L = 0, SI = 0, mode = 'build', view = 'build', UNIT = 'U1', CH = null;
+let L = 0, SI = 0, mode = 'build', view = 'build', UNIT = 'U0', CH = null;
 /* 第 6 單元用哪一顆驅動：L298N 模組或 L293D 晶片（記在這台瀏覽器，連結也帶著） */
 let DRIVER = 'l298n';
 try { if (localStorage.getItem('lab-driver') === 'l293d') DRIVER = 'l293d'; } catch (e) {}
@@ -17,7 +17,7 @@ let BR = false;                 // brief: a practice lesson showing its task car
 const hintLv = {};              // lesson id → hints opened so far (1 wiring table, 2 steps, 3 code)
 const curS = () => BR ? -1 : SI;
 const tierOf = l => TIER[LESSONS[l].id] || 1;
-let LESSONS = UNIT_LESSONS.U1;
+let LESSONS = UNIT_LESSONS.U0;
 const edits = {};            // lesson id → edited code
 const built = new Map();     // id → { kind, obj, spec }
 let anims = [];
@@ -250,7 +250,7 @@ function renderBuild() {
   if (key !== listKey) {
     listKey = key;
     list.innerHTML = (tier >= 2 ? '<button type="button" class="qrb" id="toBrief" style="margin-bottom:12px">← 回到任務卡 Back to the task</button>' : '') + ls.steps.map((x, i) => stepCardHtml(L, i)).join('');
-    list.querySelectorAll('.swg').forEach(el => WIDGETS[el.dataset.wg](el));
+    list.querySelectorAll('.swg').forEach(el => (WIDGETS[el.dataset.wg] || ideWidget)(el));
   }
   list.querySelectorAll('.stp').forEach(c => c.classList.toggle('on', +c.dataset.i === SI));
   $('#capn').textContent = `${ls.id} · ${stepNo(L, SI).text}`;
@@ -464,6 +464,43 @@ function hbSvg(s) {
 function hbText(s) {
       const hb = s, run = s.power !== false && hb.ena && hb.in1 !== hb.in2, fwd = run && hb.in2;
       return `<p>${s.power !== false && hb.ena > 0 && hb.ena < 1 ? `ENA 是 PWM ${Math.round(hb.ena * 255)}：只有 ${Math.round(hb.ena * 100)}% 的時間接通，所以比較慢。` : ''}${s.power === false ? '電池沒開：開關怎麼接都沒有電可以送。' : !hb.ena ? 'ENA 是 LOW：四個開關全部斷開，馬達不動。' : !run ? 'IN1、IN2 一樣：馬達兩端接到同一邊，沒有電壓差，不轉。' : fwd ? '右上＋左下接通：電流從 OUT2 流向 OUT1，正轉。' : '左上＋右下接通：電流從 OUT1 流向 OUT2，反轉。'}<small>${!hb.ena ? 'ENA LOW: all four switches open, the motor is still.' : !run ? 'IN1 and IN2 match: both motor ends sit on the same rail, no voltage, no turning.' : fwd ? 'Top-right and bottom-left closed: current runs OUT2 to OUT1, forward.' : 'Top-left and bottom-right closed: current runs OUT1 to OUT2, reverse.'}</small></p>`;
+}
+/* a still picture of the Arduino IDE 2 window for the IDE unit: focus is the area the step talks about; numbered tags match the list under it */
+function ideWidget(el) {
+  const f = (el.dataset.wg || '').split(':')[1] || 'bar';
+  const ic = { ver: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>', up: '<path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>', dbg: '<path d="M8 6l10 6-10 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="18" r="2.4" fill="currentColor"/>', plot: '<path d="M3 15c3-9 5-9 7 0s4 9 7 0 3-6 4-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', mon: '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7.6" cy="10.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="13.4" cy="10.5" r="1" fill="currentColor"/>' };
+  const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`, n = (k, on) => on ? `<em class="cb">${k}</em>` : '';
+  if (f === 'prefs') {
+    el.innerHTML = `<div class="ideprefs"><b>Preferences</b><div class="pt"><span class="on">Settings</span><span>Network</span></div>
+      <label><span>Sketchbook location:</span><i class="in w">c:\\Users\\student\\Documents\\Arduino</i></label>
+      <label><span>Editor font size:</span><i class="in">14</i>${n(1, 1)}</label>
+      <label><span>Interface scale:</span><i class="ck on"></i>Automatic <i class="in">100</i> %${n(2, 1)}</label>
+      <label><span>Theme:</span><i class="in dd">Light</i>${n(3, 1)}</label>
+      <label><span>Language:</span><i class="in dd">English</i><small>(Reload required)</small>${n(4, 1)}</label>
+      <label><span>Show verbose output during</span><i class="ck"></i>compile <i class="ck"></i>upload${n(5, 1)}</label>
+      <label><span>Compiler warnings</span><i class="in dd">None</i></label>
+      <div class="bt"><i>CANCEL</i><i class="ok">OK</i></div></div>
+      <ol class="idekey"><li>Editor font size：程式的字體大小<small>text size in the editor</small></li><li>Interface scale：整個畫面的縮放<small>zoom of the whole window</small></li><li>Theme：配色<small>colour scheme</small></li><li>Language：介面語言，改完要重新啟動<small>interface language; needs a restart</small></li><li>Show verbose output：列出詳細過程<small>more detail in Output</small></li></ol>`;
+    return;
+  }
+  const bar = f === 'bar', brd = f === 'board', ed = f === 'editor', pn = f === 'panel', stt = f === 'status';
+  const code = ['void setup() {', '  Serial.begin(9600);', '}', '', 'void loop() {', '  Serial.println("Hello Arduino");', '  delay(1000);', '}'];
+  const key = bar ? [['✓ Verify', '驗證：只檢查程式 checks the sketch'], ['→ Upload', '上傳：檢查後傳到板子 checks, then sends'], ['Debug', '進階除錯，課堂不用 advanced, not used in class'], ['開發板選單', '選開發板和連接埠 board and port'], ['Serial Plotter', '把數字畫成曲線 numbers as curves'], ['Serial Monitor', '序列埠監控視窗 opens the monitor']]
+    : brd ? [['開發板選單', '按一下打開 click to open'], ['Arduino UNO R4 WiFi　COM3', '選有板子名字的那一項 pick the entry with the board’s name'], ['狀態列', '選好後這裡會顯示板子和連接埠 shows the board and port']]
+    : ed ? [['檔名分頁', '程式的檔名，副檔名 .ino the file name'], ['行號', '錯誤訊息會說第幾行 errors name the line'], ['程式', '顏色由 IDE 自動標示 coloured by the IDE']]
+    : pn ? [['Output', '驗證、上傳的訊息和錯誤 messages and errors'], ['Serial Monitor', '板子傳回來的文字 text from the board'], ['9600 baud', '要和 Serial.begin(9600) 一樣 must match the sketch']]
+    : [['Ln、Col', '游標的行和欄 cursor line and column'], ['板子和連接埠', '沒接上會顯示 [not connected] the board and port'], ['左側欄', 'Sketchbook、Boards Manager、Library Manager、Debug、Search']];
+  el.innerHTML = `<div class="ide idemock f-${f}">
+    <div class="ide-menu"><span>File</span><span>Edit</span><span>Sketch</span><span>Tools</span><span>Help</span></div>
+    <div class="ide-bar"><span class="ide-rb">${svg('ver')}${n(1, bar)}</span><span class="ide-rb">${svg('up')}${n(2, bar)}</span><span class="ide-rb">${svg('dbg')}${n(3, bar)}</span>
+      <div class="ide-board${brd ? ' open' : ''}"><span>Arduino UNO R4 WiFi</span><i>▾</i>${n(4, bar)}${n(1, brd)}${brd ? `<div class="ide-dd"><div class="on"><b>Arduino UNO R4 WiFi</b><small>COM3</small>${n(2, 1)}</div><div>Select other board and port…</div></div>` : ''}</div>
+      <span class="ide-ib" style="margin-left:auto">${svg('plot')}${n(5, bar)}</span><span class="ide-ib" style="margin-left:0">${svg('mon')}${n(6, bar)}</span></div>
+    <div class="ide-main"><div class="ide-side"><i>▤</i><i>▦</i><i>▥</i><i>▷</i><i>⌕</i>${n(3, stt)}</div>
+      <div class="ide-ed"><div class="ide-tabs"><span class="on">sketch_dec10a.ino${n(1, ed)}</span></div><div class="cv">${code.map((ln, i) => `<span class="ln"><i>${i + 1}${i === 1 ? n(2, ed) : ''}</i>${hlLine(ln, 0).replace(/ class="nm"[^>]*>/g, ' class="nm">') || ' '}${i === 5 ? n(3, ed) : ''}</span>`).join('')}</div></div></div>
+    <div class="ide-panel"><div class="ide-ptabs"><button type="button" aria-pressed="${pn ? 'false' : 'true'}" tabindex="-1">Output${n(1, pn)}</button><button type="button" aria-pressed="${pn ? 'true' : 'false'}" tabindex="-1">Serial Monitor${n(2, pn)}<i>×</i></button></div>
+      ${pn ? `<div class="ide-ser"><div class="ide-serbar"><span class="msg">Message (Enter to send message to 'Arduino UNO R4 WiFi' on 'COM3')</span><span class="dd">New Line <i>▾</i></span><span class="dd">9600 baud <i>▾</i>${n(3, 1)}</span></div><pre style="margin:0;padding:6px 10px;font:400 11.5px/1.55 var(--mono)">Hello Arduino\nHello Arduino\nHello Arduino</pre></div>` : '<div class="ide-out"><pre>Done uploading.</pre></div>'}</div>
+    <div class="ide-status"><span>Ln 6, Col 3${n(1, stt)}</span><span>Arduino UNO R4 WiFi on COM3${n(2, stt)}${n(3, brd)}</span></div>
+  </div><ol class="idekey">${key.map(k => `<li><b>${esc(k[0])}</b>${esc(k[1])}</li>`).join('')}</ol>`;
 }
 const WIDGETS = {
   hbridge(el) {
@@ -759,6 +796,7 @@ function upload(code) {
   catch (e) {
     R.err = e;
     outMsg(''); showCerr(e, !!R.m);
+    $('#codeName').textContent = (CH ? CH.id + ' ' + CH.t : LESSONS[L].id + '.ino') + (edits[ckey()] !== undefined ? ' · 已修改 edited' : '');
     renderCode(code); return false;
   }
   R.serLines = []; R.serPend = ''; R.serDirty = true;
@@ -1399,6 +1437,8 @@ function frame(now) {
 const PIN_LABELS = { U8: { 2: '循線 DO', 14: 'A0 循線', 6: 'IN1', 5: 'IN2', 4: 'IN3', 3: 'IN4' }, U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕', 8: '蜂鳴', 7: 'LED' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
 let cIdx = 0, cImp = false;
 const SECT = {
+  U0: { h1: ['01 · Lessons', 'Arduino IDE 單元'], p1: ['寫程式之前，先認識寫程式的地方：Arduino IDE 的畫面、怎麼選開發板和上傳、看懂錯誤訊息，還有語言、字體和主題的設定。以課堂用的 Arduino IDE 2 英文介面為準。', 'Before any sketch, the place sketches are written: the Arduino IDE’s window, selecting a board and uploading, reading error messages, and the language, font and theme settings. It follows the Arduino IDE 2 in English, as used in class.'],
+    p2: ['這個單元不用接線，只要一條 USB-C 線。', 'No wiring in this unit, only a USB-C cable.'] },
   U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
     p2: ['只需要 UNO R4 WiFi 和一條 USB-C 傳輸線。', 'Only the UNO R4 WiFi and a USB-C cable.'] },
   U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['2-0 先不寫程式：點孔看麵包板哪些地方相通、認識 LED 的正負和電阻，再把常見錯誤一個一個點出來。接著從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Lesson 2-0 has no code: tap holes to see which are joined, meet the LED’s plus and minus and the resistor, then try the usual mistakes one by one. Next, light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
@@ -1429,6 +1469,7 @@ const WT = {
     ['LED', '長腳 ＋', 'c27', 'b27 → D7，220Ω e26–f26 → － 軌', 'purple'], ['SG90', '訊號 / 紅 / 咖啡', '—', 'D3 / ＋ 軌 / － 軌', 'orange'],
     ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
   ],
+  U0: [['UNO R4 WiFi', 'USB-C', '—', '電腦 computer', 'grey']],
   U1: [['UNO R4 WiFi', 'USB-C', '—', '電腦 computer', 'grey']],
   U2: [
     ['紅 LED red', '長腳 ＋ / 短腳 －', 'a26 / － 軌', 'b26 → D8', 'red'], ['綠 LED green', '長腳 ＋ / 短腳 －', 'a21 / － 軌', 'b21 → D7', 'green'], ['黃 LED yellow', '長腳 ＋ / 短腳 －', 'a16 / － 軌', 'b16 → D6', 'yellow'],
@@ -1499,6 +1540,10 @@ $('#cTabs').addEventListener('click', e => { const b = e.target.closest('button'
 $('#cImp').addEventListener('click', () => { cImp = !cImp; $('#cImp').setAttribute('aria-pressed', String(cImp)); renderCodeTabs(); });
 $('#cCopy').addEventListener('click', () => { try { navigator.clipboard.writeText($('#cPre').textContent); $('#cCopy').textContent = '已複製 Copied'; setTimeout(() => $('#cCopy').textContent = '複製 Copy', 1400); } catch (e) {} });
 const TRY = {
+  '0-1': [['切到「執行」分頁，對照這四個區域。', 'Switch to the Run tab and find the four areas.'], ['打開你電腦上的 Arduino IDE，找出一樣的位置。', 'Open the Arduino IDE on your computer and find the same places.'], ['把游標移到按鈕上停一下，看它的名字。', 'Rest the pointer on a button to see its name.']],
+  '0-2': [['按 ✓，看 Output。', 'Press ✓ and read Output.'], ['按 →，再按右上角的放大鏡。', 'Press →, then the magnifier at the top right.'], ['按「編輯程式」把 Hello Arduino 改成你的名字，再上傳。', 'Press Edit, change Hello Arduino to your name, and upload.']],
+  '0-3': [['按 ✓ 看紅字：第幾行？什麼問題？', 'Press ✓ and read the red text: which line, and what is wrong?'], ['按「編輯程式」修好，再按 →。', 'Press Edit, fix it, then press →.'], ['自己故意弄壞一個地方，看訊息怎麼說。', 'Break something on purpose and see what the message says.']],
+  '0-4': [['打開你電腦上的 Preferences，把字體調到 16。', 'Open Preferences on your computer and set the font to 16.'], ['確認 Language 是 English、Theme 是 Light。', 'Check that Language is English and Theme is Light.'], ['按 Ctrl + T，看程式怎麼被排整齊。', 'Press Ctrl + T and watch the sketch tidy itself.']],
   '5-0': [['把擋板拉近、拉遠，看序列埠的數字。', 'Move the board and watch the numbers.'], ['切到 1/1000，看藍色聲波出去、紅色回波回來。', 'At 1/1000, watch the blue wave go out and the red echo return.'], ['勾「Echo 線鬆脫」：數字變 0，而且每圈卡 1 秒。', 'Tick “loose Echo”: the reading drops to 0 and each loop stalls a second.']],
   '5-1': [['擋板放在 9 cm 和 10 cm，差在哪？', 'Compare 9 cm with 10 cm.'], ['把 10 拖成 30，門檻變遠。', 'Drag the 10 to 30.'], ['按「編輯程式」打開被註解的那行：太近反而不響。', 'Edit and uncomment the next line: too close goes quiet.']],
   '5-2': [['用「逐行」走一圈，看 if 走進哪一邊。', 'Step through one loop and see which branch runs.'], ['把 <= 改成 <，10 cm 時還會響嗎？', 'Change <= to <: does 10 cm still sound?'], ['移走擋板：沒有東西時 d 是多少？', 'Remove the board: what is d with nothing there?']],
