@@ -114,26 +114,58 @@ const CAT = [
 ];
 const CAT_BY = Object.fromEntries(CAT.map(c => [c.id, c]));
 
-/* 用到這個零件的課：各單元各課的步驟裡有 add 這個 type 的零件 */
-function catLessons(c) {
-  const out = [], seen = new Set();
-  const push = (u, id, t, drv) => { const k = u + id + (drv || ''); if (seen.has(k)) return; seen.add(k); out.push({ u, id, t, drv }); };
-  for (const [h, t, drv] of c.extra || []) { const m = /^(U\d)-(\d-\d)$/.exec(h); push(m[1], m[2], t.replace(/^\d-\d\s*/, ''), drv); }
-  if (c.type) for (const un of UNITS) {      // parts stay on the board from lesson to lesson within a unit, so follow add and remove
-    const ls = un.id === 'U6' ? U6_BASE : UNIT_LESSONS[un.id]; if (!ls) continue;
-    const on = new Set();
-    for (const l of ls) {
-      let used = false;
-      for (const s of l.steps) {
-        for (const a of s.remove || []) on.delete(a);
-        for (const a of s.add || []) if (PARTS[a] && PARTS[a].type === c.type) on.add(a);
-        if (on.size) used = true;
-      }
-      if (used) push(un.id, l.id, l.t, c.drv);
-    }
-  }
-  const ord = u => UNITS.findIndex(x => x.id === u);
-  return out.sort((a, b) => ord(a.u) - ord(b.u) || a.id.localeCompare(b.id));
+/* ---------- 照零件學的路：三層 ----------
+   第 1 層 認識零件（一個零件＋一個指令）、第 2 層 兩兩組合（一個輸入＋一個輸出）、第 3 層 小專題。
+   每一筆都指到現有的課 [單元, 課號]；要重新對應時只改這裡。 */
+const PATH = ['uno', 'bb', 'led', 'buzzer', 'btn', 'pot', 'ldr', 'servo', 'hc', 'mot', 'ir'];
+const PATH_L1 = {
+  uno: [['U1', '1-0'], ['U1', '1-1'], ['U1', '1-2'], ['U1', '1-3']],
+  bb: [['U2', '2-0']], wire: [['U2', '2-0']], res: [['U2', '2-0']],
+  led: [['U2', '2-0'], ['U2', '2-1'], ['U2', '2-2'], ['U2', '2-3']],
+  buzzer: [['U2', '2-5']],
+  btn: [['U3', '3-1']],
+  pot: [['U7', '7-3']],
+  ldr: [['U7', '7-1']],
+  servo: [['U4', '4-0'], ['U4', '4-1']],
+  hc: [['U5', '5-0']],
+  mot: [['U6', '6-0'], ['U6', '6-1', 'l298n'], ['U6', '6-1', 'l293d']],
+  bat: [['U6', '6-0']], drv: [['U6', '6-0'], ['U6', '6-1', 'l298n']], l293: [['U6', '6-1', 'l293d']],
+};
+const PATH_L2 = [      // [輸入, 輸出, 單元, 課]
+  ['btn', 'buzzer', 'U3', '3-2'], ['btn', 'servo', 'U4', '4-2'], ['btn', 'servo', 'U4', '4-3'],
+  ['pot', 'led', 'U7', '7-5'], ['pot', 'servo', 'U7', '7-4'], ['ldr', 'led', 'U7', '7-2'],
+  ['hc', 'buzzer', 'U5', '5-1'], ['hc', 'led', 'U5', '5-2'], ['hc', 'mot', 'U6', '6-3'],
+];
+const PATH_L3 = [      // [用到的零件, 單元, 課]
+  [['led', 'buzzer'], 'U2', '2-4'], [['btn', 'servo', 'led', 'buzzer'], 'U4', '4-4'],
+  [['hc', 'buzzer', 'led'], 'U5', '5-3'], [['hc', 'servo', 'led', 'buzzer'], 'U5', '5-4'],
+  [['mot', 'led', 'buzzer'], 'U6', '6-2'], [['hc', 'mot', 'led', 'buzzer'], 'U6', '6-4'],
+];
+const PATH_ALIAS = { drv: 'mot', l293: 'mot', bat: 'mot' };      // 驅動板和電池跟著馬達的組合與專題
+function lessonOf(u, id) { return ((u === 'U6' ? U6_BASE : UNIT_LESSONS[u]) || []).find(l => l.id === id); }
+function partLayers(pid) {
+  const mk = (u, id, drv, note) => { const l = lessonOf(u, id); return l ? { u, id, drv, t: drv === 'l293d' ? l.t.replace('L298N', 'L293D') : l.t, note } : null; };
+  const q = PATH_ALIAS[pid] || pid;
+  return [
+    (PATH_L1[pid] || []).map(([u, id, drv]) => mk(u, id, drv, drv === 'l293d' ? 'L293D 版' : drv === 'l298n' && pid === 'mot' ? 'L298N 版' : '')),
+    PATH_L2.filter(c => c[0] === q || c[1] === q).map(c => mk(c[2], c[3], null, '＋' + CAT_BY[c[0] === q ? c[1] : c[0]].t.replace(/^(SG90 |有源|TT 減速)/, ''))),
+    PATH_L3.filter(c => c[0].includes(q)).map(c => mk(c[1], c[2])),
+  ].map(a => a.filter(Boolean));
+}
+const LAYER_NAME = [['認識零件', 'Meet it'], ['兩兩組合', 'Pair it'], ['小專題', 'Projects']];
+function catLessons(c) { return partLayers(c.id).flat(); }
+/* 目前這一課屬於哪個零件：照路上的順序，先找第 1 層，再找第 2、3 層 */
+function partOfLesson(u, id) {
+  for (let k = 0; k < 3; k++) for (const pid of PATH) if (partLayers(pid)[k].some(l => l.u === u && l.id === id)) return pid;
+  return null;
+}
+function lessonLink(l, i, cls) { return `<a class="${cls}" href="#${l.u}-${l.id}" data-golesson="${l.u}-${l.id}"${l.drv ? ` data-drv="${l.drv}"` : ''}><b>${l.id}</b>${esc(l.t)}${l.note ? `<em>${esc(l.note)}</em>` : ''}</a>`; }
+function goLesson(a) {
+  const drv = a.dataset.drv;
+  try { history.replaceState(null, '', '#' + a.dataset.golesson); } catch (err) { location.hash = a.dataset.golesson; }
+  Lab.applyHash(Lab.fromHash());
+  if (drv && drv !== Lab.driver()) { Lab.setDriver(drv); Lab.renderDrvPick(); }
+  Lab.setHash();
 }
 
 /* ---------- 3D：一個離屏 renderer，畫到各張卡片和零件頁的 2D canvas ---------- */
@@ -207,7 +239,8 @@ function fitCanvas(cv) { const b = cv.getBoundingClientRect(), d = Math.min(2, w
 function renderCat() {
   catEl.innerHTML = CAT_GROUPS.map(g => `<div class="catg"><h3>${esc(g.t)}<small>${esc(g.te)}</small><span>${esc(g.d)}</span></h3><ul>${CAT.filter(c => c.g === g.id).map(c => {
     const n = catLessons(c).length;
-    return `<li><button type="button" class="pcard" data-part="${c.id}"><canvas aria-hidden="true"></canvas><b>${esc(c.t)}</b><small>${esc(c.te)}</small><i>${n ? n + ' 課 lessons' : c.soon ? '課程準備中 soon' : '認識零件 intro'}</i></button></li>`;
+    const no = PATH.indexOf(c.id) + 1;
+    return `<li><button type="button" class="pcard" data-part="${c.id}"><canvas aria-hidden="true"></canvas><b>${no ? `<span>${no}</span>` : ''}${esc(c.t)}</b><small>${esc(c.te)}</small><i>${n ? n + ' 課 lessons' : c.soon ? '課程準備中 soon' : '認識零件 intro'}</i></button></li>`;
   }).join('')}</ul></div>`).join('');
 }
 let catDrawn = false, hoverRaf = 0;
@@ -238,7 +271,9 @@ function partHtml(c) {
   const syn = c.syn ? `<h4>基礎語法<small>The basic code</small></h4><div class="stb"><table><tbody>${c.syn.map(s => `<tr><td class="p"><code>${esc(s[0])}</code></td><td>${esc(s[1])}</td></tr>`).join('')}</tbody></table></div>${c.code ? `<pre class="pcode">${codeHtml(c.code)}</pre>` : ''}` : '';
   const note = c.note ? `<p class="pnote">${esc(c.note)}<span>${esc(c.notee)}</span></p>` : '';
   const pre = c.pre ? `<h4>先認識這些<small>First meet</small></h4><p class="pchips">${c.pre.map(id => `<button type="button" class="chip" data-part="${id}">${esc(CAT_BY[id].t)}</button>`).join('')}</p>` : '';
-  const lessons = `<h4>有這個零件的課<small>Lessons with this part</small></h4>` + (ls.length ? `<ol class="plessons">${ls.map((l, i) => `<li><a href="#${l.u}-${l.id}" data-golesson="${l.u}-${l.id}"${l.drv ? ` data-drv="${l.drv}"` : ''}><b>${l.id}</b><span>${esc(l.t)}${i === 0 ? '<em>先從這一課 start here</em>' : ''}</span><small>${esc(UNITS.find(u => u.id === l.u).t)} →</small></a></li>`).join('')}</ol><p class="pnote">每一課都和上面照單元順序學的是同一課：一步一步接線、看程式、按執行。<span>Each is the very lesson found in the units above: wire it step by step, read the code, run it.</span></p>` : `<p class="pnote">${esc(c.soon || '課程準備中。')}<span>${esc(c.soone || 'Lessons on the way.')}</span></p>`);
+  const lay = partLayers(c.id);
+  const lessons = ls.length ? lay.map((g, k) => g.length ? `<h4>${k + 1}　${LAYER_NAME[k][0]}<small>${LAYER_NAME[k][1]}</small></h4><ol class="plessons">${g.map((l, i) => `<li>${lessonLink(l, i, '')}</li>`).join('')}</ol>` : '').join('') + `<p class="pnote">每一課都和照單元學的是同一課：一步一步接線、看程式、按執行。<span>Each is the very lesson found in the units: wire it step by step, read the code, run it.</span></p>`
+    : `<h4>課<small>Lessons</small></h4><p class="pnote">${esc(c.soon || '課程準備中。')}<span>${esc(c.soone || 'Lessons on the way.')}</span></p>`;
   const ext = c.ext ? c.ext.map(x => `<div class="slink"><a class="btn" href="${esc(x[0])}" target="_blank" rel="noopener">${esc(x[1])} ↗<small>${esc(x[2])}</small></a></div>`).join('') : '';
   return `<header><div><small>${esc(g.t)} · ${esc(g.te)}</small><b id="ppTitle">${esc(c.t)}</b><span>${esc(c.te)}</span></div><button type="button" class="btn" id="ppClose" aria-label="關閉">✕</button></header>
   <div class="ppgrid"><div class="ppview"><canvas id="ppCv" aria-label="${esc(c.t)} 3D"></canvas><p>拖曳可以旋轉<span>drag to turn</span></p></div>
@@ -290,17 +325,57 @@ ppEl.addEventListener('click', e => {
   if (e.target === ppEl || e.target.closest('#ppClose')) { closePart(); return; }
   const ch = e.target.closest('[data-part]'); if (ch) { openPart(ch.dataset.part); return; }
   const a = e.target.closest('[data-golesson]');
-  if (a) {
-    e.preventDefault();
-    const drv = a.dataset.drv; closePart(true);
-    try { history.replaceState(null, '', '#' + a.dataset.golesson); } catch (err) { location.hash = a.dataset.golesson; }
-    Lab.applyHash(Lab.fromHash());
-    if (drv && drv !== Lab.driver()) { Lab.setDriver(drv); Lab.renderDrvPick(); }
-    Lab.setHash();
-    document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  if (a) { e.preventDefault(); closePart(true); goLesson(a); document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && PP) closePart(); });
+
+/* ---------- 最上面：照零件／照單元 ---------- */
+const stripEl = document.getElementById('pstrip'), pathEl = document.getElementById('ppath'), entryEl = document.getElementById('entrySeg');
+let ENTRY = 'part', SEL = null;
+try { if (localStorage.getItem('lab-entry') === 'unit') ENTRY = 'unit'; } catch (e) {}
+function renderEntry() {
+  entryEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.entry === ENTRY)));
+  document.getElementById('units').hidden = ENTRY !== 'unit';
+  document.getElementById('byPart').hidden = ENTRY !== 'part';
+  if (ENTRY === 'part') { drawStrip(); renderPath(); }
+}
+function renderStrip() {
+  stripEl.innerHTML = PATH.map((id, i) => { const c = CAT_BY[id]; return `<li><button type="button" data-sel="${id}" aria-pressed="false"><canvas aria-hidden="true"></canvas><i>${i + 1}</i><b>${esc(c.t.replace(/^(SG90 |有源|TT 減速|循線)/, '').replace('感測器', ''))}</b></button></li>`; }).join('');
+}
+let stripDrawn = false;
+function drawStrip() {
+  if (stripDrawn || stripEl.closest('[hidden]')) return; stripDrawn = true;
+  const bs = [...stripEl.querySelectorAll('button')]; let i = 0;
+  const step = () => { const b = bs[i++]; if (!b) return; const c = CAT_BY[b.dataset.sel], cv = b.querySelector('canvas'); fitCanvas(cv); try { PG.draw(c.id, cv, c.yaw, c.pitch); } catch (e) { console.error('part', c.id, e); } requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function renderPath() {
+  const w = Lab.where();
+  if (!SEL) SEL = (w.id && partOfLesson(w.u, w.id)) || PATH[0];
+  stripEl.querySelectorAll('button').forEach(b => { const on = b.dataset.sel === SEL; b.setAttribute('aria-pressed', String(on)); if (on && stripEl.scrollWidth > stripEl.clientWidth) { const r = b.getBoundingClientRect(), R = stripEl.getBoundingClientRect(); if (r.left < R.left || r.right > R.right) stripEl.scrollLeft += r.left - R.left - 16; } });
+  const c = CAT_BY[SEL], lay = partLayers(SEL), cur = l => l.u === w.u && l.id === w.id && (!l.drv || l.drv === Lab.driver());
+  const rows = lay.map((g, k) => g.length ? `<div class="prow"><span>${k + 1}　${LAYER_NAME[k][0]}<small>${LAYER_NAME[k][1]}</small></span><p>${g.map((l, i) => lessonLink(l, i, 'chip' + (cur(l) ? ' on' : ''))).join('')}</p></div>` : '').join('');
+  pathEl.innerHTML = `<div class="phd"><b><i>${PATH.indexOf(SEL) + 1}</i>${esc(c.t)}<small>${esc(c.te)}</small></b><button type="button" class="chip" data-part="${SEL}">ⓘ 認識這個零件 <small>About</small></button></div>` +
+    (rows || `<p class="pnote">${esc(c.soon || '課程準備中。')}<span>${esc(c.soone || '')}</span></p>${(c.ext || []).map(x => `<p class="pnote"><a href="${esc(x[0])}" target="_blank" rel="noopener">${esc(x[1])} ↗</a></p>`).join('')}`);
+}
+stripEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-sel]'); if (!b) return;
+  SEL = b.dataset.sel; renderPath();
+  const first = pathEl.querySelector('[data-golesson]'), w = Lab.where();      // picking a part opens its first lesson, unless the lab is already on one of its lessons
+  if (first && !pathEl.querySelector('.chip.on')) { goLesson(first); }
+  void w;
+});
+pathEl.addEventListener('click', e => {
+  const p = e.target.closest('[data-part]'); if (p) { openPart(p.dataset.part); return; }
+  const a = e.target.closest('[data-golesson]');
+  if (a) { e.preventDefault(); goLesson(a); if (matchMedia('(max-width: 860px)').matches) document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' }); }   // on a phone the lab is below the panel
+});
+entryEl.addEventListener('click', e => { const b = e.target.closest('[data-entry]'); if (!b) return; ENTRY = b.dataset.entry; try { localStorage.setItem('lab-entry', ENTRY); } catch (err) {} renderEntry(); });
+function labReady() {
+  renderStrip(); renderEntry();
+  Lab.onGo = () => { if (ENTRY !== 'part') return; const w = Lab.where(); if (w.id) { const lay = partLayers(SEL || PATH[0]).flat(); if (!lay.some(l => l.u === w.u && l.id === w.id)) SEL = partOfLesson(w.u, w.id) || SEL; } renderPath(); };
+}
+if (window.Lab && Lab.ready) labReady(); else window.addEventListener('lab-ready', labReady, { once: true });
 
 renderCat();
 if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); drawCards(); } }, { rootMargin: '600px' }); io.observe(catEl); } else drawCards();

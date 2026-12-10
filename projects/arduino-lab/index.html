@@ -427,7 +427,7 @@ body.ppopen { overflow: hidden; }
 .ppinfo .stb td { padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 13px; } .ppinfo .stb td.p { white-space: normal; } .ppinfo .stb code { font: 400 12.5px var(--mono); }
 .pcode { margin: 0; padding: 10px 12px; overflow-x: auto; background: var(--mat); border: 1px solid var(--rule); font: 400 12.5px/1.7 var(--mono); } .pcode i { font-style: normal; color: var(--ink-3); }
 .plessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.plessons a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 9px 12px; min-height: 44px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+.plessons a { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 9px 12px; min-height: 44px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
 .plessons a:hover { border-color: var(--accent); }
 .plessons b { font: 400 12px var(--mono); color: var(--accent); } .plessons span { font-size: 14px; } .plessons em { margin-left: 8px; font: 400 10.5px var(--mono); font-style: normal; color: var(--accent); white-space: nowrap; }
 .plessons small { font: 400 11px var(--mono); color: var(--ink-3); white-space: nowrap; }
@@ -437,7 +437,36 @@ body.ppopen { overflow: hidden; }
   .ppage { padding: 0; } .ppage .mbox { max-height: 100svh; height: 100svh; }
   .ppgrid { grid-template-columns: 1fr; } .ppview { position: static; padding: 12px 16px 0; } .ppview canvas { aspect-ratio: 4 / 3; }
   .ppinfo { border-left: 0; padding: 12px 16px 28px; } .ppage header { padding: 10px 16px; }
-  .plessons a { grid-template-columns: 30px minmax(0, 1fr); } .plessons small { grid-column: 2; }
+}
+
+/* ---- entry: by part / by unit ---- */
+.entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.entry > a { font: 400 12px var(--mono); color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule); white-space: nowrap; } .entry > a:hover { color: var(--accent); border-color: var(--accent); }
+.pstrip { list-style: none; margin: 0 0 10px; padding: 0 0 4px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.pstrip li { flex: 1 0 86px; max-width: 120px; }
+.pstrip button { position: relative; width: 100%; display: grid; gap: 2px; padding: 0 0 6px; border: 1px solid var(--rule); background: var(--mat); color: var(--ink); cursor: pointer; font: inherit; text-align: center; }
+.pstrip canvas { display: block; width: 100%; aspect-ratio: 4 / 3; }
+.pstrip i { position: absolute; left: 5px; top: 4px; font: 400 10.5px var(--mono); font-style: normal; color: var(--ink-3); }
+.pstrip b { padding: 0 4px; font: 400 12px/1.3 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pstrip button:hover { border-color: var(--accent); }
+.pstrip button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); } .pstrip button[aria-pressed="true"] i { color: var(--accent); }
+.ppath { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--rule); background: var(--mat); }
+.phd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 6px; }
+.phd b { font: 500 16px var(--serif); letter-spacing: .06em; } .phd b i { margin-right: 8px; font: 400 12px var(--mono); font-style: normal; color: var(--accent); } .phd b small { margin-left: 8px; font: 400 11px var(--mono); letter-spacing: 0; color: var(--ink-3); }
+.phd .chip { min-height: 28px; font-size: 12px; } .phd .chip small { color: var(--ink-3); font: 400 10px var(--mono); }
+.prow { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--rule); }
+.prow > span { padding-top: 6px; font: 400 12.5px var(--sans); color: var(--ink-2); white-space: nowrap; } .prow > span small { display: block; font: 400 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.prow p { margin: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.prow a.chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; } .prow a.chip b { font: 400 11px var(--mono); color: var(--accent); } .prow a.chip em { font: 400 10.5px var(--mono); font-style: normal; color: var(--ink-3); }
+.prow a.chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); } .prow a.chip.on b, .prow a.chip.on em { color: var(--paper); opacity: .75; }
+.ppath .pnote a { color: var(--accent); }
+.pcard b span { margin-right: 6px; font: 400 11px var(--mono); color: var(--accent); }
+.plessons a em { margin-left: 8px; font: 400 10.5px var(--mono); font-style: normal; color: var(--ink-3); }
+@media (max-width: 860px) {
+  .pstrip { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); scrollbar-width: none; } .pstrip::-webkit-scrollbar { display: none; }
+  .pstrip li { flex: 0 0 78px; }
+  .prow { grid-template-columns: 1fr; gap: 4px; } .prow > span { padding-top: 0; } .prow > span small { display: inline; margin-left: 6px; }
+  .entry > a span { display: none; }
 }
 </style>
 </head>
@@ -454,10 +483,14 @@ body.ppopen { overflow: hidden; }
       <p class="eyebrow">Work 020 · 實作 Making · 2026</p>
       <h1>Arduino 接線實驗室<small>Arduino Wiring Lab</small></h1>
     </div>
-    <p class="lede">課堂上的小單元，一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。七個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Class lessons wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Seven units: serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, and light and knob. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
+    <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。七個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Seven units: serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, and light and knob. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
   </section>
-  <ul class="units" id="units" aria-label="單元 Units"></ul>
-  <p class="tocat"><a href="#cat">也可以從零件開始：零件圖鑑 ↓ <span>Or start from a part</span></a></p>
+  <div class="entry"><div class="seg" id="entrySeg" role="group" aria-label="入口 Entry"><button type="button" data-entry="part" aria-pressed="true">照零件<small>By part</small></button><button type="button" data-entry="unit" aria-pressed="false">照單元<small>By unit</small></button></div><a href="#cat">全部零件 ↓<span> All parts</span></a></div>
+  <ul class="units" id="units" aria-label="單元 Units" hidden></ul>
+  <div id="byPart">
+    <ul class="pstrip" id="pstrip" aria-label="零件 Parts"></ul>
+    <div class="ppath" id="ppath"></div>
+  </div>
 
   <section class="app" id="app" aria-label="實驗室 Lab">
     <div class="stage" id="stage">
@@ -693,18 +726,18 @@ body.ppopen { overflow: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261210a"></script>
-<script src="../shared/arduino/parts3d.js?v=20261210a"></script>
-<script src="../shared/arduino/circuit.js?v=20261210a"></script>
-<script src="js/lessons.js?v=20261210a"></script>
-<script src="js/lessons_more.js?v=20261210a"></script>
-<script src="js/u7.js?v=20261210a"></script>
-<script src="js/challenges.js?v=20261210a"></script>
-<script src="js/debug.js?v=20261210a"></script>
-<script src="js/tiers.js?v=20261210a"></script>
-<script src="js/l293d.js?v=20261210a"></script>
-<script src="js/ipo.js?v=20261210a"></script>
-<script src="js/app.js?v=20261210a"></script>
-<script src="js/parts.js?v=20261210a"></script>
+<script src="../shared/arduino/interp.js?v=20261210b"></script>
+<script src="../shared/arduino/parts3d.js?v=20261210b"></script>
+<script src="../shared/arduino/circuit.js?v=20261210b"></script>
+<script src="js/lessons.js?v=20261210b"></script>
+<script src="js/lessons_more.js?v=20261210b"></script>
+<script src="js/u7.js?v=20261210b"></script>
+<script src="js/challenges.js?v=20261210b"></script>
+<script src="js/debug.js?v=20261210b"></script>
+<script src="js/tiers.js?v=20261210b"></script>
+<script src="js/l293d.js?v=20261210b"></script>
+<script src="js/ipo.js?v=20261210b"></script>
+<script src="js/app.js?v=20261210b"></script>
+<script src="js/parts.js?v=20261210b"></script>
 </body>
 </html>
