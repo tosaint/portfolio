@@ -955,7 +955,14 @@ function buildIR(spec) {
     const d = new THREE.Mesh(new THREE.SphereGeometry(1.9, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m); d.position.set(10.2, y0 - 7.7, z); g.add(d);
   }
   for (const z of [-3.9, -1.3, 1.3, 3.9]) { const l = box(.5, .5, .5, M.tin, 10.2, yt + .2, z, g); l.castShadow = false; }   // solder ends on top
-  return { group: g, sockets, top: V(spec.x || 0, yt + 10, spec.z || 0), eye: V((spec.x || 0) + 10.2, y0 - 9, spec.z || 0) };
+  // optional floor card: white, with a black tape strip that slides under the sensor (card.position.z)
+  let card = null;
+  if (spec.card) {
+    card = new THREE.Group(); g.add(card);
+    const cw = box(46, .6, 70, new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: .9 }), 10.2, .3, 0, card); cw.castShadow = false;
+    const tp = box(46, .12, 18, new THREE.MeshStandardMaterial({ color: 0x121214, roughness: .7 }), 10.2, .66, 22, card); tp.castShadow = false;
+  }
+  return { group: g, sockets, card, top: V(spec.x || 0, yt + 10, spec.z || 0), eye: V((spec.x || 0) + 10.2, y0 - 9, spec.z || 0) };
 }
 function buildBattery(spec) {
   const g = new THREE.Group(); const T = xf(spec);

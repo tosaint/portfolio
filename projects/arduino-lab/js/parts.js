@@ -61,8 +61,7 @@ const CAT = [
     pins: [['VCC', '5V', 'VCC'], ['GND', '接地', 'GND'], ['DO', '數位：只有黑或白 digital, black or white', 'DO'], ['AO', '類比：0～1023 analog', 'AO']],
     syn: [['digitalRead(2)', '讀 DO：黑線或白地 black or white'], ['analogRead(A0)', '讀 AO：反射的多寡 how much comes back']],
     code: 'void setup() {\n  pinMode(2, INPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  Serial.println(digitalRead(2));   // 黑線和白地印出不同的值\n  delay(100);\n}',
-    soon: '接線實驗室裡的循線課還在準備。各階段的循線程式（數位、類比、PD 控制、數路口）可以先到循線避障車試跑。', soone: 'Line-sensor lessons for this lab are on the way. The staged line-following sketches (digital, analog, PD, junction counting) already run in the Rover.',
-    ext: [['../uno-rover/', 'Work 017 Arduino 循線避障車', '循線的五個階段 line following in five stages']],
+    ext: [['../uno-rover/', 'Work 017 Arduino 循線避障車', '接下來：循線的五個階段 next: line following in five stages']],
     pre: ['bb', 'wire'] },
 
   { id: 'uno', g: 'proc', t: 'Arduino UNO', te: 'Arduino UNO', yaw: .5, pitch: .8,
@@ -128,13 +127,14 @@ const PATH_L1 = {
   ldr: [['U7', '7-1']],
   servo: [['U4', '4-0'], ['U4', '4-1']],
   hc: [['U5', '5-0']],
-  mot: [['U6', '6-0'], ['U6', '6-1', 'l298n'], ['U6', '6-1', 'l293d']],
+  mot: [['U6', '6-0'], ['U6', '6-1', 'l298n'], ['U6', '6-1', 'l293d'], ['U8', '8-3']],
+  ir: [['U8', '8-1'], ['U8', '8-2']],
   bat: [['U6', '6-0']], drv: [['U6', '6-0'], ['U6', '6-1', 'l298n']], l293: [['U6', '6-1', 'l293d']],
 };
 const PATH_L2 = [      // [輸入, 輸出, 單元, 課]
   ['btn', 'buzzer', 'U3', '3-2'], ['btn', 'led', 'U3', '3-3'], ['btn', 'servo', 'U4', '4-2'], ['btn', 'servo', 'U4', '4-3'],
   ['pot', 'led', 'U7', '7-5'], ['pot', 'servo', 'U7', '7-4'], ['ldr', 'led', 'U7', '7-2'],
-  ['hc', 'buzzer', 'U5', '5-1'], ['hc', 'led', 'U5', '5-2'], ['hc', 'mot', 'U6', '6-3'],
+  ['hc', 'buzzer', 'U5', '5-1'], ['hc', 'led', 'U5', '5-2'], ['hc', 'mot', 'U6', '6-3'], ['ir', 'mot', 'U8', '8-4'],
 ];
 const PATH_L3 = [      // [用到的零件, 單元, 課]
   [['led', 'buzzer'], 'U2', '2-5'], [['btn', 'servo', 'led', 'buzzer'], 'U4', '4-4'],
@@ -379,7 +379,7 @@ function renderWeeks() {
   const w = Lab.where(), chip = id => { const u = 'U' + id[0], l = lessonOf(u, id); return l ? lessonLink({ u, id, t: l.t }, 0, 'chip' + (w.u === u && w.id === id ? ' on' : '')) : ''; };
   weeksEl.innerHTML = `<details${weeksEl.dataset.open === '0' ? '' : ' open'}><summary>這四週上什麼<small>The four weeks</small></summary>` + WEEKS.map(k =>
     `<div class="prow"><span>第 ${k.w} 週　${esc(k.t)}<small>${esc(k.te)}</small></span><p>${k.core.map(chip).join('')}<i>延伸 Extra</i>${k.ext.map(chip).join('')}</p></div>`).join('') +
-    `<div class="prow"><span>之後<small>Afterwards</small></span><p><i>延伸 Extra</i>第 6、7 單元：TT 馬達、光敏電阻與可變電阻。課後自己練習。<small>Units 6 and 7, the TT motor and the light and knob sensors, for practice after class.</small></p></div></details>`;
+    `<div class="prow"><span>之後<small>Afterwards</small></span><p><i>延伸 Extra</i>第 6、7、8 單元：TT 馬達、光敏電阻與可變電阻、循線感測器與兩顆馬達。課後自己練習。<small>Units 6 to 8, the TT motor, the light and knob sensors, and the line sensor with two motors, for practice after class.</small></p></div></details>`;
 }
 weeksEl.addEventListener('click', e => { const a = e.target.closest('[data-golesson]'); if (a) { e.preventDefault(); goLesson(a); if (matchMedia('(max-width: 860px)').matches) document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 weeksEl.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') weeksEl.dataset.open = e.target.open ? '1' : '0'; }, true);
