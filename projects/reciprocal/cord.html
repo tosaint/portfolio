@@ -82,6 +82,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lbl.on{background:#c8312a;color:#fff;border-color:#c8312a}
 .play{display:flex;gap:8px;align-items:center;margin-top:6px}.play button{font:inherit;font-size:14px;min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);cursor:pointer}
 .cmp td{vertical-align:top}
+.tour{position:absolute;left:12px;right:12px;bottom:10px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--rule);padding:10px 12px;max-width:720px}
+.tour[hidden]{display:none}.tour .tt{font:600 16px/1.3 "Noto Serif TC",serif}.tour .tt b{font:400 12px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--quiet);margin-right:8px}
+.tour p{margin:4px 0 8px;font-size:14px;line-height:1.5}.tour .tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tour button,.views .go{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);cursor:pointer}
+.tour button.pri,.views .go{background:#c8312a;border-color:#c8312a;color:#fff}.tour button:disabled{opacity:.4;cursor:default}.tour a{font-size:13px;color:inherit;margin-left:4px}
+.tgraph{position:absolute;right:12px;top:12px;width:170px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--rule);padding:4px;display:none}
+.fig.touring{}html.rf-m .stage>.fig.touring{height:max(320px,66svh)!important}html.rf-m main:has(.fig.touring)>.rftabs{top:max(320px,66svh)}
+.goto{font-size:13px;white-space:nowrap;margin-left:6px;color:#c8312a}
+@media(max-width:600px){.tour{left:6px;right:6px;bottom:6px;padding:8px 10px}.tour .tt{font-size:15px}.tour p{font-size:13.5px;margin:2px 0 6px}.tgraph{width:96px;top:50px;right:6px}.tour button{min-height:32px;padding:0 9px}}
 .story{padding:8px max(2vw,16px) 8px;max-width:1100px}.story h2{margin-top:26px}.story>p{max-width:80ch;margin:6px 0;font-size:14.5px}
 .tl{list-style:none;margin:10px 0 0;padding:0;border-left:2px solid var(--ink)}
 .tl li{position:relative;padding:0 0 18px 20px}.tl li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
@@ -107,7 +116,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <aside>
   <fieldset>
     <legend>看什麼</legend>
-    <div class="seg" id="modeSeg" role="group" aria-label="看什麼"><button data-m="whole">組立</button><button data-m="order">穿繩順序</button><button data-m="asm">裝配</button></div>
+    <div class="seg" id="modeSeg" role="group" aria-label="看什麼"><button data-m="whole">組立</button><button data-m="order">穿繩順序</button><button data-m="asm">裝配</button><button data-m="tour">導覽</button></div>
     <p class="note" id="modeNote"></p>
   </fieldset>
   <fieldset id="orderBox">
@@ -134,15 +143,21 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <section class="stage">
   <div class="fig" id="fig">
     <div class="views" role="toolbar" aria-label="檢視">
-      <button data-v="persp" aria-pressed="true">透視</button><button data-v="front">立面</button><button data-v="top">平面</button><button data-v="under">仰視</button>
+      <button class="go" id="tourGo">▶ 導覽</button><button data-v="persp" aria-pressed="true">透視</button><button data-v="front">立面</button><button data-v="top">平面</button><button data-v="under">仰視</button>
     </div>
     <div class="legend" id="legend"><span class="sw" style="background:#cdb98f"></span>第一圈 12 片<br><span class="sw" style="background:#ece6d8"></span>第二圈 14 片<br><span class="sw" style="background:#c8312a"></span>唯一的一條繩</div>
+    <div class="tgraph" id="tgraph" aria-hidden="true"></div>
+    <div class="tour" id="tour" hidden role="region" aria-label="導覽" aria-live="polite">
+      <div class="tt"><b id="tourN"></b><span id="tourTitle"></span></div>
+      <p id="tourText"></p>
+      <div class="tb"><button id="tPrev">← 上一步</button><button id="tNext" class="pri">下一步 →</button><button id="tPlay">▶ 自動播放</button><button id="tEnd">結束</button><a id="tMore" href="#">看詳細說明 ↓</a></div>
+    </div>
     <div class="hint" id="hint">紅線＝繩，藏在肋裡、透視畫出 · 拖曳旋轉</div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="tables">
     <div>
-      <h2>每道縫靠什麼固定</h2>
+      <h2 id="c-seams">每道縫靠什麼固定</h2>
       <table><thead><tr><th>縫</th><th>繩</th><th>其他</th></tr></thead><tbody>
         <tr><td>同圈相鄰的縫（24 道）</td><td>繩跨過，把兩片壓緊</td><td>2 顆錐形定位榫</td></tr>
         <tr><td>12 → 13（第一圈接第二圈）</td><td>繩跨過</td><td>13 號下緣插在 1 號上緣的溝槽</td></tr>
@@ -205,7 +220,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         </div></li>
     </ol>
 
-    <h2>為什麼是哈密頓路徑</h2>
+    <h2 id="c-ham">為什麼是哈密頓路徑</h2>
     <div class="two">
       <div><svg viewBox="0 0 340 340" role="img" aria-label="26 片的鄰接圖：灰線是接縫，紅線是繩走的哈密頓路徑" style="width:100%;max-width:380px;height:auto;display:block"><line x1="186.0" y1="110.1" x2="197.8" y2="48.1" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="186.0" y1="110.1" x2="247.9" y2="72.3" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="213.8" y1="126.2" x2="247.9" y2="72.3" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="213.8" y1="126.2" x2="282.6" y2="115.8" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="229.9" y1="154.0" x2="282.6" y2="115.8" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="229.9" y1="154.0" x2="295.0" y2="170.0" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="229.9" y1="186.0" x2="295.0" y2="170.0" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="229.9" y1="186.0" x2="282.6" y2="224.2" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="213.8" y1="213.8" x2="282.6" y2="224.2" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="213.8" y1="213.8" x2="247.9" y2="267.7" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="186.0" y1="229.9" x2="247.9" y2="267.7" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="186.0" y1="229.9" x2="197.8" y2="291.9" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="229.9" x2="142.2" y2="291.9" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="229.9" x2="92.1" y2="267.7" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="126.2" y1="213.8" x2="92.1" y2="267.7" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="126.2" y1="213.8" x2="57.4" y2="224.2" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="110.1" y1="186.0" x2="57.4" y2="224.2" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="110.1" y1="186.0" x2="45.0" y2="170.0" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="110.1" y1="154.0" x2="45.0" y2="170.0" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="110.1" y1="154.0" x2="57.4" y2="115.8" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="126.2" y1="126.2" x2="57.4" y2="115.8" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="126.2" y1="126.2" x2="92.1" y2="72.3" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="110.1" x2="186.0" y2="110.1" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="110.1" x2="92.1" y2="72.3" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="110.1" x2="142.2" y2="48.1" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="186.0" y1="110.1" x2="213.8" y2="126.2" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="213.8" y1="126.2" x2="229.9" y2="154.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="229.9" y1="154.0" x2="229.9" y2="186.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="229.9" y1="186.0" x2="213.8" y2="213.8" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="213.8" y1="213.8" x2="186.0" y2="229.9" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="186.0" y1="229.9" x2="154.0" y2="229.9" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="154.0" y1="229.9" x2="126.2" y2="213.8" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="126.2" y1="213.8" x2="110.1" y2="186.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="110.1" y1="186.0" x2="110.1" y2="154.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="110.1" y1="154.0" x2="126.2" y2="126.2" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="126.2" y1="126.2" x2="154.0" y2="110.1" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="154.0" y1="110.1" x2="197.8" y2="48.1" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="197.8" y1="48.1" x2="247.9" y2="72.3" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="247.9" y1="72.3" x2="282.6" y2="115.8" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="282.6" y1="115.8" x2="295.0" y2="170.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="295.0" y1="170.0" x2="282.6" y2="224.2" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="282.6" y1="224.2" x2="247.9" y2="267.7" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="247.9" y1="267.7" x2="197.8" y2="291.9" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="197.8" y1="291.9" x2="142.2" y2="291.9" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="142.2" y1="291.9" x2="92.1" y2="267.7" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="92.1" y1="267.7" x2="57.4" y2="224.2" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="57.4" y1="224.2" x2="45.0" y2="170.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="45.0" y1="170.0" x2="57.4" y2="115.8" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="57.4" y1="115.8" x2="92.1" y2="72.3" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="92.1" y1="72.3" x2="142.2" y2="48.1" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="142.2" y1="48.1" x2="197.8" y2="48.1" stroke="#c8312a" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="186.0" cy="110.1" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="186.0" y="113.69999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">1</text><circle cx="213.8" cy="126.2" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="213.8" y="129.8" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">2</text><circle cx="229.9" cy="154.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="229.9" y="157.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">3</text><circle cx="229.9" cy="186.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="229.9" y="189.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">4</text><circle cx="213.8" cy="213.8" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="213.8" y="217.4" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">5</text><circle cx="186.0" cy="229.9" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="186.0" y="233.5" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">6</text><circle cx="154.0" cy="229.9" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="154.0" y="233.5" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">7</text><circle cx="126.2" cy="213.8" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="126.2" y="217.4" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">8</text><circle cx="110.1" cy="186.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="110.1" y="189.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">9</text><circle cx="110.1" cy="154.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="110.1" y="157.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">10</text><circle cx="126.2" cy="126.2" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="126.2" y="129.8" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">11</text><circle cx="154.0" cy="110.1" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="154.0" y="113.69999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">12</text><circle cx="197.8" cy="48.1" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="197.8" y="51.7" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">13</text><circle cx="247.9" cy="72.3" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="247.9" y="75.89999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">14</text><circle cx="282.6" cy="115.8" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="282.6" y="119.39999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">15</text><circle cx="295.0" cy="170.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="295.0" y="173.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">16</text><circle cx="282.6" cy="224.2" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="282.6" y="227.79999999999998" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">17</text><circle cx="247.9" cy="267.7" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="247.9" y="271.3" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">18</text><circle cx="197.8" cy="291.9" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="197.8" y="295.5" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">19</text><circle cx="142.2" cy="291.9" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="142.2" y="295.5" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">20</text><circle cx="92.1" cy="267.7" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="92.1" y="271.3" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">21</text><circle cx="57.4" cy="224.2" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="57.4" y="227.79999999999998" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">22</text><circle cx="45.0" cy="170.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="45.0" y="173.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">23</text><circle cx="57.4" cy="115.8" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="57.4" y="119.39999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">24</text><circle cx="92.1" cy="72.3" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="92.1" y="75.89999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">25</text><circle cx="142.2" cy="48.1" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="142.2" y="51.7" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">26</text></svg><p class="note">每一片是一個點，兩片之間有接縫就連一條線。紅線是繩；虛線是繩尾回到 13 號的錨定；12 和 1 之間只有灰線。</p></div>
       <div>
@@ -227,7 +242,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <p>還沒做到的：上面的研究都有實體和量測數據，這件作品目前只有數位檢查，試印的結果會補在這一頁。</p>
 
     <h2>特色、前例與限制</h2>
-    <p><b>這件作品的定義。</b>同時滿足三個條件的構造：（一）一個雙向彎曲的薄殼，被分成彼此獨立、沒有鉸鏈也不黏合的片；（二）只用一條連續的索施加預力；（三）索經過每一片恰好一次，也就是走片的鄰接圖上的一條哈密頓路徑。索放鬆後，整體可以拆回一串。</p>
+    <p id="c-def"><b>這件作品的定義。</b>同時滿足三個條件的構造：（一）一個雙向彎曲的薄殼，被分成彼此獨立、沒有鉸鏈也不黏合的片；（二）只用一條連續的索施加預力；（三）索經過每一片恰好一次，也就是走片的鄰接圖上的一條哈密頓路徑。索放鬆後，整體可以拆回一串。 <a class="goto" href="#tour" data-step="1">▶ 在模型上看</a></p>
     <p><b>前例。</b>三個條件各自都有很久的前例，並不新：</p>
     <table class="rel"><thead><tr><th>前例</th><th>和這裡相同的地方</th><th>不同的地方</th></tr></thead><tbody>
       <tr><td>木桶</td><td>獨立的木條靠受拉的箍壓緊，不用膠</td><td>箍在外面、不穿過構件；每一圈各一道箍</td></tr>
@@ -237,9 +252,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </tbody></table>
     <p>近年最接近的四項研究見上一節。就 2026 年 12 月以中、英文關鍵字（segmented shell post-tensioning、tendon routing、string-actuated assembly、contracting-cord、topological interlocking，以及「後拉預力」「分塊薄殼」「單索」）查到的範圍，沒有看到三個條件同時成立的作品，也沒有看到把「哈密頓路徑」明確當成分塊殼穿索規則的討論。檢索的範圍有限，這不等於沒有人做過。</p>
     <p><b>這件作品主張的事。</b></p>
-    <p>一、穿索路徑的選擇就是預力配置的設計：索經過的接縫受預壓，沒經過的接縫只能靠幾何定位。</p>
-    <p>二、哈密頓路徑有一個硬限制：N 片圍成的閉合環有 N 道接縫，一條每片只經過一次的路徑最多跨過其中 N−1 道。所以單索無法只靠路徑同時閉合兩個環，必須另外處理：這裡外緣用索尾回錨，內圈用榫與承座。</p>
-    <p>三、和歐拉路徑（每道接縫經過一次）相比，哈密頓路徑的索較短、轉角較少，代價是約一半的接縫沒有預壓。</p>
+    <p id="c-claim1">一、穿索路徑的選擇就是預力配置的設計：索經過的接縫受預壓，沒經過的接縫只能靠幾何定位。 <a class="goto" href="#tour" data-step="4">▶ 在模型上看</a></p>
+    <p id="c-claim2">二、哈密頓路徑有一個硬限制：N 片圍成的閉合環有 N 道接縫，一條每片只經過一次的路徑最多跨過其中 N−1 道。所以單索無法只靠路徑同時閉合兩個環，必須另外處理：這裡外緣用索尾回錨，內圈用榫與承座。 <a class="goto" href="#tour" data-step="5">▶ 在模型上看</a></p>
+    <p id="c-claim3">三、和歐拉路徑（每道接縫經過一次）相比，哈密頓路徑的索較短、轉角較少，代價是約一半的接縫沒有預壓。 <a class="goto" href="#tour" data-step="3">▶ 在模型上看</a></p>
     <p>不主張的事：不主張它能一拉自動成形；不主張它已經有結構上的承載能力；不主張它優於多索的做法。</p>
     <p><b>如果放大，可能的好處。</b>以下都是由構造推論出來的，還沒有任何一項經過驗證：</p>
     <table class="rel"><thead><tr><th>可能的好處</th><th>理由</th><th>成立的前提</th></tr></thead><tbody>
@@ -250,10 +265,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <tr><td>預力的檢查與補拉集中在一處</td><td>張拉端在柱底</td><td>同第一項</td></tr>
     </tbody></table>
     <p><b>放大前必須解決的問題。</b></p>
-    <p>一、摩擦。索的總轉角約 15 弧度。依絞盤摩擦的關係，末端拉力約為張拉端的 e<sup>−μθ</sup> 倍：摩擦係數 0.1 時約剩 22%，0.2 時約剩 5%。轉角由幾何決定，不會因為放大而減少，所以這是最主要的障礙；可能的做法是兩端張拉、分段張拉，或改用低摩擦的套管。</p>
+    <p id="c-p1">一、摩擦。索的總轉角約 15 弧度。依絞盤摩擦的關係，末端拉力約為張拉端的 e<sup>−μθ</sup> 倍：摩擦係數 0.1 時約剩 22%，0.2 時約剩 5%。轉角由幾何決定，不會因為放大而減少，所以這是最主要的障礙；可能的做法是兩端張拉、分段張拉，或改用低摩擦的套管。 <a class="goto" href="#tour" data-step="9">▶ 在模型上看</a></p>
     <p>二、沒有備援。只有一條索，索或錨固失效，整體的預力就全部消失。</p>
-    <p>三、有一道接縫沒有預壓（12→1），外緣收尾的那道接縫沒有榫。</p>
-    <p>四、裝配。模擬顯示同一圈的片必須幾乎同步就位（容許約 0.2 mm 的不同步），放大後需要支架與導引。</p>
+    <p id="c-p3">三、有一道接縫沒有預壓（12→1），外緣收尾的那道接縫沒有榫。 <a class="goto" href="#tour" data-step="6">▶ 在模型上看</a></p>
+    <p id="c-p4">四、裝配。模擬顯示同一圈的片必須幾乎同步就位（容許約 0.2 mm 的不同步），放大後需要支架與導引。 <a class="goto" href="#tour" data-step="8">▶ 在模型上看</a></p>
     <p>五、尺度效應。自重隨尺寸的三次方增加，接觸面積只隨二次方增加；桌上模型成立，不代表放大後成立。</p>
     <p><b>目前的定位。</b>這是一個桌上尺度的概念驗證，問的是：能不能用圖論裡的一條路徑，來決定一個分塊殼的預力怎麼配置。它目前只有幾何與裝配路徑的數位檢查，實物正在試印。</p>
   </div>
@@ -299,12 +314,13 @@ function setView(v) {
   controls.target.set(0, v === 'under' ? 170 : 125, 0); controls.update();
 }
 document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
-new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }).observe(fig);
+function fitView() { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; if (M === 'tour' && w < 700) camera.setViewOffset(w, h, 0, Math.round(h * .2), w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+new ResizeObserver(fitView).observe(fig);
 setView('persp');
 
 // ---------- 模型 ----------
 const tiles = [], mats = [];
-let stem = null, cordFull = null, cordDone = null, keyDots = null;
+let stem = null, cordFull = null, cordDone = null, keyDots = null, seamG = null, gradCord = null, anchorDot = null, cordSeg = 0;
 function mesh(buf, p, color) {
   const q = new Uint16Array(buf, p.vo, p.nv * 3), V = new Float32Array(p.nv * 3);
   for (let i = 0; i < p.nv * 3; i++) V[i] = p.lo[i % 3] + q[i] * p.sc[i % 3];
@@ -332,7 +348,8 @@ Promise.all([fetch('img/cord_v33.json').then(r => r.json()), fetch('img/cord_v33
     m.userData = { k, base: m.position.clone() }; tiles[k] = m;
     const el = document.createElement('span'); el.className = 'lbl'; el.textContent = t.n; lblBox.appendChild(el); labels[k] = el;
   });
-  cordFull = tube(D.cord, 0.8, CC);
+  cordFull = tube(D.cord, 0.8, CC); cordSeg = D.cord.length * 2;
+  buildTour();
   const kg = new THREE.SphereGeometry(1.6, 10, 8), km = new THREE.MeshStandardMaterial({ color: 0x2f6fd0 });
   keyDots = new THREE.InstancedMesh(kg, km, D.keys.length); D.keys.forEach((q, i) => keyDots.setMatrixAt(i, new THREE.Matrix4().makeTranslation(...q.p))); group.add(keyDots);
   kpis(); apply(); $('status').dataset.s = 'green';
@@ -347,6 +364,7 @@ function kpis() {
 
 // ---------- 三種看法 ----------
 const NOTES = {
+  tour: '一步一步看這個構造的特點：每一步鏡頭會轉到該看的地方，並把相關的部分標出來。',
   whole: '拉緊後的樣子。紅線是唯一的一條繩：由底座側孔進去、走柱心、上到柱頭，再穿過全部 26 片。打開「片號」看順序，打開「定位榫的位置」看藍點。',
   order: '用滑桿或播放，看繩依 1→26 一片一片穿過去。已穿的片上色，還沒穿的變淡。',
   asm: '先把第一圈 12 片整圈張開懸在柱頭上方，收攏後一起下降入座；再把第二圈 14 片沿各自的傘面方向滑進溝槽；最後拉緊繩。'
@@ -358,11 +376,14 @@ function apply() {
   document.querySelectorAll('#ampSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === amp));
   $('modeNote').textContent = NOTES[M];
   $('orderBox').style.display = M === 'order' ? '' : 'none'; $('asmBox').style.display = M === 'asm' ? '' : 'none';
+  const inTour = M === 'tour'; $('tour').hidden = !inTour; fig.classList.toggle('touring', inTour); fitView(); $('hint').style.display = inTour ? 'none' : ''; $('tourGo').style.display = inTour ? 'none' : ''; $('legend').style.visibility = inTour ? 'hidden' : ''; $('tgraph').style.display = 'none';
+  seamG.visible = false; gradCord.visible = false; anchorDot.visible = false; cordFull.geometry.setDrawRange(0, Infinity); stem.material.emissive.setHex(0); keyDots.count = D.keys.length;
   stem.visible = $('showStem').checked; keyDots.visible = $('showKey').checked && M !== 'asm';
   let status = '';
   tiles.forEach(m => { m.position.set(0, 0, 0); m.visible = true; m.material.opacity = 1; m.material.depthWrite = true; m.material.emissive.setHex(0); });
   if (cordDone) { group.remove(cordDone); cordDone.geometry.dispose(); cordDone = null; }
   cordFull.visible = $('showCord').checked;
+  if (inTour) { labels.forEach(el => { el.style.display = 'none'; el.classList.remove('on'); }); tourEnter(Math.max(0, Math.min(STEPS.length - 1, tStep))); return; }
   if (M === 'order') {
     cordFull.visible = false;
     tiles.forEach((m, k) => { if (k >= ord) { m.material.opacity = 0.18; m.material.depthWrite = false; } if (k === ord - 1) m.material.emissive.setHex(0x3a0d0a); });
@@ -388,15 +409,101 @@ function apply() {
   labels.forEach((el, k) => { el.style.display = showL && !(M === 'order' && k >= ord && k !== ord - 1 && !$('showNum').checked) ? '' : 'none'; el.classList.toggle('on', M === 'order' && k === ord - 1); });
   save();
 }
+
+// ---------- 導覽：把文字裡的特點對到模型上 ----------
+let tStep = 0, tT0 = 0, tAuto = false, camFrom = null, camTo = null;
+const INK = 0x33332f, BLUE = 0x2f6fd0;
+const STEPS = [
+  { t: '26 片獨立的薄殼', d: 5, more: 'c-def', cam: [[260, 300, 330], [0, 125, 0]],
+    x: '整朵花切成 26 片，片與片之間沒有鉸鏈、不黏、不鎖螺絲。第一圈 12 片（深色），第二圈 14 片（淺色）。' },
+  { t: '只有一條繩', d: 7, more: 'c-def', cam: [[150, 150, 470], [0, 120, 0]],
+    x: '繩由底座側孔進去，走柱心上到柱頭，再穿過每一片內側的肋。整朵花的拉力都由這一條繩負擔。' },
+  { t: '每片只穿一次：哈密頓路徑', d: 10, more: 'c-ham', cam: [[190, 440, 250], [0, 150, 0]],
+    x: '繩沿兩圈螺旋，依 1→26 每片恰好經過一次。右上的小圖裡，每片是一個點，紅線是繩走的路。' },
+  { t: '繩走過的縫才被壓緊', d: 7, more: 'c-claim1', cam: [[190, 440, 250], [0, 150, 0]],
+    x: '紅色的縫有繩跨過，拉緊後兩片被壓在一起。深色的縫沒有繩：螺旋那一整圈，還有第一圈閉合的那一道。選哪條路徑，就決定預力放在哪些縫上。' },
+  { t: '一圈 N 片，只能跨 N−1 道縫', d: 7, more: 'c-claim2', cam: 'seam:12-1',
+    x: '第一圈 12 片有 12 道縫，但繩每片只走一次，最多跨 11 道。12 號和 1 號之間這一道（藍色）沒有繩，只靠兩顆榫、柱頭承座和上方的 13 號。' },
+  { t: '繩尾回錨，把外緣收成一圈', d: 7, more: 'c-claim2', cam: 'seam:26-13',
+    x: '外緣不能留缺口。繩穿出 26 號後再跨過最後一道縫，結打在 13 號的錨孔（紅點）。這一步不在哈密頓路徑裡，是結構上補的。' },
+  { t: '沒有繩的地方靠幾何', d: 7, more: 'c-seams', cam: [[230, 340, 270], [0, 135, 0]],
+    x: '藍點是對接面上的錐形榫，負責對齊。藍線是第一圈上緣的溝槽，夾住第二圈的下緣。亮起的柱頭是承座，托住第一圈。' },
+  { t: '怎麼裝：整圈同時入座', d: 12, more: 'c-p4', cam: [[300, 320, 380], [0, 135, 0]],
+    x: '不能一片一片插。第一圈整圈套齊、一起下降；第二圈各片沿傘面滑進溝槽。這是模擬驗證過不碰撞的路徑，位移放大 4 倍顯示。' },
+  { t: '最大的問題：摩擦', d: 8, more: 'c-p1', cam: [[130, 200, 470], [0, 125, 0]],
+    x: '繩一路轉彎，拉力一路被摩擦吃掉。紅色表示拉力大，越藍越小：以摩擦係數 0.1 估，到繩尾只剩約 22%。這是理想公式的示意，不是實測。' }
+];
+function buildTour() {
+  seamG = new THREE.Group(); group.add(seamG);
+  D.seams.forEach(sm => { const m = tube(sm.pts, sm.id === 'groove' ? 0.7 : 0.9, sm.cord ? CC : INK); group.remove(m); m.userData = sm; seamG.add(m); });
+  // 拉力衰減的繩：依累積轉角上色
+  const curve = new THREE.CatmullRomCurve3(D.cord.map(p => new THREE.Vector3(...p)), false, 'centripetal');
+  const g = new THREE.TubeGeometry(curve, cordSeg, 1.3, 8, false), uv = g.attributes.uv, col = new Float32Array(uv.count * 3);
+  const hi = new THREE.Color(CC), lo = new THREE.Color(0x2f6fd0), c = new THREE.Color(), n = D.cordTurn.length;
+  for (let i = 0; i < uv.count; i++) { const f = uv.getX(i) * (n - 1), k = Math.min(n - 2, Math.floor(f)), th = D.cordTurn[k] + (D.cordTurn[k + 1] - D.cordTurn[k]) * (f - k); c.copy(lo).lerp(hi, Math.exp(-0.1 * th)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  gradCord = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, depthTest: false, transparent: true })); gradCord.renderOrder = 11; group.add(gradCord);
+  anchorDot = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 12), new THREE.MeshBasicMaterial({ color: CC, depthTest: false, transparent: true })); anchorDot.renderOrder = 12; anchorDot.position.set(...D.cord[D.cord.length - 1]); group.add(anchorDot);
+  const src = document.querySelector('.two svg'); if (src) $('tgraph').appendChild(src.cloneNode(true));
+}
+const seamMid = id => { const p = D.seams.find(s => s.id === id).pts, m = p[Math.floor(p.length / 2)]; return new THREE.Vector3(...m); };
+function tourEnter(i) {
+  tStep = i; tT0 = performance.now(); const S = STEPS[i];
+  $('tourN').textContent = `${i + 1} / ${STEPS.length}`; $('tourTitle').textContent = S.t; $('tourText').textContent = S.x; $('tMore').href = '#' + S.more;
+  $('tPrev').disabled = i === 0; $('tNext').textContent = i === STEPS.length - 1 ? '從頭再看' : '下一步 →'; $('tPlay').textContent = tAuto ? '❚❚ 暫停' : '▶ 自動播放';
+  $('statusText').textContent = `導覽 ${i + 1}/${STEPS.length} · ${S.t}`;
+  let pos, tgt;
+  if (typeof S.cam === 'string') { tgt = seamMid(S.cam.slice(5)); const out = new THREE.Vector3(tgt.x, 0, tgt.z).normalize(); pos = S.cam === 'seam:12-1' ? tgt.clone().add(out.multiplyScalar(150)).add(new THREE.Vector3(0, 55, 70)) : tgt.clone().add(out.multiplyScalar(120)).add(new THREE.Vector3(0, 150, 110)); }
+  else { pos = new THREE.Vector3(...S.cam[0]); tgt = new THREE.Vector3(...S.cam[1]); }
+  camFrom = [camera.position.clone(), controls.target.clone()]; camTo = [pos, tgt];
+  // 靜態的顯示
+  seamG.visible = i === 3 || i === 4 || i === 6;
+  seamG.children.forEach(m => { const id = m.userData.id; m.visible = i === 3 ? true : i === 4 ? id === '12-1' : id === 'groove'; m.material.color.setHex(i === 3 ? (m.userData.cord ? CC : INK) : BLUE); m.scale.setScalar(1); });
+  keyDots.visible = i === 4 || i === 6; if (i === 4) { let n = 0; D.keys.forEach(q => { if (q.owner === 12 && q.rec === 1) keyDots.setMatrixAt(n++, new THREE.Matrix4().makeTranslation(...q.p)); }); keyDots.count = n; } else { D.keys.forEach((q, k) => keyDots.setMatrixAt(k, new THREE.Matrix4().makeTranslation(...q.p))); keyDots.count = D.keys.length; } keyDots.instanceMatrix.needsUpdate = true;
+  gradCord.visible = i === 8; anchorDot.visible = i === 5; stem.visible = true; stem.material.emissive.setHex(i === 6 ? 0x16335f : 0);
+  const show = i === 4 ? [11, 0, 12] : i === 5 ? [25, 12] : []; labels.forEach((el, k) => { el.style.display = show.includes(k) ? '' : 'none'; el.classList.remove('on'); });
+  const G = $('tgraph'); G.style.display = i >= 2 && i <= 5 ? 'block' : 'none';
+  G.querySelectorAll('circle').forEach((c, k) => { c.setAttribute('stroke', (i === 4 && (k === 11 || k === 0)) || (i === 5 && (k === 25 || k === 12)) ? '#2f6fd0' : 'var(--ink)'); c.setAttribute('stroke-width', (i === 4 && (k === 11 || k === 0)) || (i === 5 && (k === 25 || k === 12)) ? 3 : 1.2); c.setAttribute('fill', 'var(--panel)'); });
+  G.querySelectorAll('line[stroke="#c8312a"]').forEach(l => l.setAttribute('opacity', 1));
+  save();
+}
+function tourFrame() {
+  const i = tStep, S = STEPS[i], t = (performance.now() - tT0) / 1000;
+  if (camFrom && !userMoved) { const k = ease(t / 1.1); camera.position.lerpVectors(camFrom[0], camTo[0], k); controls.target.lerpVectors(camFrom[1], camTo[1], k); if (k >= 1) camFrom = null; }
+  const dim = [1, .22, 1, .9, .5, .45, .4, 1, .18][i];
+  tiles.forEach(m => { m.position.set(0, 0, 0); m.visible = true; m.material.opacity = dim; m.material.depthWrite = dim > .95; m.material.emissive.setHex(0); });
+  const full = cordSeg * 48; let frac = 1; cordFull.visible = i !== 0 && i !== 3 && i !== 6 && i !== 8;
+  if (i === 0) { const a = Math.sin(Math.PI * Math.min(1, t / 3.6)) ** 2 * 16; tiles.forEach((m, k) => { const v = D.tiles[k].label, r = Math.hypot(v[0], v[2]) || 1; m.position.set(v[0] / r * a, D.tiles[k].turn === 2 ? a * .5 : 0, v[2] / r * a); }); }
+  if (i === 1) frac = ease(t / 4.5);
+  if (i === 2) { const o = Math.min(27, Math.floor(t / 0.3)), last = D.cordS[D.cordS.length - 1];
+    tiles.forEach((m, k) => { if (k >= o) { m.material.opacity = .16; m.material.depthWrite = false; } if (k === o - 1) m.material.emissive.setHex(0x3a0d0a); });
+    const s = o === 0 ? D.tileSpan[0][0] : o >= 27 ? last : Math.min(last, .5 * (D.tileSpan[o - 1][0] + D.tileSpan[o - 1][1]) + 6); frac = s / last;
+    const G = $('tgraph'); G.querySelectorAll('circle').forEach((c, k) => c.setAttribute('fill', k < o ? '#c8312a' : 'var(--panel)')); G.querySelectorAll('line[stroke="#c8312a"]').forEach((l, k) => l.setAttribute('opacity', k < o - 1 || o >= 27 ? 1 : .12)); }
+  if (i === 4) { const p = 1 + .5 * (0.5 + 0.5 * Math.sin(t * 5)); seamG.children.forEach(m => { if (m.userData.id === '12-1') m.material.opacity = .55 + .45 * Math.sin(t * 5) ** 2; }); tiles[11].material.opacity = tiles[0].material.opacity = .95; }
+  if (i === 5) { anchorDot.scale.setScalar(1 + .35 * Math.sin(t * 5) ** 2); tiles[25].material.opacity = tiles[12].material.opacity = .95; frac = 1; }
+  if (i === 7) { const tt = Math.min(1, t / 10), a1 = ease(tt / .22), l1 = ease((tt - .24) / .2), a2 = ease((tt - .5) / .36);
+    tiles.forEach((m, k) => { const q = D.tiles[k], v = q.move; if (q.turn === 1) { const dr = D.open1 * (1 - a1) * 4, dz = D.lift1 * (1 - l1) * 4; m.position.set(v[0] * dr, dz, v[2] * dr); } else { const s = D.out2 * (1 - a2) * 4; m.position.set(v[0] * s, v[1] * s, v[2] * s); m.visible = tt >= .46; m.material.opacity = Math.min(1, (tt - .46) / .04); m.material.depthWrite = m.material.opacity > .99; } });
+    cordFull.visible = tt >= .9; }
+  cordFull.geometry.setDrawRange(0, frac >= 1 ? Infinity : Math.floor(frac * cordSeg) * 48);
+  if (tAuto && t > S.d) { if (i < STEPS.length - 1) { userMoved = false; tourEnter(i + 1); } else { tAuto = false; $('tPlay').textContent = '▶ 自動播放'; } }
+}
+let userMoved = false; controls.addEventListener('start', () => { userMoved = true; });
+function startTour(i) { stop(); M = 'tour'; tStep = i; userMoved = false; apply(); }
+$('tourGo').addEventListener('click', () => { tAuto = false; startTour(0); });
+$('tNext').addEventListener('click', () => { userMoved = false; tourEnter(tStep === STEPS.length - 1 ? 0 : tStep + 1); });
+$('tPrev').addEventListener('click', () => { userMoved = false; if (tStep > 0) tourEnter(tStep - 1); });
+$('tPlay').addEventListener('click', () => { tAuto = !tAuto; userMoved = false; tourEnter(tAuto && tStep === STEPS.length - 1 ? 0 : tStep); });
+$('tEnd').addEventListener('click', () => { tAuto = false; M = 'whole'; apply(); setView('persp'); });
+document.querySelectorAll('a.goto').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (!D) return; tAuto = false; startTour(+a.dataset.step - 1); fig.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
 const v3 = new THREE.Vector3();
 function placeLabels() {
   if (!D) return; const w = fig.clientWidth, h = fig.clientHeight;
   labels.forEach((el, k) => { if (el.style.display === 'none') return; v3.set(...D.tiles[k].label).add(tiles[k].position).project(camera);
     el.style.left = ((v3.x + 1) / 2 * w) + 'px'; el.style.top = ((1 - v3.y) / 2 * h) + 'px'; });
 }
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); placeLabels(); });
+renderer.setAnimationLoop(() => { if (M === 'tour' && D) tourFrame(); controls.update(); renderer.render(scene, camera); placeLabels(); });
 
-$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stop(); M = b.dataset.m; if (M === 'order') ord = 27; if (M === 'asm') asmT = 0; $('ord').value = ord; $('asmT').value = asmT; apply(); });
+$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stop(); tAuto = false; M = b.dataset.m; if (M === 'tour') tStep = 0; if (M === 'order') ord = 27; if (M === 'asm') asmT = 0; $('ord').value = ord; $('asmT').value = asmT; apply(); });
 $('ampSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; amp = +b.dataset.a; apply(); });
 ['showCord', 'showStem', 'showNum', 'showKey'].forEach(id => $(id).addEventListener('change', apply));
 $('ord').addEventListener('input', e => { stop(); ord = +e.target.value; apply(); });
@@ -406,6 +513,7 @@ $('ordPlay').addEventListener('click', () => { if (playing) return stop(); if (o
   playing = setInterval(() => { ord++; $('ord').value = ord; apply(); if (ord >= 27) stop(); }, 450); });
 $('asmPlay').addEventListener('click', () => { if (playing) return stop(); if (asmT >= 1000) asmT = 0; $('asmPlay').textContent = '❚❚ 暫停';
   playing = setInterval(() => { asmT = Math.min(1000, asmT + 6); $('asmT').value = asmT; apply(); if (asmT >= 1000) stop(); }, 33); });
+if (M === 'tour') M = 'whole';
 if (/(^|[#&])asm(&|$)/.test(location.hash)) M = 'asm'; else if (/(^|[#&])order(&|$)/.test(location.hash)) M = 'order';
 </script>
 </body>
