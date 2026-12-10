@@ -51,14 +51,14 @@ void loop() {
 
   delay(1000);
 }`,
-'2-1': `// 2-1 不用程式：三顆 LED 直接接 5V
+'2-2': `// 2-2 不用程式：三顆 LED 直接接 5V
 // 只要插上 USB 讓板子有電
 void setup() {
 }
 
 void loop() {
 }`,
-'2-2': `void setup() {
+'2-3': `void setup() {
   pinMode(8, OUTPUT);
   //pin腳位 Mode模式 M是大寫
   //設定 8 號腳位為輸出模式
@@ -71,7 +71,7 @@ void loop() {
   digitalWrite(8, LOW); // LED暗
   delay(100); // 等待 0.1 秒
 }`,
-'2-3': `void setup() {
+'2-4': `void setup() {
   pinMode(8, OUTPUT);
   pinMode(7, OUTPUT);
 }
@@ -87,7 +87,7 @@ void loop() {
   digitalWrite(7, LOW); // LED暗
   delay(100); // 等待 0.1 秒
 }`,
-'2-5': `// 紅綠燈：紅 D8、綠 D7、黃 D6
+'2-6': `// 紅綠燈：紅 D8、綠 D7、黃 D6
 void setup() {
   pinMode(8, OUTPUT);
   pinMode(7, OUTPUT);
@@ -198,7 +198,7 @@ void loop() {
   }
   delay(1000);
 }`,
-'2-5b': CODE['2-5'].replace("// 紅綠燈：紅 D8、綠 D7、黃 D6", "// 紅綠燈＋蜂鳴器：紅 D8、綠 D7、黃 D6、蜂鳴器 D9")
+'2-6b': CODE['2-6'].replace("// 紅綠燈：紅 D8、綠 D7、黃 D6", "// 紅綠燈＋蜂鳴器：紅 D8、綠 D7、黃 D6、蜂鳴器 D9")
   .replace("  pinMode(6, OUTPUT);\n}", "  pinMode(6, OUTPUT);\n  pinMode(9, OUTPUT);   // 蜂鳴器\n}")
   .replace("  digitalWrite(6, HIGH); // 黃燈\n  delay(1000);\n  digitalWrite(6, LOW);", "  digitalWrite(6, HIGH); // 黃燈，嗶嗶提醒\n  digitalWrite(9, HIGH); delay(250); digitalWrite(9, LOW); delay(250);\n  digitalWrite(9, HIGH); delay(250); digitalWrite(9, LOW); delay(250);\n  digitalWrite(6, LOW);"),
 });
@@ -354,7 +354,7 @@ const LESSON_20 = { id: '2-0', t: '認識麵包板與 LED', te: 'The breadboard 
     add: ['r20'], mk: ['c20', 'c16'], lab: { c20: '電阻', c16: '電阻' }, cam: [[colX(17.5), 10, rowZ('c')], 140, .3, .9] },
   { t: '不同顏色，不同電壓', te: 'Different colours, different voltages',
     p: [],
-    d: '每種顏色的 LED 需要的電壓不一樣：紅、黃比較低，綠、藍、白比較高。用同一顆 220Ω 電阻接不同顏色，電阻吃掉的電壓不同，電流就不同，所以亮度會不一樣。2-1 三顆 LED 並聯時紅燈最亮，就是這個原因。', de: 'Each colour needs a different voltage: red and yellow less, green, blue and white more. On the same 220 Ω resistor the leftover voltage, and so the current, differs, and so does the brightness. That is why red shines brightest among the three LEDs in 2-1.',
+    d: '每種顏色的 LED 需要的電壓不一樣：紅、黃比較低，綠、藍、白比較高。用同一顆 220Ω 電阻接不同顏色，電阻吃掉的電壓不同，電流就不同，所以亮度會不一樣。2-2 三顆 LED 並聯時紅燈最亮，就是這個原因。', de: 'Each colour needs a different voltage: red and yellow less, green, blue and white more. On the same 220 Ω resistor the leftover voltage, and so the current, differs, and so does the brightness. That is why red shines brightest among the three LEDs in 2-2.',
     tb: { h: ['顏色 colour', '需要的電壓 voltage', '220Ω 時的電流 current'], r: [['紅 red', '2.0～2.2 V', '約 13 mA'], ['黃 yellow', '2.0～2.2 V', '約 13 mA'], ['綠 green', '3.0～3.2 V', '約 8 mA'], ['藍 blue', '3.0～3.2 V', '約 8 mA'], ['白 white', '3.0～3.2 V', '約 8 mA']],
       cap: ['手機、燈條裡的 LED 是貼在電路板上的小方塊（SMD，例如 1206、5050），原理一樣。', 'The LEDs in phones and light strips are tiny surface-mount squares (SMD, such as 1206 or 5050); they work the same way.'] },
     c: '說出為什麼綠燈接同一顆電阻會比紅燈暗。', ce: 'Say why a green LED on the same resistor is dimmer than a red one.',
@@ -375,8 +375,41 @@ const LESSON_20 = { id: '2-0', t: '認識麵包板與 LED', te: 'The breadboard 
     w: '接線不亮時，先從 5V 開始，一欄一欄跟著電流走到 GND。', we: 'When nothing lights, start at 5V and follow the current column by column to GND.',
     faults: true, live: true, cam: [[colX(17), 6, rowZ('c')], 200, .15, 1.05] },
   ] };
-const LESSONS_U2 = [LESSON_20,
-{ id: '2-1', t: '三顆 LED 並聯', te: 'Three LEDs in parallel', tag: '例題', pts: '',
+/* ===== 2-1 麵包板小練習：三種題型，隨機出題（app.js 的 bbquiz） ===== */
+CODE['2-1'] = `// 2-1 不用程式：麵包板小練習
+void setup() {
+}
+
+void loop() {
+}`;
+const CAM_QZ = [[40, 4, 2], 185, 0, .32];
+const LESSON_21 = { id: '2-1', t: '麵包板小練習', te: 'Breadboard practice', tag: '練習', pts: '',
+  goal: '用三種小題目把麵包板的規則練熟：哪些孔相通、哪些不通。每一種連續答對 5 題就過關。', goale: 'Three kinds of quick question to make the breadboard’s rules stick: which holes are joined and which are not. Five right in a row clears each kind.',
+  steps: [
+  { t: '練習 1：通不通？', te: 'Practice 1: joined or not?',
+    p: [],
+    d: '先把 2-0 的 LED、電阻和線都拔掉，只留空的麵包板。畫面上標出兩個孔，判斷它們底下的金屬有沒有接在一起。答完會把底下的夾片顯示出來。', de: 'First pull the LED, resistor and wires from 2-0, leaving an empty breadboard. Two holes are marked in the view: decide whether the metal beneath joins them. After each answer the clips underneath are shown.',
+    wg: 'bbquiz:same',
+    c: '連續答對 5 題。', ce: 'Five right in a row.',
+    w: '三條規則：同一欄的 a～e 相通、f～j 相通；中間的溝兩邊不通；電源軌是橫的一整排。', we: 'Three rules: a–e of a column are joined, and so are f–j; nothing crosses the groove; a power rail is one long row.',
+    remove: ['l20', 'r20', 'w20v', 'w20g'], usbOff: true, quiz: 'same', cam: CAM_QZ },
+  { t: '練習 2：點出相通的孔', te: 'Practice 2: tap the joined holes',
+    p: [],
+    d: '畫面上標出一個孔。在 3D 麵包板上，把和它相通的其他孔全部點出來。點對的會變藍色，點錯的會告訴你為什麼。', de: 'One hole is marked. On the 3D breadboard, tap every other hole joined to it. Right ones turn blue; a wrong one tells you why.',
+    wg: 'bbquiz:tap',
+    c: '每一題要找到 4 個孔，而且不能點錯。', ce: 'Each question has four holes to find, with no wrong taps.',
+    w: '看不清楚可以轉動、放大 3D 畫面再點。', we: 'Turn or zoom the 3D view if the holes are hard to hit.',
+    pick: true, quiz: 'tap', cam: CAM_QZ },
+  { t: '練習 3：線要插哪裡？', te: 'Practice 3: where does the wire go?',
+    p: [],
+    d: '零件的一支腳已經插在某個孔。杜邦線要插在哪一個孔，才能和那支腳接在一起？四個孔裡只有一個對。', de: 'A part’s leg is already in one hole. Which hole must the jumper go into to reach that leg? Only one of the four is right.',
+    wg: 'bbquiz:wire',
+    c: '連續答對 5 題。', ce: 'Five right in a row.',
+    w: '線不能和零件的腳插同一個孔：一個孔只能插一支腳。要插在「相通的另一個孔」。', we: 'A wire cannot share a hole with the leg: one hole takes one pin. It goes in another hole joined to it.',
+    quiz: 'wire', cam: CAM_QZ },
+  ] };
+const LESSONS_U2 = [LESSON_20, LESSON_21,
+{ id: '2-2', t: '三顆 LED 並聯', te: 'Three LEDs in parallel', tag: '例題', pts: '',
   goal: '用 5V 直接點亮三顆 LED，認識麵包板哪些孔相通。', goale: 'Light three LEDs straight from 5V and learn which holes are joined.',
   steps: [
   { t: '插上三顆 LED', te: 'Three LEDs',
@@ -384,7 +417,7 @@ const LESSONS_U2 = [LESSON_20,
     d: '長腳（＋）插 a26、a21、a16；短腳（－）全部插進上方內側那排 － 軌。三顆的 － 就接在一起了。', de: 'Long legs (+) in a26, a21 and a16; all short legs (−) into the inner − rail at the top, which joins them.',
     c: '短腳都在同一排電源軌上。', ce: 'All the short legs share one rail.',
     w: 'LED 有方向，接反不會亮。', we: 'LEDs have a direction; reversed they stay dark.',
-    add: ['lr', 'lg', 'ly'], remove: ['l20', 'r20', 'w20v', 'w20g'], usbOff: true, mk: ['a26', 'a21', 'a16', 'T-26', 'T-21', 'T-16'], lab: { a26: '紅 ＋', a21: '綠 ＋', a16: '黃 ＋' }, cam: [[30, 10, -10], 160, 0, .7] },
+    add: ['lr', 'lg', 'ly'], usbOff: true, mk: ['a26', 'a21', 'a16', 'T-26', 'T-21', 'T-16'], lab: { a26: '紅 ＋', a21: '綠 ＋', a16: '黃 ＋' }, cam: [[30, 10, -10], 160, 0, .7] },
   { t: '一顆 220Ω 電阻接地', te: 'One 220 Ω resistor to ground',
     p: [['220Ω 電阻', 'resistor', 1], ['藍色杜邦線', 'blue jumper', 1]],
     d: '電阻從 － 軌（靠近第 11 欄）接到 d11，再用藍線從 e11 接到 UNO 的 GND。三顆 LED 共用這顆電阻。', de: 'The resistor runs from the − rail (near column 11) to d11, and a blue wire goes from e11 to the UNO’s GND. All three LEDs share this resistor.',
@@ -404,7 +437,7 @@ const LESSONS_U2 = [LESSON_20,
     w: '某一顆不亮：檢查長短腳方向、跳線是不是插在同一欄。', we: 'One dark? Check its legs and that the link sits in the right column.',
     usb: true, cam: [[0, 12, 0], 300, 0, .74], run: true },
   ] },
-{ id: '2-2', t: 'LED 閃爍', te: 'Blink', tag: '例題', pts: '',
+{ id: '2-3', t: 'LED 閃爍', te: 'Blink', tag: '例題', pts: '',
   goal: '改由 D8 控制紅燈，一亮一暗。', goale: 'Let D8 drive the red LED, on and off.',
   steps: [
   { t: '拔掉 5V 線和跳線', te: 'Remove 5V and the links',
@@ -419,14 +452,14 @@ const LESSONS_U2 = [LESSON_20,
     c: 'b26 和 a26 在同一欄。', ce: 'b26 shares a column with a26.',
     w: 'pinMode(8, OUTPUT) 的 M 要大寫，OUTPUT 全大寫。', we: 'Capital M in pinMode, and OUTPUT in capitals.',
     add: ['w8'], mk: ['U:D8', 'b26'], lab: { 'U:D8': 'D8', b26: 'b26' }, code: ['pinMode\\(8', 'digitalWrite\\(8'], cam: [[-10, 12, -14], 280, 0, .8] },
-  { t: '上傳 2-2', te: 'Upload 2-2',
+  { t: '上傳 2-3', te: 'Upload 2-3',
     p: [],
     d: 'HIGH 亮、LOW 暗，中間各等 0.1 秒。', de: 'HIGH on, LOW off, 0.1 s each.',
     c: '把兩個 100 拖成 500，閃得比較慢。', ce: 'Drag both 100s to 500 for a slower blink.',
     w: 'delay 太短（例如 10），眼睛看起來會像一直亮著。', we: 'Too short a delay, 10 say, and it looks steadily on.',
     usb: true, code: ['delay\\(100'], cam: [[0, 12, 0], 300, 0, .74], run: true },
   ] },
-{ id: '2-3', t: '交錯燈', te: 'Alternating', tag: '類題', pts: '+1',
+{ id: '2-4', t: '交錯燈', te: 'Alternating', tag: '類題', pts: '+1',
   goal: '紅綠兩顆輪流亮。', goale: 'Red and green take turns.',
   steps: [
   { t: 'D7 接綠燈', te: 'D7 to the green LED',
@@ -435,7 +468,7 @@ const LESSONS_U2 = [LESSON_20,
     c: 'D8 紅燈、D7 綠燈。', ce: 'D8 red, D7 green.',
     w: '程式要再加一行 pinMode(7, OUTPUT)。', we: 'Add pinMode(7, OUTPUT) to the sketch.',
     add: ['w7'], mk: ['U:D7', 'b21'], lab: { 'U:D7': 'D7', b21: 'b21' }, code: ['pinMode\\(7', 'digitalWrite\\(7'], cam: [[-10, 12, -14], 280, 0, .8] },
-  { t: '上傳 2-3', te: 'Upload 2-3',
+  { t: '上傳 2-4', te: 'Upload 2-4',
     p: [],
     d: '紅亮、紅暗、綠亮、綠暗，一直重複。截圖上傳 Classroom。', de: 'Red on, off, green on, off, round again. Screenshot to Classroom.',
     c: '用 1/10 慢動作，看程式和燈一起走。', ce: 'At 1/10, follow the code and the lights together.',
@@ -580,8 +613,8 @@ const LESSONS_U4 = [
 ];
 Object.assign(UNIT_LESSONS, { U1: LESSONS_U1, U2: LESSONS_U2, U3: LESSONS_U3, U4: LESSONS_U4 });
 
-/* ===== 2-4 有源蜂鳴器（一個零件＋一個指令）、3-2 門鈴、3-3 按鈕＋LED ===== */
-CODE['2-4'] = `// 有源蜂鳴器：和 LED 用同一個指令
+/* ===== 2-5 有源蜂鳴器（一個零件＋一個指令）、3-2 門鈴、3-3 按鈕＋LED ===== */
+CODE['2-5'] = `// 有源蜂鳴器：和 LED 用同一個指令
 void setup() {
   pinMode(9, OUTPUT);
 }
@@ -641,7 +674,7 @@ Object.assign(WIRES, {
   lg3: { from: 'j20', to: 'B-20', color: 'blue' },
 });
 LESSONS_U2.push(
-{ id: '2-4', t: '有源蜂鳴器：嗶嗶聲', te: 'The active buzzer', tag: '例題', pts: '',
+{ id: '2-5', t: '有源蜂鳴器：嗶嗶聲', te: 'The active buzzer', tag: '例題', pts: '',
   goal: '多認識一個輸出零件：有源蜂鳴器。用和 LED 一樣的指令讓它每秒嗶一聲。', goale: 'One more output part: the active buzzer. The very command that lit the LED makes it beep once a second.',
   steps: [
   { t: '插上蜂鳴器', te: 'Plug in the buzzer',
@@ -653,18 +686,18 @@ LESSONS_U2.push(
   { t: '和 LED 同一個指令', te: 'The same command as an LED',
     p: [],
     d: '「有源」是指裡面已經有發聲的電路，給 5V 就響。所以程式和 LED 閃爍幾乎一樣：pinMode 設成輸出，digitalWrite HIGH 是響、LOW 是停，delay 決定響多久、停多久。', de: '“Active” means the sound circuit is built in: 5V makes it sound. So the sketch is almost the LED blink: pinMode makes the pin an output, digitalWrite HIGH sounds and LOW stops, and delay sets how long each lasts.',
-    c: '說出這支程式和 2-2 LED 閃爍差在哪裡：只有腳位和秒數。', ce: 'Say how this sketch differs from the 2-2 blink: only the pin and the timings.',
+    c: '說出這支程式和 2-3 LED 閃爍差在哪裡：只有腳位和秒數。', ce: 'Say how this sketch differs from the 2-3 blink: only the pin and the timings.',
     w: '忘了寫 LOW 那一行，蜂鳴器就一直響不停。', we: 'Leave out the LOW line and it never stops.',
     code: ['pinMode\\(9', 'digitalWrite\\(9, HIGH', 'digitalWrite\\(9, LOW'], cam: [[10, 12, -6], 300, 0, .76] },
-  { t: '上傳 2-4', te: 'Upload 2-4',
+  { t: '上傳 2-5', te: 'Upload 2-5',
     p: [],
     d: '接上 USB、上傳。每秒嗶一聲：響 0.1 秒、停 0.9 秒。', de: 'Plug in USB and upload. One beep a second: 0.1 s on, 0.9 s off.',
     c: '拖動 100 和 900，改成你想要的節奏。', ce: 'Drag 100 and 900 to a rhythm of your own.',
     w: '兩個 delay 加起來就是一圈的時間。', we: 'The two delays add up to one cycle.',
     usb: true, code: ['delay\\(100', 'delay\\(900'], cam: [[10, 12, -6], 320, 0, .76], run: true },
   ] },
-{ id: '2-5', t: '紅綠燈', te: 'Traffic light', tag: '練習', pts: '+2 / +3',
-  goal: '三顆 LED 做紅綠燈；+3 再讓 2-4 的蜂鳴器在黃燈時嗶嗶。', goale: 'Three LEDs as a traffic light; for +3 the buzzer from 2-4 beeps on yellow.',
+{ id: '2-6', t: '紅綠燈', te: 'Traffic light', tag: '練習', pts: '+2 / +3',
+  goal: '三顆 LED 做紅綠燈；+3 再讓 2-5 的蜂鳴器在黃燈時嗶嗶。', goale: 'Three LEDs as a traffic light; for +3 the buzzer from 2-5 beeps on yellow.',
   steps: [
   { t: 'D6 接黃燈', te: 'D6 to the yellow LED',
     p: [['黃色杜邦線', 'yellow jumper', 1]],
@@ -672,7 +705,7 @@ LESSONS_U2.push(
     c: '紅 D8、綠 D7、黃 D6。也可以改用 8、9、10，程式跟著改。', ce: 'Red D8, green D7, yellow D6. 8, 9 and 10 work too if the code follows.',
     w: '三顆 LED 共用一顆電阻沒問題，因為紅綠燈一次只亮一顆。', we: 'One shared resistor is fine here: a traffic light has one LED on at a time.',
     add: ['w6'], mk: ['U:D6', 'b16'], lab: { 'U:D6': 'D6', b16: 'b16' }, code: ['pinMode\\(6', 'digitalWrite\\(6'], cam: [[-10, 12, -14], 280, 0, .8] },
-  { t: '上傳 2-5：紅綠燈', te: 'Upload 2-5',
+  { t: '上傳 2-6：紅綠燈', te: 'Upload 2-6',
     p: [],
     d: '綠 3 秒 → 黃 1 秒 → 紅 3 秒。給老師看 +2。', de: 'Green 3 s → yellow 1 s → red 3 s. Show the teacher for +2.',
     c: '拖動 3000、1000，改成你想要的秒數。', ce: 'Drag 3000 and 1000 to the timings you want.',
@@ -680,10 +713,10 @@ LESSONS_U2.push(
     code: ['delay\\(3000', 'delay\\(1000'], cam: [[0, 12, 0], 300, 0, .74], run: true },
   { t: '+3：黃燈時嗶嗶', te: '+3: beep on yellow',
     p: [],
-    d: '2-4 接好的蜂鳴器還在板子上（＋ e8、－ f8，橘線 D9 → b8）。程式在黃燈那一秒加上 D9 的 HIGH、LOW：嗶兩聲提醒。', de: 'The buzzer wired in 2-4 is still on the board (+ e8, − f8, orange D9 → b8). The sketch adds HIGH and LOW on D9 during the yellow second: two beeps as a warning.',
+    d: '2-5 接好的蜂鳴器還在板子上（＋ e8、－ f8，橘線 D9 → b8）。程式在黃燈那一秒加上 D9 的 HIGH、LOW：嗶兩聲提醒。', de: 'The buzzer wired in 2-5 is still on the board (+ e8, − f8, orange D9 → b8). The sketch adds HIGH and LOW on D9 during the yellow second: two beeps as a warning.',
     c: '黃燈亮的時候嗶兩聲。', ce: 'Two beeps while yellow is on.',
     w: '有源蜂鳴器一通電就響，所以 HIGH 響、LOW 停。', we: 'An active buzzer sounds on plain power: HIGH sounds, LOW stops.',
-    variant: '2-5b', mk: ['e8', 'f8', 'U:D9'], lab: { e8: '＋', f8: '－', 'U:D9': 'D9' }, code: ['digitalWrite\\(9'], cam: [[10, 12, -6], 320, 0, .76], run: true },
+    variant: '2-6b', mk: ['e8', 'f8', 'U:D9'], lab: { e8: '＋', f8: '－', 'U:D9': 'D9' }, code: ['digitalWrite\\(9'], cam: [[10, 12, -6], 320, 0, .76], run: true },
   ] },
 );
 LESSONS_U3.push(
