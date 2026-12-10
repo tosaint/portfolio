@@ -859,26 +859,46 @@ function buildL293D(spec) {
     c.font = `400 28px ${SANS}`; c.fillStyle = '#9b988f'; c.fillText('ST  2416', 256, 124);
   });
   const sgn = Math.sign(x8 - x1) || 1;                          // +1 if the pin numbers run toward +x
-  const bodyM = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: .55 });
-  const body = box(len, hgt, wid, bodyM, cx, y0 + hgt / 2, cz, g);
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(len - .6, wid - .4), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }));
-  top.rotation.x = -Math.PI / 2; if (sgn < 0) top.rotation.z = Math.PI; top.position.set(cx, y0 + hgt + .02, cz); g.add(top);   // reads the right way from the pin-1 side
-  // notch at the pin-1 end and the dot beside pin 1
-  const nx = x1 - sgn * 1.3, notchM = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: .9 });
-  // the notch: a half-round recess cut into the pin-1 end, seen on the top face and down the end face
-  const notch = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24, sgn > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), notchM);
-  notch.rotation.x = -Math.PI / 2; notch.position.set(nx, y0 + hgt + .04, cz); g.add(notch);
-  const notchE = new THREE.Mesh(new THREE.CircleGeometry(1.15, 24, Math.PI, Math.PI), notchM);
-  notchE.rotation.y = sgn > 0 ? -Math.PI / 2 : Math.PI / 2; notchE.position.set(nx - sgn * .02, y0 + hgt, cz); g.add(notchE);
-  const dot = new THREE.Mesh(new THREE.CircleGeometry(.6, 16), new THREE.MeshStandardMaterial({ color: 0x5a5a60, roughness: .4 }));
-  dot.rotation.x = -Math.PI / 2; dot.position.set(x1, y0 + hgt + .05, cz + Math.sign(rowZ(r1) - cz) * 1.6); g.add(dot);
-  // sixteen bent legs
+  // moulded epoxy body: two halves meeting at the parting line, edges rounded by the bevel;
+  // the upper half has the half-round notch cut right through it at the pin-1 end
+  const bodyM = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: .62 });
+  const bv = .22, hLo = 1.35, hUp = hgt - hLo, nr = 1.05, hl = len / 2 - bv, hw = wid / 2 - bv;
+  const half = (h, notched) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-hl, -hw); sh.lineTo(hl, -hw); sh.lineTo(hl, hw); sh.lineTo(-hl, hw);
+    if (notched) { sh.lineTo(-hl, nr + bv); sh.absarc(-hl, 0, nr + bv, Math.PI / 2, -Math.PI / 2, true); }
+    sh.lineTo(-hl, -hw);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: h - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 28 });
+    geo.rotateX(-Math.PI / 2);                                  // extrusion now runs up +y
+    if (sgn < 0) geo.rotateY(Math.PI);                          // notch end follows pin 1
+    return geo;
+  };
+  const lo = new THREE.Mesh(half(hLo, false), bodyM); lo.position.set(cx, y0 + bv, cz); lo.castShadow = true; g.add(lo);
+  const up = new THREE.Mesh(half(hUp, true), bodyM); up.position.set(cx, y0 + hLo + bv, cz); up.castShadow = true; g.add(up);
+  const yTop = y0 + hgt;
+  // marking, kept clear of the notch
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(len - 4.2, wid - 1.4), new THREE.MeshStandardMaterial({ map: tex, roughness: .62 }));
+  top.rotation.x = -Math.PI / 2; if (sgn < 0) top.rotation.z = Math.PI; top.position.set(cx + sgn * 1.2, yTop + .01, cz); g.add(top);   // reads the right way from the pin-1 side
+  // pin-1 dimple and the ejector mark at the far end: shallow pits with a rim
+  const pit = (x, z, r, col) => {
+    const rim = new THREE.Mesh(new THREE.RingGeometry(r, r + .12, 24), new THREE.MeshStandardMaterial({ color: 0x0f0f10, roughness: .9 }));
+    rim.rotation.x = -Math.PI / 2; rim.position.set(x, yTop + .02, z); g.add(rim);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshStandardMaterial({ color: col, roughness: .35 }));
+    f.rotation.x = -Math.PI / 2; f.position.set(x, yTop + .015, z); g.add(f);
+  };
+  pit(x1 + sgn * .35, cz + Math.sign(rowZ(r1) - cz) * 1.75, .55, 0x4a4a50);
+  pit(x8 + sgn * .6, cz, .75, 0x222225);
+  // sixteen legs: a flat shoulder out of the parting line, a wide bent section, then the narrow tip into the hole
+  const legM = M.tin, yp = y0 + hLo;
   for (const n of L293_PINS) {
-    const h = holePos(pins[n]), side = Math.sign(h.z - cz);
-    box(.5, .3, 1.4, M.tin, h.x, y0 + 1.2, cz + side * (wid / 2 + .6), g).castShadow = false;
-    stick(V(h.x, y0 + 1.2, cz + side * (wid / 2 + 1.2)), V(h.x, BB.h - .2, h.z), .25, M.tin, g);
+    const h = holePos(pins[n]), side = Math.sign(h.z - cz), zo = h.z;
+    const zi = cz + side * (wid / 2 - .2);
+    box(.9, .25, Math.abs(zo - zi) + .12, legM, h.x, yp, (zi + zo) / 2 - side * .06, g).castShadow = false;   // shoulder
+    const wy0 = BB.h + 1.0, wy1 = yp - .1;
+    box(1.5, wy1 - wy0, .25, legM, h.x, (wy0 + wy1) / 2, zo, g).castShadow = false;                              // wide part
+    box(1.0, .5, .25, legM, h.x, wy0 - .25, zo, g).castShadow = false;                                          // narrowing step
+    box(.5, wy0 - .5 - (BB.h - .4), .25, legM, h.x, (wy0 - .5 + BB.h - .4) / 2, zo, g).castShadow = false;      // tip
   }
-  void body;
   return { group: g, pins, top: V(cx, y0 + hgt + 8, cz) };
 }
 function buildBattery(spec) {
