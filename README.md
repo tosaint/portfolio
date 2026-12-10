@@ -117,6 +117,12 @@ projects/starbook-one/  work page: 赤道儀操作教室 STAR BOOK ONE Lab (Work
                        The eyepiece (910 mm refractor + diagonal, 20 or 6 mm) and finder (6x, 7 degrees) are drawn on a canvas;
                        hand push drags the tube to a point on the sky. Seven guided steps, three challenges, model switch
                        (AP, AP-SM single-axis with DEC knob, SX2 at x999)
+projects/scroll-saw/    work page: 線鋸機 Scroll Saw (Work 027). The classroom Makita MSJ401 as a three.js model (r128, plain script):
+                       a schematic parallel-arm mechanism (crank, connecting rod, two arms, blade, rear rod) inside a body that
+                       fades with a slider; three other types (C-arm, parallel link, spring return) as skeletons. Three parts on
+                       one page: 機構 (tap a part for its name, hand-turn the crank), 換鋸條 (eight steps for a pin-end blade after
+                       the SJ401 manual, tooth direction switch), 安全 (SVG figure with five items, six machine checks, hand zones).
+                       Internal dimensions are schematic, the stroke is enlarged
 ```
 
 ```
