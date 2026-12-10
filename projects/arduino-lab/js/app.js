@@ -250,7 +250,7 @@ function renderBuild() {
   if (key !== listKey) {
     listKey = key;
     list.innerHTML = (tier >= 2 ? '<button type="button" class="qrb" id="toBrief" style="margin-bottom:12px">← 回到任務卡 Back to the task</button>' : '') + ls.steps.map((x, i) => stepCardHtml(L, i)).join('');
-    list.querySelectorAll('.swg').forEach(el => (WIDGETS[el.dataset.wg] || ideWidget)(el));
+    list.querySelectorAll('.swg').forEach(el => { const w = el.dataset.wg; if (WIDGETS[w]) WIDGETS[w](el); else if (w.startsWith('ide:')) ideWidget(el); });
   }
   list.querySelectorAll('.stp').forEach(c => { c.classList.toggle('on', +c.dataset.i === SI); c.classList.toggle('done', +c.dataset.i < SI); });
   $('#capn').textContent = `${ls.id} · ${stepNo(L, SI).text}`;
@@ -355,10 +355,12 @@ function go(l, s, animate) {
   S3.bbXray(mode === 'build' && !CH && !BR && !!st.xray); if (st.xray && pickKey) S3.bbHighlight(pickKey);
   liveGlow(mode === 'build' && !CH && !BR && !!st.live);
   if (st.faults) document.querySelectorAll('#stepList .stp.on .swg[data-wg="bbfaults"]').forEach(el => WIDGETS.bbfaults(el));
+  const qzOn = mode === 'build' && !CH && !BR && !!st.quiz;
   if (mode === 'build') {
     stepMarks();
     const cm = BR ? LESSONS[L].steps[LESSONS[L].steps.length - 1].cam : st.cam;
     if (cm) S3.focus(V(...cm[0]), cm[1], cm[2], cm[3]);
+    if (qzOn) document.querySelectorAll('#stepList .stp.on .swg[data-wg^="bbquiz"]').forEach(qzStart);
   } else {
     upload(lessonCode());
   }
@@ -574,6 +576,87 @@ function pickText() {
   const col = pickHole.slice(1), half = 'abcde'.includes(pickHole[0]) ? 'a～e' : 'f～j';
   return `<p><strong>${esc(pickHole)}</strong>：和 ${same.map(esc).join('、')} 相通（第 ${col} 欄的 ${half}）。<small>${esc(pickHole)} is joined to ${same.join(', ')}.</small></p>`;
 }
+/* ---------- 2-1 麵包板小練習：三種題型，隨機出題 ---------- */
+const RAIL_HOLES = []; for (const r of ['T+', 'T-', 'B+', 'B-']) for (let c = 1; c <= 30; c++) if (!RAIL_SKIP.has(c)) RAIL_HOLES.push(r + c);
+const qzName = h => { const m = /^([TB])([+-])(\d+)$/.exec(h); return m ? `${m[1] === 'T' ? '上方' : '下方'} ${m[2] === '+' ? '＋' : '－'} 軌第 ${m[3]} 欄` : h; };
+const qzPos = h => { const p = holePos(h); return V(p.x, p.y, p.z); };
+const qzR = a => a[Math.floor(Math.random() * a.length)], qzCol = () => 2 + Math.floor(Math.random() * 28);
+const QZ = { mode: null, el: null, q: null, done: false, streak: {}, found: null, miss: 0, msg: '' };
+const QZ_WHY = {
+  col: ['同一欄、同一半（a～e 或 f～j）的五個孔，底下是同一片金屬。', 'Five holes of one column in one half share a strip of metal.'],
+  groove: ['同一欄，但中間隔著溝：a～e 和 f～j 是分開的兩片。', 'Same column, but the groove separates a–e from f–j.'],
+  row: ['同一列的左右兩個孔在不同欄，底下是不同的金屬片。', 'Neighbours along a row sit in different columns, on different strips.'],
+  rail: ['電源軌是橫的一整排，從頭到尾都相通。', 'A power rail is one long row, joined end to end.'],
+  rails: ['＋ 軌和 － 軌是分開的兩排。', 'The + rail and the − rail are two separate rows.'],
+  railcol: ['電源軌和中間的孔不相通，要用線接過去。', 'Rails are not joined to the middle holes; a wire must bridge them.'],
+};
+function qzNew(mode) {
+  const c = qzCol(), top = Math.random() < .5, rows = top ? 'abcde' : 'fghij', other = top ? 'fghij' : 'abcde';
+  QZ.done = false; QZ.msg = ''; QZ.miss = 0; QZ.found = new Set();
+  if (mode === 'same') {
+    const kind = qzR(['col', 'col', 'groove', 'groove', 'row', 'rail', 'rails', 'railcol']); let a, b;
+    if (kind === 'col') { const r = rows.split('').sort(() => Math.random() - .5); a = r[0] + c; b = r[1] + c; }
+    else if (kind === 'groove') { a = qzR(rows.split('')) + c; b = qzR(other.split('')) + c; }
+    else if (kind === 'row') { const r = qzR(rows.split('')); a = r + c; b = r + (c + (c < 30 ? 1 : -1)); }
+    else if (kind === 'rail') { const r = qzR(['T+', 'T-', 'B+', 'B-']), hs = RAIL_HOLES.filter(h => h.startsWith(r)); a = hs[1 + Math.floor(Math.random() * 6)]; b = hs[hs.length - 2 - Math.floor(Math.random() * 6)]; }
+    else if (kind === 'rails') { const t = qzR(['T', 'B']), cc = qzR(RAIL_HOLES.filter(h => h.startsWith(t + '+'))).slice(2); a = t + '+' + cc; b = t + '-' + cc; }
+    else { const t = top ? 'T' : 'B', cc = qzR(RAIL_HOLES.filter(h => h.startsWith(t + '-'))).slice(2); a = t + '-' + cc; b = (top ? 'a' : 'j') + cc; }
+    QZ.q = { kind, a, b, yes: holePos(a).key === holePos(b).key };
+  } else if (mode === 'tap') {
+    const a = qzR(rows.split('')) + c;
+    QZ.q = { a, key: holePos(a).key, want: rows.split('').map(r => r + c).filter(h => h !== a) };
+  } else {
+    const part = qzR([['LED 的長腳', 'An LED’s long leg'], ['電阻的一支腳', 'One leg of a resistor'], ['蜂鳴器的 ＋ 腳', 'The buzzer’s + leg'], ['按鈕的一支腳', 'One leg of a button']]);
+    const a = qzR(rows.slice(1, 4).split('')) + c, good = qzR(rows.split('').filter(r => r !== a[0])) + c;
+    const opts = [good, qzR(other.split('')) + c, a[0] + (c + (c < 30 ? 1 : -1)), qzR(RAIL_HOLES.filter(h => h.startsWith(top ? 'T-' : 'B-')))].sort(() => Math.random() - .5);
+    QZ.q = { part, a, good, opts, pick: null };
+  }
+}
+function qzMarks() {
+  S3.clearMarkers(); const q = QZ.q, list = [];
+  const mark = (h, color, text) => { S3.marker(qzPos(h), color); if (text) list.push({ p: qzPos(h).add(V(0, 1, 0)), text }); };
+  if (QZ.mode === 'same') { mark(q.a, 0xc8452e, qzName(q.a)); mark(q.b, 0xc8452e, qzName(q.b)); }
+  else if (QZ.mode === 'tap') { mark(q.a, 0xc8452e, q.a); QZ.found.forEach(h => mark(h, 0x2d6fd6)); }
+  else { mark(q.a, 0xc8452e, q.a); q.opts.forEach(h => mark(h, QZ.done && h === q.good ? 0x1d9b45 : 0x2d6fd6, qzName(h))); }
+  setLabels(list);
+  const reveal = QZ.done || (QZ.mode === 'tap' && QZ.miss > 0);
+  S3.bbXray(reveal); if (reveal) S3.bbHighlight(holePos(q.a).key);
+}
+function qzDraw() {
+  const el = QZ.el; if (!el || !el.isConnected) return;
+  const q = QZ.q, n = QZ.streak[QZ.mode] || 0, pass = n >= 5;
+  const bar = `<p class="qzbar"><b>連續答對 ${n} 題</b><span>${'●'.repeat(Math.min(5, n))}${'○'.repeat(Math.max(0, 5 - n))}</span>${pass ? '<em>過關 Cleared</em>' : ''}</p>`;
+  const next = QZ.done ? '<button type="button" class="btn pri" data-qz="next" style="width:100%">下一題 Next question →</button>' : '';
+  let h = '';
+  if (QZ.mode === 'same') h = `<p class="qzq"><strong>${esc(qzName(q.a))}</strong> 和 <strong>${esc(qzName(q.b))}</strong> 相通嗎？<small>Are ${esc(qzName(q.a))} and ${esc(qzName(q.b))} joined?</small></p>` + (QZ.done ? '' : '<div class="two"><button type="button" class="btn" data-qz="yes">相通 Joined</button><button type="button" class="btn" data-qz="no">不相通 Not joined</button></div>');
+  else if (QZ.mode === 'tap') h = `<p class="qzq">在 3D 麵包板上，點出和 <strong>${esc(q.a)}</strong> 相通的另外 4 個孔。<small>On the 3D board, tap the four other holes joined to ${esc(q.a)}.</small></p><p class="note">已找到 ${QZ.found.size}／4${QZ.miss ? `　點錯 ${QZ.miss} 次` : ''}　Found ${QZ.found.size} of 4</p>`;
+  else h = `<p class="qzq">${esc(q.part[0])}插在 <strong>${esc(q.a)}</strong>。杜邦線要插哪一個孔，才接得到它？<small>${esc(q.part[1])} is in ${esc(q.a)}. Which hole must the jumper use to reach it?</small></p><div class="two">${q.opts.map(o => `<button type="button" class="btn${QZ.done && o === q.good ? ' pri' : ''}" data-qz="o:${o}"${QZ.done ? ' disabled' : ''}>${esc(qzName(o))}</button>`).join('')}</div>`;
+  el.innerHTML = bar + h + (QZ.msg ? `<p class="res${QZ.ok ? '' : ' no'}">${QZ.msg}</p>` : '') + next;
+}
+function qzScore(ok) { QZ.ok = ok; QZ.streak[QZ.mode] = ok ? (QZ.streak[QZ.mode] || 0) + 1 : 0; QZ.done = true; }
+function qzStart(el) {
+  const mode = (el.dataset.wg || '').split(':')[1]; QZ.el = el;
+  if (QZ.mode !== mode || !QZ.q) { QZ.mode = mode; qzNew(mode); }
+  el.onclick = e => {
+    const b = e.target.closest('[data-qz]'); if (!b) return; const v = b.dataset.qz, q = QZ.q;
+    if (v === 'next') qzNew(QZ.mode);
+    else if (QZ.mode === 'same') { const ok = (v === 'yes') === q.yes; qzScore(ok); QZ.msg = `<strong>${ok ? '✓ 答對了' : '✗ 答錯了'}：${q.yes ? '相通' : '不相通'}。</strong>${esc(QZ_WHY[q.kind][0])}<small>${esc(QZ_WHY[q.kind][1])}</small>`; }
+    else if (QZ.mode === 'wire') {
+      const o = v.slice(2), ok = o === q.good; qzScore(ok);
+      const why = ok ? QZ_WHY.col : holePos(o).kind === 'rail' ? QZ_WHY.railcol : o.slice(1) === q.a.slice(1) ? QZ_WHY.groove : QZ_WHY.row;
+      QZ.msg = `<strong>${ok ? '✓ 答對了' : '✗ 答錯了'}：要插 ${esc(q.good)}。</strong>${esc(why[0])}<small>${esc(why[1])}</small>`;
+    }
+    qzMarks(); qzDraw();
+  };
+  qzMarks(); qzDraw();
+}
+function qzTap(h) {
+  const q = QZ.q; if (QZ.mode !== 'tap' || QZ.done || !q) return;
+  if (h === q.a) QZ.msg = '這是題目的那個孔，要點的是「其他」和它相通的孔。<small>That is the marked hole itself; tap the others joined to it.</small>';
+  else if (q.want.includes(h)) { QZ.found.add(h); QZ.msg = ''; if (QZ.found.size === 4) { qzScore(QZ.miss === 0); QZ.msg = `<strong>${QZ.miss === 0 ? '✓ 全部找到，沒有點錯' : '找到了，但中間點錯 ' + QZ.miss + ' 次'}。</strong>${esc(QZ_WHY.col[0])}<small>${esc(QZ_WHY.col[1])}</small>`; } }
+  else { QZ.miss++; QZ.ok = false; const why = h.slice(1) === q.a.slice(1) ? QZ_WHY.groove : QZ_WHY.row; QZ.msg = `<strong>✗ ${esc(h)} 不相通。</strong>${esc(why[0])}<small>${esc(why[1])}</small>`; }
+  qzMarks(); qzDraw();
+}
 function doPick(e) {
   const st = LESSONS[L].steps[SI]; if (mode !== 'build' || CH || BR || !st.pick) return;
   const rc = S3.ray(e), p = new THREE.Vector3();
@@ -581,6 +664,7 @@ function doPick(e) {
   let best = null, bd = 1.5;
   for (const h of ALL_HOLES) { const hp = holePos(h), d = Math.hypot(hp.x - p.x, hp.z - p.z); if (d < bd) { bd = d; best = h; } }
   if (!best) return;
+  if (st.quiz) { qzTap(best); return; }
   pickHole = best; pickKey = holePos(best).key;
   if (st.xray) S3.bbHighlight(pickKey);
   stepMarks();
@@ -1443,8 +1527,8 @@ const SECT = {
     p2: ['這個單元不用接線，只要一條 USB-C 線。', 'No wiring in this unit, only a USB-C cable.'] },
   U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
     p2: ['只需要 UNO R4 WiFi 和一條 USB-C 傳輸線。', 'Only the UNO R4 WiFi and a USB-C cable.'] },
-  U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['2-0 先不寫程式：點孔看麵包板哪些地方相通、認識 LED 的正負和電阻，再把常見錯誤一個一個點出來。接著從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Lesson 2-0 has no code: tap holes to see which are joined, meet the LED’s plus and minus and the resistor, then try the usual mistakes one by one. Next, light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
-    p2: ['2-5（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 2-5 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
+  U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['2-0 先不寫程式：點孔看麵包板哪些地方相通、認識 LED 的正負和電阻，再把常見錯誤一個一個點出來。2-1 用三種小題目練習哪些孔相通。接著從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Lesson 2-0 has no code: tap holes to see which are joined, meet the LED’s plus and minus and the resistor, then try the usual mistakes one by one. Next, light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
+    p2: ['2-6（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 2-6 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
   U3: { h1: ['01 · Lessons', '按鈕單元'], p1: ['一顆按鈕和上拉電阻：沒按是 1、按下是 0。這個反過來的邏輯，是伺服單元的基礎。3-2 再加一顆蜂鳴器做門鈴：第一次把輸入和輸出用 if 接起來。', 'One button and a pull-up: 1 when released, 0 when pressed. That inverted logic underpins the servo unit. 3-2 adds a buzzer for a doorbell, the first time an if joins an input to an output.'],
     p2: ['按鈕跨在溝槽上，8 欄接地、6 欄接 D2；3-2 的蜂鳴器在 15 欄，＋ 接 D8。', 'The button straddles the groove: column 8 to ground, column 6 to D2. The buzzer of 3-2 sits in column 15, + to D8.'] },
   U4: { h1: ['01 · Lessons', '伺服馬達單元'], p1: ['SG90 轉到指定角度，再加上按鈕：按下轉動、按一下加 10°，最後組成有倒數、LED 和蜂鳴器的出入閘門。', 'Point the SG90 at an angle, then add a button: press to turn, press to add 10°, and finally an entry gate with a countdown, an LED and a buzzer.'],
@@ -1476,7 +1560,7 @@ const WT = {
   U2: [
     ['紅 LED red', '長腳 ＋ / 短腳 －', 'a26 / － 軌', 'b26 → D8', 'red'], ['綠 LED green', '長腳 ＋ / 短腳 －', 'a21 / － 軌', 'b21 → D7', 'green'], ['黃 LED yellow', '長腳 ＋ / 短腳 －', 'a16 / － 軌', 'b16 → D6', 'yellow'],
     ['220Ω 電阻', '—', '－ 軌 → d11', 'e11 → GND', 'blue'], ['有源蜂鳴器 buzzer', '＋ / －', 'e8 / f8', 'b8 → D9，j8 → GND', 'orange'],
-    ['2-1 只用', '5V', 'e26', '跳線 b26–b21、c21–c16', 'red'],
+    ['2-2 只用', '5V', 'e26', '跳線 b26–b21、c21–c16', 'red'],
   ],
   U3: [['按鈕 button', '8 欄', 'e8 / f8', 'j8 → － 軌 → GND', 'blue'], ['', '6 欄', 'e6 / f6', 'j6 → D2', 'green'], ['有源蜂鳴器 buzzer（3-2）', '＋ / －', 'e15 / f15', 'b15 → D8，j15 → － 軌', 'orange'], ['LED（3-3）', '長腳 ＋', 'c21', 'b21 → D7，220Ω e20–f20，j20 → － 軌', 'purple'], ['UNO R4 WiFi', 'GND', '—', '－ 軌', 'blue']],
   U4: [
@@ -1555,11 +1639,12 @@ const TRY = {
   '1-2': [['看「變數」裡的 count。', 'Watch count under Variables.'], ['把 count + 1 改成 count + 2。', 'Change count + 1 to count + 2.'], ['把 int count 搬進 loop 裡，會發生什麼？', 'Move int count inside loop: what happens?']],
   '1-3': [['等它倒數過 0。', 'Wait past 0.'], ['下一步換成有 if 的版本。', 'The next step brings in if.'], ['把 10 拖成 3，比較快倒數完。', 'Drag 10 to 3 for a quicker finish.']],
   '2-0': [['回到第 2 步，點不同的孔，找出哪些相通。', 'Back at step 2, tap different holes and find which are joined.'], ['在第 8 步把每一種錯誤都點一次。', 'In step 8, try every mistake.']],
-  '2-1': [['看三顆燈的亮度：紅色最亮。', 'Compare brightness: red is brightest.'], ['回到組裝第 3 步，看兩條跳線怎麼把三顆接到 5V。', 'Back to build step 3 to see how the links reach 5V.'], ['勾掉「訊號發光」，比較實際的樣子。', 'Untick “light the wires” for the plain view.']],
-  '2-2': [['把兩個 100 拖成 500。', 'Drag both 100s to 500.'], ['把 delay 拖到 10，眼睛還看得出閃嗎？', 'Drag delay to 10: can you still see it blink?'], ['用「逐行」，看 HIGH、LOW 時紅線發光。', 'Step through and watch the red wire light on HIGH.']],
-  '2-3': [['用 1/10 慢動作看兩顆輪流。', 'At 1/10, watch them take turns.'], ['讓兩顆同時亮、同時暗。', 'Make both go on and off together.'], ['截圖上傳 Classroom +1。', 'Screenshot to Classroom for +1.']],
-  '2-5': [['拖動 3000、1000 改秒數。', 'Drag 3000 and 1000.'], ['讓黃燈閃三下。', 'Make the yellow blink three times.'], ['+3：最後一步讓蜂鳴器在黃燈時嗶嗶。', 'For +3, the last step adds the buzzer.']],
-  '2-4': [['拖動 100 和 900，改節奏。', 'Drag 100 and 900 for another rhythm.'], ['刪掉 LOW 那一行，會怎樣？', 'Delete the LOW line: what happens?'], ['寫出「嗶嗶、停」：兩短聲再停 1 秒。', 'Write beep-beep, pause: two short beeps, then a second of silence.']],
+  '2-1': [['三種練習都連續答對 5 題。', 'Clear all three kinds: five in a row each.'], ['答錯的題目，看底下金屬片怎麼連。', 'On a miss, look at how the metal runs underneath.'], ['考考旁邊的同學：隨便指兩個孔，問通不通。', 'Quiz a neighbour: point at any two holes and ask.']],
+  '2-2': [['看三顆燈的亮度：紅色最亮。', 'Compare brightness: red is brightest.'], ['回到組裝第 3 步，看兩條跳線怎麼把三顆接到 5V。', 'Back to build step 3 to see how the links reach 5V.'], ['勾掉「訊號發光」，比較實際的樣子。', 'Untick “light the wires” for the plain view.']],
+  '2-3': [['把兩個 100 拖成 500。', 'Drag both 100s to 500.'], ['把 delay 拖到 10，眼睛還看得出閃嗎？', 'Drag delay to 10: can you still see it blink?'], ['用「逐行」，看 HIGH、LOW 時紅線發光。', 'Step through and watch the red wire light on HIGH.']],
+  '2-4': [['用 1/10 慢動作看兩顆輪流。', 'At 1/10, watch them take turns.'], ['讓兩顆同時亮、同時暗。', 'Make both go on and off together.'], ['截圖上傳 Classroom +1。', 'Screenshot to Classroom for +1.']],
+  '2-6': [['拖動 3000、1000 改秒數。', 'Drag 3000 and 1000.'], ['讓黃燈閃三下。', 'Make the yellow blink three times.'], ['+3：最後一步讓蜂鳴器在黃燈時嗶嗶。', 'For +3, the last step adds the buzzer.']],
+  '2-5': [['拖動 100 和 900，改節奏。', 'Drag 100 and 900 for another rhythm.'], ['刪掉 LOW 那一行，會怎樣？', 'Delete the LOW line: what happens?'], ['寫出「嗶嗶、停」：兩短聲再停 1 秒。', 'Write beep-beep, pause: two short beeps, then a second of silence.']],
   '3-2': [['按住按鈕聽聽看，再放開。', 'Hold the button, then let go.'], ['把 == LOW 改成 == HIGH：變成放開才響。', 'Change == LOW to == HIGH: now it sounds when released.'], ['按下時改成嗶嗶兩聲。', 'Make a press give two beeps.']],
   '3-3': [['按住按鈕，LED 亮；放開就滅。', 'Hold the button: lit. Release: dark.'], ['最後一步換成「按一下切換」。', 'The last step switches to press-to-toggle.'], ['把 delay(300) 拖成 50，再按一下：為什麼變得不穩？', 'Drag delay(300) to 50 and press: why does it become unreliable?']],
   '3-1': [['先猜沒按時印什麼，再按住按鈕。', 'Guess the reading, then hold the button.'], ['把 INPUT_PULLUP 改成 INPUT：數字亂跳。', 'Change INPUT_PULLUP to INPUT: the reading jumps about.'], ['看「腳位」的 D2：PULLUP。', 'See D2 under Pins: PULLUP.']],

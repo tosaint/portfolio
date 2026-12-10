@@ -119,9 +119,9 @@ const CAT_BY = Object.fromEntries(CAT.map(c => [c.id, c]));
 const PATH = ['uno', 'bb', 'led', 'buzzer', 'btn', 'pot', 'ldr', 'servo', 'hc', 'mot', 'ir'];
 const PATH_L1 = {
   uno: [['U0', '0-1'], ['U0', '0-2'], ['U0', '0-3'], ['U0', '0-4'], ['U1', '1-0'], ['U1', '1-1'], ['U1', '1-2'], ['U1', '1-3']],
-  bb: [['U2', '2-0']], wire: [['U2', '2-0']], res: [['U2', '2-0']],
-  led: [['U2', '2-0'], ['U2', '2-1'], ['U2', '2-2'], ['U2', '2-3']],
-  buzzer: [['U2', '2-4']],
+  bb: [['U2', '2-0'], ['U2', '2-1']], wire: [['U2', '2-0'], ['U2', '2-1']], res: [['U2', '2-0']],
+  led: [['U2', '2-0'], ['U2', '2-2'], ['U2', '2-3'], ['U2', '2-4']],
+  buzzer: [['U2', '2-5']],
   btn: [['U3', '3-1']],
   pot: [['U7', '7-3']],
   ldr: [['U7', '7-1']],
@@ -137,7 +137,7 @@ const PATH_L2 = [      // [輸入, 輸出, 單元, 課]
   ['hc', 'buzzer', 'U5', '5-1'], ['hc', 'led', 'U5', '5-2'], ['hc', 'mot', 'U6', '6-3'], ['ir', 'mot', 'U8', '8-4'],
 ];
 const PATH_L3 = [      // [用到的零件, 單元, 課]
-  [['led', 'buzzer'], 'U2', '2-5'], [['btn', 'servo', 'led', 'buzzer'], 'U4', '4-4'],
+  [['led', 'buzzer'], 'U2', '2-6'], [['btn', 'servo', 'led', 'buzzer'], 'U4', '4-4'],
   [['hc', 'buzzer', 'led'], 'U5', '5-3'], [['hc', 'servo', 'led', 'buzzer'], 'U5', '5-4'],
   [['mot', 'led', 'buzzer'], 'U6', '6-2'], [['hc', 'mot', 'led', 'buzzer'], 'U6', '6-4'],
 ];
@@ -432,7 +432,8 @@ function lessonParts(u, id) {      // { ids: parts on the board in this lesson, 
   }
   seen.forEach(t => { if (!before.has(t)) fresh.add(TYPE_CAT[t]); });
   const ids = new Set(['uno']);
-  if (seen.size || wires) { ids.add('bb'); ids.add('wire'); }
+  if (u !== 'U0' && u !== 'U1') ids.add('bb');
+  if (seen.size || wires) ids.add('wire');
   seen.forEach(t => { if (TYPE_CAT[t]) ids.add(TYPE_CAT[t]); });
   const order = c => { const i = PATH.indexOf(c); return i < 0 ? 50 + CAT.findIndex(x => x.id === c) : i; };
   return { ids: [...ids].sort((a, b) => order(a) - order(b)), fresh };
