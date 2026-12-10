@@ -273,7 +273,7 @@ function renderCodePane() {
   } else {
     const code = lessonCode(), link = new Set(BR ? [] : linkedLines(code, ls.steps[SI].code));
     let off = 0;
-    h += `<div class="codebox"><div class="cv">${code.split('\n').map((ln, i) => { const r = `<span class="ln${link.has(i + 1) ? ' lk' : ''}"><i>${i + 1}</i>${hlLine(ln, off) || ' '}</span>`; off += ln.length + 1; return r; }).join('')}</div></div>
+    h += `<div class="ide"><div class="ide-bar"><button type="button" class="ide-rb" data-view="run" title="Verify" aria-label="Verify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="ide-rb" data-view="run" title="Upload" aria-label="Upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ide-board"><span>Arduino UNO R4 WiFi</span><i>▾</i></div></div><div class="ide-tabs"><span class="on">${esc(id)}.ino</span></div><div class="cv">${code.split('\n').map((ln, i) => { const r = `<span class="ln${link.has(i + 1) ? ' lk' : ''}"><i>${i + 1}</i>${hlLine(ln, off) || ' '}</span>`; off += ln.length + 1; return r; }).join('')}</div><div class="ide-status"><span>Ln 1, Col 1</span><span>Arduino UNO R4 WiFi on COM3</span></div></div>
       <p class="note">${link.size ? `黃色標出的是「${esc(ls.steps[SI].t)}」這一步用到的行。` : '這一步沒有對應的程式行。'}按下面的「下一步」，3D 接線和標記會一起換。<br>${link.size ? 'Yellow marks the lines this step uses. ' : 'No lines belong to this step. '}Press Next below and the wiring and the marks move together.</p>
       <button type="button" class="btn acc" data-view="run" style="width:100%">▶ 執行這支程式 Run it</button>`;
   }
@@ -737,21 +737,26 @@ function serialOut(s, t) {
 }
 function fmtT(us) { const ms = Math.floor(us / 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`; }
 function renderSerial() {
-  if (!R.serDirty) return; R.serDirty = false;
+  if (!R.serDirty) return;
+  if ($('#ideSer').hidden) { if (R.serLines.length || R.serPend) $('#serB').classList.add('new'); else $('#serB').classList.remove('new'); return; }
+  R.serDirty = false;
   const el = $('#ser'); const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
   const lines = R.serLines.slice(-160).map(x => (R.ts ? `<span class="ts">${fmtT(x.t)} -&gt; </span>` : '') + esc(x.s));
   if (R.serPend) lines.push((R.ts ? '<span class="ts">…</span>' : '') + esc(R.serPend));
   el.innerHTML = lines.join('\n');
   if (atEnd) el.scrollTop = el.scrollHeight;
 }
+function showCerr(e, wasRunning) {
+  $('#cerr').hidden = false; panelTab('out');
+  $('#cerr').innerHTML = `Compilation error, line ${e.line || '?'}: ${esc(e.en || e.zh)}<small>編譯錯誤 · 第 ${e.line || '?'} 行：${esc(e.zh)}</small><small>${wasRunning ? '上傳失敗，板子上還在跑上一支程式。 The upload failed; the board keeps running the previous sketch.' : ''}</small>`;
+}
 function upload(code) {
-  R.err = null; $('#cerr').hidden = true;
+  R.err = null; $('#cerr').hidden = true; outMsg('');
   let prog;
   try { prog = Interp.compile(code); }
   catch (e) {
     R.err = e;
-    $('#cerr').hidden = false;
-    $('#cerr').innerHTML = `編譯錯誤 · 第 ${e.line || '?'} 行：${esc(e.zh)}<small>Compilation error, line ${e.line || '?'}: ${esc(e.en || e.zh)}</small><small>${R.m ? '上傳失敗，板子上還在跑上一支程式。 The upload failed; the board keeps running the previous sketch.' : ''}</small>`;
+    outMsg(''); showCerr(e, !!R.m);
     renderCode(code); return false;
   }
   R.serLines = []; R.serPend = ''; R.serDirty = true;
@@ -770,7 +775,7 @@ let foldKey = '';
 function foldDefaults(code) {
   const k = UNIT + ckey(); if (k === foldKey) return; foldKey = k;
   const ser = /Serial\./.test(code);
-  $('#fSer').open = ser; $('#fWatch').open = !ser || !!(CH && CH.dbg);
+  $('#fWatch').open = !ser || !!(CH && CH.dbg);
 }
 function setRunning(on) { R.running = on; $('#play').textContent = on ? '❚❚ 暫停 Pause' : '▶ 繼續 Play'; }
 $('#play').addEventListener('click', () => { if (!R.m || R.m.done) upload(lessonCode()); setRunning(!R.running || !R.m); });
@@ -786,26 +791,38 @@ document.querySelectorAll('#spdSeg button').forEach(b => b.addEventListener('cli
 }));
 
 /* code view with scrubbable numbers */
-const KW = /\b(void|int|long|float|double|bool|boolean|byte|char|unsigned|const|if|else|for|while|do|return|break|continue|true|false|HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|Servo|String)\b/g;
-const FN = /\b(setup|loop|pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|pulseIn|millis|map|Serial|begin|println|print|attach|write|tone|noTone)\b/g;
+/* token colours follow the Arduino IDE 2 theme: types and Arduino constants teal, function calls orange, control words green */
+const TYPE_W = new Set('void int long float double bool boolean byte char unsigned const Servo String HIGH LOW INPUT OUTPUT INPUT_PULLUP LED_BUILTIN A0 A1 A2 A3 A4 A5'.split(' '));
+const CTRL_W = new Set('if else for while do return break continue switch case'.split(' '));
+function hlWords(t) {
+  let out = '', i = 0; const re = /[A-Za-z_]\w*/g; let m;
+  while ((m = re.exec(t))) {
+    out += esc(t.slice(i, m.index)); i = m.index + m[0].length;
+    const w = m[0], call = /^\s*\(/.test(t.slice(i));
+    const c = CTRL_W.has(w) ? 'ct' : TYPE_W.has(w) ? 'kw' : w === 'true' || w === 'false' ? 'cn' : w === 'Serial' || call ? 'fn' : '';
+    out += c ? `<span class="${c}">${w}</span>` : w;
+  }
+  return out + esc(t.slice(i));
+}
 function hlLine(src, offset) {
-  // split off the comment, then mark strings, numbers, keywords
+  // split off the comment, then mark strings, numbers, words
   let code = src, cm = '';
   const ci = src.indexOf('//');
   if (ci >= 0) { code = src.slice(0, ci); cm = src.slice(ci); }
-  if (/^\s*#/.test(src)) return `<span class="kw">${esc(src)}</span>`;
+  const pp = /^(\s*#\s*\w+)(.*)$/.exec(code);
+  if (pp) return `<span class="pp">${esc(pp[1])}</span><span class="st">${esc(pp[2])}</span>` + (cm ? `<span class="cm">${esc(cm)}</span>` : '');
   const parts = []; let i = 0;
-  const re = /"(?:[^"\\]|\\.)*"|\b\d+(?:\.\d+)?\b/g; let m;
+  const re = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)'|(?<![\w.])\d+(?:\.\d+)?\b/g; let m;
   while ((m = re.exec(code))) {
     parts.push({ t: code.slice(i, m.index) });
-    if (m[0][0] === '"') parts.push({ t: m[0], c: 'st' }); else parts.push({ t: m[0], c: 'nm', pos: offset + m.index });
+    if (m[0][0] === '"' || m[0][0] === "'") parts.push({ t: m[0], c: 'st' }); else parts.push({ t: m[0], c: 'nm', pos: offset + m.index });
     i = m.index + m[0].length;
   }
   parts.push({ t: code.slice(i) });
   let html = parts.map(p => {
     if (p.c === 'st') return `<span class="st">${esc(p.t)}</span>`;
     if (p.c === 'nm') return `<span class="nm" data-pos="${p.pos}" data-len="${p.t.length}">${esc(p.t)}</span>`;
-    return esc(p.t).replace(KW, '<span class="kw">$1</span>').replace(FN, '<span class="fn">$1</span>');
+    return hlWords(p.t);
   }).join('');
   if (cm) html += `<span class="cm">${esc(cm)}</span>`;
   return html;
@@ -848,13 +865,39 @@ $('#codeView').addEventListener('pointerup', endScrub); $('#codeView').addEventL
 $('#editB').addEventListener('click', () => {
   const on = $('#editB').getAttribute('aria-pressed') !== 'true';
   $('#editB').setAttribute('aria-pressed', String(on));
-  $('#codeView').hidden = on; $('#codeEdit').hidden = !on; $('#upB').hidden = !on;
+  $('#codeView').hidden = on; $('#codeEdit').hidden = !on;
   if (on) { $('#codeEdit').value = shownCode; $('#codeEdit').focus(); }
 });
+/* the IDE frame: ✓ Verify compiles only, → Upload compiles and restarts the board; messages go to the Output tab */
+const editing = () => $('#editB').getAttribute('aria-pressed') === 'true';
+function outMsg(t) { $('#outPre').textContent = t; }
+function panelTab(k) {
+  if (k === 'ser' && $('#ptSer').hidden) k = 'out';
+  $('#ptOut').setAttribute('aria-pressed', String(k === 'out')); $('#ptSer').setAttribute('aria-pressed', String(k === 'ser'));
+  $('#ideOut').hidden = k !== 'out'; $('#ideSer').hidden = k !== 'ser'; $('#serAct').hidden = k !== 'ser';
+  if (k === 'ser') { $('#serB').classList.remove('new'); R.serDirty = true; }
+}
+function serMon(open) {
+  $('#ptSer').hidden = !open; $('#serB').setAttribute('aria-pressed', String(open));
+  panelTab(open ? 'ser' : 'out');
+}
+$('#serB').addEventListener('click', () => serMon($('#ptSer').hidden || $('#ideSer').hidden));
+$('#ptOut').addEventListener('click', () => panelTab('out'));
+$('#ptSer').addEventListener('click', e => { if (e.target.closest('#serX')) serMon(false); else panelTab('ser'); });
+$('#verB').addEventListener('click', () => {
+  const code = editing() ? $('#codeEdit').value : shownCode || lessonCode();
+  panelTab('out');
+  try { Interp.compile(code); R.err = null; $('#cerr').hidden = true; outMsg('Done compiling.'); if (!editing()) renderCode(code); }
+  catch (e) { R.err = e; outMsg(''); showCerr(e, false); if (!editing()) renderCode(code); }
+});
 $('#upB').addEventListener('click', () => {
-  const code = $('#codeEdit').value; edits[ckey()] = code;
-  if (upload(code)) { $('#editB').click(); setRunning(true); }
-  else { $('#codeView').hidden = true; }
+  if (editing()) {
+    const code = $('#codeEdit').value; edits[ckey()] = code;
+    if (upload(code)) { $('#editB').click(); setRunning(true); outMsg('Done uploading.'); }
+    else { $('#codeView').hidden = true; }
+    return;
+  }
+  if (upload(lessonCode())) { setRunning(true); outMsg('Done uploading.'); }
 });
 $('#codeEdit').addEventListener('keydown', e => {
   if (e.key === 'Tab') { e.preventDefault(); const t = e.target, a = t.selectionStart; t.value = t.value.slice(0, a) + '  ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = a + 2; }
@@ -1017,6 +1060,7 @@ function renderWatch() {
 function renderLine() {
   const m = R.m; if (!m) { $('#waitln').textContent = R.err ? '' : '—'; return; }
   const ln = m.line;
+  const stl = `Ln ${ln || 1}, Col 1`; if ($('#ideLn').textContent !== stl) $('#ideLn').textContent = stl;
   if (ln !== R.lastLine) {
     const cv = $('#codeView');
     const prev = cv.querySelector('.ln.cur'); if (prev) prev.classList.remove('cur');
@@ -1037,7 +1081,7 @@ function renderLine() {
   if (!R.running) w = '暫停 · ' + w;
   $('#waitln').textContent = w;
   if (m.done && m.error && !R.err) {
-    R.err = m.error; $('#cerr').hidden = false;
+    R.err = m.error; $('#cerr').hidden = false; panelTab('out');
     $('#cerr').innerHTML = `執行錯誤 · 第 ${m.error.line} 行：${esc(m.error.zh)}<small>${esc(m.error.en)}</small>`;
   }
 }
