@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>單索花瓣</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 研究用數位實驗台，安靜、精確
+   IDEA: A3 底板上的互承網，像一張可以拉扯的編織
+   PICTURE: 大幅 3D 網面，接點以誤差著色，落柱可拖曳
+   COLOUR and TYPE: 紙白／墨色底，竹木桿件，誤差綠–黃–紅；Noto Serif TC + Noto Sans TC
+   LAYOUT: 左參數欄、右大圖、下方指標與接頭表 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#121412);--panel:light-dark(#ffffff,#1b1e1b);--ink:light-dark(#1d1f1c,#e9e9e4);--quiet:light-dark(#5d625b,#a3a89f);--rule:light-dark(#dcdcd5,#30352f);--good:#2e8b57;--mid:#d39b1f;--bad:#d0382b;--warn:#2f6fd0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{padding:16px max(3vw,16px) 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--rule)}
+h1{font:900 clamp(24px,3.2vw,36px)/1.08 "Noto Serif TC",serif;margin:0}
+.sub{color:var(--quiet);margin:4px 0 0;font-size:14px}
+.sub a{color:inherit}
+.status{display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--rule);max-width:640px}
+.lamp{width:14px;height:14px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 20%,transparent)}
+.status[data-s=green] .lamp{color:var(--good)}.status[data-s=amber] .lamp{color:var(--mid)}.status[data-s=red] .lamp{color:var(--bad)}
+.status span{font-size:14px}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);align-items:start}
+aside{padding:12px max(1.5vw,14px) 40px;border-right:1px solid var(--rule);max-height:calc(100vh - 80px);overflow:auto;position:sticky;top:0}
+fieldset{border:0;border-bottom:1px solid var(--rule);margin:0;padding:12px 0 14px}
+legend{font-weight:700;font-size:15px;padding:0;margin-bottom:6px}
+.row{display:grid;grid-template-columns:5.4em minmax(0,1fr) 4.4em;gap:8px;align-items:center;margin:5px 0}
+.row label{font-size:13.5px;color:var(--quiet)}
+.row output{font-variant-numeric:tabular-nums;text-align:right;font-size:13.5px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+input[type=range]:disabled{opacity:.45}
+select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;font:inherit;font-size:14px;min-height:36px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lock{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;min-height:32px}
+.lock[aria-pressed=false]{background:transparent;border-style:dashed;color:var(--warn)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin-top:8px;background:var(--panel)}
+.card .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.note{color:var(--quiet);font-size:13px;margin:6px 0 0}
+.stage{padding:0 0 24px}
+.fig{position:relative;height:min(64vh,640px);min-height:360px;background:light-dark(#eceee8,#181b18);border-bottom:1px solid var(--rule);touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.views{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
+.views button{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{position:absolute;right:12px;top:12px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.7;max-width:240px}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--quiet);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:4px 10px;border-radius:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-bottom:1px solid var(--rule)}
+.kpi{padding:12px 16px;border-right:1px solid var(--rule)}
+.kpi small{display:block;color:var(--quiet);font-size:13px}
+.kpi b{font:700 21px/1.2 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tables{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;padding:18px max(2vw,16px)}
+h2{font:600 19px/1.3 "Noto Serif TC",serif;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--rule)}
+th{font-weight:500;color:var(--quiet);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:var(--ink);opacity:.25}
+.export{padding:4px max(2vw,16px) 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.btn:disabled{opacity:.4;cursor:default}
+.notes{padding:4px max(2vw,16px) 28px}
+.notes p{margin:6px 0;max-width:80ch;color:var(--quiet);font-size:14px}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{position:static;max-height:none;border-right:0;order:2}.stage{order:1}.tables{grid-template-columns:1fr}}
+@media(max-width:600px){.fig{height:56vh}.legend{display:none}.kpi b{font-size:18px}}
+
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.tools{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 270px)}
+.tools button{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tools .sep{width:1px;background:var(--rule);margin:0 2px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;transform:translate(12px,-120%)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px}
+.lbl{position:absolute;top:0;left:0;pointer-events:none;font:700 12px/1 "IBM Plex Mono","Noto Sans TC",monospace;color:var(--ink);background:color-mix(in srgb,var(--panel) 82%,transparent);border:1px solid var(--rule);padding:2px 4px;border-radius:2px;transform:translate(-50%,-50%);white-space:nowrap}
+.lbl.on{background:#c8312a;color:#fff;border-color:#c8312a}
+.play{display:flex;gap:8px;align-items:center;margin-top:6px}.play button{font:inherit;font-size:14px;min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);cursor:pointer}
+.cmp td{vertical-align:top}
+</style>
+
+</head>
+<body>
+<script src="nav.js"></script>
+<header>
+  <div>
+    <h1>單索花瓣</h1>
+    <p class="sub">26 片 3D 列印薄殼 · 一條繩依序穿過每一片 · 拉緊後成為一朵單柱花瓣傘 · V3.3</p>
+  </div>
+  <div class="status" id="status" data-s="amber" role="status" aria-live="polite"><i class="lamp"></i><span id="statusText">載入模型…</span></div>
+</header>
+<main>
+<aside>
+  <fieldset>
+    <legend>看什麼</legend>
+    <div class="seg" id="modeSeg" role="group" aria-label="看什麼"><button data-m="whole">組立</button><button data-m="order">穿繩順序</button><button data-m="asm">裝配</button></div>
+    <p class="note" id="modeNote"></p>
+  </fieldset>
+  <fieldset id="orderBox">
+    <legend>穿繩順序</legend>
+    <div class="row"><label for="ord">穿到第幾片</label><input type="range" id="ord" min="0" max="27" step="1" value="27"><output id="ord_o"></output></div>
+    <div class="play"><button id="ordPlay">▶ 播放</button></div>
+    <p class="note">繩從底座側孔進去，走柱心上到柱頭，進入 1 號，再沿兩圈螺旋依 1→26 穿過每一片，每片只經過一次。最後繩尾跨過最後一道縫，結打在 13 號的錨孔裡。</p>
+  </fieldset>
+  <fieldset id="asmBox">
+    <legend>裝配</legend>
+    <div class="row"><label for="asmT">進度</label><input type="range" id="asmT" min="0" max="1000" step="1" value="0"><output id="asmT_o"></output></div>
+    <div class="play"><button id="asmPlay">▶ 播放</button></div>
+    <div class="seg" id="ampSeg" role="group" aria-label="位移放大" style="margin-top:10px"><button data-a="1">實際尺寸</button><button data-a="4">位移放大 4 倍</button></div>
+    <p class="note">這就是模擬檢查過、全程不碰撞的那條路徑。實際位移只有幾公釐，放大 4 倍比較看得出來；驗證的是實際尺寸。</p>
+  </fieldset>
+  <fieldset>
+    <legend>顯示</legend>
+    <label class="chk"><input type="checkbox" id="showCord" checked> 繩</label>
+    <label class="chk"><input type="checkbox" id="showStem" checked> 柱與底盤</label>
+    <label class="chk"><input type="checkbox" id="showNum"> 片號</label>
+    <label class="chk"><input type="checkbox" id="showKey"> 定位榫的位置</label>
+  </fieldset>
+</aside>
+<section class="stage">
+  <div class="fig" id="fig">
+    <div class="views" role="toolbar" aria-label="檢視">
+      <button data-v="persp" aria-pressed="true">透視</button><button data-v="front">立面</button><button data-v="top">平面</button><button data-v="under">仰視</button>
+    </div>
+    <div class="legend" id="legend"><span class="sw" style="background:#cdb98f"></span>第一圈 12 片<br><span class="sw" style="background:#ece6d8"></span>第二圈 14 片<br><span class="sw" style="background:#c8312a"></span>唯一的一條繩</div>
+    <div class="hint" id="hint">紅線＝繩，藏在肋裡、透視畫出 · 拖曳旋轉</div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tables">
+    <div>
+      <h2>每道縫靠什麼固定</h2>
+      <table><thead><tr><th>縫</th><th>繩</th><th>其他</th></tr></thead><tbody>
+        <tr><td>同圈相鄰的縫（24 道）</td><td>繩跨過，把兩片壓緊</td><td>2 顆錐形定位榫</td></tr>
+        <tr><td>12 → 13（第一圈接第二圈）</td><td>繩跨過</td><td>13 號下緣插在 1 號上緣的溝槽</td></tr>
+        <tr><td>26 → 13（外緣收尾）</td><td>繩尾跨過，錨在 13 號</td><td>兩片下緣各插在第一圈的溝槽</td></tr>
+        <tr><td>12 → 1（第一圈閉合）</td><td><b>沒有繩跨過</b></td><td>2 顆錐形榫、柱頭承座、上方的 13 號。只能<b>定位</b>，不算<b>鎖定</b></td></tr>
+      </tbody></table>
+      <h2 style="margin-top:22px">同一把傘，三種做法</h2>
+      <table class="cmp"><thead><tr><th>做法</th><th>在哪裡</th><th>構件怎麼固定</th></tr></thead><tbody>
+        <tr><td>竹籤</td><td><a href="mesh.html">互承亭</a>的單柱傘</td><td>桿件一端搭在別人身上、一端托住別人</td></tr>
+        <tr><td>互鎖塊</td><td><a href="umbrella.html">互鎖傘</a></td><td>斜面互相夾住，傘緣一圈受拉的邊箍箍住</td></tr>
+        <tr><td>單索薄殼</td><td>這一頁</td><td>一條預先拉緊的繩穿過每一片，榫與溝槽負責定位</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h2>檢查（全部是數位檢查）</h2>
+      <table><thead><tr><th>項目</th><th>結果</th></tr></thead><tbody>
+        <tr><td>31 個列印件（26 片、柱身、4 個公差試片）</td><td>全部封閉、單一實體</td></tr>
+        <tr><td>任兩件之間的重疊</td><td>0</td></tr>
+        <tr><td>繩道</td><td>全程暢通，最小彎曲半徑約 10 mm</td></tr>
+        <tr><td>榫孔孔壁（50 處）</td><td>最薄約 0.9 mm</td></tr>
+        <tr><td>第一圈裝配路徑（每 0.1 mm 一步）</td><td>121 個位置不碰撞</td></tr>
+        <tr><td>第二圈裝配路徑（每 0.1 mm 一步）</td><td>141 個位置不碰撞</td></tr>
+        <tr><td>第二圈各片不同步</td><td>±0.2 mm 內幾乎都過；±0.3 mm 只過 20/36</td></tr>
+        <tr><td>列印尺寸容許</td><td>每面 0 到 +0.10 mm 都裝得進</td></tr>
+        <tr><td>繩的摩擦（理想模型，總轉角約 15 rad）</td><td>摩擦係數 0.1 時，繩尾只剩約 22% 的拉力</td></tr>
+        <tr><td>實物列印</td><td>尚未</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b>想法</b>：互鎖傘的塊只能受壓，要靠傘緣一圈受拉的邊箍才鎖得住。這裡把邊箍換掉：一條繩依序穿過每一片，拉緊之後，繩本身就是那個受拉的構件，片與片之間被壓緊。構件之間沒有鉸鏈、不黏、不鎖螺絲，放鬆繩子就拆回一串。</p>
+    <p><b>哈密頓路徑</b>：出發點是一個 26 片串在一條繩上的哈密頓環拼圖。這裡的 26 片沿兩圈螺旋排成一串（第一圈 12 片、第二圈 14 片），繩依 1→26 每片恰好經過一次，是 26 個節點的<b>哈密頓路徑</b>，不是環：繩尾回到 13 號是為了把外緣收成一圈，屬於結構上的錨定，沒有回到起點 1 號。</p>
+    <p><b>一個構造上的限制</b>：一圈 N 片要整圈壓緊，繩得跨過 N 道縫；但一條路徑只能跨 N−1 道。所以第一圈的 12→1 這道縫沒有繩，只能靠定位榫、柱頭承座和上方的 13 號；外緣則用繩尾跨回 13 號補上最後一道。</p>
+    <p><b>組裝</b>：不是一拉就自己成形。繩先鬆鬆穿好；第一圈 12 片在柱頭上方整圈套齊、一邊收繩一邊同時壓進承座；第二圈 14 片各自沿傘面往下滑進第一圈的溝槽；最後在底座拉緊，繩卡進底盤邊的 V 形夾繩槽。逐片插入裝不進去，因為最後一片兩側都有榫。</p>
+    <p><b>尺寸</b>：殼厚 1.6 mm，穿繩的肋、對接面的邊框與溝槽局部加厚；孔徑由柱頭往傘緣漸大。每片已轉成對接面貼床的列印姿勢，最大件 99.6 mm。建議用 Ø1.0–1.2 mm 的 PE 編織線。</p>
+    <p><b>相關研究</b>：MIT 在 2025 年發表的 <a href="https://dspace.mit.edu/handle/1721.1/164533">One String to Pull Them All</a>，用一條繩把以鉸鏈相連的平面片拉成曲面，演算法讓繩只穿過少數片，並把摩擦壓到最低。這裡的片完全獨立、沒有鉸鏈，繩穿過每一片；代價是不能自己展開，需要手把整圈攏好。</p>
+    <p><b>尚未驗證與限制</b>：還沒有實際列印。裝配路徑只證明存在一條不碰撞的理想路徑（同一圈的片同步移動），手操作時各片不會同步。繩的摩擦、伸長，殼片受力、強度、層紋都沒有計算。列印順序建議：先印公差試片，再印第一圈 12 片和柱身，第一圈能整圈入座、拉緊後不散，才印第二圈。</p>
+  </div>
+</section>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id);
+const C1 = 0xcdb98f, C2 = 0xece6d8, CC = 0xc8312a, CS = 0xb9b6ad;
+let M = 'whole', amp = 4, D = null, ord = 27, asmT = 0, playing = null;
+try { const s = JSON.parse(localStorage.getItem('rf-cord') || 'null'); if (s) { M = s.M || M; amp = s.amp || amp; } } catch (e) {}
+const save = () => { try { localStorage.setItem('rf-cord', JSON.stringify({ M, amp })); } catch (e) {} };
+
+// ---------- 3D ----------
+const fig = $('fig');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); fig.prepend(renderer.domElement);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8370, 1.25));
+const sun = new THREE.DirectionalLight(0xffffff, 2.1); sun.position.set(-160, 420, 120); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, near: 10, far: 1200 }); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.6;
+const table = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ color: 0xe6e6df, roughness: 1 })); table.rotation.x = -Math.PI / 2; table.position.y = -0.05; table.receiveShadow = true; scene.add(table);
+const group = new THREE.Group(); scene.add(group);
+const labels = [], lblBox = document.createElement('div'); fig.appendChild(lblBox);
+function setView(v) {
+  document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  if (v === 'persp') camera.position.set(260, 300, 330);
+  if (v === 'front') camera.position.set(0, 130, 520);
+  if (v === 'top') camera.position.set(0, 560, 0.01);
+  if (v === 'under') camera.position.set(200, 40, 210);
+  controls.target.set(0, v === 'under' ? 170 : 125, 0); controls.update();
+}
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }).observe(fig);
+setView('persp');
+
+// ---------- 模型 ----------
+const tiles = [], mats = [];
+let stem = null, cordFull = null, cordDone = null, keyDots = null;
+function mesh(buf, p, color) {
+  const q = new Uint16Array(buf, p.vo, p.nv * 3), V = new Float32Array(p.nv * 3);
+  for (let i = 0; i < p.nv * 3; i++) V[i] = p.lo[i % 3] + q[i] * p.sc[i % 3];
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(V, 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, p.io, p.nt * 3), 1));
+  const ng = g.toNonIndexed(); g.dispose(); ng.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: .8, transparent: true, opacity: 1 });
+  const m = new THREE.Mesh(ng, mat); m.castShadow = m.receiveShadow = true; group.add(m); return m;
+}
+function tube(pts, r, color) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal');
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, pts.length * 2), r, 8, false), new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: .9 }));
+  m.renderOrder = 10; group.add(m); return m;   // 繩藏在肋裡面，透視畫出來
+}
+function cordUpTo(s) {   // 繩從頭畫到弧長 s
+  const P = D.cord, S = D.cordS; let k = 1; while (k < S.length && S[k] <= s) k++;
+  const pts = P.slice(0, Math.max(2, k));
+  if (cordDone) { group.remove(cordDone); cordDone.geometry.dispose(); }
+  cordDone = tube(pts, 0.8, CC);
+}
+Promise.all([fetch('img/cord_v33.json').then(r => r.json()), fetch('img/cord_v33.bin').then(r => r.arrayBuffer())]).then(([d, buf]) => {
+  D = d;
+  D.parts.forEach(p => {
+    if (p.name === 'STEM') { stem = mesh(buf, p, CS); return; }
+    const k = +p.name.slice(1) - 1, t = D.tiles[k], m = mesh(buf, p, t.turn === 1 ? C1 : C2);
+    m.userData = { k, base: m.position.clone() }; tiles[k] = m;
+    const el = document.createElement('span'); el.className = 'lbl'; el.textContent = t.n; lblBox.appendChild(el); labels[k] = el;
+  });
+  cordFull = tube(D.cord, 0.8, CC);
+  const kg = new THREE.SphereGeometry(1.6, 10, 8), km = new THREE.MeshStandardMaterial({ color: 0x2f6fd0 });
+  keyDots = new THREE.InstancedMesh(kg, km, D.keys.length); D.keys.forEach((q, i) => keyDots.setMatrixAt(i, new THREE.Matrix4().makeTranslation(...q.p))); group.add(keyDots);
+  kpis(); apply(); $('status').dataset.s = 'green';
+}).catch(e => { $('status').dataset.s = 'red'; $('statusText').textContent = '模型載入失敗。'; console.error(e); });
+
+function kpis() {
+  const b = new THREE.Box3().setFromObject(group);
+  const L = D.cordS[D.cordS.length - 1];
+  const K = [['片數', '26（12＋14）'], ['繩長', `${Math.round(L)} mm`], ['定位榫', `${D.keys.length} 顆`], ['外尺寸（mm）', `${Math.round(b.max.x - b.min.x)}×${Math.round(b.max.z - b.min.z)}×${Math.round(b.max.y)}`], ['最大列印件', '99.6 mm'], ['實物列印', '尚未']];
+  $('kpis').innerHTML = K.map(([a, v]) => `<div class="kpi"><small>${a}</small><b>${v}</b></div>`).join('');
+}
+
+// ---------- 三種看法 ----------
+const NOTES = {
+  whole: '拉緊後的樣子。紅線是唯一的一條繩：由底座側孔進去、走柱心、上到柱頭，再穿過全部 26 片。打開「片號」看順序，打開「定位榫的位置」看藍點。',
+  order: '用滑桿或播放，看繩依 1→26 一片一片穿過去。已穿的片上色，還沒穿的變淡。',
+  asm: '先把第一圈 12 片整圈張開懸在柱頭上方，收攏後一起下降入座；再把第二圈 14 片沿各自的傘面方向滑進溝槽；最後拉緊繩。'
+};
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+function apply() {
+  if (!D) return;
+  document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === M));
+  document.querySelectorAll('#ampSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === amp));
+  $('modeNote').textContent = NOTES[M];
+  $('orderBox').style.display = M === 'order' ? '' : 'none'; $('asmBox').style.display = M === 'asm' ? '' : 'none';
+  stem.visible = $('showStem').checked; keyDots.visible = $('showKey').checked && M !== 'asm';
+  let status = '';
+  tiles.forEach(m => { m.position.set(0, 0, 0); m.visible = true; m.material.opacity = 1; m.material.depthWrite = true; m.material.emissive.setHex(0); });
+  if (cordDone) { group.remove(cordDone); cordDone.geometry.dispose(); cordDone = null; }
+  cordFull.visible = $('showCord').checked;
+  if (M === 'order') {
+    cordFull.visible = false;
+    tiles.forEach((m, k) => { if (k >= ord) { m.material.opacity = 0.18; m.material.depthWrite = false; } if (k === ord - 1) m.material.emissive.setHex(0x3a0d0a); });
+    const last = D.cordS[D.cordS.length - 1];
+    const s = ord === 0 ? D.tileSpan[0][0] : ord >= 27 ? last : Math.min(last, 0.5 * (D.tileSpan[ord - 1][0] + D.tileSpan[ord - 1][1]) + 6);
+    if ($('showCord').checked) cordUpTo(s);
+    $('ord_o').textContent = ord === 0 ? '柱心' : ord >= 27 ? '錨在 13' : `${ord} 號`;
+    status = ord === 0 ? '繩由底座進去，走柱心上到柱頭' : ord >= 27 ? '繩尾跨過最後一道縫，結打在 13 號的錨孔' : `第 ${ord} 片（第${ord <= 12 ? '一' : '二'}圈）`;
+  } else if (M === 'asm') {
+    const t = asmT / 1000;
+    const a1 = ease(t / 0.22), l1 = ease((t - 0.24) / 0.2), a2 = ease((t - 0.5) / 0.36);
+    tiles.forEach((m, k) => {
+      const tt = D.tiles[k], v = tt.move;
+      if (tt.turn === 1) { const dr = D.open1 * (1 - a1) * amp, dz = D.lift1 * (1 - l1) * amp; m.position.set(v[0] * dr, dz, v[2] * dr); }
+      else { const s = D.out2 * (1 - a2) * amp; m.position.set(v[0] * s, v[1] * s, v[2] * s); m.visible = t >= 0.46; m.material.opacity = Math.min(1, (t - 0.46) / 0.04); m.material.depthWrite = m.material.opacity > 0.99; }
+    });
+    cordFull.visible = $('showCord').checked && t >= 0.9;
+    status = t < 0.22 ? '第一圈：張開懸在柱頭上方，收攏' : t < 0.46 ? '第一圈：整圈一起下降，壓進柱頭承座' : t < 0.88 ? '第二圈：各片沿傘面往下滑進溝槽' : t < 0.99 ? '拉緊繩，卡進底盤的夾繩槽' : '完成';
+    $('asmT_o').textContent = Math.round(t * 100) + '%';
+  } else status = '拉緊後的樣子 · 26 片 · 一條繩';
+  $('statusText').textContent = status;
+  const showL = $('showNum').checked || M === 'order';
+  labels.forEach((el, k) => { el.style.display = showL && !(M === 'order' && k >= ord && k !== ord - 1 && !$('showNum').checked) ? '' : 'none'; el.classList.toggle('on', M === 'order' && k === ord - 1); });
+  save();
+}
+const v3 = new THREE.Vector3();
+function placeLabels() {
+  if (!D) return; const w = fig.clientWidth, h = fig.clientHeight;
+  labels.forEach((el, k) => { if (el.style.display === 'none') return; v3.set(...D.tiles[k].label).add(tiles[k].position).project(camera);
+    el.style.left = ((v3.x + 1) / 2 * w) + 'px'; el.style.top = ((1 - v3.y) / 2 * h) + 'px'; });
+}
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); placeLabels(); });
+
+$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stop(); M = b.dataset.m; if (M === 'order') ord = 27; if (M === 'asm') asmT = 0; $('ord').value = ord; $('asmT').value = asmT; apply(); });
+$('ampSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; amp = +b.dataset.a; apply(); });
+['showCord', 'showStem', 'showNum', 'showKey'].forEach(id => $(id).addEventListener('change', apply));
+$('ord').addEventListener('input', e => { stop(); ord = +e.target.value; apply(); });
+$('asmT').addEventListener('input', e => { stop(); asmT = +e.target.value; apply(); });
+function stop() { if (playing) { clearInterval(playing); playing = null; } $('ordPlay').textContent = '▶ 播放'; $('asmPlay').textContent = '▶ 播放'; }
+$('ordPlay').addEventListener('click', () => { if (playing) return stop(); if (ord >= 27) ord = 0; $('ordPlay').textContent = '❚❚ 暫停';
+  playing = setInterval(() => { ord++; $('ord').value = ord; apply(); if (ord >= 27) stop(); }, 450); });
+$('asmPlay').addEventListener('click', () => { if (playing) return stop(); if (asmT >= 1000) asmT = 0; $('asmPlay').textContent = '❚❚ 暫停';
+  playing = setInterval(() => { asmT = Math.min(1000, asmT + 6); $('asmT').value = asmT; apply(); if (asmT >= 1000) stop(); }, 33); });
+if (/(^|[#&])asm(&|$)/.test(location.hash)) M = 'asm'; else if (/(^|[#&])order(&|$)/.test(location.hash)) M = 'order';
+</script>
+</body>
+</html>

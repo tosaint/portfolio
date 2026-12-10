@@ -1,6 +1,6 @@
 // 共用：頂部選單、下載（Claude 內與一般網站通用）、下載區顯示開關
 (function () {
-  var items = [['../../', '← tosaint'], ['index.html', '總覽'], ['arch.html', '虹橋拱'], ['grid.html', '互承網格'], ['mesh.html', '互承亭'], ['panel.html', '互鎖面板'], ['shell.html', '互鎖拱殼'], ['umbrella.html', '互鎖傘'], ['fold.html', '摺紙皮層']];
+  var items = [['../../', '← tosaint'], ['index.html', '總覽'], ['arch.html', '虹橋拱'], ['grid.html', '互承網格'], ['mesh.html', '互承亭'], ['panel.html', '互鎖面板'], ['shell.html', '互鎖拱殼'], ['umbrella.html', '互鎖傘'], ['cord.html', '單索花瓣'], ['fold.html', '摺紙皮層']];
   var here = location.pathname.split('/').pop() || 'index.html'; if (here.indexOf('.html') < 0) here = 'index.html';
   var dev = /(^|[#&])make(&|$)/.test(location.hash);   // 網址加 #make 才顯示下載（給作者自己用；一般訪客看不到下載）
   var css = document.createElement('style');
