@@ -338,6 +338,7 @@ function renderEntry() {
   entryEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.entry === ENTRY)));
   document.getElementById('units').hidden = ENTRY !== 'unit';
   document.getElementById('weeks').hidden = ENTRY !== 'unit';
+  document.getElementById('ulist').hidden = ENTRY !== 'unit';
   document.getElementById('byPart').hidden = ENTRY !== 'part';
   if (ENTRY === 'part') { drawStrip(); if (SEL) syncSel(); renderPath(); } else if (document.getElementById('weeks').innerHTML) renderWeeks();
 }
@@ -370,22 +371,53 @@ stripEl.addEventListener('click', e => {
 pathEl.addEventListener('click', e => {
   const p = e.target.closest('[data-part]'); if (p) { openPart(p.dataset.part); return; }
   const a = e.target.closest('[data-golesson]');
-  if (a) { e.preventDefault(); goLesson(a); if (matchMedia('(max-width: 860px)').matches) document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' }); }   // on a phone the lab is below the panel
+  if (a) { e.preventDefault(); goLesson(a); setChoose(false); }      // a lesson is chosen: fold the chooser back into one line
 });
-entryEl.addEventListener('click', e => { const b = e.target.closest('[data-entry]'); if (!b) return; ENTRY = b.dataset.entry; try { localStorage.setItem('lab-entry', ENTRY); } catch (err) {} renderEntry(); });
+entryEl.addEventListener('click', e => { const b = e.target.closest('[data-entry]'); if (!b) return; ENTRY = b.dataset.entry; try { localStorage.setItem('lab-entry', ENTRY); } catch (err) {} renderEntry(); renderCrumb(); });
 /* 照單元：這四週上什麼 */
 const weeksEl = document.getElementById('weeks');
 function renderWeeks() {
   const w = Lab.where(), chip = id => { const u = 'U' + id[0], l = lessonOf(u, id); return l ? lessonLink({ u, id, t: l.t }, 0, 'chip' + (w.u === u && w.id === id ? ' on' : '')) : ''; };
-  weeksEl.innerHTML = `<details${weeksEl.dataset.open === '0' ? '' : ' open'}><summary>這四週上什麼<small>The four weeks</small></summary>` + WEEKS.map(k =>
+  weeksEl.innerHTML = `<details${weeksEl.dataset.open === '1' ? ' open' : ''}><summary>這四週上什麼<small>The four weeks</small></summary>` + WEEKS.map(k =>
     `<div class="prow"><span>第 ${k.w} 週　${esc(k.t)}<small>${esc(k.te)}</small></span><p>${k.core.map(chip).join('')}<i>延伸 Extra</i>${k.ext.map(chip).join('')}</p></div>`).join('') +
     `<div class="prow"><span>之後<small>Afterwards</small></span><p><i>延伸 Extra</i>第 6、7、8 單元：TT 馬達、光敏電阻與可變電阻、循線感測器與兩顆馬達。課後自己練習。<small>Units 6 to 8, the TT motor, the light and knob sensors, and the line sensor with two motors, for practice after class.</small></p></div></details>`;
 }
-weeksEl.addEventListener('click', e => { const a = e.target.closest('[data-golesson]'); if (a) { e.preventDefault(); goLesson(a); if (matchMedia('(max-width: 860px)').matches) document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+weeksEl.addEventListener('click', e => { const a = e.target.closest('[data-golesson]'); if (a) { e.preventDefault(); goLesson(a); setChoose(false); } });
 weeksEl.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') weeksEl.dataset.open = e.target.open ? '1' : '0'; }, true);
+/* ---------- 選課收成一行：目前在哪一課、換課、上一課／下一課 ---------- */
+const chooserEl = document.getElementById('chooser'), ulistEl = document.getElementById('ulist');
+let CHOOSE = true;          // a link straight to a lesson opens with the chooser folded (set in labReady)
+function lessonSeq() {
+  const w = Lab.where();
+  if (ENTRY === 'part' && SEL) return partLayers(SEL).flat();
+  return ((w.u === 'U6' ? U6_BASE : UNIT_LESSONS[w.u]) || []).map(l => ({ u: w.u, id: l.id, t: l.t }));
+}
+function seqIndex(seq) { const w = Lab.where(); let i = seq.findIndex(l => l.u === w.u && l.id === w.id && (!l.drv || l.drv === Lab.driver())); if (i < 0) i = seq.findIndex(l => l.u === w.u && l.id === w.id); return i; }
+function goTo(l) { const a = document.createElement('a'); a.dataset.golesson = l.u + '-' + l.id; if (l.drv) a.dataset.drv = l.drv; goLesson(a); }
+function renderUlist() {
+  const w = Lab.where(), un = UNITS.find(u => u.id === w.u), ls = (w.u === 'U6' ? U6_BASE : UNIT_LESSONS[w.u]) || [];
+  ulistEl.innerHTML = `<div class="phd"><b><i>${w.u}</i>${esc(un ? un.t : '')}<small>${esc(un ? un.te : '')}</small></b></div><div class="prow"><span>這個單元的課<small>Lessons</small></span><p>${ls.map((l, i) => lessonLink({ u: w.u, id: l.id, t: l.t }, i, 'chip' + (l.id === w.id ? ' on' : ''))).join('')}</p></div>`;
+}
+function renderCrumb() {
+  const w = Lab.where(), seq = lessonSeq(), i = seqIndex(seq), un = UNITS.find(u => u.id === w.u);
+  const les = w.id && lessonOf(w.u, w.id);
+  document.getElementById('crumbA').textContent = ENTRY === 'part' && SEL ? `${PATH.indexOf(SEL) + 1}　${CAT_BY[SEL].t}` : `${w.u}　${un ? un.t : ''}`;
+  document.getElementById('crumbB').textContent = w.ch ? `延伸挑戰　${w.ch}` : les ? `${w.id}　${les.t}` : '';
+  document.getElementById('crumbI').textContent = CHOOSE ? '收起選單 ▴' : '換一課 ▾';
+  document.getElementById('crumbT').setAttribute('aria-expanded', String(CHOOSE));
+  document.getElementById('crumbP').disabled = i <= 0; document.getElementById('crumbN').disabled = i < 0 || i >= seq.length - 1;
+  chooserEl.hidden = !CHOOSE;
+  if (CHOOSE && ENTRY === 'unit') renderUlist();
+}
+function setChoose(on) { CHOOSE = on; renderCrumb(); if (on) { stripDrawn = false; drawStrip(); } }
+document.getElementById('crumbT').addEventListener('click', () => setChoose(!CHOOSE));
+document.getElementById('crumbP').addEventListener('click', () => { const seq = lessonSeq(), i = seqIndex(seq); if (i > 0) goTo(seq[i - 1]); });
+document.getElementById('crumbN').addEventListener('click', () => { const seq = lessonSeq(), i = seqIndex(seq); if (i >= 0 && i < seq.length - 1) goTo(seq[i + 1]); });
+ulistEl.addEventListener('click', e => { const a = e.target.closest('[data-golesson]'); if (a) { e.preventDefault(); goLesson(a); setChoose(false); } });
 function labReady() {
-  renderStrip(); renderEntry(); renderWeeks();
-  Lab.onGo = () => { if (ENTRY !== 'part') { renderWeeks(); return; } syncSel(); renderPath(); };
+  CHOOSE = !Lab.deep;
+  renderStrip(); renderEntry(); renderWeeks(); renderCrumb();
+  Lab.onGo = () => { if (ENTRY !== 'part') renderWeeks(); else { syncSel(); renderPath(); } renderCrumb(); };
 }
 if (window.Lab && Lab.ready) labReady(); else window.addEventListener('lab-ready', labReady, { once: true });
 
