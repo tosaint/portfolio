@@ -122,7 +122,7 @@ const PATH_L1 = {
   uno: [['U1', '1-0'], ['U1', '1-1'], ['U1', '1-2'], ['U1', '1-3']],
   bb: [['U2', '2-0']], wire: [['U2', '2-0']], res: [['U2', '2-0']],
   led: [['U2', '2-0'], ['U2', '2-1'], ['U2', '2-2'], ['U2', '2-3']],
-  buzzer: [['U2', '2-5']],
+  buzzer: [['U2', '2-4']],
   btn: [['U3', '3-1']],
   pot: [['U7', '7-3']],
   ldr: [['U7', '7-1']],
@@ -132,12 +132,12 @@ const PATH_L1 = {
   bat: [['U6', '6-0']], drv: [['U6', '6-0'], ['U6', '6-1', 'l298n']], l293: [['U6', '6-1', 'l293d']],
 };
 const PATH_L2 = [      // [輸入, 輸出, 單元, 課]
-  ['btn', 'buzzer', 'U3', '3-2'], ['btn', 'servo', 'U4', '4-2'], ['btn', 'servo', 'U4', '4-3'],
+  ['btn', 'buzzer', 'U3', '3-2'], ['btn', 'led', 'U3', '3-3'], ['btn', 'servo', 'U4', '4-2'], ['btn', 'servo', 'U4', '4-3'],
   ['pot', 'led', 'U7', '7-5'], ['pot', 'servo', 'U7', '7-4'], ['ldr', 'led', 'U7', '7-2'],
   ['hc', 'buzzer', 'U5', '5-1'], ['hc', 'led', 'U5', '5-2'], ['hc', 'mot', 'U6', '6-3'],
 ];
 const PATH_L3 = [      // [用到的零件, 單元, 課]
-  [['led', 'buzzer'], 'U2', '2-4'], [['btn', 'servo', 'led', 'buzzer'], 'U4', '4-4'],
+  [['led', 'buzzer'], 'U2', '2-5'], [['btn', 'servo', 'led', 'buzzer'], 'U4', '4-4'],
   [['hc', 'buzzer', 'led'], 'U5', '5-3'], [['hc', 'servo', 'led', 'buzzer'], 'U5', '5-4'],
   [['mot', 'led', 'buzzer'], 'U6', '6-2'], [['hc', 'mot', 'led', 'buzzer'], 'U6', '6-4'],
 ];
@@ -159,7 +159,7 @@ function partOfLesson(u, id) {
   for (let k = 0; k < 3; k++) for (const pid of PATH) if (partLayers(pid)[k].some(l => l.u === u && l.id === id)) return pid;
   return null;
 }
-function lessonLink(l, i, cls) { return `<a class="${cls}" href="#${l.u}-${l.id}" data-golesson="${l.u}-${l.id}"${l.drv ? ` data-drv="${l.drv}"` : ''}><b>${l.id}</b>${esc(l.t)}${l.note ? `<em>${esc(l.note)}</em>` : ''}</a>`; }
+function lessonLink(l, i, cls) { const wk = weekOf(l.id); return `<a class="${cls}" href="#${l.u}-${l.id}" data-golesson="${l.u}-${l.id}"${l.drv ? ` data-drv="${l.drv}"` : ''} title="${weekTag(l.id)[0]}"><b>${l.id}</b>${esc(l.t)}${l.note ? `<em>${esc(l.note)}</em>` : ''}${wk.core ? '' : '<em class="x">延伸</em>'}</a>`; }
 function goLesson(a) {
   const drv = a.dataset.drv;
   try { history.replaceState(null, '', '#' + a.dataset.golesson); } catch (err) { location.hash = a.dataset.golesson; }
@@ -333,11 +333,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && PP) closeP
 const stripEl = document.getElementById('pstrip'), pathEl = document.getElementById('ppath'), entryEl = document.getElementById('entrySeg');
 let ENTRY = 'part', SEL = null;
 try { if (localStorage.getItem('lab-entry') === 'unit') ENTRY = 'unit'; } catch (e) {}
+function syncSel() { const w = Lab.where(); if (w.id && !partLayers(SEL || PATH[0]).flat().some(l => l.u === w.u && l.id === w.id)) SEL = partOfLesson(w.u, w.id) || SEL; }
 function renderEntry() {
   entryEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.entry === ENTRY)));
   document.getElementById('units').hidden = ENTRY !== 'unit';
+  document.getElementById('weeks').hidden = ENTRY !== 'unit';
   document.getElementById('byPart').hidden = ENTRY !== 'part';
-  if (ENTRY === 'part') { drawStrip(); renderPath(); }
+  if (ENTRY === 'part') { drawStrip(); if (SEL) syncSel(); renderPath(); } else if (document.getElementById('weeks').innerHTML) renderWeeks();
 }
 function renderStrip() {
   stripEl.innerHTML = PATH.map((id, i) => { const c = CAT_BY[id]; return `<li><button type="button" data-sel="${id}" aria-pressed="false"><canvas aria-hidden="true"></canvas><i>${i + 1}</i><b>${esc(c.t.replace(/^(SG90 |有源|TT 減速|循線)/, '').replace('感測器', ''))}</b></button></li>`; }).join('');
@@ -371,9 +373,19 @@ pathEl.addEventListener('click', e => {
   if (a) { e.preventDefault(); goLesson(a); if (matchMedia('(max-width: 860px)').matches) document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' }); }   // on a phone the lab is below the panel
 });
 entryEl.addEventListener('click', e => { const b = e.target.closest('[data-entry]'); if (!b) return; ENTRY = b.dataset.entry; try { localStorage.setItem('lab-entry', ENTRY); } catch (err) {} renderEntry(); });
+/* 照單元：這四週上什麼 */
+const weeksEl = document.getElementById('weeks');
+function renderWeeks() {
+  const w = Lab.where(), chip = id => { const u = 'U' + id[0], l = lessonOf(u, id); return l ? lessonLink({ u, id, t: l.t }, 0, 'chip' + (w.u === u && w.id === id ? ' on' : '')) : ''; };
+  weeksEl.innerHTML = `<details${weeksEl.dataset.open === '0' ? '' : ' open'}><summary>這四週上什麼<small>The four weeks</small></summary>` + WEEKS.map(k =>
+    `<div class="prow"><span>第 ${k.w} 週　${esc(k.t)}<small>${esc(k.te)}</small></span><p>${k.core.map(chip).join('')}<i>延伸 Extra</i>${k.ext.map(chip).join('')}</p></div>`).join('') +
+    `<div class="prow"><span>之後<small>Afterwards</small></span><p><i>延伸 Extra</i>第 6、7 單元：TT 馬達、光敏電阻與可變電阻。課後自己練習。<small>Units 6 and 7, the TT motor and the light and knob sensors, for practice after class.</small></p></div></details>`;
+}
+weeksEl.addEventListener('click', e => { const a = e.target.closest('[data-golesson]'); if (a) { e.preventDefault(); goLesson(a); if (matchMedia('(max-width: 860px)').matches) document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+weeksEl.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') weeksEl.dataset.open = e.target.open ? '1' : '0'; }, true);
 function labReady() {
-  renderStrip(); renderEntry();
-  Lab.onGo = () => { if (ENTRY !== 'part') return; const w = Lab.where(); if (w.id) { const lay = partLayers(SEL || PATH[0]).flat(); if (!lay.some(l => l.u === w.u && l.id === w.id)) SEL = partOfLesson(w.u, w.id) || SEL; } renderPath(); };
+  renderStrip(); renderEntry(); renderWeeks();
+  Lab.onGo = () => { if (ENTRY !== 'part') { renderWeeks(); return; } syncSel(); renderPath(); };
 }
 if (window.Lab && Lab.ready) labReady(); else window.addEventListener('lab-ready', labReady, { once: true });
 

@@ -181,8 +181,9 @@ function buildTabs() {
   ltabs.innerHTML = ''; ltabs.style.gridTemplateColumns = `repeat(${LESSONS.length}, minmax(0, 1fr))`;
   LESSONS.forEach((ls, i) => {
     const b = document.createElement('button'); b.type = 'button';
-    b.innerHTML = `<b>${ls.id}</b><span>${esc(ls.t)}</span>`;
-    b.title = `${ls.id} ${ls.t} · ${ls.te}`;
+    const wk = weekOf(ls.id);
+    b.innerHTML = `<b>${ls.id}${wk.core ? '' : '<i>延伸</i>'}</b><span>${esc(ls.t)}</span>`;
+    b.title = `${ls.id} ${ls.t} · ${ls.te} · ${weekTag(ls.id)[0]}`;
     b.addEventListener('click', () => go(i, mode === 'run' ? LESSONS[i].steps.length - 1 : 0, true));
     ltabs.appendChild(b);
   });
@@ -228,7 +229,7 @@ function stepCardHtml(l, i) {
 let listKey = '';
 function renderBuild() {
   const ls = LESSONS[L], st = ls.steps[SI], N = ls.steps.length, tier = tierOf(L);
-  $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(TIER_NAME[tier][0])}</b>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
+  $('#goal').innerHTML = `<b>${esc(ls.id)} ${esc(TIER_NAME[tier][0])}</b><i class="wk${weekOf(ls.id).core ? ' core' : ''}" title="${weekTag(ls.id)[1]}">${weekTag(ls.id)[0]}</i>${esc(ls.goal)}<span>${esc(ls.goale)}</span>`;
   $('#brief').hidden = !BR;
   renderIpo(); renderDrvPick();
   $('#vids').innerHTML = vidCards(ls.video);
@@ -1381,13 +1382,13 @@ function frame(now) {
 }
 
 /* ---------- units, sections ---------- */
-const PIN_LABELS = { U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕', 8: '蜂鳴' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
+const PIN_LABELS = { U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕', 8: '蜂鳴', 7: 'LED' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
 let cIdx = 0, cImp = false;
 const SECT = {
   U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
     p2: ['只需要 UNO R4 WiFi 和一條 USB-C 傳輸線。', 'Only the UNO R4 WiFi and a USB-C cable.'] },
   U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['2-0 先不寫程式：點孔看麵包板哪些地方相通、認識 LED 的正負和電阻，再把常見錯誤一個一個點出來。接著從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Lesson 2-0 has no code: tap holes to see which are joined, meet the LED’s plus and minus and the resistor, then try the usual mistakes one by one. Next, light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
-    p2: ['2-4（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 2-4 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
+    p2: ['2-5（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 2-5 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
   U3: { h1: ['01 · Lessons', '按鈕單元'], p1: ['一顆按鈕和上拉電阻：沒按是 1、按下是 0。這個反過來的邏輯，是伺服單元的基礎。3-2 再加一顆蜂鳴器做門鈴：第一次把輸入和輸出用 if 接起來。', 'One button and a pull-up: 1 when released, 0 when pressed. That inverted logic underpins the servo unit. 3-2 adds a buzzer for a doorbell, the first time an if joins an input to an output.'],
     p2: ['按鈕跨在溝槽上，8 欄接地、6 欄接 D2；3-2 的蜂鳴器在 15 欄，＋ 接 D8。', 'The button straddles the groove: column 8 to ground, column 6 to D2. The buzzer of 3-2 sits in column 15, + to D8.'] },
   U4: { h1: ['01 · Lessons', '伺服馬達單元'], p1: ['SG90 轉到指定角度，再加上按鈕：按下轉動、按一下加 10°，最後組成有倒數、LED 和蜂鳴器的出入閘門。', 'Point the SG90 at an angle, then add a button: press to turn, press to add 10°, and finally an entry gate with a countdown, an LED and a buzzer.'],
@@ -1412,7 +1413,7 @@ const WT = {
     ['220Ω 電阻', '—', '－ 軌 → d11', 'e11 → GND', 'blue'], ['有源蜂鳴器 buzzer', '＋ / －', 'e8 / f8', 'b8 → D9，j8 → GND', 'orange'],
     ['2-1 只用', '5V', 'e26', '跳線 b26–b21、c21–c16', 'red'],
   ],
-  U3: [['按鈕 button', '8 欄', 'e8 / f8', 'j8 → － 軌 → GND', 'blue'], ['', '6 欄', 'e6 / f6', 'j6 → D2', 'green'], ['有源蜂鳴器 buzzer（3-2）', '＋ / －', 'e15 / f15', 'b15 → D8，j15 → － 軌', 'orange'], ['UNO R4 WiFi', 'GND', '—', '－ 軌', 'blue']],
+  U3: [['按鈕 button', '8 欄', 'e8 / f8', 'j8 → － 軌 → GND', 'blue'], ['', '6 欄', 'e6 / f6', 'j6 → D2', 'green'], ['有源蜂鳴器 buzzer（3-2）', '＋ / －', 'e15 / f15', 'b15 → D8，j15 → － 軌', 'orange'], ['LED（3-3）', '長腳 ＋', 'c21', 'b21 → D7，220Ω e20–f20，j20 → － 軌', 'purple'], ['UNO R4 WiFi', 'GND', '—', '－ 軌', 'blue']],
   U4: [
     ['SG90', '訊號 signal', '—', 'D3', 'orange'], ['', '紅 5V / 咖啡 GND', '—', '＋ 軌 / － 軌', 'red'],
     ['按鈕 button', '23 / 6 欄', 'e8 f8 / e6 f6', 'j8 → － 軌，j6 → D2', 'green'],
@@ -1488,9 +1489,10 @@ const TRY = {
   '2-1': [['看三顆燈的亮度：紅色最亮。', 'Compare brightness: red is brightest.'], ['回到組裝第 3 步，看兩條跳線怎麼把三顆接到 5V。', 'Back to build step 3 to see how the links reach 5V.'], ['勾掉「訊號發光」，比較實際的樣子。', 'Untick “light the wires” for the plain view.']],
   '2-2': [['把兩個 100 拖成 500。', 'Drag both 100s to 500.'], ['把 delay 拖到 10，眼睛還看得出閃嗎？', 'Drag delay to 10: can you still see it blink?'], ['用「逐行」，看 HIGH、LOW 時紅線發光。', 'Step through and watch the red wire light on HIGH.']],
   '2-3': [['用 1/10 慢動作看兩顆輪流。', 'At 1/10, watch them take turns.'], ['讓兩顆同時亮、同時暗。', 'Make both go on and off together.'], ['截圖上傳 Classroom +1。', 'Screenshot to Classroom for +1.']],
-  '2-4': [['拖動 3000、1000 改秒數。', 'Drag 3000 and 1000.'], ['讓黃燈閃三下。', 'Make the yellow blink three times.'], ['+3：最後一步加上蜂鳴器。', 'For +3, the last step adds the buzzer.']],
-  '2-5': [['拖動 100 和 900，改節奏。', 'Drag 100 and 900 for another rhythm.'], ['刪掉 LOW 那一行，會怎樣？', 'Delete the LOW line: what happens?'], ['寫出「嗶嗶、停」：兩短聲再停 1 秒。', 'Write beep-beep, pause: two short beeps, then a second of silence.']],
+  '2-5': [['拖動 3000、1000 改秒數。', 'Drag 3000 and 1000.'], ['讓黃燈閃三下。', 'Make the yellow blink three times.'], ['+3：最後一步讓蜂鳴器在黃燈時嗶嗶。', 'For +3, the last step adds the buzzer.']],
+  '2-4': [['拖動 100 和 900，改節奏。', 'Drag 100 and 900 for another rhythm.'], ['刪掉 LOW 那一行，會怎樣？', 'Delete the LOW line: what happens?'], ['寫出「嗶嗶、停」：兩短聲再停 1 秒。', 'Write beep-beep, pause: two short beeps, then a second of silence.']],
   '3-2': [['按住按鈕聽聽看，再放開。', 'Hold the button, then let go.'], ['把 == LOW 改成 == HIGH：變成放開才響。', 'Change == LOW to == HIGH: now it sounds when released.'], ['按下時改成嗶嗶兩聲。', 'Make a press give two beeps.']],
+  '3-3': [['按住按鈕，LED 亮；放開就滅。', 'Hold the button: lit. Release: dark.'], ['最後一步換成「按一下切換」。', 'The last step switches to press-to-toggle.'], ['把 delay(300) 拖成 50，再按一下：為什麼變得不穩？', 'Drag delay(300) to 50 and press: why does it become unreliable?']],
   '3-1': [['先猜沒按時印什麼，再按住按鈕。', 'Guess the reading, then hold the button.'], ['把 INPUT_PULLUP 改成 INPUT：數字亂跳。', 'Change INPUT_PULLUP to INPUT: the reading jumps about.'], ['看「腳位」的 D2：PULLUP。', 'See D2 under Pins: PULLUP.']],
   '4-1': [['把 180 拖成 120。', 'Drag 180 to 120.'], ['把 delay(1000) 改短，伺服來得及轉到嗎？', 'Shorten delay(1000): does the servo get there in time?'], ['看「腳位」的 D3：SERVO 和角度。', 'See D3 under Pins: SERVO and the angle.']],
   '4-2': [['按住、放開按鈕。', 'Hold and release.'], ['把 90 拖成 180。', 'Drag 90 to 180.'], ['把 == LOW 改成 == HIGH，邏輯反過來。', 'Change == LOW to == HIGH to invert it.']],
