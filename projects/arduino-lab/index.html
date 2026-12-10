@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arduino 接線實驗室 · Arduino Wiring Lab</title>
-<meta name="description" content="Arduino 接線實驗室：七個 Arduino 單元的 3D 接線步驟與延伸挑戰（序列埠、LED、按鈕、伺服、超音波、TT 馬達、光敏電阻與可變電阻），接好之後在同一個畫面執行同一支程式，看每一行程式讓哪一條線、哪一個零件動起來。A 3D wiring guide for the ultrasonic lessons 5-0 to 5-4 on an UNO R4 WiFi: wire it step by step, then run the same sketch line by line and watch which wire and part each line moves.">
+<meta name="description" content="Arduino 接線實驗室：八個 Arduino 單元的 3D 接線步驟與延伸挑戰（序列埠、LED、按鈕、伺服、超音波、TT 馬達、光敏電阻與可變電阻），接好之後在同一個畫面執行同一支程式，看每一行程式讓哪一條線、哪一個零件動起來。A 3D wiring guide for the ultrasonic lessons 5-0 to 5-4 on an UNO R4 WiFi: wire it step by step, then run the same sketch line by line and watch which wire and part each line moves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
@@ -544,7 +544,7 @@ body.ppopen { overflow: hidden; }
       <p class="eyebrow">Work 020 · 實作 Making · 2026</p>
       <h1>Arduino 接線實驗室<small>Arduino Wiring Lab</small></h1>
     </div>
-    <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。七個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻，標「延伸」的是課後練習；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Seven units: serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, and light and knob. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
+    <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。八個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻、循線感測器＋兩顆馬達，標「延伸」的是課後練習；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Eight units: serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, light and knob, and a line sensor with two motors. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
   </section>
   <div class="entry"><div class="seg" id="entrySeg" role="group" aria-label="入口 Entry"><button type="button" data-entry="part" aria-pressed="true">照零件<small>By part</small></button><button type="button" data-entry="unit" aria-pressed="false">照單元<small>By unit</small></button></div><a href="#cat">全部零件 ↓<span> All parts</span></a></div>
   <ul class="units" id="units" aria-label="單元 Units" hidden></ul>
@@ -627,6 +627,7 @@ body.ppopen { overflow: hidden; }
           <div id="drvBox" hidden><h3>L298N 手動切換 · Manual <small>按一下，程式跟著改 tap, and the code changes</small></h3><div class="two" id="drvBtns" style="grid-template-columns:repeat(3,1fr)"></div><p class="note" id="drvRes"></p></div>
           <div id="btnBox" hidden><h3>按鈕 · Button</h3><button type="button" class="btn pri" id="btnB" aria-pressed="false" style="width:100%">按住這裡＝按下按鈕 Hold to press</button><p class="note">也可以直接按住 3D 畫面裡的按鈕。 Or hold the button in the 3D view.</p></div>
           <div id="lightBox" hidden><h3>光線 · Light <output id="lightV">70%</output></h3><input type="range" id="light" min="0" max="100" value="70" aria-label="光線"><button type="button" class="btn" id="shadeB" aria-pressed="false" style="width:100%">按住＝用手遮住光敏電阻 Hold to cover</button></div>
+          <div id="irBox" hidden><h3>地面 · Floor <output id="irV">白地 white</output></h3><input type="range" id="irS" min="0" max="100" value="0" aria-label="黑線位置"><button type="button" class="btn" id="irB" aria-pressed="false" style="width:100%">按住＝黑線在感測器下 Hold: line under the sensor</button><p class="note">往右拖，白卡上的黑膠帶就移到感測器底下。 Drag right to slide the black tape under the sensor.</p></div>
           <div id="knobBox" hidden><h3>旋鈕 · Knob <output id="knobV">0°</output></h3><input type="range" id="knob" min="0" max="100" value="50" aria-label="旋鈕"></div>
           <div id="obsBox"><h3>擋板 · Obstacle <output id="dv">20 cm</output></h3>
           <input type="range" id="dist" min="2" max="100" step="0.5" value="20" aria-label="擋板距離">
@@ -802,18 +803,19 @@ body.ppopen { overflow: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261210c"></script>
-<script src="../shared/arduino/parts3d.js?v=20261210c"></script>
-<script src="../shared/arduino/circuit.js?v=20261210c"></script>
-<script src="js/lessons.js?v=20261210c"></script>
-<script src="js/lessons_more.js?v=20261210c"></script>
-<script src="js/u7.js?v=20261210c"></script>
-<script src="js/challenges.js?v=20261210c"></script>
-<script src="js/debug.js?v=20261210c"></script>
-<script src="js/tiers.js?v=20261210c"></script>
-<script src="js/l293d.js?v=20261210c"></script>
-<script src="js/ipo.js?v=20261210c"></script>
-<script src="js/app.js?v=20261210c"></script>
-<script src="js/parts.js?v=20261210c"></script>
+<script src="../shared/arduino/interp.js?v=20261210e"></script>
+<script src="../shared/arduino/parts3d.js?v=20261210e"></script>
+<script src="../shared/arduino/circuit.js?v=20261210e"></script>
+<script src="js/lessons.js?v=20261210e"></script>
+<script src="js/lessons_more.js?v=20261210e"></script>
+<script src="js/u7.js?v=20261210e"></script>
+<script src="js/challenges.js?v=20261210e"></script>
+<script src="js/debug.js?v=20261210e"></script>
+<script src="js/tiers.js?v=20261210e"></script>
+<script src="js/l293d.js?v=20261210e"></script>
+<script src="js/ipo.js?v=20261210e"></script>
+<script src="js/u8.js?v=20261210e"></script>
+<script src="js/app.js?v=20261210e"></script>
+<script src="js/parts.js?v=20261210e"></script>
 </body>
 </html>

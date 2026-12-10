@@ -50,10 +50,14 @@ class HW {
     for (const p of this.c.parts) if (p.type === 'hc' && this.c.net(this.c.pk[p.id].Echo) === n && this.hcPowered(p)) {
       return this.echo && this.echo.id === p.id && t >= this.echo.s && t < this.echo.e ? 1 : 0;
     }
+    // line sensor DO: HIGH over the black line, LOW over the white floor
+    for (const p of this.c.parts) if (p.type === 'ir' && this.c.net(this.c.pk[p.id].DO) === n && this.irPowered(p)) return this.irBlack() > .5 ? 1 : 0;
     return null;
   }
   isGnd(n) { return (this.c.members.get(n) || []).includes('U:GND'); }
   isSink(n) { const l = this.level(n); return l === 0; }
+  irPowered(p) { const k = this.c.pk[p.id]; return this.powered() && this.c.has(k.VCC, 'U:5V') && this.c.has(k.GND, 'U:GND'); }
+  irBlack() { return Math.max(0, Math.min(1, this.o.floor ? this.o.floor() : 0)); }      // 0 white floor … 1 black line
   hcPowered(p) { const k = this.c.pk[p.id]; return this.powered() && this.c.has(k.VCC, 'U:5V') && this.c.has(k.GND, 'U:GND'); }
   /* --- sketch API --- */
   serialBegin(b) { this.serialOn = true; this.baud = b; }
@@ -81,6 +85,8 @@ class HW {
     if (m.includes('U:GND')) return 0;
     const volt = net => { const mm = this.c.members.get(net) || []; return mm.includes('U:5V') ? 5 : mm.includes('U:GND') ? 0 : null; };
     const noise = () => Math.round((Math.random() - .5) * 4);
+    // line sensor AO: little light comes back from black, so the reading is high (about 930); white reads low (about 90)
+    for (const q of this.c.parts) if (q.type === 'ir' && this.c.net(this.c.pk[q.id].AO) === n && this.irPowered(q)) return Math.max(0, Math.min(1023, Math.round(90 + 840 * this.irBlack()) + noise() * 3));
     for (const q of this.c.parts) if (q.type === 'pot') {
       const k = this.c.pk[q.id];
       if (this.c.net(k.W) === n) {
@@ -176,6 +182,7 @@ class HW {
         if (Math.abs(s.target - s.angle) <= step) s.angle = s.target; else s.angle += Math.sign(s.target - s.angle) * step;
         r[p.id] = { angle: s.angle, target: s.target };
       } else if (p.type === 'hc') r[p.id] = { powered: this.hcPowered(p) };
+      else if (p.type === 'ir') r[p.id] = { powered: this.irPowered(p), black: this.irBlack() > .5 };
       else if (p.type === 'l293') {
         // L293D on the breadboard: pin 16 powers the logic (5V), pin 8 the motor; pins 4, 5, 12, 13 are joined inside
         const bat = this.c.parts.find(q => q.type === 'bat'), batOn = !!(bat && (!this.o.battery || this.o.battery())), bk = bat ? this.c.pk[bat.id] : null;
@@ -201,7 +208,13 @@ class HW {
         const in1 = ref && this.level(this.c.net(k.IN1)) === 1 ? 1 : 0, in2 = ref && this.level(this.c.net(k.IN2)) === 1 ? 1 : 0;
         let v = 0;
         if (power && (ref || jumper) && in1 !== in2) v = (in2 ? 1 : -1) * ena;
-        r[p.id] = { power, ref, ena, in1, in2, v };
+        // channel B: ENB, IN3, IN4 → OUT3, OUT4
+        const jB = this.o.enbJumper ? this.o.enbJumper() : true;
+        const enb = jB ? 1 : (ref ? this.netDuty(this.c.net(k.ENB)) : 0);
+        const in3 = ref && this.level(this.c.net(k.IN3)) === 1 ? 1 : 0, in4 = ref && this.level(this.c.net(k.IN4)) === 1 ? 1 : 0;
+        let vB = 0;
+        if (power && (ref || jB) && in3 !== in4) vB = (in4 ? 1 : -1) * enb;
+        r[p.id] = { power, ref, ena, in1, in2, v, enb, in3, in4, vB };
       }
     }
     // LEDs in parallel on one resistor: the red one (lowest forward voltage) takes most of the current
@@ -215,6 +228,7 @@ class HW {
         const dk = this.c.pk[d.id];
         const a = this.c.net(k.A), b = this.c.net(k.B), o1 = this.c.net(dk.OUT1), o2 = this.c.net(dk.OUT2);
         if (a === o1 && b === o2) { v = r[d.id].v; drv = d.id; } else if (a === o2 && b === o1) { v = -r[d.id].v; drv = d.id; }
+        if (r[d.id].vB !== undefined) { const o3 = this.c.net(dk.OUT3), o4 = this.c.net(dk.OUT4); if (a === o3 && b === o4) { v = r[d.id].vB; drv = d.id; } else if (a === o4 && b === o3) { v = -r[d.id].vB; drv = d.id; } }
       }
       // no driver: the motor's two leads straight on the battery (swap them and it reverses)
       const bat = this.c.parts.find(q => q.type === 'bat');

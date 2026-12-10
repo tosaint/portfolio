@@ -22,7 +22,7 @@ const edits = {};            // lesson id → edited code
 const built = new Map();     // id → { kind, obj, spec }
 let anims = [];
 let fault = false;
-const R = { light: .7, knob: .5, dinoLight: .9, batOn: true, car: true, motV: 0, m: null, hw: null, running: true, speed: 1, err: null, dist: 20, noObs: false, ser: '', ts: true, vPrev: 0, lastLine: 0, stepFlash: 0 };
+const R = { floor: 0, motV2: 0, light: .7, knob: .5, dinoLight: .9, batOn: true, car: true, motV: 0, m: null, hw: null, running: true, speed: 1, err: null, dist: 20, noObs: false, ser: '', ts: true, vPrev: 0, lastLine: 0, stepFlash: 0 };
 
 /* ---------- which items exist at lesson l, step s ---------- */
 function stateAt(l, s) {
@@ -108,6 +108,7 @@ function sync(animate) {
   document.querySelectorAll('.u6only').forEach(e => e.hidden = !built.has('mot'));
   $('#spdNote').hidden = !built.has('us');
   $('#lightBox').hidden = !built.has('ldr') || !!(CH && CH.dino); $('#knobBox').hidden = !built.has('pot'); $('#dinoBox').hidden = !(CH && CH.dino);
+  $('#irBox').hidden = !built.has('ir');
   $('#faultRow').hidden = !built.has('us'); $('#obsBox').hidden = !built.has('us'); $('#btnBox').hidden = !built.has('btn');
   S3.uno.userData.usb = st.usb;
   const showObs = st.usb && built.has('us');
@@ -762,7 +763,7 @@ function upload(code) {
   }
   R.serLines = []; R.serPend = ''; R.serDirty = true;
   const circ = makeCircuit();
-  R.hw = new Circuit.HW(circ, { usb: stateAt(L, curS()).usb, onSerial: serialOut, distance: () => (R.noObs ? null : R.dist), battery: () => R.batOn, light: () => (CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light), knob: () => R.knob, enaJumper: () => !stateAt(L, curS()).enaOff });
+  R.hw = new Circuit.HW(circ, { usb: stateAt(L, curS()).usb, onSerial: serialOut, distance: () => (R.noObs ? null : R.dist), battery: () => R.batOn, light: () => (CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light), knob: () => R.knob, floor: () => floorBlack(), enaJumper: () => !stateAt(L, curS()).enaOff });
   R.m = new Interp.Machine(prog, R.hw);
   R.vPrev = 0; R.lastLine = 0;
   for (const p of circ.parts) if (p.type === 'servo') R.hw.servo[p.id].angle = R.hw.servo[p.id].target = 0;
@@ -921,6 +922,10 @@ bb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { 
 bb.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') setBtn(false); });
 $('#light').addEventListener('input', e => { R.light = e.target.value / 100; $('#lightV').textContent = e.target.value + '%'; });
 $('#knob').addEventListener('input', e => { R.knob = e.target.value / 100; $('#knobV').textContent = Math.round(R.knob * 270 - 135) + '°'; });
+$('#irS').addEventListener('input', e => { R.floor = e.target.value / 100; $('#irV').textContent = floorBlack() > .5 ? '黑線 black' : '白地 white'; });
+{ const ib = $('#irB'); const up = () => { R.floorDown = false; ib.setAttribute('aria-pressed', 'false'); $('#irV').textContent = floorBlack() > .5 ? '黑線 black' : '白地 white'; };
+  ib.addEventListener('pointerdown', e => { e.preventDefault(); ib.setPointerCapture(e.pointerId); R.floorDown = true; ib.setAttribute('aria-pressed', 'true'); $('#irV').textContent = '黑線 black'; });
+  ib.addEventListener('pointerup', up); ib.addEventListener('pointercancel', up); }
 const sh = $('#shadeB');
 sh.addEventListener('pointerdown', e => { e.preventDefault(); sh.setPointerCapture(e.pointerId); R.shadeDown = true; sh.setAttribute('aria-pressed', 'true'); });
 const unshade = () => { R.shadeDown = false; sh.setAttribute('aria-pressed', 'false'); };
@@ -993,6 +998,8 @@ function renderOutputs(out, vt0, vt1) {
     } else if (b.spec.type === 'ldr') {
       const lt = CH && CH.dino ? R.dinoLight : R.shadeDown ? .05 : R.light;
       b.obj.shade.material.opacity = (1 - lt) * .75;
+    } else if (b.spec.type === 'ir') {
+      if (b.obj.card) b.obj.card.position.z = -22 * (R.floorDown ? 1 : R.floor);
     } else if (b.spec.type === 'pot') {
       b.obj.knob.rotation.y = -(R.knob - .5) * 1.5 * Math.PI;
     } else if (b.spec.type === 'drv') {
@@ -1086,11 +1093,14 @@ function renderLine() {
     $('#cerr').innerHTML = `執行錯誤 · 第 ${m.error.line} 行：${esc(m.error.zh)}<small>${esc(m.error.en)}</small>`;
   }
 }
-function motorText() {
-  const v = R.motV, rpm = Math.round(Math.abs(v) * 200);
+function motorText1(v) {
+  const rpm = Math.round(Math.abs(v) * 200);
   if (rpm < 3) return '停止 stop';
   return (v > 0 ? '正轉 ↻ ' : '反轉 ↺ ') + rpm + ' rpm';
 }
+function motorText() { return built.has('mot2') ? `左 L ${motorText1(R.motV)} · 右 R ${motorText1(R.motV2)}` : motorText1(R.motV); }
+/* the floor under the line sensor: slider 0 (white) … 1 (the black tape centred under it); the reading swings across the tape's edge */
+function floorBlack() { const f = R.floorDown ? 1 : R.floor; return Math.max(0, Math.min(1, (f - .42) / .22)); }
 function renderHud() {
   $('#hud').hidden = mode !== 'run' || !(built.has('us') || built.has('mot'));
   $('#hMot').hidden = !built.has('mot'); if (built.has('mot')) $('#hMotV').textContent = motorText();
@@ -1364,6 +1374,10 @@ function frame(now) {
       if (mot) mot.obj.turn(-R.motV * 200 / 60 * 2 * Math.PI * dtv);
       if (R.car && stateAt(L, curS()).car && !R.noObs && !R.dragObs) setDist(R.dist - R.motV * 200 / 60 * 20.4 * .55 * dtv, true);
     }
+    if (out.mot2) {
+      R.motV2 += (out.mot2.v * (out.mot2.drv === 'drv' ? .73 : 1) - R.motV2) * (1 - Math.exp(-dtv / .12));
+      const m2 = built.get('mot2'); if (m2) m2.obj.turn(-R.motV2 * 200 / 60 * 2 * Math.PI * dtv);
+    }
     setBuzz(Object.keys(out).some(k => out[k].on && built.get(k) && built.get(k).spec.type === 'buzzer'));
     R.vPrev = vt1;
     renderLine(); renderWatch(); renderSerial(); renderHud(); renderPing(vt1);
@@ -1382,7 +1396,7 @@ function frame(now) {
 }
 
 /* ---------- units, sections ---------- */
-const PIN_LABELS = { U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕', 8: '蜂鳴', 7: 'LED' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
+const PIN_LABELS = { U8: { 2: '循線 DO', 14: 'A0 循線', 6: 'IN1', 5: 'IN2', 4: 'IN3', 3: 'IN4' }, U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕', 8: '蜂鳴', 7: 'LED' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
 let cIdx = 0, cImp = false;
 const SECT = {
   U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
@@ -1393,6 +1407,8 @@ const SECT = {
     p2: ['按鈕跨在溝槽上，8 欄接地、6 欄接 D2；3-2 的蜂鳴器在 15 欄，＋ 接 D8。', 'The button straddles the groove: column 8 to ground, column 6 to D2. The buzzer of 3-2 sits in column 15, + to D8.'] },
   U4: { h1: ['01 · Lessons', '伺服馬達單元'], p1: ['SG90 轉到指定角度，再加上按鈕：按下轉動、按一下加 10°，最後組成有倒數、LED 和蜂鳴器的出入閘門。', 'Point the SG90 at an angle, then add a button: press to turn, press to add 10°, and finally an entry gate with a countdown, an LED and a buzzer.'],
     p2: ['4-4 接完的樣子。伺服 D3、按鈕 D2、LED D7、蜂鳴器 D8。', 'The finished 4-4. Servo D3, button D2, LED D7, buzzer D8.'] },
+  U8: { h1: ['01 · Lessons', '循線感測器＋兩顆馬達單元'], p1: ['往小車的最後一段：先認識循線紅外線感測器，用 DO 讀黑或白、用 AO 讀有多黑；再讓 L298N 的兩個通道各帶一顆馬達，學會前進和轉彎；最後把兩者用一個 if 接起來，看到黑線就轉。', 'The last stretch before the car: meet the infrared line sensor, reading black or white from DO and how black from AO; then give each channel of the L298N a motor and learn forward and turning; finally join the two with one if, turning at the black line.'],
+    p2: ['8-4 接完的樣子。循線感測器 DO → D2、AO → A0；左輪 IN1、IN2 → D6、D5；右輪 IN3、IN4 → D4、D3；兩個跳帽都留著。', 'The finished 8-4. Line sensor DO → D2 and AO → A0; left wheel IN1 and IN2 → D6 and D5; right wheel IN3 and IN4 → D4 and D3; both jumpers stay on.'] },
   U7: { h1: ['01 · Lessons', '光敏電阻＋可變電阻單元'], p1: ['兩個「類比」零件：光敏電阻感光、可變電阻當旋鈕，用 analogRead 讀到 0～1023 之間的數字，再拿去控制 LED 和伺服。跳恐龍就在這個單元的延伸挑戰。', 'Two analog parts: a photoresistor that senses light and a potentiometer as a knob. analogRead gives 0–1023, which then drives the LED and the servo. The dinosaur jumper is among this unit’s challenges.'],
     p2: ['7-4 接完的樣子。光敏電阻和 10kΩ 分壓接 A0，可變電阻中間腳接 A1。', 'The finished 7-4. The photoresistor and 10 kΩ divider feed A0; the potentiometer’s wiper feeds A1.'] },
   U5: { h1: ['01 · Lessons', '超音波單元'], p1: ['五課用同一組接線一路往上加：5-0 只有超音波，5-1 加蜂鳴器，5-2 加 LED，5-3 只改程式，5-4 加伺服馬達。每一課只多一個新觀念，前一課接好的線都不用拆。', 'The five lessons build on one breadboard: 5-0 is the sensor alone, 5-1 adds a buzzer, 5-2 an LED, 5-3 changes only the code and 5-4 adds a servo. Each lesson brings one new idea, and nothing wired earlier has to come out.'],
@@ -1401,6 +1417,12 @@ const SECT = {
     p2: ['6-4 接完的樣子。馬達的電來自電池，不是 Arduino；L298N 的 GND 要同時接電池負極和 Arduino 的 GND。', 'The finished 6-4 board. The motor runs from the battery, not the Arduino; the L298N’s GND joins both the battery minus and the Arduino’s GND.'] },
 };
 const WT = {
+  U8: [
+    ['循線感測器 TCRT5000', 'VCC / GND', '—', '＋ 軌 / － 軌', 'red'], ['', 'DO', '—', 'D2', 'green'], ['', 'AO', '—', 'A0', 'yellow'],
+    ['L298N', 'IN1 / IN2', '—', 'D6 / D5（左輪）', 'white'], ['', 'IN3 / IN4', '—', 'D4 / D3（右輪）', 'purple'], ['', 'ENA、ENB', '跳帽留著', '—', 'orange'],
+    ['', 'OUT1 / OUT2', '—', '左馬達 紅 / 黑', 'red'], ['', 'OUT3 / OUT4', '—', '右馬達 紅 / 黑', 'red'], ['', '+12V / GND', '—', '電池紅線 / 電池黑線＋－ 軌（共地）', 'blue'],
+    ['UNO R4 WiFi', '5V / GND', '—', '＋ 軌 / － 軌', 'red'],
+  ],
   U7: [
     ['光敏電阻 LDR', '兩腳', 'e7 / f7', 'j7 → ＋ 軌', 'red'], ['10kΩ 電阻', '—', 'c7 – c3', 'e3 → － 軌', 'blue'], ['', '中間點', '第 7 欄', 'b7 → A0', 'white'],
     ['可變電阻 pot', '兩端', 'f21 / f17', 'j21 → － 軌，j17 → ＋ 軌', 'red'], ['', '中間腳 wiper', 'f19', 'j19 → A1', 'yellow'],
@@ -1503,6 +1525,10 @@ const TRY = {
   '7-3': [['拖動「旋鈕」，0 到 1023。', 'Drag Knob from 0 to 1023.'], ['轉到一半，約 512。', 'Halfway is about 512.'], ['數字最後一位會小小跳動：雜訊。', 'The last digit jitters: noise.']],
   '7-4': [['旋鈕轉到底，伺服到 180°。', 'Turn the knob fully: 180°.'], ['把 180 改成 90。', 'Change 180 to 90.'], ['把 0, 180 對調，旋鈕方向相反。', 'Swap 0 and 180 to reverse it.']],
   '7-5': [['慢慢轉旋鈕，看 LED 從暗到亮。', 'Turn the knob slowly and watch the LED brighten.'], ['看「腳位」的 D6：PWM 的數字。', 'See D6 under Pins: the PWM value.'], ['把 0, 255 對調，旋鈕方向相反。', 'Swap 0 and 255 to reverse the knob.']],
+  '8-1': [['拖「地面」滑桿，找出 0 變成 1 的那一點。', 'Drag the Floor slider to the point where 0 becomes 1.'], ['按住「黑線在感測器下」的按鈕。', 'Hold the button that puts the line under the sensor.'], ['把 delay(200) 拖成 50，讀得更密。', 'Drag delay(200) to 50 for denser readings.']],
+  '8-2': [['慢慢拖滑桿，記下白地和黑線的數字。', 'Drag slowly and note the white and black readings.'], ['取中間值當門檻，自己加一個 if 印出「黑」或「白」。', 'Take the midpoint as a threshold and add an if that prints black or white.'], ['和 8-1 的 DO 比：哪一個知道「快要壓到線了」？', 'Compare with DO in 8-1: which one can tell the line is near?']],
+  '8-3': [['看左上角：左、右兩顆馬達的狀態。', 'Watch the top left: the left and right motors.'], ['把左轉的 1000 拖成 2000，轉久一點。', 'Drag the left turn’s 1000 to 2000.'], ['自己加一段「原地右轉 1 秒」前的停頓。', 'Add a pause of your own before the right turn.']],
+  '8-4': [['拖滑桿到黑線：左輪停下來。', 'Drag to the line: the left wheel stops.'], ['改成黑線時右轉。', 'Make it turn right at the line.'], ['到 Work 017 看五個階段的循線程式。', 'See the five stages of line following in Work 017.']],
   '6-0': [['開關「電池開關」，看輪子停下和轉動。', 'Flip the battery switch and watch the wheel stop and start.'], ['回到組裝，換到「兩條線對調」那一步再執行。', 'Back in Build, go to the swapped-leads step and run again.'], ['這裡沒有程式在控制：馬達只會全速。', 'No code is in charge here: the motor only knows full speed.']],
   '6-1': [['用上面的三個按鈕切換 ENA、IN1、IN2，把 6-0 的對應表試一遍。', 'Use the three buttons above to flip ENA, IN1 and IN2 and try every row of the 6-0 table.'], ['切到 1/10 或 1/100 慢動作，看齒輪一級一級帶動。', 'Slow to 1/10 or 1/100 and watch each gear drive the next.'], ['看「腳位」：IN1 LOW、IN2 HIGH 時輪子正轉。', 'Watch the pins: IN1 LOW and IN2 HIGH turn the wheel forward.'], ['按「編輯」打開反轉那兩行，再上傳。', 'Edit, uncomment the two reverse lines and upload.'], ['關掉「電池開關」：Arduino 還亮著，馬達卻停了。', 'Switch the battery off: the Arduino stays on but the motor stops.']],
   '6-2': [['拖動 delay(2000)，改變正轉的時間。', 'Drag delay(2000) to change how long it runs forward.'], ['把停止的兩行都改成 HIGH，還是停止嗎？', 'Make both stop lines HIGH: does it still stop?'], ['+3：加上自己的倒車提醒節奏。', 'For +3: your own reversing rhythm.']],
