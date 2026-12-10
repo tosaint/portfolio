@@ -121,7 +121,7 @@ projects/scroll-saw/    work page: 線鋸機 Scroll Saw (Work 027). The classroo
                        a schematic parallel-arm mechanism (crank, connecting rod, two arms, blade, rear rod) inside a body that
                        fades with a slider; three other types (C-arm, parallel link, spring return) as skeletons at the end of 機構.
                        Five parts on one page, in the order a student meets the machine: 認識 (part names, a find-the-part game),
-                       機構 (tap a part for its name, hand-turn the crank), 開機前 (SVG figure with five items, three machine checks),
+                       機構 (four guided steps, then free play: tap a part for its name, hand-turn the crank), 開機前 (SVG figure with five items, three machine checks),
                        鋸切 (hand zones on the wood, feeding, turning, interior cuts, speed), 換鋸條 (eight steps for a pin-end
                        blade after the SJ401 manual, tooth direction switch).
                        Internal dimensions are schematic, the stroke is enlarged

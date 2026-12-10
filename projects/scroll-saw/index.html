@@ -121,7 +121,16 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .info b{font-weight:700}
 .info span{color:var(--mute);font-size:13.5px;display:block}
 </style>
-<div class="info c1" id="info" hidden><b>點一下零件</b><span>看它的名稱，以及它在機構裡扮演什麼角色。</span></div>
+<section class="steps c1" id="mguide" hidden>
+  <div class="idx" id="m-idx"></div>
+  <h2 id="m-title"></h2>
+  <p id="m-text"></p>
+  <p class="why" id="m-done" hidden>轉完一圈了。下臂剛好上下一次。</p>
+  <div class="pair"><button type="button" id="m-prev">上一步</button><button type="button" id="m-next" class="primary">下一步</button></div>
+  <button type="button" class="textbtn" id="m-skip">跳過，直接自己玩</button>
+</section>
+<style>.textbtn{background:none;border:0;padding:4px 0;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}</style>
+<div class="info c1 free" id="info" hidden><b>點一下零件</b><span>看它的名稱，以及它在機構裡扮演什麼角色。</span></div>
 
 <style>
 .read{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
@@ -134,19 +143,19 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .about p{margin:0;max-width:36em}
 .note{font-size:12.5px;color:var(--mute);margin:0}
 </style>
-<dl class="read c1" hidden>
+<dl class="read c1 free" hidden>
   <div><dt>鋸條行程</dt><dd><span id="o-stroke"></span><small>cm</small></dd></div>
   <div><dt>檯面處前後偏移</dt><dd><span id="o-off"></span><small>mm</small></dd></div>
   <div><dt>最大傾角</dt><dd><span id="o-tilt"></span><small>°</small></dd></div>
 </dl>
-<div class="legend c1" hidden>
+<div class="legend c1 free" hidden>
   <span><i style="background:#e8642a"></i>曲柄（主動）</span>
   <span><i style="background:#8b6f58"></i>連桿</span>
   <span><i style="background:#8a8f5c"></i>搖桿</span>
   <span><i style="background:#b9bec2"></i>鋸條</span>
   <span><i style="background:#6d8494"></i>固定在機架上</span>
 </div>
-<div class="more c1" hidden><h3>還有哪些做法</h3><p class="note">同樣是把馬達的旋轉變成鋸條的上下，別的線鋸機用了不同的機構。點一種，看它的骨架。</p>
+<div class="more c1 free" hidden><h3>還有哪些做法</h3><p class="note">同樣是把馬達的旋轉變成鋸條的上下，別的線鋸機用了不同的機構。點一種，看它的骨架。</p>
 <div class="tabs" id="tabs">
   <button type="button" data-t="parallel" aria-pressed="true">平行臂<span>教室這台</span></button>
   <button type="button" data-t="carm" aria-pressed="false">C 型臂<span>骨架</span></button>
@@ -154,7 +163,8 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
   <button type="button" data-t="spring" aria-pressed="false">彈簧回拉<span>骨架</span></button>
 </div>
 </div>
-<section class="about c1" hidden><p id="about"></p></section>
+<section class="about c1 free" hidden><p id="about"></p></section>
+<button type="button" class="textbtn c1 free" id="m-again" hidden>重看四步引導</button>
 <style>
 .steps{border-top:2px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:8px}
 .steps h2,.safe h2{font-size:18px;margin:0;text-wrap:balance}
@@ -485,7 +495,7 @@ if(typeof document==='undefined'){
     if(TYPES[st.type].shell)[extra.table,extra.insert].forEach(m=>{m.material.opacity=1-.6*st.shell;m.material.depthWrite=st.shell<.1;});
   }
   function applySel(){
-    group.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissive.setHex(st.sel&&o.userData.part===st.sel?0x7a2c08:0);});
+    group.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissive.setHex(st.sel&&(Array.isArray(st.sel)?st.sel.includes(o.userData.part):o.userData.part===st.sel)?0x7a2c08:0);});
   }
   function pose(){
     const T=TYPES[st.type], th=-2*Math.PI*st.phase, g=T.solve(th);
@@ -557,7 +567,8 @@ if(typeof document==='undefined'){
   $('tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) pickType(b.dataset.t);});
   const setPlay=v=>{st.playing=v;$('play').textContent=v?'暫停':'播放';};
   $('play').addEventListener('click',()=>setPlay(!st.playing));
-  $('ang').addEventListener('input',e=>{setPlay(false);st.phase=(+e.target.value/360)%1;pose();});
+  $('ang').addEventListener('input',e=>{setPlay(false);const p=(+e.target.value/360)%1;st.turn=(st.turn||0)+Math.abs(p-st.phase);st.phase=p;pose();
+    if(st.ch==='mech'&&!st.mfree&&st.mstep===2&&st.turn>=.95) $('m-done').hidden=false;});
   $('shell').addEventListener('input',e=>{st.shell=+e.target.value/100;applyShell();});
   $('v-all').addEventListener('click',()=>fitCam(false));
   $('v-blade').addEventListener('click',()=>fitCam(true));
@@ -682,6 +693,33 @@ if(typeof document==='undefined'){
     } else { q.miss=true; askQ(d?`這是${d[0]}，不是${t[1]}。`:'沒有點到零件。'); }
   }
 
+  /* 機構：四步引導，走完或跳過後自由操作 */
+  const MSTEPS=[
+    {title:'看穿外殼',text:'外殼變透明了。白色機身和黑色底座都不會動，真正在動的是藏在裡面的兩支臂。',sel:['upper','lower'],cam:null,shell:.65,play:true},
+    {title:'找到曲柄',text:'馬達只會轉圈。它的軸上裝了一個偏心的小圓盤，這就是曲柄，整台機器的動作從這裡開始。',sel:'crank',cam:[24,-13,3,.35,.2,.92,34],shell:.8,play:true},
+    {title:'手轉一圈',text:'拖上面的「手轉曲柄」滑桿，慢慢轉一圈。看曲柄怎麼透過連桿，把下臂推上去、再拉下來。',sel:['crank','rod','lower'],cam:[22,-9,2,.3,.15,.94,54],shell:.8,play:false},
+    {title:'為什麼鋸條是直的',text:'上臂、下臂、鋸條、後拉桿，四支圍成一個平行四邊形。平行四邊形不管怎麼歪，對邊都保持平行，所以鋸條永遠直上直下。',sel:['upper','lower','blade','tie'],cam:[18,0,0,.15,.12,.98,100],shell:.85,play:true}
+  ];
+  st.mstep=0; st.mfree=false;
+  function mStep(i){
+    st.mstep=i; const m=MSTEPS[i];
+    $('m-idx').textContent=`機構 ${i+1} / ${MSTEPS.length}`; $('m-title').textContent=m.title; $('m-text').textContent=m.text;
+    $('m-done').hidden=true; st.turn=0;
+    $('m-prev').disabled=i===0; $('m-next').textContent=i===MSTEPS.length-1?'自己玩玩看':'下一步';
+    st.sel=m.sel; setShell(m.shell); applySel();
+    if(m.play){setSpeed(0); setPlay(!calm);} else setPlay(false);
+    m.cam?camTo(m.cam):fitCam(false); pose();
+  }
+  function mechMode(){
+    if(!st.mfree&&st.type!=='parallel') pickType('parallel');
+    $('mguide').hidden=st.mfree; document.querySelectorAll('.free').forEach(el=>{el.hidden=!st.mfree;});
+    if(st.mfree){st.sel=null; setShell(.45); applySel(); setSpeed(1); fitCam(false); pose();} else mStep(st.mstep);
+  }
+  $('m-prev').addEventListener('click',()=>mStep(Math.max(0,st.mstep-1)));
+  $('m-next').addEventListener('click',()=>{if(st.mstep<MSTEPS.length-1) mStep(st.mstep+1); else {st.mfree=true; mechMode();}});
+  $('m-skip').addEventListener('click',()=>{st.mfree=true; mechMode();});
+  $('m-again').addEventListener('click',()=>{st.mfree=false; st.mstep=0; mechMode();});
+
   const CH={know:'ck',mech:'c1',safe:'c3',cut:'cc',blade:'c2'};
   function setChapter(n){
     st.ch=n;
@@ -692,7 +730,7 @@ if(typeof document==='undefined'){
     if(st.type!=='parallel') pickType('parallel');
     $('shellrow').hidden=$('shellends').hidden=false;
     if(n==='know'){setShell(.35); applySel(); applyState(); fitCam(false); pose();}
-    if(n==='mech'){setShell(.45); applySel(); applyState(); fitCam(false); pose();}
+    if(n==='mech'){applyState(); mechMode();}
     if(n==='safe'){setPlay(false); setShell(0); applyState(); focusRow('safe',0); pose();}
     if(n==='cut'){setShell(0); applyState(); setSpeed(0); setPlay(!calm); focusRow('cut',0); pose();}
     if(n==='blade') applyStep(0);
