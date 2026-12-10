@@ -125,6 +125,12 @@ projects/scroll-saw/    work page: 線鋸機 Scroll Saw (Work 027). The classroo
                        鋸切 (hand zones on the wood, feeding, turning, interior cuts, speed), 換鋸條 (eight steps for a pin-end
                        blade after the SJ401 manual, tooth direction switch).
                        Internal dimensions are schematic, the stroke is enlarged
+projects/drill-press/   work page: 鑽床 Drill Press (Work 028). The classroom bench drill press as a three.js model (r128, plain script):
+                       two stepped pulleys and a V-belt under a cover and head that fade with a slider, feed by rack and pinion, depth rod
+                       with stop nuts. Five parts on one page: 認識 (part names, a find-the-part game), 機構 (five speeds, the whole
+                       belt change played out, a speed picker by material and bit size), 開機前 (SVG figure with five items, seven machine
+                       checks), 鑽孔 and 換鑽頭 (eight animated steps each, after the TB131 manual, with two wrong ways shown: key left in
+                       the chuck, board held by hand). Speeds are the maker's; pulley sizes are estimated from the ratios.
 ```
 
 ```
