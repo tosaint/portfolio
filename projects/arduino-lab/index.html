@@ -519,6 +519,16 @@ body.ppopen { overflow: hidden; }
 .simrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; } .simrow .btn { padding: 0 6px; font-size: 11px; } .simrow .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .simbar .waitln { border-top: 0; padding: 6px 0 0; color: var(--ink-3); }
 @media (max-width: 480px) { .ide-serbar .dd:first-of-type { display: none; } }
+
+/* ---- weeks: in class / extra ---- */
+.weeks em.x { display: none; }
+.weeks summary { cursor: pointer; font: 500 14px var(--sans); padding: 2px 0 6px; } .weeks summary small { margin-left: 8px; font: 400 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.weeks .prow { grid-template-columns: 150px minmax(0, 1fr); } .weeks .prow p { align-items: center; font-size: 13px; color: var(--ink-2); } .weeks .prow p small { display: block; width: 100%; font-size: 12px; color: var(--ink-3); }
+.weeks .prow p > i { margin: 0 2px 0 8px; font: 400 10.5px var(--mono); font-style: normal; color: var(--ink-3); white-space: nowrap; }
+.prow a.chip em.x, .plessons a em.x { padding: 0 4px; border: 1px solid var(--rule); color: var(--ink-3); } .prow a.chip.on em.x { border-color: currentColor; }
+.ltabs button b i { margin-left: 4px; font: 400 9px var(--mono); font-style: normal; opacity: .6; }
+.goal i.wk { margin-right: 8px; padding: 1px 6px; border: 1px solid var(--rule); font: 400 10.5px var(--mono); font-style: normal; color: var(--ink-3); white-space: nowrap; } .goal i.wk.core { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 860px) { .weeks .prow { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -534,10 +544,11 @@ body.ppopen { overflow: hidden; }
       <p class="eyebrow">Work 020 · 實作 Making · 2026</p>
       <h1>Arduino 接線實驗室<small>Arduino Wiring Lab</small></h1>
     </div>
-    <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。七個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Seven units: serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, and light and knob. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
+    <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。七個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻，標「延伸」的是課後練習；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Seven units: serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, and light and knob. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
   </section>
   <div class="entry"><div class="seg" id="entrySeg" role="group" aria-label="入口 Entry"><button type="button" data-entry="part" aria-pressed="true">照零件<small>By part</small></button><button type="button" data-entry="unit" aria-pressed="false">照單元<small>By unit</small></button></div><a href="#cat">全部零件 ↓<span> All parts</span></a></div>
   <ul class="units" id="units" aria-label="單元 Units" hidden></ul>
+  <div class="ppath weeks" id="weeks" hidden></div>
   <div id="byPart">
     <ul class="pstrip" id="pstrip" aria-label="零件 Parts"></ul>
     <div class="ppath" id="ppath"></div>

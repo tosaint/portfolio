@@ -87,7 +87,7 @@ void loop() {
   digitalWrite(7, LOW); // LED暗
   delay(100); // 等待 0.1 秒
 }`,
-'2-4': `// 紅綠燈：紅 D8、綠 D7、黃 D6
+'2-5': `// 紅綠燈：紅 D8、綠 D7、黃 D6
 void setup() {
   pinMode(8, OUTPUT);
   pinMode(7, OUTPUT);
@@ -198,7 +198,7 @@ void loop() {
   }
   delay(1000);
 }`,
-'2-4b': CODE['2-4'].replace("// 紅綠燈：紅 D8、綠 D7、黃 D6", "// 紅綠燈＋蜂鳴器：紅 D8、綠 D7、黃 D6、蜂鳴器 D9")
+'2-5b': CODE['2-5'].replace("// 紅綠燈：紅 D8、綠 D7、黃 D6", "// 紅綠燈＋蜂鳴器：紅 D8、綠 D7、黃 D6、蜂鳴器 D9")
   .replace("  pinMode(6, OUTPUT);\n}", "  pinMode(6, OUTPUT);\n  pinMode(9, OUTPUT);   // 蜂鳴器\n}")
   .replace("  digitalWrite(6, HIGH); // 黃燈\n  delay(1000);\n  digitalWrite(6, LOW);", "  digitalWrite(6, HIGH); // 黃燈，嗶嗶提醒\n  digitalWrite(9, HIGH); delay(250); digitalWrite(9, LOW); delay(250);\n  digitalWrite(9, HIGH); delay(250); digitalWrite(9, LOW); delay(250);\n  digitalWrite(6, LOW);"),
 });
@@ -442,28 +442,6 @@ const LESSONS_U2 = [LESSON_20,
     w: '想讓兩顆同時亮，就把兩個 HIGH 寫在同一段、中間不要 delay。', we: 'For both at once, write the two HIGHs together with no delay between.',
     code: ['digitalWrite\\(7, HIGH'], cam: [[0, 12, 0], 300, 0, .74], run: true },
   ] },
-{ id: '2-4', t: '紅綠燈', te: 'Traffic light', tag: '練習', pts: '+2 / +3',
-  goal: '三顆 LED 做紅綠燈；+3 再加蜂鳴器。', goale: 'Three LEDs as a traffic light; add a buzzer for +3.',
-  steps: [
-  { t: 'D6 接黃燈', te: 'D6 to the yellow LED',
-    p: [['黃色杜邦線', 'yellow jumper', 1]],
-    d: '黃線從 D6 接到 b16。', de: 'A yellow wire from D6 to b16.',
-    c: '紅 D8、綠 D7、黃 D6。也可以改用 8、9、10，程式跟著改。', ce: 'Red D8, green D7, yellow D6. 8, 9 and 10 work too if the code follows.',
-    w: '三顆 LED 共用一顆電阻沒問題，因為紅綠燈一次只亮一顆。', we: 'One shared resistor is fine here: a traffic light has one LED on at a time.',
-    add: ['w6'], mk: ['U:D6', 'b16'], lab: { 'U:D6': 'D6', b16: 'b16' }, code: ['pinMode\\(6', 'digitalWrite\\(6'], cam: [[-10, 12, -14], 280, 0, .8] },
-  { t: '上傳 2-4：紅綠燈', te: 'Upload 2-4',
-    p: [],
-    d: '綠 3 秒 → 黃 1 秒 → 紅 3 秒。給老師看 +2。', de: 'Green 3 s → yellow 1 s → red 3 s. Show the teacher for +2.',
-    c: '拖動 3000、1000，改成你想要的秒數。', ce: 'Drag 3000 and 1000 to the timings you want.',
-    w: '黃燈也可以閃爍：亮 0.25 秒、暗 0.25 秒，重複幾次。', we: 'The yellow can blink too: 0.25 s on, 0.25 s off, a few times.',
-    code: ['delay\\(3000', 'delay\\(1000'], cam: [[0, 12, 0], 300, 0, .74], run: true },
-  { t: '+3：加上蜂鳴器', te: '+3: add a buzzer',
-    p: [['有源蜂鳴器', 'active buzzer', 1], ['杜邦線', 'jumpers', 2]],
-    d: '蜂鳴器跨溝槽：＋ e8、－ f8；橘線 D9 → b8，藍線 j8 → GND。黃燈時嗶嗶提醒。', de: 'Buzzer across the groove: + in e8, − in f8; orange D9 → b8, blue j8 → GND. It beeps on yellow.',
-    c: '黃燈亮的時候嗶兩聲。', ce: 'Two beeps while yellow is on.',
-    w: '有源蜂鳴器一通電就響，所以 HIGH 響、LOW 停。', we: 'An active buzzer sounds on plain power: HIGH sounds, LOW stops.',
-    add: ['bz2', 'w9', 'bzg2'], variant: '2-4b', mk: ['e8', 'f8', 'U:D9'], lab: { e8: '＋', f8: '－', 'U:D9': 'D9' }, code: ['digitalWrite\\(9'], cam: [[10, 12, -6], 320, 0, .76], run: true },
-  ] },
 ];
 const LESSONS_U3 = [
 { id: '3-1', t: '按鈕與上拉電阻', te: 'A button, pulled up', tag: '例題', pts: '',
@@ -602,8 +580,8 @@ const LESSONS_U4 = [
 ];
 Object.assign(UNIT_LESSONS, { U1: LESSONS_U1, U2: LESSONS_U2, U3: LESSONS_U3, U4: LESSONS_U4 });
 
-/* ===== 照零件學補的兩課：2-5 只有蜂鳴器、3-2 門鈴（按鈕＋蜂鳴器） ===== */
-CODE['2-5'] = `// 有源蜂鳴器：和 LED 用同一個指令
+/* ===== 2-4 有源蜂鳴器（一個零件＋一個指令）、3-2 門鈴、3-3 按鈕＋LED ===== */
+CODE['2-4'] = `// 有源蜂鳴器：和 LED 用同一個指令
 void setup() {
   pinMode(9, OUTPUT);
 }
@@ -627,34 +605,87 @@ void loop() {
     digitalWrite(8, LOW);
   }
 }`;
-Object.assign(PARTS, { bz3: { type: 'buzzer', p: 'e15', n: 'f15' } });
+CODE['3-3'] = `// 按鈕＋LED：按住亮，放開滅
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(7, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {   // 按下
+    digitalWrite(7, HIGH);
+  } else {
+    digitalWrite(7, LOW);
+  }
+}`;
+VARIANT['3-3t'] = `// 按一下開，再按一下關
+int on = 0;                      // 記住現在是開（1）還是關（0）
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(7, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {   // 按下
+    on = 1 - on;                 // 0 變 1，1 變 0
+    digitalWrite(7, on);
+    delay(300);                  // 等手放開，才不會連續切換
+  }
+}`;
+Object.assign(PARTS, { bz3: { type: 'buzzer', p: 'e15', n: 'f15' }, led3: { type: 'led', a: 'c21', k: 'c20', color: 'red' }, r3: { type: 'res', a: 'e20', b: 'f20', ohm: 220 } });
 Object.assign(WIRES, {
   wb8: { from: 'U:D8', to: 'b15', color: 'orange', lift: 14 },
   bzg3: { from: 'j15', to: 'B-15', color: 'blue' },
+  w37: { from: 'U:D7', to: 'b21', color: 'purple', lift: 8 },
+  lg3: { from: 'j20', to: 'B-20', color: 'blue' },
 });
 LESSONS_U2.push(
-{ id: '2-5', t: '只有蜂鳴器：嗶嗶聲', te: 'The buzzer alone', tag: '例題', pts: '',
-  goal: '麵包板上只留一顆有源蜂鳴器，用和 LED 一樣的指令讓它每秒嗶一聲。', goale: 'With only an active buzzer on the board, make it beep once a second using the very command that lit the LED.',
+{ id: '2-4', t: '有源蜂鳴器：嗶嗶聲', te: 'The active buzzer', tag: '例題', pts: '',
+  goal: '多認識一個輸出零件：有源蜂鳴器。用和 LED 一樣的指令讓它每秒嗶一聲。', goale: 'One more output part: the active buzzer. The very command that lit the LED makes it beep once a second.',
   steps: [
-  { t: '只留蜂鳴器', te: 'Only the buzzer',
+  { t: '插上蜂鳴器', te: 'Plug in the buzzer',
     p: [['有源蜂鳴器', 'active buzzer', 1], ['杜邦線', 'jumpers', 2]],
-    d: '把紅綠燈的三顆 LED、電阻和它們的線拔掉，板子上只留蜂鳴器：跨在溝槽上，＋ 插 e8、－ 插 f8；橘線 D9 → b8，藍線 j8 → GND。', de: 'Pull the traffic light’s three LEDs, the resistor and their wires, leaving only the buzzer: across the groove, + in e8 and − in f8; orange D9 → b8, blue j8 → GND.',
+    d: '蜂鳴器跨在溝槽上：＋ 插 e8、－ 插 f8；橘線 D9 → b8，藍線 j8 → GND。前幾課的 LED 留在板子上沒關係，這一課的程式只用到 D9。', de: 'The buzzer straddles the groove: + in e8, − in f8; orange D9 → b8, blue j8 → GND. The LEDs from earlier lessons can stay; this sketch only uses D9.',
     c: '頂面標 ＋ 的那支腳在 e8，和橘線同一欄。', ce: 'The leg marked + on top is in e8, the orange wire’s column.',
     w: '有源蜂鳴器有方向：＋、－ 接反就不會響。它不需要串電阻。', we: 'An active buzzer has a direction: reversed, it stays silent. It needs no resistor.',
-    remove: ['lr', 'lg', 'ly', 'r2', 'wg20', 'w8', 'w7', 'w6'], mk: ['e8', 'f8', 'U:D9'], lab: { e8: '＋', f8: '－', 'U:D9': 'D9' }, usbOff: true, cam: [[10, 12, -6], 300, 0, .76] },
+    add: ['bz2', 'w9', 'bzg2'], mk: ['e8', 'f8', 'U:D9'], lab: { e8: '＋', f8: '－', 'U:D9': 'D9' }, usbOff: true, cam: [[10, 12, -6], 300, 0, .76] },
   { t: '和 LED 同一個指令', te: 'The same command as an LED',
     p: [],
     d: '「有源」是指裡面已經有發聲的電路，給 5V 就響。所以程式和 LED 閃爍幾乎一樣：pinMode 設成輸出，digitalWrite HIGH 是響、LOW 是停，delay 決定響多久、停多久。', de: '“Active” means the sound circuit is built in: 5V makes it sound. So the sketch is almost the LED blink: pinMode makes the pin an output, digitalWrite HIGH sounds and LOW stops, and delay sets how long each lasts.',
     c: '說出這支程式和 2-2 LED 閃爍差在哪裡：只有腳位和秒數。', ce: 'Say how this sketch differs from the 2-2 blink: only the pin and the timings.',
     w: '忘了寫 LOW 那一行，蜂鳴器就一直響不停。', we: 'Leave out the LOW line and it never stops.',
     code: ['pinMode\\(9', 'digitalWrite\\(9, HIGH', 'digitalWrite\\(9, LOW'], cam: [[10, 12, -6], 300, 0, .76] },
-  { t: '上傳 2-5', te: 'Upload 2-5',
+  { t: '上傳 2-4', te: 'Upload 2-4',
     p: [],
     d: '接上 USB、上傳。每秒嗶一聲：響 0.1 秒、停 0.9 秒。', de: 'Plug in USB and upload. One beep a second: 0.1 s on, 0.9 s off.',
     c: '拖動 100 和 900，改成你想要的節奏。', ce: 'Drag 100 and 900 to a rhythm of your own.',
     w: '兩個 delay 加起來就是一圈的時間。', we: 'The two delays add up to one cycle.',
     usb: true, code: ['delay\\(100', 'delay\\(900'], cam: [[10, 12, -6], 320, 0, .76], run: true },
-  ] });
+  ] },
+{ id: '2-5', t: '紅綠燈', te: 'Traffic light', tag: '練習', pts: '+2 / +3',
+  goal: '三顆 LED 做紅綠燈；+3 再讓 2-4 的蜂鳴器在黃燈時嗶嗶。', goale: 'Three LEDs as a traffic light; for +3 the buzzer from 2-4 beeps on yellow.',
+  steps: [
+  { t: 'D6 接黃燈', te: 'D6 to the yellow LED',
+    p: [['黃色杜邦線', 'yellow jumper', 1]],
+    d: '黃線從 D6 接到 b16。', de: 'A yellow wire from D6 to b16.',
+    c: '紅 D8、綠 D7、黃 D6。也可以改用 8、9、10，程式跟著改。', ce: 'Red D8, green D7, yellow D6. 8, 9 and 10 work too if the code follows.',
+    w: '三顆 LED 共用一顆電阻沒問題，因為紅綠燈一次只亮一顆。', we: 'One shared resistor is fine here: a traffic light has one LED on at a time.',
+    add: ['w6'], mk: ['U:D6', 'b16'], lab: { 'U:D6': 'D6', b16: 'b16' }, code: ['pinMode\\(6', 'digitalWrite\\(6'], cam: [[-10, 12, -14], 280, 0, .8] },
+  { t: '上傳 2-5：紅綠燈', te: 'Upload 2-5',
+    p: [],
+    d: '綠 3 秒 → 黃 1 秒 → 紅 3 秒。給老師看 +2。', de: 'Green 3 s → yellow 1 s → red 3 s. Show the teacher for +2.',
+    c: '拖動 3000、1000，改成你想要的秒數。', ce: 'Drag 3000 and 1000 to the timings you want.',
+    w: '黃燈也可以閃爍：亮 0.25 秒、暗 0.25 秒，重複幾次。', we: 'The yellow can blink too: 0.25 s on, 0.25 s off, a few times.',
+    code: ['delay\\(3000', 'delay\\(1000'], cam: [[0, 12, 0], 300, 0, .74], run: true },
+  { t: '+3：黃燈時嗶嗶', te: '+3: beep on yellow',
+    p: [],
+    d: '2-4 接好的蜂鳴器還在板子上（＋ e8、－ f8，橘線 D9 → b8）。程式在黃燈那一秒加上 D9 的 HIGH、LOW：嗶兩聲提醒。', de: 'The buzzer wired in 2-4 is still on the board (+ e8, − f8, orange D9 → b8). The sketch adds HIGH and LOW on D9 during the yellow second: two beeps as a warning.',
+    c: '黃燈亮的時候嗶兩聲。', ce: 'Two beeps while yellow is on.',
+    w: '有源蜂鳴器一通電就響，所以 HIGH 響、LOW 停。', we: 'An active buzzer sounds on plain power: HIGH sounds, LOW stops.',
+    variant: '2-5b', mk: ['e8', 'f8', 'U:D9'], lab: { e8: '＋', f8: '－', 'U:D9': 'D9' }, code: ['digitalWrite\\(9'], cam: [[10, 12, -6], 320, 0, .76], run: true },
+  ] },
+);
 LESSONS_U3.push(
 { id: '3-2', t: '門鈴：按鈕＋蜂鳴器', te: 'Doorbell: button + buzzer', tag: '例題', pts: '',
   goal: '一個輸入加一個輸出：按下按鈕，蜂鳴器就響；放開就停。', goale: 'One input and one output: press the button and the buzzer sounds; release and it stops.',
@@ -677,5 +708,34 @@ LESSONS_U3.push(
     c: '先猜：把 == LOW 改成 == HIGH，會變成什麼？', ce: 'Guess first: what happens with == HIGH instead of == LOW?',
     w: 'INPUT_PULLUP 的按鈕「按下是 LOW」，和直覺相反，這是最常寫錯的地方。', we: 'With INPUT_PULLUP, pressed reads LOW, the opposite of what you expect: the commonest slip.',
     usb: true, code: ['digitalRead\\(2\\) == LOW', 'digitalWrite\\(8, HIGH', 'digitalWrite\\(8, LOW'], cam: [[20, 12, 0], 300, 0, .76], run: true },
+  ] });
+LESSONS_U3.push(
+{ id: '3-3', t: '按鈕＋LED', te: 'Button + LED', tag: '類題', pts: '',
+  goal: '把門鈴的蜂鳴器換成 LED：同一個 if，換一個輸出。再進一步，做成「按一下開、再按一下關」。', goale: 'Swap the doorbell’s buzzer for an LED: the same if, another output. Then go further: one press on, the next press off.',
+  steps: [
+  { t: '插上 LED 和電阻', te: 'Plug in the LED and resistor',
+    p: [['紅色 LED', 'red LED', 1], ['220Ω 電阻', 'resistor', 1]],
+    d: 'LED 長腳插 c21、短腳插 c20。220Ω 電阻跨過溝槽：e20 到 f20，和短腳同一欄。', de: 'LED long leg in c21, short leg in c20. The 220Ω resistor crosses the groove, e20 to f20, in the short leg’s column.',
+    c: '長腳在 21 欄，短腳和電阻在 20 欄。', ce: 'Long leg in column 21; short leg and resistor in column 20.',
+    w: 'LED 接反不會亮；少了電阻會燒掉。', we: 'Reversed, the LED stays dark; without the resistor it burns out.',
+    add: ['led3', 'r3'], mk: ['c21', 'c20', 'e20', 'f20'], lab: { c21: '長腳', c20: '短腳' }, usbOff: true, cam: [[30, 10, 0], 170, -.1, .72] },
+  { t: 'D7 接長腳，電阻接地', te: 'D7 to the long leg, resistor to ground',
+    p: [['紫色杜邦線', 'purple jumper', 1], ['藍色杜邦線', 'blue jumper', 1]],
+    d: '紫線從 D7 接到 b21；藍線從 j20 接到 － 軌。', de: 'A purple wire from D7 to b21; a blue wire from j20 to the − rail.',
+    c: '電流的路：D7 → LED → 電阻 → － 軌 → GND。', ce: 'The path: D7 → LED → resistor → − rail → GND.',
+    w: '紫線要和長腳同一欄（21）。', we: 'The purple wire shares column 21 with the long leg.',
+    add: ['w37', 'lg3'], mk: ['b21', 'j20', 'U:D7'], lab: { b21: 'D7', j20: 'GND', 'U:D7': 'D7' }, code: ['pinMode\\(7'], cam: [[20, 12, 0], 300, 0, .76] },
+  { t: '上傳 3-3：按住亮', te: 'Upload 3-3: lit while held',
+    p: [],
+    d: '和 3-2 門鈴是同一支程式，只把 8 換成 7：按住按鈕 LED 亮，放開就滅。', de: 'The doorbell sketch with 8 changed to 7: the LED is lit while the button is held and goes out on release.',
+    c: '說出這支程式和 3-2 只差在哪裡。', ce: 'Say what differs from 3-2.',
+    w: '如果按住反而滅、放開才亮，是 == LOW 寫成 == HIGH 了。', we: 'Lit when released and dark when held means == HIGH where == LOW belongs.',
+    usb: true, code: ['digitalRead\\(2\\) == LOW', 'digitalWrite\\(7, HIGH', 'digitalWrite\\(7, LOW'], cam: [[20, 12, 0], 300, 0, .76], run: true },
+  { t: '按一下開，再按一下關', te: 'Press for on, press again for off',
+    p: [],
+    d: '接線不變，只改程式。用一個變數 on 記住現在是開還是關：每按一次，on 就在 0 和 1 之間換（on = 1 - on），再把它寫到 D7。delay(300) 是等手放開。', de: 'Same wiring, new code. A variable, on, remembers the state: each press flips it between 0 and 1 (on = 1 - on) and writes it to D7. delay(300) waits for the finger to lift.',
+    c: '按一下亮，放開還是亮；再按一下才滅。', ce: 'One press lights it and it stays lit; the next press puts it out.',
+    w: '按住不放，LED 會每 0.3 秒自己切換一次，因為每一圈都讀到「按下」。', we: 'Hold the button and the LED flips every 0.3 s, since every loop still reads pressed.',
+    variant: '3-3t', code: ['int on', 'on = 1 - on', 'digitalWrite\\(7, on'], cam: [[20, 12, 0], 300, 0, .76], run: true },
   ] });
 UNITS.forEach(u => { u.soon = false; });
