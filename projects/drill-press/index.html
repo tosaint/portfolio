@@ -209,6 +209,45 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
   <button type="button" class="demo" id="s-demo" hidden></button>
   <div class="pair"><button type="button" id="s-prev">上一步</button><button type="button" id="s-again">重播</button><button type="button" id="s-next" class="primary">下一步</button></div>
 </section>
+<style>
+.extra{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.extra h2{font:500 18px/1.4 var(--serif);letter-spacing:.04em;margin:0;text-wrap:balance}
+.extra h3{font-size:14px;margin:0;color:var(--mute);font-weight:500}
+.extra p{margin:0;max-width:36em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.two button{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:9px 4px;font-size:14px;cursor:pointer;line-height:1.3}
+.two button span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+.two button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.cmp{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-top:1px solid var(--line)}
+.cmp thead th{border-top:0;font-weight:500}
+.cmp tbody th{font-weight:400;color:var(--mute);white-space:nowrap;width:3.6em}
+</style>
+<section class="extra cd" hidden>
+  <h2>鑽完之後：善後與保養</h2>
+  <h3>每次用完：點一項，看它在哪裡</h3>
+  <div class="rows" id="rows-after"></div>
+  <h3>不用的時候：定期保養</h3>
+  <div class="rows" id="rows-care"></div>
+</section>
+<section class="extra cb" hidden>
+  <h2>木工鑽頭和金工鑽頭，差在尖端</h2>
+  <p>兩種鑽頭的柄和螺旋槽看起來很像，要看最前端。點一種，看它的尖端。</p>
+  <div class="two" id="kinds">
+    <button type="button" data-k="twist" aria-pressed="true">金工麻花鑽<span>圓錐形尖端</span></button>
+    <button type="button" data-k="brad" aria-pressed="false">木工三尖鑽<span>中心尖 + 兩側刃</span></button>
+  </div>
+  <table class="cmp">
+    <thead><tr><th></th><th>金工麻花鑽</th><th>木工三尖鑽</th></tr></thead>
+    <tbody>
+      <tr><th>尖端</th><td>圓錐形，兩條斜刃一路切到中心。</td><td>中間一根細尖，兩側各有一個小刃。</td></tr>
+      <tr><th>怎麼切</th><td>靠斜刃把材料刮成捲屑。沒有定位尖，在光滑表面上容易滑走。</td><td>中心尖先扎進記號定位，兩側刃先把木纖維切斷，再把中間挖掉。</td></tr>
+      <tr><th>適合</th><td>鋼、鋁、壓克力。也能鑽木頭，但孔口容易起毛。</td><td>只鑽木頭和合板，孔口乾淨、位置準。</td></tr>
+      <tr><th>注意</th><td>鑽金屬要先用中心衝敲凹點，用低轉速，滴切削油。</td><td>不能鑽金屬，中心尖和側刃一碰就壞。</td></tr>
+    </tbody>
+  </table>
+  <p class="note">金屬屑又利又燙，捲成長條時不要用手拉，停機後用刷子或鉗子清。木頭要鑽大孔（大約 13 mm 以上）時，改用扁鑽或圓穴鑽，轉速要更低。</p>
+</section>
 <section class="safe c3" hidden>
   <h2>開機前，先看自己，再看機器</h2>
   <p>鑽床的傷害幾乎都來自旋轉：東西被捲進去、被甩出來，或碎屑噴到眼睛。下面每一項都對應其中一種。</p>
@@ -220,7 +259,7 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 </div>
 </div>
 <div class="wrap notes">
-<p class="note">裝鑽頭的做法（柄部插入約 25 mm、先對正再用鑰匙鎖緊）、鎖完取下鑰匙、工件必須夾緊、調整檯面的方式與零件名稱，整理自 Makita TB131 原廠說明書；三孔輪流鎖緊、墊廢木板、中途退屑與穿著規定是一般做法。</p>
+<p class="note">裝鑽頭的做法（柄部插入約 25 mm、先對正再用鑰匙鎖緊）、鎖完取下鑰匙、工件必須夾緊、調整檯面的方式與零件名稱，整理自 Makita TB131 原廠說明書；三孔輪流鎖緊、墊廢木板、中途退屑、穿著規定、兩種鑽頭的比較，以及善後與保養，是一般做法。</p>
 <p class="note">示意模型：外形參考桌上型 13 mm 鑽床，比例合理但不是實際尺寸。五段轉速（690、1,070、1,560、2,280、3,200 rpm，60 Hz）取自原廠規格；塔輪直徑是依速比反推的估計值，哪一層最快也請以機器上蓋內的轉速表為準。</p>
 </div>
 <style>
@@ -254,7 +293,7 @@ if(typeof THREE==='undefined'||!THREE.OrbitControls){
   const BASE={lid:0,slide:0,beltM:3,beltS:3,run:0,quill:0,depth:5,keyIn:0,keySpin:0,jaw:.4,bitOut:0,bitDia:.8,tableY:14,work:0,clampIn:0,clampTight:0,hole:0,fly:0,workSpin:0};
   const S=Object.assign({},BASE,{run:1});
   const A={chuck:0,motor:0};
-  const st={ch:'know',shell:.35,sel:null,goal:null,quiz:null,fix:{},gear:3,step:{drill:0,bit:0}};
+  const st={ch:'know',shell:.35,sel:null,goal:null,quiz:null,fix:{},gear:3,bit:'twist',step:{drill:0,bit:0}};
   let spinF=1, flyRef=0;
 
   /* ---------- 場景 ---------- */
@@ -341,16 +380,16 @@ if(typeof THREE==='undefined'||!THREE.OrbitControls){
   shell(BX(.12,4.6,5.8),0x2a2d30,'chart',-4.92,44.8,3.2);
   [46.3,45.5,44.7,43.9,43.1].forEach((y,i)=>shell(BX(.14,.22,i?3.8:4.6),0xd8d5c8,'chart',-4.94,y,3.2));
   shell(BX(.14,.9,2),COL.red,'chart',-4.94,47.6,3.2);
-  add(BX(1.2,4.4,3.3),D,'switch',-5.45,41.4,7.6);
-  const lamp=add(BX(.4,1.4,1.5),0x2fbf71,'switch',-6.15,41.9,7.6,{emissive:0x2fbf71,emissiveIntensity:.6}); lamp.userData.keep=true;
-  add(BX(.4,1.2,1.5),0x8f2a22,'switch',-6.15,40.5,7.6); hitbox(2.4,5,4,'switch',-5.8,41.4,7.6);
+  add(BX(1.2,3.6,3.2),D,'switch',-5.45,41.8,-2);
+  const lamp=add(BX(.4,1.2,1.5),0x2fbf71,'switch',-6.15,42.3,-2,{emissive:0x2fbf71,emissiveIntensity:.6}); lamp.userData.keep=true;
+  add(BX(.4,1.2,1.5),0x8f2a22,'switch',-6.15,41.1,-2); hitbox(2.4,4.4,4,'switch',-5.8,41.8,-2);
   [-2.7,2.7].forEach(x=>add(ZR(.45,7,14),COL.steel,'knob',x,44.3,-8.6,STEEL));
   const knob=add(XR(.35,3,12),COL.steel,'knob',5.9,45.6,-2,STEEL); add(new T.SphereGeometry(1.05,18,12),D,'knob',7.9,45.6,-2); hitbox(4,3,3,'knob',7,45.6,-2);
   /* 深度限位：固定耳、刻度板 */
-  add(BX(2.3,.8,1.7),W,'depth',-5.7,LUG-.4,12.6); add(BX(.08,5.6,1),0xf2f0e6,'depth',-4.95,41.6,10.9);
-  for(let i=0;i<6;i++)add(BX(.1,.07,i%5?.45:.8),0x2a2d30,'depth',-4.97,39.2+i,10.9);
+  add(BX(2.3,.8,1.7),W,'depth',-5.7,LUG-.4,12.6); add(BX(.08,5.6,1),0xf2f0e6,'depth',-4.95,41.6,11.75);
+  for(let i=0;i<6;i++)add(BX(.1,.07,i%5?.45:.8),0x2a2d30,'depth',-4.97,39.2+i,11.75);
   /* 回彈彈簧盒、進給把手、小齒輪 */
-  add(XR(2.1,1.5,30),D,'spring',-5.6,41,9.4); add(XR(.6,1.9,6),COL.steel,'spring',-5.7,41,9.4,STEEL);
+  add(XR(1.7,1.5,30),D,'spring',-5.6,41,9.4); add(XR(.6,1.9,6),COL.steel,'spring',-5.7,41,9.4,STEEL);
   const feedG=grp(0,41,9.4);
   add(XR(.5,12.4,12),COL.steel,'handle',.9,0,0,STEEL,feedG);
   add(XR(.95,3,12),COL.rod,'rack',0,0,0,{flatShading:true},feedG);
@@ -381,13 +420,16 @@ if(typeof THREE==='undefined'||!THREE.OrbitControls){
   }
   /* 麻花鑽頭 */
   const bitG=grp(0,-5.3,0,chuck); let bitKey=0, bitLen=8;
-  function bitGeo(r,L){const sh=L*.3,tip=r*.9;return new T.ParametricGeometry((u,v,t)=>{
+  function bitGeo(r,L,flat){const sh=L*.3,tip=flat?r*.05:r*.9;return new T.ParametricGeometry((u,v,t)=>{
     const y=v*(L+tip),a=u*2*Math.PI; let ez=1,tw=0,s=1;
     if(y>sh){ez=1-.52*Math.min(1,(y-sh)/(r*.8)); tw=(y-sh)/(r*12)*2*Math.PI;}
     if(y>L)s=Math.max(.02,1-(y-L)/tip);
     const x=r*s*Math.cos(a),z=r*s*ez*Math.sin(a); t.set(x*Math.cos(tw)-z*Math.sin(tw),-y,x*Math.sin(tw)+z*Math.cos(tw));},18,72);}
   function buildBit(d){while(bitG.children.length){const c=bitG.children[0];bitG.remove(c);if(c.geometry)c.geometry.dispose();}
-    bitLen=d<.5?5.5:8; add(bitGeo(d/2,bitLen),0x8d9499,'bit',0,0,0,{metalness:.65,roughness:.3,side:T.DoubleSide},bitG); hitbox(1.6,bitLen,1.6,'bit',0,-bitLen/2,0,bitG); bitKey=d; applySel();}
+    const r=d/2, brad=st.bit==='brad', o={metalness:.65,roughness:.3,side:T.DoubleSide}, c=brad?0x77705f:0x8d9499; bitLen=d<.5?5.5:8;
+    add(bitGeo(r,bitLen,brad),c,'bit',0,0,0,o,bitG);
+    if(brad){add(CN(r*.24,0,r*1.1,12),c,'bit',0,-bitLen-r*.5,0,o,bitG); const sg=grp(0,0,0,bitG); sg.rotation.y=-(bitLen*.7)/(r*12)*2*Math.PI; [1,-1].forEach(k=>add(CN(r*.17,0,r*.55,8),c,'bit',k*r*.8,-bitLen-r*.25,0,o,sg));}
+    hitbox(1.6,bitLen,1.6,'bit',0,-bitLen/2,0,bitG); bitKey=d+st.bit; applySel();}
   /* 夾頭鑰匙 */
   const keyPivot=grp(0,33.95,ZS,spG); keyPivot.rotation.y=-KEYANG;
   const keyG=grp(2.1,0,0,keyPivot);
@@ -491,7 +533,7 @@ if(typeof THREE==='undefined'||!THREE.OrbitControls){
   const wait=s=>tw({a:0},{a:1},s);
   function play(fn){token++;return fn().catch(e=>{if(e!=='x')throw e;});}
   const VIEW={all:[0,28,3,.55,.2,.8,128],pulley:[0,52,0,.5,.72,.48,84],chuck:[1,29.5,11,.45,.12,.88,52],work:[0,25,10,.5,.3,.8,66],
-    sw:[-5,42,8,-.72,.15,.68,52],motor:[0,43,-12,.45,.25,-.86,76],handle:[6,41,9,.85,.15,.5,60],depth:[-5,39.5,12,-.8,.12,.58,46],
+    sw:[-5,42,-1,-.85,.15,.5,54],tip:[0,23.6,12,.5,.08,.86,24],motor:[0,43,-12,.45,.25,-.86,76],handle:[6,41,9,.85,.15,.5,60],depth:[-5,39.5,12,-.8,.12,.58,46],
     tlock:[5,14,0,.8,.12,.58,60],base:[0,3,6,.5,.5,.7,84],knob:[6,45,-3,.8,.3,-.52,60],table:[0,16,11,.5,.55,.67,66],column:[0,24,0,.75,.12,-.65,110],chart:[-5,44.5,3,-.9,.1,.42,50]};
   function camTo(c,instant){
     if(typeof c==='string')c=VIEW[c];
@@ -528,7 +570,7 @@ if(typeof THREE==='undefined'||!THREE.OrbitControls){
     lidG.rotation.z=S.lid*1.9;
     const q=Math.min(S.quill*5,S.depth);
     spG.position.y=-q; feedG.rotation.x=q/5*1.9; nutG.position.y=LUG+S.depth+.23;
-    if(bitKey!==S.bitDia)buildBit(S.bitDia);
+    if(bitKey!==S.bitDia+st.bit)buildBit(S.bitDia);
     bitG.position.y=-5.3-S.bitOut*9; bitG.visible=S.bitOut<.97;
     jaws.forEach(j=>{j.position.x=S.jaw+.22;j.position.y=-5.8+S.jaw*.5;});
     keyG.visible=S.keyIn>.02&&S.fly<.98; keyG.position.x=2.1+(1-S.keyIn)*8+S.fly*46; keyG.rotation.x=S.keySpin;
@@ -659,6 +701,22 @@ if(typeof THREE==='undefined'||!THREE.OrbitControls){
       ['立柱','中間那根鋼管。','column','column'],
       ['底座','最下面的鑄鐵座，鎖在工作桌上。','base','base']
     ],
+    after:[
+      ['關機，等主軸完全停','離開機器前一定關機。要清理或調整時，連插頭一起拔掉。','switch','sw'],
+      ['取下鑽頭，放回鑽頭盒','鑽頭留在夾頭上，下一個人不知道它夾緊了沒有，手也容易撞到。剛鑽完會燙，等一下再拿。','bit','chuck'],
+      ['鑰匙放回固定的位置','不放在檯面上，更不留在夾頭上。','chuck','chuck'],
+      ['用刷子清碎屑','檯面、溝槽、底座都掃乾淨，木屑可以用吸塵器吸。不用手撥、不用嘴吹。','table','table'],
+      ['夾具、墊板、工件歸位','C 形夾和虎鉗擦掉碎屑再收。鑽爛的墊板換一塊新的。','base','base'],
+      ['鑽頭升回最高點，檯面鎖緊','放開把手讓套筒彈回去；檯面的固定把手鎖好，下一個人才不會一放工件就滑下去。','tlock','tlock']
+    ],
+    care:[
+      ['立柱、檯面、套筒上一層薄油','這些地方是沒上漆的鐵，沾了手汗和溼氣就生鏽。擦乾淨後抹一點機油，放長假前一定做。','column','column'],
+      ['檢查皮帶','看有沒有裂痕或起毛。用手指壓皮帶中段，能壓下去 1 公分左右剛好：太鬆會打滑，太緊傷軸承。','belt','pulley',.75],
+      ['清夾頭','把夾爪開到最大，刷掉裡面的碎屑，滴一點油，再開合幾次。夾爪卡住碎屑，鑽頭就夾不正。','chuck','chuck'],
+      ['試拉進給把手','拉到底再放手，要能順順地彈回去。卡卡的，就清掉套筒上的碎屑再上油。','handle','handle'],
+      ['檢查鑽頭','擦乾淨、抹薄油、放回盒子。刃口鈍了、缺角或彎掉的不要再用：鈍鑽頭要壓得更用力，更容易咬住工件。','bit','tip'],
+      ['長時間不用','拔掉插頭，蓋上防塵罩。放長假前可以把皮帶放鬆，免得皮帶被壓出固定的形狀。','case','all']
+    ],
     safe:[
       ['夾頭鑰匙已經取下','鑰匙留在夾頭上，一啟動就被甩出去。開機前看一眼夾頭。','chuck','chuck'],
       ['鑽頭夾正、夾緊','三個孔都鎖過。夾爪夾在光滑的柄上，沒有夾到螺旋槽。','bit','chuck'],
@@ -697,7 +755,7 @@ if(typeof THREE==='undefined'||!THREE.OrbitControls){
   function focusRow(k,i){
     document.querySelectorAll('#rows-'+k+' button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i));
     const r=ROWS[k][i]; st.sel=r[2]; applySel(); camTo(r[3]);
-    if(k==='safe')setShell(r[2]==='case'?.0:0);
+    setShell(r[4]||0);
   }
   for(const k in ROWS) $('rows-'+k).addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
     if(k==='know'&&st.quiz) endQuiz('也可以直接點 3D 機器上的零件，看它叫什麼。');
@@ -722,12 +780,17 @@ if(typeof THREE==='undefined'||!THREE.OrbitControls){
     } else { q.miss=true; askQ(d?`這是${d[0]}，不是${t[1]}。`:'沒有點到零件。'); }
   }
 
+  $('kinds').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+    token++; st.bit=b.dataset.k; Object.assign(S,{run:0,bitOut:0,bitDia:.8,jaw:.4,keyIn:0,quill:0,fly:0}); syncUI();
+    document.querySelectorAll('#kinds button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    st.sel=null; applySel(); setShell(0); camTo('tip');});
+
   /* ---------- 章節 ---------- */
-  const CH={know:'ck',mech:'c1',safe:'c3',drill:'c2',bit:'c2'};
+  const CH={know:['ck'],mech:['c1'],safe:['c3'],drill:['c2','cd'],bit:['c2','cb']};
   function setChapter(n){
     st.ch=n; token++;
     document.querySelectorAll('#chap button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===n));
-    document.querySelectorAll('.ck,.c1,.c2,.c3').forEach(el=>{el.hidden=!el.classList.contains(CH[n]);});
+    document.querySelectorAll('.ck,.c1,.c2,.c3,.cd,.cb').forEach(el=>{el.hidden=!CH[n].some(c=>el.classList.contains(c));});
     st.sel=null; $('toast').hidden=true; seqAt(-1); $('mini').hidden=n!=='mech'; $('info').innerHTML=HINT;
     if(st.quiz) endQuiz('也可以直接點 3D 機器上的零件，看它叫什麼。');
     if(n==='know'){snap({beltM:3,beltS:3,run:1});st.gear=3;setShell(.35);applySel();camTo('all');}
