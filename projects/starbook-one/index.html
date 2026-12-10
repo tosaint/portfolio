@@ -48,7 +48,9 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .lab{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
 .stage{position:relative;background:#0b1020;border:1px solid #23283a;border-radius:6px;overflow:hidden;color:#e9ecf6;height:min(64vh,620px)}
 #three{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.stage.push #three{cursor:grab}
+.stage.push #three{cursor:crosshair}
+.stage.push .ep,.stage.push .task,.stage.push .read{pointer-events:none}
+.stage.push .ep{opacity:.85}
 .hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:12.5px;line-height:1.4}
 .hud span{background:#0b1020cc;border:1px solid #2c3350;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .hud .on{color:#b4f1d4;border-color:#467b73}.hud .bad{color:#ffb3a8;border-color:#7b4646}
@@ -86,7 +88,7 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
     <button id="epBtn">換目鏡 6mm</button>
     <button id="timeBtn">時間 ×1</button>
     <button id="nowBtn">時刻：今晚 20:00</button>
-    <button id="camBtn">視角重設</button>
+    <button id="camBtn">視角對準目標</button>
   </div>
 </div>
 
@@ -339,8 +341,8 @@ const cam=new THREE.PerspectiveCamera(58,1,.05,200);
 const F=new THREE.Vector3(0,1.22,0);
 function camHome(){let t=new THREE.Vector3(1,.5,-1).normalize();if(target&&SX)t=worldOfEq(eqVec(target.ra,target.de));
   const up=new THREE.Vector3(0,1,0).addScaledVector(t,-t.y);if(up.lengthSq()<1e-4)up.set(0,0,1);up.normalize();const side=new THREE.Vector3().crossVectors(t,up).normalize();
-  cam.position.copy(F).addScaledVector(t,-1.55).addScaledVector(side,.75).addScaledVector(up,.05);if(cam.position.y<.3)cam.position.y=.3;
-  ctl.target.copy(F).addScaledVector(t,1.6).addScaledVector(up,.55);ctl.update();}
+  cam.position.copy(F).addScaledVector(t,-1.7).addScaledVector(side,.55).addScaledVector(up,.25);if(cam.position.y<.3)cam.position.y=.3;
+  ctl.target.copy(F).addScaledVector(t,1.6).addScaledVector(side,.75).addScaledVector(up,-.25);ctl.update();}
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.minDistance=.7;ctl.maxDistance=9;ctl.maxPolarAngle=2.7;ctl.addEventListener("change",()=>{if(cam.position.y<.2)cam.position.y=.2;});ctl.enablePan=false;
 scene.add(new THREE.HemisphereLight(0x9fb2ff,0x2a2a20,1.1));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(3,6,4);scene.add(sun);
 const P=new THREE.Vector3(0,sL,-cL);
@@ -419,8 +421,14 @@ function pullTo(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.l
   const hit=new THREE.Vector3();if(!ray.ray.intersectSphere(domeS,hit))return;const w=hit.sub(F).normalize();if(w.y<.03)return;
   const d=Math.asin(clamp(w.dot(P),-1,1)),q=w.clone().sub(P.clone().multiplyScalar(Math.sin(d))).normalize();
   S.h=Math.atan2(-q.x,q.y*cL+q.z*sL);S.d=clamp(d,-80*D2R,90*D2R);S.pushed=true;}
-canvas.addEventListener("pointerdown",e=>{if(!pushMode)return;drag=true;try{canvas.setPointerCapture(e.pointerId);}catch(_){}pullTo(e);});
-canvas.addEventListener("pointermove",e=>{if(drag)pullTo(e);});
+canvas.addEventListener("pointerdown",e=>{if(!pushMode)return;drag={clientX:e.clientX,clientY:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch(_){}pullTo(drag);});
+canvas.addEventListener("pointermove",e=>{if(drag){drag.clientX=e.clientX;drag.clientY=e.clientY;pullTo(drag);}});
+/* while pushing, a finger near the edge of the picture turns the view that way, so any part of the sky can be reached */
+function edgePan(dt){const r=canvas.getBoundingClientRect(),x=(drag.clientX-r.left)/r.width*2-1,y=-((drag.clientY-r.top)/r.height*2-1);
+  const k=v=>Math.abs(v)>.62?Math.sign(v)*(Math.abs(v)-.62)/.38:0,yaw=-k(x)*1.1*dt,pit=k(y)*.9*dt;if(!yaw&&!pit)return;
+  const o=ctl.target.clone().sub(cam.position),len=o.length();o.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+  const right=new THREE.Vector3().crossVectors(o,new THREE.Vector3(0,1,0)).normalize(),el=Math.asin(clamp(o.y/len,-1,1));
+  o.applyAxisAngle(right,clamp(el+pit,-.15,1.45)-el);ctl.target.copy(cam.position).add(o);cam.lookAt(ctl.target);pullTo(drag);}
 for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,()=>{drag=null;});
 
 /* ---------- eyepiece ---------- */
@@ -476,6 +484,7 @@ function tick(now){
   const tracking=S.power&&S.track!=="Stop";
   raRing.material.color.set(raMoving?0xe9a83a:tracking?(Math.sin(now/300)>0?0x8a7a4a:0x55586a):0x55586a);
   decRing.material.color.set(deMoving?0xe9a83a:0x55586a);
+  if(drag)edgePan(dt);
   ctl.enabled=!pushMode;ctl.update();renderer.render(scene,cam);
   if(now-paint>40){paint=now;tSep=drawEyepiece();readout();}
   if(mode==="guide"&&!summary&&!done.has(step)){
@@ -508,7 +517,7 @@ function legend(){
   if(!S.power)return"電源關閉，赤道儀不追蹤，設定仍存在記憶體裡。點 ＋ 和 紅燈代表按住，再按電源＝恢復原廠設定。";
   if(bootPhase())return"開機中……赤道儀一通電就開始追蹤。";
   if(S.menu)return"選單中：左右換項目，上下改設定，方向鍵不會轉動赤道儀。再按同一個選單鍵返回。";
-  if(pushMode)return"手推模式：在 3D 圖的天空上按住拖曳，鏡筒會轉向手指指的地方，兩個軸一起動。再按一次「用手推鏡筒」恢復轉動視角。";
+  if(pushMode)return"手推模式：在 3D 圖的天空上按住拖曳，鏡筒會轉向手指指的地方。手指拖到畫面邊緣，視角會跟著轉過去。再按一次「用手推鏡筒」恢復轉動視角。";
   if(!model().dec)return"單軸：▲▼ 與 DEC 反轉不作用，赤緯請按住手動旋鈕。";
   return"長按方向鍵轉動赤道儀，按住會加速到最高速。";
 }
@@ -580,7 +589,7 @@ const epBox=$("ep");const toggleEp=()=>epBox.classList.toggle("big");epBox.oncli
 $("tabGuide").onclick=()=>setupLesson(done.size>=lessons.length?0:Math.min(step,lessons.length-1));
 $("tabFree").onclick=setupFree;$("tabChal").onclick=()=>setupChal(chal);
 $("chals").onclick=e=>{const b=e.target.closest("button");if(b)setupChal(+b.dataset.c);};
-$("targetSel").onchange=e=>{target=NAMED.find(n=>n.name===e.target.value)||target;placeTarget();};
+$("targetSel").onchange=e=>{target=NAMED.find(n=>n.name===e.target.value)||target;placeTarget();camHome();};
 $("hint").onclick=()=>{if(mode==="chal"){if(!hintOpen){hintOpen=true;hintIdx=0;}else if(hintIdx<2)hintIdx++;else hintOpen=false;}else hintOpen=!hintOpen;render();};
 $("reset").onclick=()=>{if(mode==="guide")setupLesson(step);else if(mode==="chal")setupChal(chal);else{Object.assign(S,defaults(),{menu:"",power:true});render();}};
 $("next").onclick=()=>{if(mode==="chal"){const n=[1,2,0].map(k=>(chal+k)%3).find(i=>!chalDone.has(i));if(n!==undefined)setupChal(n);return;}
