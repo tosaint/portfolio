@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arduino 接線實驗室 · Arduino Wiring Lab</title>
-<meta name="description" content="Arduino 接線實驗室：八個 Arduino 單元的 3D 接線步驟與延伸挑戰（序列埠、LED、按鈕、伺服、超音波、TT 馬達、光敏電阻與可變電阻），接好之後在同一個畫面執行同一支程式，看每一行程式讓哪一條線、哪一個零件動起來。A 3D wiring guide for the ultrasonic lessons 5-0 to 5-4 on an UNO R4 WiFi: wire it step by step, then run the same sketch line by line and watch which wire and part each line moves.">
+<meta name="description" content="Arduino 接線實驗室：九個 Arduino 單元的 3D 接線步驟與延伸挑戰（序列埠、LED、按鈕、伺服、超音波、TT 馬達、光敏電阻與可變電阻），接好之後在同一個畫面執行同一支程式，看每一行程式讓哪一條線、哪一個零件動起來。A 3D wiring guide for the ultrasonic lessons 5-0 to 5-4 on an UNO R4 WiFi: wire it step by step, then run the same sketch line by line and watch which wire and part each line moves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
@@ -542,6 +542,35 @@ body.ppopen { overflow: hidden; }
 .snipide .ide-tabs { align-items: center; } .snipide .ide-tabs button { margin: 0 6px 0 auto; border: 1px solid #008184; background: #fff; color: #008184; font: 400 10.5px var(--mono); padding: 3px 8px; min-height: 24px; cursor: pointer; white-space: nowrap; } .snipide .ide-tabs button:hover { background: #008184; color: #fff; }
 .snipide .cv { padding: 4px 0; } .snipide .cv .ln.gap { color: #95a5a6; }
 .snipide .ide-status { font-size: 10.5px; }
+
+/* ---- the IDE unit: a still picture of the IDE window, and the Preferences dialog ---- */
+.swg { isolation: isolate; }
+.idemock { position: relative; margin-bottom: 8px; font-size: 12px; }
+.ide-menu { display: flex; gap: 14px; padding: 4px 10px; background: #f7f9f9; border-bottom: 1px solid #dae3e3; font-size: 12px; color: #4e5b61; }
+.idemock .ide-rb, .idemock .ide-ib { position: relative; cursor: default; } .idemock .ide-board { position: relative; }
+.ide-main { display: flex; } .ide-ed { flex: 1; min-width: 0; }
+.ide-side { position: relative; flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; background: #ecf1f1; border-right: 1px solid #dae3e3; color: #4e5b61; } .ide-side i { font-style: normal; font-size: 15px; line-height: 1; }
+.idemock .cv { padding: 4px 0; overflow: hidden; } .idemock .cv .ln { position: relative; } .idemock .ide-tabs span { position: relative; overflow: visible; }
+.idemock .ide-out { min-height: 40px; } .idemock .ide-ptabs > button { position: relative; cursor: default; } .idemock .ide-status span { position: relative; overflow: visible; } .idemock .ide-status { overflow: visible; }
+.idemock .ide-serbar .dd { position: relative; }
+.ide-dd { position: absolute; left: -1px; top: 100%; z-index: 3; min-width: 230px; background: #fff; border: 1px solid #7fcbcd; box-shadow: 0 4px 12px rgba(0,0,0,.18); font-size: 12px; }
+.ide-dd div { position: relative; padding: 6px 10px; white-space: nowrap; } .ide-dd div.on { background: #dae3e3; } .ide-dd small { display: block; color: #95a5a6; }
+.cb { position: absolute; right: -7px; top: -7px; z-index: 4; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; background: #f1c40f; color: #2b2a27; font: 700 11px/17px var(--mono); font-style: normal; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.idemock .cv .ln i .cb { right: auto; left: 2px; top: 1px; } .idemock .cv .ln > .cb { right: 8px; top: 1px; } .ide-side .cb { right: -8px; top: 4px; }
+.idemock.f-bar > :not(.ide-bar), .idemock.f-board > :not(.ide-bar):not(.ide-status), .idemock.f-editor > :not(.ide-main), .idemock.f-editor .ide-side, .idemock.f-panel > :not(.ide-panel), .idemock.f-status > :not(.ide-status):not(.ide-main), .idemock.f-status .ide-ed { opacity: .38; }
+.idemock.f-board { margin-bottom: 30px; }
+.idekey { margin: 0 0 4px; padding: 0; list-style: none; counter-reset: k; display: grid; gap: 4px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.idekey li { counter-increment: k; position: relative; padding-left: 26px; } .idekey li::before { content: counter(k); position: absolute; left: 0; top: 2px; min-width: 17px; height: 17px; border-radius: 9px; background: #f1c40f; color: #2b2a27; font: 700 11px/17px var(--mono); text-align: center; }
+.idekey b { margin-right: 8px; font-weight: 500; color: var(--ink); } .idekey small { display: block; font-size: 12px; color: var(--ink-3); }
+.ideprefs { margin-bottom: 10px; padding: 12px 14px; background: #fff; border: 1px solid #c5cfd0; box-shadow: 0 4px 14px rgba(0,0,0,.12); color: #4e5b61; font: 400 12px/1.5 "Open Sans", "Noto Sans TC", system-ui, sans-serif; color-scheme: light; }
+.ideprefs > b { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.ideprefs .pt { display: flex; gap: 16px; margin-bottom: 10px; border-bottom: 1px solid #dae3e3; } .ideprefs .pt span { padding: 4px 2px; } .ideprefs .pt span.on { box-shadow: inset 0 -2px 0 #008184; color: #008184; }
+.ideprefs label { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 22px 7px 0; } .ideprefs label > span { flex: 0 0 150px; } .ideprefs label small { color: #95a5a6; }
+.ideprefs .in { display: inline-block; min-width: 44px; padding: 2px 8px; border: 1px solid #dae3e3; font-style: normal; } .ideprefs .in.w { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ideprefs .in.dd { min-width: 110px; } .ideprefs .in.dd::after { content: "▾"; float: right; font-size: 9px; margin-top: 3px; }
+.ideprefs .ck { display: inline-block; width: 13px; height: 13px; border: 1px solid #95a5a6; } .ideprefs .ck.on { background: #008184; border-color: #008184; }
+.ideprefs .cb { right: -20px; top: 2px; }
+.ideprefs .bt { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; } .ideprefs .bt i { padding: 5px 14px; font-style: normal; font-size: 11px; letter-spacing: .04em; color: #008184; } .ideprefs .bt i.ok { background: #008184; color: #fff; border-radius: 14px; }
+@media (max-width: 560px) { .ideprefs label > span { flex-basis: 100%; } .ide-menu { gap: 10px; } }
 </style>
 </head>
 <body>
@@ -557,7 +586,7 @@ body.ppopen { overflow: hidden; }
       <p class="eyebrow">Work 020 · 實作 Making · 2026</p>
       <h1>Arduino 接線實驗室<small>Arduino Wiring Lab</small></h1>
     </div>
-    <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。八個單元：序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻、循線感測器＋兩顆馬達，標「延伸」的是課後練習；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Eight units: serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, light and knob, and a line sensor with two motors. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
+    <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。九個單元：Arduino IDE、序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻、循線感測器＋兩顆馬達，標「延伸」的是課後練習；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Nine units: the IDE, serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, light and knob, and a line sensor with two motors. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
   </section>
   <div class="entry"><div class="seg" id="entrySeg" role="group" aria-label="入口 Entry"><button type="button" data-entry="part" aria-pressed="true">照零件<small>By part</small></button><button type="button" data-entry="unit" aria-pressed="false">照單元<small>By unit</small></button></div><a href="#cat">全部零件 ↓<span> All parts</span></a></div>
   <ul class="units" id="units" aria-label="單元 Units" hidden></ul>
@@ -816,19 +845,20 @@ body.ppopen { overflow: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261210f"></script>
-<script src="../shared/arduino/parts3d.js?v=20261210f"></script>
-<script src="../shared/arduino/circuit.js?v=20261210f"></script>
-<script src="js/lessons.js?v=20261210f"></script>
-<script src="js/lessons_more.js?v=20261210f"></script>
-<script src="js/u7.js?v=20261210f"></script>
-<script src="js/challenges.js?v=20261210f"></script>
-<script src="js/debug.js?v=20261210f"></script>
-<script src="js/tiers.js?v=20261210f"></script>
-<script src="js/l293d.js?v=20261210f"></script>
-<script src="js/ipo.js?v=20261210f"></script>
-<script src="js/u8.js?v=20261210f"></script>
-<script src="js/app.js?v=20261210f"></script>
-<script src="js/parts.js?v=20261210f"></script>
+<script src="../shared/arduino/interp.js?v=20261210g"></script>
+<script src="../shared/arduino/parts3d.js?v=20261210g"></script>
+<script src="../shared/arduino/circuit.js?v=20261210g"></script>
+<script src="js/lessons.js?v=20261210g"></script>
+<script src="js/lessons_more.js?v=20261210g"></script>
+<script src="js/u7.js?v=20261210g"></script>
+<script src="js/challenges.js?v=20261210g"></script>
+<script src="js/debug.js?v=20261210g"></script>
+<script src="js/tiers.js?v=20261210g"></script>
+<script src="js/l293d.js?v=20261210g"></script>
+<script src="js/ipo.js?v=20261210g"></script>
+<script src="js/u8.js?v=20261210g"></script>
+<script src="js/u0.js?v=20261210g"></script>
+<script src="js/app.js?v=20261210g"></script>
+<script src="js/parts.js?v=20261210g"></script>
 </body>
 </html>
