@@ -57,6 +57,8 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .task{position:absolute;left:10px;right:10px;top:38px;text-align:left;background:#0b1020d9;border:1px solid #2c3350;border-radius:6px;padding:5px 9px;font-size:13px;line-height:1.45;color:#e9ecf6}
 .task.ok{border-color:#467b73;color:#b4f1d4}
 .stage:has(.ep.big) .task{display:none}
+.tgt-arrow{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;color:#7cf0c0;font-size:12px;line-height:1.2;pointer-events:none;text-shadow:0 0 4px #000,0 0 4px #000;white-space:nowrap}
+.tgt-arrow b{font-size:22px;line-height:1;display:block}
 .read{position:absolute;left:10px;bottom:8px;max-width:calc(62% - 24px);font-size:12.5px;line-height:1.5;background:#0b1020cc;border-radius:6px;padding:5px 8px;pointer-events:none}
 .read b{font-weight:500;color:#fff}
 .ep{position:absolute;right:8px;bottom:8px;width:min(38%,230px);aspect-ratio:1;border-radius:50%;background:#000;box-shadow:0 0 0 2px #3b4260,0 6px 20px #000a;cursor:zoom-in;transition:width .25s}
@@ -79,6 +81,7 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
     <div class="load" id="load">載入星表與 3D 模型…</div>
     <div class="hud"><span id="trackChip">恆星時追蹤</span><span id="timeChip">—</span></div>
     <button class="task" id="task"></button>
+    <div class="tgt-arrow" id="tgtArrow" hidden><b>➤</b><span></span></div>
     <div class="read" id="read"></div>
     <div class="ep" id="ep" role="button" tabindex="0" aria-label="目鏡視野，點一下放大或縮小"><span class="ep-tag" id="epTag">目鏡 20mm · 46×</span><canvas id="eyepiece" width="560" height="560"></canvas></div>
   </section>
@@ -421,15 +424,30 @@ function pullTo(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.l
   const hit=new THREE.Vector3();if(!ray.ray.intersectSphere(domeS,hit))return;const w=hit.sub(F).normalize();if(w.y<.03)return;
   const d=Math.asin(clamp(w.dot(P),-1,1)),q=w.clone().sub(P.clone().multiplyScalar(Math.sin(d))).normalize();
   S.h=Math.atan2(-q.x,q.y*cL+q.z*sL);S.d=clamp(d,-80*D2R,90*D2R);S.pushed=true;}
-canvas.addEventListener("pointerdown",e=>{if(!pushMode)return;drag={clientX:e.clientX,clientY:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch(_){}pullTo(drag);});
-canvas.addEventListener("pointermove",e=>{if(drag){drag.clientX=e.clientX;drag.clientY=e.clientY;pullTo(drag);}});
-/* while pushing, a finger near the edge of the picture turns the view that way, so any part of the sky can be reached */
-function edgePan(dt){const r=canvas.getBoundingClientRect(),x=(drag.clientX-r.left)/r.width*2-1,y=-((drag.clientY-r.top)/r.height*2-1);
-  const k=v=>Math.abs(v)>.62?Math.sign(v)*(Math.abs(v)-.62)/.38:0,yaw=-k(x)*1.1*dt,pit=k(y)*.9*dt;if(!yaw&&!pit)return;
-  const o=ctl.target.clone().sub(cam.position),len=o.length();o.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+/* push mode: one finger pushes the tube, two fingers turn the view; a finger near the edge also turns the view */
+const fingers=new Map();let twoPrev=null,before=null;
+const centroid=()=>{let x=0,y=0;for(const f of fingers.values()){x+=f.x;y+=f.y;}return{x:x/fingers.size,y:y/fingers.size};};
+function turnView(yaw,pit){const o=ctl.target.clone().sub(cam.position),len=o.length();o.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
   const right=new THREE.Vector3().crossVectors(o,new THREE.Vector3(0,1,0)).normalize(),el=Math.asin(clamp(o.y/len,-1,1));
-  o.applyAxisAngle(right,clamp(el+pit,-.15,1.45)-el);ctl.target.copy(cam.position).add(o);cam.lookAt(ctl.target);pullTo(drag);}
-for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,()=>{drag=null;});
+  o.applyAxisAngle(right,clamp(el+pit,-.15,1.45)-el);ctl.target.copy(cam.position).add(o);cam.lookAt(ctl.target);}
+canvas.addEventListener("pointerdown",e=>{if(!pushMode)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  if(fingers.size>=2){drag=null;twoPrev=centroid();if(before){S.h=before[0];S.d=before[1];before=null;}}else{before=[S.h,S.d];setTimeout(()=>{before=null;},350);drag={clientX:e.clientX,clientY:e.clientY};pullTo(drag);}});
+canvas.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fingers.size>=2&&twoPrev){const c=centroid();turnView((c.x-twoPrev.x)*.005,(c.y-twoPrev.y)*.005);twoPrev=c;}
+  else if(drag){drag.clientX=e.clientX;drag.clientY=e.clientY;pullTo(drag);}});
+function edgePan(dt){const r=canvas.getBoundingClientRect(),x=(drag.clientX-r.left)/r.width*2-1,y=-((drag.clientY-r.top)/r.height*2-1);
+  const k=v=>Math.abs(v)>.62?Math.sign(v)*(Math.abs(v)-.62)/.38:0,yaw=-k(x)*1.1*dt,pit=k(y)*.9*dt;if(!yaw&&!pit)return;turnView(yaw,pit);pullTo(drag);}
+for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,e=>{fingers.delete(e.pointerId);drag=null;twoPrev=fingers.size>=2?centroid():null;});
+/* green arrow at the edge of the picture when the target is out of view */
+const tv3=new THREE.Vector3();
+function targetArrow(){const el=$("tgtArrow");if(!target||$("ep").classList.contains("big")){el.hidden=true;return;}
+  tv3.copy(worldOfEq(eqVec(target.ra,target.de))).transformDirection(cam.matrixWorldInverse);
+  const th=Math.tan(cam.fov*D2R/2),nx=tv3.x/(-tv3.z)/(th*cam.aspect),ny=tv3.y/(-tv3.z)/th;
+  if(tv3.z<0&&Math.abs(nx)<.92&&Math.abs(ny)<.92){el.hidden=true;return;}
+  let dx=tv3.x,dy=tv3.y;const l=Math.hypot(dx,dy);if(l<1e-4){dx=1;dy=0;}else{dx/=l;dy/=l;}
+  const r=canvas.getBoundingClientRect(),hw=r.width/2-34,hh=r.height/2-34,t=Math.min(hw/Math.max(1e-6,Math.abs(dx)),hh/Math.max(1e-6,Math.abs(dy)));
+  el.hidden=false;el.style.left=(r.width/2+dx*t)+"px";el.style.top=(r.height/2-dy*t)+"px";
+  el.firstElementChild.style.transform=`rotate(${Math.atan2(-dy,dx)}rad)`;el.lastElementChild.textContent=target.name;}
 
 /* ---------- eyepiece ---------- */
 const ep=$("eyepiece"),g2=ep.getContext("2d");
@@ -485,7 +503,7 @@ function tick(now){
   raRing.material.color.set(raMoving?0xe9a83a:tracking?(Math.sin(now/300)>0?0x8a7a4a:0x55586a):0x55586a);
   decRing.material.color.set(deMoving?0xe9a83a:0x55586a);
   if(drag)edgePan(dt);
-  ctl.enabled=!pushMode;ctl.update();renderer.render(scene,cam);
+  ctl.enabled=!pushMode;ctl.update();renderer.render(scene,cam);targetArrow();
   if(now-paint>40){paint=now;tSep=drawEyepiece();readout();}
   if(mode==="guide"&&!summary&&!done.has(step)){
     const quiet=S.power&&!bootPhase()&&!S.menu&&active.size===0&&!drag;
@@ -517,7 +535,7 @@ function legend(){
   if(!S.power)return"電源關閉，赤道儀不追蹤，設定仍存在記憶體裡。點 ＋ 和 紅燈代表按住，再按電源＝恢復原廠設定。";
   if(bootPhase())return"開機中……赤道儀一通電就開始追蹤。";
   if(S.menu)return"選單中：左右換項目，上下改設定，方向鍵不會轉動赤道儀。再按同一個選單鍵返回。";
-  if(pushMode)return"手推模式：在 3D 圖的天空上按住拖曳，鏡筒會轉向手指指的地方。手指拖到畫面邊緣，視角會跟著轉過去。再按一次「用手推鏡筒」恢復轉動視角。";
+  if(pushMode)return"手推模式：在 3D 圖的天空上按住拖曳，鏡筒會轉向手指指的地方。手指拖到畫面邊緣，或用兩指拖曳，視角會跟著轉。再按一次「用手推鏡筒」恢復轉動視角。";
   if(!model().dec)return"單軸：▲▼ 與 DEC 反轉不作用，赤緯請按住手動旋鈕。";
   return"長按方向鍵轉動赤道儀，按住會加速到最高速。";
 }
