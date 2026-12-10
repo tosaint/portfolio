@@ -601,6 +601,21 @@ body.ppopen { overflow: hidden; }
   .pbody { padding: 18px 18px 24px; } .stp, .stp:not(.on) { margin-left: -18px; padding-left: 15px; }
   #crumbT { padding: 0 10px; gap: 8px; } #crumbT i { display: none; } #crumbT::after { content: "▾"; color: var(--ink-3); } #crumbT[aria-expanded="true"]::after { content: "▴"; }
 }
+
+/* ---- parts of this lesson ---- */
+.lparts { margin: 0 0 14px; padding: 0 0 12px; border-bottom: 1px solid var(--rule); }
+.lparts > b { display: block; margin-bottom: 8px; font: 500 13.5px var(--sans); } .lparts > b small { margin-left: 8px; font: 400 10.5px var(--mono); color: var(--ink-3); }
+.lparts ul { list-style: none; margin: 0; padding: 0 0 2px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.lparts li { flex: 0 0 72px; }
+.lparts button { position: relative; width: 100%; display: grid; gap: 1px; padding: 0 0 5px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; font: inherit; text-align: center; }
+.lparts button:hover { border-color: var(--accent); }
+.lparts canvas { display: block; width: 100%; aspect-ratio: 4 / 3; }
+.lparts span { padding: 0 3px; font: 400 11.5px/1.3 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lparts button.new { border-color: var(--accent); }
+.lparts i { position: absolute; right: 3px; top: 3px; padding: 0 4px; background: var(--accent); color: #fff; font: 500 10px/15px var(--sans); font-style: normal; }
+#crumbQ { flex: none; padding: 0 12px; font-size: 16px; line-height: 1; white-space: nowrap; } #crumbQ small { margin-left: 6px; font: 400 11.5px var(--sans); color: var(--ink-2); } #crumbQ[hidden] { display: none; } #crumbQ:hover { border-color: var(--accent); }
+.pcard.now { box-shadow: inset 0 0 0 2px var(--accent); } .pcard.now i::before { content: "這一課 · "; }
+@media (max-width: 860px) { #crumbQ small { display: none; } #crumbQ { padding: 0 10px; } .lparts li { flex-basis: 66px; } }
 </style>
 </head>
 <body>
@@ -629,7 +644,7 @@ body.ppopen { overflow: hidden; }
     <div class="ppath" id="ulist" hidden></div>
     <div class="ppath weeks" id="weeks" hidden></div>
   </div>
-  <div class="crumb" id="crumb"><button type="button" id="crumbT" aria-expanded="true" aria-controls="chooser"><span id="crumbA"></span><b id="crumbB"></b><i id="crumbI">收起選單 ▴</i></button><button type="button" id="crumbP" aria-label="上一課 Previous lesson" title="上一課 Previous lesson">‹</button><button type="button" id="crumbN" aria-label="下一課 Next lesson" title="下一課 Next lesson">›</button></div>
+  <div class="crumb" id="crumb"><button type="button" id="crumbT" aria-expanded="true" aria-controls="chooser"><span id="crumbA"></span><b id="crumbB"></b><i id="crumbI">收起選單 ▴</i></button><button type="button" id="crumbQ" aria-label="認識這個零件 About this part" hidden>ⓘ<small>零件說明</small></button><button type="button" id="crumbP" aria-label="上一課 Previous lesson" title="上一課 Previous lesson">‹</button><button type="button" id="crumbN" aria-label="下一課 Next lesson" title="下一課 Next lesson">›</button></div>
 
   <section class="app" id="app" aria-label="實驗室 Lab">
     <div class="stage" id="stage">
@@ -656,6 +671,7 @@ body.ppopen { overflow: hidden; }
         <article class="card" id="pBuild">
           <div class="drvpick" id="drvPick" hidden><span>驅動 Driver</span><div class="seg"><button type="button" data-drvpick="l298n" aria-pressed="true">L298N 模組</button><button type="button" data-drvpick="l293d" aria-pressed="false">L293D 晶片</button></div></div>
           <p class="goal" id="goal"></p>
+          <div class="lparts" id="lparts" hidden></div>
           <details class="fold" id="ipoF"><summary>輸入 → 處理 → 輸出<small>Input · Process · Output</small></summary><div class="ipo" id="ipo"></div></details>
           <div class="vids" id="vids"></div>
           <div id="brief" hidden></div>
@@ -884,20 +900,20 @@ body.ppopen { overflow: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261210h"></script>
-<script src="../shared/arduino/parts3d.js?v=20261210h"></script>
-<script src="../shared/arduino/circuit.js?v=20261210h"></script>
-<script src="js/lessons.js?v=20261210h"></script>
-<script src="js/lessons_more.js?v=20261210h"></script>
-<script src="js/u7.js?v=20261210h"></script>
-<script src="js/challenges.js?v=20261210h"></script>
-<script src="js/debug.js?v=20261210h"></script>
-<script src="js/tiers.js?v=20261210h"></script>
-<script src="js/l293d.js?v=20261210h"></script>
-<script src="js/ipo.js?v=20261210h"></script>
-<script src="js/u8.js?v=20261210h"></script>
-<script src="js/u0.js?v=20261210h"></script>
-<script src="js/app.js?v=20261210h"></script>
-<script src="js/parts.js?v=20261210h"></script>
+<script src="../shared/arduino/interp.js?v=20261210i"></script>
+<script src="../shared/arduino/parts3d.js?v=20261210i"></script>
+<script src="../shared/arduino/circuit.js?v=20261210i"></script>
+<script src="js/lessons.js?v=20261210i"></script>
+<script src="js/lessons_more.js?v=20261210i"></script>
+<script src="js/u7.js?v=20261210i"></script>
+<script src="js/challenges.js?v=20261210i"></script>
+<script src="js/debug.js?v=20261210i"></script>
+<script src="js/tiers.js?v=20261210i"></script>
+<script src="js/l293d.js?v=20261210i"></script>
+<script src="js/ipo.js?v=20261210i"></script>
+<script src="js/u8.js?v=20261210i"></script>
+<script src="js/u0.js?v=20261210i"></script>
+<script src="js/app.js?v=20261210i"></script>
+<script src="js/parts.js?v=20261210i"></script>
 </body>
 </html>
