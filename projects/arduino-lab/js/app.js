@@ -1493,5 +1493,7 @@ const start = () => {
   requestAnimationFrame(frame);
 };
 const fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+/* for js/parts.js: open a lesson from a part page */
+window.Lab = { applyHash, fromHash, setHash, setDriver, renderDrvPick, driver: () => DRIVER };
 fontsReady.then(start);
 })();
