@@ -82,6 +82,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lbl.on{background:#c8312a;color:#fff;border-color:#c8312a}
 .play{display:flex;gap:8px;align-items:center;margin-top:6px}.play button{font:inherit;font-size:14px;min-height:36px;padding:0 14px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);cursor:pointer}
 .cmp td{vertical-align:top}
+.story{padding:8px max(2vw,16px) 8px;max-width:1100px}.story h2{margin-top:26px}.story>p{max-width:80ch;margin:6px 0;font-size:14.5px}
+.tl{list-style:none;margin:10px 0 0;padding:0;border-left:2px solid var(--ink)}
+.tl li{position:relative;padding:0 0 18px 20px}.tl li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.tl li.side::before{border-style:dashed;border-color:var(--quiet)}.tl li.now::before{background:#c8312a;border-color:#c8312a}
+.tl h3{font:600 17px/1.35 "Noto Serif TC",serif;margin:0 0 2px}.tl h3 small{font:400 12px "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--quiet);margin-left:8px}
+.tl p{margin:3px 0;max-width:78ch;font-size:14.5px}.tl p.q{color:var(--quiet)}.tl b.f{color:#c8312a}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:10px 0 0;max-width:760px}.pics figure{margin:0}.pics img{display:block;width:100%;height:auto;border:1px solid var(--rule)}.pics figcaption{font-size:13px;color:var(--quiet);margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:8px 28px;align-items:start}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.rel td{vertical-align:top}
 </style>
 
 </head>
@@ -159,9 +168,63 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         <tr><td>第二圈各片不同步</td><td>±0.2 mm 內幾乎都過；±0.3 mm 只過 20/36</td></tr>
         <tr><td>列印尺寸容許</td><td>每面 0 到 +0.10 mm 都裝得進</td></tr>
         <tr><td>繩的摩擦（理想模型，總轉角約 15 rad）</td><td>摩擦係數 0.1 時，繩尾只剩約 22% 的拉力</td></tr>
-        <tr><td>實物列印</td><td>尚未</td></tr>
+        <tr><td>實物列印</td><td>試印中（2026-12-10 開印）</td></tr>
       </tbody></table>
     </div>
+  </div>
+  <div class="story">
+    <h2>設計脈絡</h2>
+    <p>這件作品不是一次想好的。下面照順序記下每一版做了什麼、卡在哪裡、怎麼改，包括一條沒有採用的岔路。設計由作者主導；每一版都交給多個 AI 交叉檢查，再決定採不採用它們的意見。</p>
+    <ol class="tl">
+      <li><h3>起點：一個拼圖和一張照片</h3>
+        <p>學校數學科教師研習用過一個教具：26 個小方塊串在一條彈力繩上，要折回一個立方體，繩走的是圖論裡的哈密頓環。另一邊是廣場上那種一根柱子撐開、滿是圓孔的花瓣傘。</p>
+        <p class="q">問題：能不能把拼圖放大，讓一條繩串起來的 26 片，拉緊後變成那樣的一個殼？</p></li>
+      <li><h3>V2　兩個環<small>2026-12-09</small></h3>
+        <p>內外兩個環各 13 片，繩先繞內環、再繞外環。每一片都穿到了。</p>
+        <p><b class="f">發現</b>：繩在每個環裡只跨過 12 道縫，第 13 道沒有繩。兩個環其實都是開口的 C 形，拉緊也合不起來。殼厚 8 mm，也不像薄殼。</p></li>
+      <li><h3>V3　改成螺旋，繩尾回錨<small>2026-12-09</small></h3>
+        <p>26 片改沿兩圈螺旋排成一串（12＋14），繩就是這條螺旋。繩尾穿出 26 號後再跨過最後一道縫，結打在 13 號，外緣才收成一圈。繩頭走柱心，從底座拉。殼厚降到 1.6 mm，只在穿繩處加肋。</p>
+        <p><b class="f">發現</b>：一圈 N 片要整圈壓緊，繩得跨 N 道縫；一條每片只走一次的路徑，最多只能跨 N−1 道。這是哈密頓路徑用在殼上的硬限制。</p></li>
+      <li><h3>V3.1　接頭與公差<small>2026-12-09</small></h3>
+        <p>半球榫改成有導角的錐形榫；沒有繩的 12→1 那道縫補上榫；附公差試片，先印小件再印整朵。</p>
+        <p><b class="f">發現</b>：弱點不在 1.6 mm 的殼面，而在繩道外側的包覆、溝槽的唇和榫的根部。只加厚這三處，比整片加厚有效。</p></li>
+      <li class="side"><h3>岔路 V4A　加長導銷<small>沒有採用</small></h3>
+        <p>另一個方向是把榫加長到 4.5 mm、孔做成漏斗，希望拉繩時各片自己對位。</p>
+        <p><b class="f">發現</b>：漏斗口把邊框切穿了；更根本的是，銷越長，整圈越裝不進去。第一圈卡在柱頭、第二圈卡在溝槽，半徑都被固定，沒有空間讓每道縫同時張開。它建議的下一步是加柔性骨架或鉸鏈，那樣構件就不再獨立，所以沒有往那裡走。</p></li>
+      <li><h3>V3.2　模擬裝配的過程<small>2026-12-09</small></h3>
+        <p>靜態的「零件不重疊」不夠，改成沿著裝配路徑一步一步檢查。</p>
+        <p><b class="f">發現</b>：第二圈其實裝不進去。13 號和 26 號下緣高度差很多，入槽方向不同，在收尾那道縫上是斜著靠近的，直的榫會撞到。取消 12→13、26→13 兩處的榫，這兩道縫改由繩直接壓住。</p></li>
+      <li><h3>V3.3　容許多少誤差<small>2026-12-09</small></h3>
+        <p>模型裡每道縫留了間隙，實際拉緊後縫會貼死，整圈半徑就變了。重新配間隙，並算出列印誤差的容許範圍；柱頭承座加明確的止擋面；朝上的斜坡拉長，減少懸空。</p>
+        <p><b class="f">發現</b>：每面誤差在 0 到 +0.10 mm 之間才裝得進。第二圈各片一旦榫進了孔，彼此只容許約 0.2 mm 的不同步，一片卡住，整圈都會停。</p></li>
+      <li class="now"><h3>現在　試印<small>2026-12-10</small></h3>
+        <p>第一批已經上機。接下來要量三件事：整圈能不能同時入座；繩兩端的拉力差多少（摩擦）；拉緊後能撐多少重量才鬆動。</p>
+        <div class="pics">
+          <figure><img src="img/cord_print_slicer.jpg" alt="切片軟體裡排好的殼片、柱身與公差試片" loading="lazy"><figcaption>切片：殼片以對接面貼床，和柱身、公差試片排在同一盤。</figcaption></figure>
+          <figure><img src="img/cord_print_bed.jpg" alt="列印中的殼片，可以看到肋、圓孔與朝上的錐形榫" loading="lazy"><figcaption>列印中：看得到穿繩的肋、圓孔，和朝上的錐形榫。</figcaption></figure>
+        </div></li>
+    </ol>
+
+    <h2>為什麼是哈密頓路徑</h2>
+    <div class="two">
+      <div><svg viewBox="0 0 340 340" role="img" aria-label="26 片的鄰接圖：灰線是接縫，紅線是繩走的哈密頓路徑" style="width:100%;max-width:380px;height:auto;display:block"><line x1="186.0" y1="110.1" x2="197.8" y2="48.1" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="186.0" y1="110.1" x2="247.9" y2="72.3" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="213.8" y1="126.2" x2="247.9" y2="72.3" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="213.8" y1="126.2" x2="282.6" y2="115.8" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="229.9" y1="154.0" x2="282.6" y2="115.8" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="229.9" y1="154.0" x2="295.0" y2="170.0" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="229.9" y1="186.0" x2="295.0" y2="170.0" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="229.9" y1="186.0" x2="282.6" y2="224.2" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="213.8" y1="213.8" x2="282.6" y2="224.2" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="213.8" y1="213.8" x2="247.9" y2="267.7" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="186.0" y1="229.9" x2="247.9" y2="267.7" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="186.0" y1="229.9" x2="197.8" y2="291.9" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="229.9" x2="142.2" y2="291.9" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="229.9" x2="92.1" y2="267.7" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="126.2" y1="213.8" x2="92.1" y2="267.7" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="126.2" y1="213.8" x2="57.4" y2="224.2" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="110.1" y1="186.0" x2="57.4" y2="224.2" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="110.1" y1="186.0" x2="45.0" y2="170.0" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="110.1" y1="154.0" x2="45.0" y2="170.0" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="110.1" y1="154.0" x2="57.4" y2="115.8" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="126.2" y1="126.2" x2="57.4" y2="115.8" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="126.2" y1="126.2" x2="92.1" y2="72.3" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="110.1" x2="186.0" y2="110.1" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="110.1" x2="92.1" y2="72.3" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="154.0" y1="110.1" x2="142.2" y2="48.1" stroke="var(--quiet)" stroke-width="1" opacity=".45"/><line x1="186.0" y1="110.1" x2="213.8" y2="126.2" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="213.8" y1="126.2" x2="229.9" y2="154.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="229.9" y1="154.0" x2="229.9" y2="186.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="229.9" y1="186.0" x2="213.8" y2="213.8" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="213.8" y1="213.8" x2="186.0" y2="229.9" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="186.0" y1="229.9" x2="154.0" y2="229.9" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="154.0" y1="229.9" x2="126.2" y2="213.8" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="126.2" y1="213.8" x2="110.1" y2="186.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="110.1" y1="186.0" x2="110.1" y2="154.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="110.1" y1="154.0" x2="126.2" y2="126.2" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="126.2" y1="126.2" x2="154.0" y2="110.1" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="154.0" y1="110.1" x2="197.8" y2="48.1" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="197.8" y1="48.1" x2="247.9" y2="72.3" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="247.9" y1="72.3" x2="282.6" y2="115.8" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="282.6" y1="115.8" x2="295.0" y2="170.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="295.0" y1="170.0" x2="282.6" y2="224.2" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="282.6" y1="224.2" x2="247.9" y2="267.7" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="247.9" y1="267.7" x2="197.8" y2="291.9" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="197.8" y1="291.9" x2="142.2" y2="291.9" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="142.2" y1="291.9" x2="92.1" y2="267.7" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="92.1" y1="267.7" x2="57.4" y2="224.2" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="57.4" y1="224.2" x2="45.0" y2="170.0" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="45.0" y1="170.0" x2="57.4" y2="115.8" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="57.4" y1="115.8" x2="92.1" y2="72.3" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="92.1" y1="72.3" x2="142.2" y2="48.1" stroke="#c8312a" stroke-width="3" stroke-linecap="round"/><line x1="142.2" y1="48.1" x2="197.8" y2="48.1" stroke="#c8312a" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="186.0" cy="110.1" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="186.0" y="113.69999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">1</text><circle cx="213.8" cy="126.2" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="213.8" y="129.8" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">2</text><circle cx="229.9" cy="154.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="229.9" y="157.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">3</text><circle cx="229.9" cy="186.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="229.9" y="189.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">4</text><circle cx="213.8" cy="213.8" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="213.8" y="217.4" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">5</text><circle cx="186.0" cy="229.9" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="186.0" y="233.5" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">6</text><circle cx="154.0" cy="229.9" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="154.0" y="233.5" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">7</text><circle cx="126.2" cy="213.8" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="126.2" y="217.4" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">8</text><circle cx="110.1" cy="186.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="110.1" y="189.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">9</text><circle cx="110.1" cy="154.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="110.1" y="157.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">10</text><circle cx="126.2" cy="126.2" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="126.2" y="129.8" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">11</text><circle cx="154.0" cy="110.1" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="154.0" y="113.69999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">12</text><circle cx="197.8" cy="48.1" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="197.8" y="51.7" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">13</text><circle cx="247.9" cy="72.3" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="247.9" y="75.89999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">14</text><circle cx="282.6" cy="115.8" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="282.6" y="119.39999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">15</text><circle cx="295.0" cy="170.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="295.0" y="173.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">16</text><circle cx="282.6" cy="224.2" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="282.6" y="227.79999999999998" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">17</text><circle cx="247.9" cy="267.7" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="247.9" y="271.3" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">18</text><circle cx="197.8" cy="291.9" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="197.8" y="295.5" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">19</text><circle cx="142.2" cy="291.9" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="142.2" y="295.5" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">20</text><circle cx="92.1" cy="267.7" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="92.1" y="271.3" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">21</text><circle cx="57.4" cy="224.2" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="57.4" y="227.79999999999998" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">22</text><circle cx="45.0" cy="170.0" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="45.0" y="173.6" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">23</text><circle cx="57.4" cy="115.8" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="57.4" y="119.39999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">24</text><circle cx="92.1" cy="72.3" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="92.1" y="75.89999999999999" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">25</text><circle cx="142.2" cy="48.1" r="10" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.2"/><text x="142.2" y="51.7" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--ink)">26</text></svg><p class="note">每一片是一個點，兩片之間有接縫就連一條線。紅線是繩；虛線是繩尾回到 13 號的錨定；12 和 1 之間只有灰線。</p></div>
+      <div>
+        <p><b>一、把殼畫成一張圖。</b>26 片是 26 個點，相鄰的兩片之間連一條線。</p>
+        <p><b>二、一條繩的限制。</b>繩是連續的，每一片只有一條孔道，所以繩必須把每個點剛好走過一次。圖論把這種走法叫哈密頓路徑；走完又回到起點才叫哈密頓環。原來的拼圖是環，這裡是路徑。</p>
+        <p><b>三、路徑決定結構。</b>紅線走過的縫會被繩壓緊；灰線的縫沒有繩，只能靠榫和溝槽。所以選哪一條路徑，就是在決定預力放在哪些縫上。</p>
+        <p><b>和歐拉路徑比。</b>哈密頓是每一「片」走一次：繩最短、轉彎最少，但只壓到大約一半的縫。歐拉是每一道「縫」走一次：所有的縫都壓緊，但每一片要穿好幾次，繩長和摩擦都大得多。這裡選哈密頓，沒壓到的縫交給幾何。</p>
+      </div>
+    </div>
+
+    <h2>和其他研究的關係</h2>
+    <p>就目前查到的文獻，下面四類最接近。拉力交給索、接縫乾式對接、用榫定位，這些都不是新的；這件作品的不同，在於只用一條繩、繩走哈密頓路徑、對象是雙向彎曲的薄殼，三件事同時成立。</p>
+    <table class="rel"><thead><tr><th>研究</th><th>它怎麼做</th><th>這裡的不同</th></tr></thead><tbody>
+      <tr><td><a href="https://dspace.mit.edu/handle/1721.1/164533">MIT，One String to Pull Them All</a>（2025）</td><td>片與片有鉸鏈相連，攤平成一張；演算法讓一條繩只穿過少數片，一拉就展開成曲面</td><td>片完全獨立、沒有鉸鏈，繩穿過每一片；不能自己展開，要用手把整圈攏好</td></tr>
+      <tr><td><a href="https://samueli.ucla.edu/engineers-make-tunable-shape-changing-metamaterial-inspired-by-vintage-toys/">UCLA，收縮繩超材料</a>（2024）</td><td>學按壓木偶玩具：繩穿過一顆顆錐面互扣的珠子，收緊就卡死變硬</td><td>原理最接近。它串成桿，這裡把薄殼片串成一個曲面</td></tr>
+      <tr><td><a href="https://iris.cnr.it/bitstream/20.500.14243/466061/4/Malomo_STR_Concrete_Shells_published%20version.pdf">義大利 CNR，後拉預力的分塊混凝土殼</a>（2024）</td><td>自由曲面切成平板磚，組好後用一張纜索網施加預力，索的路徑由最佳化求出</td><td>它用很多條索、靠臨時支撐組裝；這裡一條索，溝槽與承座自己定位</td></tr>
+      <tr><td><a href="https://ptmc.tongji.edu.cn/yyljsen/article/pdf/20260429001">分段 3D 列印混凝土橋</a>（2026）</td><td>分段列印、乾式接縫加剪力榫，再用後拉預力鎖成一根梁</td><td>接頭的做法相同；它是直線構件，這裡是螺旋排列的曲面</td></tr>
+    </tbody></table>
+    <p>還沒做到的：上面的研究都有實體和量測數據，這件作品目前只有數位檢查，試印的結果會補在這一頁。</p>
   </div>
   <div class="notes">
     <p><b>想法</b>：互鎖傘的塊只能受壓，要靠傘緣一圈受拉的邊箍才鎖得住。這裡把邊箍換掉：一條繩依序穿過每一片，拉緊之後，繩本身就是那個受拉的構件，片與片之間被壓緊。構件之間沒有鉸鏈、不黏、不鎖螺絲，放鬆繩子就拆回一串。</p>
@@ -169,8 +232,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <p><b>一個構造上的限制</b>：一圈 N 片要整圈壓緊，繩得跨過 N 道縫；但一條路徑只能跨 N−1 道。所以第一圈的 12→1 這道縫沒有繩，只能靠定位榫、柱頭承座和上方的 13 號；外緣則用繩尾跨回 13 號補上最後一道。</p>
     <p><b>組裝</b>：不是一拉就自己成形。繩先鬆鬆穿好；第一圈 12 片在柱頭上方整圈套齊、一邊收繩一邊同時壓進承座；第二圈 14 片各自沿傘面往下滑進第一圈的溝槽；最後在底座拉緊，繩卡進底盤邊的 V 形夾繩槽。逐片插入裝不進去，因為最後一片兩側都有榫。</p>
     <p><b>尺寸</b>：殼厚 1.6 mm，穿繩的肋、對接面的邊框與溝槽局部加厚；孔徑由柱頭往傘緣漸大。每片已轉成對接面貼床的列印姿勢，最大件 99.6 mm。建議用 Ø1.0–1.2 mm 的 PE 編織線。</p>
-    <p><b>相關研究</b>：MIT 在 2025 年發表的 <a href="https://dspace.mit.edu/handle/1721.1/164533">One String to Pull Them All</a>，用一條繩把以鉸鏈相連的平面片拉成曲面，演算法讓繩只穿過少數片，並把摩擦壓到最低。這裡的片完全獨立、沒有鉸鏈，繩穿過每一片；代價是不能自己展開，需要手把整圈攏好。</p>
-    <p><b>尚未驗證與限制</b>：還沒有實際列印。裝配路徑只證明存在一條不碰撞的理想路徑（同一圈的片同步移動），手操作時各片不會同步。繩的摩擦、伸長，殼片受力、強度、層紋都沒有計算。列印順序建議：先印公差試片，再印第一圈 12 片和柱身，第一圈能整圈入座、拉緊後不散，才印第二圈。</p>
+    <p><b>尚未驗證與限制</b>：第一批正在試印，還沒有組裝與拉力的實測。裝配路徑只證明存在一條不碰撞的理想路徑（同一圈的片同步移動），手操作時各片不會同步。繩的摩擦、伸長，殼片受力、強度、層紋都沒有計算。列印順序建議：先印公差試片，再印第一圈 12 片和柱身，第一圈能整圈入座、拉緊後不散，才印第二圈。</p>
   </div>
 </section>
 </main>
@@ -248,7 +310,7 @@ Promise.all([fetch('img/cord_v33.json').then(r => r.json()), fetch('img/cord_v33
 function kpis() {
   const b = new THREE.Box3().setFromObject(group);
   const L = D.cordS[D.cordS.length - 1];
-  const K = [['片數', '26（12＋14）'], ['繩長', `${Math.round(L)} mm`], ['定位榫', `${D.keys.length} 顆`], ['外尺寸（mm）', `${Math.round(b.max.x - b.min.x)}×${Math.round(b.max.z - b.min.z)}×${Math.round(b.max.y)}`], ['最大列印件', '99.6 mm'], ['實物列印', '尚未']];
+  const K = [['片數', '26（12＋14）'], ['繩長', `${Math.round(L)} mm`], ['定位榫', `${D.keys.length} 顆`], ['外尺寸（mm）', `${Math.round(b.max.x - b.min.x)}×${Math.round(b.max.z - b.min.z)}×${Math.round(b.max.y)}`], ['最大列印件', '99.6 mm'], ['實物列印', '試印中']];
   $('kpis').innerHTML = K.map(([a, v]) => `<div class="kpi"><small>${a}</small><b>${v}</b></div>`).join('');
 }
 
