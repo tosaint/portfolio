@@ -901,6 +901,62 @@ function buildL293D(spec) {
   }
   return { group: g, pins, top: V(cx, y0 + hgt + 8, cz) };
 }
+/* TCRT5000 line-tracking module, free-standing at the origin: board flat, header at −x, the sensor pair under the +x end looking down */
+function buildIR(spec) {
+  spec = spec || {};
+  const g = new THREE.Group(); g.position.set(spec.x || 0, spec.y || 0, spec.z || 0); g.rotation.y = spec.rot || 0;
+  const Lb = 32, Wb = 14, T = 1.6, y0 = 9;                       // board sits y0 above the floor, as when mounted on standoffs
+  const topTex = canvasTex(640, 280, c => {
+    c.fillStyle = '#1b4f9c'; c.fillRect(0, 0, 640, 280);
+    c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 3;
+    for (const [x1, y1, x2, y2] of [[70, 60, 250, 60], [70, 110, 200, 110], [70, 160, 250, 160], [70, 210, 300, 210], [330, 90, 470, 90], [330, 190, 470, 190]]) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+    c.fillStyle = '#eef2f8'; c.font = `600 22px ${SANS}`; c.textAlign = 'left'; c.textBaseline = 'middle';
+    ['VCC', 'GND', 'DO', 'AO'].forEach((t, i) => c.fillText(t, 62, 52 + i * 59));
+    c.font = `600 20px ${SANS}`; c.textAlign = 'center'; c.fillText('TCRT5000', 470, 250);
+    c.fillStyle = '#c9ccd2'; c.beginPath(); c.arc(590, 140, 34, 0, 7); c.fill();
+  });
+  const sideM = new THREE.MeshStandardMaterial({ color: 0x174a8c, roughness: .6 });
+  const topM = new THREE.MeshStandardMaterial({ map: topTex, roughness: .5 });
+  const botM = new THREE.MeshStandardMaterial({ color: 0x1b4f9c, roughness: .55 });
+  const pcb = new THREE.Mesh(new THREE.BoxGeometry(Lb, T, Wb), [sideM, sideM, topM, botM, sideM, sideM]); pcb.position.set(0, y0 + T / 2, 0); pcb.castShadow = true; g.add(pcb);
+  const yt = y0 + T;
+  // mounting hole (a dark disc) near the sensor end
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(1.55, 24), new THREE.MeshStandardMaterial({ color: 0x0e0e10, roughness: .9 })); hole.rotation.x = -Math.PI / 2; hole.position.set(13.5, yt + .02, 0); g.add(hole);
+  // trimmer: blue block with a brass cross-slot screw
+  const trimM = new THREE.MeshStandardMaterial({ color: 0x2a63c8, roughness: .35 });
+  box(6.6, 4.8, 6.6, trimM, 2.5, yt + 2.4, -1.6, g);
+  const scr = cyl(1.9, .5, M.gold, 20, g); scr.position.set(2.5, yt + 5.0, -1.6);
+  box(3.2, .12, .5, M.chip, 2.5, yt + 5.3, -1.6, g).castShadow = false; box(.5, .12, 3.2, M.chip, 2.5, yt + 5.3, -1.6, g).castShadow = false;
+  // LM393 comparator, SO-8
+  box(5, 1.5, 3.9, M.chip, -6, yt + .75, -2.2, g);
+  for (let i = 0; i < 4; i++) for (const sz of [-1, 1]) box(.42, .2, 1.1, M.tin, -7.9 + i * 1.27, yt + .1, -2.2 + sz * 2.4, g).castShadow = false;
+  // two indicator LEDs and a few passives
+  const ledOn = new THREE.MeshStandardMaterial({ color: 0xff4a36, emissive: 0xff2a14, emissiveIntensity: .9, roughness: .4 });
+  const ledSig = new THREE.MeshStandardMaterial({ color: 0x5cff7a, emissive: 0x24d84a, emissiveIntensity: .5, roughness: .4 });
+  box(1.6, .7, .8, ledOn, -2, yt + .35, 4.6, g).castShadow = false; box(1.6, .7, .8, ledSig, 2.2, yt + .35, 4.6, g).castShadow = false;
+  for (const [x, z, m] of [[-6.5, 4.6, M.smdRes], [-9.5, 2.2, M.smdRes], [6.5, 4.6, M.smdRes], [8.4, 1.2, M.smdCap], [-2.5, 1.6, M.smdCap]]) box(1.6, .55, .8, m, x, yt + .28, z, g).castShadow = false;
+  // right-angle four-pin header at −x
+  const P4 = ['VCC', 'GND', 'DO', 'AO'], sockets = {};
+  box(2.5, 2.5, 4 * P, M.header, -Lb / 2 + 1.6, yt + 1.25, 0, g);
+  P4.forEach((n, i) => {
+    const z = (i - 1.5) * P;
+    box(.64, 3.2, .64, M.gold, -Lb / 2 + 1.6, yt + 2.3, z, g).castShadow = false;
+    box(7.2, .64, .64, M.gold, -Lb / 2 - 1.7, yt + 3.6, z, g).castShadow = false;
+    sockets[n] = { x: (spec.x || 0) - Lb / 2 - 5.3, y: (spec.y || 0) + yt + 3.6, z: (spec.z || 0) + z, dir: V(-1, 0, 0) };
+  });
+  // TCRT5000 under the +x end: black holder, a pale-blue emitter and a black receiver, both looking down
+  const hold = new THREE.MeshStandardMaterial({ color: 0x101012, roughness: .5 });
+  box(5.8, 6.2, 10.2, hold, 10.2, y0 - 3.1, 0, g);
+  box(.6, 1.2, 10.2, hold, 10.2, y0 - 6.7, 0, g).castShadow = false;                       // the wall between the two
+  const emM = new THREE.MeshStandardMaterial({ color: 0x9fc4ee, roughness: .15, transparent: true, opacity: .85 });
+  const rcM = new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: .12 });
+  for (const [z, m] of [[-2.6, emM], [2.6, rcM]]) {
+    const b = cyl(1.9, 2.2, m, 24, g); b.position.set(10.2, y0 - 6.6, z);
+    const d = new THREE.Mesh(new THREE.SphereGeometry(1.9, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m); d.position.set(10.2, y0 - 7.7, z); g.add(d);
+  }
+  for (const z of [-3.9, -1.3, 1.3, 3.9]) { const l = box(.5, .5, .5, M.tin, 10.2, yt + .2, z, g); l.castShadow = false; }   // solder ends on top
+  return { group: g, sockets, top: V(spec.x || 0, yt + 10, spec.z || 0), eye: V((spec.x || 0) + 10.2, y0 - 9, spec.z || 0) };
+}
 function buildBattery(spec) {
   const g = new THREE.Group(); const T = xf(spec);
   const inner = new THREE.Group(); g.add(inner); inner.position.set(spec.x, 0, spec.z); inner.rotation.y = spec.rot || 0;
@@ -1197,7 +1253,7 @@ S.ray = function (e) {
 };
 S.orb = orb; S.V = V;
 const lin = f => (...a) => { const o = f(...a); linearize(o.group); return o; };
-S.build = { uno: () => ({ group: linearize(buildUno()) }), hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), btn: lin(buildButton), ldr: lin(buildLDR), pot: lin(buildPot), drv: lin(buildL298N), l293: lin(buildL293D), mot: lin(buildMotor), bat: lin(buildBattery), wire: lin(buildWire) };
+S.build = { uno: () => ({ group: linearize(buildUno()) }), hc: lin(buildHC), buzzer: lin(buildBuzzer), led: lin(buildLED), res: lin(buildRes), servo: lin(buildServo), btn: lin(buildButton), ldr: lin(buildLDR), pot: lin(buildPot), drv: lin(buildL298N), l293: lin(buildL293D), mot: lin(buildMotor), bat: lin(buildBattery), wire: lin(buildWire), ir: lin(buildIR), bb: () => ({ group: linearize(buildBreadboard()) }) };
 S.setWireGrow = setWireGrow;
 S.marker = function (pos, color = 0xc8452e) {
   const m = new THREE.Mesh(new THREE.RingGeometry(1.25, 2.1, 28), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthTest: false }));
