@@ -46,17 +46,20 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
   <p class="lede">教室裡的線鋸機，外殼打開來是一組連桿。這一頁把它做成可以轉、可以看穿的 3D：先看馬達的旋轉怎麼變成鋸條的上下，再學換鋸條和認齒向，最後是開機前要檢查的事。換鋸條與安全的內容照 Makita SJ401 原廠說明書整理。</p>
 </section>
 <div class="wrap"><style>
-.chap{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.chap{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--ink);border-radius:4px;overflow:hidden}
 .chap button{background:none;border:0;padding:9px 4px;cursor:pointer;font-size:14.5px;font-weight:500}
 .chap button+button{border-left:1px solid var(--ink)}
 .chap button span{font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-right:5px}
+@media(max-width:560px){.chap button{font-size:13.5px;padding:6px 2px;line-height:1.3}.chap button span{display:block;margin:0}}
 .chap button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .chap button[aria-pressed="true"] span{color:inherit;opacity:.7}
 </style>
 <div class="chap" id="chap">
-  <button type="button" data-c="0" aria-pressed="true"><span>01</span>機構</button>
-  <button type="button" data-c="1" aria-pressed="false"><span>02</span>換鋸條</button>
-  <button type="button" data-c="2" aria-pressed="false"><span>03</span>安全</button>
+  <button type="button" data-c="know" aria-pressed="true"><span>01</span>認識</button>
+  <button type="button" data-c="mech" aria-pressed="false"><span>02</span>機構</button>
+  <button type="button" data-c="safe" aria-pressed="false"><span>03</span>開機前</button>
+  <button type="button" data-c="cut" aria-pressed="false"><span>04</span>鋸切</button>
+  <button type="button" data-c="blade" aria-pressed="false"><span>05</span>換鋸條</button>
 </div>
 </div>
 <div class="wrap lab">
@@ -67,12 +70,6 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .tabs button span{display:block;font-family:var(--mono);font-size:10px;color:var(--mute)}
 .tabs button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
 </style>
-<div class="tabs c1" id="tabs">
-  <button type="button" data-t="parallel" aria-pressed="true">平行臂<span>教室這台</span></button>
-  <button type="button" data-t="carm" aria-pressed="false">C 型臂<span>骨架</span></button>
-  <button type="button" data-t="link" aria-pressed="false">平行連桿<span>骨架</span></button>
-  <button type="button" data-t="spring" aria-pressed="false">彈簧回拉<span>骨架</span></button>
-</div>
 
 <style>
 .stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:4px;height:54vh;min-height:300px;max-height:560px;overflow:hidden}
@@ -107,7 +104,7 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
     <input type="range" id="ang" min="0" max="360" step="1" value="36" aria-label="手轉曲柄角度"></div>
   <div class="ends"><span>手轉曲柄 0°</span><span>360°</span></div>
   <div class="rowc" id="shellrow"><label for="shell">外殼</label>
-    <input type="range" id="shell" min="0" max="100" step="1" value="45"></div>
+    <input type="range" id="shell" min="0" max="100" step="1" value="35"></div>
   <div class="ends" id="shellends" style="padding-left:42px"><span>實體</span><span>只看機構</span></div>
   <div class="btns">
     <button type="button" id="v-all">全景</button>
@@ -124,7 +121,7 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .info b{font-weight:700}
 .info span{color:var(--mute);font-size:13.5px;display:block}
 </style>
-<div class="info c1" id="info"><b>點一下零件</b><span>看它的名稱，以及它在機構裡扮演什麼角色。</span></div>
+<div class="info c1" id="info" hidden><b>點一下零件</b><span>看它的名稱，以及它在機構裡扮演什麼角色。</span></div>
 
 <style>
 .read{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
@@ -137,19 +134,27 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .about p{margin:0;max-width:36em}
 .note{font-size:12.5px;color:var(--mute);margin:0}
 </style>
-<dl class="read c1">
+<dl class="read c1" hidden>
   <div><dt>鋸條行程</dt><dd><span id="o-stroke"></span><small>cm</small></dd></div>
   <div><dt>檯面處前後偏移</dt><dd><span id="o-off"></span><small>mm</small></dd></div>
   <div><dt>最大傾角</dt><dd><span id="o-tilt"></span><small>°</small></dd></div>
 </dl>
-<div class="legend c1">
+<div class="legend c1" hidden>
   <span><i style="background:#e8642a"></i>曲柄（主動）</span>
   <span><i style="background:#8b6f58"></i>連桿</span>
   <span><i style="background:#8a8f5c"></i>搖桿</span>
   <span><i style="background:#b9bec2"></i>鋸條</span>
   <span><i style="background:#6d8494"></i>固定在機架上</span>
 </div>
-<section class="about c1"><p id="about"></p></section>
+<div class="more c1" hidden><h3>還有哪些做法</h3><p class="note">同樣是把馬達的旋轉變成鋸條的上下，別的線鋸機用了不同的機構。點一種，看它的骨架。</p>
+<div class="tabs" id="tabs">
+  <button type="button" data-t="parallel" aria-pressed="true">平行臂<span>教室這台</span></button>
+  <button type="button" data-t="carm" aria-pressed="false">C 型臂<span>骨架</span></button>
+  <button type="button" data-t="link" aria-pressed="false">平行連桿<span>骨架</span></button>
+  <button type="button" data-t="spring" aria-pressed="false">彈簧回拉<span>骨架</span></button>
+</div>
+</div>
+<section class="about c1" hidden><p id="about"></p></section>
 <style>
 .steps{border-top:2px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:8px}
 .steps h2,.safe h2{font-size:18px;margin:0;text-wrap:balance}
@@ -174,6 +179,28 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .zkey{font-size:12.5px;color:var(--mute);display:flex;gap:14px}
 .zkey i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
 </style>
+<style>
+.know,.cutp{border-top:2px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:12px}
+.know h2,.cutp h2{font:500 18px/1.4 var(--serif);letter-spacing:.04em;margin:0;text-wrap:balance}
+.know h3,.cutp h3,.more h3{font-size:14px;margin:0;color:var(--mute);font-weight:500}
+.know p,.cutp p{margin:0;max-width:36em}
+.more{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.quiz{display:flex;flex-direction:column;gap:8px}
+.quiz button{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:10px;font-size:14.5px;cursor:pointer}
+#q-msg{font-size:14.5px;color:var(--ink);border-left-color:var(--accent)}
+</style>
+<section class="know ck">
+  <h2>先認識這台機器</h2>
+  <p>線鋸機用一條細細的鋸條快速上下，適合在木板上鋸曲線和鏤空的內孔。教室這台最厚可以鋸 5 公分的木板，鋸條到機身的距離約 40 公分，所以木板不能比這更寬。</p>
+  <div class="quiz"><button type="button" id="q-start">找找看：在機器上點出零件</button><p class="why" id="q-msg">也可以直接點 3D 機器上的零件，看它叫什麼。</p></div>
+  <h3>部位名稱：點一項，看它在哪裡</h3>
+  <div class="rows" id="rows-know"></div>
+</section>
+<section class="cutp cc" hidden>
+  <h2>鋸切：讓鋸條自己切</h2>
+  <div class="zkey"><span><i style="background:#3f9b5a"></i>手的位置</span><span><i style="background:#d0392b"></i>鋸條正前方，手不進來</span></div>
+  <div class="rows" id="rows-cut"></div>
+</section>
 <section class="steps c2" hidden>
   <div class="idx" id="s-idx"></div>
   <h2 id="s-title"></h2>
@@ -190,8 +217,7 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
   <div class="row" style="display:flex;justify-content:space-between;align-items:baseline"><h3>自己：點每一項，把它改對</h3><span class="idx" id="f-count"></span></div>
   <div class="figrow"><svg id="fig" viewBox="30 0 140 200" role="img" aria-label="操作者的穿著示意"></svg><div class="rows" id="body"></div></div>
   <h3>機器：點一項，看它在哪裡</h3>
-  <div class="zkey"><span><i style="background:#3f9b5a"></i>手的位置</span><span><i style="background:#d0392b"></i>鋸條正前方，手不進來</span></div>
-  <div class="rows" id="focus"></div>
+  <div class="rows" id="rows-safe"></div>
 </section>
 </div>
 </div>
@@ -327,7 +353,7 @@ if(typeof document==='undefined'){
   const COL={frame:0x6d8494,arm:0x8a8f5c,rod:0x8b6f58,accent:0xe8642a,steel:0xb9bec2,white:0xe6e3d6,black:0x3a3f43,wood:0xb89468,table:0x9aa3a6};
   const HEX={frame:'#6d8494',arm:'#8a8f5c',rod:'#8b6f58',accent:'#e8642a',steel:'#9aa0a4'};
   const pc=p=>p==='crank'?'accent':(p==='rod'||p==='push')?'rod':p==='blade'?'steel':p==='frame'?'frame':'arm';
-  const st={type:'parallel',phase:.1,playing:!matchMedia('(prefers-reduced-motion:reduce)').matches,speed:1,shell:.45,ch:0,step:0,leverOpen:false,bladeOn:true,teethUp:false,fix:{},sel:null,goal:null};
+  const st={type:'parallel',phase:.1,playing:!matchMedia('(prefers-reduced-motion:reduce)').matches,speed:1,shell:.35,ch:'know',step:0,quiz:null,leverOpen:false,bladeOn:true,teethUp:false,fix:{},sel:null,goal:null};
   const SPEEDS=[['慢',6],['中',18],['快',45]];
 
   const cv=$('cv'), stage=$('stage');
@@ -437,7 +463,10 @@ if(typeof document==='undefined'){
           add(BX(4.6,.45,1.1),0xa9afb3,'lever',-2.3,0,0,STEEL,extra.lp); extra.lp.rotation.z=st.leverOpen?-1.45:0;}
         return [G,k,pv];
       });
-      // 手的位置（安全章節才顯示）
+      // 看不見的點選範圍：細小零件在手機上也點得到
+      const hitbox=(w,h,d,part,x,y,z,parent,sh)=>{const m=new THREE.Mesh(BX(w,h,d),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));m.position.set(x,y,z);m.userData.part=part;if(sh)m.userData.shell=true;(parent||group).add(m);};
+      hitbox(extra.bladeLen,1.5,1.5,'blade',extra.bladeLen/2,0,0,extra.blade); hitbox(5.2,1.6,1.8,'lever',-2.3,0,0,extra.lp); hitbox(2,10.6,2,'holddown',33.6,4.5,-2.4,null,true);
+      // 手的位置（鋸切章節才顯示）
       extra.zones=new THREE.Group(); group.add(extra.zones);
       const zm=(c,x,z,w,d)=>{const m=new THREE.Mesh(BX(w,.06,d),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.6}));m.position.set(x,TABLE+1.24,z);extra.zones.add(m);};
       zm(0xd0392b,T.xb+4.6,0,8,2.4); zm(0x3f9b5a,T.xb+4,3.3,9,2.8); zm(0x3f9b5a,T.xb+4,-3.3,9,2.8);
@@ -447,7 +476,7 @@ if(typeof document==='undefined'){
   function applyState(){
     if(extra.teeth){extra.teeth.scale.x=st.teethUp?-1:1; extra.teeth.position.x=st.teethUp?extra.bladeLen:0;}
     if(extra.blade) extra.blade.visible=st.bladeOn;
-    if(extra.zones) extra.zones.visible=st.ch===2;
+    if(extra.zones) extra.zones.visible=st.ch==='cut';
   }
   function applyShell(){
     const op=1-st.shell;
@@ -464,7 +493,8 @@ if(typeof document==='undefined'){
     pins.forEach(([m,k,z])=>m.position.set(g[k][0],g[k][1],z===undefined?1.6:z));
     extra.crank.rotation.z=th;
     if(extra.hold) extra.hold.forEach(([G,k,pv])=>{G.position.set(g[k][0],g[k][1],0);G.rotation.z=Math.atan2(g[k][1]-g[pv][1],g[k][0]-g[pv][0]);});
-    if(extra.wood){const up=st.teethUp&&st.bladeOn?Math.max(0,g.top[1]-extra.topMid)*.9:0; extra.wood.position.y=TABLE+.6+up; extra.wood.rotation.z=up*.04;}
+    if(extra.wood){const up=st.teethUp&&st.bladeOn?Math.max(0,g.top[1]-extra.topMid)*.9:0; extra.wood.position.y=TABLE+.6+up; extra.wood.rotation.z=up*.04;
+      extra.wood.position.x=T.xb+2.5+(st.ch==='cut'&&st.playing?3-((performance.now()/1000*.5)%4):0);}
     if(extra.slider) extra.slider.position.set(g.bot[0],g.bot[1],0);
     if(extra.coil){const pos=extra.coil.geometry.attributes.position, y0=g.top[1], y1=g.K[1];
       for(let i=0;i<97;i++){const u=i/96,a=u*Math.PI*16;pos.setXYZ(i,g.K[0]+.8*Math.cos(a),y0+(y1-y0)*u,.8*Math.sin(a));}
@@ -520,6 +550,7 @@ if(typeof document==='undefined'){
     st.sel=hit?hit.object.userData.part:null; applySel();
     const T=TYPES[st.type], d=st.sel&&(T.parts[st.sel]||COMMON[st.sel]);
     $('info').innerHTML=d?`<b>${d[0]}</b><span>${d[1]}</span>`:'<b>點一下零件</b><span>看它的名稱，以及它在機構裡扮演什麼角色。</span>';
+    if(st.ch==='know') knowTap(st.sel,d);
   });
 
   const pickType=t=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t)); setType(t);};
@@ -571,14 +602,33 @@ if(typeof document==='undefined'){
     ['sleeve','長袖捲到手肘以上','寬鬆的袖口會被鋸條勾住。'],
     ['glove','不戴手套','手套被鋸齒勾到，會把手一起帶過去。'],
     ['lan','拿掉掛繩、項鍊、耳機線','垂下來的東西都可能被捲進去。']];
-  const FOCUS=[
-    ['手放兩側，不放正前方','綠色是手的位置，紅色是鋸條正前方。推木板時手一滑，會直接滑向鋸條。小到手拿不穩的木塊不要鋸。',null,[43,0,0,.7,.62,.35,38]],
-    ['壓板剛好碰到木板','鬆開旋鈕，把壓板降到輕輕碰到木板表面，再鎖緊。太高壓不住，太低木板推不動。','holddown',[37,3,0,.4,.25,.88,36]],
-    ['檯面只留要鋸的木板','開機前把工具和碎料都拿走。機器一震動，它們會滑向鋸條。','table',[40,0,0,.6,.6,.5,62]],
-    ['選對轉速','旋鈕可調每分鐘 400 到 1,600 次。薄板和細緻的曲線用慢速，一般鋸切用快速。','dial',[47,-7,3,.85,.25,.5,36]],
-    ['鋸條卡住時','不要硬拉木板。先關機、拔插頭，把鋸縫撐開，再把鋸條退出來。','switch',[47,-6,2,.85,.25,.5,36]],
-    ['離開前關機，等它完全停','不要讓機器沒人顧著空轉。鋸條停下來之前，手不要伸過去。','switch',[47,-6,2,.85,.25,.5,36]]
-  ];
+  const ROWS={
+    know:[
+      ['檯面','木板放在這裡推。鋸條從中間圓形喉板的孔穿過。','table',[40,0,0,.6,.6,.5,62]],
+      ['鋸條','細細一條，上下兩端各有一根橫銷掛在鋸條夾上。齒尖朝下。','blade',[40,3,0,.5,.2,.84,34]],
+      ['張力扳手','在上臂最前端。直立是放鬆鋸條，壓到水平是拉緊。','lever',[37,9,0,.5,.3,.8,36]],
+      ['壓板','叉形的腳壓在木板上，鋸條往上走時木板才不會跟著跳。','holddown',[37,3,0,.4,.25,.88,36]],
+      ['吹屑管','對著鋸線吹氣，把木屑吹開。','blower',[35,9,1,.45,.35,.82,42]],
+      ['調速旋鈕','調整鋸條每分鐘上下幾次。','dial',[47,-7,3,.85,.25,.5,42]],
+      ['電源開關','在調速旋鈕旁邊。','switch',[47,-6,2,.85,.25,.5,42]],
+      ['集塵口','接吸塵器，把鋸屑吸走。','port',[48,-8,-3,.85,.25,-.5,42]],
+      ['馬達','在機器背面、檯面下方。轉到後面才看得到。','motor',[24,-13,-9,-.25,.3,-.92,64]]
+    ],
+    safe:[
+      ['壓板剛好碰到木板','鬆開旋鈕，把壓板降到輕輕碰到木板表面，再鎖緊。太高壓不住，太低木板推不動。','holddown',[37,3,0,.4,.25,.88,36]],
+      ['檯面只留要鋸的木板','開機前把工具和碎料都拿走。機器一震動，它們會滑向鋸條。','table',[40,0,0,.6,.6,.5,62]],
+      ['鋸條已經拉緊','張力扳手要壓在水平位置。鋸條鬆鬆的就開機，容易斷，鋸線也會歪。','lever',[37,9,0,.5,.3,.8,36]]
+    ],
+    cut:[
+      ['手放兩側，不放正前方','綠色是手的位置，紅色是鋸條正前方。推木板時手一滑，會直接滑向鋸條。小到手拿不穩的木塊不要鋸。',null,[43,0,0,.7,.62,.35,38]],
+      ['木板平貼檯面，慢慢推','兩手把木板壓在檯面上往前送，速度讓鋸條來得及切。推太快，鋸條會彎、會斷。',null,[42,1,0,.55,.4,.73,46]],
+      ['轉彎：轉木板，不是扭鋸條','一邊慢慢推、一邊轉木板，讓要鋸的線一直對著鋸齒。彎很急的地方先停止前進，在原地慢慢轉。','blade',[41,1,0,.3,.85,.42,40]],
+      ['鋸內孔：先鑽孔，再穿鋸條','要挖空中間時，先在要挖掉的地方鑽一個孔。關機拔插頭，放鬆鋸條，把鋸條穿過那個孔再掛好拉緊，就能從裡面開始鋸。','holderU',[39,4,0,.5,.3,.8,40]],
+      ['選對轉速','旋鈕可調每分鐘 400 到 1,600 次。薄板和細緻的曲線用慢速，一般鋸切用快速。','dial',[47,-7,3,.85,.25,.5,40]],
+      ['鋸條卡住時','不要硬拉木板。先關機、拔插頭，把鋸縫撐開，再把鋸條退出來。','switch',[47,-6,2,.85,.25,.5,40]],
+      ['鋸完：關機，等它完全停','鋸條停下來之前，手不要伸過去拿木板或清木屑。離開機器前一定關機。','switch',[47,-6,2,.85,.25,.5,40]]
+    ]
+  };
   function drawFig(){
     const F=st.fix, skin='#dcb89a', hair='#3b2f2a', shirt='#6d8494', dark='#55697a'; let h='';
     if(!F.hair) h+=`<path d="M64 62 Q58 18 100 16 Q142 18 136 62 L146 122 Q128 130 123 108 L121 70 L79 70 L77 108 Q72 130 54 122 Z" fill="${hair}"/>`;
@@ -600,29 +650,56 @@ if(typeof document==='undefined'){
   }
   function buildRows(){
     $('body').innerHTML=BODY.map(b=>`<button type="button" data-k="${b[0]}" aria-pressed="false"><span class="mk">✗</span><b>${b[1]}</b><small>${b[2]}</small></button>`).join('');
-    $('focus').innerHTML=FOCUS.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="false"><span class="mk" style="color:var(--mute)">${i+1}</span><b>${r[0]}</b><small>${r[1]}</small></button>`).join('');
+    for(const k in ROWS) $('rows-'+k).innerHTML=ROWS[k].map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="false"><span class="mk" style="color:var(--mute)">${i+1}</span><b>${r[0]}</b><small>${r[1]}</small></button>`).join('');
   }
   $('body').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
     const k=b.dataset.k; st.fix[k]=!st.fix[k]; b.setAttribute('aria-pressed',!!st.fix[k]); b.querySelector('.mk').textContent=st.fix[k]?'✓':'✗'; drawFig();});
-  function focusRow(i){
-    document.querySelectorAll('#focus button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i));
-    st.sel=FOCUS[i][2]; applySel(); camTo(FOCUS[i][3]);
+  function focusRow(k,i){
+    document.querySelectorAll('#rows-'+k+' button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i));
+    st.sel=ROWS[k][i][2]; applySel(); camTo(ROWS[k][i][3]);
   }
-  $('focus').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; focusRow(+b.dataset.i); $('stage').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});});
+  for(const k in ROWS) $('rows-'+k).addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+    if(k==='know'&&st.quiz) endQuiz('也可以直接點 3D 機器上的零件，看它叫什麼。');
+    focusRow(k,+b.dataset.i);});
+
+  /* 找找看 */
+  const QT=[['table','檯面'],['blade','鋸條'],['lever','張力扳手'],['holddown','壓板'],['dial','調速旋鈕'],['switch','電源開關'],['port','集塵口']];
+  const askQ=pre=>{const q=st.quiz; $('q-msg').innerHTML=`${pre||''}第 ${q.i+1} / ${QT.length} 題：在 3D 機器上點出「<b>${QT[q.order[q.i]][1]}</b>」。可以轉動機器找。`;};
+  function endQuiz(msg){st.quiz=null; $('q-start').textContent='找找看：在機器上點出零件'; $('q-msg').textContent=msg;}
+  $('q-start').addEventListener('click',()=>{
+    const order=QT.map((_,i)=>i); for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    st.quiz={order,i:0,ok:0,miss:false}; st.sel=null; applySel(); setShell(0); fitCam(false);
+    document.querySelectorAll('#rows-know button').forEach(x=>x.setAttribute('aria-pressed',false));
+    $('q-start').textContent='重新開始'; askQ();
+  });
+  function knowTap(part,d){
+    const q=st.quiz;
+    if(!q){$('q-msg').innerHTML=d?`<b>${d[0]}</b>：${d[1]}`:'沒有點到零件。再點一次，或把機器轉個角度。'; return;}
+    const t=QT[q.order[q.i]];
+    if(part===t[0]){
+      if(!q.miss) q.ok++; q.i++; q.miss=false;
+      if(q.i>=QT.length) endQuiz(`找完了。${QT.length} 個零件裡，一次就點對 ${q.ok} 個。`); else askQ(`對，這是${t[1]}。`);
+    } else { q.miss=true; askQ(d?`這是${d[0]}，不是${t[1]}。`:'沒有點到零件。'); }
+  }
+
+  const CH={know:'ck',mech:'c1',safe:'c3',cut:'cc',blade:'c2'};
   function setChapter(n){
     st.ch=n;
-    document.querySelectorAll('#chap button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.c===n));
-    [0,1,2].forEach(k=>document.querySelectorAll('.c'+(k+1)).forEach(el=>{el.hidden=k!==n;}));
+    document.querySelectorAll('#chap button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===n));
+    document.querySelectorAll('.ck,.c1,.c2,.c3,.cc').forEach(el=>{el.hidden=!el.classList.contains(CH[n]);});
     st.leverOpen=false; st.bladeOn=true; st.teethUp=false; st.sel=null;
+    if(st.quiz) endQuiz('也可以直接點 3D 機器上的零件，看它叫什麼。');
     if(st.type!=='parallel') pickType('parallel');
     $('shellrow').hidden=$('shellends').hidden=false;
-    if(n===0){setShell(.45); applySel(); applyState(); fitCam(false); pose();}
-    if(n===1) applyStep(0);
-    if(n===2){setPlay(false); setShell(0); applyState(); focusRow(0); pose();}
+    if(n==='know'){setShell(.35); applySel(); applyState(); fitCam(false); pose();}
+    if(n==='mech'){setShell(.45); applySel(); applyState(); fitCam(false); pose();}
+    if(n==='safe'){setPlay(false); setShell(0); applyState(); focusRow('safe',0); pose();}
+    if(n==='cut'){setShell(0); applyState(); setSpeed(0); setPlay(!calm); focusRow('cut',0); pose();}
+    if(n==='blade') applyStep(0);
   }
-  $('chap').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) setChapter(+b.dataset.c);});
+  $('chap').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) setChapter(b.dataset.c);});
 
-  resize(); setPlay(st.playing); setType('parallel'); drawFig(); buildRows();
+  resize(); setPlay(st.playing); setType('parallel'); drawFig(); buildRows(); setChapter('know');
   let last=performance.now();
   (function tick(now){
     const dt=Math.min(.1,(now-last)/1000); last=now;
