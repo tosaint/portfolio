@@ -601,4 +601,81 @@ const LESSONS_U4 = [
   ] },
 ];
 Object.assign(UNIT_LESSONS, { U1: LESSONS_U1, U2: LESSONS_U2, U3: LESSONS_U3, U4: LESSONS_U4 });
+
+/* ===== 照零件學補的兩課：2-5 只有蜂鳴器、3-2 門鈴（按鈕＋蜂鳴器） ===== */
+CODE['2-5'] = `// 有源蜂鳴器：和 LED 用同一個指令
+void setup() {
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(9, HIGH);   // 響
+  delay(100);
+  digitalWrite(9, LOW);    // 停
+  delay(900);
+}`;
+CODE['3-2'] = `// 門鈴：按下按鈕，蜂鳴器響
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {   // 按下
+    digitalWrite(8, HIGH);
+  } else {
+    digitalWrite(8, LOW);
+  }
+}`;
+Object.assign(PARTS, { bz3: { type: 'buzzer', p: 'e15', n: 'f15' } });
+Object.assign(WIRES, {
+  wb8: { from: 'U:D8', to: 'b15', color: 'orange', lift: 14 },
+  bzg3: { from: 'j15', to: 'B-15', color: 'blue' },
+});
+LESSONS_U2.push(
+{ id: '2-5', t: '只有蜂鳴器：嗶嗶聲', te: 'The buzzer alone', tag: '例題', pts: '',
+  goal: '麵包板上只留一顆有源蜂鳴器，用和 LED 一樣的指令讓它每秒嗶一聲。', goale: 'With only an active buzzer on the board, make it beep once a second using the very command that lit the LED.',
+  steps: [
+  { t: '只留蜂鳴器', te: 'Only the buzzer',
+    p: [['有源蜂鳴器', 'active buzzer', 1], ['杜邦線', 'jumpers', 2]],
+    d: '把紅綠燈的三顆 LED、電阻和它們的線拔掉，板子上只留蜂鳴器：跨在溝槽上，＋ 插 e8、－ 插 f8；橘線 D9 → b8，藍線 j8 → GND。', de: 'Pull the traffic light’s three LEDs, the resistor and their wires, leaving only the buzzer: across the groove, + in e8 and − in f8; orange D9 → b8, blue j8 → GND.',
+    c: '頂面標 ＋ 的那支腳在 e8，和橘線同一欄。', ce: 'The leg marked + on top is in e8, the orange wire’s column.',
+    w: '有源蜂鳴器有方向：＋、－ 接反就不會響。它不需要串電阻。', we: 'An active buzzer has a direction: reversed, it stays silent. It needs no resistor.',
+    remove: ['lr', 'lg', 'ly', 'r2', 'wg20', 'w8', 'w7', 'w6'], mk: ['e8', 'f8', 'U:D9'], lab: { e8: '＋', f8: '－', 'U:D9': 'D9' }, usbOff: true, cam: [[10, 12, -6], 300, 0, .76] },
+  { t: '和 LED 同一個指令', te: 'The same command as an LED',
+    p: [],
+    d: '「有源」是指裡面已經有發聲的電路，給 5V 就響。所以程式和 LED 閃爍幾乎一樣：pinMode 設成輸出，digitalWrite HIGH 是響、LOW 是停，delay 決定響多久、停多久。', de: '“Active” means the sound circuit is built in: 5V makes it sound. So the sketch is almost the LED blink: pinMode makes the pin an output, digitalWrite HIGH sounds and LOW stops, and delay sets how long each lasts.',
+    c: '說出這支程式和 2-2 LED 閃爍差在哪裡：只有腳位和秒數。', ce: 'Say how this sketch differs from the 2-2 blink: only the pin and the timings.',
+    w: '忘了寫 LOW 那一行，蜂鳴器就一直響不停。', we: 'Leave out the LOW line and it never stops.',
+    code: ['pinMode\\(9', 'digitalWrite\\(9, HIGH', 'digitalWrite\\(9, LOW'], cam: [[10, 12, -6], 300, 0, .76] },
+  { t: '上傳 2-5', te: 'Upload 2-5',
+    p: [],
+    d: '接上 USB、上傳。每秒嗶一聲：響 0.1 秒、停 0.9 秒。', de: 'Plug in USB and upload. One beep a second: 0.1 s on, 0.9 s off.',
+    c: '拖動 100 和 900，改成你想要的節奏。', ce: 'Drag 100 and 900 to a rhythm of your own.',
+    w: '兩個 delay 加起來就是一圈的時間。', we: 'The two delays add up to one cycle.',
+    usb: true, code: ['delay\\(100', 'delay\\(900'], cam: [[10, 12, -6], 320, 0, .76], run: true },
+  ] });
+LESSONS_U3.push(
+{ id: '3-2', t: '門鈴：按鈕＋蜂鳴器', te: 'Doorbell: button + buzzer', tag: '例題', pts: '',
+  goal: '一個輸入加一個輸出：按下按鈕，蜂鳴器就響；放開就停。', goale: 'One input and one output: press the button and the buzzer sounds; release and it stops.',
+  steps: [
+  { t: '插上蜂鳴器', te: 'Plug in the buzzer',
+    p: [['有源蜂鳴器', 'active buzzer', 1]],
+    d: '3-1 的按鈕和線都留著。蜂鳴器跨在溝槽上：＋ 插 e15、－ 插 f15。', de: 'Keep the button and wires from 3-1. The buzzer straddles the groove: + in e15, − in f15.',
+    c: '頂面標 ＋ 的那支腳在 e15。', ce: 'The leg marked + on top is in e15.',
+    w: '＋、－ 接反不會響。', we: 'Reversed, it stays silent.',
+    add: ['bz3'], mk: ['e15', 'f15'], lab: { e15: '＋', f15: '－' }, usbOff: true, cam: [[45, 10, 0], 170, -.1, .72] },
+  { t: 'D8 接 ＋，－ 接地', te: 'D8 to +, − to ground',
+    p: [['橘色杜邦線', 'orange jumper', 1], ['藍色杜邦線', 'blue jumper', 1]],
+    d: '橘線從 D8 接到 b15（和 ＋ 同一欄）；藍線從 j15 接到 － 軌。－ 軌在 3-1 已經接到 UNO 的 GND。', de: 'An orange wire from D8 to b15, the + leg’s column; a blue wire from j15 to the − rail, which 3-1 already tied to the UNO’s GND.',
+    c: '輸入是按鈕（D2），輸出是蜂鳴器（D8）。', ce: 'The input is the button on D2; the output is the buzzer on D8.',
+    w: '橘線要插在 a～e 那一半，才和 e15 相通。', we: 'The orange wire belongs in the a–e half, where e15 is.',
+    add: ['wb8', 'bzg3'], mk: ['b15', 'j15', 'U:D8'], lab: { b15: 'D8', j15: 'GND', 'U:D8': 'D8' }, code: ['pinMode\\(8'], cam: [[20, 12, 0], 300, 0, .76] },
+  { t: '上傳 3-2：門鈴', te: 'Upload 3-2',
+    p: [],
+    d: 'if 判斷按鈕：讀到 LOW（按下）就讓 D8 HIGH，否則 LOW。按住畫面裡的按鈕聽聽看。', de: 'An if tests the button: reading LOW (pressed) drives D8 HIGH, otherwise LOW. Hold the button in the view and listen.',
+    c: '先猜：把 == LOW 改成 == HIGH，會變成什麼？', ce: 'Guess first: what happens with == HIGH instead of == LOW?',
+    w: 'INPUT_PULLUP 的按鈕「按下是 LOW」，和直覺相反，這是最常寫錯的地方。', we: 'With INPUT_PULLUP, pressed reads LOW, the opposite of what you expect: the commonest slip.',
+    usb: true, code: ['digitalRead\\(2\\) == LOW', 'digitalWrite\\(8, HIGH', 'digitalWrite\\(8, LOW'], cam: [[20, 12, 0], 300, 0, .76], run: true },
+  ] });
 UNITS.forEach(u => { u.soon = false; });

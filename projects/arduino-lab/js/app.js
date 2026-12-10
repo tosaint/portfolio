@@ -1136,7 +1136,7 @@ document.addEventListener('click', e => {
 // #U5-5-2-3 = unit 5, lesson 5-2, step 3 ; #C7-1 = challenge C7-1
 function hashFor(l = L, s = SI) { return `${UNIT}-${LESSONS[l].id}` + (BR && l === L ? '' : `-${stepNo(l, s).tag}`) + (UNIT === 'U6' && DRIVER === 'l293d' ? '-L293D' : ''); }
 function linkFor(h) { return location.origin + location.pathname + '#' + h; }
-function setHash() { try { history.replaceState(null, '', '#' + (CH ? CH.id + (UNIT === 'U6' && DRIVER === 'l293d' && !CH.dbg ? '-L293D' : '') : hashFor())); } catch (e) {} }
+function setHash() { if (window.Lab && Lab.onGo) Lab.onGo(); try { history.replaceState(null, '', '#' + (CH ? CH.id + (UNIT === 'U6' && DRIVER === 'l293d' && !CH.dbg ? '-L293D' : '') : hashFor())); } catch (e) {} }
 function fromHash() {
   const h = decodeURIComponent((location.hash || '').slice(1)).replace(/-L293D$/i, '');
   let m = /^([CD])(\d)-(\d+)$/i.exec(h);
@@ -1337,15 +1337,15 @@ function frame(now) {
 }
 
 /* ---------- units, sections ---------- */
-const PIN_LABELS = { U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
+const PIN_LABELS = { U7: { 14: 'A0 光', 15: 'A1 旋鈕', 3: '伺服', 7: 'LED', 6: 'LED', 8: '蜂鳴' }, U2: { 8: '紅', 7: '綠', 6: '黃', 9: '蜂鳴' }, U3: { 2: '按鈕', 8: '蜂鳴' }, U4: { 3: '伺服', 2: '按鈕', 7: 'LED', 8: '蜂鳴' }, U5: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 3: '伺服' }, U6: { 10: 'Trig', 9: 'Echo', 8: '蜂鳴', 7: 'LED', 11: 'ENA', 6: 'IN1', 5: 'IN2' } };
 let cIdx = 0, cImp = false;
 const SECT = {
   U1: { h1: ['01 · Lessons', '序列埠單元'], p1: ['還不用接任何零件：上傳第一個程式、認識 setup 和 loop、print 和 println、變數與倒數。序列埠監控視窗是之後每個單元檢查程式的工具。', 'No parts yet: a first upload, setup and loop, print and println, a variable and a countdown. The Serial Monitor is how every later unit checks its sketch.'],
     p2: ['只需要 UNO R4 WiFi 和一條 USB-C 傳輸線。', 'Only the UNO R4 WiFi and a USB-C cable.'] },
   U2: { h1: ['01 · Lessons', '麵包板與 LED 單元'], p1: ['2-0 先不寫程式：點孔看麵包板哪些地方相通、認識 LED 的正負和電阻，再把常見錯誤一個一個點出來。接著從 5V 直接點亮三顆並聯的 LED 開始認識麵包板，再改由腳位控制：閃爍、交錯燈、紅綠燈，+3 加上蜂鳴器。三顆 LED 的短腳插在同一排 － 軌，共用一顆 220Ω 電阻接地。', 'Lesson 2-0 has no code: tap holes to see which are joined, meet the LED’s plus and minus and the resistor, then try the usual mistakes one by one. Next, light three LEDs in parallel straight from 5V to learn the breadboard, then let the pins take over: blink, alternate, traffic light, and a buzzer for +3. The short legs share one − rail and one 220 Ω resistor to ground.'],
     p2: ['2-4（+3）接完的樣子。紅 D8、綠 D7、黃 D6、蜂鳴器 D9。', 'The finished 2-4 (+3). Red D8, green D7, yellow D6, buzzer D9.'] },
-  U3: { h1: ['01 · Lessons', '按鈕單元'], p1: ['一顆按鈕和上拉電阻：沒按是 1、按下是 0。這個反過來的邏輯，是伺服單元的基礎。', 'One button and a pull-up: 1 when released, 0 when pressed. That inverted logic underpins the servo unit.'],
-    p2: ['按鈕跨在溝槽上，8 欄接地、6 欄接 D2。', 'The button straddles the groove: column 8 to ground, column 6 to D2.'] },
+  U3: { h1: ['01 · Lessons', '按鈕單元'], p1: ['一顆按鈕和上拉電阻：沒按是 1、按下是 0。這個反過來的邏輯，是伺服單元的基礎。3-2 再加一顆蜂鳴器做門鈴：第一次把輸入和輸出用 if 接起來。', 'One button and a pull-up: 1 when released, 0 when pressed. That inverted logic underpins the servo unit. 3-2 adds a buzzer for a doorbell, the first time an if joins an input to an output.'],
+    p2: ['按鈕跨在溝槽上，8 欄接地、6 欄接 D2；3-2 的蜂鳴器在 15 欄，＋ 接 D8。', 'The button straddles the groove: column 8 to ground, column 6 to D2. The buzzer of 3-2 sits in column 15, + to D8.'] },
   U4: { h1: ['01 · Lessons', '伺服馬達單元'], p1: ['SG90 轉到指定角度，再加上按鈕：按下轉動、按一下加 10°，最後組成有倒數、LED 和蜂鳴器的出入閘門。', 'Point the SG90 at an angle, then add a button: press to turn, press to add 10°, and finally an entry gate with a countdown, an LED and a buzzer.'],
     p2: ['4-4 接完的樣子。伺服 D3、按鈕 D2、LED D7、蜂鳴器 D8。', 'The finished 4-4. Servo D3, button D2, LED D7, buzzer D8.'] },
   U7: { h1: ['01 · Lessons', '光敏電阻＋可變電阻單元'], p1: ['兩個「類比」零件：光敏電阻感光、可變電阻當旋鈕，用 analogRead 讀到 0～1023 之間的數字，再拿去控制 LED 和伺服。跳恐龍就在這個單元的延伸挑戰。', 'Two analog parts: a photoresistor that senses light and a potentiometer as a knob. analogRead gives 0–1023, which then drives the LED and the servo. The dinosaur jumper is among this unit’s challenges.'],
@@ -1368,7 +1368,7 @@ const WT = {
     ['220Ω 電阻', '—', '－ 軌 → d11', 'e11 → GND', 'blue'], ['有源蜂鳴器 buzzer', '＋ / －', 'e8 / f8', 'b8 → D9，j8 → GND', 'orange'],
     ['2-1 只用', '5V', 'e26', '跳線 b26–b21、c21–c16', 'red'],
   ],
-  U3: [['按鈕 button', '8 欄', 'e8 / f8', 'j8 → － 軌 → GND', 'blue'], ['', '6 欄', 'e6 / f6', 'j6 → D2', 'green'], ['UNO R4 WiFi', 'GND', '—', '－ 軌', 'blue']],
+  U3: [['按鈕 button', '8 欄', 'e8 / f8', 'j8 → － 軌 → GND', 'blue'], ['', '6 欄', 'e6 / f6', 'j6 → D2', 'green'], ['有源蜂鳴器 buzzer（3-2）', '＋ / －', 'e15 / f15', 'b15 → D8，j15 → － 軌', 'orange'], ['UNO R4 WiFi', 'GND', '—', '－ 軌', 'blue']],
   U4: [
     ['SG90', '訊號 signal', '—', 'D3', 'orange'], ['', '紅 5V / 咖啡 GND', '—', '＋ 軌 / － 軌', 'red'],
     ['按鈕 button', '23 / 6 欄', 'e8 f8 / e6 f6', 'j8 → － 軌，j6 → D2', 'green'],
@@ -1445,6 +1445,8 @@ const TRY = {
   '2-2': [['把兩個 100 拖成 500。', 'Drag both 100s to 500.'], ['把 delay 拖到 10，眼睛還看得出閃嗎？', 'Drag delay to 10: can you still see it blink?'], ['用「逐行」，看 HIGH、LOW 時紅線發光。', 'Step through and watch the red wire light on HIGH.']],
   '2-3': [['用 1/10 慢動作看兩顆輪流。', 'At 1/10, watch them take turns.'], ['讓兩顆同時亮、同時暗。', 'Make both go on and off together.'], ['截圖上傳 Classroom +1。', 'Screenshot to Classroom for +1.']],
   '2-4': [['拖動 3000、1000 改秒數。', 'Drag 3000 and 1000.'], ['讓黃燈閃三下。', 'Make the yellow blink three times.'], ['+3：最後一步加上蜂鳴器。', 'For +3, the last step adds the buzzer.']],
+  '2-5': [['拖動 100 和 900，改節奏。', 'Drag 100 and 900 for another rhythm.'], ['刪掉 LOW 那一行，會怎樣？', 'Delete the LOW line: what happens?'], ['寫出「嗶嗶、停」：兩短聲再停 1 秒。', 'Write beep-beep, pause: two short beeps, then a second of silence.']],
+  '3-2': [['按住按鈕聽聽看，再放開。', 'Hold the button, then let go.'], ['把 == LOW 改成 == HIGH：變成放開才響。', 'Change == LOW to == HIGH: now it sounds when released.'], ['按下時改成嗶嗶兩聲。', 'Make a press give two beeps.']],
   '3-1': [['先猜沒按時印什麼，再按住按鈕。', 'Guess the reading, then hold the button.'], ['把 INPUT_PULLUP 改成 INPUT：數字亂跳。', 'Change INPUT_PULLUP to INPUT: the reading jumps about.'], ['看「腳位」的 D2：PULLUP。', 'See D2 under Pins: PULLUP.']],
   '4-1': [['把 180 拖成 120。', 'Drag 180 to 120.'], ['把 delay(1000) 改短，伺服來得及轉到嗎？', 'Shorten delay(1000): does the servo get there in time?'], ['看「腳位」的 D3：SERVO 和角度。', 'See D3 under Pins: SERVO and the angle.']],
   '4-2': [['按住、放開按鈕。', 'Hold and release.'], ['把 90 拖成 180。', 'Drag 90 to 180.'], ['把 == LOW 改成 == HIGH，邏輯反過來。', 'Change == LOW to == HIGH to invert it.']],
@@ -1491,9 +1493,10 @@ const start = () => {
   if (t0) setTimeout(() => { $('#app').scrollIntoView({ block: 'start' }); if (!t0.ch) scrollToStep(false); }, 60);
   renderTry(); setDist(20);
   requestAnimationFrame(frame);
+  Lab.ready = true; window.dispatchEvent(new Event('lab-ready'));
 };
 const fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
 /* for js/parts.js: open a lesson from a part page */
-window.Lab = { applyHash, fromHash, setHash, setDriver, renderDrvPick, driver: () => DRIVER };
+window.Lab = { applyHash, fromHash, setHash, setDriver, renderDrvPick, driver: () => DRIVER, where: () => ({ u: UNIT, id: CH ? null : LESSONS[L] && LESSONS[L].id }), ready: false, onGo: null };
 fontsReady.then(start);
 })();
