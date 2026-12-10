@@ -468,6 +468,57 @@ body.ppopen { overflow: hidden; }
   .prow { grid-template-columns: 1fr; gap: 4px; } .prow > span { padding-top: 0; } .prow > span small { display: inline; margin-left: 6px; }
   .entry > a span { display: none; }
 }
+
+/* ---- Arduino IDE 2 look (light theme colours from the IDE's default theme) ---- */
+.ide { border: 1px solid #c5cfd0; background: #fff; color: #4e5b61; font-family: "Open Sans", "Noto Sans TC", system-ui, sans-serif; color-scheme: light; }
+.ide-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #006d70; }
+.ide-rb { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: #7fcbcd; color: #006d70; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.ide-rb:hover, .ide-rb:focus-visible { background: #f7f9f9; }
+.ide-rb svg { width: 18px; height: 18px; }
+.ide-board { flex: 0 1 230px; min-width: 0; margin-left: 6px; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; background: #fff; border: 1px solid #dae3e3; border-radius: 2px; color: #4e5b61; font-size: 12.5px; }
+.ide-board svg { flex: none; width: 15px; height: 15px; } .ide-board span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ide-board i { font-style: normal; font-size: 10px; }
+.ide-board.off { color: #95a5a6; }
+.ide-ib { position: relative; flex: none; margin-left: auto; width: 32px; height: 30px; border: 0; background: none; color: #f7f9f9; display: grid; place-items: center; cursor: pointer; padding: 0; border-radius: 2px; }
+.ide-ib:hover, .ide-ib[aria-pressed="true"] { background: rgba(127,203,205,.35); }
+.ide-ib svg { width: 20px; height: 20px; }
+.ide-ib.new::after { content: ""; position: absolute; right: 3px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: #f1c40f; animation: idepulse 1.2s ease-in-out infinite; }
+@keyframes idepulse { 50% { transform: scale(1.5); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .ide-ib.new::after { animation: none; } }
+.ide-tabs { display: flex; background: #ecf1f1; border-bottom: 1px solid #dae3e3; }
+.ide-tabs span { padding: 6px 14px; font-size: 12.5px; color: #4e5b61; background: #ecf1f1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ide-tabs span.on { background: #fff; box-shadow: inset 0 2px 0 #008184; }
+.ide #codeView, .ide .cv { background: #fff; color: #434f54; font: 400 12px/1.62 var(--mono); }
+.ide #codeView .ln i, .ide .cv .ln i { color: #95a5a6; }
+.ide .cm { color: #95a5a6; } .ide .kw { color: #00979d; } .ide .fn { color: #d35400; } .ide .ct, .ide .pp { color: #728e00; } .ide .st, .ide .cn { color: #005c5f; }
+.ide #codeView .nm, .ide .cv .nm { color: #005c5f; }
+.ide #codeView .nm { border-bottom: 1px dotted #8e44ad; }
+.ide #codeView .nm:hover, .ide #codeView .nm.drag { background: rgba(142,68,173,.16); }
+.ide #codeView .ln.cur { background: rgba(127,203,205,.45); color: inherit; box-shadow: inset 3px 0 0 #008184; }
+.ide #codeView .ln.cur i { color: #006d70; } .ide #codeView .ln.cur .cm { color: #7f8c8d; }
+.ide #codeView .ln.lk, .ide .cv .ln.lk { background: #fff4c2; box-shadow: inset 3px 0 0 #f1c40f; }
+.ide #codeView .ln.err { background: #fbdcd7; box-shadow: inset 3px 0 0 #df7365; }
+.ide #codeEdit { background: #fff; color: #434f54; border-top: 0; }
+.ide-panel { border-top: 1px solid #dae3e3; }
+.ide-ptabs { display: flex; align-items: stretch; background: #ecf1f1; border-bottom: 1px solid #dae3e3; min-height: 30px; }
+.ide-ptabs > button { border: 0; background: none; padding: 0 12px; font: inherit; font-size: 12.5px; color: #4e5b61; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.ide-ptabs > button[aria-pressed="true"] { background: #fff; box-shadow: inset 0 2px 0 #008184; }
+.ide-ptabs > button i { font-style: normal; font-size: 15px; line-height: 1; color: #95a5a6; } .ide-ptabs > button i:hover { color: #4e5b61; }
+.ide-pact { margin-left: auto; display: flex; align-items: center; gap: 2px; padding-right: 6px; }
+.ide-pact button { width: 26px; height: 24px; border: 0; background: none; color: #4e5b61; cursor: pointer; padding: 0; display: grid; place-items: center; border-radius: 2px; }
+.ide-pact button svg { width: 16px; height: 16px; } .ide-pact button:hover { background: #dae3e3; } .ide-pact button[aria-pressed="true"] { color: #008184; background: #dae3e3; }
+.ide-out { background: #000; color: #fff; min-height: 66px; max-height: 150px; overflow: auto; font: 400 11.5px/1.6 var(--mono); }
+.ide-out pre { margin: 0; padding: 6px 10px; white-space: pre-wrap; }
+.ide .cerr { margin: 0; padding: 2px 10px 8px; background: none; color: #df7365; font: 400 11.5px/1.6 var(--mono); } .ide .cerr small { color: #e8a79d; }
+.ide-serbar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 1px solid #dae3e3; font-size: 12px; }
+.ide-serbar .msg { flex: 1; min-width: 0; padding: 4px 8px; border: 1px solid #dae3e3; color: #95a5a6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ide-serbar .dd { flex: none; padding: 4px 8px; border: 1px solid #dae3e3; white-space: nowrap; } .ide-serbar .dd i { font-style: normal; font-size: 9px; margin-left: 4px; }
+.ide #ser { margin: 0; background: #fff; color: #4e5b61; } .ide #ser .ts { color: #95a5a6; }
+.ide-status { display: flex; justify-content: space-between; gap: 12px; padding: 3px 10px; background: #006d70; color: #f7f9f9; font-size: 11.5px; white-space: nowrap; overflow: hidden; }
+.simbar { margin-top: 12px; padding: 10px 12px 4px; border: 1px dashed var(--rule); }
+.simbar h3 { margin-top: 0; }
+.simrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; } .simrow .btn { padding: 0 6px; font-size: 11px; } .simrow .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.simbar .waitln { border-top: 0; padding: 6px 0 0; color: var(--ink-3); }
+@media (max-width: 480px) { .ide-serbar .dd:first-of-type { display: none; } }
 </style>
 </head>
 <body>
@@ -528,22 +579,39 @@ body.ppopen { overflow: hidden; }
           <div id="dinoBox" hidden><h3>螢幕 · Screen <small>伺服按空白鍵 servo presses SPACE</small></h3><canvas id="dinoCv" width="360" height="120" style="width:100%;border:1px solid var(--rule);display:block"></canvas></div>
           <div class="pred" id="dbg" hidden></div>
           <div class="pred" id="predict" hidden></div>
-          <h3>執行 · Run <small id="vt">t = 0.000 s</small></h3>
-          <div class="tbar">
-            <button type="button" class="btn pri" id="play">❚❚ 暫停 Pause</button>
-            <button type="button" class="btn" id="stepB">逐行 Step</button>
-            <button type="button" class="btn" id="resetB">↺ 重新開機</button>
-          </div>
-          <div class="seg" id="spdSeg" style="margin-top:6px"><button type="button" data-spd="1" aria-pressed="true">1×</button><button type="button" data-spd=".1" aria-pressed="false">1/10</button><button type="button" data-spd=".01" aria-pressed="false">1/100</button><button type="button" data-spd=".001" aria-pressed="false">1/1000</button></div>
-          <h3>程式 · Sketch <small>拖曳紫色數字可以直接改 drag a purple number</small></h3>
-          <div class="codebox">
-            <header><span id="codeName">5-0.ino</span><button type="button" id="editB" aria-pressed="false">編輯 Edit</button><button type="button" id="origB">原版</button><button type="button" id="impB">改良版</button></header>
+          <div class="ide" id="ide">
+            <div class="ide-bar">
+              <button type="button" class="ide-rb" id="verB" title="Verify" aria-label="Verify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="ide-rb" id="upB" title="Upload" aria-label="Upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="ide-board" id="ideBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M12 3l-2.5 3h5zM7 9v3l5 3M17 8v3l-5 2.5M7 7.5v1.5M15.8 6.5h2.4v2h-2.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="19" r="2.2" fill="currentColor"/></svg><span>Arduino UNO R4 WiFi</span><i>▾</i></div>
+              <button type="button" class="ide-ib" id="serB" title="Serial Monitor" aria-label="Serial Monitor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7.6" cy="10.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="13.4" cy="10.5" r="1" fill="currentColor"/></svg></button>
+            </div>
+            <div class="ide-tabs"><span class="on" id="codeName">5-0.ino</span></div>
             <div id="codeView"></div>
             <textarea id="codeEdit" spellcheck="false" autocomplete="off" autocapitalize="off" hidden aria-label="程式碼"></textarea>
-            <div class="waitln" id="waitln"></div>
+            <div class="ide-panel">
+              <div class="ide-ptabs"><button type="button" id="ptOut" aria-pressed="true">Output</button><button type="button" id="ptSer" aria-pressed="false" hidden>Serial Monitor<i id="serX" title="Close" aria-label="Close">×</i></button>
+                <span class="ide-pact" id="serAct" hidden><button type="button" id="tsB" aria-pressed="true" title="Toggle Timestamp" aria-label="Toggle Timestamp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" id="clr" title="Clear Output" aria-label="Clear Output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h9M5 17h5M15.5 14.5l5 5M20.5 14.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></span></div>
+              <div class="ide-out" id="ideOut"><pre id="outPre"></pre><div id="cerr" class="cerr" hidden></div></div>
+              <div class="ide-ser" id="ideSer" hidden>
+                <div class="ide-serbar"><span class="msg">Message (Enter to send message to 'Arduino UNO R4 WiFi' on 'COM3')</span><span class="dd">New Line <i>▾</i></span><span class="dd">9600 baud <i>▾</i></span></div>
+                <pre id="ser"></pre>
+              </div>
+            </div>
+            <div class="ide-status"><span id="ideLn">Ln 1, Col 1</span><span id="idePort">Arduino UNO R4 WiFi on COM3</span></div>
           </div>
-          <div id="cerr" class="cerr" hidden></div>
-          <button type="button" class="btn acc" id="upB" style="width:100%;margin-top:6px" hidden>上傳 Upload →</button>
+          <div class="simbar">
+            <h3>模擬器專用 · Simulator only <small id="vt">t = 0.000 s</small></h3>
+            <div class="tbar">
+              <button type="button" class="btn pri" id="play">❚❚ 暫停 Pause</button>
+              <button type="button" class="btn" id="stepB">逐行 Step</button>
+              <button type="button" class="btn" id="resetB">↺ 重新開機</button>
+            </div>
+            <div class="seg" id="spdSeg" style="margin-top:6px"><button type="button" data-spd="1" aria-pressed="true">1×</button><button type="button" data-spd=".1" aria-pressed="false">1/10</button><button type="button" data-spd=".01" aria-pressed="false">1/100</button><button type="button" data-spd=".001" aria-pressed="false">1/1000</button></div>
+            <div class="simrow"><button type="button" class="btn" id="editB" aria-pressed="false">編輯程式 Edit</button><button type="button" class="btn" id="origB">原版 Original</button><button type="button" class="btn" id="impB">改良版 Improved</button></div>
+            <div class="waitln" id="waitln"></div>
+            <p class="note">上面的畫面和 Arduino IDE 一樣：✓ 驗證、→ 上傳，右上角的放大鏡打開序列埠監控視窗。紫色底線的數字可以直接拖曳修改。<br>The frame above works like the Arduino IDE: ✓ verifies, → uploads, and the magnifier at the top right opens the Serial Monitor. Drag an underlined number to change it.</p>
+          </div>
           <details class="fold" id="fHB" open hidden><summary>H 橋 · 即時<small>H-bridge, live</small></summary><div class="swg" id="hbLive"></div></details>
           <div id="drvBox" hidden><h3>L298N 手動切換 · Manual <small>按一下，程式跟著改 tap, and the code changes</small></h3><div class="two" id="drvBtns" style="grid-template-columns:repeat(3,1fr)"></div><p class="note" id="drvRes"></p></div>
           <div id="btnBox" hidden><h3>按鈕 · Button</h3><button type="button" class="btn pri" id="btnB" aria-pressed="false" style="width:100%">按住這裡＝按下按鈕 Hold to press</button><p class="note">也可以直接按住 3D 畫面裡的按鈕。 Or hold the button in the 3D view.</p></div>
@@ -555,9 +623,6 @@ body.ppopen { overflow: hidden; }
           <label class="ck" id="faultRow"><input type="checkbox" id="fault">Echo 線鬆脫<small>loose Echo wire</small></label>
           <label class="ck u6only"><input type="checkbox" id="batB" checked>電池開關<small>battery switch</small></label>
           <label class="ck u6only"><input type="checkbox" id="carB" checked>想像成車子：擋板跟著輪子動<small>as a car: the board moves with the wheel</small></label>
-          <details class="fold" id="fSer"><summary>序列埠監控視窗<small>Serial Monitor</small></summary>
-          <div class="serial"><header><span>9600 baud</span><button type="button" id="tsB" aria-pressed="true">時間 Time</button><button type="button" id="clr">清除 Clear</button></header><pre id="ser"></pre></div>
-          </details>
           <details class="fold" id="fWatch"><summary>變數與腳位<small>Variables and pins</small></summary>
           <div class="watch"><div><b>變數 VARIABLES</b><div class="vars" id="vars"></div></div><div><b>腳位 PINS</b><div class="pins" id="pins"></div></div></div>
           </details>
@@ -726,18 +791,18 @@ body.ppopen { overflow: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261210b"></script>
-<script src="../shared/arduino/parts3d.js?v=20261210b"></script>
-<script src="../shared/arduino/circuit.js?v=20261210b"></script>
-<script src="js/lessons.js?v=20261210b"></script>
-<script src="js/lessons_more.js?v=20261210b"></script>
-<script src="js/u7.js?v=20261210b"></script>
-<script src="js/challenges.js?v=20261210b"></script>
-<script src="js/debug.js?v=20261210b"></script>
-<script src="js/tiers.js?v=20261210b"></script>
-<script src="js/l293d.js?v=20261210b"></script>
-<script src="js/ipo.js?v=20261210b"></script>
-<script src="js/app.js?v=20261210b"></script>
-<script src="js/parts.js?v=20261210b"></script>
+<script src="../shared/arduino/interp.js?v=20261210c"></script>
+<script src="../shared/arduino/parts3d.js?v=20261210c"></script>
+<script src="../shared/arduino/circuit.js?v=20261210c"></script>
+<script src="js/lessons.js?v=20261210c"></script>
+<script src="js/lessons_more.js?v=20261210c"></script>
+<script src="js/u7.js?v=20261210c"></script>
+<script src="js/challenges.js?v=20261210c"></script>
+<script src="js/debug.js?v=20261210c"></script>
+<script src="js/tiers.js?v=20261210c"></script>
+<script src="js/l293d.js?v=20261210c"></script>
+<script src="js/ipo.js?v=20261210c"></script>
+<script src="js/app.js?v=20261210c"></script>
+<script src="js/parts.js?v=20261210c"></script>
 </body>
 </html>
