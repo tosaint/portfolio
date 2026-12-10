@@ -571,6 +571,36 @@ body.ppopen { overflow: hidden; }
 .ideprefs .cb { right: -20px; top: 2px; }
 .ideprefs .bt { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; } .ideprefs .bt i { padding: 5px 14px; font-style: normal; font-size: 11px; letter-spacing: .04em; color: #008184; } .ideprefs .bt i.ok { background: #008184; color: #fff; border-radius: 14px; }
 @media (max-width: 560px) { .ideprefs label > span { flex-basis: 100%; } .ide-menu { gap: 10px; } }
+
+/* ---- roomier: choosing a lesson folds into one line, steps open one at a time ---- */
+.crumb { display: flex; gap: 6px; margin: 0 0 12px; }
+.crumb button { border: 1px solid var(--rule); background: var(--mat); color: var(--ink); cursor: pointer; min-height: 44px; font: inherit; }
+#crumbT { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left; }
+#crumbT span { flex: none; font: 400 12px var(--mono); color: var(--accent); white-space: nowrap; }
+#crumbT b { flex: 1; min-width: 0; font: 500 15px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#crumbT i { flex: none; font: 400 11.5px var(--mono); font-style: normal; color: var(--ink-3); white-space: nowrap; }
+#crumbT:hover { border-color: var(--accent); }
+#crumbP, #crumbN { flex: none; width: 46px; font-size: 20px; line-height: 1; } #crumbP:disabled, #crumbN:disabled { opacity: .35; cursor: default; }
+#chooser[hidden] { display: none; }
+#chooser { margin-bottom: 4px; }
+.ltabs { display: none; }
+.stp { padding: 22px 0 18px 16px; }
+.stp:not(.on) { opacity: 1; padding: 12px 0 12px 16px; }
+.stp:not(.on) > :not(.numrow):not(h2) { display: none; }
+.stp:not(.on) .numrow { margin: 0; float: left; margin-right: 12px; } .stp:not(.on) .numrow .qrb { display: none; } .stp:not(.on) .num { margin: 0; line-height: 24px; }
+.stp:not(.on) h2 { margin: 0; font-size: 15px; line-height: 24px; letter-spacing: .04em; color: var(--ink-2); } .stp:not(.on) h2 span { display: none; }
+.stp:not(.on):hover h2 { color: var(--accent); }
+.stp.done .num::before { content: "✓ "; color: var(--accent); }
+.stp .blk { margin-bottom: 14px; }
+.pbody { padding: 22px 26px 26px; }
+.ctlbox:empty { display: none; }
+.simmore > div { padding-top: 6px; }
+.pred details summary { cursor: pointer; font-size: 13.5px; } .pred details[open] summary { margin-bottom: 8px; }
+@media (min-width: 1240px) { .app { grid-template-columns: minmax(0, 1fr) 500px; } }
+@media (max-width: 860px) {
+  .pbody { padding: 18px 18px 24px; } .stp, .stp:not(.on) { margin-left: -18px; padding-left: 15px; }
+  #crumbT { padding: 0 10px; gap: 8px; } #crumbT i { display: none; } #crumbT::after { content: "▾"; color: var(--ink-3); } #crumbT[aria-expanded="true"]::after { content: "▴"; }
+}
 </style>
 </head>
 <body>
@@ -588,13 +618,18 @@ body.ppopen { overflow: hidden; }
     </div>
     <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。九個單元：Arduino IDE、序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻、循線感測器＋兩顆馬達，標「延伸」的是課後練習；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Nine units: the IDE, serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, light and knob, and a line sensor with two motors. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
   </section>
+  <div id="chooser">
   <div class="entry"><div class="seg" id="entrySeg" role="group" aria-label="入口 Entry"><button type="button" data-entry="part" aria-pressed="true">照零件<small>By part</small></button><button type="button" data-entry="unit" aria-pressed="false">照單元<small>By unit</small></button></div><a href="#cat">全部零件 ↓<span> All parts</span></a></div>
   <ul class="units" id="units" aria-label="單元 Units" hidden></ul>
-  <div class="ppath weeks" id="weeks" hidden></div>
   <div id="byPart">
     <ul class="pstrip" id="pstrip" aria-label="零件 Parts"></ul>
     <div class="ppath" id="ppath"></div>
   </div>
+
+    <div class="ppath" id="ulist" hidden></div>
+    <div class="ppath weeks" id="weeks" hidden></div>
+  </div>
+  <div class="crumb" id="crumb"><button type="button" id="crumbT" aria-expanded="true" aria-controls="chooser"><span id="crumbA"></span><b id="crumbB"></b><i id="crumbI">收起選單 ▴</i></button><button type="button" id="crumbP" aria-label="上一課 Previous lesson" title="上一課 Previous lesson">‹</button><button type="button" id="crumbN" aria-label="下一課 Next lesson" title="下一課 Next lesson">›</button></div>
 
   <section class="app" id="app" aria-label="實驗室 Lab">
     <div class="stage" id="stage">
@@ -653,20 +688,7 @@ body.ppopen { overflow: hidden; }
             </div>
             <div class="ide-status"><span id="ideLn">Ln 1, Col 1</span><span id="idePort">Arduino UNO R4 WiFi on COM3</span></div>
           </div>
-          <div class="simbar">
-            <h3>模擬器專用 · Simulator only <small id="vt">t = 0.000 s</small></h3>
-            <div class="tbar">
-              <button type="button" class="btn pri" id="play">❚❚ 暫停 Pause</button>
-              <button type="button" class="btn" id="stepB">逐行 Step</button>
-              <button type="button" class="btn" id="resetB">↺ 重新開機</button>
-            </div>
-            <div class="seg" id="spdSeg" style="margin-top:6px"><button type="button" data-spd="1" aria-pressed="true">1×</button><button type="button" data-spd=".1" aria-pressed="false">1/10</button><button type="button" data-spd=".01" aria-pressed="false">1/100</button><button type="button" data-spd=".001" aria-pressed="false">1/1000</button></div>
-            <div class="simrow"><button type="button" class="btn" id="editB" aria-pressed="false">編輯程式 Edit</button><button type="button" class="btn" id="origB">原版 Original</button><button type="button" class="btn" id="impB">改良版 Improved</button></div>
-            <div class="waitln" id="waitln"></div>
-            <p class="note">上面的畫面和 Arduino IDE 一樣：✓ 驗證、→ 上傳，右上角的放大鏡打開序列埠監控視窗。紫色底線的數字可以直接拖曳修改。<br>The frame above works like the Arduino IDE: ✓ verifies, → uploads, and the magnifier at the top right opens the Serial Monitor. Drag an underlined number to change it.</p>
-          </div>
-          <details class="fold" id="fHB" open hidden><summary>H 橋 · 即時<small>H-bridge, live</small></summary><div class="swg" id="hbLive"></div></details>
-          <div id="drvBox" hidden><h3>L298N 手動切換 · Manual <small>按一下，程式跟著改 tap, and the code changes</small></h3><div class="two" id="drvBtns" style="grid-template-columns:repeat(3,1fr)"></div><p class="note" id="drvRes"></p></div>
+          <div class="ctlbox" id="ctlBox">
           <div id="btnBox" hidden><h3>按鈕 · Button</h3><button type="button" class="btn pri" id="btnB" aria-pressed="false" style="width:100%">按住這裡＝按下按鈕 Hold to press</button><p class="note">也可以直接按住 3D 畫面裡的按鈕。 Or hold the button in the 3D view.</p></div>
           <div id="lightBox" hidden><h3>光線 · Light <output id="lightV">70%</output></h3><input type="range" id="light" min="0" max="100" value="70" aria-label="光線"><button type="button" class="btn" id="shadeB" aria-pressed="false" style="width:100%">按住＝用手遮住光敏電阻 Hold to cover</button></div>
           <div id="irBox" hidden><h3>地面 · Floor <output id="irV">白地 white</output></h3><input type="range" id="irS" min="0" max="100" value="0" aria-label="黑線位置"><button type="button" class="btn" id="irB" aria-pressed="false" style="width:100%">按住＝黑線在感測器下 Hold: line under the sensor</button><p class="note">往右拖，白卡上的黑膠帶就移到感測器底下。 Drag right to slide the black tape under the sensor.</p></div>
@@ -677,6 +699,23 @@ body.ppopen { overflow: hidden; }
           <label class="ck" id="faultRow"><input type="checkbox" id="fault">Echo 線鬆脫<small>loose Echo wire</small></label>
           <label class="ck u6only"><input type="checkbox" id="batB" checked>電池開關<small>battery switch</small></label>
           <label class="ck u6only"><input type="checkbox" id="carB" checked>想像成車子：擋板跟著輪子動<small>as a car: the board moves with the wheel</small></label>
+          </div>
+          <div class="simbar">
+            <h3>模擬器專用 · Simulator only <small id="vt">t = 0.000 s</small></h3>
+            <div class="tbar">
+              <button type="button" class="btn pri" id="play">❚❚ 暫停 Pause</button>
+              <button type="button" class="btn" id="stepB">逐行 Step</button>
+              <button type="button" class="btn" id="resetB">↺ 重新開機</button>
+            </div>
+            <div class="waitln" id="waitln"></div>
+            <details class="fold simmore"><summary>慢動作、編輯程式<small>Slow motion, edit</small></summary><div>
+            <div class="seg" id="spdSeg" style="margin-top:6px"><button type="button" data-spd="1" aria-pressed="true">1×</button><button type="button" data-spd=".1" aria-pressed="false">1/10</button><button type="button" data-spd=".01" aria-pressed="false">1/100</button><button type="button" data-spd=".001" aria-pressed="false">1/1000</button></div>
+            <div class="simrow"><button type="button" class="btn" id="editB" aria-pressed="false">編輯程式 Edit</button><button type="button" class="btn" id="origB">原版 Original</button><button type="button" class="btn" id="impB">改良版 Improved</button></div>
+            <p class="note">上面的畫面和 Arduino IDE 一樣：✓ 驗證、→ 上傳，右上角的放大鏡打開序列埠監控視窗。紫色底線的數字可以直接拖曳修改。<br>The frame above works like the Arduino IDE: ✓ verifies, → uploads, and the magnifier at the top right opens the Serial Monitor. Drag an underlined number to change it.</p>
+            </div></details>
+          </div>
+          <details class="fold" id="fHB" open hidden><summary>H 橋 · 即時<small>H-bridge, live</small></summary><div class="swg" id="hbLive"></div></details>
+          <div id="drvBox" hidden><h3>L298N 手動切換 · Manual <small>按一下，程式跟著改 tap, and the code changes</small></h3><div class="two" id="drvBtns" style="grid-template-columns:repeat(3,1fr)"></div><p class="note" id="drvRes"></p></div>
           <details class="fold" id="fWatch"><summary>變數與腳位<small>Variables and pins</small></summary>
           <div class="watch"><div><b>變數 VARIABLES</b><div class="vars" id="vars"></div></div><div><b>腳位 PINS</b><div class="pins" id="pins"></div></div></div>
           </details>
@@ -845,20 +884,20 @@ body.ppopen { overflow: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261210g"></script>
-<script src="../shared/arduino/parts3d.js?v=20261210g"></script>
-<script src="../shared/arduino/circuit.js?v=20261210g"></script>
-<script src="js/lessons.js?v=20261210g"></script>
-<script src="js/lessons_more.js?v=20261210g"></script>
-<script src="js/u7.js?v=20261210g"></script>
-<script src="js/challenges.js?v=20261210g"></script>
-<script src="js/debug.js?v=20261210g"></script>
-<script src="js/tiers.js?v=20261210g"></script>
-<script src="js/l293d.js?v=20261210g"></script>
-<script src="js/ipo.js?v=20261210g"></script>
-<script src="js/u8.js?v=20261210g"></script>
-<script src="js/u0.js?v=20261210g"></script>
-<script src="js/app.js?v=20261210g"></script>
-<script src="js/parts.js?v=20261210g"></script>
+<script src="../shared/arduino/interp.js?v=20261210h"></script>
+<script src="../shared/arduino/parts3d.js?v=20261210h"></script>
+<script src="../shared/arduino/circuit.js?v=20261210h"></script>
+<script src="js/lessons.js?v=20261210h"></script>
+<script src="js/lessons_more.js?v=20261210h"></script>
+<script src="js/u7.js?v=20261210h"></script>
+<script src="js/challenges.js?v=20261210h"></script>
+<script src="js/debug.js?v=20261210h"></script>
+<script src="js/tiers.js?v=20261210h"></script>
+<script src="js/l293d.js?v=20261210h"></script>
+<script src="js/ipo.js?v=20261210h"></script>
+<script src="js/u8.js?v=20261210h"></script>
+<script src="js/u0.js?v=20261210h"></script>
+<script src="js/app.js?v=20261210h"></script>
+<script src="js/parts.js?v=20261210h"></script>
 </body>
 </html>

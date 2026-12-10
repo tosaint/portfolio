@@ -252,7 +252,7 @@ function renderBuild() {
     list.innerHTML = (tier >= 2 ? '<button type="button" class="qrb" id="toBrief" style="margin-bottom:12px">← 回到任務卡 Back to the task</button>' : '') + ls.steps.map((x, i) => stepCardHtml(L, i)).join('');
     list.querySelectorAll('.swg').forEach(el => (WIDGETS[el.dataset.wg] || ideWidget)(el));
   }
-  list.querySelectorAll('.stp').forEach(c => c.classList.toggle('on', +c.dataset.i === SI));
+  list.querySelectorAll('.stp').forEach(c => { c.classList.toggle('on', +c.dataset.i === SI); c.classList.toggle('done', +c.dataset.i < SI); });
   $('#capn').textContent = `${ls.id} · ${stepNo(L, SI).text}`;
   $('#capt').textContent = st.t;
   const dots = $('#dots'); dots.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
@@ -317,6 +317,7 @@ function onScroll() {
   if (syncQ) return; syncQ = true;
   requestAnimationFrame(() => {
     syncQ = false;
+    return;      // steps are folded cards now: a tap, the dots or Next moves on, scrolling does not
     if (view !== 'build' || mode !== 'build' || BR || CH || !$('#stepList .stp')) return;
     const app = $('#app').getBoundingClientRect(); if (app.bottom < innerHeight * .5 || app.top > innerHeight * .6) return;
     const k = candidate();
@@ -425,9 +426,10 @@ function renderPredict() {
     if (!s.shown) h += '<button type="button" class="btn pri" data-show="1" style="width:100%">看完了，對答案 Check the answer</button>';
     else {
       const ok = s.pick === p.a;
+      h = `<details><summary><b>預測 PREDICT</b>　${s.pick < 0 ? '答案' : ok ? '✓ 猜對了' : '✗ 沒猜中'}：${esc(p.o[p.a][0])}</summary><p class="q">${esc(p.q[0])}<small>${esc(p.q[1])}</small></p>`;
       h += `<p class="res${s.pick >= 0 && !ok ? ' no' : ''}"><strong>${s.pick < 0 ? '答案' : ok ? '✓ 和你預測的一樣' : '✗ 和你預測的不一樣'}：${esc(p.o[p.a][0])}</strong><small>${s.pick < 0 ? 'Answer' : ok ? 'As you predicted' : 'Not what you predicted'}: ${esc(p.o[p.a][1])}</small></p>
         <p>為什麼：${esc(p.why[0])}<small>Why: ${esc(p.why[1])}</small></p>
-        <button type="button" class="skip" data-again="1">再猜一次 Guess again</button>`;
+        <button type="button" class="skip" data-again="1">再猜一次 Guess again</button></details>`;
     }
   }
   box.innerHTML = h;
@@ -1601,6 +1603,7 @@ const start = () => {
   S3.stage = $('#stage');
   new ResizeObserver(() => S3.resize()).observe($('#stage'));
   const t0 = fromHash();
+  Lab.deep = !!t0;                      // opened from a link to a lesson
   if (t0) { UNIT = t0.u; LESSONS = UNIT_LESSONS[t0.u]; buildTabs(); }
   renderUnits(); renderSections();
   const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header.top').offsetHeight + 'px');
@@ -1614,6 +1617,6 @@ const start = () => {
 };
 const fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
 /* for js/parts.js: open a lesson from a part page */
-window.Lab = { applyHash, fromHash, setHash, setDriver, renderDrvPick, driver: () => DRIVER, where: () => ({ u: UNIT, id: CH ? null : LESSONS[L] && LESSONS[L].id }), ready: false, onGo: null };
+window.Lab = { applyHash, fromHash, setHash, setDriver, renderDrvPick, driver: () => DRIVER, where: () => ({ u: UNIT, id: CH ? null : LESSONS[L] && LESSONS[L].id, ch: CH ? CH.t : null }), ready: false, onGo: null };
 fontsReady.then(start);
 })();
