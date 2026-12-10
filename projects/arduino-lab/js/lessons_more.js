@@ -237,7 +237,7 @@ const LESSONS_U1 = [
   { t: '上傳 Hello World', te: 'Upload Hello World',
     p: [],
     d: 'setup() 只在開機時跑一次，所以「啟動」只印一行；loop() 會一直重複，所以 Hello World 每秒一行。打開序列埠監控視窗，鮑率 9600。', de: 'setup() runs once at power-up, so the start line prints once; loop() repeats, so Hello World prints every second. Open the Serial Monitor at 9600 baud.',
-    c: '按「編輯」把「換上你的名字」改成自己的名字，再上傳。', ce: 'Edit “換上你的名字” to your own name and upload again.',
+    c: '按「編輯程式」把「換上你的名字」改成自己的名字，再上傳。', ce: 'Edit “換上你的名字” to your own name and upload again.',
     w: '中文要放在雙引號裡；每一行指令結尾要加分號。', we: 'Text goes inside double quotes, and every statement ends in a semicolon.',
     code: ['Serial\\.println\\("Arduino', 'Serial\\.print\\("Hello'], cam: [[-30, 8, 8], 300, -.15, .76], run: true },
   ] },
