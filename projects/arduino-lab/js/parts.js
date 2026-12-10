@@ -407,6 +407,7 @@ function renderCrumb() {
   document.getElementById('crumbT').setAttribute('aria-expanded', String(CHOOSE));
   document.getElementById('crumbP').disabled = i <= 0; document.getElementById('crumbN').disabled = i < 0 || i >= seq.length - 1;
   chooserEl.hidden = !CHOOSE;
+  const q = document.getElementById('crumbQ'); q.hidden = !(ENTRY === 'part' && SEL); if (!q.hidden) q.title = `認識 ${CAT_BY[SEL].t} About this part`;
   if (CHOOSE && ENTRY === 'unit') renderUlist();
 }
 function setChoose(on) { CHOOSE = on; renderCrumb(); if (on) { stripDrawn = false; drawStrip(); } }
@@ -414,10 +415,47 @@ document.getElementById('crumbT').addEventListener('click', () => setChoose(!CHO
 document.getElementById('crumbP').addEventListener('click', () => { const seq = lessonSeq(), i = seqIndex(seq); if (i > 0) goTo(seq[i - 1]); });
 document.getElementById('crumbN').addEventListener('click', () => { const seq = lessonSeq(), i = seqIndex(seq); if (i >= 0 && i < seq.length - 1) goTo(seq[i + 1]); });
 ulistEl.addEventListener('click', e => { const a = e.target.closest('[data-golesson]'); if (a) { e.preventDefault(); goLesson(a); setChoose(false); } });
+/* ---------- 這一課的零件：隨課程換，點了開零件頁；下方的圖鑑同時標出來 ---------- */
+const lpartsEl = document.getElementById('lparts');
+const TYPE_CAT = { hc: 'hc', buzzer: 'buzzer', led: 'led', res: 'res', servo: 'servo', btn: 'btn', ldr: 'ldr', pot: 'pot', drv: 'drv', l293: 'l293', mot: 'mot', bat: 'bat', ir: 'ir' };
+function lessonParts(u, id) {      // { ids: parts on the board in this lesson, fresh: the ones this lesson brings in }
+  const ls = UNIT_LESSONS[u] || [], on = new Map(), before = new Set(), seen = new Set(), fresh = new Set(); let wires = false;
+  for (const l of ls) {
+    const cur = l.id === id;
+    if (cur) on.forEach(t => before.add(t));
+    for (const st of l.steps) {
+      for (const a of st.remove || []) on.delete(a);
+      for (const a of st.add || []) { if (PARTS[a]) on.set(a, PARTS[a].type); else if (WIRES[a] && cur) wires = true; }
+      if (cur) on.forEach(t => seen.add(t));
+    }
+    if (cur) break;
+  }
+  seen.forEach(t => { if (!before.has(t)) fresh.add(TYPE_CAT[t]); });
+  const ids = new Set(['uno']);
+  if (seen.size || wires) { ids.add('bb'); ids.add('wire'); }
+  seen.forEach(t => { if (TYPE_CAT[t]) ids.add(TYPE_CAT[t]); });
+  const order = c => { const i = PATH.indexOf(c); return i < 0 ? 50 + CAT.findIndex(x => x.id === c) : i; };
+  return { ids: [...ids].sort((a, b) => order(a) - order(b)), fresh };
+}
+let lpartsKey = '';
+function renderLessonParts() {
+  const w = Lab.where();
+  if (!w.id) { lpartsEl.hidden = true; lpartsKey = ''; catEl.querySelectorAll('.pcard.now').forEach(b => b.classList.remove('now')); return; }
+  const key = w.u + w.id + Lab.driver(); if (key === lpartsKey) return; lpartsKey = key;
+  const { ids, fresh } = lessonParts(w.u, w.id);
+  lpartsEl.hidden = false;
+  lpartsEl.innerHTML = `<b>這一課的零件<small>Parts in this lesson · 點一下看說明 tap for details</small></b><ul>${ids.map(id => `<li><button type="button" data-part="${id}"${fresh.has(id) ? ' class="new"' : ''}><canvas aria-hidden="true"></canvas><span>${esc(CAT_BY[id].t.replace(/^(SG90 |有源|TT 減速|循線)/, '').replace(/(感測器|馬達驅動板|驅動晶片| 電池盒)$/, ''))}</span>${fresh.has(id) ? '<i>新</i>' : ''}</button></li>`).join('')}</ul>`;
+  const bs = [...lpartsEl.querySelectorAll('button')]; let i = 0;
+  const step = () => { const b = bs[i++]; if (!b || !b.isConnected) return; const c = CAT_BY[b.dataset.part], cv = b.querySelector('canvas'); fitCanvas(cv); try { PG.draw(c.id, cv, c.yaw, c.pitch); } catch (e) { console.error('part', c.id, e); } requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  catEl.querySelectorAll('.pcard').forEach(b => b.classList.toggle('now', ids.includes(b.dataset.part)));
+}
+lpartsEl.addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) openPart(b.dataset.part); });
+document.getElementById('crumbQ').addEventListener('click', () => { if (SEL) openPart(SEL); });
 function labReady() {
   CHOOSE = !Lab.deep;
-  renderStrip(); renderEntry(); renderWeeks(); renderCrumb();
-  Lab.onGo = () => { if (ENTRY !== 'part') renderWeeks(); else { syncSel(); renderPath(); } renderCrumb(); };
+  renderStrip(); renderEntry(); renderWeeks(); renderCrumb(); renderLessonParts();
+  Lab.onGo = () => { if (ENTRY !== 'part') renderWeeks(); else { syncSel(); renderPath(); } renderCrumb(); renderLessonParts(); };
 }
 if (window.Lab && Lab.ready) labReady(); else window.addEventListener('lab-ready', labReady, { once: true });
 
