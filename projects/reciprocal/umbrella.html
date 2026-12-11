@@ -85,7 +85,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <header>
   <div>
     <h1>互鎖傘</h1>
-    <p class="sub">一根柱子＋喇叭形傘面 · 互鎖傘（圓形或不規則）／花瓣殼 · 全部 3D 列印 · A5 以內 · v0.3</p>
+    <p class="sub">一根柱子＋喇叭形傘面 · 互鎖傘（圓形或不規則）／花瓣殼 · 全部 3D 列印 · A5 以內 · v0.4</p>
   </div>
   <div class="status" id="status" data-s="amber" role="status" aria-live="polite"><i class="lamp"></i><span id="statusText">載入實體引擎…</span></div>
 </header>
@@ -110,7 +110,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="seg" id="rimSeg" role="group" aria-label="傘緣"><button data-r="0">圓形</button><button data-r="1">不規則</button></div>
     <div id="irrBox">
       <div class="seg" id="lshapeSeg" role="group" aria-label="不規則的起始形狀" style="margin-top:6px"><button data-s="tri">三瓣（平衡）</button><button data-s="wing">偏一邊</button></div>
-      <div class="seg" id="lxSeg" role="group" aria-label="極限範例" style="margin-top:6px;flex-wrap:wrap"><button id="lx-oval" data-x="oval">長橢圓</button><button id="lx-flat" data-x="flat">最扁</button><button id="lx-crown" data-x="crown">高低瓣</button><button id="lx-lean" data-x="lean">偏一邊</button><button id="lx-tie" data-x="tie">偏＋拉線</button></div>
+      <div class="seg" id="lxSeg" role="group" aria-label="極限範例" style="margin-top:6px;flex-wrap:wrap"><button id="lx-oval" data-x="oval">長橢圓</button><button id="lx-flat" data-x="flat">最扁</button><button id="lx-crown" data-x="crown">高低瓣</button><button id="lx-lean" data-x="lean">偏一邊</button><button id="lx-tie" data-x="tie">偏＋拉線</button><button id="lx-long" data-x="long">長瓣高柱</button></div>
       <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="tie"> 加拉線（柱子往上延伸成桅杆，一條線把推得最兇的那一邊拉回來）</label>
       <p class="note">拖傘緣上的藍色圓點改每個方向的伸出與高度。互鎖塊只能受壓，各方向往外推邊箍的力要互相抵消；抵不掉時狀態會變紅，並告訴你差多少。加了拉線，差的那一份由線來拉。</p>
     </div>
@@ -127,6 +127,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <legend>柱</legend>
     <div class="row"><label for="r0">柱頭半徑</label><input type="range" id="r0" min="9" max="22" step="0.5"><output id="r0_o"></output></div>
     <div class="row"><label for="stemH">柱高</label><input type="range" id="stemH" min="15" max="90" step="1"><output id="stemH_o"></output></div>
+    <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="fair"> 柱頭順滑過渡（細柱像喇叭一樣張開，接上傘面）</label>
+    <div class="row" id="stemRrow"><label for="stemR">柱身半徑</label><input type="range" id="stemR" min="4" max="12" step="0.5"><output id="stemR_o"></output></div>
     <div class="row"><label for="baseR">底盤半徑</label><input type="range" id="baseR" min="30" max="70" step="1"><output id="baseR_o"></output></div>
   </fieldset>
   <fieldset id="blockBox">
@@ -176,6 +178,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <span class="note" id="dlNote">內含每種塊的 STL、柱子 A、邊箍 B、兩半胎架 C、組裝說明、參數 JSON。</span>
   </div>
   <div class="notes">
+    <p><b>v0.4</b>：柱子可選「柱頭順滑過渡」，細柱往上像喇叭一樣張開，每個方向各自接上傘面底面（位置與斜率都連續）；勾選時邊箍改成圓鼻斷面、桅杆下粗上細；列印包多一張俯視排列圖（每一塊標上檔名）。</p>
     <p><b>v0.3 新增：不規則的互鎖傘與拉線</b>。「傘緣」選不規則，拖八個藍色圓點改每個方向的伸出與高度。模擬器每次重算都檢查三件事：每個方向的推力線是否留在殼厚內；各方向往外推邊箍的力能不能互相抵消（邊箍是一個自由的環，抵不掉就會被推歪）；重心會不會讓整座傘倒。抵不掉時可以勾選「加拉線」：柱子往上延伸成桅杆，一條線從邊箍上的耳拉到桅杆頂，差的那一份力由線負擔。不規則時每一塊都不同，胎架分成四片各自往外抽。邊箍變成高低不平的一圈，要靠它本身的剛性；這一點和拉線的效果都還沒有實物驗證。</p>
     <p><b>v0.2 新增：花瓣殼</b>。「做法」選花瓣殼：傘面是整片列印的薄殼，自己拉得住，所以傘緣可以不規則、一邊挑得遠一邊短。八個方向各有一個控制點，直接在畫面上拖：往外拉伸得遠，往上拉翹得高。孔沿著傘面一圈一圈交錯排，可以設定柱頭附近和傘緣附近各多大。檢查表會算重心偏離柱心多少、會不會倒。受力沒有計算：薄殼在這個尺寸的模型上通常沒問題，但還沒實際印過。</p>
     <p><b>想法</b>：像廣場上那種一根柱子撐開的花瓣傘。拱殼是兩邊撐住、中間受壓；傘是中間撐住、往外挑出去，傘緣會想往外張開，那是拉力，乾式堆疊的互鎖塊拉不住。所以在傘緣加一圈<b>邊箍</b>：邊箍受拉，把傘面往內箍住，傘面裡就只剩沿著母線、從傘緣斜向柱頭的壓力。邊箍的角色和互鎖面板的外框一樣。</p>
@@ -198,14 +201,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $ = id => document.getElementById(id);
 const SHAPES = { round: [[70, 70, 70, 70, 70, 70, 70, 70], [48, 48, 48, 48, 48, 48, 48, 48]], tri: [[88, 58, 46, 80, 70, 46, 62, 84], [60, 46, 40, 56, 52, 40, 46, 58]], wing: [[95, 80, 55, 40, 36, 40, 55, 80], [62, 58, 50, 44, 42, 44, 50, 58]] };
 const LSHAPES = { tri: [[70, 58, 52, 62, 68, 54, 56, 64], [56, 48, 44, 50, 54, 44, 46, 52]], wing: [[78, 68, 56, 48, 46, 48, 56, 68], [60, 55, 48, 43, 42, 43, 48, 55]] };
-const DEF = { irr: false, tie: false, lr: LSHAPES.tri[0].slice(), lh: LSHAPES.tri[1].slice(), form: 'lock', pr: SHAPES.wing[0].slice(), ph: SHAPES.wing[1].slice(), pt: 2.4, h0: 1, h1: 3, hgap: 4, R: 62, h: 50, flare: 2.2, rim: 0.12, r0: 14, stemH: 45, baseR: 45, N: 8, M: 3, t: 7, alpha: 14, gap: 0.3, perf: 0.45, hoop: 6, plate: 3, bedX: 180, bedY: 200, laz: 140, lel: 40 };
+const DEF = { fair: false, stemR: 6, irr: false, tie: false, lr: LSHAPES.tri[0].slice(), lh: LSHAPES.tri[1].slice(), form: 'lock', pr: SHAPES.wing[0].slice(), ph: SHAPES.wing[1].slice(), pt: 2.4, h0: 1, h1: 3, hgap: 4, R: 62, h: 50, flare: 2.2, rim: 0.12, r0: 14, stemH: 45, baseR: 45, N: 8, M: 3, t: 7, alpha: 14, gap: 0.3, perf: 0.45, hoop: 6, plate: 3, bedX: 180, bedY: 200, laz: 140, lel: 40 };
 let P = { ...DEF };
 try { const s = JSON.parse(localStorage.getItem('rf-umb') || 'null'); if (s && s.R) P = Object.assign(P, s); } catch (e) {}
 const hist = []; const snap = () => { hist.push(JSON.stringify(P)); if (hist.length > 60) hist.shift(); };
 $('undo').addEventListener('click', () => { if (!hist.length) return; P = JSON.parse(hist.pop()); syncInputs(); schedule(); });
 const tri = (c, holes) => THREE.ShapeUtils.triangulateShape(c.map(p => new THREE.Vector2(p[0], p[1])), holes.map(h => h.map(p => new THREE.Vector2(p[0], p[1]))));
 const mm = (f = 0) => v => `${(+v).toFixed(f)} mm`;
-const FIELDS = { pt: mm(1), h0: v => +v ? '直徑 ' + (2 * v).toFixed(1) + ' mm' : '不開', h1: v => +v ? '直徑 ' + (2 * v).toFixed(1) + ' mm' : '不開', hgap: mm(1), R: mm(), h: mm(), flare: v => (+v).toFixed(1), rim: v => Math.round(v * 100) + '%', r0: mm(1), stemH: mm(), baseR: mm(), N: v => v + ' 塊', M: v => v + ' 圈', t: mm(1), alpha: v => v + '°', gap: mm(2), perf: v => +v ? Math.round(v * 100) + '%' : '不開孔', hoop: mm(1), bedX: mm(), bedY: mm(), laz: v => v + '°', lel: v => v + '°' };
+const FIELDS = { stemR: mm(1), pt: mm(1), h0: v => +v ? '直徑 ' + (2 * v).toFixed(1) + ' mm' : '不開', h1: v => +v ? '直徑 ' + (2 * v).toFixed(1) + ' mm' : '不開', hgap: mm(1), R: mm(), h: mm(), flare: v => (+v).toFixed(1), rim: v => Math.round(v * 100) + '%', r0: mm(1), stemH: mm(), baseR: mm(), N: v => v + ' 塊', M: v => v + ' 圈', t: mm(1), alpha: v => v + '°', gap: mm(2), perf: v => +v ? Math.round(v * 100) + '%' : '不開孔', hoop: mm(1), bedX: mm(), bedY: mm(), laz: v => v + '°', lel: v => v + '°' };
 const NOGEO = ['bedX', 'bedY', 'laz', 'lel'];
 const isPetal = () => P.form === 'petal';
 function syncInputs() {
@@ -213,6 +216,7 @@ function syncInputs() {
   const pt = isPetal();
   document.querySelectorAll('#formSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === P.form));
   document.querySelectorAll('#shapeSeg button').forEach(b => b.setAttribute('aria-pressed', JSON.stringify(SHAPES[b.dataset.s]) === JSON.stringify([P.pr, P.ph])));
+  $('fair').checked = !!P.fair; $('fair').closest('label').style.display = $('stemRrow').style.display = pt ? 'none' : ''; if (!pt && !P.fair) $('stemRrow').style.display = 'none';
   $('petalBox').style.display = pt ? '' : 'none'; ['blockBox', 'stepBar', 'cut', 'rimBox'].forEach(id => $(id).style.display = pt ? 'none' : ''); ['Rrow', 'hrow'].forEach(id => $(id).style.display = pt || P.irr ? 'none' : ''); $('hbtn').style.display = pt || P.irr ? '' : 'none';
   document.querySelectorAll('#rimSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.r === '1') === !!P.irr)); $('irrBox').style.display = P.irr ? '' : 'none'; $('tie').checked = !!P.tie;
   document.querySelectorAll('#lshapeSeg button').forEach(b => b.setAttribute('aria-pressed', JSON.stringify(LSHAPES[b.dataset.s]) === JSON.stringify([P.lr, P.lh])));
@@ -223,8 +227,10 @@ $('shapeSeg').addEventListener('click', e => { const b = e.target.closest('butto
 $('rimSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || (b.dataset.r === '1') === !!P.irr) return; snap(); P.irr = b.dataset.r === '1'; if (cut) $('cut').click(); syncInputs(); schedule(); });
 $('lshapeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); P.lr = LSHAPES[b.dataset.s][0].slice(); P.lh = LSHAPES[b.dataset.s][1].slice(); syncInputs(); schedule(); });
 const LIMITS = { oval: { lr: [88, 62, 36, 62, 88, 62, 36, 62], lh: [59, 50, 41, 50, 59, 50, 41, 50], tie: false, baseR: 45 }, flat: { lr: [70, 60, 64, 68, 58, 68, 64, 60], lh: [28, 21, 24, 27, 20, 27, 24, 21], tie: false, baseR: 45 },
-  crown: { lr: [64, 60, 64, 60, 64, 60, 64, 60], lh: [60, 44, 60, 44, 60, 44, 60, 44], tie: false, baseR: 45 }, lean: { lr: [64, 63, 60, 57, 56, 57, 60, 63], lh: [52, 51, 50, 49, 48, 49, 50, 51], tie: false, baseR: 45 }, tie: { lr: [84, 77, 60, 43, 36, 43, 60, 77], lh: [61, 58, 50, 42, 39, 42, 50, 58], tie: true, baseR: 60 } };
-$('lxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); const L = LIMITS[b.dataset.x]; P.irr = true; P.lr = L.lr.slice(); P.lh = L.lh.slice(); P.tie = L.tie; P.baseR = L.baseR; syncInputs(); schedule(); });
+  crown: { lr: [64, 60, 64, 60, 64, 60, 64, 60], lh: [60, 44, 60, 44, 60, 44, 60, 44], tie: false, baseR: 45 }, lean: { lr: [64, 63, 60, 57, 56, 57, 60, 63], lh: [52, 51, 50, 49, 48, 49, 50, 51], tie: false, baseR: 45 }, tie: { lr: [84, 77, 60, 43, 36, 43, 60, 77], lh: [61, 58, 50, 42, 39, 42, 50, 58], tie: true, baseR: 60 },
+  long: { lr: [84, 77, 60, 43, 36, 43, 60, 77], lh: [61, 58, 50, 42, 39, 42, 50, 58], tie: true, baseR: 60, fair: true, stemR: 6, stemH: 90, flare: 2.4, rim: 0.08 } };
+$('lxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; snap(); const L = LIMITS[b.dataset.x]; P.irr = true; P.lr = L.lr.slice(); P.lh = L.lh.slice(); P.tie = L.tie; P.baseR = L.baseR; P.fair = !!L.fair; if (L.stemR) P.stemR = L.stemR; if (L.stemH) P.stemH = L.stemH; P.flare = L.flare || DEF.flare; P.rim = L.rim || DEF.rim; syncInputs(); setView('persp'); schedule(); });
+$('fair').addEventListener('change', e => { snap(); P.fair = e.target.checked; syncInputs(); schedule(); });
 $('tie').addEventListener('change', e => { snap(); P.tie = e.target.checked; schedule(); });
 $('hbtn').addEventListener('click', () => { handles.visible = !handles.visible; $('hbtn').setAttribute('aria-pressed', handles.visible); });
 Object.keys(FIELDS).forEach(k => { const el = $(k); el.addEventListener('pointerdown', snap); el.addEventListener('keydown', snap);
@@ -249,9 +255,9 @@ const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0); let cut = false;
 function applyLight() { const az = P.laz * Math.PI / 180, el = P.lel * Math.PI / 180, r = 500; sun.position.set(r * Math.cos(el) * Math.sin(az), r * Math.sin(el), r * Math.cos(el) * Math.cos(az)); }
 function setView(v) {
   document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
-  const H = P.stemH + P.h;
-  if (v === 'persp') camera.position.set(190, 170, 250).multiplyScalar(isPetal() ? 1.25 : 1);
-  if (v === 'front') camera.position.set(0, H * 0.55, 400);
+  const H = P.stemH + P.h, tall = Math.max(1, (P.stemH + 60) / 105);
+  if (v === 'persp') camera.position.set(190, 170, 250).multiplyScalar((isPetal() ? 1.25 : 1) * tall);
+  if (v === 'front') camera.position.set(0, H * 0.55, 400 * tall);
   if (v === 'top') camera.position.set(0, 430, 0.01);
   if (v === 'under') camera.position.set(120, 8, 170);
   controls.target.set(0, v === 'under' ? H * 0.8 : H * 0.5, 0); controls.update();
@@ -432,7 +438,16 @@ $('dl').addEventListener('click', async () => {
   const pr = printSolids(), files = [];
   types.forEach((t, k) => files.push({ name: `blocks/${t.sig}_x${t.n}.stl`, data: toSTL(pr.blocks[k].getMesh(), t.sig) }));
   files.push({ name: 'A_column.stl', data: toSTL(pr.A.getMesh(), 'A') }, { name: 'B_hoop.stl', data: toSTL(pr.B.getMesh(), 'B') }, ...pr.C.map((c, n) => ({ name: `C_centering_${n + 1}_of_${pr.C.length}.stl`, data: toSTL(c.getMesh(), 'C' + (n + 1)) })));
-  files.push({ name: 'README.txt', data: `互鎖傘 v0.1 列印包\r\n\r\n零件\r\n- A_column.stl：底盤＋柱子＋柱頭，底盤朝下列印。\r\n- B_hoop.stl：邊箍，倒過來平放列印。\r\n- C_centering_half_*.stl：兩半胎架，喇叭口朝下列印。\r\n- blocks/R圈a／b.stl：互鎖塊，R1 是最內圈；同一圈 a、b 兩種交替排，檔名 xN 為數量。下表面朝下列印，需要少量支撐。\r\n\r\n組裝\r\n1. 兩半胎架靠著柱子放在底盤上。\r\n2. 從最內圈 R1 開始，每一塊從外側沿著傘面往柱頭推進去，a、b 交替，一圈排滿再排下一圈。\r\n3. 把邊箍 B 從上面套在最外圈外面。\r\n4. 胎架每一片各自往外抽出。${S.tie ? '\r\n5. 拉線：細線（例如釣魚線）穿過邊箍的耳和桅杆頂的孔，拉緊後打結。' : ''}\r\n\r\n建議先印 R1 的幾塊和柱子試組，確認間隙（目前 ${P.gap} mm）與斜面角（${P.alpha}°）。推力線只做了簡化計算，尚未實物驗證。\r\n` });
+  files.push({ name: 'README.txt', data: `互鎖傘 v0.4 列印包\r\n\r\n零件\r\n- A_column.stl：底盤＋柱子＋柱頭，底盤朝下列印。\r\n- B_hoop.stl：邊箍，倒過來平放列印。\r\n- C_centering_*.stl：胎架（${S.C.length} 片），喇叭口朝下列印。\r\n- blocks/：互鎖塊，R1 是最內圈。${P.irr ? '不規則的傘每一塊都不一樣，位置看 layout_top_view.svg（俯視排列圖）與 layout.csv。' : '同一圈 a、b 兩種交替排，檔名 xN 為數量。'}下表面朝下列印，需要少量支撐。\r\n\r\n組裝\r\n1. 胎架各片靠著柱子放在底盤上。\r\n2. 從最內圈 R1 開始，每一塊從外側沿著傘面往柱頭推進去，一圈排滿再排下一圈。\r\n3. 把邊箍 B 從上面套在最外圈外面。\r\n4. 胎架每一片各自往外抽出。${S.tie ? '\r\n5. 拉線：細線（例如釣魚線）穿過邊箍的耳和桅杆頂的孔，拉緊後打結。' : ''}\r\n\r\n建議先印 R1 的幾塊和柱子試組，確認間隙（目前 ${P.gap} mm）與斜面角（${P.alpha}°）。推力線只做了簡化計算，尚未實物驗證。\r\n` });
+  { // 排列圖：俯視，每一塊標上檔名；另附每塊的方向角
+    const D = S.D, sc = 2.2, R0 = 2 * (Math.max(...(P.irr ? P.lr : [P.R])) + 22), f = v => v.toFixed(1), rows = ['block,ring,angle_deg_from_+X'];
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-R0 * sc / 2 - 30} ${-R0 * sc / 2 - 30} ${R0 * sc + 60} ${R0 * sc + 60}" font-family="sans-serif">`;
+    S.blocks.forEach(b => { const w = Math.PI / S.Q.N, pts = []; for (const [ph, sj] of [[b.phi - w, b.j], [b.phi + w, b.j], [b.phi + w, b.j + 1], [b.phi - w, b.j + 1]]) { const m = D.at2(ph, sj * D.Hs / S.Q.M); pts.push(f(m.p[0] * sc) + ',' + f(m.p[2] * sc)); }
+      const c = D.at2(b.phi, (b.j + 0.5) * D.Hs / S.Q.M); svg += `<polygon points="${pts.join(' ')}" fill="${(b.i + b.j) % 2 ? '#e8d6ae' : '#f4f1ea'}" stroke="#555" stroke-width="0.6"/><text x="${f(c.p[0] * sc)}" y="${f(c.p[2] * sc + 3)}" font-size="8" text-anchor="middle">${b.sig}</text>`;
+      rows.push(`${b.sig},${b.j + 1},${((b.phi * 180 / Math.PI) % 360 + 360) % 360 | 0}`); });
+    if (S.tie) svg += `<line x1="0" y1="0" x2="${f(S.tie.ear[0] * sc)}" y2="${f(S.tie.ear[2] * sc)}" stroke="#c0392b" stroke-width="1.2"/><text x="${f(S.tie.ear[0] * sc + 6)}" y="${f(S.tie.ear[2] * sc)}" font-size="9" fill="#c0392b">拉線</text>`;
+    svg += `<circle r="${f(D.rcol * sc)}" fill="#6b5a45"/><text x="0" y="${f(-R0 * sc / 2 - 12)}" font-size="11" text-anchor="middle">俯視排列圖：R1 最內圈、R3 最外圈；圖的右方＝模擬器裡的 +X</text></svg>`;
+    files.push({ name: 'layout_top_view.svg', data: svg }, { name: 'layout.csv', data: '\ufeff' + rows.join('\r\n') }); }
   files.push({ name: 'params.json', data: JSON.stringify({ params: P, checks, thrust: { ok: TH.ok, hoop_tension_gf: TH.tension * 1.24e-3 } }) });
   $('dl').disabled = true; $('dlNote').textContent = '打包中…';
   try { await downloads.save({ filename: `interlock-umbrella_${P.N}x${P.M}.zip`, data: zip(files) }); $('dlNote').textContent = `已下載：${types.length} 種塊、A、B、C。`; }
@@ -442,6 +457,6 @@ $('dl').addEventListener('click', async () => {
 syncInputs();
 }
 </script>
-<script>window.RF_PRESETS={"key": "rf-umb", "list": [{"g": "基本", "id": "base", "name": "基準", "note": "一根柱子撐開的互鎖傘：三圈、每圈八塊，塊上開圓孔，傘緣一圈邊箍。", "do": []}, {"g": "基本", "id": "solid", "name": "不開孔", "note": "塊不開孔 → 傘面較重，邊箍拉力跟著變大。", "do": [["range", "perf", 0]]}, {"g": "基本", "id": "fine", "name": "塊加多", "note": "每圈十二塊、四圈 → 塊變小，傘面更圓順。", "do": [["range", "N", 12], ["range", "M", 4]]}, {"g": "花瓣殼", "id": "wing", "name": "單側長瓣", "note": "整片列印的薄殼：一邊挑得遠、翹得高，另一邊短。拖藍色圓點改每個方向的伸出與高度。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "wing"]]}, {"g": "花瓣殼", "id": "tri", "name": "三瓣", "note": "三片大小不一的花瓣。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "tri"]]}, {"g": "花瓣殼", "id": "pround", "name": "圓形薄殼", "note": "同樣的圓傘，改成整片薄殼來印：和互鎖傘比，輕很多，但少了一塊一塊堆起來的結構。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "round"]]}, {"g": "不規則", "id": "ltri", "name": "三瓣（平衡）", "note": "互鎖傘的傘緣改成不規則：三片高低、長短不同的花瓣，但各方向往外推邊箍的力互相抵得掉，不需要拉線。每一塊都不同。", "do": [["seg", "#rimSeg", "1"], ["seg", "#lshapeSeg", "tri"]]}, {"g": "不規則", "id": "lwing", "name": "偏一邊", "note": "一邊伸得遠、另一邊短 → 長的那邊推得比較大力，抵不掉，狀態變紅。", "do": [["seg", "#rimSeg", "1"], ["seg", "#lshapeSeg", "wing"]]}, {"g": "不規則", "id": "lwingt", "name": "偏一邊＋拉線", "note": "同一個偏一邊的形，加上拉線：柱子往上延伸成桅杆，一條線把長的那一邊拉回來，差的力由線負擔。", "do": [["seg", "#rimSeg", "1"], ["seg", "#lshapeSeg", "wing"], ["check", "tie", true]]}, {"g": "極限", "id": "xoval", "name": "長橢圓", "note": "兩瓣對拉到極限：長邊伸出 88 mm、短邊 36 mm（約 2.4 比 1），整體 188 × 100 mm，再長就超過列印平台。對稱所以不用拉線。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-oval"]]}, {"g": "極限", "id": "xflat", "name": "最扁", "note": "傘面高壓到 20 到 28 mm，幾乎是一個淺盤；再扁推力線就留不住，邊箍拉力也最大。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-flat"]]}, {"g": "極限", "id": "xcrown", "name": "高低瓣", "note": "相鄰方向一高一低，高低差 16 mm。再大胎架就抽不出來，到 40 mm 連邊箍都套不下去。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-crown"]]}, {"g": "極限", "id": "xlean", "name": "偏一邊（無拉線）", "note": "不加拉線時，一邊最多只能比對面多伸出 8 mm 左右（64 對 56）。互鎖塊幾乎不容許偏心。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-lean"]]}, {"g": "極限", "id": "xtie", "name": "偏一邊＋拉線", "note": "加拉線後可以偏到 84 mm 對 36 mm，拉線約 33 克力；底盤加大到半徑 60 mm 才站得穩。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-tie"]]}, {"g": "變化", "id": "tall", "name": "高柱", "note": "柱子加高 → 更像廣場上的花瓣傘。", "do": [["range", "stemH", 75], ["range", "h", 45]]}, {"g": "變化", "id": "flat", "name": "平傘", "note": "傘面高壓低 → 傘面變平，邊箍要拉得更用力才箍得住（看「檢查」表的邊箍拉力）。", "do": [["range", "h", 30]]}, {"g": "變化", "id": "trumpet", "name": "喇叭太彎", "note": "外張曲度拉大、傘面加高 → 柱頭附近太陡、外圈太平，推力線跑出殼外（紅色）。按「剖開看推力線」看它從哪裡跑出去。", "do": [["range", "flare", 3], ["range", "h", 65]]}]};</script><script src="presets.js"></script>
+<script>window.RF_PRESETS={"key": "rf-umb", "list": [{"g": "基本", "id": "base", "name": "基準", "note": "一根柱子撐開的互鎖傘：三圈、每圈八塊，塊上開圓孔，傘緣一圈邊箍。", "do": []}, {"g": "基本", "id": "solid", "name": "不開孔", "note": "塊不開孔 → 傘面較重，邊箍拉力跟著變大。", "do": [["range", "perf", 0]]}, {"g": "基本", "id": "fine", "name": "塊加多", "note": "每圈十二塊、四圈 → 塊變小，傘面更圓順。", "do": [["range", "N", 12], ["range", "M", 4]]}, {"g": "花瓣殼", "id": "wing", "name": "單側長瓣", "note": "整片列印的薄殼：一邊挑得遠、翹得高，另一邊短。拖藍色圓點改每個方向的伸出與高度。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "wing"]]}, {"g": "花瓣殼", "id": "tri", "name": "三瓣", "note": "三片大小不一的花瓣。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "tri"]]}, {"g": "花瓣殼", "id": "pround", "name": "圓形薄殼", "note": "同樣的圓傘，改成整片薄殼來印：和互鎖傘比，輕很多，但少了一塊一塊堆起來的結構。", "do": [["seg", "#formSeg", "petal"], ["seg", "#shapeSeg", "round"]]}, {"g": "不規則", "id": "ltri", "name": "三瓣（平衡）", "note": "互鎖傘的傘緣改成不規則：三片高低、長短不同的花瓣，但各方向往外推邊箍的力互相抵得掉，不需要拉線。每一塊都不同。", "do": [["seg", "#rimSeg", "1"], ["seg", "#lshapeSeg", "tri"]]}, {"g": "不規則", "id": "lwing", "name": "偏一邊", "note": "一邊伸得遠、另一邊短 → 長的那邊推得比較大力，抵不掉，狀態變紅。", "do": [["seg", "#rimSeg", "1"], ["seg", "#lshapeSeg", "wing"]]}, {"g": "不規則", "id": "lwingt", "name": "偏一邊＋拉線", "note": "同一個偏一邊的形，加上拉線：柱子往上延伸成桅杆，一條線把長的那一邊拉回來，差的力由線負擔。", "do": [["seg", "#rimSeg", "1"], ["seg", "#lshapeSeg", "wing"], ["check", "tie", true]]}, {"g": "極限", "id": "xoval", "name": "長橢圓", "note": "兩瓣對拉到極限：長邊伸出 88 mm、短邊 36 mm（約 2.4 比 1），整體 188 × 100 mm，再長就超過列印平台。對稱所以不用拉線。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-oval"]]}, {"g": "極限", "id": "xflat", "name": "最扁", "note": "傘面高壓到 20 到 28 mm，幾乎是一個淺盤；再扁推力線就留不住，邊箍拉力也最大。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-flat"]]}, {"g": "極限", "id": "xcrown", "name": "高低瓣", "note": "相鄰方向一高一低，高低差 16 mm。再大胎架就抽不出來，到 40 mm 連邊箍都套不下去。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-crown"]]}, {"g": "極限", "id": "xlean", "name": "偏一邊（無拉線）", "note": "不加拉線時，一邊最多只能比對面多伸出 8 mm 左右（64 對 56）。互鎖塊幾乎不容許偏心。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-lean"]]}, {"g": "極限", "id": "xtie", "name": "偏一邊＋拉線", "note": "加拉線後可以偏到 84 mm 對 36 mm，拉線約 33 克力；底盤加大到半徑 60 mm 才站得穩。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-tie"]]}, {"g": "極限", "id": "xlong", "name": "長瓣高柱", "note": "一邊長、細高的柱子、柱頭像喇叭一樣順順地張開接上傘面，加拉線：最接近廣場上那種單側花瓣傘的版本。", "do": [["seg", "#rimSeg", "1"], ["click", "#lx-long"]]}, {"g": "變化", "id": "tall", "name": "高柱", "note": "柱子加高 → 更像廣場上的花瓣傘。", "do": [["range", "stemH", 75], ["range", "h", 45]]}, {"g": "變化", "id": "flat", "name": "平傘", "note": "傘面高壓低 → 傘面變平，邊箍要拉得更用力才箍得住（看「檢查」表的邊箍拉力）。", "do": [["range", "h", 30]]}, {"g": "變化", "id": "trumpet", "name": "喇叭太彎", "note": "外張曲度拉大、傘面加高 → 柱頭附近太陡、外圈太平，推力線跑出殼外（紅色）。按「剖開看推力線」看它從哪裡跑出去。", "do": [["range", "flare", 3], ["range", "h", 65]]}]};</script><script src="presets.js"></script>
 </body>
 </html>
