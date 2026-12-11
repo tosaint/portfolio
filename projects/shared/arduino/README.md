@@ -1,6 +1,6 @@
 # Arduino 3D 零件庫 · Shared Arduino parts
 
-Shared by every Arduino page on tosaint.com: Work 020 Arduino 接線實驗室 (`projects/arduino-lab/`) and Work 017 Arduino 循線避障車 (`projects/uno-rover/`).
+Shared by every Arduino page on tosaint.com: Work 020 Arduino 電子實驗室 (`projects/arduino-lab/`) and Work 017 Arduino 循線避障車 (`projects/uno-rover/`).
 Live catalogue of every part: `projects/shared/arduino/demo.html`.
 
 ## Files
