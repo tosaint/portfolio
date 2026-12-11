@@ -89,6 +89,17 @@ const CAT = [
     pins: [['長腳 ＋', '接 Arduino 的腳位（經電阻） to the Arduino pin, through the resistor', 'A'], ['短腳 －', '往 GND toward GND', 'K']],
     syn: [['pinMode(7, OUTPUT);', '把 D7 設成輸出 make D7 an output'], ['digitalWrite(7, HIGH);', '送出 5V：亮 5V out, on'], ['delay(500);', '等 0.5 秒 wait half a second'], ['analogWrite(9, 128);', '有 ~ 的腳：亮度 0～255 brightness on a ~ pin']],
     code: 'void setup() {\n  pinMode(7, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(7, HIGH);   // 亮\n  delay(500);\n  digitalWrite(7, LOW);    // 暗\n  delay(500);\n}',
+    story: { t: '藍光 LED：科學做得出來，工程讓它普及', te: 'The blue LED: science made it possible, engineering made it common',
+      p: ['紅光和綠光的 LED 很早就有了，藍光卻卡了將近三十年。少了藍光，就湊不出白光，LED 只能當指示燈，沒辦法拿來照明。',
+        '名古屋大學的赤崎勇和天野浩，在 1980 年代後期先做出品質夠好的氮化鎵晶體，再用電子束照射做出發光需要的 p 型材料。他們證明了「藍光 LED 做得出來」。可是發出來的光很弱，電子束一次只能處理一小塊，沒辦法大量生產。',
+        '中村修二當時是德島一家小公司（日亞化學）的工程師，沒有博士學位。他自己動手改造設備，做出「雙氣流」的長晶爐，讓晶體長得又均勻又穩定；又發現只要加熱處理，不用電子束，就能得到 p 型材料。這兩個改良讓藍光 LED 可以一爐一爐地量產。1993 年，日亞推出高亮度的藍光 LED 商品。',
+        '2014 年，三個人一起得到諾貝爾物理獎。科學問的是「做不做得出來、為什麼」；工程問的是「能不能穩定、便宜、大量地做出來」。少了前者不知道往哪裡走，少了後者它進不了每個人的家。現在手機螢幕、白光燈泡裡的 LED，都是從這裡來的。'],
+      pe: ['Red and green LEDs had long existed, but blue stayed out of reach for nearly thirty years. Without blue there is no white, and LEDs could only be indicator lamps, not lighting.',
+        'At Nagoya University, Isamu Akasaki and Hiroshi Amano first grew gallium nitride crystals of good enough quality in the late 1980s, then made the p-type material light needs by irradiating it with an electron beam. They showed that a blue LED could be made. But its light was weak, and an electron beam treats only a small area at a time, which is no way to mass-produce.',
+        'Shuji Nakamura was then an engineer without a doctorate at Nichia, a small company in Tokushima. He rebuilt his own equipment into a two-flow growth reactor that gave uniform, repeatable crystals, and found that plain heating, with no electron beam, also produced p-type material. Those two improvements let blue LEDs be made batch after batch. In 1993 Nichia put a high-brightness blue LED on sale.',
+        'In 2014 the three shared the Nobel Prize in Physics. Science asks whether a thing can be done and why; engineering asks whether it can be done reliably, cheaply and in quantity. Without the first there is no direction; without the second it never reaches every home. The LEDs in phone screens and white bulbs all come from here.'],
+      ask: ['想一想：你接線時「接得亮一次」和「每次都接得亮」，差在哪裡？', 'Think: what separates lighting your LED once from lighting it every time?'],
+      src: [['諾貝爾獎官方新聞稿 Nobel Prize press release, 2014', 'https://www.nobelprize.org/prizes/physics/2014/press-release/']] },
     pre: ['bb', 'res'] },
   { id: 'buzzer', g: 'out', type: 'buzzer', t: '有源蜂鳴器', te: 'Active buzzer', spec: { p: 'e15', n: 'e17' }, yaw: .5, pitch: .65,
     d: '「有源」是指裡面已經有發聲的電路：給它 5V 就響，音高固定。所以控制它和控制 LED 用的是同一個指令。有方向：頂面標 ＋ 的那支腳接訊號，另一支接 GND。', de: '“Active” means the sound circuit is built in: give it 5V and it sounds, at one fixed pitch. So it is driven with the very same command as an LED. It has a direction: the leg marked + takes the signal, the other goes to GND.',
@@ -265,6 +276,10 @@ catEl.addEventListener('click', e => { const b = e.target.closest('.pcard'); if 
 const ppEl = document.getElementById('pp'), ppBody = document.getElementById('ppBody');
 let PP = null;      // { id, yaw, pitch, auto, raf }
 function codeHtml(src) { return esc(src).replace(/(\/\/[^\n]*)/g, '<i>$1</i>'); }
+function storyHtml(c) {
+  const st = c.story; if (!st) return '';
+  return `<details class="pstory" open><summary>故事<small>Story</small><b>${esc(st.t)}</b></summary>${st.p.map((t, i) => `<p>${esc(t)}<span>${esc(st.pe[i])}</span></p>`).join('')}${st.ask ? `<p class="ask">${esc(st.ask[0])}<span>${esc(st.ask[1])}</span></p>` : ''}${(st.src || []).map(x => `<p class="src"><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a></p>`).join('')}</details>`;
+}
 function partHtml(c) {
   const g = CAT_GROUPS.find(x => x.id === c.g), ls = catLessons(c);
   const pins = (c.pins || []).length ? `<h4>腳位<small>Pins</small></h4><div class="stb"><table><tbody>${c.pins.map(p => `<tr><td class="p">${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join('')}</tbody></table></div>` : '';
@@ -274,14 +289,13 @@ function partHtml(c) {
   const lay = partLayers(c.id);
   const lessons = ls.length ? lay.map((g, k) => g.length ? `<h4>${k + 1}　${LAYER_NAME[k][0]}<small>${LAYER_NAME[k][1]}</small></h4><ol class="plessons">${g.map((l, i) => `<li>${lessonLink(l, i, '')}</li>`).join('')}</ol>` : '').join('') + `<p class="pnote">每一課都和照單元學的是同一課：一步一步接線、看程式、按執行。<span>Each is the very lesson found in the units: wire it step by step, read the code, run it.</span></p>`
     : `<h4>課<small>Lessons</small></h4><p class="pnote">${esc(c.soon || '課程準備中。')}<span>${esc(c.soone || 'Lessons on the way.')}</span></p>`;
+  const story = storyHtml(c);
   const ext = c.ext ? c.ext.map(x => `<div class="slink"><a class="btn" href="${esc(x[0])}" target="_blank" rel="noopener">${esc(x[1])} ↗<small>${esc(x[2])}</small></a></div>`).join('') : '';
   return `<header><div><small>${esc(g.t)} · ${esc(g.te)}</small><b id="ppTitle">${esc(c.t)}</b><span>${esc(c.te)}</span></div><button type="button" class="btn" id="ppClose" aria-label="關閉">✕</button></header>
   <div class="ppgrid"><div class="ppview"><canvas id="ppCv" aria-label="${esc(c.t)} 3D"></canvas><p>拖曳可以旋轉<span>drag to turn</span></p></div>
-  <div class="ppinfo"><p class="ppd">${esc(c.d)}<span>${esc(c.de)}</span></p>${pins}${syn}${note}${lessons}${ext}${pre}</div></div>`;
+  <div class="ppinfo"><p class="ppd">${esc(c.d)}<span>${esc(c.de)}</span></p>${pins}${story}${syn}${note}${lessons}${ext}${pre}</div></div>`;
 }
-function ppFrame() {
-  if (!PP) return;
-  const cv = document.getElementById('ppCv'); if (!cv) return;
+function viewFrame(PP, cv) {
   fitCanvas(cv);
   if (PP.auto) PP.yaw += .004;
   const labs = PG.draw(PP.id, cv, PP.yaw, PP.pitch), x = cv.getContext('2d'), d = cv.width / cv.getBoundingClientRect().width;
@@ -302,7 +316,13 @@ function ppFrame() {
     x.fillStyle = dark ? 'rgba(232,229,222,.94)' : 'rgba(43,42,39,.92)'; x.fillRect(b.x, b.y, b.w, H);
     x.fillStyle = dark ? '#141412' : '#fff'; x.fillText(l.name, b.x + 4 * d, ay);
   }
-  PP.raf = requestAnimationFrame(ppFrame);
+}
+function ppFrame() { if (!PP) return; const cv = document.getElementById('ppCv'); if (!cv) return; viewFrame(PP, cv); PP.raf = requestAnimationFrame(ppFrame); }
+let SCV = null;      // the viewer inside the part card of the chooser
+function scFrame() {
+  if (!SCV) return; const cv = document.getElementById('scCv'); if (!cv || !cv.isConnected) { SCV = null; return; }
+  const r = cv.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight && !PP) viewFrame(SCV, cv);
+  SCV.raf = requestAnimationFrame(scFrame);
 }
 function openPart(id, quiet) {
   const c = CAT_BY[id]; if (!c) return;
@@ -357,9 +377,32 @@ function renderPath() {
   if (!SEL) SEL = (w.id && partOfLesson(w.u, w.id)) || PATH[0];
   stripEl.querySelectorAll('button').forEach(b => { const on = b.dataset.sel === SEL; b.setAttribute('aria-pressed', String(on)); if (on && stripEl.scrollWidth > stripEl.clientWidth) { const r = b.getBoundingClientRect(), R = stripEl.getBoundingClientRect(); if (r.left < R.left || r.right > R.right) stripEl.scrollLeft += r.left - R.left - 16; } });
   const c = CAT_BY[SEL], lay = partLayers(SEL), cur = l => l.u === w.u && l.id === w.id && (!l.drv || l.drv === Lab.driver());
-  const rows = lay.map((g, k) => g.length ? `<div class="prow"><span>${k + 1}　${LAYER_NAME[k][0]}<small>${LAYER_NAME[k][1]}</small></span><p>${g.map((l, i) => lessonLink(l, i, 'chip' + (cur(l) ? ' on' : ''))).join('')}</p></div>` : '').join('');
-  pathEl.innerHTML = `<div class="phd"><b><i>${PATH.indexOf(SEL) + 1}</i>${esc(c.t)}<small>${esc(c.te)}</small></b><button type="button" class="chip" data-part="${SEL}">ⓘ 認識這個零件 <small>About</small></button></div>` +
-    (rows || `<p class="pnote">${esc(c.soon || '課程準備中。')}<span>${esc(c.soone || '')}</span></p>${(c.ext || []).map(x => `<p class="pnote"><a href="${esc(x[0])}" target="_blank" rel="noopener">${esc(x[1])} ↗</a></p>`).join('')}`);
+  if (pathEl.dataset.sel === SEL + Lab.driver()) {      // same part: only move the mark of the current lesson
+    pathEl.querySelectorAll('a[data-golesson]').forEach(a => { const [u, ...r] = a.dataset.golesson.split('-'); a.classList.toggle('on', cur({ u, id: r.join('-'), drv: a.dataset.drv })); });
+    return;
+  }
+  pathEl.dataset.sel = SEL + Lab.driver();
+  const chips = k => lay[k].map((l, i) => lessonLink(l, i, 'chip' + (cur(l) ? ' on' : ''))).join('');
+  const sec = (n, t, te, hint, body) => body ? `<section class="sc"><h4><i>${n}</i>${t}<small>${te}</small></h4>${hint ? `<p class="sch">${hint}</p>` : ''}${body}</section>` : '';
+  const pins = (c.pins || []).length ? `<div class="stb"><table><tbody>${c.pins.map(p => `<tr><td class="p">${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const code = c.syn ? `<div class="stb"><table><tbody>${c.syn.map(x => `<tr><td class="p"><code>${esc(x[0])}</code></td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></div>${c.code ? `<pre class="pcode">${codeHtml(c.code)}</pre>` : ''}` : c.note ? `<p class="pnote">${esc(c.note)}<span>${esc(c.notee)}</span></p>` : '';
+  const none = !lay.flat().length ? `<p class="pnote">${esc(c.soon || '課程準備中。')}<span>${esc(c.soone || '')}</span></p>` : '';
+  const ext = (c.ext || []).map(x => `<p class="pnote"><a href="${esc(x[0])}" target="_blank" rel="noopener">${esc(x[1])} ↗</a>　${esc(x[2] || '')}</p>`).join('');
+  const pre = c.pre ? `<p class="scpre">先認識這些 First meet：${c.pre.map(id => `<button type="button" class="chip" data-sel="${PATH.includes(id) ? id : ''}" data-part="${id}">${esc(CAT_BY[id].t)}</button>`).join('')}</p>` : '';
+  let n = 0;
+  pathEl.innerHTML = `<div class="phd"><b><i>${PATH.indexOf(SEL) + 1}</i>${esc(c.t)}<small>${esc(c.te)}</small></b><span class="scway">照順序往下：先認識零件，再寫程式、接線、組合 <small>Top to bottom: the part, its code, wiring, pairing</small></span></div>` +
+    `<section class="sc"><h4><i>${++n}</i>認識這個零件<small>Meet the part</small></h4><div class="scmeet"><div class="ppview"><canvas id="scCv" aria-label="${esc(c.t)} 3D"></canvas><p>拖曳可以旋轉<span>drag to turn</span></p></div><div class="scinfo"><p class="ppd">${esc(c.d)}<span>${esc(c.de)}</span></p>${pins}${pre}</div></div>${storyHtml(c)}</section>` +
+    sec(++n, '最基礎的程式', 'Its basic code', '', code) +
+    (lay[0].length ? sec(++n, '動手接線', 'Wire it', '一個零件＋一個指令。點一課，下面的實驗室就換成那一課。 One part, one command. Pick a lesson and the lab below switches to it.', `<p class="scl">${chips(0)}</p>`) : '') +
+    (lay[1].length ? sec(++n, '和別的零件組合', 'Pair it', '一個輸入＋一個輸出。 One input with one output.', `<p class="scl">${chips(1)}</p>`) : '') +
+    (lay[2].length ? sec(++n, '小專題', 'Projects', '三個以上的零件一起用。 Three parts or more together.', `<p class="scl">${chips(2)}</p>`) : '') + none + ext;
+  if (SCV) cancelAnimationFrame(SCV.raf);
+  SCV = { id: SEL, yaw: c.yaw, pitch: c.pitch, auto: true, raf: 0 };
+  const cv = document.getElementById('scCv'); let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: SCV.yaw, pitch: SCV.pitch }; SCV.auto = false; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; SCV.yaw = drag.yaw - (e.clientX - drag.x) * .01; SCV.pitch = Math.max(-1.35, Math.min(1.35, drag.pitch + (e.clientY - drag.y) * .01)); });
+  const end = () => { drag = null; }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  SCV.raf = requestAnimationFrame(scFrame);
 }
 stripEl.addEventListener('click', e => {
   const b = e.target.closest('[data-sel]'); if (!b) return;
@@ -369,7 +412,7 @@ stripEl.addEventListener('click', e => {
   void w;
 });
 pathEl.addEventListener('click', e => {
-  const p = e.target.closest('[data-part]'); if (p) { openPart(p.dataset.part); return; }
+  const p = e.target.closest('[data-part]'); if (p) { if (p.dataset.sel) { SEL = p.dataset.sel; renderPath(); renderCrumb(); pathEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else openPart(p.dataset.part); return; }
   const a = e.target.closest('[data-golesson]');
   if (a) { e.preventDefault(); goLesson(a); setChoose(false); }      // a lesson is chosen: fold the chooser back into one line
 });
@@ -407,7 +450,7 @@ function renderCrumb() {
   document.getElementById('crumbT').setAttribute('aria-expanded', String(CHOOSE));
   document.getElementById('crumbP').disabled = i <= 0; document.getElementById('crumbN').disabled = i < 0 || i >= seq.length - 1;
   chooserEl.hidden = !CHOOSE;
-  const q = document.getElementById('crumbQ'); q.hidden = !(ENTRY === 'part' && SEL); if (!q.hidden) q.title = `認識 ${CAT_BY[SEL].t} About this part`;
+  const q = document.getElementById('crumbQ'); q.hidden = !(ENTRY === 'part' && SEL); if (!q.hidden) { q.title = `認識 ${CAT_BY[SEL].t} About this part`; q.innerHTML = `ⓘ<small>認識${esc(CAT_BY[SEL].t.replace(/^(SG90 |有源|TT 減速|循線|Arduino )/, '').replace(/(感測器)$/, ''))}</small>`; }
   if (CHOOSE && ENTRY === 'unit') renderUlist();
 }
 function setChoose(on) { CHOOSE = on; renderCrumb(); if (on) { stripDrawn = false; drawStrip(); } }
