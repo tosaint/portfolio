@@ -131,6 +131,14 @@ projects/drill-press/   work page: 鑽床 Drill Press (Work 028). The classroom 
                        belt change played out, a speed picker by material and bit size), 開機前 (SVG figure with five items, seven machine
                        checks), 鑽孔 and 換鑽頭 (eight animated steps each, after the TB131 manual, with two wrong ways shown: key left in
                        the chuck, board held by hand). Speeds are the maker's; pulley sizes are estimated from the ratios.
+projects/wood-lathe/    work page: 木工車床 Wood Lathe (Work 031). A bench-top (midi) wood lathe as a three.js model (r128, plain script),
+                       not a specific model: hollow headstock that fades with a slider, two stepped pulleys and a belt, motor
+                       lifted by a tension lever, tailstock with quill and live centre, banjo and tool rest. Turned work is
+                       rebuilt each frame as min(square section, cut radius), so a blank goes from square to round to shaped.
+                       Five parts on one page: 認識, 機構 (five speeds, rim speed picker, a catch with the rest too far away),
+                       開機前 (SVG figure with a face shield, seven checks), 車削 (nine steps between centres, four tools) and
+                       車木筆 (ten steps after common 7 mm slimline kits, from sawing to pressing the parts, with after-use
+                       and care lists). Speeds are illustrative; pulley sizes are estimated from the ratios.
 ```
 
 ```
