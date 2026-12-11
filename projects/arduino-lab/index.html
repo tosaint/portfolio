@@ -622,6 +622,32 @@ body.ppopen { overflow: hidden; }
 .qzbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; font-size: 13px; } .qzbar b { font-weight: 500; } .qzbar span { letter-spacing: 3px; color: var(--accent); } .qzbar em { padding: 1px 8px; background: var(--accent); color: #fff; font: 500 11.5px var(--sans); font-style: normal; }
 .qzq { margin: 0 0 10px; font-size: 15.5px; line-height: 1.7; } .qzq small { display: block; font-size: 12.5px; color: var(--ink-3); }
 .swg .two { margin-bottom: 10px; } .swg .btn[disabled] { opacity: .55; cursor: default; }
+
+/* ---- part card as a scaffold: the part first, then code, wiring, pairing, projects ---- */
+.scway { font: 400 12.5px var(--sans); color: var(--ink-2); } .scway small { display: block; font: 400 10.5px var(--mono); color: var(--ink-3); }
+.sc { padding: 14px 0 6px; border-top: 1px solid var(--rule); }
+.sc h4 { margin: 0 0 10px; display: flex; align-items: center; gap: 10px; font: 500 16px var(--sans); }
+.sc h4 i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 500 13px/26px var(--mono); font-style: normal; text-align: center; }
+.sc h4 small { font: 400 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.sch { margin: -4px 0 10px 36px; font-size: 12.5px; color: var(--ink-3); }
+.sc > .stb, .sc > .pcode, .sc > .pnote, .scl { margin-left: 36px; } .sc > .stb { margin-bottom: 8px; }
+.sc .stb td { padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 13px; } .sc .stb td.p { white-space: normal; } .sc .stb code { font: 400 12.5px var(--mono); }
+.scl { margin-top: 0; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.scl a.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; text-decoration: none; } .scl a.chip b { font: 400 11px var(--mono); color: var(--accent); } .scl a.chip em { font: 400 10.5px var(--mono); font-style: normal; color: var(--ink-3); }
+.scl a.chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); } .scl a.chip.on b, .scl a.chip.on em { color: var(--paper); opacity: .75; } .scl a.chip em.x { padding: 0 4px; border: 1px solid var(--rule); }
+.scmeet { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: start; margin-left: 36px; }
+.scmeet .ppview { position: static; padding: 0; } .scmeet .ppview canvas { background: var(--paper); }
+.scinfo { min-width: 0; } .scinfo .stb { margin-top: 10px; }
+.scpre { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); }
+.pstory { max-width: 780px; margin: 14px 0 6px 36px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--paper); }
+.ppinfo .pstory { margin-left: 0; margin-top: 18px; }
+.pstory summary { cursor: pointer; font: 400 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); } .pstory summary small { margin-left: 6px; } .pstory summary b { display: block; margin-top: 4px; font: 500 16px/1.5 var(--serif); letter-spacing: .04em; text-transform: none; color: var(--ink); }
+.pstory p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.85; } .pstory p span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.7; color: var(--ink-3); }
+.pstory p.ask { padding: 8px 10px; background: var(--mat); } .pstory p.src { font: 400 11.5px var(--mono); } .pstory p.src a { color: var(--ink-2); }
+@media (max-width: 760px) {
+  .scmeet { grid-template-columns: 1fr; gap: 10px; margin-left: 0; } .scmeet .ppview canvas { aspect-ratio: 4 / 3; }
+  .sc > .stb, .sc > .pcode, .sc > .pnote, .scl, .sch, .pstory { margin-left: 0; }
+}
 </style>
 </head>
 <body>
@@ -637,7 +663,7 @@ body.ppopen { overflow: hidden; }
       <p class="eyebrow">Work 020 · 實作 Making · 2026</p>
       <h1>Arduino 接線實驗室<small>Arduino Wiring Lab</small></h1>
     </div>
-    <p class="lede">從零件開始：先認識一個零件和它最基礎的指令，再兩兩組合，最後做成小專題；也可以切到「照單元」，照上課的順序走。每一課都是一條線一條線接起來：每一步標出要插的孔、對應的程式那一行。接好以後按「執行」，同一支程式在這裡一行一行跑，看得到哪一行讓哪一條線、哪一個零件動起來。九個單元：Arduino IDE、序列埠、麵包板與 LED、按鈕、伺服馬達、超音波、超音波＋TT 馬達、光敏電阻＋可變電阻、循線感測器＋兩顆馬達，標「延伸」的是課後練習；每個單元還有附參考答案的延伸挑戰，例如打靶機和跳恐龍。<span>Start from a part: meet it with its most basic command, pair it with another, then build a small project; or switch to “By unit” for the order taught in class. Every lesson is wired one jumper at a time, each step marking the holes and the line of code it belongs to. Then press Run: the same sketch steps through here line by line, so you can see which line moves which wire and which part. Nine units: the IDE, serial, breadboard and LEDs, button, servo, ultrasonic, sonar with a TT motor, light and knob, and a line sensor with two motors. Each also has challenges with reference answers, such as a shooting target and a dinosaur jumper.</span></p>
+    <p class="lede">先認識一個零件，再學它最基礎的程式、動手接線，最後和別的零件組合成小專題。每一課都是一條線一條線接；接好按「執行」，看程式一行一行跑、哪一行讓哪個零件動起來。也可以切到「照單元」，照上課的順序走。<span>Meet a part, learn its most basic code, wire it up, then pair it with others into a small project. Every lesson is wired one jumper at a time; press Run to watch the sketch go line by line and see which line moves which part. Or switch to “By unit” for the order taught in class.</span></p>
   </section>
   <div id="chooser">
   <div class="entry"><div class="seg" id="entrySeg" role="group" aria-label="入口 Entry"><button type="button" data-entry="part" aria-pressed="true">照零件<small>By part</small></button><button type="button" data-entry="unit" aria-pressed="false">照單元<small>By unit</small></button></div><a href="#cat">全部零件 ↓<span> All parts</span></a></div>
@@ -906,20 +932,20 @@ body.ppopen { overflow: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../shared/vendor/qrcode.min.js"></script>  <!-- QR Code Generator, Kazuhiko Arase, MIT -->
-<script src="../shared/arduino/interp.js?v=20261210j"></script>
-<script src="../shared/arduino/parts3d.js?v=20261210j"></script>
-<script src="../shared/arduino/circuit.js?v=20261210j"></script>
-<script src="js/lessons.js?v=20261210j"></script>
-<script src="js/lessons_more.js?v=20261210j"></script>
-<script src="js/u7.js?v=20261210j"></script>
-<script src="js/challenges.js?v=20261210j"></script>
-<script src="js/debug.js?v=20261210j"></script>
-<script src="js/tiers.js?v=20261210j"></script>
-<script src="js/l293d.js?v=20261210j"></script>
-<script src="js/ipo.js?v=20261210j"></script>
-<script src="js/u8.js?v=20261210j"></script>
-<script src="js/u0.js?v=20261210j"></script>
-<script src="js/app.js?v=20261210j"></script>
-<script src="js/parts.js?v=20261210j"></script>
+<script src="../shared/arduino/interp.js?v=20261211a"></script>
+<script src="../shared/arduino/parts3d.js?v=20261211a"></script>
+<script src="../shared/arduino/circuit.js?v=20261211a"></script>
+<script src="js/lessons.js?v=20261211a"></script>
+<script src="js/lessons_more.js?v=20261211a"></script>
+<script src="js/u7.js?v=20261211a"></script>
+<script src="js/challenges.js?v=20261211a"></script>
+<script src="js/debug.js?v=20261211a"></script>
+<script src="js/tiers.js?v=20261211a"></script>
+<script src="js/l293d.js?v=20261211a"></script>
+<script src="js/ipo.js?v=20261211a"></script>
+<script src="js/u8.js?v=20261211a"></script>
+<script src="js/u0.js?v=20261211a"></script>
+<script src="js/app.js?v=20261211a"></script>
+<script src="js/parts.js?v=20261211a"></script>
 </body>
 </html>
