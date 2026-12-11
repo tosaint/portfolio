@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>切片</title>
+<meta name="claude:search" content="3D 列印切片（slicing）原理的中英對照捲動教學頁，tosaint 作品集 Work 030。銅馬雕像的 3D 與俯視圖固定在畫面上方，下方一列固定顯示回作品集、目前第幾張與直接操作，往下滑時說明卡一張一張帶動畫面：模型是三角形、切一刀、一層一層、外牆、填充、頂底實心、懸空與支撐（一般與樹狀）、G-code、印出來，最後可以自己調整所有切片設定。紙色底、墨色細線、等寬小標的製圖風格。又稱 slicer 視覺化、切片模擬器、scrollytelling。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 與 tosaint.com 其他作品同一套：紙色、墨色、細線、等寬小標。手機：畫面固定在上方、說明卡往上滑；電腦：畫面固定在左、說明卡在右。藍＝切平面與噴頭，橘＝填充，深橘＝頂底實心，青＝支撐，紅＝懸空。 */
+:root{--paper:#f3f1ec;--ink:#2b2a27;--ink-2:#5f5b54;--ink-3:#8b877e;--rule:#d9d5cc;--mat:#faf9f5;--plane:#2f6fd0;--cut:#d9622b;--skin:#9b3d14;--sup:#2f8a84;--over:#c8372f;--solid:#cbc6ba;--pla:#b5a588;
+--serif:"Noto Serif TC","Songti TC",Georgia,serif;--sans:"Noto Sans TC","PingFang TC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#141412;--ink:#e8e5de;--ink-2:#b3aea4;--ink-3:#8e8a82;--rule:#2c2b28;--mat:#1a1a17;--plane:#7fa8e8;--cut:#f07a42;--skin:#ffb07f;--sup:#5cc0b8;--over:#ff6b62;--solid:#6a665e;--pla:#9a8b70;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#141412;--ink:#e8e5de;--ink-2:#b3aea4;--ink-3:#8e8a82;--rule:#2c2b28;--mat:#1a1a17;--plane:#7fa8e8;--cut:#f07a42;--skin:#ffb07f;--sup:#5cc0b8;--over:#ff6b62;--solid:#6a665e;--pla:#9a8b70;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.7 var(--sans);overflow-x:clip}
+a{color:inherit}button,input,label{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink-2);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.e{display:block;font-size:.92em;line-height:1.6;color:var(--ink-3);margin-top:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<style>
+.story{max-width:1240px;margin:0 auto;padding-inline:16px;display:grid;grid-template-columns:minmax(0,1fr)}
+.stage{position:sticky;top:0;z-index:10;background:var(--paper);padding-block:8px 6px;border-bottom:1px solid var(--rule)}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.view{position:relative;height:clamp(170px,50vw,38vh);background:var(--mat);border:1px solid var(--rule);border-radius:2px;overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:pan-y;cursor:grab}
+#top{cursor:pointer}
+.vhead{position:absolute;z-index:3;left:8px;top:6px;right:40px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;pointer-events:none}
+.vtitle{font:500 12.5px var(--sans);color:var(--ink)}
+.vtag{font:400 11px var(--mono);letter-spacing:.04em;color:var(--ink-2)}
+.vbtns{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px}
+.vbtns button{width:30px;height:30px;border:1px solid var(--rule);background:var(--paper);border-radius:2px;cursor:pointer;font-size:14px;line-height:1;padding:0}
+.busy{position:absolute;left:8px;bottom:6px;font:400 11.5px var(--mono);color:var(--ink-2);pointer-events:none}
+.legend i{display:inline-block;width:12px;height:0;border-top:2px solid;vertical-align:middle;margin:0 3px 0 8px}
+.legend i:first-child{margin-left:0}
+.stage[data-solo] .views{grid-template-columns:minmax(0,1fr)}
+.stage[data-solo] .view{height:min(58vh,calc(min(100vw,1240px) - 32px))}
+.stage[data-solo="gl"] .v-top,.stage[data-solo="top"] .v-gl{display:none}
+.strip{display:grid;gap:4px;margin-top:6px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.bar .home{font:400 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--ink-2);white-space:nowrap}
+.bar .now{flex:1;min-width:0;font:400 12.5px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.bar .now b{font:400 11px var(--mono);letter-spacing:.08em;color:var(--ink-3);margin-right:6px}
+.bar .jump{border:1px solid var(--ink);border-radius:2px;padding:4px 10px;color:var(--ink);text-decoration:none;font:500 13px var(--sans);white-space:nowrap}
+.bar .jump small{font:400 11px var(--mono);color:var(--ink-3);margin-left:4px}
+@media(max-width:600px){.bar .wk,.bar .jump small{display:none}}
+.stage:not([data-strip="full"]) .srow{display:none}
+.stage:not([data-strip]) .gcode,.stage[data-strip=""] .gcode{display:none}
+.srow{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.srow label{font-size:13px;color:var(--ink-2)}
+.srow output{min-width:4.4em;text-align:right;font-size:12.5px}
+.pair{display:flex;gap:4px}
+.sq{width:40px;height:34px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:2px;cursor:pointer;font-size:13px;padding:0}
+.ff{background:var(--paper);color:var(--ink)}
+.ff[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+.gcode{font:400 12px/1.6 var(--mono);border:1px solid var(--rule);background:var(--mat);border-radius:2px;padding:4px 10px;overflow-x:auto;white-space:nowrap;margin:0}
+.gcode span{display:block;color:var(--ink-3)}
+.gcode .now{color:var(--ink);font-weight:500}
+.gcode .now::before{content:"▸ ";color:var(--plane)}
+.gcode span:not(.now)::before{content:"  ";white-space:pre}
+@media(max-width:600px){.vtag{display:none}.gcode span:not(.now){display:none}}
+@media(min-width:900px){
+  .story{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+  .stage{height:100vh;display:flex;flex-direction:column;justify-content:center;border-bottom:0;padding-block:16px}
+  .view{height:min(64vh,24vw)}
+  .stage[data-solo] .view{height:min(72vh,46vw)}
+  .gcode span:not(.now){display:block}
+}
+</style>
+<main class="story">
+<div class="stage" id="stage" data-strip="">
+  <nav class="bar" aria-label="頁面">
+    <a class="home" href="https://tosaint.com/portfolio/">← tosaint<span class="wk"> · Work 030</span></a>
+    <span class="now" id="stepNow" aria-live="polite"></span>
+    <a class="jump" id="jump" href="#try">直接操作<small>Try it</small> ↓</a>
+  </nav>
+  <div class="views">
+    <div class="view v-gl">
+      <canvas id="gl" aria-label="3D 視圖"></canvas>
+      <div class="vhead"><span class="vtitle" id="t3d">3D</span><span class="vtag" id="tag3d"></span></div>
+      <div class="vbtns"><button type="button" data-zoom="gl" aria-label="放大 3D 視圖">⤢</button><button type="button" id="recenter" aria-label="視角回正">⟲</button></div>
+      <span class="busy" id="busy" hidden>計算中…</span>
+    </div>
+    <div class="view v-top">
+      <canvas id="top" aria-label="俯視圖：這一層"></canvas>
+      <div class="vhead"><span class="vtitle" id="t2d">俯視</span><span class="vtag" id="tag2d"></span></div>
+      <div class="vbtns"><button type="button" data-zoom="top" aria-label="放大俯視圖">⤢</button></div>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="srow">
+      <label for="layer">第幾層</label>
+      <input id="layer" type="range" min="0" max="749" step="1" value="324">
+      <output id="layerOut" class="num" for="layer"></output>
+      <button id="play" class="sq" type="button" aria-label="由下往上切">▶</button>
+    </div>
+    <div class="srow" id="progRow" hidden>
+      <label for="prog">走到哪</label>
+      <input id="prog" type="range" min="0" max="1000" step="1" value="1000">
+      <output id="progOut" class="num" for="prog"></output>
+      <span class="pair"><button id="run" class="sq" type="button" aria-label="開始列印">▶</button><button id="ff" class="sq ff" type="button" aria-pressed="false" aria-label="快轉：一層一層很快印完整件">▸▸</button></span>
+    </div>
+    <pre class="gcode" id="gcode" aria-label="目前執行的 G-code"></pre>
+  </div>
+</div>
+
+<style>
+.cards{padding-bottom:40px}
+.step{min-height:78vh;padding-top:28px}
+.step.long{min-height:170vh}
+.step.mid{min-height:120vh}
+.sc{background:var(--mat);border:1px solid var(--rule);border-radius:2px;padding:14px 16px;max-width:40em;transition:border-color .2s}
+.step.on .sc{border-color:var(--ink)}
+.step.long .sc,.step.mid .sc{position:sticky;top:calc(var(--stageH,280px) + 12px)}
+.sc h2{margin:0 0 6px;font:500 19px/1.4 var(--serif);text-wrap:balance}
+.sc h2 small{display:block;font:400 12px var(--mono);letter-spacing:.06em;color:var(--ink-3);margin-top:1px}
+.sc p{margin:0 0 10px;font-size:14.5px;color:var(--ink-2)}
+.sc p:last-child{margin-bottom:0}
+.no{display:block;font:400 11px var(--mono);letter-spacing:.14em;color:var(--ink-3);margin-bottom:4px}
+.read{font:400 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);border-top:1px solid var(--rule);padding-top:8px;margin-top:10px}
+.read b{font-weight:500;color:var(--cut)}
+.q{border-left:2px solid var(--cut);padding-left:10px;font-size:14px;color:var(--ink-2)}
+.q summary{cursor:pointer;color:var(--ink);font-size:13.5px}
+.hero h1{margin:0;font:300 40px/1.2 var(--serif);letter-spacing:.12em}
+.hero .en{margin:0 0 10px;font:300 18px/1.3 var(--serif);color:var(--ink-2)}
+.hint{font:400 12px var(--mono);color:var(--ink-3)}
+.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.flow li{display:grid;align-content:start;border:1px solid var(--rule);background:var(--paper);border-radius:2px;padding:6px 10px}
+.flow li.on{border-color:var(--ink)}
+.flow b{font:500 14px var(--sans)}
+.flow span{font:400 11px var(--mono);color:var(--ink-3)}
+.flow em{font-style:normal;font-size:12px;color:var(--ink-2);line-height:1.5}
+@media(min-width:900px){
+  .cards{padding-top:24vh}
+  .step{min-height:92vh;padding-top:0}
+  .step.long{min-height:200vh}.step.mid{min-height:140vh}
+  .step.long .sc,.step.mid .sc{top:30vh}
+  .hero h1{font-size:48px}
+}
+</style>
+<div class="cards">
+  <section class="step hero" data-step="open"><div class="sc">
+    <span class="no">WORK 030 · SLICER · 2026</span>
+    <h1>切片</h1><p class="en">From Model to Nozzle Path</p>
+    <p>3D 列印機看不懂模型，只看得懂「噴頭移到哪裡、擠多少料」。切片軟體做的事，就是把這匹銅馬翻譯成幾十萬行這樣的指令。上面左邊是 3D，右邊是同一層從正上方往下看。<span class="e" lang="en">A 3D printer can’t read a model. It only understands “move the nozzle here, push this much plastic.” A slicer translates this bronze horse into hundreds of thousands of such commands. Above, left: the 3D view. Right: the same layer seen from directly above.</span></p>
+    <p class="hint">往下滑，一步一步看 ↓ Scroll to follow step by step</p>
+  </div></section>
+
+  <section class="step" data-step="what"><div class="sc">
+    <span class="no">01 / 10</span>
+    <h2>什麼是切片？<small>What is slicing?</small></h2>
+    <p>3D 列印是把融化的塑膠一層一層疊上去。切片就是在列印前，用軟體把模型像切吐司一樣切成很多薄片，再替每一片規劃噴頭要走的路線，最後寫成印表機看得懂的指令（G-code）。Cura、PrusaSlicer、Bambu Studio 都是切片軟體。<span class="e" lang="en">3D printing builds an object by stacking melted plastic, one layer at a time. Slicing happens before printing: software (a slicer) cuts the model into thin slices like a loaf of bread, plans the nozzle path for every slice, and writes it out as instructions the printer understands, called G-code. Cura, PrusaSlicer and Bambu Studio are slicers.</span></p>
+    <ol class="flow">
+      <li><span>模型 Model</span><b>一堆三角形</b><em>STL、OBJ 檔<br>A mesh of triangles</em></li>
+      <li class="on"><span>切層 Slicing</span><b>每層的輪廓</b><em>水平面切三角形<br>Outline of each layer</em></li>
+      <li class="on"><span>排路徑 Toolpaths</span><b>噴頭走線</b><em>外牆、填充、支撐<br>Walls, infill, supports</em></li>
+      <li><span>輸出 Output</span><b>G-code</b><em>一行一個動作<br>One move per line</em></li>
+    </ol>
+  </div></section>
+
+  <section class="step" data-step="mesh"><div class="sc">
+    <span class="no">02 / 10</span>
+    <h2>模型其實是一堆三角形<small>A model is just triangles</small></h2>
+    <p>STL、OBJ 檔裡沒有曲面，只有三角形，每個三角形記錄三個頂點的座標。這匹銅馬大約由 9,000 個三角形組成，看左邊的網格線。<span class="e" lang="en">STL and OBJ files hold no curves, only triangles; each one stores the coordinates of its three corners. This horse is made of about 9,000 triangles — see the mesh on the left.</span></p>
+  </div></section>
+
+  <section class="step" data-step="cut"><div class="sc">
+    <span class="no">03 / 10</span>
+    <h2>切一刀<small>One cut</small></h2>
+    <p>用一個水平面切過模型。每個被切到的三角形（橘色），會在這個高度留下一小段線；所有小段首尾相接，就是這一層的輪廓，顯示在右邊。<span class="e" lang="en">A horizontal plane cuts through the model. Every triangle it crosses (orange) leaves a short line at that height; joined end to end, the lines form this layer’s outline, shown on the right.</span></p>
+    <details class="q"><summary>先猜：右邊這一層有幾個分開的圈？<span class="e" lang="en">Guess: how many separate loops does this layer have?</span></summary><p>三個。這個高度切到了馬的三條腿，抬起的那隻前腳還沒切到。<span class="e" lang="en">Three. At this height the plane cuts three legs; the raised front leg is higher up.</span></p></details>
+  </div></section>
+
+  <section class="step long" data-step="sweep"><div class="sc">
+    <span class="no">04 / 10</span>
+    <h2>一層一層切上去<small>Layer after layer</small></h2>
+    <p>繼續往下滑，切平面就往上移。每層 0.2 mm，這匹 150 mm 高的馬要切 750 層。注意輪廓數量怎麼變：底座一個，馬腿好幾個，馬身又合成一個。<span class="e" lang="en">Keep scrolling and the plane moves up. At 0.2 mm per layer, this 150 mm horse takes 750 layers. Watch the number of loops: one in the base, several in the legs, one again in the body.</span></p>
+    <p class="read" id="rSweep"></p>
+  </div></section>
+
+  <section class="step" data-step="walls"><div class="sc">
+    <span class="no">05 / 10</span>
+    <h2>外牆<small>Walls</small></h2>
+    <p>有了輪廓，接著決定噴頭怎麼走。先沿著輪廓走外牆：最外面一圈（黑），往內再一圈（灰）。每圈就是噴嘴擠出來的一條 0.4 mm 寬的線，外牆越多圈，成品越堅固。<span class="e" lang="en">With the outline in hand, the slicer plans the nozzle path. First it traces the walls: the outer loop (black), then one more inside (grey). Each loop is a 0.4 mm line of plastic; more walls make a stronger part.</span></p>
+  </div></section>
+
+  <section class="step mid" data-step="infill"><div class="sc">
+    <span class="no">06 / 10</span>
+    <h2>填充<small>Infill</small></h2>
+    <p>裡面不必填滿，省料又省時間。繼續滑，看填充密度從 0% 加到 50%，再換成網格和同心兩種走法。同樣的料，排法不同，強度的方向也不同。<span class="e" lang="en">The inside doesn’t need to be solid, which saves plastic and time. Keep scrolling: infill density rises from 0% to 50%, then switches to grid and concentric patterns. Same plastic, different layout, different strength.</span></p>
+    <p class="read" id="rInfill"></p>
+  </div></section>
+
+  <section class="step mid" data-step="skin"><div class="sc">
+    <span class="no">07 / 10</span>
+    <h2>頂底實心<small>Top and bottom layers</small></h2>
+    <p>填充是格子，如果最上面一層也這樣印，表面就會是洞洞的。所以靠近頂面和底面的幾層要全部填滿（深橘）。這裡切在底座頂面下方，滑過去比較有和沒有實心層。<span class="e" lang="en">Infill is a lattice; printed on the very top, the surface would be full of holes. So the layers near the top and bottom are filled solid (dark orange). This cut sits just under the top of the base; scroll to compare with and without solid layers.</span></p>
+    <p class="read" id="rSkin"></p>
+  </div></section>
+
+  <section class="step mid" data-step="support"><div class="sc">
+    <span class="no">08 / 10</span>
+    <h2>懸空與支撐<small>Overhangs and supports</small></h2>
+    <p>左邊紅色的面是懸空：比 45° 還平、下面又沒東西撐，噴頭會把塑膠擠在空氣裡。所以要先印支撐（青綠）。繼續滑：不加支撐 → 一般支撐整片往下長 → 樹狀支撐像樹枝一樣往下合併。<span class="e" lang="en">The red faces on the left are overhangs: flatter than 45° with nothing underneath, so the nozzle would be printing into air. Supports (teal) are printed first. Keep scrolling: no support → normal supports grow straight down → tree supports branch and merge as they go down.</span></p>
+    <p class="read" id="rSup"></p>
+    <details class="q"><summary>先猜：哪一種支撐比較省料？<span class="e" lang="en">Guess: which support uses less plastic?</span></summary><p>樹狀支撐，大約省一半，接觸點也比較小、好拆；代價是比較難計算。<span class="e" lang="en">Tree supports — about half the plastic, with smaller contact points that are easier to remove; the cost is harder computation.</span></p></details>
+  </div></section>
+
+  <section class="step" data-step="gcode"><div class="sc">
+    <span class="no">09 / 10</span>
+    <h2>寫成 G-code<small>Writing G-code</small></h2>
+    <p>路線排好後，切片軟體把每一小段寫成一行指令，上方正在跳動的就是。G1 是邊走邊擠料，G0 是空跑不擠料；X、Y 是噴頭要去的位置，E 是這一步推進多少線材，F 是速度。印表機就是一行一行照做。<span class="e" lang="en">Once the path is planned, the slicer writes each short move as one line of instructions — the lines ticking by above. G1 moves while extruding; G0 travels without extruding. X and Y are where the nozzle goes, E is how much filament to push, F is the speed. The printer simply follows them line by line.</span></p>
+  </div></section>
+
+  <section class="step" data-step="print"><div class="sc">
+    <span class="no">10 / 10</span>
+    <h2>印出來<small>Printing</small></h2>
+    <p>一層印完，噴頭升高 0.2 mm，再印下一層。左邊正在快轉整件列印，從底座長到馬頭。<span class="e" lang="en">When a layer is done, the nozzle rises 0.2 mm and prints the next. On the left, the whole print is playing in fast-forward, from the base up to the head.</span></p>
+    <p class="read" id="rPrint"></p>
+  </div></section>
+
+<style>
+.try{padding-top:28px;scroll-margin-top:calc(var(--stageH,280px) + 8px)}
+.try>h2{margin:0;font:500 21px/1.4 var(--serif)}
+.try>h2 small{display:block;font:400 12px var(--mono);letter-spacing:.06em;color:var(--ink-3)}
+.try>p{margin:6px 0 12px;font-size:14px;color:var(--ink-2)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{background:var(--paper);border:0;padding:8px 14px;cursor:pointer;font-size:14.5px;font-weight:500;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button span{font:400 10.5px var(--mono);color:var(--ink-3);margin-right:6px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button[aria-pressed="true"] span{color:inherit;opacity:.7}
+#chap button{flex:1}
+.tab-en{font:400 11px var(--mono);opacity:.7;margin-left:4px}
+.ask{margin:12px 0 0;font-size:14px;color:var(--ink-2);border-left:2px solid var(--cut);padding-left:10px}
+.below{display:grid;gap:16px;margin-top:14px}
+.card{background:var(--mat);border:1px solid var(--rule);border-radius:2px;padding:14px}
+.ctl{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:10px;align-items:center}
+.row label,.row .lab{font-size:14px;color:var(--ink-2)}
+.row output{min-width:5.2em;text-align:right;font-size:13.5px}
+.row .seg{justify-self:start;grid-column:2 / 4}.row .seg button{padding:6px 12px;font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.opts label{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.opts input{accent-color:var(--ink);width:17px;height:17px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border:1px solid var(--rule)}
+.stats div{padding:8px 8px}
+.stats div+div{border-left:1px solid var(--rule)}
+.stats dt{font-size:12px;color:var(--ink-2)}
+.stats dd{margin:0;font:400 16px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.stats .hot dd{color:var(--cut)}
+.whole{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:baseline;border:1px solid var(--ink);padding:10px 12px;margin:0}
+.whole dt{font-size:13px;color:var(--ink-2)}
+.whole dd{margin:0;font:400 20px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.whole dd.sub{font-size:15px;color:var(--sup)}
+.small{margin:0;color:var(--ink-3);font-size:12.5px;line-height:1.6}
+.explain{margin:0;font-size:13.5px;color:var(--ink-2)}
+.math summary{cursor:pointer;font:500 16px/1.4 var(--serif)}
+.math .nav{display:flex;gap:6px;align-items:center;font:400 13px var(--mono);margin-top:10px}
+.math .nav button{border:1px solid var(--rule);background:var(--paper);border-radius:2px;width:34px;height:34px;cursor:pointer}
+.math p{margin:8px 0 0;font-size:14.5px}
+.formula{font:400 13.5px/1.9 var(--mono);border:1px solid var(--rule);background:var(--paper);border-radius:2px;padding:10px 12px;margin-top:8px;overflow-x:auto;white-space:nowrap}
+.formula b{color:var(--cut);font-weight:500}
+.formula i{color:var(--plane);font-style:normal;font-weight:500}
+.math .note{color:var(--ink-2);font-size:13.5px}
+.foot{color:var(--ink-3);font:400 12px var(--mono);letter-spacing:.06em;padding:18px 0 28px;border-top:1px solid var(--rule);margin-top:24px}
+@media(max-width:480px){.stats dd{font-size:14.5px}.stats div{padding:8px 6px}}
+@media(min-width:900px){.try{padding-top:30vh;scroll-margin-top:0}}
+</style>
+  <section class="step try" id="try" data-step="try">
+    <h2>自己玩<small>Try it yourself</small></h2>
+    <p>所有設定都打開了。上方多了「第幾層」「走到哪」兩條滑桿；▶ 開始列印，▸▸ 快轉。<span class="e" lang="en">Every setting is yours now. Two sliders appear above: layer and progress. ▶ prints, ▸▸ fast-forwards.</span></p>
+    <div class="seg" id="chap" role="group" aria-label="步驟">
+      <button type="button" data-c="cut" aria-pressed="true"><span>01</span>切層 <small class="tab-en">Slicing</small></button>
+      <button type="button" data-c="path" aria-pressed="false"><span>02</span>排路徑 <small class="tab-en">Toolpaths</small></button>
+    </div>
+    <p class="ask" id="ask"></p>
+    <div class="below">
+      <div class="card ctl">
+        <div class="row">
+          <label for="lh">層高</label>
+          <input id="lh" type="range" min="1" max="10" step="1" value="1">
+          <output id="lhOut" class="num" for="lh"></output>
+        </div>
+        <div id="cutCtl" class="ctl">
+          <div class="opts">
+            <label><input id="optStack" type="checkbox" checked> 留下已切好的層</label>
+            <label><input id="optClip" type="checkbox"> 只看切面以下</label>
+            <label><input id="optFit" type="checkbox" checked> 俯視放大到輪廓</label>
+          </div>
+          <dl class="stats">
+            <div><dt>三角形總數</dt><dd id="sTri">0</dd></div>
+            <div class="hot"><dt>被切到</dt><dd id="sCut">0</dd></div>
+            <div><dt>封閉輪廓</dt><dd id="sLoop">0</dd></div>
+            <div><dt>總層數</dt><dd id="sLay">0</dd></div>
+          </dl>
+        </div>
+        <div id="pathCtl" class="ctl" hidden>
+          <div class="row">
+            <label for="walls">外牆圈數</label>
+            <input id="walls" type="range" min="1" max="5" step="1" value="2">
+            <output id="wallsOut" class="num" for="walls"></output>
+          </div>
+          <div class="row">
+            <label for="skin">頂底實心</label>
+            <input id="skin" type="range" min="0" max="8" step="1" value="4">
+            <output id="skinOut" class="num" for="skin"></output>
+          </div>
+          <div class="row">
+            <label for="dens">填充密度</label>
+            <input id="dens" type="range" min="0" max="100" step="5" value="20">
+            <output id="densOut" class="num" for="dens"></output>
+          </div>
+          <div class="row">
+            <span class="lab">填充走法</span>
+            <div class="seg" id="pat" role="group" aria-label="填充走法">
+              <button type="button" data-p="lines" aria-pressed="true">直線</button>
+              <button type="button" data-p="grid" aria-pressed="false">網格</button>
+              <button type="button" data-p="concentric" aria-pressed="false">同心</button>
+            </div>
+          </div>
+          <div class="row">
+            <span class="lab">支撐</span>
+            <div class="seg" id="sup" role="group" aria-label="支撐">
+              <button type="button" data-s="none" aria-pressed="false">不加</button>
+              <button type="button" data-s="normal" aria-pressed="true">一般</button>
+              <button type="button" data-s="tree" aria-pressed="false">樹狀</button>
+            </div>
+          </div>
+          <div class="opts"><label><input id="optFit2" type="checkbox" checked> 俯視放大到輪廓</label></div>
+          <dl class="whole">
+            <dt>整件估計時間</dt><dd id="wTime">—</dd>
+            <dt>整件估計用料</dt><dd id="wGram">—</dd>
+            <dt>其中支撐</dt><dd id="wSup" class="sub">—</dd>
+          </dl>
+          <p class="small">線寬 0.4 mm、擠料 50 mm/s、空跑 150 mm/s、PLA。懸空判斷用 45°；樹狀支撐是簡化版。估計不含加減速與換層，實際會更久。<span class="e" lang="en">Line width 0.4 mm, extrusion 50 mm/s, travel 150 mm/s, PLA. Overhangs use the 45° rule; tree supports are simplified. The estimate leaves out acceleration and layer changes, so a real print takes longer.</span></p>
+        </div>
+      </div>
+
+      <div class="card ctl" id="pathSide" hidden>
+        <p class="explain legend" id="legend2"></p>
+        <dl class="stats">
+          <div><dt>這層擠料</dt><dd id="pExt">0</dd></div>
+          <div><dt>空跑</dt><dd id="pTrav">0</dd></div>
+          <div><dt>這層時間</dt><dd id="pTime">0</dd></div>
+          <div class="hot"><dt>指令行數</dt><dd id="pMoves">0</dd></div>
+        </dl>
+        <p class="explain">點俯視圖上任一段線，噴頭就跳到那裡。<span class="e" lang="en">Tap any line in the top view to jump the nozzle there.</span></p>
+        <p class="small">這裡的座標以馬的中心為 0；真的印表機以平台角落為 0，切片軟體會自動換算。E 寫的是每一步各推多少（相對擠出，指令 M83）。<span class="e" lang="en">Coordinates here are centred on the horse; a real printer measures from a corner of the bed, and the slicer converts them. E is the amount for each move (relative extrusion, M83).</span></p>
+        <details class="math" id="eMath">
+          <summary>想看數學：一段線要推多少線材<span class="e" lang="en">The math: how much filament one line needs</span></summary>
+          <p>噴頭擠出的料，體積等於推進去的線材體積。擠出的料是寬 w、高 h、長 L 的長條；線材是直徑 1.75 mm 的圓柱：<span class="e" lang="en">The plastic that comes out equals the filament that goes in. The line is a strip w wide, h high and L long; the filament is a cylinder 1.75 mm across:</span></p>
+          <div class="formula" id="eFormula"></div>
+          <p class="note">所以線材推 1 mm，噴頭大約可以走 30 mm。層高加倍，同樣長度要推兩倍的料。<span class="e" lang="en">So 1 mm of filament makes about 30 mm of line. Double the layer height and the same line needs twice the filament.</span></p>
+        </details>
+      </div>
+
+      <details id="cutSide" class="card math">
+        <summary>想看數學：一個三角形怎麼變成一段線<span class="e" lang="en">The math: how a triangle becomes a line</span></summary>
+        <div class="nav"><button id="prev" type="button" aria-label="上一個三角形">‹</button><span id="selOut" class="num"></span><button id="next" type="button" aria-label="下一個三角形">›</button></div>
+        <p>三角形有兩條邊跨過切平面。每條邊 A→B 上，高度剛好等於 z 的那一點用比例算出來：<span class="e" lang="en">Two edges of the triangle cross the cutting plane. On each edge A→B, the point at exactly height z is found by proportion:</span></p>
+        <div class="formula" id="formula"></div>
+        <p class="note">兩個交點 P、Q 連起來，就是這個三角形貢獻的一小段。所有小段首尾相接，得到封閉輪廓。點俯視圖上任一段線，就換成那個三角形。<span class="e" lang="en">Joining the two crossings P and Q gives this triangle’s short segment. All the segments joined end to end make closed outlines. Tap a line in the top view to pick its triangle.</span></p>
+      </details>
+    </div>
+    <p class="small" style="margin-top:16px">銅馬是原尺寸，長約 150 mm、高約 150 mm，為了看得見三角形，簡化成約 9,000 個面。原檔由幾個互相重疊的物件組成，也有少數破面；重疊處會合併，接不起來的輪廓缺口會自動補上。<span class="e" lang="en">The horse is full size, about 150 mm long and 150 mm tall, simplified to about 9,000 triangles so you can see them. The original file is several overlapping parts with a few broken faces; overlaps are merged and small gaps in the outlines are closed automatically.</span></p>
+    <footer class="foot">tosaint.com · Work 030 · Built by hand. No template.</footer>
+  </section>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+<script src="core.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),CORE=window.SlicerCore,W_LINE=0.4,SH=1.0; // 支撐用 1 mm 一層的粗切片來算
+
+/* ---------- 銅馬：全部是三角形，z 朝上，單位 mm ---------- */
+let tris=[];
+function loadHorse(){
+  return fetch("horse.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+    const v=d[0],f=d[1],o=[],S=0.0075; // 檔案裡是 20 mm 高，放回原尺寸 150 mm；轉 90° 讓馬身沿 X，正面看是側影
+    for(let i=0;i<f.length;i+=3){const t=[];for(let j=0;j<3;j++){const a=f[i+j]*3;t.push(-v[a+1]*S,v[a]*S,v[a+2]*S);}o.push(t);}
+    tris=o;});
+}
+
+/* ---------- 狀態 ---------- */
+let Hm=20,half=20,N=1,mode="cut",h=0.2,k=0,sel=0,timer=null,raf=0,prog=1,curPlan=null,estTimer=0;
+const set={walls:2,skin:4,density:.2,pattern:"lines",support:"normal"};
+const story={noCut:false,wire:false};
+let cache=new Map(),regs=new Map(),SUP=null,stackGeo=null,stackStart=null,capStart=null,supGeo=null,supStart=null,builtSup=null,baseTop=50;
+const zOf=i=>(i+0.5)*h;
+const kOf=z=>Math.max(0,Math.min(N-1,Math.round(z/h-.5)));
+function layer(i){let L=cache.get(i);if(!L){const segs=CORE.sliceAt(tris,zOf(i)),c=CORE.chainLoops(segs);L={segs,loops:c.loops};cache.set(i,L);}return L;}
+function regionOf(i){if(i<0||i>=N)return[];let r=regs.get(i);if(!r){r=CORE.region(layer(i).loops);regs.set(i,r);}return r;}
+function supportOf(i,type){type=type||set.support;if(type==="none"||!SUP)return[];return SUP[type][Math.floor(zOf(i)/SH)]||[];}
+function planOf(i,type){
+  type=type||set.support;
+  const n=Math.round(set.skin),arr=[];for(let j=i-n;j<=i+n;j++)arr.push(regionOf(j));
+  return CORE.plan(regionOf(i),{walls:set.walls,w:W_LINE,density:set.density,pattern:set.pattern,layer:i,h,
+    skin:n?CORE.skinOf(arr,n,n,n):[],support:supportOf(i,type),tree:type==="tree"});
+}
+
+/* ---------- 支撐：用 1 mm 粗切片一次算好兩種 ---------- */
+function ensureSupport(){
+  if(SUP)return;
+  const n=Math.floor(Hm/SH),R=[];for(let c=0;c<n;c++)R.push(CORE.region(CORE.chainLoops(CORE.sliceAt(tris,(c+.5)*SH)).loops));
+  const O=CORE.overhangs(R,SH);SUP={normal:CORE.supportNormal(R,O),tree:CORE.supportTree(R,O,SH),R};
+  /* 底座頂面：往上找，面積突然縮成一半以下的那一層 */
+  const area=r=>r.reduce((a,p)=>a+ClipperLib.Clipper.Area(p),0);
+  for(let c=5;c<n;c++)if(area(R[c])<area(R[c-1])*.5){baseTop=c*SH;break;}
+  /* 懸空標紅：朝下比 45° 還平、而且正下方 1 mm 沒有模型的面（模型內部重疊的面不算） */
+  const ov=[];
+  for(const t of tris){
+    const ux=t[3]-t[0],uy=t[4]-t[1],uz=t[5]-t[2],vx=t[6]-t[0],vy=t[7]-t[1],vz=t[8]-t[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,L=Math.hypot(nx,ny,nz)||1;
+    if(nz/L>=-0.7071)continue;
+    const cx=(t[0]+t[3]+t[6])/3,cy=(t[1]+t[4]+t[7])/3,cz=(t[2]+t[5]+t[8])/3,c=Math.floor((cz-1)/SH);
+    if(c<0||cz<1)continue;if(CORE.inside(R[c]||[],cx,cy))continue;ov.push(...t);}
+  setPos(overMesh,ov);
+}
+
+/* ---------- three.js ---------- */
+const glc=$("gl"),renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true,alpha:true});
+renderer.localClippingEnabled=true;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,4/3,1,3000);cam.up.set(0,0,1);
+const clipBelow=new THREE.Plane(new THREE.Vector3(0,0,-1),0),clipAbove=new THREE.Plane(new THREE.Vector3(0,0,1),0);
+const mSolid=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,transparent:true,opacity:.92,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const mGhost=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:.07,depthWrite:false,clippingPlanes:[clipAbove]});
+const mOver=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+const mStackM=new THREE.MeshLambertMaterial({side:THREE.DoubleSide}),mSupM=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,transparent:true,opacity:.85});
+const mEdge=new THREE.LineBasicMaterial({transparent:true,opacity:.16});
+const mCut=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:.75,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const mSel=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const mPlane=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:.14,depthWrite:false});
+const mSeg=new THREE.LineBasicMaterial({depthTest:false}),mNow=new THREE.LineBasicMaterial({depthTest:false});
+const mStack=new THREE.LineBasicMaterial({transparent:true,opacity:.6}),mGrid=new THREE.LineBasicMaterial({transparent:true,opacity:.6});
+const mNoz=new THREE.MeshLambertMaterial();
+const rib=o=>new THREE.MeshBasicMaterial(Object.assign({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3},o||{}));
+const mPla=rib(),mPlaPrev=rib({polygonOffsetFactor:-2,polygonOffsetUnits:-2}),mSupR=rib(),mSupRPrev=rib({polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const LS=m=>new THREE.LineSegments(new THREE.BufferGeometry(),m),MS=m=>new THREE.Mesh(new THREE.BufferGeometry(),m);
+const solid=MS(mSolid),ghost=new THREE.Mesh(solid.geometry,mGhost),overMesh=MS(mOver),edges=LS(mEdge),stackMesh=MS(mStackM),supMesh=MS(mSupM);
+const cutMesh=MS(mCut),selMesh=MS(mSel),plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mPlane);
+const segLines=LS(mSeg),nowLine=LS(mNow),stack=LS(mStack),bed=LS(mGrid);
+const ribCur=MS(mPla),ribPrev=MS(mPlaPrev),supCur=MS(mSupR),supPrev=MS(mSupRPrev);
+const nozzle=new THREE.Mesh(new THREE.ConeGeometry(1,2.6,20),mNoz);nozzle.rotation.x=-Math.PI/2;
+segLines.renderOrder=5;nowLine.renderOrder=6;plane.renderOrder=4;nozzle.renderOrder=7;overMesh.renderOrder=3;
+const amb=new THREE.AmbientLight(0xffffff,.7),sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(30,-60,40);
+scene.add(amb,sun,bed,solid,ghost,overMesh,edges,stack,stackMesh,supMesh,cutMesh,selMesh,plane,segLines,ribPrev,ribCur,supPrev,supCur,nowLine,nozzle);
+const setPos=(obj,arr)=>{obj.geometry.dispose();obj.geometry=new THREE.BufferGeometry();obj.geometry.setAttribute("position",new THREE.Float32BufferAttribute(arr,3));return obj.geometry};
+
+/* 預設從正前方稍微俯看：X 朝右、Y 朝裡，和右邊的俯視圖同方向 */
+const AZ0=-Math.PI/2,EL0=0.5;let az=AZ0,el=EL0;
+function render(){
+  const asp=Math.max(.6,cam.aspect),dist=Math.max(Hm*1.25,2*half/asp)*2.05,c=Math.cos(el),tz=Hm*.5;
+  cam.position.set(dist*c*Math.cos(az),dist*c*Math.sin(az),tz+dist*Math.sin(el));cam.lookAt(0,0,tz);renderer.render(scene,cam);}
+function resize(){const w=glc.clientWidth,hh=glc.clientHeight;if(w&&hh){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix();render();}drawTop();}
+let drag=null;
+glc.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse"};try{glc.setPointerCapture(e.pointerId)}catch(_){}});
+glc.addEventListener("pointermove",e=>{if(!drag)return;az-=(e.clientX-drag.x)*.01;if(drag.mouse)el=Math.max(-.2,Math.min(1.55,el+(e.clientY-drag.y)*.01));drag.x=e.clientX;drag.y=e.clientY;render();});
+["pointerup","pointercancel"].forEach(n=>glc.addEventListener(n,()=>{drag=null}));
+$("recenter").addEventListener("click",()=>{az=AZ0;el=EL0;render();});
+
+/* ---------- 主題色 ---------- */
+let C={};
+function theme(){const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+  C={ink:v("--ink"),muted:v("--ink-2"),faint:v("--ink-3"),line:v("--rule"),plane:v("--plane"),cut:v("--cut"),skin:v("--skin"),sup:v("--sup"),over:v("--over"),solid:v("--solid"),mono:v("--mono"),paper:v("--paper")};
+  mSolid.color.set(C.solid);mGhost.color.set(C.ink);mEdge.color.set(C.ink);mCut.color.set(C.cut);mSel.color.set(C.plane);mPlane.color.set(C.plane);mOver.color.set(C.over);
+  mSeg.color.set(C.cut);mGrid.color.set(C.line);mNow.color.set(C.plane);mNoz.color.set(C.plane);
+  mStackM.color.set(v("--pla"));mSupM.color.set(C.sup);
+  mPla.color.set(v("--pla")).multiplyScalar(1.08);mPlaPrev.color.set(v("--pla")).multiplyScalar(.78);mSupR.color.set(C.sup);mSupRPrev.color.set(C.sup).multiplyScalar(.75);}
+
+/* ---------- 重建（換層高）---------- */
+function rebuild(keepZ){
+  cache=new Map();regs=new Map();stackGeo=null;supGeo=null;builtSup=null;
+  if(!solid.geometry.attributes.position){
+    const pos=[],ed=[];let mx=0,mz=0;
+    for(const t of tris){pos.push(...t);ed.push(t[0],t[1],t[2],t[3],t[4],t[5],t[3],t[4],t[5],t[6],t[7],t[8],t[6],t[7],t[8],t[0],t[1],t[2]);
+      for(let i=0;i<9;i+=3){mx=Math.max(mx,Math.abs(t[i]),Math.abs(t[i+1]));mz=Math.max(mz,t[i+2]);}}
+    Hm=mz;half=Math.ceil(mx/10)*10+10;
+    setPos(solid,pos).computeVertexNormals();ghost.geometry=solid.geometry;setPos(edges,ed);
+    const g=[];for(let a=-half;a<=half+.01;a+=10)g.push(-half,a,0,half,a,0,a,-half,0,a,half,0);setPos(bed,g);
+    plane.scale.set(half,half,1);nozzle.scale.setScalar(Math.max(Hm,2*half)*.022);
+  }
+  N=Math.max(1,Math.floor(Hm/h+1e-9));
+  k=kOf(keepZ!=null?keepZ:Hm*(mode==="path"?.58:.43));
+  $("layer").max=N-1;$("layer").value=k;
+  $("sTri").textContent=tris.length.toLocaleString();$("sLay").textContent=N;$("lhOut").textContent=h.toFixed(1)+" mm";setLabels();
+  if(mode==="path")preparePath(()=>{update();estimate();});else update();
+}
+
+/* 印好的部分：每一層的輪廓往上長成一圈厚 h 的牆，一層一層疊起來；層高大時看得到階梯 */
+function walls(listOfLoops,z0,z1,o){for(const lp of listOfLoops)for(let i=0;i<lp.length;i++){const a=lp[i],b=lp[(i+1)%lp.length];
+  o.push(a[0],a[1],z0,b[0],b[1],z0,b[0],b[1],z1,a[0],a[1],z0,b[0],b[1],z1,a[0],a[1],z1);}}
+/* 每層的頂面：外圈（逆時針）配上落在它裡面的洞，三角化 */
+function caps(loops,z,o){
+  const area=l=>{let a=0;for(let i=0;i<l.length;i++){const p=l[i],q=l[(i+1)%l.length];a+=p[0]*q[1]-q[0]*p[1];}return a/2;};
+  const pin=(pt,l)=>{let c=false;for(let i=0,j=l.length-1;i<l.length;j=i++){const a=l[i],b=l[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+  const outs=[],holes=[];for(const l of loops){if(l.length<3)continue;(area(l)>0?outs:holes).push(l);}
+  for(const ol of outs){
+    const hs=holes.filter(hl=>pin(hl[0],ol));
+    const V=a=>new THREE.Vector2(a[0],a[1]),c=ol.map(V),hv=hs.map(hl=>hl.map(V)),all=c.concat(...hv);
+    for(const f of THREE.ShapeUtils.triangulateShape(c,hv))for(const i of f)o.push(all[i].x,all[i].y,z);
+  }
+}
+function buildStack(){
+  const o=[];stackStart=new Int32Array(N+1);capStart=new Int32Array(N);
+  for(let i=0;i<N;i++){const L=layer(i).loops;stackStart[i]=o.length/3;walls(L,i*h,(i+1)*h,o);capStart[i]=o.length/3;caps(L,(i+1)*h,o);}
+  stackStart[N]=o.length/3;stackGeo=setPos(stackMesh,o);stackGeo.computeVertexNormals();
+}
+function buildSup(){
+  const o=[],n=SUP?SUP.normal.length:0;supStart=new Int32Array(n+1);
+  for(let c=0;c<n;c++){supStart[c]=o.length/3;if(set.support!=="none")walls(SUP[set.support][c].map(CORE.fromPath),c*SH,(c+1)*SH,o);}
+  supStart[n]=o.length/3;supGeo=setPos(supMesh,o);supGeo.computeVertexNormals();builtSup=set.support;
+}
+const pathReady=()=>!!(stackGeo&&SUP&&supGeo);
+/* 排路徑要先把整件的層與支撐算好（第一次會停頓一下；讀前幾張卡時就先在背景算） */
+let preparing=null;
+function preparePath(then){
+  if(pathReady()){if(builtSup!==set.support)buildSup();then();return;}
+  $("busy").hidden=false;
+  if(preparing){preparing.push(then);return;}
+  preparing=[then];
+  setTimeout(()=>{ensureSupport();if(!stackGeo)buildStack();buildSup();$("busy").hidden=true;const q=preparing;preparing=null;q.forEach(f=>f());},40);
+}
+
+/* ---------- 更新（換層、換設定、換模式）---------- */
+function update(){
+  if(!tris.length)return;
+  const z=zOf(k),L=layer(k),segs=L.segs,cut=mode==="cut";if(sel>=segs.length)sel=0;
+  plane.position.z=z;clipBelow.constant=z+.01;clipAbove.constant=-(z-h/2);
+  const on=cut&&$("optClip").checked&&!story.noCut;mSolid.clippingPlanes=on?[clipBelow]:[];mEdge.clippingPlanes=on?[clipBelow]:[];mSolid.needsUpdate=true;mEdge.needsUpdate=true;
+  mSolid.opacity=story.wire?.55:.92;mEdge.opacity=story.wire?.42:.16;
+  solid.visible=edges.visible=cut;stack.visible=cut&&!story.noCut;
+  plane.visible=cutMesh.visible=selMesh.visible=segLines.visible=cut&&!story.noCut;
+  ghost.visible=stackMesh.visible=supMesh.visible=overMesh.visible=!cut;
+  ribCur.visible=ribPrev.visible=supCur.visible=supPrev.visible=nowLine.visible=nozzle.visible=!cut;
+  $("layerOut").textContent="z "+z.toFixed(1);
+  if(cut){
+    const st=[];
+    if($("optStack").checked&&!story.noCut){const step=Math.max(1,Math.ceil(k/70));
+      for(let i=k-1;i>=0;i-=step){const zz=zOf(i);for(const s of layer(i).segs)st.push(s.e[0].P[0],s.e[0].P[1],zz,s.e[1].P[0],s.e[1].P[1],zz);}}
+    mStack.color.set(C.cut);setPos(stack,st);
+    const cp=[],sp=[],lp=[];
+    segs.forEach((s,i)=>{(i===sel?sp:cp).push(...tris[s.tri]);lp.push(s.e[0].P[0],s.e[0].P[1],z,s.e[1].P[0],s.e[1].P[1],z);});
+    setPos(cutMesh,cp);setPos(selMesh,sp);setPos(segLines,lp);
+    $("sCut").textContent=segs.length;$("sLoop").textContent=L.loops.length;
+    $("selOut").textContent=segs.length?(sel+1)+" / "+segs.length:"—";
+    formula(z,segs[sel]);render();drawTop();
+  }else{
+    if(stackGeo)stackGeo.setDrawRange(0,k>0?capStart[k-1]:0);
+    if(supGeo&&supStart){const c=Math.max(0,Math.min(supStart.length-1,Math.floor((z-h/2)/SH)));supGeo.setDrawRange(0,supStart[c]);}
+    curPlan=planOf(k);
+    const pp=k>0?planOf(k-1):null,mine=t=>t!=="travel"&&t!=="support";
+    setPos(ribPrev,pp?ribbons(pp.moves.filter(m=>mine(m.t)).map(m=>[m.a,m.b]),z-h+.01):[]);
+    setPos(supPrev,pp?ribbons(pp.moves.filter(m=>m.t==="support").map(m=>[m.a,m.b]),z-h+.01):[]);
+    $("pExt").textContent=fmtLen(curPlan.ext);$("pTrav").textContent=fmtLen(curPlan.travel);$("pTime").textContent=fmtTime(curPlan.time);$("pMoves").textContent=curPlan.moves.length.toLocaleString();
+    showProg();
+  }
+  readouts();
+}
+const fmtLen=mm=>mm>=1000?(mm/1000).toFixed(2)+" m":mm.toFixed(0)+" mm";
+const fmtTime=s=>s>=3600?Math.floor(s/3600)+" 時 "+Math.round(s%3600/60)+" 分":s>=90?Math.floor(s/60)+" 分 "+Math.round(s%60)+" 秒":s.toFixed(1)+" 秒";
+const TYPE={outer:"外牆",inner:"內牆",skin:"頂底實心",infill:"填充",support:"支撐",travel:"空跑"};
+
+/* 擠出來的線：每一段畫成 0.4 mm 寬的長條，兩端各多出半個線寬，轉角才接得起來 */
+function ribbons(list,z){const r=W_LINE*.47,o=[];
+  for(const[a,b]of list){let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy);if(L<1e-6)continue;dx/=L;dy/=L;
+    const ax=a[0]-dx*r*.9,ay=a[1]-dy*r*.9,bx=b[0]+dx*r*.9,by=b[1]+dy*r*.9,nx=-dy*r,ny=dx*r;
+    o.push(ax+nx,ay+ny,z,ax-nx,ay-ny,z,bx-nx,by-ny,z,ax+nx,ay+ny,z,bx-nx,by-ny,z,bx+nx,by+ny,z);}
+  return o;}
+
+/* 噴頭走到這一層的哪裡：3D、俯視、G-code 一起更新 */
+function showProg(){
+  const p=curPlan;if(!p)return;const z=zOf(k),T=p.time*prog,mp=[],sp=[],now=[];let idx=-1,np=null;
+  for(let i=0;i<p.moves.length;i++){const m=p.moves[i];if(m.t0>=T&&prog<1)break;idx=i;
+    let b=m.b;if(m.t1>T&&prog<1){const u=(T-m.t0)/(m.t1-m.t0);b=[m.a[0]+u*(m.b[0]-m.a[0]),m.a[1]+u*(m.b[1]-m.a[1])];}
+    np=b;if(m.t==="travel")continue;(m.t==="support"?sp:mp).push([m.a,b]);}
+  if(!np&&p.moves.length)np=p.moves[0].a;
+  const cm=p.moves[idx];if(cm&&prog<1&&np)now.push(cm.a[0],cm.a[1],z,np[0],np[1],z);
+  setPos(ribCur,ribbons(mp,z+.01));setPos(supCur,ribbons(sp,z+.01));setPos(nowLine,now);
+  nozzle.visible=!!np;if(np)nozzle.position.set(np[0],np[1],z+1.3*nozzle.scale.x);
+  $("progOut").textContent=Math.round(prog*100)+" %";
+  const g=$("gcode"),ln=i=>{const m=p.moves[i];if(!m)return"";
+    return m.t==="travel"?"G0 X"+m.b[0].toFixed(2)+" Y"+m.b[1].toFixed(2)+" F9000":"G1 X"+m.b[0].toFixed(2)+" Y"+m.b[1].toFixed(2)+" E"+(m.len*p.ePerMm).toFixed(4)+" F3000";};
+  if(!p.moves.length){g.innerHTML="<span>—</span><span class=\"now\">這一層沒有東西要印</span><span>—</span>";}
+  else{const i=Math.max(0,idx);g.innerHTML="<span>"+(i>0?ln(i-1):"G1 Z"+z.toFixed(2)+" F600")+"</span><span class=\"now\">"+ln(i)+"</span><span>"+(ln(i+1)||"（這一層走完，升高一層）")+"</span>";}
+  $("t3d").textContent="3D · 列印中"+(prog<1&&cm?" · "+TYPE[cm.t]:"");
+  eFormula(p,cm&&cm.t!=="travel"?cm:p.moves.find(m=>m.t!=="travel"));
+  render();drawTop(np,idx);
+}
+function eFormula(p,m){
+  const el=$("eFormula");if(!m){el.textContent="這一層沒有擠料的線段。";return;}
+  const A=p.filArea,E=m.len*W_LINE*h/A;
+  el.innerHTML="擠出體積 = w × h × L = "+W_LINE+" × "+h.toFixed(1)+" × <i>"+m.len.toFixed(2)+"</i> = "+(W_LINE*h*m.len).toFixed(3)+" mm³<br>"+
+    "線材截面 = π × (1.75 ÷ 2)² = "+A.toFixed(3)+" mm²<br>"+
+    "E = 擠出體積 ÷ 線材截面 = <b>"+E.toFixed(4)+" mm</b>";
+}
+
+/* 整件估計：抽 20 層規劃，平均後乘上總層數 */
+function estNow(type){let t=0,g=0,s=0;const S=Math.min(20,N);
+  for(let i=0;i<S;i++){const p=planOf(Math.min(N-1,Math.floor((i+.5)*N/S)),type);t+=p.time;g+=p.grams;s+=p.sup*W_LINE*h*1.24/1000;}
+  return{time:t/S*N,grams:g/S*N,sup:s/S*N};}
+const fg=x=>(x<10?x.toFixed(1):x.toFixed(0))+" g";
+function estimate(){
+  clearTimeout(estTimer);if(mode!=="path")return;
+  $("wTime").textContent="計算中…";$("wGram").textContent="…";$("wSup").textContent="…";
+  estTimer=setTimeout(()=>{const e=estNow();
+    $("wTime").textContent="約 "+fmtTime(e.time);$("wGram").textContent="約 "+fg(e.grams);$("wSup").textContent=set.support==="none"?"不加支撐":"約 "+fg(e.sup);},120);
+}
+
+const f=n=>n.toFixed(2),pt=p=>"("+f(p[0])+", "+f(p[1])+", "+f(p[2])+")";
+function formula(z,s){
+  const el=$("formula");
+  if(!s){el.textContent="這個高度沒有切到任何三角形。";return;}
+  const names=["P","Q"];
+  el.innerHTML="切平面 <i>z = "+f(z)+"</i><br>"+s.e.map((q,i)=>
+    "A"+pt(q.A)+" → B"+pt(q.B)+"<br>"+
+    "t = (z − z<sub>A</sub>) ÷ (z<sub>B</sub> − z<sub>A</sub>) = ("+f(z)+" − "+f(q.A[2])+") ÷ ("+f(q.B[2])+" − "+f(q.A[2])+") = <b>"+q.t.toFixed(3)+"</b><br>"+
+    names[i]+" = A + t·(B − A) = <b>("+f(q.P[0])+", "+f(q.P[1])+")</b>").join("<br>")+
+    "<br>線段 PQ 長度 = <b>"+f(Math.hypot(s.e[0].P[0]-s.e[1].P[0],s.e[0].P[1]-s.e[1].P[1]))+" mm</b>";
+}
+
+/* ---------- 俯視 2D ---------- */
+const tc=$("top"),ctx=tc.getContext("2d");let sc=1,CW=0,CH=0,vx=0,vy=0,lastNp=null,lastIdx=-1;
+function view2d(w,hh){
+  const segs=tris.length?layer(k).segs:[],fit=mode==="cut"?$("optFit").checked:$("optFit2").checked;
+  let span=2*half*1.02,cx=0,cy=0;
+  if(fit&&segs.length&&!story.noCut){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    const grow=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);};
+    for(const s of segs)for(const q of s.e)grow(q.P[0],q.P[1]);
+    if(mode==="path"&&curPlan)for(const m of curPlan.moves)if(m.t==="support"){grow(m.a[0],m.a[1]);grow(m.b[0],m.b[1]);}
+    span=Math.max(4,Math.max((x1-x0)/(w/Math.min(w,hh)),(y1-y0)/(hh/Math.min(w,hh)))*1.25);
+    cx=(x0+x1)/2;cy=(y0+y1)/2;}
+  return{vx:cx,vy:cy,sc:Math.min(w,hh)/span};
+}
+function drawTop(np,idx){
+  if(np!==undefined){lastNp=np;lastIdx=idx;}
+  const w=tc.clientWidth,hh=tc.clientHeight;if(!w||!hh||!tris.length)return;const dpr=Math.min(window.devicePixelRatio||1,2);
+  if(tc.width!==Math.round(w*dpr)||tc.height!==Math.round(hh*dpr)){tc.width=Math.round(w*dpr);tc.height=Math.round(hh*dpr);}
+  const cut=mode==="cut",segs=layer(k).segs,V=view2d(w,hh);vx=V.vx;vy=V.vy;
+  CW=w;CH=hh;sc=V.sc;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,hh);
+  const g=[1,2,5,10,20,50].find(s=>s*sc>=22)||50;
+  const X=x=>w/2+(x-vx)*sc,Y=y=>hh/2-(y-vy)*sc;
+  ctx.setLineDash([]);ctx.globalAlpha=1;ctx.lineWidth=1;ctx.strokeStyle=C.line;ctx.beginPath();
+  for(let a=Math.ceil((vx-w/2/sc)/g)*g;a<=vx+w/2/sc;a+=g){ctx.moveTo(X(a),0);ctx.lineTo(X(a),hh);}
+  for(let a=Math.ceil((vy-hh/2/sc)/g)*g;a<=vy+hh/2/sc;a+=g){ctx.moveTo(0,Y(a));ctx.lineTo(w,Y(a));}
+  ctx.stroke();
+  ctx.fillStyle=C.muted;ctx.font="11px "+C.mono;ctx.textAlign="left";ctx.fillText("格線 "+g+" mm",8,hh-8);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  if(cut&&story.noCut){
+    $("tag2d").textContent="";
+    ctx.fillStyle=C.muted;ctx.textAlign="center";ctx.font="13px "+getComputedStyle(document.body).fontFamily;
+    ctx.fillText("還沒切",w/2,hh/2-4);ctx.font="11px "+C.mono;ctx.fillStyle=C.faint;ctx.fillText("not sliced yet",w/2,hh/2+14);return;}
+  if(cut){
+    $("tag2d").textContent="";
+    ctx.strokeStyle=C.cut;ctx.lineWidth=2;ctx.beginPath();
+    for(const s of segs){ctx.moveTo(X(s.e[0].P[0]),Y(s.e[0].P[1]));ctx.lineTo(X(s.e[1].P[0]),Y(s.e[1].P[1]));}ctx.stroke();
+    if(segs.length<400&&sc>4){ctx.fillStyle=C.cut;for(const s of segs)for(const q of s.e){ctx.beginPath();ctx.arc(X(q.P[0]),Y(q.P[1]),2.2,0,7);ctx.fill();}}
+    const s=segs[sel];if(!s||!$("cutSide").open)return;
+    const a=s.e[0].P,b=s.e[1].P;let dx=X(b[0])-X(a[0]),dy=Y(b[1])-Y(a[1]);const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+    ctx.strokeStyle=C.plane;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X(a[0]),Y(a[1]));ctx.lineTo(X(b[0]),Y(b[1]));ctx.stroke();
+    ctx.font="500 13px "+C.mono;ctx.textAlign="center";ctx.fillStyle=C.plane;
+    [[a,-1,"P"],[b,1,"Q"]].forEach(([p,sg,n])=>{ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),4,0,7);ctx.fill();ctx.fillText(n,X(p[0])+sg*dx*14,Y(p[1])+sg*dy*14+4);});
+    return;
+  }
+  /* 排路徑：線的粗細就是 0.4 mm 線寬在畫面上的大小 */
+  const lg=[["outer",C.ink,"外牆"],["inner",C.faint,"內牆"],["skin",C.skin,"頂底實心"],["infill",C.cut,"填充"],["support",C.sup,"支撐"]].map(([,c,n])=>'<i style="color:'+c+'"></i>'+n).join("")+'<i style="color:'+C.plane+';border-top-style:dashed"></i>空跑';
+  $("tag2d").innerHTML='<span class="legend">'+lg+'</span>';
+  $("legend2").innerHTML='<span class="legend">俯視圖的線：'+lg+'，淡色是還沒走的。3D 裡紅色的面是懸空、需要支撐的地方。<span class="e" lang="en">Top view: outer wall, inner wall, top/bottom solid, infill, support, travel; faded lines are not printed yet. Red faces in 3D are overhangs that need support.</span></span>';
+  const p=curPlan;if(!p)return;
+  ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();
+  for(const o of p.outline){o.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.closePath();}ctx.stroke();
+  const lw=Math.max(1,Math.min(7,W_LINE*sc*.85)),col={outer:C.ink,inner:C.faint,skin:C.skin,infill:C.cut,support:C.sup,travel:C.plane},T=p.time*prog;
+  const pass=(type,done)=>{ctx.beginPath();let any=false;
+    p.moves.forEach((m,i)=>{if(m.t!==type)return;const isDone=prog>=1||i<lastIdx||(i===lastIdx&&m.t1<=T);
+      if(i===lastIdx&&!isDone&&lastNp){if(done){ctx.moveTo(X(m.a[0]),Y(m.a[1]));ctx.lineTo(X(lastNp[0]),Y(lastNp[1]));any=true;}else{ctx.moveTo(X(lastNp[0]),Y(lastNp[1]));ctx.lineTo(X(m.b[0]),Y(m.b[1]));any=true;}return;}
+      if(isDone!==done)return;ctx.moveTo(X(m.a[0]),Y(m.a[1]));ctx.lineTo(X(m.b[0]),Y(m.b[1]));any=true;});
+    if(!any)return;ctx.strokeStyle=col[type];ctx.globalAlpha=done?(type==="travel"?.8:.95):.16;
+    if(type==="travel"){ctx.lineWidth=1;ctx.setLineDash([4,4]);}else{ctx.lineWidth=lw;ctx.setLineDash([]);}ctx.stroke();};
+  for(const done of[false,true])for(const t of["travel","support","infill","skin","inner","outer"])pass(t,done);
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  const cm=p.moves[lastIdx];
+  if(cm&&lastNp&&prog<1){
+    if(cm.t!=="travel"){ctx.strokeStyle=C.plane;ctx.lineWidth=lw+3;ctx.beginPath();ctx.moveTo(X(cm.a[0]),Y(cm.a[1]));ctx.lineTo(X(lastNp[0]),Y(lastNp[1]));ctx.stroke();}
+    ctx.fillStyle=C.plane;ctx.beginPath();ctx.arc(X(lastNp[0]),Y(lastNp[1]),6,0,7);ctx.fill();ctx.strokeStyle=C.paper;ctx.lineWidth=2;ctx.stroke();}
+}
+tc.addEventListener("click",e=>{
+  const r=tc.getBoundingClientRect(),x=(e.clientX-r.left-CW/2)/sc+vx,y=-(e.clientY-r.top-CH/2)/sc+vy;
+  const dseg=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L));return Math.hypot(a[0]+u*dx-x,a[1]+u*dy-y);};
+  if(mode==="cut"){if(story.noCut)return;const segs=layer(k).segs;let best=-1,bd=1e9;
+    segs.forEach((s,i)=>{const d=dseg(s.e[0].P,s.e[1].P);if(d<bd){bd=d;best=i;}});
+    if(best>=0){sel=best;update();}return;}
+  const p=curPlan;if(!p)return;let best=null,bd=1e9;
+  for(const m of p.moves){if(m.t==="travel")continue;const d=dseg(m.a,m.b);if(d<bd){bd=d;best=m;}}
+  if(best){stopAnim();prog=Math.min(.9999,(best.t0+best.t1)/2/p.time);$("prog").value=Math.round(prog*1000);showProg();}
+});
+
+/* ---------- 放大單格 ---------- */
+document.querySelectorAll("[data-zoom]").forEach(b=>b.addEventListener("click",()=>{
+  const st=$("stage"),w=b.dataset.zoom;if(st.dataset.solo===w)delete st.dataset.solo;else st.dataset.solo=w;
+  document.querySelectorAll("[data-zoom]").forEach(o=>{o.textContent=st.dataset.solo?"⤡":"⤢";o.setAttribute("aria-label",st.dataset.solo?"回到並排":(o.dataset.zoom==="gl"?"放大 3D 視圖":"放大俯視圖"));});
+  requestAnimationFrame(resize);}));
+
+/* ---------- 動畫：一層層往上印（快轉時跳層）---------- */
+let fast=false,loopLayer=false;
+const setPlayBtn=on=>{$("play").textContent=on?"■":"▶";$("play").setAttribute("aria-label",on?"停止":"由下往上切");};
+const setRunBtn=on=>{$("run").textContent=on?"■":"▶";$("run").setAttribute("aria-label",on?"停止":"開始列印");};
+function stopAnim(){cancelAnimationFrame(raf);raf=0;setRunBtn(false);}
+function stopAll(){clearInterval(timer);timer=null;setPlayBtn(false);stopAnim();}
+function startRun(opt){
+  opt=opt||{};stopAnim();const ff=opt.fast!=null?opt.fast:fast,loop=!!opt.loop;
+  if(prog>=1){if(k>=N-1&&!loop){k=0;$("layer").value=0;update();}prog=0;}
+  setRunBtn(true);let p0=prog,t0=performance.now();
+  const durOf=()=>ff?90:Math.max(1500,Math.min(5000,(curPlan?curPlan.moves.length:0)*10));
+  let dur=durOf();
+  const tick=now=>{
+    prog=Math.min(1,p0+(now-t0)/dur);
+    if(prog>=1&&loop){prog=0;p0=0;t0=now;showProg();}
+    else if(prog>=1&&k<N-1){k=Math.min(N-1,k+(ff?Math.max(1,Math.ceil(N/150)):1));$("layer").value=k;prog=0;p0=0;t0=now;update();dur=durOf();}
+    else showProg();
+    $("prog").value=Math.round(prog*1000);
+    if(prog<1||k<N-1||loop)raf=requestAnimationFrame(tick);else{raf=0;setRunBtn(false);}
+  };
+  raf=requestAnimationFrame(tick);
+}
+
+/* ---------- 標題、圖例、面板跟著模式換 ---------- */
+const press=(box,b)=>box.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));
+const ASK={cut:'先猜再拖：切在馬腿的高度，右邊這一層會有幾個分開的圈？切到馬肚子呢？<span class="e" lang="en">Guess, then drag: at the height of the legs, how many separate loops will this layer have? What about at the belly?</span>',
+  path:'先猜再試：一般支撐和樹狀支撐，哪一種比較省料？把層高拉到 2 mm，馬身變成什麼樣子？頂底實心改成 0，馬背會露出什麼？<span class="e" lang="en">Guess, then try: which uses less plastic, normal or tree supports? Set the layer height to 2 mm — what happens to the body? Set top/bottom layers to 0 — what shows on the horse’s back?</span>'};
+function modeUI(){
+  const cut=mode==="cut";
+  $("cutCtl").hidden=!cut;$("cutSide").hidden=!cut;$("pathCtl").hidden=cut;$("pathSide").hidden=cut;
+  $("progRow").hidden=cut;$("play").hidden=!cut;$("gcode").hidden=cut;
+  $("ask").innerHTML=ASK[mode];
+  $("t3d").textContent=cut?(story.noCut?"3D":"3D · 切過模型"):"3D · 列印中";
+  $("tag3d").innerHTML=cut?(story.noCut?"":'<span style="color:var(--plane)">■</span> 切平面 <span style="color:var(--cut)">■</span> 被切到的三角形'):'<span style="color:var(--over)">■</span> 懸空 <span style="color:var(--sup)">■</span> 支撐';
+  $("t2d").textContent=cut?"俯視 · 這一層的輪廓":"俯視 · 這一層的走線";
+  press($("chap"),$("chap").querySelector('[data-c="'+mode+'"]'));
+}
+function syncUI(){
+  $("layer").max=N-1;$("layer").value=k;$("lh").value=Math.round(h/.2);
+  $("walls").value=set.walls;$("skin").value=set.skin;$("dens").value=Math.round(set.density*100);
+  press($("pat"),$("pat").querySelector('[data-p="'+set.pattern+'"]'));press($("sup"),$("sup").querySelector('[data-s="'+set.support+'"]'));
+  $("prog").value=Math.round(prog*1000);setLabels();modeUI();
+}
+function setLabels(){$("wallsOut").textContent=set.walls+" 圈 · "+(set.walls*W_LINE).toFixed(1)+" mm";$("densOut").textContent=Math.round(set.density*100)+" %";
+  $("skinOut").textContent=set.skin+" 層 · "+(set.skin*h).toFixed(1)+" mm";}
+
+/* ---------- 說明卡帶動畫面 ---------- */
+const PAT={lines:"直線",grid:"網格",concentric:"同心"},SUPN={none:"不加支撐",normal:"一般支撐",tree:"樹狀支撐"};
+let supCmp=null;
+function readouts(){
+  if(!tris.length)return;
+  const L=layer(k);
+  $("rSweep").innerHTML="z = <b>"+zOf(k).toFixed(1)+"</b> mm · 第 "+(k+1)+" / "+N+" 層 · <b>"+L.loops.length+"</b> 個輪廓";
+  $("rInfill").innerHTML="填充 <b>"+Math.round(set.density*100)+"%</b> · "+PAT[set.pattern]+" · 這層擠料 "+(curPlan?fmtLen(curPlan.ext):"—");
+  $("rSkin").innerHTML="頂底實心 <b>"+set.skin+"</b> 層"+(set.skin?" · 表面填滿":" · 表面露出格子");
+  $("rSup").innerHTML="<b>"+SUPN[set.support]+"</b>"+(supCmp?" · 一般約 "+fg(supCmp.normal)+"、樹狀約 "+fg(supCmp.tree):"");
+}
+function setSupport(s){if(set.support===s)return;set.support=s;if(pathReady())buildSup();}
+/* 每張卡的畫面；t 是這張卡滑過了多少（0–1） */
+const STEPS={
+  open:{mode:"cut",z:.43,noCut:true,spin:true},
+  what:{mode:"cut",z:.43,noCut:true},
+  mesh:{mode:"cut",z:.43,noCut:true,wire:true},
+  cut:{mode:"cut",z:.43},
+  sweep:{mode:"cut",scrub:t=>{k=kOf(Math.min(.999,t*1.15)*Hm);}},
+  walls:{mode:"path",z:.67,set:{walls:2,density:0,skin:0,pattern:"lines"},sup:"none"},
+  infill:{mode:"path",z:.67,set:{walls:2,skin:0},sup:"none",scrub:t=>{
+    if(t<.6){set.pattern="lines";set.density=Math.round(t/.6*10)*.05;}else{set.density=.2;set.pattern=t<.8?"grid":"concentric";}}},
+  skin:{mode:"path",z:"skin",set:{walls:2,density:.2,pattern:"lines"},sup:"none",scrub:t=>{set.skin=t<.5?0:4;}},
+  support:{mode:"path",z:.6,set:{walls:2,density:.2,pattern:"lines",skin:4},scrub:t=>{setSupport(t<.3?"none":t<.65?"normal":"tree");}},
+  gcode:{mode:"path",z:.6,set:{walls:2,density:.2,pattern:"lines",skin:4},sup:"normal",anim:"layer"},
+  print:{mode:"path",set:{walls:2,density:.2,pattern:"lines",skin:4},sup:"tree",anim:"print"},
+  try:{free:true}
+};
+let cur=null,curT=-1,spinRaf=0;
+function spin(on){cancelAnimationFrame(spinRaf);spinRaf=0;if(!on){az=AZ0;return;}
+  const go=()=>{if(!drag)az+=.004;render();spinRaf=requestAnimationFrame(go);};spinRaf=requestAnimationFrame(go);}
+const LABEL={open:["WORK 030","切片 Slicer"],what:["01 / 10","什麼是切片"],mesh:["02 / 10","模型是三角形"],cut:["03 / 10","切一刀"],sweep:["04 / 10","一層一層"],
+  walls:["05 / 10","外牆"],infill:["06 / 10","填充"],skin:["07 / 10","頂底實心"],support:["08 / 10","懸空與支撐"],gcode:["09 / 10","G-code"],print:["10 / 10","印出來"],try:["TRY","自己玩"]};
+function enter(name){
+  const S=STEPS[name];cur=name;curT=-1;stopAll();
+  $("stepNow").innerHTML="<b>"+LABEL[name][0]+"</b>"+LABEL[name][1];
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",s.dataset.step===name));
+  $("stage").dataset.strip=S.free?"full":(S.anim?"gcode":"");
+  spin(!!S.spin);
+  if(S.free){story.noCut=false;story.wire=false;syncUI();update();if(mode==="path")estimate();requestAnimationFrame(resize);return;}
+  story.noCut=!!S.noCut;story.wire=!!S.wire;
+  if(S.set)Object.assign(set,S.set);
+  if(h!==0.2){h=0.2;rebuild();}
+  mode=S.mode;
+  const place=()=>{
+    if(S.sup)setSupport(S.sup);
+    if(S.z==="skin")k=kOf(baseTop-0.5);else if(S.z!=null)k=kOf(S.z*Hm);
+    if(S.anim==="print"){k=0;prog=0;}else prog=S.anim?0:1;
+    modeUI();update();
+    if(S.anim==="layer")startRun({fast:false,loop:true});
+    if(S.anim==="print")startRun({fast:true});
+    if(name==="support"&&!supCmp)setTimeout(()=>{const a=estNow("normal").sup,b=estNow("tree").sup;supCmp={normal:a,tree:b};readouts();},60);
+    if(name==="print")setTimeout(()=>{const e=estNow();$("rPrint").innerHTML="整件約 <b>"+fmtTime(e.time)+"</b> · 約 "+fg(e.grams)+"（樹狀支撐、填充 20%）";},60);
+    requestAnimationFrame(resize);
+  };
+  if(mode==="path")preparePath(place);else place();
+}
+function scrubTo(t){
+  const S=STEPS[cur];if(!S||!S.scrub||Math.abs(t-curT)<.004)return;curT=t;
+  if(S.mode==="path"&&!pathReady())return;
+  const kk=k,before=JSON.stringify(set);S.scrub(t);
+  if(kk!==k||before!==JSON.stringify(set)){update();}
+}
+function onScroll(){
+  const st=$("stage").getBoundingClientRect(),wide=innerWidth>=900;
+  document.documentElement.style.setProperty("--stageH",Math.round(st.height)+"px");
+  const anchor=wide?innerHeight*.45:st.bottom+(innerHeight-st.bottom)*.35;
+  let pick=null,t=0;
+  for(const s of document.querySelectorAll(".step")){const r=s.getBoundingClientRect();if(r.top<=anchor){pick=s;t=Math.max(0,Math.min(1,(anchor-r.top)/Math.max(1,r.height-(innerHeight-anchor)*.5)));}}
+  if(!pick)pick=document.querySelector(".step");
+  const name=pick.dataset.step;
+  if(name!==cur)enter(name);
+  scrubTo(t);
+}
+let scrollQ=false;
+addEventListener("scroll",()=>{if(scrollQ)return;scrollQ=true;requestAnimationFrame(()=>{scrollQ=false;if(tris.length)onScroll();});},{passive:true});
+addEventListener("resize",()=>{if(tris.length)onScroll();});
+$("jump").addEventListener("click",e=>{e.preventDefault();const t=$("try"),st=$("stage").getBoundingClientRect();
+  const y=t.getBoundingClientRect().top+scrollY-(innerWidth>=900?0:st.height+10);scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
+
+/* ---------- 自己玩的控制 ---------- */
+function setMode(m){stopAll();mode=m;story.noCut=false;story.wire=false;
+  prog=m==="cut"?1:.35;$("prog").value=Math.round(prog*1000);modeUI();
+  if(m==="cut")update();else preparePath(()=>{update();estimate();});requestAnimationFrame(resize);}
+$("chap").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.c)));
+$("layer").addEventListener("input",e=>{k=+e.target.value;stopAnim();update();});
+$("lh").addEventListener("input",e=>{const z=zOf(k);h=+e.target.value*.2;stopAll();rebuild(z);});
+$("optStack").addEventListener("change",update);$("optClip").addEventListener("change",update);
+$("optFit").addEventListener("change",()=>drawTop());$("optFit2").addEventListener("change",()=>drawTop());
+$("cutSide").addEventListener("toggle",()=>drawTop());
+const step=d=>{const n=layer(k).segs.length;if(n){sel=(sel+d+n)%n;update();}};
+$("prev").addEventListener("click",()=>step(-1));$("next").addEventListener("click",()=>step(1));
+$("play").addEventListener("click",()=>{if(timer){stopAll();return;}
+  k=0;$("layer").value=0;update();setPlayBtn(true);const inc=Math.max(1,Math.ceil(N/90));
+  timer=setInterval(()=>{if(k>=N-1){stopAll();return;}k=Math.min(N-1,k+inc);$("layer").value=k;update();},70);});
+const replan=()=>{setLabels();update();estimate();};
+$("walls").addEventListener("input",e=>{set.walls=+e.target.value;replan();});
+$("skin").addEventListener("input",e=>{set.skin=+e.target.value;replan();});
+$("dens").addEventListener("input",e=>{set.density=+e.target.value/100;replan();});
+$("pat").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{press($("pat"),b);set.pattern=b.dataset.p;replan();}));
+$("sup").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{press($("sup"),b);setSupport(b.dataset.s);replan();}));
+$("prog").addEventListener("input",e=>{stopAnim();prog=+e.target.value/1000;showProg();});
+$("ff").addEventListener("click",()=>{fast=!fast;$("ff").setAttribute("aria-pressed",fast);});
+$("run").addEventListener("click",()=>{if(raf){stopAll();return;}startRun();});
+
+new MutationObserver(()=>{theme();update();}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{theme();update();});
+if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe(glc);ro.observe(tc);}else window.addEventListener("resize",resize);
+theme();
+loadHorse().then(()=>{rebuild();resize();onScroll();
+  /* 學生讀前幾張卡時，先在背景把排路徑要用的資料算好 */
+  setTimeout(()=>{if(!pathReady())preparePath(()=>{});},1200);
+}).catch(()=>{$("t3d").textContent="銅馬模型載入失敗，請重新整理頁面。";});
+})();
+</script>
+</body>
+</html>
