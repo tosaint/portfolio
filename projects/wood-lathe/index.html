@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f1ec">
+<title>木工車床 · Wood Lathe</title>
+<meta name="description" content="木工車床：工件轉、刀靠在刀架上。可以轉、可以看穿主軸箱的 3D 車床，看皮帶換速、刀架為什麼要靠近，一步一步車一根方料，再完整做一支木筆。A wood lathe in 3D: belt speeds, the tool rest, turning a spindle between centers, and making a pen.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Same paper, ink and line as the other works. Orange is kept for the motor pulley (the driving wheel) and the current selection. */
+:root{--paper:#f3f1ec;--ink:#2b2a27;--ink-2:#5f5b54;--ink-3:#8b877e;--rule:#d9d5cc;--mat:#faf9f5;
+--bg:var(--paper);--panel:var(--mat);--mute:var(--ink-2);--line:var(--rule);
+--frame:#6d8494;--arm:#7a7f52;--rod:#7b6350;--accent:#d9622b;--stop:#b5382b;
+--serif:"Noto Serif TC","Songti TC",Georgia,serif;--sans:"Noto Sans TC","PingFang TC",system-ui,sans-serif;--body:var(--sans);--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#141412;--ink:#e8e5de;--ink-2:#b3aea4;--ink-3:#8e8a82;--rule:#2c2b28;--mat:#1a1a17;--frame:#8ea6b6;--arm:#a3a873;--rod:#b0937c;--accent:#f07a42;--stop:#ff8f80;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#141412;--ink:#e8e5de;--ink-2:#b3aea4;--ink-3:#8e8a82;--rule:#2c2b28;--mat:#1a1a17;--frame:#8ea6b6;--arm:#a3a873;--rod:#b0937c;--accent:#f07a42;--stop:#ff8f80;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.7 var(--sans);overflow-x:clip}
+a{color:inherit}button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink-2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.top{border-bottom:1px solid var(--rule);background:var(--paper)}
+.top .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-block:14px}
+.top a,.top span{font:400 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--ink-2)}
+.eyebrow{margin:0 0 8px;font:400 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.idx{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="../../">← tosaint</a><span>Work 031 · 2026</span></div></header>
+
+<style>
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:end;padding-block:clamp(20px,3vw,36px) 18px}
+h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12em}
+.en{margin:2px 0 0;font:300 clamp(16px,1.7vw,20px)/1.3 var(--serif);color:var(--ink-2)}
+.lede{margin:0;font-size:15px;color:var(--ink-2)}
+@media(max-width:860px){.head{grid-template-columns:1fr;gap:8px;padding-block:16px 12px}.lede{font-size:14px}}
+</style>
+<main>
+<section class="wrap head">
+  <div><p class="eyebrow">Work 031 · Wood lathe · 2026</p><h1>木工車床</h1><p class="en">Wood Lathe</p></div>
+  <p class="lede">車床和鑽床剛好相反：鑽床是刀在轉，車床是工件在轉，刀拿在手上、靠在刀架上。這一頁把車床做成可以轉、可以看穿主軸箱的 3D：先看皮帶怎麼換速、刀架為什麼要靠近工件，再一步一步把一根方料車圓，最後從選料到組裝，完整做一支木筆。</p>
+</section>
+<div class="wrap"><style>
+.chap{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.chap button{background:none;border:0;padding:9px 4px;cursor:pointer;font-size:14.5px;font-weight:500}
+.chap button+button{border-left:1px solid var(--ink)}
+.chap button span{font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-right:5px}
+@media(max-width:560px){.chap button{font-size:13.5px;padding:6px 2px;line-height:1.3}.chap button span{display:block;margin:0}}
+.chap button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chap button[aria-pressed="true"] span{color:inherit;opacity:.7}
+</style>
+<div class="chap" id="chap">
+  <button type="button" data-c="know" aria-pressed="true"><span>01</span>認識</button>
+  <button type="button" data-c="mech" aria-pressed="false"><span>02</span>機構</button>
+  <button type="button" data-c="safe" aria-pressed="false"><span>03</span>開機前</button>
+  <button type="button" data-c="turn" aria-pressed="false"><span>04</span>車削</button>
+  <button type="button" data-c="pen" aria-pressed="false"><span>05</span>車木筆</button>
+</div>
+</div>
+<div class="wrap lab">
+<div class="stagecol">
+<style>
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:4px;height:54vh;min-height:300px;max-height:560px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.kind{position:absolute;left:10px;top:8px;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--mute);pointer-events:none;max-width:62%}
+.kind b{display:block;font-size:20px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+#mini{position:absolute;right:8px;top:8px;width:34%;max-width:170px;background:var(--bg);border:1px solid var(--line);border-radius:4px;opacity:.94;pointer-events:none}
+.hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11.5px;color:var(--mute);pointer-events:none}
+.fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:var(--accent)}
+.toast{position:absolute;left:10px;right:10px;bottom:26px;margin:auto;max-width:460px;background:var(--bg);color:var(--stop);border:1.5px solid var(--stop);border-radius:4px;padding:8px 12px;font-size:14px;font-weight:500;line-height:1.5}
+</style>
+<section class="stage" id="stage" aria-label="3D 木工車床">
+  <canvas id="cv"></canvas>
+  <div class="kind"><b id="k-rpm">850 rpm</b><span id="k-gear">第 2 檔</span>・工件外緣 <span id="k-v">0</span> m/s<br>畫面是 1/20 慢動作</div>
+  <svg id="mini" viewBox="0 0 60 40" aria-label="兩座塔輪與皮帶的簡圖" hidden></svg>
+  <div class="toast" id="toast" role="alert" hidden></div>
+  <div class="hint">單指拖曳旋轉・雙指縮放・點零件看名稱</div>
+  <div class="fail" id="fail" hidden>3D 元件沒有載入成功。請確認網路後重新整理。</div>
+</section>
+
+<style>
+.ctl{display:flex;flex-direction:column;gap:12px}
+.rowc{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.rowc label{font-size:13.5px;white-space:nowrap}
+.rowc input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:28px}
+.play{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:8px 0;width:64px;cursor:pointer;font-size:14px}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.btns button{background:none;border:1px solid var(--line);border-radius:4px;padding:8px 2px;font-size:13px;cursor:pointer}
+.btns button[aria-pressed="true"]{border-color:var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:-8px;padding-left:74px}
+</style>
+<section class="ctl">
+  <div class="rowc"><button type="button" class="play" id="play">啟動</button>
+    <input type="range" id="shell" min="0" max="100" step="1" value="35" aria-label="主軸箱外殼透明度"></div>
+  <div class="ends"><span>主軸箱外殼：實體</span><span>只看機構</span></div>
+  <div class="btns">
+    <button type="button" id="v-all">全景</button>
+    <button type="button" id="v-pul">塔輪特寫</button>
+    <button type="button" id="v-work">工件特寫</button>
+    <button type="button" id="b-lid" aria-pressed="false">打開上蓋</button>
+  </div>
+</section>
+
+</div>
+<div class="side">
+<style>
+.info{border-left:3px solid var(--accent);padding:2px 0 2px 10px;min-height:46px}
+.info b{font-weight:700}
+.info span{color:var(--mute);font-size:13.5px;display:block}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.read div{border-top:2px solid var(--ink);padding-top:5px}
+.read dt{font-size:12px;color:var(--mute)}
+.read dd{margin:0;font-family:var(--mono);font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}
+.read dd small{font-size:11.5px;color:var(--mute);margin-left:3px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.note{font-size:12.5px;color:var(--mute);margin:0}
+.mech{border-top:2px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:12px}
+.mech h2,.know h2,.steps h2,.safe h2{font:500 18px/1.4 var(--serif);letter-spacing:.04em;margin:0;text-wrap:balance}
+.mech h3,.know h3,.safe h3{font-size:14px;margin:0;color:var(--mute);font-weight:500}
+.mech p,.know p,.steps p{margin:0;max-width:36em}
+.gears{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.gears button{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 2px;cursor:pointer;line-height:1.3;font-size:15px;font-weight:500}
+.gears button span{display:block;font-family:var(--mono);font-size:10.5px;font-weight:400;color:var(--mute)}
+.gears button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.seq{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px;font-size:12.5px}
+.seq li{padding:1px 8px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
+.seq li.now{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pick{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.pick .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.pick select{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.pick output{font-weight:700}
+.pick button{background:none;border:1px solid var(--ink);border-radius:4px;padding:6px 12px;cursor:pointer;font-size:13.5px}
+.vs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;line-height:1.45}
+.vs div{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--panel)}
+.vs b{display:block;font-weight:500}
+.vs div.me{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+</style>
+<section class="mech c1" hidden>
+  <h2>工件轉，刀不轉</h2>
+  <div class="vs">
+    <div><b>線鋸機</b>鋸條上下跑，人推著木板走。</div>
+    <div><b>鑽床</b>鑽頭轉，工件夾著不動。</div>
+    <div class="me"><b>車床</b>工件轉，刀拿在手上，靠著刀架切。</div>
+  </div>
+  <p>工件夾在主軸和尾座的兩個頂尖之間，馬達經過皮帶帶著主軸轉。刀子沒有固定在機器上，所以車出什麼形狀，看的是人怎麼拿刀。</p>
+  <h3>換速：皮帶掛在塔輪的哪一層</h3>
+  <p>馬達永遠用同一個速度轉。主軸箱上蓋裡有兩座大小相反的塔輪，點一個檔位，看換檔的完整動作。</p>
+  <div class="gears" id="gears"></div>
+  <ol class="seq" id="seq"><li>停機</li><li>開蓋</li><li>放鬆張力把手</li><li>皮帶換層</li><li>拉緊鎖回</li><li>關蓋</li><li>啟動</li></ol>
+  <dl class="read">
+    <div><dt>馬達塔輪</dt><dd><span id="o-m"></span><small>mm</small></dd></div>
+    <div><dt>主軸塔輪</dt><dd><span id="o-s"></span><small>mm</small></dd></div>
+    <div><dt>速比</dt><dd id="o-r"></dd></div>
+  </dl>
+  <p class="note">主軸轉速 = 馬達轉速 × 馬達輪直徑 ÷ 主軸輪直徑。放鬆張力把手時，馬達會往上抬，皮帶變鬆，才換得了層。</p>
+  <div class="legend">
+    <span><i style="background:#e8642a"></i>馬達塔輪（主動）</span>
+    <span><i style="background:#8a8f5c"></i>主軸塔輪（從動）</span>
+    <span><i style="background:#6d8494"></i>刀架</span>
+  </div>
+  <div class="info" id="info"><b>點一下零件</b><span>看它的名稱，以及它在機器裡負責什麼。</span></div>
+  <div class="pick">
+    <h3>同樣的轉速，粗的工件跑得比較快</h3>
+    <p class="note">工件轉一圈，外緣走的距離是圓周長。直徑 2 cm 的筆桿和直徑 20 cm 的碗用同一檔，碗的外緣快了 10 倍。所以工件越粗、越不圓，轉速要越低。</p>
+    <div class="r"><label for="dia">工件直徑</label>
+      <select id="dia"><option value="2">2 cm（筆桿）</option><option value="5" selected>5 cm（椅腳、桌腳）</option><option value="10">10 cm</option><option value="20">20 cm（碗）</option></select>
+      <label for="cond">狀態</label>
+      <select id="cond"><option value="1">已經車圓</option><option value=".6">還是方料、不平衡</option></select></div>
+    <div class="r"><span>建議 <output id="rec"></output></span><button type="button" id="b-apply">換到這一檔</button></div>
+    <p class="note">建議值用常見的經驗法則估算：直徑（cm）× 轉速（rpm）不超過約 15,000，方料再打六折。不是標準答案，開機時從低速開始，工件會震就再降一檔。</p>
+  </div>
+  <div class="pick">
+    <h3>刀架是支點：為什麼要靠近工件</h3>
+    <p class="note">刀子靠在刀架上，工件往下轉，壓著刀尖往下。刀尖伸出刀架越長，這股力的力臂越長，手越壓不住，刀尖就會被扯下去，這叫「卡刀」。所以刀架要離工件約 0.5 cm，工件車細了就停機把刀架往前移。</p>
+    <div class="r"><button type="button" id="b-catch">看看刀架離太遠會怎樣</button></div>
+  </div>
+</section>
+<style>
+.steps{border-top:2px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.why{color:var(--mute);font-size:13.5px;border-left:3px solid var(--line);padding-left:10px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+.pair button,.demo{background:none;border:1px solid var(--line);border-radius:4px;padding:9px 10px;font-size:13.5px;cursor:pointer}
+.pair button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pair button:disabled{opacity:.35;cursor:default}
+.demo{border-color:var(--stop);color:var(--stop);text-align:left}
+.safe{border-top:2px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:12px}
+.safe p{margin:0;max-width:36em}
+.figrow{display:grid;grid-template-columns:128px 1fr;gap:12px;align-items:start}
+#fig{width:128px;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.rows{display:flex;flex-direction:column;gap:6px}
+.rows button{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px;cursor:pointer;line-height:1.45}
+.rows button b{font-weight:500;font-size:14.5px}
+.rows button small{grid-column:2;color:var(--mute);font-size:12.5px}
+.rows .mk{font-family:var(--mono);font-weight:500;color:var(--accent)}
+.rows button[aria-pressed="true"] .mk{color:#3f9b5a}
+.rows button[aria-pressed="true"]{border-color:var(--ink)}
+.know{border-top:2px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:12px}
+.quiz{display:flex;flex-direction:column;gap:8px}
+.quiz button{background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:10px;font-size:14.5px;cursor:pointer}
+#q-msg{font-size:14.5px;color:var(--ink);border-left-color:var(--accent)}
+</style>
+<section class="know ck">
+  <h2>先認識這台機器</h2>
+  <p>左邊是主軸箱，裡面有馬達帶動的主軸；右邊是可以沿著床身滑動的尾座。工件夾在兩者之間旋轉，中間的刀架讓刀子有地方靠。這台是桌上型的小車床，適合車筆、椅腳、小碗這類小件。</p>
+  <div class="quiz"><button type="button" id="q-start">找找看：在機器上點出零件</button><p class="why" id="q-msg">也可以直接點 3D 機器上的零件，看它叫什麼。</p></div>
+  <h3>部位名稱：點一項，看它在哪裡</h3>
+  <div class="rows" id="rows-know"></div>
+</section>
+<section class="steps c2" hidden>
+  <div class="idx" id="s-idx"></div>
+  <h2 id="s-title"></h2>
+  <p id="s-text"></p>
+  <p class="why" id="s-why"></p>
+  <button type="button" class="demo" id="s-demo" hidden></button>
+  <div class="pair"><button type="button" id="s-prev">上一步</button><button type="button" id="s-again">重播</button><button type="button" id="s-next" class="primary">下一步</button></div>
+</section>
+<style>
+.extra{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.extra h2{font:500 18px/1.4 var(--serif);letter-spacing:.04em;margin:0;text-wrap:balance}
+.extra h3{font-size:14px;margin:0;color:var(--mute);font-weight:500}
+.extra p{margin:0;max-width:36em}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.four button{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 2px;font-size:13.5px;cursor:pointer;line-height:1.3}
+.four button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.tk{border-left:3px solid var(--accent);padding-left:10px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.tk b{font-weight:700}
+.tk span{color:var(--mute);font-size:13.5px}
+@media(max-width:400px){.four button{font-size:12.5px}}
+</style>
+<section class="extra cb" hidden>
+  <h2>四支常用的車刀</h2>
+  <p>點一支，看它的刀頭長什麼樣子。</p>
+  <div class="four" id="tools">
+    <button type="button" data-k="rough" aria-pressed="true">粗車圓口刀</button>
+    <button type="button" data-k="gouge" aria-pressed="false">圓口刀</button>
+    <button type="button" data-k="skew" aria-pressed="false">斜口刀</button>
+    <button type="button" data-k="part" aria-pressed="false">切斷刀</button>
+  </div>
+  <div class="tk" id="tk"></div>
+</section>
+<section class="extra cd" hidden>
+  <h2>車完之後：善後與保養</h2>
+  <h3>每次用完：點一項，看它在哪裡</h3>
+  <div class="rows" id="rows-after"></div>
+  <h3>不用的時候：定期保養</h3>
+  <div class="rows" id="rows-care"></div>
+</section>
+<section class="safe c3" hidden>
+  <h2>開機前，先看自己，再看機器</h2>
+  <p>車床的傷害多半來自兩件事：東西被旋轉的工件捲進去，或工件、木屑從工件上飛出來。下面每一項都對應其中一種。</p>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>自己：點每一項，把它改對</h3><span class="idx" id="f-count"></span></div>
+  <div class="figrow"><svg id="fig" viewBox="30 0 140 200" role="img" aria-label="操作者的穿著示意"></svg><div class="rows" id="body"></div></div>
+  <h3>機器：點一項，看它在哪裡</h3>
+  <div class="rows" id="rows-safe"></div>
+</section>
+</div>
+</div>
+<div class="wrap notes">
+<p class="note">各部位名稱、刀架的高度與距離、轉速與工件直徑的關係、穿著與開機前檢查、車刀的用法、善後與保養，是一般木工車床的做法。車木筆的步驟以常見的 7 mm 細桿筆（slimline）套件整理；各家套件的銅管長度、零件順序和筆芯機構的壓入深度不完全一樣，以套件附的說明書為準。</p>
+<p class="note">示意模型：外形參考常見的桌上型（midi）木工車床，比例合理但不是特定型號的實際尺寸。五段轉速（500、850、1,400、2,200、3,300 rpm）是示意值，塔輪直徑由速比反推；實際以教室機器上的轉速表為準。</p>
+</div>
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start;margin-top:14px}
+.stagecol{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+.side{display:flex;flex-direction:column;gap:14px}
+.stage{height:min(60vh,580px);max-height:none}
+.notes{margin-top:26px;display:flex;flex-direction:column;gap:4px}
+.notes .note{max-width:60em}
+.foot{color:var(--ink-3);font:400 12px var(--mono);letter-spacing:.06em;padding:18px 0 28px;border-top:1px solid var(--rule);margin-top:24px}
+@media(max-width:860px){.lab{display:flex;flex-direction:column;align-items:stretch;gap:12px}.stagecol{display:contents}
+.stage{position:sticky;top:0;z-index:5;height:42vh;min-height:270px;margin-inline:-16px;border-radius:0;border-inline:0}}
+</style>
+<div class="wrap"><footer class="foot">tosaint.com · Work 031 · Built by hand. No template.</footer></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+if(typeof THREE==='undefined'||!THREE.OrbitControls){
+  document.getElementById('fail').hidden=false;
+} else (function(){
+  const T=THREE, $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('en-US');
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
+  /* ---------- 規格（單位 cm；x 沿床身向右，y 向上，z 向操作者） ---------- */
+  const GEAR_RPM=[500,850,1400,2200,3300], MOTOR_RPM=1720, SLOW=20;
+  const RM=[], RS=[]; GEAR_RPM.forEach(n=>{const k=n/MOTOR_RPM;RM.push(6.6*k/(1+k));RS.push(6.6/(1+k));});   // 兩輪半徑和固定，輪徑為估計值
+  const AY=25, MY=15, MZ=-11.5, SX0=-35.6, STEP_W=1.4;
+  const stepX=g=>SX0+(g-1)*STEP_W+STEP_W/2;
+  const lerpArr=(a,g)=>{const i=clamp(Math.floor(g-1),0,a.length-2),f=g-1-i;return a[i]+(a[i+1]-a[i])*f;};
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* 工件：方料 5 × 5 × 22 cm；筆料 1.9 × 1.9 × 5.4 cm 兩段 */
+  const BL={x0:-15.6,L:22,half:2.5}, PEN={L:5.4,half:.95,rb:.43,xa:-16.05,xb:-9.75};
+  const TIP_BLANK=6.2, TIP_PEN=-2.9, TOFF=4.5;                  // 活頂尖尖端要到的位置
+  const profBlank=t=>{const g=(c,w)=>Math.exp(-Math.pow((t-c)/w,2));return 2.05-.7*g(.3,.09)+.32*g(.62,.045)-.25*Math.pow(Math.abs(t-.5)*2,6);};
+  const profA=t=>PEN.rb+.13*Math.pow(Math.sin(Math.PI*t),.8);
+  const profB=t=>PEN.rb+.11*Math.sin(Math.PI*Math.pow(t,.8));
+
+  const BASE={lid:0,slide:0,beltM:2,beltS:2,run:0,setup:0,drop:0,tailX:TIP_BLANK+TOFF+2,quill:2,banX:-4.6,restZ:3.1,
+    toolOn:0,toolX:-4.6,toolBack:0,cutting:0,catch:0,rough:1,shape:1,finish:0,sand:0,sandX:-4.6,sandAlong:0,towel:0,
+    mounted:1,bow:0,bp:0,bCut:0,vise:0,drillOn:0,drill:0,hole:0,tubeOn:0,tube:0,tubeSpin:0,trimOn:0,trim:0,trimmed:0,asm:0,over:0};
+  const S=Object.assign({},BASE);
+  const A={spin:0,motor:0,trim:0,drill:0};
+  const st={ch:'know',shell:.35,sel:null,goal:null,quiz:null,fix:{},gear:2,tool:'rough',step:{turn:0,pen:0}};
+  let spinF=0, restTop=AY-1.2;
+
+  /* ---------- 場景 ---------- */
+  const cv=$('cv'), stage=$('stage');
+  const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const scene=new T.Scene(), cam=new T.PerspectiveCamera(32,1,1,900);
+  scene.add(new T.HemisphereLight(0xffffff,0x7a8084,.8));
+  const sun=new T.DirectionalLight(0xffffff,.8); sun.position.set(40,110,80); sun.target.position.set(10,15,0); scene.add(sun,sun.target);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap; sun.castShadow=true; sun.shadow.mapSize.set(2048,1024); sun.shadow.bias=-.001; sun.shadow.normalBias=.2;
+  Object.assign(sun.shadow.camera,{left:-75,right:75,top:45,bottom:-45,near:1,far:320}); sun.shadow.camera.updateProjectionMatrix();
+  const fill=new T.DirectionalLight(0xffffff,.32); fill.position.set(-60,40,-40); scene.add(fill);
+  const floor=new T.Mesh(new T.PlaneGeometry(500,500),new T.ShadowMaterial({opacity:.2})); floor.rotation.x=-Math.PI/2; floor.position.y=.04; floor.receiveShadow=true; scene.add(floor);
+  const grid=new T.GridHelper(200,40,0x8a9294,0x8a9294); grid.material.transparent=true; grid.material.opacity=.25; grid.position.x=20; scene.add(grid);
+  const ctl=new T.OrbitControls(cam,cv); ctl.enablePan=false; ctl.enableDamping=true; ctl.minDistance=10; ctl.maxDistance=300; ctl.maxPolarAngle=Math.PI*.58;
+  ctl.addEventListener('start',()=>{st.goal=null;});
+
+  const COL={cast:0x4d5a64,castD:0x3a454e,deep:0x1c1e20,black:0x2b2e31,steel:0xb9bec2,dark:0x55595c,accent:0xe8642a,arm:0x8a8f5c,frame:0x6d8494,
+    beech:0xe2c69c,pen:0xb4693c,brass:0xc9a24a,gold:0xd4b25e,red:0xc0392b,bench:0xa8865a};
+  const root=new T.Group(); scene.add(root);
+  const shellMats=[], edgeMats=[];
+  const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o||{}));
+  const STEEL={metalness:.6,roughness:.32}, BRASS={metalness:.7,roughness:.3};
+  const BX=(a,b,c)=>new T.BoxGeometry(a,b,c);
+  const XR=(r,l,s)=>{const g=new T.CylinderGeometry(r,r,l,s||28);g.rotateZ(Math.PI/2);return g;};
+  const ZR=(r,l,s)=>{const g=new T.CylinderGeometry(r,r,l,s||28);g.rotateX(Math.PI/2);return g;};
+  const YR=(r,l,s)=>new T.CylinderGeometry(r,r,l,s||28);
+  const CN=(r1,r2,l,s)=>new T.CylinderGeometry(r1,r2,l,s||28);
+  const XC=(r1,r2,l,s)=>{const g=CN(r1,r2,l,s);g.rotateZ(-Math.PI/2);return g;};   // r1 在 +x 端
+  const ZC=(r1,r2,l,s)=>{const g=CN(r1,r2,l,s);g.rotateX(Math.PI/2);return g;};    // r1 在 +z 端
+  const EX=(sh,d,bev)=>{const g=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:!!bev,bevelSize:bev||0,bevelThickness:bev||0,bevelSegments:3,curveSegments:14});g.translate(0,0,-d/2);return g;};
+  const FLAT=(sh,h,bev)=>{const g=EX(sh,h,bev);g.rotateX(-Math.PI/2);return g;};
+  function rr(x0,x1,y0,y1,r){const s=new T.Shape();s.moveTo(x0+r,y0);s.lineTo(x1-r,y0);s.quadraticCurveTo(x1,y0,x1,y0+r);s.lineTo(x1,y1-r);s.quadraticCurveTo(x1,y1,x1-r,y1);s.lineTo(x0+r,y1);s.quadraticCurveTo(x0,y1,x0,y1-r);s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0);return s;}
+  const RB=(w,h,d,r)=>EX(rr(-w/2,w/2,-h/2,h/2,r),d,Math.min(.3,r/3));          // 圓角盒：寬 x、高 y、深 z
+  const grp=(x,y,z,parent)=>{const g=new T.Group();g.position.set(x||0,y||0,z||0);(parent||root).add(g);return g;};
+  function add(geo,color,part,x,y,z,o,parent){
+    const m=new T.Mesh(geo,o&&o.isMaterial?o:mat(color,o)); m.position.set(x||0,y||0,z||0); m.userData.part=part; m.castShadow=m.receiveShadow=true; (parent||root).add(m); return m;
+  }
+  function shell(geo,color,part,x,y,z,o,edges,parent){
+    const m=add(geo,color,part,x,y,z,Object.assign({transparent:true},o||{}),parent); m.userData.shell=true; m.userData.op=(o&&o.opacity)||1; shellMats.push(m);
+    if(edges){const e=new T.LineSegments(new T.EdgesGeometry(geo,35),new T.LineBasicMaterial({color:0x8a9294,transparent:true,opacity:0})); m.add(e); edgeMats.push(e.material);}
+    return m;
+  }
+  const hitbox=(w,h,d,part,x,y,z,parent)=>{const m=new T.Mesh(BX(w,h,d),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));m.position.set(x,y,z);m.userData.part=part;(parent||root).add(m);return m;};
+  const C=COL.cast, CD=COL.castD, D=COL.deep;
+
+  /* 木紋貼圖：沿著長度方向的紋路 */
+  function grainTex(seed){
+    const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d');
+    let s=seed; const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+    g.fillStyle='#e9e3d6'; g.fillRect(0,0,512,128);
+    for(let i=0;i<46;i++){const y=rnd()*128,w=.6+rnd()*2.2,a=.08+rnd()*.22,ph=rnd()*6,amp=1+rnd()*3;
+      g.strokeStyle=`rgba(90,60,30,${a})`; g.lineWidth=w; g.beginPath();
+      for(let x=0;x<=512;x+=16){const yy=y+Math.sin(x/90+ph)*amp; x?g.lineTo(x,yy):g.moveTo(x,yy);} g.stroke();}
+    const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; return t;
+  }
+  const texBeech=grainTex(7), texPen=grainTex(31);
+  const matBlank=mat(COL.beech,{map:texBeech,roughness:.8}), matPen=mat(COL.pen,{map:texPen,roughness:.8});
+  /* 車削中的工件：截面是「方形」和「目前車到的圓」取小的那一個 */
+  function turnGeo(L,half,Rf,nx,na){
+    nx=nx||56; na=na||64; const pos=[],nor=[],uv=[],idx=[];
+    for(let i=0;i<=nx;i++){const t=i/nx,R=Rf(t),x=t*L;
+      for(let j=0;j<=na;j++){const a=j/na*2*Math.PI,c=Math.cos(a),s=Math.sin(a),sq=half/Math.max(Math.abs(c),Math.abs(s)),r=Math.min(sq,R);
+        pos.push(x,r*c,r*s);
+        if(sq<R-1e-4){Math.abs(c)>Math.abs(s)?nor.push(0,Math.sign(c),0):nor.push(0,0,Math.sign(s));} else nor.push(0,c,s);
+        uv.push(t*L/22,j/na);}}
+    for(let i=0;i<nx;i++)for(let j=0;j<na;j++){const a=i*(na+1)+j,b=a+na+1;idx.push(a,a+1,b,b,a+1,b+1);}
+    [0,nx].forEach((i,k)=>{const base=pos.length/3,R=Rf(i/nx),x=i/nx*L,n=k?1:-1;
+      pos.push(x,0,0);nor.push(n,0,0);uv.push(.5,.5);
+      for(let j=0;j<=na;j++){const a=j/na*2*Math.PI,c=Math.cos(a),s=Math.sin(a),r=Math.min(half/Math.max(Math.abs(c),Math.abs(s)),R);pos.push(x,r*c,r*s);nor.push(n,0,0);uv.push(.5+c*.1,.5+s*.1);}
+      for(let j=0;j<na;j++)k?idx.push(base,base+1+j,base+2+j):idx.push(base,base+2+j,base+1+j);});
+    const g=new T.BufferGeometry(); g.setIndex(idx);
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T.Float32BufferAttribute(nor,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    return g;
+  }
+  const corner=h=>h*Math.SQRT2;
+  const cutR=(half,prof,rough,shape)=>t=>mix(mix(corner(half)+.01,half*.97,rough),prof(t),shape);
+
+  /* ---------- 床身與腳座 ---------- */
+  [-4.2,4.2].forEach(z=>{add(BX(81,3,3.4),C,'bed',3.5,8.5,z,{roughness:.55});add(BX(81,.12,3.4),0xa9afb3,'bed',3.5,10.06,z,{metalness:.55,roughness:.35});});
+  for(let x=-30;x<=40;x+=10)add(BX(1.2,2.4,5.2),CD,'bed',x,8.2,0);
+  add(RB(16,7,22,1),C,'bed',-30,3.5,0); add(RB(11,7,22,1),C,'bed',39,3.5,0);
+  [[-36,-9],[-36,9],[-24,-9],[-24,9],[35,-9],[35,9],[43,-9],[43,9]].forEach(p=>add(YR(1,.25,16),D,'bed',p[0],.13,p[1]));
+
+  /* ---------- 主軸箱：中空外殼（可淡出），頂蓋可掀 ---------- */
+  const HX0=-38,HX1=-21,HY0=11,HY1=34,HZ0=-17,HZ1=8, hcx=(HX0+HX1)/2, hcy=(HY0+HY1)/2, hcz=(HZ0+HZ1)/2, TH=.6;
+  shell(RB(HX1-HX0,HY1-HY0,TH,.6),C,'head',hcx,hcy,HZ1-TH/2,{roughness:.5},true);
+  shell(RB(HX1-HX0,HY1-HY0,TH,.6),C,'head',hcx,hcy,HZ0+TH/2,{roughness:.5},true);
+  shell(BX(TH,HY1-HY0,HZ1-HZ0),C,'head',HX0+TH/2,hcy,hcz,{roughness:.5},true);
+  shell(BX(TH,HY1-HY0,HZ1-HZ0),C,'head',HX1-TH/2,hcy,hcz,{roughness:.5},true);
+  shell(BX(HX1-HX0,TH,HZ1-HZ0),C,'head',hcx,HY0+TH/2,hcz,{roughness:.5},true);
+  const lidG=grp(hcx,HY1,HZ0);
+  shell(BX(HX1-HX0+.4,.6,HZ1-HZ0+.4),C,'case',0,.3,(HZ1-HZ0)/2,{roughness:.45},true,lidG);
+  shell(BX(HX1-HX0-3,.3,HZ1-HZ0-3),CD,'case',0,.7,(HZ1-HZ0)/2,{roughness:.5},false,lidG);
+  shell(XR(.3,1.2,10),COL.steel,'case',-1.8,.3,HZ1-HZ0+.9,STEEL,false,lidG); shell(new T.SphereGeometry(.8,14,10),D,'case',-1.8,.3,HZ1-HZ0+1.6,null,false,lidG);
+  /* 轉速表、開關、張力把手（前面板） */
+  add(BX(7,4.6,.12),0x23272a,'chart',-32.2,27.6,HZ1+.06);
+  for(let i=0;i<5;i++){add(BX(i?4.4:5.6,.24,.14),0xd8d5c8,'chart',-32.4,29.2-i*.8,HZ1+.08);}
+  add(BX(.9,.6,.14),COL.accent,'chart',-35,29.2,HZ1+.08);
+  add(RB(4.4,5,1.6,.4),D,'switch',-25.8,19,HZ1+.8); hitbox(5,5.6,2.4,'switch',-25.8,19,HZ1+1);
+  const lamp=add(ZR(.8,.5,20),0x2fbf71,'switch',-25.8,20.2,HZ1+1.75,{emissive:0x2fbf71,emissiveIntensity:.6}); lamp.userData.keep=true;
+  add(BX(2.4,1.2,.5),0x8f2a22,'switch',-25.8,17.8,HZ1+1.75);
+  const leverG=grp(-35.5,14.6,HZ1);
+  add(ZR(.45,1.4,14),COL.steel,'lever',0,0,.7,STEEL,leverG);
+  const lv=grp(0,0,1.4,leverG); add(BX(.6,5.4,.6),CD,'lever',0,-2.4,0,null,lv); add(CN(.55,.7,2.4,14),D,'lever',0,-5.8,0,null,lv); hitbox(2,8,2.4,'lever',0,-3,0,lv);
+  /* 主軸：塔輪、軸承、手輪、主軸鼻（跟著工件一起轉） */
+  const spinG=grp(0,AY,0);
+  add(XR(.9,22,18),COL.steel,'spindle',-29,0,0,STEEL,spinG);
+  function stepPulleyX(radii,color,part){
+    const p=[new T.Vector2(.6,0)];
+    radii.forEach((r,i)=>{const y=i*STEP_W;p.push(new T.Vector2(r+.3,y),new T.Vector2(r+.3,y+.18),new T.Vector2(r-.12,y+.48),new T.Vector2(r-.12,y+.92),new T.Vector2(r+.3,y+1.22),new T.Vector2(r+.3,y+STEP_W));});
+    p.push(new T.Vector2(.6,radii.length*STEP_W));
+    const geo=new T.LatheGeometry(p,56); geo.rotateZ(-Math.PI/2);            // 軸線沿 +x，第 1 層在最左
+    const g=new T.Group(); add(geo,color,part,0,0,0,{metalness:.3,roughness:.45},g);
+    radii.forEach((r,i)=>add(BX(.5,.1,.5),0xf4f1e6,part,i*STEP_W+1.3,r+.32,0,null,g));
+    return g;}
+  const sP=stepPulleyX(RS,COL.arm,'spulley'); sP.position.x=SX0; spinG.add(sP);
+  [-37,-22.4].forEach(x=>{add(XR(1.8,1.2,24),D,'spindle',x,0,0,null,spinG);});
+  [-37,-22.4].forEach(x=>{add(BX(1.6,AY-HY0-2.8,3.4),CD,'head',x,(HY0+AY)/2-.8,0);});
+  add(XR(2.6,1,30),C,'head',-20.5,AY,0);
+  add(XR(1.5,2.2,24),COL.steel,'spindle',-19.2,0,0,STEEL,spinG);
+  for(let i=0;i<5;i++)add(XR(1.58,.12,24),0x8e9397,'spindle',-19.9+i*.35,0,0,STEEL,spinG);
+  add(XR(2.1,.8,6),COL.dark,'spindle',-20.6,0,0,STEEL,spinG);
+  /* 外側手輪 */
+  add(XR(.9,2.4,16),COL.steel,'wheel',-39.2,0,0,STEEL,spinG);
+  const wt=new T.TorusGeometry(4,.55,12,40); wt.rotateY(Math.PI/2); add(wt,D,'wheel',-40.2,0,0,null,spinG);
+  add(XR(3.6,.5,36),CD,'wheel',-40.2,0,0,null,spinG);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6,m=add(BX(.6,.3,.5),0x111213,'wheel',-40.2,4.4*Math.cos(a),4.4*Math.sin(a),null,spinG);m.rotation.x=a;}
+  hitbox(2.4,9.6,9.6,'wheel',-40.2,0,0,spinG);
+  /* 驅動頂尖（四爪） */
+  const spurG=grp(0,0,0,spinG);
+  add(XC(1.0,1.3,1.6,24),COL.steel,'spur',-17.3,0,0,STEEL,spurG);
+  for(let k=0;k<4;k++){const g=grp(0,0,0,spurG);g.rotation.x=k*Math.PI/2+Math.PI/4;const m=add(BX(.9,.22,.5),COL.dark,'spur',-16.15,.62,0,STEEL,g);m.rotation.z=.25;}
+  add(XC(0,.28,.9,12),COL.dark,'spur',-15.6,0,0,STEEL,spurG);
+  /* 筆心軸：莫氏錐柄、擋環、細長的軸、襯套、螺帽 */
+  const mandG=grp(0,0,0,spinG);
+  add(XC(.85,1.05,1.6,20),COL.steel,'mandrel',-17.7,0,0,STEEL,mandG);
+  add(XR(.8,.9,20),COL.dark,'mandrel',-16.95,0,0,STEEL,mandG);
+  const shaft=add(XR(.33,13.6,14),COL.steel,'mandrel',-9.7,0,0,STEEL,mandG);
+  const penG=grp(0,0,0,mandG);
+  const bushX=[-16.5,-10.65,-10.2,-4.35];
+  bushX.forEach(x=>add(XR(PEN.rb,.45,24),0x9aa0a4,'bush',x+.225,0,0,STEEL,penG));
+  add(XR(.62,.7,6),COL.dark,'mandrel',-3.55,0,0,STEEL,penG);
+  const penA=add(new T.BufferGeometry(),0,'work',PEN.xa,0,0,matPen,penG), penB=add(new T.BufferGeometry(),0,'work',PEN.xb,0,0,matPen,penG);
+  [PEN.xa,PEN.xb].forEach(x=>{[0,PEN.L].forEach(dx=>{const m=add(XR(.37,.04,16),COL.brass,'work',x+dx+(dx?.02:-.02),0,0,BRASS,penG);m.castShadow=false;});});
+  /* 方料 */
+  const blank=add(new T.BufferGeometry(),0,'work',BL.x0,0,0,matBlank,spinG);
+  const endMarks=new T.Group(); blank.add(endMarks);
+  [[0,-1],[BL.L,1]].forEach(([x,n])=>[Math.PI/4,-Math.PI/4].forEach(a=>{const m=add(BX(.03,7,.06),0x3a2a18,'work',x+n*.02,0,0,null,endMarks);m.rotation.x=a;m.castShadow=false;}));
+  let workKey='';
+
+  /* ---------- 馬達與塔輪、皮帶 ---------- */
+  const motorG=grp(0,MY,MZ);
+  add(XR(4.8,11,40),COL.black,'motor',-15.5,0,0,null,motorG);
+  for(let i=0;i<5;i++)add(XR(4.98,.22,40),0x3d4145,'motor',-19+i*1.8,0,0,null,motorG);
+  add(XC(4.6,4.9,1,40),0x25282a,'motor',-9.5,0,0,null,motorG);
+  add(RB(4.2,3.4,4.6,.4),D,'motor',-15,0,5.5,null,motorG);
+  add(XR(.5,15,12),COL.steel,'motor',-28,0,0,STEEL,motorG);
+  const mP=stepPulleyX(RM,COL.accent,'mpulley'); mP.position.x=SX0; motorG.add(mP);
+  const bc=document.createElement('canvas'); bc.width=32; bc.height=8; (c=>{c.fillStyle='#1b1c1e';c.fillRect(0,0,32,8);c.fillStyle='#6d7379';c.fillRect(0,0,8,8);})(bc.getContext('2d'));
+  const beltTex=new T.CanvasTexture(bc); beltTex.wrapS=beltTex.wrapT=T.RepeatWrapping;
+  const belt=add(new T.BufferGeometry(),0xffffff,'belt',0,0,0,{map:beltTex,roughness:.9,metalness:0}); let beltKey='';
+  function buildBelt(rs,xs,rm,xm,my){
+    const c1=[AY,0],c2=[my,MZ],dy=c2[0]-c1[0],dz=c2[1]-c1[1],Dd=Math.hypot(dy,dz),ph=Math.atan2(dz,dy),be=Math.acos(clamp((rs-rm)/Dd,-1,1));
+    const P=(c,r,a,x)=>new T.Vector3(x,c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)),pts=[],N=16;
+    for(let i=0;i<=N;i++)pts.push(P(c1,rs,ph+be+(2*Math.PI-2*be)*i/N,xs));
+    const a1=pts[pts.length-1],b1=P(c2,rm,ph-be,xm); for(let i=1;i<4;i++)pts.push(a1.clone().lerp(b1,i/4));
+    for(let i=0;i<=N;i++)pts.push(P(c2,rm,ph-be+2*be*i/N,xm));
+    const a2=pts[pts.length-1]; for(let i=1;i<4;i++)pts.push(a2.clone().lerp(pts[0],i/4));
+    const curve=new T.CatmullRomCurve3(pts,true,'catmullrom',.25);
+    belt.geometry.dispose(); belt.geometry=new T.TubeGeometry(curve,160,.36,6,true);
+    beltTex.repeat.set(Math.round(curve.getLength()/1.6),1); drawMini();
+  }
+
+  /* ---------- 尾座 ---------- */
+  const tailG=grp(BASE.tailX,0,0);
+  const tb=new T.Shape(); tb.moveTo(0,12.6); tb.lineTo(10,12.6); tb.lineTo(9.4,AY+1.6); tb.quadraticCurveTo(5,AY+4.4,.8,AY+1.6); tb.lineTo(0,12.6);
+  const tgeo=EX(tb,6.6,.3); add(tgeo,C,'tail',0,0,0,{roughness:.5},tailG);
+  add(RB(10,2.6,12,.5),C,'tail',5,11.3,0,null,tailG);
+  add(XR(2.7,11.6,32),C,'tail',5.4,AY,0,{roughness:.5},tailG);
+  add(XR(2.95,.6,32),CD,'tail',-.1,AY,0,null,tailG);
+  const quillM=add(XR(1.6,9,24),COL.steel,'quill',4.5,AY,0,STEEL,tailG);
+  for(let i=0;i<9;i++)add(BX(.05,.06,i%5?.35:.6),0x2a2d30,'quill',-4.3+i*.4,1.6,0,null,quillM);
+  const liveG=grp(0,AY,0,tailG), liveSpin=grp(0,0,0,liveG);
+  add(XR(1.15,2.2,24),COL.dark,'live',-1.1,0,0,STEEL,liveG);
+  add(XC(1.15,.9,.5,24),COL.steel,'live',-2.45,0,0,STEEL,liveSpin);
+  add(XC(.9,0,1.8,24),COL.steel,'live',-3.6,0,0,STEEL,liveSpin);
+  const qlk=grp(3.2,AY+2.6,0,tailG); add(YR(.35,1.6,10),COL.steel,'qlock',0,.6,0,STEEL,qlk); const qlv=grp(0,1.4,0,qlk); add(BX(.4,.4,3),D,'qlock',0,0,1.4,null,qlv); add(new T.SphereGeometry(.45,12,8),D,'qlock',0,0,2.9,null,qlv); hitbox(1.6,3,4,'qlock',0,1,1.2,qlk);
+  const twG=grp(12.6,AY,0,tailG);
+  add(XR(1,1.8,16),COL.steel,'twheel',-.3,0,0,STEEL,twG);
+  const tw2=new T.TorusGeometry(3.6,.45,12,36); tw2.rotateY(Math.PI/2); add(tw2,D,'twheel',.6,0,0,null,twG);
+  for(let k=0;k<3;k++){const g=grp(.6,0,0,twG);g.rotation.x=k*2*Math.PI/3;add(YR(.3,3.4,8),COL.dark,'twheel',0,1.8,0,STEEL,g);}
+  const hk=grp(.6,0,0,twG); add(XR(.25,1.6,8),COL.steel,'twheel',.8,3.6,0,STEEL,hk); add(XC(.55,.45,2.4,12),D,'twheel',2.6,3.6,0,null,hk);
+  hitbox(2.6,8,8,'twheel',.8,0,0,twG);
+  const tlk=grp(5,9.4,6.2,tailG); add(ZR(.35,1.6,10),COL.steel,'tlock',0,0,-.2,STEEL,tlk); const tlv=grp(0,0,.6,tlk); add(BX(.5,.5,3.6),D,'tlock',0,-.9,1.4,null,tlv).rotation.x=.55; hitbox(2,3,4,'tlock',0,-.8,1.4,tlk);
+
+  /* ---------- 刀座與刀架 ---------- */
+  const banG=grp(BASE.banX,0,BASE.restZ);
+  add(RB(4.6,2.4,14,.4),C,'banjo',0,11.2,-5.4,null,banG);
+  add(BX(1.2,.06,10),0x1b1d1f,'banjo',0,12.43,-6.2,null,banG);
+  add(YR(1.7,5.6,28),C,'banjo',0,14.6,1.6,null,banG);
+  add(BX(6,1.2,6),CD,'banjo',0,6.3,-3.4,null,banG);
+  const blk=grp(2.4,10.6,1.6,banG); add(XR(.35,1.4,10),COL.steel,'block',.5,0,0,STEEL,blk); const blv=grp(1.2,0,0,blk); add(BX(.5,4,.5),D,'block',0,-1.6,.9,null,blv).rotation.x=-.5; hitbox(2.4,4.6,2.4,'block',.8,-1.6,.8,blk);
+  const rlk=grp(1.7,16.2,1.6,banG); add(XR(.3,1.6,10),COL.steel,'rlock',.7,0,0,STEEL,rlk); add(XC(.7,.9,1.2,14),D,'rlock',1.9,0,0,null,rlk); hitbox(3,2,2,'rlock',1.3,0,0,rlk);
+  const restG=grp(0,AY-1.2,0,banG);
+  const rp=new T.Shape(); rp.moveTo(0,0); rp.lineTo(.2,.02); rp.quadraticCurveTo(.5,.05,.6,-.1); rp.lineTo(1.2,-.6); rp.lineTo(1.3,-1.6); rp.lineTo(0,-1.6); rp.lineTo(0,0);
+  const rgeo=EX(rp,15,0); rgeo.rotateY(-Math.PI/2); add(rgeo,COL.frame,'rest',0,0,0,{metalness:.35,roughness:.4},restG);
+  add(BX(2.6,2.4,.9),COL.frame,'rest',0,-2.4,1.3,{metalness:.3,roughness:.45},restG);
+  add(YR(.85,12,16),COL.frame,'rest',0,-9.6,1.6,{metalness:.35,roughness:.4},restG);
+
+  /* ---------- 車刀 ---------- */
+  const toolG=grp(0,0,0); let toolKey='', toolBot=1;
+  function buildTool(kind){
+    while(toolG.children.length){const c=toolG.children[0];toolG.remove(c);if(c.geometry)c.geometry.dispose();}
+    const o=Object.assign({side:T.DoubleSide},STEEL), sc=0xa6acb1;
+    if(kind==='rough'){
+      const tr=new T.CylinderGeometry(1.1,1.1,11,24,1,true,-Math.PI/2,Math.PI); tr.rotateX(Math.PI/2); add(tr,sc,'tool',0,0,5.5,o,toolG);
+      const ti=new T.CylinderGeometry(.92,.92,11,24,1,true,-Math.PI/2,Math.PI); ti.rotateX(Math.PI/2); add(ti,0x6f767c,'tool',0,0,5.5,o,toolG);
+      add(ZR(.5,3,12),sc,'tool',0,-.7,11.5,o,toolG); toolBot=1.1;
+    } else if(kind==='gouge'){
+      add(ZR(.55,9.8,20),sc,'tool',0,0,6.1,o,toolG); add(ZC(.55,.22,1.2,20),sc,'tool',0,0,.6,o,toolG);
+      add(BX(.38,.08,10.4),0x4c5257,'tool',0,.5,5.8,null,toolG); toolBot=.55;
+    } else if(kind==='skew'){
+      const sh=new T.Shape(); sh.moveTo(-1.1,0); sh.lineTo(1.1,-.8); sh.lineTo(1.1,-11); sh.lineTo(-1.1,-11); sh.lineTo(-1.1,0);
+      add(FLAT(sh,.45,0),sc,'tool',0,0,0,o,toolG); add(BX(1.6,.06,.6),0xe9ecee,'tool',0,.24,.5,null,toolG).rotation.y=-.35; toolBot=.23;
+    } else {
+      const sh=new T.Shape(); sh.moveTo(0,0); sh.lineTo(-.9,.7); sh.lineTo(-11,.7); sh.lineTo(-11,-.7); sh.lineTo(-.9,-.7); sh.lineTo(0,0);
+      const g=EX(sh,.35,0); g.rotateY(Math.PI/2); add(g,sc,'tool',0,0,0,o,toolG); toolBot=.7;
+    }
+    add(ZR(1.25,1,24),0xb8933c,'tool',0,0,11.8,BRASS,toolG);
+    add(ZC(1.15,1.35,22,24),0x9a6a3e,'tool',0,0,23.3,{roughness:.7},toolG);
+    add(new T.SphereGeometry(1.15,16,10),0x9a6a3e,'tool',0,0,34.3,{roughness:.7},toolG);
+    hitbox(2.6,2.6,36,'tool',0,0,17,toolG);
+    toolKey=kind; applySel();
+  }
+  /* 木屑 */
+  const chips=[], chipMat=mat(0xe6cf9f,{roughness:1,side:T.DoubleSide});
+  for(let i=0;i<70;i++){const m=new T.Mesh(new T.PlaneGeometry(.5,.18),chipMat);m.visible=false;m.userData.v=new T.Vector3();m.userData.life=0;root.add(m);chips.push(m);}
+  let chipAcc=0;
+  /* 砂紙、紙巾 */
+  const paper=add(BX(4,.08,3),0xc9764a,'paper',0,0,0,{roughness:1}), towel=add(BX(3.4,.1,3),0xf6f3ea,'paper',0,0,0,{roughness:1});
+  towel.visible=paper.visible=false;
+
+  /* ---------- 工作台（車床右邊）：鋸料、鑽孔、黏管、修端面、組裝 ---------- */
+  const benchG=grp(74,0,8);
+  add(BX(30,1.2,17),COL.bench,'bench',0,.6,0,{roughness:.85},benchG);
+  const pieceA=add(turnGeo(PEN.L,PEN.half,()=>9,4,64),0,'work',-11,2.15,-4.5,matPen,benchG);
+  const pieceB=add(turnGeo(PEN.L,PEN.half,()=>9,4,64),0,'work',-5.6,2.15,-4.5,matPen,benchG);
+  [pieceA,pieceB].forEach((p,i)=>{const l=add(BX(5.3,.03,.09),0x2a1c0c,'work',PEN.L/2,PEN.half+.02,0,null,p);l.rotation.y=i?.16:.16;l.castShadow=false;
+    const ar=add(BX(.9,.03,.09),0x2a1c0c,'work',PEN.L-.6,PEN.half+.02,.3,null,p);ar.rotation.y=.8;ar.castShadow=false;});
+  /* 筆料夾具 */
+  const viseG=grp(5,1.2,0,benchG);
+  add(BX(7,.8,4.6),C,'vise',0,.4,0,null,viseG);
+  add(BX(1,3,3.8),CD,'vise',-1.45,2.3,0,null,viseG); const vJaw=add(BX(1,3,3.8),CD,'vise',1.45,2.3,0,null,viseG);
+  add(XR(.25,3.6,10),COL.steel,'vise',3.6,1.6,0,STEEL,viseG); add(ZR(.18,3,8),COL.steel,'vise',5.4,1.6,0,STEEL,viseG);
+  const vblank=add(turnGeo(PEN.L,PEN.half,()=>9,4,64),0,'work',0,.8,0,matPen,viseG); vblank.rotation.z=Math.PI/2; vblank.position.x=0;
+  const holeM=add(YR(.36,.02,20),0x140c06,'work',0,.8+PEN.L+.01,0,{roughness:1},viseG); holeM.castShadow=false;
+  const tubeTop=add(new T.RingGeometry(.3,.37,24),COL.brass,'tube',0,.8+PEN.L+.015,0,Object.assign({side:T.DoubleSide},BRASS),viseG); tubeTop.rotation.x=-Math.PI/2;
+  const wedge=add(BX(1.9,.26,1.9),0xa05e36,'work',0,.8+PEN.L+.08,0,{roughness:.85},viseG); wedge.rotation.z=.1;
+  const drillG=grp(0,0,0,viseG);
+  add(CN(.8,1.15,2.2,24),0xaab0b5,'drill',0,8.1,0,{metalness:.55,roughness:.35},drillG); add(YR(.7,2,16),COL.dark,'drill',0,10.2,0,STEEL,drillG);
+  const dbit=add(YR(.35,7,12),0x8d9499,'drill',0,3.5,0,{metalness:.65,roughness:.3,flatShading:true},drillG); add(CN(.35,.02,.4,12),0x8d9499,'drill',0,-.2,0,STEEL,drillG);
+  const tubeM=add(YR(.37,PEN.L-.1,20),COL.brass,'tube',0,0,0,BRASS,viseG);
+  const glue=add(YR(.7,2.6,16),0xf1efe6,'glue',10,2.5,-4,null,benchG); add(CN(.08,.5,1.2,12),COL.accent,'glue',0,1.9,0,null,glue);
+  const trimG=grp(0,0,0,viseG);
+  add(YR(.32,2.4,12),COL.steel,'trimmer',0,-1.2,0,STEEL,trimG); add(YR(1.05,.6,24),COL.dark,'trimmer',0,.3,0,STEEL,trimG);
+  for(let k=0;k<4;k++){const m=add(BX(.9,.6,.18),0xd7dbde,'trimmer',.55*Math.cos(k*Math.PI/2),.3,.55*Math.sin(k*Math.PI/2),STEEL,trimG);m.rotation.y=-k*Math.PI/2;}
+  add(YR(.4,4,12),COL.steel,'trimmer',0,2.6,0,STEEL,trimG);
+  /* 筆的零件（組裝） */
+  const asmG=grp(-9,3.6,4.5,benchG);
+  const fA=turnGeo(PEN.L,PEN.half,cutR(PEN.half,profA,1,1)), fB=turnGeo(PEN.L,PEN.half,cutR(PEN.half,profB,1,1));
+  const P={};
+  P.lower=add(fB,0,'pen',0,0,0,matPen,asmG);
+  P.upper=add(fA,0,'pen',0,0,0,matPen,asmG);
+  P.nib=grp(0,0,0,asmG); add(XC(PEN.rb,.42,1,24),COL.gold,'nib',-.5,0,0,BRASS,P.nib); add(XC(.42,.1,1.1,24),COL.gold,'nib',-1.55,0,0,BRASS,P.nib); add(XC(.1,.02,.25,8),0x2a2a2a,'nib',-2.2,0,0,null,P.nib);
+  P.trans=add(XR(.3,3.8,16),COL.brass,'trans',0,0,0,BRASS,asmG);
+  P.refill=add(XR(.12,11,8),0xd8dcdf,'refill',0,0,0,STEEL,asmG);
+  P.band=add(XR(.47,.35,24),COL.gold,'band',0,0,0,BRASS,asmG);
+  P.cap=grp(0,0,0,asmG); add(XR(PEN.rb,.5,24),COL.gold,'cap',.25,0,0,BRASS,P.cap); add(new T.SphereGeometry(PEN.rb,20,12,0,Math.PI*2,0,Math.PI/2),COL.gold,'cap',.5,0,0,BRASS,P.cap).rotation.z=-Math.PI/2;
+  add(BX(4.4,.16,.36),COL.gold,'cap',-1.9,.62,0,BRASS,P.cap); add(new T.SphereGeometry(.24,12,8),COL.gold,'cap',-4,.48,0,BRASS,P.cap);
+
+  /* ---------- 零件說明 ---------- */
+  const PARTS={
+    head:['主軸箱','裝著主軸、兩個軸承和塔輪。主軸的一端伸出來夾工件，另一端是手輪。'],
+    case:['主軸箱上蓋','蓋住皮帶和塔輪，免得手或衣服被夾進去。換檔時才打開，蓋好才能開機。'],
+    chart:['轉速表','每一檔的轉速。換檔前先看它，開機前確認在合適的檔位。'],
+    mpulley:['馬達塔輪','主動輪。裝在馬達軸上，五層由左往右越來越大。'],
+    spulley:['主軸塔輪','從動輪。五層的大小和馬達塔輪相反，帶著主軸和工件轉。'],
+    belt:['V 型皮帶','把馬達的旋轉傳給主軸。掛在哪一層，決定工件轉多快。'],
+    motor:['馬達','動力來源，轉速固定。裝在可以擺動的座上，放鬆張力把手時會往上抬，讓皮帶變鬆。'],
+    lever:['皮帶張力把手','往上扳，馬達抬起來、皮帶變鬆，才能換層；換好再壓回去鎖緊。'],
+    'switch':['電源開關','綠色開、紅色關。開機前人站到工件旋轉面的側邊，手離開工件。'],
+    spindle:['主軸','由兩個軸承撐著旋轉。前端有螺紋和莫氏錐孔，可以裝頂尖、夾頭或心軸。'],
+    wheel:['手輪','主軸另一端的輪子。停機時用手轉它，檢查工件會不會碰到刀架。'],
+    spur:['驅動頂尖','插在主軸的錐孔裡。四片爪咬進木頭，帶著工件一起轉；中間的尖點對準工件中心。'],
+    mandrel:['筆心軸','車筆專用的細長軸。筆桿套在上面，兩端用襯套夾住，尾端由活頂尖撐著。'],
+    bush:['襯套','金屬短管，外徑就是筆桿最後要車到的粗細，也撐住銅管兩端。'],
+    work:['工件','正在車的木料。方料四個角轉起來是看不見的，一定要先用手轉一圈檢查。'],
+    rest:['刀架','車刀靠在上面的支點。離工件約 0.5 cm，高度讓刀尖在中心線附近。'],
+    banjo:['刀座','托著刀架，可以沿床身左右滑，也可以前後移動，調好用把手鎖住。'],
+    block:['刀座固定把手','鬆開它才能移動刀座；調好一定要鎖緊，刀座在車削時才不會被推走。'],
+    rlock:['刀架固定鈕','鬆開它可以調刀架的高度和角度。'],
+    tail:['尾座','沿著床身滑動，從另一端頂住工件。位置對好後用底下的把手鎖在床身上。'],
+    quill:['套筒','尾座裡可以伸出、縮回的圓管，前端裝活頂尖。轉尾座手輪就會移動。'],
+    qlock:['套筒固定把手','頂緊工件後鎖住套筒，車削的震動才不會讓它慢慢退回去。'],
+    tlock:['尾座固定把手','把尾座鎖在床身上。沒鎖緊，頂尖一用力尾座就往後跑，工件會鬆脫。'],
+    live:['活頂尖','裡面有軸承，尖端頂進工件中心，跟著工件一起轉。'],
+    twheel:['尾座手輪','轉動它讓套筒伸出或縮回，把活頂尖頂進工件。頂到木頭不晃就好，不要過緊。'],
+    bed:['床身','兩條平行的鑄鐵軌道。主軸箱固定在左端，尾座和刀座都在上面滑動。'],
+    tool:['車刀','長長的木柄讓雙手拿穩：後手握柄尾控制角度，前手壓在刀架上方的刀身上。'],
+    bench:['工作台','鋸料、鑽孔、黏管和組裝在這裡做，不在車床上。'],
+    vise:['筆料夾具','把筆料直立夾緊，放在鑽床檯面上鑽孔。不用手扶。'],
+    drill:['鑽床的夾頭與鑽頭','7 mm 鑽頭，配合 7 mm 筆套件的銅管。完整的鑽床操作請看作品 028 鑽床。'],
+    tube:['銅管','黏在筆料的孔裡，是筆桿的骨架，筆尖、筆芯機構都是壓進銅管裡。'],
+    glue:['膠','快乾膠或 AB 膠。AB 膠的工作時間比較長，比較從容。'],
+    trimmer:['端面修整刀','中間的導桿插進銅管，周圍的刀刃把木頭端面修到和銅管垂直、齊平。'],
+    paper:['砂紙／紙巾','托在工件下方，輕輕貼著。不要摺起來纏在手指上。'],
+    pen:['筆桿','車好、上好光的兩段筆桿。依畫的記號對齊，木紋才會接起來。'],
+    nib:['筆尖','壓進下筆桿的一端。'],trans:['筆芯機構','旋轉筆身時把筆芯推出、收回。壓入深度最重要。'],
+    refill:['筆芯','從筆尖那端裝進筆芯機構裡。'],band:['中環','套在筆芯機構上，夾在上下筆桿中間。'],cap:['筆夾與筆蓋','一起壓進上筆桿的尾端。']
+  };
+  const HINT='<b>點一下零件</b><span>看它的名稱，以及它在機器裡負責什麼。</span>';
+
+  /* ---------- 外殼淡出、選取 ---------- */
+  function applyShell(){
+    const op=1-st.shell;
+    shellMats.forEach(m=>{m.material.opacity=op*m.userData.op;m.material.depthWrite=op>.9;m.visible=op>.03;m.castShadow=op>.5;});
+    edgeMats.forEach(e=>{e.opacity=Math.min(.55,st.shell*1.3);});
+  }
+  function applySel(){const on=new Set(),all=[];scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&!o.userData.keep){all.push(o.material);if(st.sel&&o.userData.part===st.sel)on.add(o.material);}});
+    all.forEach(m=>m.emissive.setHex(on.has(m)?0x7a2c08:0));}
+  const setShell=v=>{st.shell=v;$('shell').value=Math.round(v*100);applyShell();};
+
+  /* ---------- 補間、鏡頭、提示 ---------- */
+  let token=0;
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  function tw(o,props,dur,fn){const my=token;if(calm)dur*=.02;return new Promise((res,rej)=>{const from={};for(const k in props)from[k]=o[k];const t0=performance.now();
+    (function step(){if(my!==token)return rej('x');const t=Math.min(1,(performance.now()-t0)/(dur*1000+1)),e=(fn||ease)(t);for(const k in props)o[k]=from[k]+(props[k]-from[k])*e;t<1?requestAnimationFrame(step):res();})();});}
+  const wait=s=>tw({a:0},{a:1},s);
+  function play(fn){token++;return fn().catch(e=>{if(e!=='x')throw e;});}
+  const VIEW={all:[4,17,0,.2,.42,1,150],pulley:[-29.5,24,-4.5,-.25,1,.55,58],work:[-4.6,23,0,.12,.32,1,56],pen:[-10,24.5,0,.08,.3,1,30],tool:[-4.6,24,5,.7,.45,1,30],
+    rest:[-4.6,22,4,.35,.5,1,40],tail:[16,22,1,.55,.3,1,48],sw:[-26,19,8,.12,.15,1,28],lever:[-35.5,13,9,-.2,.2,1,30],wheel:[-40,25,0,-1,.3,.55,34],motor:[-15,15,-11.5,.25,.35,-1,52],
+    banjo:[-4.6,11,4,.3,.55,1,40],bed:[3,9,0,.15,.9,.6,96],chart:[-32,27.5,8,.05,.08,1,24],spur:[-17,25,0,.25,.3,1,24],bench:[70,3,6,.1,.7,1,32],vise:[79,7.5,8,.3,.3,1,30],asm:[71,4.4,12.5,.02,.75,1,26]};
+  function camTo(c,instant){
+    if(typeof c==='string')c=VIEW[c];
+    const t=new T.Vector3(c[0],c[1],c[2]), p=t.clone().add(new T.Vector3(c[3],c[4],c[5]).normalize().multiplyScalar(c[6]/Math.min(1,cam.aspect*1.1)));
+    if(instant){cam.position.copy(p);ctl.target.copy(t);st.goal=null;} else st.goal={p,t};
+  }
+  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  new ResizeObserver(resize).observe(stage);
+  let toastT=0; function toast(msg,ms){const el=$('toast');el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;},ms||5000);}
+  function snap(s){Object.assign(S,BASE,s);spinF=S.run;if(s.tool)st.tool=s.tool;syncUI();}
+  function syncUI(){$('play').textContent=S.run?'停止':'啟動';$('b-lid').textContent=S.lid>.5?'蓋上上蓋':'打開上蓋';$('b-lid').setAttribute('aria-pressed',S.lid>.5);}
+
+  /* 簡圖：兩座塔輪與皮帶 */
+  function drawMini(){
+    if($('mini').hasAttribute('hidden'))return;
+    const col=(cy,R,c)=>R.map((r,i)=>`<rect x="${8+i*9.4}" y="${(cy-r*1.7).toFixed(1)}" width="7.6" height="${(r*3.4).toFixed(1)}" rx=".8" fill="${c}"/>`).join('');
+    const x=g=>11.8+(g-1)*9.4;
+    $('mini').innerHTML=col(12,RS,'#8a8f5c')+col(30,RM,'#e8642a')+`<line x1="${x(S.beltS).toFixed(1)}" y1="12" x2="${x(S.beltM).toFixed(1)}" y2="30" stroke="#2b2a27" stroke-width="2" stroke-linecap="round"/>`+
+      `<text x="2" y="13.4" font-size="3.4" fill="#8b877e">主</text><text x="2" y="31.4" font-size="3.4" fill="#8b877e">馬</text>`;
+  }
+
+  /* ---------- 工件形狀 ---------- */
+  const rBlank=()=>cutR(BL.half,profBlank,S.rough,S.shape), rA=()=>cutR(PEN.half,profA,S.rough,S.shape), rB=()=>cutR(PEN.half,profB,S.rough,S.shape);
+  function radiusAt(x){
+    if(S.setup===0){const t=clamp((x-BL.x0)/BL.L,0,1);return Math.min(corner(BL.half),rBlank()(t));}
+    for(const [x0,f] of [[PEN.xa,rA()],[PEN.xb,rB()]]){const t=(x-x0)/PEN.L;if(t>=0&&t<=1)return Math.min(corner(PEN.half),f(t));}
+    return PEN.rb;
+  }
+  function maxRadius(){let m=0;const n=24;if(S.setup===0){for(let i=0;i<=n;i++)m=Math.max(m,Math.min(corner(BL.half),rBlank()(i/n)));}else{for(let i=0;i<=n;i++)m=Math.max(m,rA()(i/n),rB()(i/n));m=Math.min(m,corner(PEN.half));}return m;}
+  function rebuildWork(){
+    const key=S.setup+'|'+S.rough.toFixed(3)+'|'+S.shape.toFixed(3); if(key===workKey)return; workKey=key;
+    if(S.setup===0){blank.geometry.dispose();blank.geometry=turnGeo(BL.L,BL.half,rBlank());}
+    else{penA.geometry.dispose();penA.geometry=turnGeo(PEN.L,PEN.half,rA(),40,56);penB.geometry.dispose();penB.geometry=turnGeo(PEN.L,PEN.half,rB(),40,56);}
+  }
+  /* 組裝：每個零件的起點與終點（x, z） */
+  const ASM={nib:[1,[-3,0],[1.6,0]],trans:[2,[11.5,0],[5.6,0]],refill:[3,[13,0],[.6,0]],band:[3,[12.5,0],[7,0]],cap:[4,[16.5,3],[12.75,3]]};
+
+  /* ---------- 每一幀 ---------- */
+  function frame(dt){
+    spinF+=(S.run-spinF)*Math.min(1,dt*2.2); if(Math.abs(S.run-spinF)<.002)spinF=S.run;
+    const rpm=lerpArr(GEAR_RPM,(S.beltM+S.beltS)/2), wm=MOTOR_RPM/60*2*Math.PI/SLOW*spinF;
+    A.motor+=wm*dt; A.spin+=wm*rpm/MOTOR_RPM*dt;
+    if(S.drop>0)A.spin=0;
+    spinG.rotation.x=A.spin; mP.rotation.x=A.motor;
+    beltTex.offset.x-=wm*lerpArr(RM,S.beltM)/1.6*dt;
+    motorG.position.y=MY+S.slide*1.6; lv.rotation.x=-S.slide*1.3;
+    const key=S.beltM.toFixed(3)+'|'+S.beltS.toFixed(3)+'|'+S.slide.toFixed(3);
+    if(key!==beltKey){buildBelt(lerpArr(RS,S.beltS)+.1,stepX(S.beltS),lerpArr(RM,S.beltM)+.1,stepX(S.beltM),MY+S.slide*1.6);beltKey=key;}
+    lidG.rotation.x=-S.lid*1.85;
+    /* 工件 */
+    rebuildWork();
+    spurG.visible=blank.visible=S.setup===0; mandG.visible=S.setup===1;
+    blank.position.y=S.drop*7; endMarks.visible=S.rough<.05;
+    penG.visible=S.mounted>.01; penG.position.x=(1-S.mounted)*16; penG.position.y=S.bow*.32; shaft.rotation.z=S.bow*.025;
+    /* 尾座 */
+    tailG.position.x=S.tailX; quillM.position.x=4.5-S.quill; liveG.position.x=-S.quill; twG.rotation.x=S.quill*3;
+    const tip=S.tailX-S.quill-TOFF, endX=S.setup===0?(S.drop<.01?TIP_BLANK:99):(S.mounted>.99?TIP_PEN:99);
+    if(Math.abs(tip-endX)<.25)liveSpin.rotation.x=A.spin;
+    /* 刀座、刀架、車刀 */
+    banG.position.set(S.banX,0,S.restZ);
+    const bot=S.toolOn?toolBot:.55, want=AY-bot-.15; restTop+=(want-restTop)*Math.min(1,dt*4); restG.position.y=restTop;
+    toolG.visible=S.toolOn>.01;
+    if(toolG.visible){
+      if(toolKey!==st.tool)buildTool(st.tool);
+      const R=radiusAt(S.toolX), tz=R+S.toolBack+(1-S.toolOn)*8, d=Math.max(.3,S.restZ-tz), th=.12;
+      toolG.rotation.set(th-S.catch*.55,0,0);
+      toolG.position.set(S.toolX,restTop+bot*Math.cos(th)+d*Math.sin(th)-S.catch*1.4,tz-S.catch*.6);
+      if(S.catch>0){toolG.position.x+=Math.sin(performance.now()/22)*.15*S.catch;}
+    }
+    /* 木屑 */
+    const emit=S.cutting>0&&spinF>.3&&toolG.visible&&S.toolBack<.2;
+    if(emit){chipAcc+=dt*60;while(chipAcc>1){chipAcc--;const c=chips.find(c=>!c.visible);if(!c)break;c.visible=true;c.userData.life=.7+Math.random()*.4;
+      c.position.set(toolG.position.x+(Math.random()-.5)*.8,toolG.position.y+.3,toolG.position.z-.2);c.userData.v.set((Math.random()-.5)*14,8+Math.random()*14,10+Math.random()*16);c.rotation.set(Math.random()*6,Math.random()*6,0);}}
+    chips.forEach(c=>{if(!c.visible)return;const v=c.userData.v;v.y-=60*dt;c.position.addScaledVector(v,dt);c.rotation.x+=dt*9;c.userData.life-=dt;if(c.userData.life<=0||c.position.y<.3)c.visible=false;});
+    /* 砂紙、紙巾 */
+    const Rs=radiusAt(S.sandX);
+    paper.visible=S.sand>.01; paper.position.set(S.sandX,AY-Rs-.08-(1-S.sand)*3,0); paper.rotation.set(0,S.sandAlong*Math.PI/2,0); paper.scale.set(1,1,1);
+    towel.visible=S.towel>.01; towel.position.set(S.sandX,AY-Rs-.1-(1-S.towel)*3,0);
+    matPen.roughness=.8-.62*S.finish; matPen.metalness=.05*S.finish;
+    /* 工作台 */
+    const bp=S.bp;
+    pieceA.visible=pieceB.visible=bp===1||bp===2; pieceA.visible=bp===1; pieceB.position.x=-11+PEN.L+S.bCut*1.4;
+    viseG.visible=bp===2; vblank.position.y=.8; glue.visible=bp===2;
+    holeM.visible=S.hole>.02&&S.tube<.98; holeM.material.opacity=1;
+    drillG.visible=S.drillOn>.01; drillG.position.y=.8+PEN.L+.6+(1-S.drill)*1.2-S.drill*(PEN.L+.4)+(1-S.drillOn)*6; if(S.drillOn>.5&&S.drill>0)A.drill+=dt*40; drillG.rotation.y=A.drill;
+    tubeM.visible=S.tubeOn>.01; tubeM.position.y=.8+PEN.L/2+(1-S.tube)*7.2; tubeM.rotation.y=S.tubeSpin;
+    tubeTop.visible=S.tube>.98;
+    trimG.visible=S.trimOn>.01; trimG.position.y=.8+PEN.L+(1-S.trim)*3.4+(1-S.trimOn)*4; if(S.trim>.9&&S.trimOn>.9)A.trim+=dt*30; trimG.rotation.y=A.trim;
+    wedge.visible=S.trimmed<.98; wedge.scale.y=1-S.trimmed; wedge.position.y=.8+PEN.L+.13*(1-S.trimmed);
+    asmG.visible=bp===3;
+    if(bp===3){
+      const ph=i=>ease(clamp(S.asm-(i-1),0,1));
+      const place=(o,k,extra)=>{const a=ASM[k],p=ph(a[0]);o.position.set(mix(a[1][0],a[2][0],p)+(extra||0),0,mix(a[1][1],a[2][1],Math.min(1,p*2)));};
+      P.lower.position.set(1.6,0,0);
+      place(P.nib,'nib');
+      place(P.trans,'trans',-S.over*1.3); P.trans.position.x+=1.9;
+      place(P.refill,'refill'); P.refill.position.x+=5.5; P.refill.visible=S.asm>2&&S.asm<4.2;
+      place(P.band,'band'); P.band.position.x+=.175;
+      place(P.cap,'cap');
+      const p5=ph(5); P.upper.position.set(7.35,0,mix(3,0,p5)); P.cap.position.z=mix(3,0,p5); P.cap.position.x=12.75+mix(ASM.cap[1][0]-12.75,0,ph(4));
+    }
+    /* 讀數 */
+    const ov=(S.beltM===S.beltS&&Number.isInteger(S.beltM));
+    $('k-rpm').textContent=fmt(rpm*spinF)+' rpm'; $('k-gear').textContent=ov?'第 '+S.beltM+' 檔':'換檔中';
+    const showR=(S.setup===0&&S.drop<.01)||(S.setup===1&&S.mounted>.5)?maxRadius():0;
+    $('k-v').textContent=(Math.PI*showR*2/100*rpm*spinF/60).toFixed(1);
+    lamp.material.color.setHex(S.run?0x2fbf71:0x2a4a36); lamp.material.emissive.setHex(S.run?0x2fbf71:0);
+  }
+
+  /* ---------- 點選零件 ---------- */
+  const ray=new T.Raycaster(), ptr=new T.Vector2(); let down=null;
+  const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};
+  cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,performance.now()];});
+  cv.addEventListener('pointerup',e=>{
+    if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7||performance.now()-down[2]>600){down=null;return;} down=null;
+    const r=cv.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(ptr,cam);
+    const hit=ray.intersectObjects(root.children,true).find(h=>h.object.isMesh&&shown(h.object)&&h.object.userData.part&&!(h.object.userData.shell&&st.shell>.7));
+    st.sel=hit?hit.object.userData.part:null; applySel();
+    const d=st.sel&&PARTS[st.sel];
+    $('info').innerHTML=d?`<b>${d[0]}</b><span>${d[1]}</span>`:HINT;
+    if(st.ch==='know')knowTap(st.sel,d);
+  });
+
+  /* ---------- 控制列 ---------- */
+  $('play').addEventListener('click',()=>{
+    if(!S.run&&S.lid>.05){toast('上蓋還開著。皮帶和塔輪會夾手，蓋好才能啟動。');return;}
+    if(!S.run&&S.setup===0&&S.drop>.01){toast('工件還沒夾上去。');return;}
+    token++; S.slide=0; S.beltM=S.beltS=st.gear; S.run=S.run?0:1; S.catch=0; seqAt(-1); syncUI();
+  });
+  $('shell').addEventListener('input',e=>{st.shell=+e.target.value/100;applyShell();});
+  $('v-all').addEventListener('click',()=>camTo('all'));
+  $('v-pul').addEventListener('click',()=>{camTo('pulley'); if(st.shell<.5&&S.lid<.5)setShell(.75);});
+  $('v-work').addEventListener('click',()=>camTo(S.setup===1&&st.ch==='pen'&&S.bp?(S.bp===3?'asm':S.bp===2?'vise':'bench'):S.setup===1?'pen':'work'));
+  $('b-lid').addEventListener('click',()=>{
+    if(spinF>.05){toast('主軸還在轉。先停止，等它完全停下來再開蓋。');return;}
+    const to=S.lid>.5?0:1; play(async()=>{S.slide=0;S.beltM=S.beltS=st.gear;if(to)camTo('pulley');await tw(S,{lid:to},.9);syncUI();});
+  });
+
+  /* ---------- 02 機構：換檔、轉速建議、卡刀 ---------- */
+  const seqEl=[...$('seq').children], seqAt=i=>seqEl.forEach((li,k)=>{li.className=k===i?'now':'';});
+  GEAR_RPM.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=(i+1)+' 檔<span>'+fmt(n)+'</span>';b.setAttribute('aria-label','第 '+(i+1)+' 檔，每分鐘 '+n+' 轉');b.addEventListener('click',()=>changeGear(i+1));$('gears').appendChild(b);});
+  function showGear(){const g=st.gear;[...$('gears').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1===g));
+    $('o-m').textContent=Math.round(RM[g-1]*20);$('o-s').textContent=Math.round(RS[g-1]*20);$('o-r').textContent=(GEAR_RPM[g-1]/MOTOR_RPM).toFixed(2);}
+  function changeGear(g){
+    if(g===st.gear&&S.run&&S.lid===0&&S.beltM===g&&S.beltS===g)return;
+    const up=g>S.beltM; st.gear=g; showGear();
+    play(async()=>{
+      seqAt(0); S.run=0; S.catch=0; S.toolOn=0; syncUI(); if(st.shell>.5)setShell(.45); camTo('pulley'); await wait(spinF>.05?1.4:.2);
+      seqAt(1); await tw(S,{lid:1},.9); syncUI();
+      seqAt(2); await tw(S,{slide:1},.8);
+      seqAt(3); const d=Math.max(.6,Math.abs(S.beltM-g)*.45), a=up?'beltS':'beltM', b=up?'beltM':'beltS';
+      await tw(S,{[a]:g},d); await tw(S,{[b]:g},d); S.beltM=S.beltS=g; await wait(.3);
+      seqAt(4); await tw(S,{slide:0},.8);
+      seqAt(5); await tw(S,{lid:0},.9); syncUI();
+      seqAt(6); S.run=1; syncUI(); await wait(1.2); seqAt(-1);
+    });
+  }
+  function recommend(){const d=+$('dia').value,k=+$('cond').value,want=15000/d*k;let g=1;GEAR_RPM.forEach((n,i)=>{if(n<=want*1.08)g=i+1;});$('rec').textContent='第 '+g+' 檔（'+fmt(GEAR_RPM[g-1])+' rpm）';return g;}
+  $('dia').addEventListener('change',recommend); $('cond').addEventListener('change',recommend); $('b-apply').addEventListener('click',()=>changeGear(recommend()));
+  async function catchDemo(){
+    st.tool='rough'; S.toolOn=1; S.toolBack=2; S.cutting=0; S.toolX=-2;
+    await tw(S,{restZ:7.6},.8); S.run=1; syncUI(); camTo('tool'); await wait(1);
+    S.cutting=1; await tw(S,{toolBack:0},1); await wait(.4);
+    toast('刀架離工件太遠，刀尖伸出去太長，被往下轉的工件一壓就扯下去：這就是「卡刀」。刀會被搶走，工件上也會留下一道深溝。',7000);
+    S.cutting=0; await tw(S,{catch:1},.18,t=>t); S.run=0; syncUI(); await wait(1.6); await tw(S,{catch:0,toolBack:3},.8);
+  }
+  $('b-catch').addEventListener('click',()=>{st.gear=S.beltM;play(async()=>{const keep={restZ:S.restZ};await catchDemo();await tw(S,keep,.8);S.toolOn=0;});});
+
+  /* ---------- 04 車削、05 車木筆：逐步動画 ---------- */
+  const sweep=async(xs,dur)=>{for(const x of xs)await tw(S,{toolX:x},dur);};
+  const SCEN={
+   turn:{name:'車削',init:{setup:0,rough:0,shape:0,drop:1,tailX:30,quill:0,restZ:9,run:0,beltM:1,beltS:1,toolOn:0,toolX:-4.6,tool:'rough'},steps:[
+    {title:'找中心',text:'方料兩端各畫兩條對角線，交點就是中心。用錐子在交點壓一個小凹洞。',why:'中心找得準，工件轉起來才平衡，車圓時削掉的木料也最少。凹洞讓頂尖的尖點有地方定位。',view:'work',sel:'work',end:{},anim:async()=>{await wait(1.2);}},
+    {title:'夾在兩個頂尖之間',text:'方料一端對準驅動頂尖的尖點，用木槌敲一下，讓四片爪咬進木頭。推尾座過來鎖住，轉尾座手輪讓活頂尖頂進另一端的凹洞，再鎖住套筒。',why:'頂尖沒咬進木頭，工件一受力就會鬆脫、飛出來。手輪轉到工件不晃就好，轉太緊會把細長的工件頂彎，也傷活頂尖的軸承。',view:'tail',sel:'live',end:{drop:0,tailX:TIP_BLANK+TOFF+2,quill:2},
+     anim:async()=>{await tw(S,{drop:0},1.2);await tw(S,{tailX:TIP_BLANK+TOFF+2},1.4);await tw(S,{quill:2},1.2);}},
+    {title:'調刀架，用手轉一圈',text:'鬆開刀座，把刀架移到離方料最突出的角約 0.5 cm、和工件平行，高度在中心線附近，鎖緊。再用手轉手輪，讓工件轉一整圈。',why:'刀架是刀子的支點，離工件越近越穩。方料的四個角轉起來看不見，只有用手轉一圈，才知道它會不會打到刀架。',view:'rest',sel:'rest',end:{restZ:4.15},anim:async()=>{await tw(S,{restZ:4.15},1.4);camTo('work');await tw(A,{spin:A.spin+Math.PI*2},2.4);}},
+    {title:'用最低速啟動，人站側邊',text:'方料還沒圓、又有 5 cm 粗，用第 1 檔（500 rpm）。手離開工件，人站在工件旋轉面的側邊，再按開關。',why:'方料不平衡，轉速太高會震，甚至從頂尖上飛出來。工件飛出來會沿著旋轉的方向往前、往上射，站在側邊就不會正對著它。',view:'sw',sel:'switch',end:{run:1},anim:async()=>{await wait(.6);S.run=1;syncUI();await wait(1);camTo('work');await wait(.8);}},
+    {title:'粗車：讓斜面先貼住木頭',text:'圓口粗車刀平放在刀架上，刀柄放低，讓刀背的斜面先貼著木頭，再慢慢抬起刀柄，讓刃口開始吃進去。從中間往兩端推，一次削一點。',why:'斜面貼著木頭，刀才有東西靠，不會亂跳。四個角打在刀上會「叩叩」響，等聲音變得平順、刀上感覺不到跳動，工件就圓了。',view:'tool',sel:'tool',end:{rough:1,toolOn:1,toolBack:2,cutting:0},
+     anim:async()=>{st.tool='rough';S.toolOn=1;S.toolBack=2;S.toolX=-4;await wait(.6);S.cutting=1;await tw(S,{toolBack:0},.8);
+       await Promise.all([sweep([4.5,-4,-13.5,-4],1.4),tw(S,{rough:1},5.6,t=>t)]);S.cutting=0;await tw(S,{toolBack:2},.6);},
+     demo:{label:'危險的錯誤示範：刀架離工件太遠',pre:{rough:.3},run:async()=>{st.tool='rough';await catchDemo();}}},
+    {title:'停機，把刀架靠近',text:'工件圓了也變細了，和刀架的距離跟著變大。停機、等工件完全停下，再把刀架往前移到約 0.5 cm，鎖緊後再開機。工件不會震的話，可以提高一檔。',why:'調刀架一定要停機。在旋轉中伸手去鬆刀座，手指離工件只有幾公分。',view:'rest',sel:'rest',end:{run:1,restZ:3.1,toolOn:0},
+     anim:async()=>{S.run=0;syncUI();await tw(S,{toolOn:0},.6);await wait(1.6);await tw(S,{restZ:3.1},1.2);await wait(.4);S.run=1;syncUI();await wait(.8);}},
+    {title:'精車造型：順著木紋「下坡」',text:'換成圓口刀，車出想要的曲線。凹的地方從兩邊高處往中間低處車，凸的地方從頂點往兩邊車。',why:'從高往低車，刀刃是順著木纖維切，表面光滑；反過來「上坡」車，會把纖維掀起來，留下撕裂的毛面。',view:'tool',sel:'tool',end:{shape:1,toolOn:0,cutting:0},
+     anim:async()=>{st.tool='gouge';S.toolOn=1;S.toolBack=2;S.toolX=-11;await wait(.5);S.cutting=1;await tw(S,{toolBack:0},.6);
+       await Promise.all([sweep([-8.9,-11.5,-5,-2,.3,-2.5,4],1),tw(S,{shape:1},7,t=>t)]);S.cutting=0;await tw(S,{toolBack:3},.6);S.toolOn=0;}},
+    {title:'砂磨',text:'把刀架移開。砂紙由粗到細（例如 120、180、240、320），托在工件下方輕輕貼著，左右移動。每換一張之前停機，順著木紋縱向磨一次。',why:'刀架不移開，手指會被夾在刀架和工件之間。砂紙不要摺起來纏在手指上；磨到發燙就換位置。停機縱向磨，可以把一圈圈的環狀刮痕去掉。',view:'work',sel:'paper',end:{restZ:15,sand:0,run:0},
+     anim:async()=>{await tw(S,{restZ:15},1);S.sandX=-4.6;await tw(S,{sand:1},.6);await sweep([2,-11,2,-4.6],1);S.run=0;syncUI();await wait(1.4);S.sandAlong=1;await sweep([-10,1,-4.6],.9);await tw(S,{sand:0},.5);S.sandAlong=0;}},
+    {title:'停機，等它停，再取下',text:'關機。等工件完全停止，鬆開套筒固定把手，轉手輪退回活頂尖，推開尾座，取下工件。',why:'工件靠慣性會轉一段時間，不要用手或抹布去煞它。',view:'tail',sel:'tail',end:{run:0,quill:0,tailX:30,drop:1},
+     anim:async()=>{S.run=0;syncUI();await wait(1.6);await tw(S,{quill:0},1);await tw(S,{tailX:30},1.2);await tw(S,{drop:1},1);}}
+   ]},
+   pen:{name:'車木筆',init:{setup:1,rough:0,shape:0,mounted:0,tailX:30,quill:0,banX:-10.2,restZ:9,run:0,beltM:4,beltS:4,toolOn:0,toolX:-10,bp:1,tool:'rough'},steps:[
+    {title:'選料、畫記號、鋸開',text:'筆料約 2 cm 見方。拿銅管比一比長度，每一段比銅管多留 1～2 mm。鋸開之前，在側面畫一條斜線和一個箭頭。',why:'兩段來自同一支木料，組裝時依記號對齊、箭頭朝同一個方向，上下筆桿的木紋才接得起來，看起來像一整支。',view:'bench',sel:null,end:{bCut:1},anim:async()=>{await wait(.8);await tw(S,{bCut:1},1.4);}},
+    {title:'鑽孔',text:'筆料直立夾在筆料夾具上，放到鑽床檯面，用 7 mm 鑽頭鑽穿。鑽床的完整操作在<a href="../drill-press/">作品 028 鑽床</a>。',why:'用夾具夾，不用手扶，跟鑽床頁「工件跟轉」的錯誤示範是同一件事。中途提起來退屑，木料才不會過熱裂開。兩段筆料都要鑽。',view:'vise',sel:'vise',end:{bp:2,hole:1},
+     anim:async()=>{S.bp=2;S.drillOn=1;await wait(.8);await tw(S,{drill:.5},1.4);await tw(S,{drill:.2},.6);await tw(S,{drill:1,hole:1},1.6);await tw(S,{drill:0},.8);await tw(S,{drillOn:0},.6);}},
+    {title:'黏銅管',text:'用砂紙把銅管表面磨粗，沾上膠（快乾膠或 AB 膠），一邊旋轉一邊推進孔裡，讓管口比木頭端面稍微內縮。',why:'磨粗讓膠抓得住。旋轉推進讓膠在管子四周塗得均勻。銅管裡面沾到膠，要在乾掉前清乾淨，不然套不上心軸。',view:'vise',sel:'tube',end:{bp:2,hole:1,tubeOn:1,tube:1},
+     anim:async()=>{S.tubeOn=1;await wait(.6);await tw(S,{tube:1,tubeSpin:14},2.6);}},
+    {title:'修端面',text:'膠乾了以後，用端面修整刀把兩端修平：中間的導桿插進銅管，刀刃把木頭修到剛好露出銅管的端面就停。',why:'端面要和銅管垂直、齊平。端面歪了，組裝後筆桿和筆尖、中環之間會有一道縫。',view:'vise',sel:'trimmer',end:{bp:2,hole:1,tubeOn:1,tube:1,trimmed:1},
+     anim:async()=>{S.trimOn=1;await tw(S,{trim:1},1.2);await tw(S,{trimmed:1},1.8);await wait(.3);await tw(S,{trim:0},.8);await tw(S,{trimOn:0},.5);}},
+    {title:'套上心軸，頂上尾座',text:'依序把襯套、筆桿、襯套、襯套、筆桿、襯套套上心軸，轉上螺帽。推尾座過來鎖住，轉手輪讓活頂尖頂進心軸末端的凹洞。',why:'襯套的外徑就是筆桿最後要車到的粗細，像一把量規。螺帽用手轉緊就好。',view:'pen',sel:'bush',end:{bp:0,mounted:1,tailX:TIP_PEN+TOFF+2,quill:2},
+     anim:async()=>{S.bp=0;await tw(S,{mounted:1},2);await tw(S,{tailX:TIP_PEN+TOFF+2},1.4);await tw(S,{quill:2},1);},
+     demo:{label:'危險的錯誤示範：螺帽鎖太緊',run:async()=>{camTo('pen');await wait(.5);S.run=1;syncUI();await wait(.6);await tw(S,{bow:1},1.2);
+       toast('螺帽鎖太緊，細細的心軸被壓彎了。一開機筆桿就偏心晃動，車出來一邊厚一邊薄，心軸還可能斷掉。',7000);await wait(3);S.run=0;syncUI();await wait(1);await tw(S,{bow:0},.6);}}},
+    {title:'調刀架，粗車成圓',text:'刀架移到離筆料的角約 0.5 cm、高度在中心線附近，用手轉一圈確認不碰。筆料細，可以用第 4 檔（2,200 rpm）。用圓口粗車刀輕輕把方料車圓。',why:'直徑只有 2 cm，外緣速度不高，所以可以用高速。一次吃太多，會把筆料從銅管上扯裂，所以刀要輕、慢慢推。',view:'pen',sel:'rest',end:{mounted:1,tailX:TIP_PEN+TOFF+2,quill:2,restZ:1.95,run:1,rough:1,toolOn:1,toolBack:2},
+     anim:async()=>{await tw(S,{restZ:1.95},1.2);await tw(A,{spin:A.spin+Math.PI*2},1.6);S.run=1;syncUI();st.tool='rough';S.toolOn=1;S.toolBack=2;S.toolX=-13;await wait(.6);
+       S.cutting=1;await tw(S,{toolBack:0},.6);await Promise.all([sweep([-5.5,-13.5,-5],1.5),tw(S,{rough:1},4.5,t=>t)]);S.cutting=0;await tw(S,{toolBack:2},.5);}},
+    {title:'精車到和襯套齊平',text:'停機把刀架再靠近，換斜口刀（或圓口刀）車出曲線。兩端車到跟襯套一樣高就停。',why:'襯套是金屬，車到它，刀刃會鈍，襯套也會被車小，下一支筆就不準了。快到襯套時，停機用手指摸摸看高低。',view:'pen',sel:'bush',end:{mounted:1,tailX:TIP_PEN+TOFF+2,quill:2,restZ:1.3,run:1,rough:1,shape:1,toolOn:0},
+     anim:async()=>{S.run=0;syncUI();await tw(S,{toolOn:0},.4);await wait(1.2);await tw(S,{restZ:1.3},1);S.run=1;syncUI();st.tool='skew';S.toolOn=1;S.toolBack=1.5;S.toolX=-15.5;await wait(.5);
+       S.cutting=1;await tw(S,{toolBack:0},.5);await Promise.all([sweep([-11,-15,-9.4,-4.8,-7.5],1.1),tw(S,{shape:1},5.5,t=>t)]);S.cutting=0;await tw(S,{toolBack:2},.5);S.toolOn=0;}},
+    {title:'砂磨',text:'把刀架移開。砂紙由粗到細，一路磨到 400 以上，托在筆桿下方輕輕左右移動。每換一張之前停機，順著木紋縱向磨一次。',why:'筆桿很細，砂紙一下就磨熱，熱了容易讓膠鬆掉或木頭裂開，輕輕磨、常換位置。砂紙不要纏在手指上。',view:'pen',sel:'paper',end:{mounted:1,tailX:TIP_PEN+TOFF+2,quill:2,restZ:12,run:0,rough:1,shape:1},
+     anim:async()=>{S.run=1;syncUI();await tw(S,{restZ:12},1);S.sandX=-10;await tw(S,{sand:1},.5);await sweep([-5,-15,-10],1);S.run=0;syncUI();await wait(1.2);S.sandAlong=1;await sweep([-14,-6,-10],.9);await tw(S,{sand:0},.4);S.sandAlong=0;}},
+    {title:'上光',text:'用低速，拿紙巾沾一點摩擦蠟，貼著轉動的筆桿抹勻，再稍微壓緊，摩擦生熱讓它發亮。也可以一層一層塗快乾膠，做成更耐用的亮面。',why:'紙巾一樣不要纏在手指上，被捲住就放手讓它掉。快乾膠的氣味刺激眼睛，要通風、戴護目鏡。',view:'pen',sel:'paper',end:{mounted:1,tailX:TIP_PEN+TOFF+2,quill:2,restZ:12,run:0,rough:1,shape:1,finish:1},
+     anim:async()=>{S.beltM=S.beltS=2;S.run=1;syncUI();S.sandX=-10;await tw(S,{towel:1},.5);await Promise.all([sweep([-5,-15,-10],1.1),tw(S,{finish:1},3.3)]);await tw(S,{towel:0},.4);S.run=0;syncUI();}},
+    {title:'取下，組裝',text:'停機取下筆桿，用壓筆器（或墊著木板用虎鉗）依序壓入：下筆桿壓上筆尖、壓進筆芯機構、裝筆芯、套上中環；上筆桿壓進筆夾和筆蓋，最後兩段合起來。',why:'筆芯機構要壓到套件說明書規定的深度：壓太深，筆芯會縮不回去。一點一點壓、邊壓邊轉轉看筆芯能不能伸縮。',view:'pen',sel:'trans',end:{bp:3,mounted:0,asm:5,finish:1,rough:1,shape:1},
+     anim:async()=>{S.run=0;syncUI();await tw(S,{quill:0},.6);await tw(S,{tailX:30},.8);await tw(S,{mounted:0},.8);S.bp=3;S.asm=0;camTo('asm');await wait(.6);await tw(S,{asm:5},6.5,t=>t);},
+     demo:{label:'錯誤示範：筆芯機構壓太深',pre:{asm:2},run:async()=>{await tw(S,{over:1},1.2);toast('筆芯機構壓得比規定深，旋轉筆身時筆芯縮不回去。要用專用工具退出來重壓，所以一開始就要慢慢壓。',7500);await wait(2.5);await tw(S,{asm:5},2.5);await wait(1.5);}}}
+   ]}
+  };
+  function stateBefore(n,i){const sc=SCEN[n],s=Object.assign({},sc.init);for(let k=0;k<i;k++)Object.assign(s,sc.steps[k].end);return s;}
+  function runStep(n){
+    const sc=SCEN[n],i=st.step[n],s=sc.steps[i];
+    $('s-idx').textContent=`${sc.name} ${i+1} / ${sc.steps.length}`; $('s-title').textContent=s.title; $('s-text').innerHTML=s.text; $('s-why').textContent=s.why;
+    $('s-prev').disabled=i===0; $('s-next').disabled=i===sc.steps.length-1; $('s-demo').hidden=!s.demo; if(s.demo)$('s-demo').textContent=s.demo.label;
+    $('toast').hidden=true; st.sel=s.sel; applySel(); setShell(0);
+    play(async()=>{snap(stateBefore(n,i));st.gear=S.beltM;camTo(s.view);await wait(.5);await s.anim();Object.assign(S,s.end);syncUI();});
+  }
+  $('s-prev').addEventListener('click',()=>{st.step[st.ch]=Math.max(0,st.step[st.ch]-1);runStep(st.ch);});
+  $('s-next').addEventListener('click',()=>{st.step[st.ch]=Math.min(SCEN[st.ch].steps.length-1,st.step[st.ch]+1);runStep(st.ch);});
+  $('s-again').addEventListener('click',()=>runStep(st.ch));
+  $('s-demo').addEventListener('click',()=>{const n=st.ch,i=st.step[n],s=SCEN[n].steps[i];
+    play(async()=>{snap(Object.assign(stateBefore(n,i+1),s.demo.pre||{}));if(n==='turn')Object.assign(S,{run:0,toolOn:0});await s.demo.run();snap(stateBefore(n,i+1));});});
+
+  /* ---------- 車刀種類 ---------- */
+  const TK={rough:['粗車圓口刀','刀身是深深的 U 形槽，刃口磨成平的。','用途：把方料車成圓柱，第一支用的刀。','注意：只能車兩個頂尖之間的長料，不能拿去車碗的內外側。'],
+    gouge:['圓口刀','刀身是圓棒，上面一道淺槽，刃口磨成像指甲的弧形。','用途：車凹槽、圓珠和細部曲線，是最常用的造型刀。','注意：槽口朝上開始切，切的時候轉動刀身，讓刃口的側邊順著曲線走。'],
+    skew:['斜口刀','扁平的刀身，刃口斜著磨。','用途：把表面車得像刨過一樣光滑，也能車圓珠、切 V 形溝。車筆常用它。','注意：最容易卡刀的一支。只用刃口靠下半部那一段切，刃口的尖角不要碰到木頭。'],
+    part:['切斷刀','又窄又高的刀身，尖端兩側都磨了斜面。','用途：切出固定深度的溝當作直徑的記號，或在工件末端把它切斷。','注意：切斷時不要用手抓住快斷的那一段；刀要垂直進刀，不要左右扭。']};
+  function showTK(k){const t=TK[k];$('tk').innerHTML=`<b>${t[0]}</b><span>${t[1]}</span><span>${t[2]}</span><span>${t[3]}</span>`;}
+  $('tools').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+    token++; st.tool=b.dataset.k; showTK(st.tool); document.querySelectorAll('#tools button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    Object.assign(S,{run:0,toolOn:1,toolBack:1.8,toolX:-4.6,catch:0,cutting:0}); if(S.restZ>6)S.restZ=3.1; syncUI(); st.sel=null; applySel(); setShell(0); camTo('tool');});
+
+  /* ---------- 01 認識、03 開機前 ---------- */
+  const BODY=[['hair','長頭髮綁起來','頭髮靠近旋轉的工件，一碰到就被捲進去。'],
+    ['gog','戴面罩或護目鏡','木屑會往臉上飛，工件裂開時整塊飛出來。車大件要戴全罩式面罩。'],
+    ['sleeve','袖口扣緊或捲起來','寬鬆的袖口會被工件捲住。'],
+    ['glove','不戴手套','手套的布料被旋轉的工件勾到，會把整隻手一起帶過去。'],
+    ['lan','拿掉掛繩、項鍊、耳機線','垂下來的東西都可能被捲進去。']];
+  const ROWS={
+    know:[
+      ['主軸箱','左邊的大盒子，裡面是主軸和塔輪。','head','pulley',.7],
+      ['馬達','主軸箱後面，橫躺的黑色圓筒。','motor','motor'],
+      ['電源開關','主軸箱正面。','switch','sw'],
+      ['皮帶張力把手','主軸箱正面左下角，換檔時才用。','lever','lever'],
+      ['驅動頂尖','主軸前端，咬住工件的四爪頂尖。','spur','spur'],
+      ['手輪','主軸的另一端，停機時用手轉。','wheel','wheel'],
+      ['刀架','工件前面的橫桿，車刀靠在上面。','rest','rest'],
+      ['刀座','托著刀架、可以在床身上移動的座。','banjo','banjo'],
+      ['尾座','右邊可以滑動的座，從另一端頂住工件。','tail','tail'],
+      ['活頂尖','尾座前端的尖頭，會跟著工件轉。','live','tail'],
+      ['尾座手輪','尾座最右邊，轉它讓活頂尖前進後退。','twheel','tail'],
+      ['床身','兩條平行的軌道，所有東西都裝在上面。','bed','bed']
+    ],
+    after:[
+      ['關機，等主軸完全停','離開機器前一定關機。要清理或調整時，連插頭一起拔掉。','switch','sw'],
+      ['取下工件、頂尖或心軸','心軸和頂尖用敲棒從主軸另一端輕輕敲出來，用手接住，不要讓它掉到床身上。','spindle','spur'],
+      ['車刀放回刀架','刀刃朝內插好。不要把刀放在車床的床身上，開機一震就滑下來。','tool','rest'],
+      ['清木屑','用刷子和吸塵器清床身、刀座和主軸箱的縫，不用嘴吹、不用手撥。','bed','bed'],
+      ['刀座和尾座推回原位，鬆開固定把手','把手長時間鎖著，夾緊的機構容易疲乏，下一個人也比較好調。','banjo','banjo'],
+      ['砂紙、紙巾、膠收好','用過的砂紙依粒度分開放；沾了蠟或快乾膠的紙巾丟垃圾桶，不要堆在機器旁。','paper','bench']
+    ],
+    care:[
+      ['床身擦乾淨，上一層蠟','床身是沒上漆的鐵，沾了手汗和溼氣會生鏽，刀座和尾座也會滑不順。','bed','bed'],
+      ['檢查刀架頂面','刀架頂面有凹痕，刀子推過去會卡一下。用銼刀修平，再用砂紙磨順。','rest','rest'],
+      ['車刀定期研磨','鈍刀要壓得更用力，更容易卡刀。刃口磨利，車起來輕、表面也光滑。','tool','tool'],
+      ['頂尖和錐孔擦乾淨','錐孔裡卡了木屑，頂尖或心軸就夾不正，工件會偏心晃動。','spindle','spur'],
+      ['檢查皮帶與活頂尖','皮帶有裂痕或起毛就換；活頂尖用手轉轉看，卡卡的代表軸承壞了。','belt','pulley',.75],
+      ['長時間不用','拔掉插頭，蓋上防塵罩。放長假前把皮帶張力放鬆。','case','all']
+    ],
+    safe:[
+      ['工件夾緊','頂尖確實咬進木頭，尾座和套筒都鎖住。用手推推工件，不會晃。','live','tail'],
+      ['用手轉一圈','轉手輪讓工件轉一整圈，四個角都不會碰到刀架。','wheel','work'],
+      ['刀座、刀架鎖緊','兩個固定把手都鎖好，車削時刀架才不會被推走。','block','banjo'],
+      ['從最低速開始','看轉速表。工件越粗、越不圓，轉速越低；確定不震才慢慢加。','chart','chart'],
+      ['上蓋蓋好','皮帶和塔輪會夾手。換完檔一定蓋回去。','case','pulley',.6],
+      ['敲棒、扳手拿走','工具留在主軸或床身上，一開機就會被震下來或甩出去。','bed','bed'],
+      ['人站在側邊','開機的那一刻，人不要站在工件正前方。萬一工件飛出來，會沿著旋轉方向射出。','switch','work']
+    ]
+  };
+  function drawFig(){
+    const F=st.fix, skin='#dcb89a', hair='#3b2f2a', shirt='#6d8494', dark='#55697a'; let h='';
+    if(!F.hair) h+=`<path d="M64 62 Q58 18 100 16 Q142 18 136 62 L146 122 Q128 130 123 108 L121 70 L79 70 L77 108 Q72 130 54 122 Z" fill="${hair}"/>`;
+    h+=`<path d="M58 106 Q100 92 142 106 L150 200 L50 200 Z" fill="${shirt}"/><rect x="90" y="82" width="20" height="20" fill="${skin}"/><circle cx="100" cy="58" r="30" fill="${skin}"/>`;
+    h+=`<path d="M69 58 Q64 24 100 22 Q136 24 131 58 Q118 40 100 40 Q82 40 69 58Z" fill="${hair}"/>`;
+    if(F.hair) h+=`<circle cx="100" cy="17" r="10" fill="${hair}"/>`;
+    h+=`<circle cx="89" cy="57" r="2.6" fill="#22272a"/><circle cx="111" cy="57" r="2.6" fill="#22272a"/><path d="M92 72 Q100 77 108 72" stroke="#22272a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    if(F.gog) h+=`<path d="M66 36 Q100 26 134 36" stroke="#22272a" stroke-width="4" fill="none"/><path d="M68 38 L132 38 L136 84 Q100 96 64 84 Z" fill="#e8642a" fill-opacity=".16" stroke="#22272a" stroke-width="2.5"/>`;
+    if(!F.lan) h+=`<path d="M84 99 L100 148 L116 99" stroke="#e8642a" stroke-width="3" fill="none"/><rect x="90" y="146" width="20" height="26" rx="2" fill="#f2f2ee" stroke="#e8642a" stroke-width="2"/>`;
+    [[60,110,44,150,70,182],[140,110,156,150,130,182]].forEach(([sx,sy,ex,ey,hx,hy])=>{
+      h+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${shirt}" stroke-width="21" stroke-linecap="round"/>`;
+      h+=F.sleeve?`<line x1="${ex}" y1="${ey}" x2="${hx}" y2="${hy}" stroke="${skin}" stroke-width="13" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="11.5" fill="${dark}"/>`
+        :`<line x1="${ex}" y1="${ey}" x2="${hx}" y2="${hy}" stroke="${shirt}" stroke-width="24" stroke-linecap="butt"/><circle cx="${ex}" cy="${ey}" r="11" fill="${shirt}"/>`;
+      h+=F.glove?`<circle cx="${hx}" cy="${hy}" r="9" fill="${skin}"/>`:`<circle cx="${hx}" cy="${hy}" r="13" fill="#8a8f5c"/><circle cx="${hx}" cy="${hy}" r="13" fill="none" stroke="#5f633c" stroke-width="2"/>`;
+    });
+    $('fig').innerHTML=h;
+    $('f-count').textContent=`已改對 ${BODY.filter(b=>F[b[0]]).length} / ${BODY.length}`;
+  }
+  function buildRows(){
+    $('body').innerHTML=BODY.map(b=>`<button type="button" data-k="${b[0]}" aria-pressed="false"><span class="mk">✗</span><b>${b[1]}</b><small>${b[2]}</small></button>`).join('');
+    for(const k in ROWS) $('rows-'+k).innerHTML=ROWS[k].map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="false"><span class="mk" style="color:var(--mute)">${i+1}</span><b>${r[0]}</b><small>${r[1]}</small></button>`).join('');
+  }
+  $('body').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+    const k=b.dataset.k; st.fix[k]=!st.fix[k]; b.setAttribute('aria-pressed',!!st.fix[k]); b.querySelector('.mk').textContent=st.fix[k]?'✓':'✗'; drawFig();});
+  function focusRow(k,i){
+    document.querySelectorAll('#rows-'+k+' button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i));
+    const r=ROWS[k][i]; st.sel=r[2]; applySel(); camTo(r[3]==='work'&&S.setup===1?'pen':r[3]);
+    setShell(r[4]||0);
+    if(r[2]==='tool'&&!S.toolOn){S.toolOn=1;S.toolBack=1.8;}
+  }
+  for(const k in ROWS) $('rows-'+k).addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+    if(k==='know'&&st.quiz) endQuiz('也可以直接點 3D 機器上的零件，看它叫什麼。');
+    focusRow(k,+b.dataset.i);});
+  /* 找找看 */
+  const QT=[['head','主軸箱'],['motor','馬達'],['switch','電源開關'],['spur','驅動頂尖'],['wheel','手輪'],['rest','刀架'],['banjo','刀座'],['tail','尾座'],['twheel','尾座手輪'],['bed','床身']];
+  const askQ=pre=>{const q=st.quiz; $('q-msg').innerHTML=`${pre||''}第 ${q.i+1} / ${QT.length} 題：在 3D 機器上點出「<b>${QT[q.order[q.i]][1]}</b>」。可以轉動機器找。`;};
+  function endQuiz(msg){st.quiz=null; $('q-start').textContent='找找看：在機器上點出零件'; $('q-msg').textContent=msg;}
+  $('q-start').addEventListener('click',()=>{
+    const order=QT.map((_,i)=>i); for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    st.quiz={order,i:0,ok:0,miss:false}; st.sel=null; applySel(); setShell(0); camTo('all');
+    document.querySelectorAll('#rows-know button').forEach(x=>x.setAttribute('aria-pressed',false));
+    $('q-start').textContent='重新開始'; askQ();
+  });
+  function knowTap(part,d){
+    const q=st.quiz;
+    if(!q){$('q-msg').innerHTML=d?`<b>${d[0]}</b>：${d[1]}`:'沒有點到零件。再點一次，或把機器轉個角度。'; return;}
+    const t=QT[q.order[q.i]], same=part===t[0]||(t[0]==='head'&&part==='case');
+    if(same){
+      if(!q.miss) q.ok++; q.i++; q.miss=false;
+      if(q.i>=QT.length) endQuiz(`找完了。${QT.length} 個零件裡，一次就點對 ${q.ok} 個。`); else askQ(`對，這是${t[1]}。`);
+    } else { q.miss=true; askQ(d?`這是${d[0]}，不是${t[1]}。`:'沒有點到零件。'); }
+  }
+
+  /* ---------- 章節 ---------- */
+  const CH={know:['ck'],mech:['c1'],safe:['c3'],turn:['c2','cb'],pen:['c2','cd']};
+  function setChapter(n){
+    st.ch=n; token++;
+    document.querySelectorAll('#chap button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===n));
+    document.querySelectorAll('.ck,.c1,.c2,.c3,.cd,.cb').forEach(el=>{el.hidden=!CH[n].some(c=>el.classList.contains(c));});
+    st.sel=null; $('toast').hidden=true; seqAt(-1); $('mini').toggleAttribute('hidden',n!=='mech'); $('info').innerHTML=HINT;
+    if(st.quiz) endQuiz('也可以直接點 3D 機器上的零件，看它叫什麼。');
+    if(n==='know'){snap({beltM:2,beltS:2,run:1});st.gear=2;setShell(.35);applySel();camTo('all');}
+    if(n==='mech'){snap({beltM:st.gear,beltS:st.gear,run:1});showGear();setShell(.45);applySel();camTo('all');drawMini();}
+    if(n==='safe'){snap({run:0,rough:0,shape:0,restZ:4.15,beltM:1,beltS:1});st.gear=1;setShell(0);focusRow('safe',0);}
+    if(n==='turn'||n==='pen')runStep(n);
+  }
+  $('chap').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) setChapter(b.dataset.c);});
+
+  resize(); buildTool('rough'); applyShell(); showGear(); recommend(); showTK('rough'); drawFig(); buildRows(); camTo('all',true); setChapter('know'); camTo('all',true);
+  let last=performance.now();
+  function tick(now){
+    const dt=Math.min(.1,(now-last)/1000); last=now;
+    frame(dt);
+    if(st.goal){cam.position.lerp(st.goal.p,.14);ctl.target.lerp(st.goal.t,.14);if(cam.position.distanceTo(st.goal.p)<.05)st.goal=null;}
+    ctl.update(); renderer.render(scene,cam);
+    if(!window.__still)requestAnimationFrame(tick);
+  }
+  window.__tick=tick; window.__S=S; window.__go=(ch,i)=>{if(i!=null)st.step[ch]=i;setChapter(ch);}; requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
