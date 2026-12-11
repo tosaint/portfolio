@@ -428,7 +428,8 @@ function setView(v) {
   controls.target.set(0, v === 'under' ? 170 : 125, 0); controls.update();
 }
 document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
-function fitView() { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; if (M === 'tour' && w < 700) camera.setViewOffset(w, h, 0, Math.round(h * .2), w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+function fitView() { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; const bh = M === 'tour' && !$('tour').hidden ? $('tour').offsetHeight + 18 : 0;   // 導覽時把畫面縮小並上移，讓模型落在說明框上方
+  if (bh) { camera.zoom = Math.max(.62, (h - bh) / h); camera.setViewOffset(w, h, 0, Math.round(bh / 2), w, h); } else { camera.zoom = 1; camera.clearViewOffset(); } camera.updateProjectionMatrix(); }
 new ResizeObserver(fitView).observe(fig);
 setView('persp');
 
@@ -587,7 +588,7 @@ function puzzleFrame(t) {
 const seamMid = id => { const p = D.seams.find(s => s.id === id).pts, m = p[Math.floor(p.length / 2)]; return new THREE.Vector3(...m); };
 function tourEnter(i) {
   tStep = i; tT0 = performance.now(); const S = STEPS[i];
-  $('tourN').textContent = `${i + 1} / ${STEPS.length}`; $('tourTitle').textContent = S.t; $('tourText').textContent = S.x; $('tourEn').textContent = S.e; $('tMore').href = '#' + S.more;
+  $('tourN').textContent = `${i + 1} / ${STEPS.length}`; $('tourTitle').textContent = S.t; $('tourText').textContent = S.x; $('tourEn').textContent = S.e; fitView(); $('tMore').href = '#' + S.more;
   $('tPrev').disabled = i === 0; $('tNext').innerHTML = i === STEPS.length - 1 ? '從頭再看 <span class="en">Restart</span>' : '下一步 <span class="en">Next</span> →'; $('tPlay').innerHTML = tAuto ? '❚❚ 暫停 <span class="en">Pause</span>' : '▶ 自動播放 <span class="en">Auto</span>';
   $('statusText').textContent = `導覽 ${i + 1}/${STEPS.length} · ${S.t}`;
   let pos, tgt;
