@@ -392,8 +392,8 @@ const $=id=>document.getElementById(id),CORE=window.SlicerCore,W_LINE=0.4,SH=1.0
 let tris=[];
 function loadHorse(){
   return fetch("horse.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
-    const v=d[0],f=d[1],o=[],S=0.0075; // 檔案裡是 20 mm 高，放回原尺寸 150 mm；轉 90° 讓馬身沿 X，正面看是側影
-    for(let i=0;i<f.length;i+=3){const t=[];for(let j=0;j<3;j++){const a=f[i+j]*3;t.push(-v[a+1]*S,v[a]*S,v[a+2]*S);}o.push(t);}
+    const v=d[0],f=d[1],o=[],S=0.0075; // 檔案裡是 20 mm 高，放回原尺寸 150 mm；轉向讓馬身沿 X、底座刻字朝向觀眾（正面）
+    for(let i=0;i<f.length;i+=3){const t=[];for(let j=0;j<3;j++){const a=f[i+j]*3;t.push(v[a+1]*S,-v[a]*S,v[a+2]*S);}o.push(t);}
     tris=o;});
 }
 
