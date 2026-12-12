@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>今夜大雪紛飛</title>
 <meta name="description" content="下著細雪的巷口。點一下天上的雪，它飄到眼前變成一張紙條；用毛筆寫一句話，掛到巷口的杉樹上。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,8 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#c9d2dd;color:var(--ink);font:400 13px/1.6 var(--sans);
+html{background:#4a4c55}
+body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#4a4c55;color:var(--ink);font:400 13px/1.6 var(--sans);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .pen{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:3;display:none;pointer-events:auto;background:rgba(241,233,214,.88);border:1px solid var(--rule)}
@@ -990,6 +991,20 @@ function build(){
       board(g, "pf-30", [{t:"30",x:.5,y:.55,s:.6,c:"#2f6fb0"}], 0.34, 0.34, s30.x, s30.y, Z(-24.43), 0, "#f6f2ea", "#2f6fb0");
     }
     if(k === 4){
+      /* 補起路口兩側：巷子的屋子接下去，矮一點、各不相同；中間留給鐵塔、天橋，高架在左上方經過 */
+      var fillB = function(side, z1, z2, h, hex, floors, shop, sign){
+        var xe = side < 0 ? -2.55 : 2.75, dep = 5, cx = xe + side*dep/2, len = z1 - z2, cz = (z1 + z2)/2, ry = side < 0 ? Math.PI/2 : -Math.PI/2;
+        B(g, dep, h, len, cx, h/2, Z(cz), hex);
+        for(var fy = 3; fy + 3 <= h; fy += 3) tone(facade(g, floors[Math.round(fy/3) % floors.length], len - 0.2, 3, xe - side*0.02, fy + 1.5, Z(cz), ry), "rshop");
+        tone(tplane(g, shop, len - 0.6, 2.6, xe - side*0.03, 1.3, Z(cz), ry), "rshop");
+        B(g, 0.8, 0.08, len - 0.2, xe - side*0.4, 2.75, Z(cz), 0x6f6a63);
+        if(sign){ board(g, sign.k, sign.l, 0.46, 1.2, xe - side*0.6, 3.7, Z(cz) + len*0.28, 0, sign.bg, sign.ink);
+          B(g, 0.6, 0.04, 0.04, xe - side*0.3, 4.35, Z(cz) + len*0.28, 0x3b3733); glow(g, xe - side*0.6, 3.7, Z(cz) + len*0.28 + 0.2, sign.gl, 1.4, 0.45); }
+        glow(g, xe - side*0.7, 1.3, Z(cz), 0xffd9a0, 2.4, 0.35);
+      };
+      fillB(-1, -32.6, -36.7, 6, 0x9a9187, [TX.floorB, TX.floorC], TX.warm, {k:"fill-kissa", l:[{t:"喫",x:.5,y:.3,s:.36},{t:"茶",x:.5,y:.72,s:.36}], bg:"#efe6d2", ink:"#2b2320", gl:0xffe0b0});
+      fillB(-1, -39.3, -48, 9, 0x8f8880, [TX.floorA, TX.floorC, TX.floorB], TX.dark, {k:"fill-yu", l:[{t:"ゆ",x:.5,y:.5,s:.6,c:"#ffffff"}], bg:"#2f5d8a", ink:"#ffffff", gl:0x7fb4ff});
+      fillB(1, -32.6, -37.2, 8, 0xa39b90, [TX.floorC, TX.floorA], TX.warm, {k:"fill-sakaba", l:[{t:"酒",x:.5,y:.3,s:.36,c:"#ff6a3d"},{t:"場",x:.5,y:.72,s:.36,c:"#ff6a3d"}], bg:"#151313", ink:"#f2efe8", gl:0xff6a3d});
       /* across the road: more globe lamps (647, 1780) and (612, 1812), crossing signs, the bus, the white footbridge */
       var g2 = PX(647, 1780, "z", -34.8); lampPost(g, g2.x, g2.y, Z(-34.8));
       var g3 = PX(612, 1812, "z", -45); lampPost(g, g3.x, g3.y, Z(-45) + 5);
@@ -2453,25 +2468,28 @@ async function launch(){
   const TS=still?.45:1;                                        // 減少動態：往前飛那一段縮短
   await tween(1700*TS,k=>{O.root.position.copy(A).add(V3(0,Math.sin(k*Math.PI)*.06*MU,0));O.root.quaternion.copy(QA);O.bump=.55*Math.sin(k*Math.PI);O.lit(.9);cam.t.copy(O.root.position).add(V3(0,(b[1]+b[3])/2*O.root.scale.x,0));},lin);
   O.bump=0;O.lit(.9);
-  // 4 順著巷子：它從電線底下滑出去，鏡頭跟在後面稍高一點，兩側的屋簷、招牌、燈一格格往後退；遠方隱約一團暖光
+  // 4 順著巷子：它從電線底下滑出去、慢慢降低，鏡頭跟在後面稍高一點，兩側的屋簷、招牌、燈一格格往後退；遠方隱約一團暖光
   const D=LOOP*MU;moveLoop(-D);showTree(true);E.z-=D;EC.z-=D;
-  const nt2=nightTo(NIGHT_MAX,16000*TS),X=-.45*MU;
-  const camC=cam.p.clone(),tC=cam.t.clone();
-  const off=(pos,a)=>[pos.clone().add(V3(lerp(.3,.45,a)*MU,lerp(1.25,-.55,a)*MU,lerp(3.6,2.4,a)*MU)),pos.clone().add(V3(lerp(-.1,-.4,a)*MU,lerp(-1.4,.9,a)*MU,-7*MU))];
-  const B1=V3(X,6.3*MU,-20*MU);halo.visible=true;
-  await tween(5600*TS,k=>{const e=ease(k),pos=bez3(A,V3(A.x,A.y-.4*MU,A.z-4*MU),V3(X,6.4*MU,-11*MU),B1,e);O.root.position.copy(pos);
-    O.root.quaternion.copy(QA).slerp(facePoseQ(pos,cam.p),Math.min(1,k*2)).multiply(_q.setFromAxisAngle(ZV,Math.sin(k*Math.PI*3)*.07));
-    const [cp,ct]=off(pos,0),f=ease(Math.min(1,k*1.3));cam.p.lerpVectors(camC,cp,f);cam.t.lerpVectors(tC,ct,f);halo.material.opacity=.1*ease(k);},lin);
-  // 5 穿過路口：巷子在這裡打開，鏡頭降到它斜後方偏低，仰著看它從天橋、路燈旁邊飄過去
-  const pS=O.root.position.clone(),B2=V3(X,6.6*MU,-52*MU);
-  await tween(6000*TS,k=>{const e=k,pos=bez3(pS,V3(X,6.2*MU,-30*MU),V3(X+.2*MU,6.8*MU,-42*MU),B2,e);O.root.position.copy(pos);
-    O.root.quaternion.copy(facePoseQ(pos,cam.p)).multiply(_q.setFromAxisAngle(ZV,Math.sin(k*Math.PI*2)*.08));
-    const [cp,ct]=off(pos,Math.pow(Math.sin(Math.PI*k),1.2));cam.p.copy(cp);cam.t.copy(ct);halo.material.opacity=.1+.05*Math.sin(Math.PI*k);},lin);
-  // 6 同一條巷子：又是一模一樣的巷子；鏡頭升回它後上方，速度慢下來，遠方那團光就是樹
+  const nt2=nightTo(NIGHT_MAX,17000*TS),M=v=>V3(v[0]*MU,v[1]*MU,v[2]*MU);
+  const camC=cam.p.clone(),tC=cam.t.clone(),pA=O.root.position.clone(),P1=M([-.5,4.2,-14]),P2=M([-.55,3.5,-23.5]);
+  halo.visible=true;
+  const faceP=(pos,k,amp)=>{O.root.position.copy(pos);O.root.quaternion.copy(facePoseQ(pos,cam.p)).multiply(_q.setFromAxisAngle(ZV,Math.sin(k*Math.PI*3)*(amp||.07)));};
+  await tween(5600*TS,k=>{const e=ease(k),pos=bez3(pA,V3(pA.x,pA.y-.6*MU,pA.z-4*MU),P1,P2,e);faceP(pos,k);
+    const cp=pos.clone().add(M([.3,1.1,3.4])),ct=pos.clone().add(M([-.1,-.9,-7])),f=ease(Math.min(1,k*1.3));cam.p.lerpVectors(camC,cp,f);cam.t.lerpVectors(tC,ct,f);halo.material.opacity=.1*ease(k);},lin);
+  // 5 路口：鏡頭在路口停住，只轉頭看它從鐵塔旁邊擦過去、飄向天橋；高架就在左上方
+  const camS=cam.p.clone(),tS=cam.t.clone(),camHold=M([.55,2.1,-21.5]),P3=M([.45,3.2,-30]),P4=M([.5,3.0,-36]);
+  await tween(4200*TS,k=>{const e=ease(k),pos=bez3(P2,M([-.4,3.3,-26.5]),M([.55,3.3,-28]),P4,k);faceP(pos,k,.1);
+    cam.p.lerpVectors(camS,camHold,ease(Math.min(1,k*2.2)));cam.t.copy(tS).lerp(pos.clone().add(M([0,.2,0])),ease(Math.min(1,k*1.6)));},lin);
+  // 6 追上去：鏡頭壓低，貼著地面從天橋底下鑽過去，仰著看它和橋腹；過了橋，巷子又接上了
+  const camH=cam.p.clone(),tH=cam.t.clone(),P5=M([0,3.7,-45]),P6=M([-.35,4.6,-52]);
+  await tween(5200*TS,k=>{const e=ease(k),pos=bez3(P4,M([.55,2.9,-39]),P5,P6,e);faceP(pos,k,.06);
+    const cp=pos.clone().add(M([.35,lerp(-1.3,-.6,e),lerp(2.6,3.2,e)])),ct=pos.clone().add(M([0,lerp(.6,-.4,e),-6]));
+    const f=ease(Math.min(1,k*1.8));cam.p.lerpVectors(camH,cp,f);cam.t.lerpVectors(tH,ct,f);},lin);
+  // 7 又是同一條巷子：鏡頭升回它後上方，速度慢下來，遠方那團光就是樹
   const D0=V3(A.x,A.y,A.z-D),pT=O.root.position.clone(),cT=cam.p.clone(),tT=cam.t.clone();
-  await tween(5000*TS,k=>{const e=ease(k),pos=bez3(pT,V3(X,6.7*MU,-57*MU),V3(A.x,A.y,A.z-D+3*MU),D0,e);O.root.position.copy(pos);
+  await tween(5200*TS,k=>{const e=ease(k),pos=bez3(pT,M([-.4,5.2,-55.5]),V3(A.x,A.y,A.z-D+3*MU),D0,e);O.root.position.copy(pos);
     O.root.quaternion.copy(facePoseQ(pos,cam.p)).multiply(_q.setFromAxisAngle(UPW,Math.sin(k*Math.PI)*.4));
-    const cp=pos.clone().add(V3(lerp(.35,.3,e)*MU,lerp(1.25,1.6,e)*MU,lerp(3.6,4.2,e)*MU)),ct=pos.clone().add(V3(0,lerp(-1.4,-2.2,e)*MU,lerp(-7,-6.5,e)*MU));
+    const cp=pos.clone().add(M([.3,lerp(.4,1.6,e),lerp(3.2,4.2,e)])),ct=pos.clone().add(M([0,lerp(-.4,-2.2,e),lerp(-6,-6.5,e)]));
     cam.p.copy(cT).lerp(cp,ease(Math.min(1,k*2.5)));cam.t.copy(tT).lerp(ct,ease(Math.min(1,k*2.5)));halo.material.opacity=.15*(1-ease(k));
     treeG.rotation.y=lerp(tree0,tree0+(treeEnd-tree0)*.3,e);},lin);
   halo.visible=false;await nt2;
