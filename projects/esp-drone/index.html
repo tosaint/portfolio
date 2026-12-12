@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ESP-Drone 組裝 · Assembly</title>
+<meta name="description" content="ESP-Drone 組裝指引：樂鑫開源小四軸 ESP32-S2-Drone V1.2 的 3D 組裝，認識零件、折板、裝腳架、焊馬達，判斷 A、B 螺旋槳並試飛。A 3D assembly guide to Espressif's open-source ESP32-S2-Drone V1.2: parts, legs, motors, choosing A and B propellers, and a test hover.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout: the bench is the page's first screen. The 3D bench sits on the left and the step card on the right;
+   on phones the bench stays pinned on top and the card scrolls under it. Text sections follow the other works. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 60px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+body.lock { overflow: hidden; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.tocbar { border-top: 1px solid var(--rule); }
+.top .tocbar .wrap { display: block; padding-block: 0; }
+.tocbar ol { list-style: none; margin: 0; padding: 6px 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tocbar ol::-webkit-scrollbar { display: none; }
+.tocbar li { flex: none; }
+.top .tocbar a { display: inline-block; padding: 4px 9px; border: 1px solid transparent; font: 400 12.5px var(--sans); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.top .tocbar a b { font: 400 11px var(--mono); color: var(--ink-3); margin-right: 5px; }
+.top .tocbar a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.top .tocbar a[aria-current] b { color: var(--paper); opacity: .7; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
+h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+.lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+.lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 12px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+
+/* simulator */
+
+/* assembly lab: 3D bench on the left, step card on the right; on phones the bench stays pinned on top.
+   The bench is a cutting mat under a lamp and stays dark in both themes. */
+.app { --s-bg: #0f100f; --s-card: #171715; --s-rule: #2e2d2a; --s-ink: #ece9e1; --s-dim: #9a968d; --s-hot: #ff6b4f; --s-ok: #9fd3a6; --s-cw: #ffb347; --s-ccw: #7fc8ff;
+  display: grid; grid-template-columns: minmax(0, 1fr) 410px; height: min(calc(100svh - 64px), 860px); min-height: 560px; border: 1px solid var(--rule); background: var(--s-card); color: var(--s-ink); scroll-margin-top: 104px; }
+.stage { position: relative; background: var(--s-bg); overflow: hidden; touch-action: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov { position: absolute; z-index: 3; }
+.tl { left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; } .tr { right: 10px; top: 10px; }
+.seg { display: inline-flex; gap: 1px; background: var(--s-rule); border: 1px solid var(--s-rule); }
+.seg button { border: 0; background: rgba(23,23,21,.9); color: var(--s-ink); padding: 6px 11px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; min-height: 36px; }
+.seg button small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .65; margin-left: 4px; }
+.seg button[aria-pressed="true"] { background: var(--s-ink); color: #141412; }
+.tag { left: 50%; bottom: 12px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 8px 14px; background: rgba(13,13,12,.86); border: 1px solid var(--s-rule); font-size: 13px; line-height: 1.5; text-align: center; pointer-events: none; }
+.tag b { font-weight: 500; } .tag small { display: block; font: 400 10.5px var(--mono); color: var(--s-dim); letter-spacing: .04em; }
+.tag.bad { border-color: var(--s-hot); } .tag.good { border-color: var(--s-ok); }
+.panel { border-left: 1px solid var(--s-rule); min-height: 0; overflow: auto; padding: 14px 16px 22px; display: flex; flex-direction: column; gap: 16px; }
+.panel h3 { margin: 0 0 7px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--s-dim); }
+.dots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.dots button { border: 1px solid var(--s-rule); background: none; color: var(--s-dim); min-height: 40px; padding: 2px 0; font: 400 11px var(--mono); cursor: pointer; line-height: 1.2; }
+.dots button small { display: block; font: 400 10.5px var(--sans); letter-spacing: 0; }
+.dots button.done { color: var(--s-ink); border-color: #4b4a45; }
+.dots button[aria-current] { background: var(--s-ink); color: #141412; border-color: var(--s-ink); }
+.card h2 { margin: 0; font: 300 24px/1.35 var(--serif); letter-spacing: .08em; }
+.card h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--s-dim); margin-bottom: 2px; }
+.card p { margin: 8px 0 0; font-size: 14px; line-height: 1.75; color: #d7d3ca; }
+.card p.e { font-size: 12.5px; color: var(--s-dim); line-height: 1.65; margin-top: 4px; }
+.card ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.card li { position: relative; padding: 6px 0 6px 18px; border-top: 1px solid var(--s-rule); font-size: 13.5px; line-height: 1.65; color: #d7d3ca; }
+.card li::before { content: "·"; position: absolute; left: 4px; color: var(--s-hot); }
+.card li small { display: block; color: var(--s-dim); font-size: 12px; }
+.card li.warn::before { content: "!"; font: 500 12px var(--mono); top: 7px; }
+.nav { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; }
+.sbtn { border: 1px solid var(--s-rule); background: none; color: var(--s-ink); min-height: 44px; padding: 0 12px; font: 400 13px var(--sans); cursor: pointer; }
+.sbtn:hover { border-color: var(--s-dim); }
+.sbtn.pri { background: var(--s-ink); color: #141412; border-color: var(--s-ink); font-weight: 500; }
+.sbtn:disabled { opacity: .35; cursor: default; }
+.sbtn small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .7; margin-left: 4px; }
+.tool { border: 1px solid var(--s-rule); padding: 12px; background: #121211; }
+.tool .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips button { border: 1px solid var(--s-rule); background: none; padding: 4px 9px; min-height: 36px; font: 400 12.5px var(--sans); cursor: pointer; color: var(--s-ink); }
+.chips button small { font: 400 10px var(--mono); color: var(--s-dim); margin-left: 3px; }
+.chips button[aria-pressed="true"] { background: var(--s-ink); color: #141412; border-color: var(--s-ink); }
+.chips button[aria-pressed="true"] small { color: inherit; opacity: .7; }
+.info { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--s-rule); }
+.info b { font: 500 15px var(--serif); letter-spacing: .04em; }
+.info b small { font: 400 11px var(--mono); color: var(--s-dim); margin-left: 6px; letter-spacing: .04em; }
+.info p { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: #d7d3ca; }
+.info p.e { font-size: 12px; color: var(--s-dim); margin-top: 3px; }
+.info code, .card code { font: 400 12px var(--mono); color: var(--s-cw); }
+.props { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pslot { border: 1px solid var(--s-rule); padding: 8px; }
+.pslot.ok { border-color: var(--s-ok); } .pslot.bad { border-color: var(--s-hot); }
+.pslot .h { display: flex; justify-content: space-between; align-items: baseline; font: 400 12px var(--mono); }
+.pslot .h i { font-style: normal; font-size: 11px; }
+.pslot .h i.cw { color: var(--s-cw); } .pslot .h i.ccw { color: var(--s-ccw); }
+.pslot .h span { color: var(--s-dim); font: 400 11px var(--sans); }
+.pslot .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+.pslot .ab button { min-height: 38px; border: 1px solid var(--s-rule); background: none; color: var(--s-ink); font: 500 14px var(--mono); cursor: pointer; }
+.pslot .ab button.a { color: #ff8a6b; } .pslot .ab button.b { color: #cfcac0; }
+.pslot .ab button[aria-pressed="true"].a { background: #e5482a; color: #fff; border-color: #e5482a; }
+.pslot .ab button[aria-pressed="true"].b { background: #2a2a28; color: #fff; border-color: #8a877f; }
+.leds { display: flex; gap: 14px; align-items: center; margin-top: 8px; font: 400 11px var(--mono); color: var(--s-dim); }
+.leds i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #333; margin-right: 5px; vertical-align: -2px; box-shadow: none; }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 2px 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--s-rule); font-size: 13.5px; line-height: 1.6; cursor: pointer; }
+.check input { margin: 4px 0 0; accent-color: var(--s-ok); width: 16px; height: 16px; }
+.check small { grid-column: 2; color: var(--s-dim); font-size: 12px; }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #ece9e1; background: #ece9e1; color: #141412; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; }
+.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; }
+.app.full .tr { display: none; }
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
+  .app { display: block; height: auto; min-height: 0; border: 0; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 84px)); z-index: 5; height: 42svh; min-height: 240px; box-shadow: 0 6px 14px rgba(0,0,0,.3); }
+  .panel { border-left: 0; overflow: visible; padding: 12px 16px 24px; gap: 14px; }
+  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 48fr) minmax(0, 52fr); }
+  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+  .app.full .panel { overflow: auto; }
+  .seg button { padding: 5px 9px; }
+  .tag { font-size: 12.5px; padding: 6px 10px; bottom: 8px; }
+  .tag small { font: 400 11px/1.45 var(--sans); }
+}
+
+/* text sections */
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; scroll-margin-top: 104px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+@media (max-width: 860px) { .sechead { grid-template-columns: 1fr; gap: 14px; } .sec { padding-block: 40px 12px; margin-top: 40px; } }
+table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.t th, table.t td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.t th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+table.t td.p { font: 400 13px var(--mono); white-space: nowrap; color: var(--accent); }
+table.t td small { display: block; color: var(--ink-3); font-size: 12px; }
+.tscroll { overflow-x: auto; }
+@media (max-width: 700px) { .tscroll table.wide { min-width: 560px; } table.t { font-size: 13.5px; } }
+.steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; color: var(--ink-2); line-height: 1.75; }
+.steps li::before { content: counter(s, decimal-leading-zero); font: 400 12px var(--mono); color: var(--ink-3); padding-top: 4px; }
+.steps li b { display: block; font: 500 16px/1.5 var(--serif); letter-spacing: .04em; color: var(--ink); }
+.steps li small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+pre.sk { margin: 14px 0 0; padding: 16px; border: 1px solid var(--rule); background: var(--mat); overflow-x: auto; font: 400 12.5px/1.65 var(--mono); }
+.note { margin: 14px 0 0; padding: 12px 14px; background: var(--warn-bg); font-size: 14px; line-height: 1.75; }
+.note small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding-block: 40px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 44px; }
+footer.src h2 { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+footer.src p { margin: 0 0 8px; font-size: 13px; line-height: 1.75; color: var(--ink-2); }
+footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
+</style>
+</style>
+</head>
+<body>
+
+<header class="top" id="top"><div class="wrap">
+  <a href="https://tosaint.com/portfolio/">← tosaint</a>
+  <span>Work 033 · 2026</span>
+</div><nav class="tocbar" aria-label="本頁目錄 On this page"><div class="wrap"><ol id="toc">
+  <li><a href="#app">組裝台</a></li>
+  <li><a href="#drone"><b>01</b>這台無人機</a></li>
+  <li><a href="#props"><b>02</b>槳為什麼分 A、B</a></li>
+  <li><a href="#pins"><b>03</b>腳位</a></li>
+  <li><a href="#preflight"><b>04</b>起飛前</a></li>
+  <li><a href="#model"><b>05</b>模型的假設</a></li>
+</ol></div></nav></header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 033 · 實作 Making · 2026</p>
+      <h1>ESP-Drone 組裝<small>Assembly</small></h1>
+    </div>
+    <p class="lede">樂鑫 Espressif 開源的小四軸 ESP32-S2-Drone V1.2，官方組裝說明只有一張流程圖。這裡把它拆成七步，在 3D 裡一步一步裝起來：先認識零件，再折板、裝腳架、焊馬達，然後自己判斷每顆馬達該裝 A 槳還是 B 槳，裝錯會在試飛時翻給你看。<span>Espressif’s open-source micro quad, the ESP32-S2-Drone V1.2, comes with a single picture as its assembly guide. Here the build is split into seven steps in 3D: meet the parts, snap the board apart, fit the legs, solder the motors, then decide for yourself whether each motor takes an A or a B propeller. Get one wrong and the test hover shows you what happens.</span></p>
+  </section>
+
+  <section class="app" id="app" aria-label="組裝台 Assembly bench">
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div class="ov tl">
+        <div class="seg" id="viewSeg"><button data-v="auto" aria-pressed="true">跟著步驟<small>Auto</small></button><button data-v="top" aria-pressed="false">俯視<small>Top</small></button><button data-v="under" aria-pressed="false">底面<small>Under</small></button></div>
+      </div>
+      <div class="ov tr"><div class="seg"><button id="fullBtn">展開<small>Expand</small></button></div></div>
+      <div class="ov tag" id="tag" hidden></div>
+    </div>
+    <div class="panel" id="panel">
+      <div><h3>步驟 Steps<span id="stepNo"></span></h3><div class="dots" id="dots"></div></div>
+      <div class="card" id="card"></div>
+      <div class="tool" id="tool"></div>
+      <div class="nav"><button class="sbtn" id="prevBtn">← 上一步<small>Back</small></button><button class="sbtn pri" id="nextBtn">下一步<small>Next</small> →</button></div>
+    </div>
+  </section>
+
+  <section class="sec" id="drone">
+    <div class="sechead">
+      <h2><small>01 · The drone</small>這台無人機</h2>
+      <div class="prose">
+        <p>ESP-Drone 是樂鑫為教學和原型開發開源的小四軸，韌體和電路都公開，授權是 GPL-3.0。飛控核心改自瑞典 Bitcraze 的 Crazyflie，所以 M1 到 M4 的編號、轉向和槳的配置都沿用 Crazyflie 的習慣。程式在 ESP-IDF 裡編譯；手機 App 透過 Wi-Fi 直接連上飛機。</p>
+        <p class="e">ESP-Drone is a micro quadcopter that Espressif released as open source for teaching and prototyping, firmware and hardware alike, under GPL-3.0. Its flight-control core comes from Bitcraze’s Crazyflie, so the M1–M4 numbering, the spin directions and the propeller layout follow Crazyflie’s. The firmware builds in ESP-IDF, and a phone app talks to the drone directly over Wi-Fi.</p>
+        <p>這一台 ESP32-S2-Drone V1.2 有個特別的地方：電路板本身就是機架。四支機臂、腳架、馬達夾和電池框都是同一片板子的一部分，出廠時連在一起，組裝的第一步就是把它們折下來。</p>
+        <p class="e">What sets the ESP32-S2-Drone V1.2 apart is that the circuit board is the frame. The four arms, the legs, the motor clips and the battery frame are all cut from the same panel and arrive joined; the first step of the build is to snap them apart.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t wide">
+      <thead><tr><th>零件 Part</th><th>數量 Qty</th><th>說明 Notes</th></tr></thead>
+      <tbody>
+        <tr><td>主控板 Main board<small>ESP32-S2-Drone V1.2</small></td><td class="p">1</td><td>ESP32-S2-WROVER 模組加 MPU6050 六軸感測器；另有 I2C、SPI、GPIO 擴充接點。<small>ESP32-S2-WROVER module and MPU6050 six-axis IMU, with I2C, SPI and GPIO for extensions.</small></td></tr>
+        <tr><td>716 空心杯馬達 Coreless motor</td><td class="p">4</td><td>直徑 7 mm、長 16 mm 的有刷馬達；可改用 720，韌體要跟著改設定。<small>Brushed, 7 mm × 16 mm; 720 motors also fit with a firmware setting.</small></td></tr>
+        <tr><td>馬達橡膠圈 Rubber ring</td><td class="p">4</td><td>夾在馬達和板子之間，吸震也讓馬達卡緊。<small>Between motor and board; damps vibration and holds the motor tight.</small></td></tr>
+        <tr><td>46 mm 螺旋槳 A／B</td><td class="p">2 + 2</td><td>A、B 的葉片斜向相反，要配合馬達轉向；可改用 55 mm 槳。<small>A and B have opposite blade pitch to suit the two spin directions; 55 mm props also fit.</small></td></tr>
+        <tr><td>1S 鋰聚合物電池 LiPo</td><td class="p">1</td><td>300 mAh，單顆 3.7 V（充飽 4.2 V）；可改用 350 mAh 高放電率電池。<small>300 mAh, one cell, 3.7 V nominal (4.2 V full); a 350 mAh high-rate cell is an option.</small></td></tr>
+        <tr><td>1S 充電板 Charger</td><td class="p">1</td><td>只用來幫電池充電，不裝在飛機上。<small>Charges the cell; it does not fly.</small></td></tr>
+        <tr><td>8 Pin 排針 Header</td><td class="p">2</td><td>25 mm 長，擴充接頭用。<small>25 mm long, for the extension connector.</small></td></tr>
+        <tr><td>保護罩 Guards<small>選配 optional</small></td><td class="p">4</td><td>套在槳外圍，室內和第一次飛建議裝上。<small>Ring the props; worth fitting indoors and on first flights.</small></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">擴充板（定點模組 PMW3901＋VL53L1X、氣壓計 MS5611、指南針 HMC5883）不在基本套件裡，這一版先不裝。<small>The extension boards (position hold PMW3901 + VL53L1X, barometer MS5611, compass HMC5883) are not in the basic kit and are left out of this version.</small></p>
+  </section>
+
+  <section class="sec" id="props">
+    <div class="sechead">
+      <h2><small>02 · Why A and B</small>槳為什麼分 A、B</h2>
+      <div class="prose">
+        <p>馬達把槳往一個方向轉，槳也會把馬達、連同整台飛機往反方向推回去，這叫反扭矩。四顆如果都同方向轉，飛機一離地就會原地打轉。所以四軸是兩顆順時針、兩顆逆時針，而且同方向的放在對角，扭矩剛好抵消。</p>
+        <p class="e">A motor turning a propeller one way is pushed back the other way, and the whole drone with it: reaction torque. If all four turned the same way the drone would spin on the spot as soon as it lifted. So a quad has two motors turning clockwise and two counter-clockwise, with like directions on the diagonals, and the torques cancel.</p>
+        <p>槳葉是斜的，像螺絲的牙。順時針轉要把空氣往下推，葉片要斜一個方向（A）；逆時針轉要往下推，葉片要斜另一個方向（B）。A 槳裝到逆時針的馬達上，轉得再快也是把空氣往上吹，那一角不但不升，還會被往下壓，飛機一起飛就朝那一角翻過去。</p>
+        <p class="e">The blades are pitched like the thread of a screw. To push air down while turning clockwise they lean one way (A); turning counter-clockwise, the other way (B). Put an A prop on a counter-clockwise motor and however fast it turns it blows air upward: that corner is pushed down instead of lifted, and the drone flips toward it on take-off.</p>
+        <p>飛機要轉向（偏航）時，就故意讓順時針那一對和逆時針那一對的轉速不一樣，用的正是同一個反扭矩。</p>
+        <p class="e">To turn (yaw), the drone deliberately runs the clockwise pair and the counter-clockwise pair at different speeds, using the same reaction torque.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t wide">
+      <thead><tr><th>馬達 Motor</th><th>位置 Position<small>從上往下看，機頭朝前</small></th><th>轉向 Spin</th><th>槳 Prop</th><th>常見線色 Usual wires</th><th>腳位 Pin</th></tr></thead>
+      <tbody>
+        <tr><td class="p">M1</td><td>右前 Front right</td><td>逆時針 CCW</td><td>B</td><td>白＋／黑－</td><td class="p">GPIO5</td></tr>
+        <tr><td class="p">M2</td><td>右後 Rear right</td><td>順時針 CW</td><td>A</td><td>紅＋／藍－</td><td class="p">GPIO6</td></tr>
+        <tr><td class="p">M3</td><td>左後 Rear left</td><td>逆時針 CCW</td><td>B</td><td>白＋／黑－</td><td class="p">GPIO3</td></tr>
+        <tr><td class="p">M4</td><td>左前 Front left</td><td>順時針 CW</td><td>A</td><td>紅＋／藍－</td><td class="p">GPIO4</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">線色是 7 mm 空心杯馬達常見的慣例，不是 ESP-Drone 文件寫的；有刷馬達正負接反就會反轉，所以焊之前先拆槳、短暫通電看轉向，以手上的套件為準。<small>The wire colours are a common convention for 7 mm coreless motors, not something the ESP-Drone documents state. A brushed motor reverses if its leads are swapped, so check the spin with the props off before soldering, and trust the kit in your hands.</small></p>
+  </section>
+
+  <section class="sec" id="pins">
+    <div class="sechead">
+      <h2><small>03 · Pins</small>腳位</h2>
+      <div class="prose">
+        <p>依官方硬體參考整理。學過 Work 020 的同學可以對照：Arduino 上的 D9、A0，在 ESP32-S2 上都叫 GPIO 幾號；I2C 一樣是 SDA、SCL 兩條線，只是這塊板子有兩組。</p>
+        <p class="e">From the official hardware reference. Students who have done Work 020 can compare: what an Arduino calls D9 or A0, the ESP32-S2 calls GPIO-something; I2C is the same two wires, SDA and SCL, except that this board has two sets.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t">
+      <thead><tr><th>功能 Function</th><th>腳位 GPIO</th></tr></thead>
+      <tbody>
+        <tr><td>馬達 Motors M1 · M2 · M3 · M4</td><td class="p">5 · 6 · 3 · 4</td></tr>
+        <tr><td>MPU6050（I2C0）SDA · SCL · 中斷 INT</td><td class="p">11 · 10 · 12</td></tr>
+        <tr><td>VL53L1X（I2C1）SDA · SCL</td><td class="p">40 · 41</td></tr>
+        <tr><td>SPI MISO · MOSI · CLK · CS0</td><td class="p">37 · 35 · 36 · 34</td></tr>
+        <tr><td>LED 紅 · 綠 · 藍 Red · Green · Blue</td><td class="p">8 · 9 · 7</td></tr>
+        <tr><td>蜂鳴器 Buzzer BUZ_1 · BUZ_2</td><td class="p">39 · 38</td></tr>
+        <tr><td>電池電壓 Battery sense<small>量的是 VBAT ÷ 2</small></td><td class="p">2</td></tr>
+        <tr><td>按鍵 SW1 Boot · SW2 Reset</td><td class="p">1 · EN</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sec" id="preflight">
+    <div class="sechead">
+      <h2><small>04 · Before flight</small>起飛前</h2>
+      <div class="prose">
+        <p>官方文件的起飛前檢查，加上馬達測試的注意事項。最後一步的組裝台上也有同一張清單可以勾。</p>
+        <p class="e">The official pre-flight check, plus the note on motor tests. The same list can be ticked off at the last step of the bench.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><div><b>先拆槳再測馬達</b>預設開機自檢不會轉馬達。要測馬達，先把四支槳全部拆掉，再在設定裡打開馬達自檢（<code>CONFIG_MOTORS_STARTUP_TEST</code>）。<small>Props off before any motor test. The default power-on self-test leaves the motors still; to test them, remove all four props and enable the motor self-test in the configuration.</small></div></li>
+      <li><div><b>機頭朝前，天線朝自己</b>放在平的桌面上，等機身不動了再接電，讓感測器校正。<small>Nose forward, antenna toward you, on a flat surface; power up only once it is still, so the sensors can calibrate.</small></div></li>
+      <li><div><b>看燈號</b>連線後機尾綠燈快閃；機頭紅燈亮著代表電池快沒電。<small>Read the lights: the green at the tail blinks fast once connected; a steady red at the nose means a low battery.</small></div></li>
+      <li><div><b>先不解鎖，確認方向</b>在 App 上推油門、橫滾、俯仰、偏航，看畫面上的方向對不對。<small>Check directions while disarmed: move throttle, roll, pitch and yaw in the app and see that each responds the right way.</small></div></li>
+      <li><div><b>場地安全才解鎖</b>自檢通過、方向正確、周圍沒有人和易碎物，才解鎖起飛。<small>Arm only when it is safe: self-test passed, directions right, nobody and nothing fragile nearby.</small></div></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="model">
+    <div class="sechead">
+      <h2><small>05 · What is assumed</small>模型的假設</h2>
+      <div class="prose">
+        <p>3D 模型是依官方照片重建的教學模型，不是 CAD 原檔。下面是目前的估計和簡化，有實機量到的數字後再修正。</p>
+        <p class="e">The 3D model is a teaching model rebuilt from the official photographs, not the CAD files. Below are the current estimates and simplifications, to be corrected against a real drone.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t">
+      <thead><tr><th>項目 Item</th><th>這裡怎麼做 In the model</th></tr></thead>
+      <tbody>
+        <tr><td>尺寸 Dimensions</td><td>以官方照片中 46 mm 槳長當比例尺：主板約 37 × 36 mm，前後左右馬達間距約 70 × 68 mm。<small>Scaled from the 46 mm props in the official photograph: main board about 37 × 36 mm, motors about 70 × 68 mm apart.</small></td></tr>
+        <tr><td>腳架與馬達夾 Legs and clips</td><td>依官方流程圖簡化成「直立的環形腳架＋水平的 C 形馬達夾」，實際卡榫形狀請看實物。<small>Simplified from the official flow chart into an upright loop leg and a flat C-shaped motor clip; check the real tabs on the kit.</small></td></tr>
+        <tr><td>電池框 Battery frame</td><td>依照片推定電池框套在兩排排針上壓住電池。<small>Inferred from the photographs: the frame sits on the two header rows and holds the battery down.</small></td></tr>
+        <tr><td>LED 位置 LED positions</td><td>文件只說紅燈在機頭、綠燈在機尾，確切位置是推定的。<small>The documents only place the red at the nose and the green at the tail; exact spots are inferred.</small></td></tr>
+        <tr><td>試飛 Test hover</td><td>只是示意：每顆馬達的推力相同，裝錯的槳推力反向，看飛機往哪邊倒。不是飛控模擬。<small>Illustrative only: equal thrust from each motor, reversed where the prop is wrong, to show which way the drone tips. It is not a flight-controller simulation.</small></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer class="src">
+    <div>
+      <h2>Source · 來源</h2>
+      <p>零件、腳位、組裝順序與螺旋槳方向依樂鑫 <a href="https://github.com/espressif/esp-drone">ESP-Drone</a> 專案與其<a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/gettingstarted.html">中文文件</a>。ESP-Drone 以 GPL-3.0 授權，飛控核心衍生自 Bitcraze Crazyflie。</p>
+      <p>Parts, pins, build order and propeller layout follow Espressif’s ESP-Drone project and its documentation (linked above). ESP-Drone is GPL-3.0; its flight core derives from Bitcraze’s Crazyflie. This page is an independent teaching model and does not speak for Espressif or Bitcraze.</p>
+    </div>
+    <div>
+      <h2>Credit · 製作</h2>
+      <p>余致賢 ChihHsien Yu · 2026</p>
+      <p>相關作品 Related: <a href="../arduino-lab/">Work 020 Arduino 電子實驗室</a> · <a href="../uno-rover/">Work 017 Arduino 循線避障車</a> · <a href="../cubesat/">Work 018 壢方衛星</a></p>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/app.js?v=20261212a"></script>
+</body>
+</html>
