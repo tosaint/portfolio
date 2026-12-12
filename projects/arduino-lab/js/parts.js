@@ -85,9 +85,9 @@ const CAT = [
     pre: ['mot', 'bb'] },
 
   { id: 'led', g: 'out', type: 'led', t: 'LED', te: 'LED', spec: { a: 'c15', k: 'c14', color: 'red', clear: true }, yaw: .35, pitch: .3, zoom: 1.0,
-    anat: [['透鏡', 'lens'], ['晶片', 'chip'], ['反射杯', 'cup'], ['金線', 'wire'], ['陰極支架（大片）', 'anvil'], ['陽極支架（小片）', 'post'], ['平邊＝－', 'flat']],
+    anat: [['透鏡', 'lens'], ['晶片', 'chip'], ['反射杯', 'cup'], ['金線', 'wire'], ['陰極支架（大片）', 'anvil'], ['陽極支架（小片）', 'post'], ['平邊＝－', 'flat'], ['長腳＝＋', 'legA'], ['短腳＝－', 'legK']],
     d: '通電會發光的零件，有方向：長腳是 ＋（接訊號那一邊），短腳是 －（往 GND）。接反不會亮。一定要串一顆 220Ω 電阻限流。', de: 'It lights when current flows, and has a direction: the long leg is + (the signal side) and the short leg − (toward GND). Reversed, it stays dark. It always needs a 220Ω resistor in series.',
-    pins: [['長腳 ＋', '接 Arduino 的腳位（經電阻） to the Arduino pin, through the resistor', 'A'], ['短腳 －', '往 GND toward GND', 'K']],
+    pins: [['長腳 ＋', '接 Arduino 的腳位（經電阻） to the Arduino pin, through the resistor'], ['短腳 －', '往 GND toward GND']],
     syn: [['pinMode(7, OUTPUT);', '把 D7 設成輸出 make D7 an output'], ['digitalWrite(7, HIGH);', '送出 5V：亮 5V out, on'], ['delay(500);', '等 0.5 秒 wait half a second'], ['analogWrite(9, 128);', '有 ~ 的腳：亮度 0～255 brightness on a ~ pin']],
     code: 'void setup() {\n  pinMode(7, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(7, HIGH);   // 亮\n  delay(500);\n  digitalWrite(7, LOW);    // 暗\n  delay(500);\n}',
     story: { t: '藍光 LED：科學做得出來，工程讓它普及', te: 'The blue LED: science made it possible, engineering made it common',
