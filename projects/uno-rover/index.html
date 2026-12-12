@@ -33,6 +33,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
 .top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
 .top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.tr2 { display: inline-flex; align-items: baseline; gap: 14px; }
+.top .theme { font: 400 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; background: none; border: 1px solid var(--rule); color: var(--ink-2); padding: 3px 8px; cursor: pointer; }
+.top .theme:hover { color: var(--ink); border-color: var(--ink-2); }
 .eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -41,7 +44,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 <header class="top"><div class="wrap">
   <a href="https://tosaint.com/portfolio/">← tosaint</a>
-  <span>Work 017 · 2026</span>
+  <span class="tr2"><span>Work 017 · 2026</span><button type="button" class="theme" id="theme" aria-label="切換深淺色 Switch colour theme">Dark</button></span>
 </div><nav class="tocbar" id="tocBar" aria-label="本頁目錄 On this page"><div class="wrap"><ol id="tocMain"></ol><ol class="subl" id="tocSub" hidden></ol></div></nav></header>
 
 <style>
@@ -50,7 +53,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
 .lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
 .lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
-@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 12px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; gap: 8px; padding-block: 16px 12px; } .lede { font-size: 13px; } .lede span { display: none; } h1 small { display: block; margin: 2px 0 0; } }
 </style>
 <main class="wrap">
   <section class="head">
@@ -58,7 +61,7 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
       <p class="eyebrow">Work 017 · 實作 Making · 2026</p>
       <h1>Arduino 循線避障車<small>Line and Obstacle Rover</small></h1>
     </div>
-    <p class="lede">一台 Arduino UNO 小車，照實際組裝的順序分成 13 步，每一步附上檢查點和常見狀況。組好後開進 3 × 3 m 的場地：自己開、用超音波避障、沿著黑線循線，或兩者一起。循線分成五個階段，從數位讀值、PD 控制到數路口。<span>An Arduino UNO car in thirteen steps, in the order a real build needs, each with a check and the usual pitfalls. Then take it into a 3 × 3 m arena: drive it yourself, let it avoid obstacles with its sonar, follow a black line, or both. Line following comes in five stages, from digital readings and PD control to counting junctions.</span></p>
+    <p class="lede">一台 Arduino UNO 小車，照實際組裝順序分成 13 步，每步附檢查點和常見狀況。組好後開進 3 × 3 m 場地：手動、避障、循線，或兩者一起；循線分五個階段，從數位讀值、PD 控制到數路口。<span>An Arduino UNO car in thirteen steps, in the order a real build needs, each with a check and the usual pitfalls. Then take it into a 3 × 3 m arena: drive it yourself, let it avoid obstacles with its sonar, follow a black line, or both. Line following comes in five stages, from digital readings and PD control to counting junctions.</span></p>
   </section>
 
 <style>
@@ -179,7 +182,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
       </div>
       <div class="ov tr seg"><button type="button" id="full" aria-pressed="false">展開<small>Expand</small></button></div>
       <button type="button" class="fullx" id="fullX" hidden>✕ 收合<small>Close</small></button>
-      <div class="ov cap" id="cap"><b id="capn">01 / 12</b><span id="capt"></span></div>
+      <div class="ov cap" id="cap"><b id="capn">01 / 13</b><span id="capt"></span></div>
       <div class="ov hud" id="hud" hidden><span>HC-SR04</span><b id="hd">-- cm</b><span id="hs"></span><span class="sens" id="hsens" hidden></span></div>
       <div class="ov pad" id="pad" hidden aria-label="方向鍵">
         <button class="x" id="padStop" type="button">STOP</button>
@@ -192,7 +195,7 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--accent); }
     <div class="panel">
       <div class="pbody">
         <article class="card" id="pAsm">
-          <p class="num" id="sn">STEP 01 / 12</p>
+          <p class="num" id="sn">STEP 01 / 13</p>
           <h2 id="st"></h2>
           <div class="sub" id="subbox" hidden></div>
           <ul class="parts" id="sp"></ul>
@@ -350,6 +353,8 @@ details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); 
 .chip { display: inline-block; padding: 1px 6px; font: 500 11.5px var(--mono); color: #fff; letter-spacing: .02em; }
 .chip.dig { background: #2d6fd6; } .chip.pwm { background: #d9822b; } .chip.ana { background: #2f9a5b; } .chip.pwr { background: #c8452e; } .chip.gnd { background: #2b2a27; } .chip.ser, .chip.oth { background: #8b877e; } .chip.bb { background: #f1ede4; color: #2b2a27; border: 1px solid #cfc5b1; }
 .lw { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
+.tblh { margin: 0 0 6px; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); }
+.tblh span { letter-spacing: 0; margin-left: 6px; }
 .pinwrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 28px; align-items: start; margin-bottom: 22px; }
 #pinmap { width: 100%; height: auto; display: block; background: #ebe4d6; border: 1px solid var(--rule); }
 #pinmap .pn { cursor: pointer; }
@@ -370,8 +375,7 @@ details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); 
 .live summary::-webkit-details-marker { display: none; }
 .live summary::after { content: " +"; } .live[open] summary::after { content: " −"; }
 #live { margin: 0; padding: 8px 0; background: #1b1b19; color: #a9a497; font: 400 11.5px/1.6 var(--mono); white-space: pre-wrap; }
-#live .ll { padding-left: 2.2em !important; text-indent: -1.4em; }
-#live .ll { display: block; padding: 0 10px; }
+#live .ll { display: block; padding: 0 10px 0 2.2em; text-indent: -1.4em; }
 #live .ll.on { background: rgba(200,69,46,.42); color: #fff; }
 #live em { font-style: normal; color: #f2c2b4; }
 #live .ll.on em { color: #fff; }
@@ -413,52 +417,20 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>01 · Why</small>為什麼做</h2>
       <div class="prose">
-        <p>網路上有不少做得很漂亮的小車組裝教學，直觀、可以互動，每一步看起來都很清楚。可是照著接線、實際動手時，常會遇到教學沒提到的狀況：沒有共地、電池電壓被驅動板吃掉、伺服馬達沒先歸中、腳位互相衝突。</p>
-        <p class="e">Polished, interactive build guides for robot cars are easy to find, and every step looks clear. Follow the wiring with real parts, though, and problems the guides leave out appear: no shared ground, battery voltage lost in the driver, a servo never centred, pins that clash.</p>
-        <p>這件作品把每一步拆成「做法、檢查、常見狀況」三塊，讓學生在動手前就拿不同來源互相對照。練習的不只是組一台車，而是資料的多方驗證：教學怎麼說、規格書怎麼寫、實物又怎麼反應。</p>
-        <p class="e">Here every step is split into how, check and watch-out, so students compare sources before they build. The exercise is less about assembling a car than about verifying information: what the guide says, what the datasheet says, and what the parts actually do.</p>
+        <p>網路上的小車教學多半做得漂亮又清楚，真的動手接線時，卻常卡在教學沒寫的地方：沒有共地、電壓被驅動板吃掉、伺服沒先歸中、腳位互相衝突。</p>
+        <p class="e">Robot-car guides online look clear and polished, yet real wiring often stalls on what they leave out: no shared ground, voltage lost in the driver, a servo never centred, pins that clash.</p>
+        <p>所以每一步都拆成「做法、檢查、常見狀況」。練習的不只是組車，而是多方驗證：教學怎麼說、規格書怎麼寫、實物怎麼反應。</p>
+        <p class="e">So every step is split into how, check and watch-out. The exercise is less about building a car than about checking sources against each other: the guide, the datasheet and the parts themselves.</p>
       </div>
     </div>
-  </section>
-
-  <section class="sec" id="build">
-    <div class="sechead">
-      <h2><small>02 · Build order</small>安裝順序</h2>
-      <div class="prose">
-        <p>順序依實作的限制來排：裝上車之前先焊馬達線，伺服馬達先通電歸中才裝舵角，輪子最後才裝。點任一步回到上方的模擬器。</p>
-        <p class="e">The order follows what the build allows: solder the motor leads before mounting, power and centre the servo before fitting the horn, wheels last. Tap a step to open it in the simulator above.</p>
-      </div>
-    </div>
-    <ol class="order" id="order"></ol>
-  </section>
-
-  <section class="sec" id="wiring">
-    <div class="sechead">
-      <h2><small>03 · Wiring</small>接線</h2>
-      <div class="prose">
-        <p>UNO 的腳位分成四種：<b>數位</b> D0–D13 只有高、低兩種；其中標「~」的 3、5、6、9、10、11 可以輸出 <b>PWM</b> 調速度；<b>類比輸入</b> A0–A5 讀 0 到 1023，也能當數位腳用；最後是 5V、GND、Vin 這些<b>電源</b>腳。點下圖任何一個腳位，看它是什麼、接了什麼、為什麼接這裡；點「在 3D 裡看」會跳到組裝第 11 步，把兩端高光標出來。</p>
-        <p class="e">UNO pins come in four kinds: digital D0–D13 are only high or low; those marked ~ (3, 5, 6, 9, 10, 11) can also output PWM to set a speed; analog inputs A0–A5 read 0 to 1023 and can double as digital pins; and the power pins 5V, GND and Vin. Tap any pin below to see what it is, what it connects to and why; “Show in 3D” jumps to build step 11 and lights up both ends.</p>
-      </div>
-    </div>
-    <div class="pinwrap">
-      <div>
-        <svg id="pinmap" viewBox="0 0 760 600" aria-label="Arduino UNO R4 WiFi 腳位圖"></svg>
-        <div class="legend"><span><span class="chip dig">D</span> 數位 digital</span><span><span class="chip pwm">~</span> PWM</span><span><span class="chip ana">A</span> 類比 analog</span><span><span class="chip pwr">+</span> 電源 power</span><span><span class="chip gnd">−</span> GND</span><span><span class="chip ser">·</span> 保留／未用 reserved, unused</span></div>
-      </div>
-      <div id="pinInfo"></div>
-    </div>
-    <h3 style="font:400 11px var(--mono);letter-spacing:.14em;color:var(--ink-3);margin:0 0 6px">接線表 · WIRING TABLE <span style="letter-spacing:0">（點一列，在 3D 裡看 tap a row to see it in 3D）</span></h3>
-    <div class="lw" id="lwSeg" role="group" aria-label="循線感測器接法"><button type="button" class="btn" data-lw="do">循線 數位 DO（第 1、2、5 階）</button><button type="button" class="btn" data-lw="ao">循線 類比 AO（第 3、4 階）</button><button type="button" class="btn" data-ln="3">3 顆</button><button type="button" class="btn" data-ln="5">5 顆</button></div>
-    <table style="margin-top:8px"><thead><tr><th>元件 Part</th><th>腳位 Pin</th><th>接到 To</th></tr></thead><tbody id="wt"></tbody></table>
-    <ol class="pit" id="pit"></ol>
   </section>
 
   <section class="sec" id="cost">
     <div class="sechead">
-      <h2><small>04 · Parts and cost</small>零件與費用</h2>
+      <h2><small>02 · Parts and cost</small>零件與費用</h2>
       <div class="prose">
-        <p>一台車大約 NT$ 1,300 到 2,700，差別主要在 UNO R4 WiFi 用相容板還是原廠板、電池買哪個牌子。下表是 2026 年 12 月在網拍和電子零件通路查到的一般售價，只是粗估；標「估」的是沒有查到單價、依套件行情推算的。同一顆 SG90，便宜的三十幾元，品牌貨一百五十幾元，差在品質、一致性和保固：採購前多比幾家、看清規格，也是一種多方驗證。</p>
-        <p class="e">One car costs roughly NT$1,300 to 2,700; the spread is mostly a compatible versus an original UNO R4 WiFi and which batteries you buy. The table uses typical prices from Taiwanese marketplaces and parts suppliers in December 2026 and is only a rough guide; items marked 估 are estimates from kit prices. The same SG90 runs from about NT$30 to over NT$150, depending on quality, consistency and warranty: comparing sellers and specifications before buying is verification too.</p>
+        <p>動手前先備料。一台車約 NT$ 1,300 到 2,700，差別主要在 UNO R4 WiFi 用相容板或原廠板，以及電池的牌子。價格是 2026 年 12 月網拍與零件通路的一般售價，標「估」的依套件行情推算。同一顆 SG90 從三十幾元到一百五十幾元都有，多比幾家、看清規格，也是多方驗證。</p>
+        <p class="e">Gather the parts first. One car costs about NT$1,300 to 2,700, mostly depending on a compatible or original UNO R4 WiFi and the battery brand. Prices are typical Taiwanese listings from December 2026; items marked 估 are estimated from kit prices. The same SG90 runs from about NT$30 to over NT$150: comparing sellers and specifications is verification too.</p>
       </div>
     </div>
     <table class="cost"><thead><tr><th>零件 Part</th><th class="n">數量</th><th class="n">單價 NT$</th><th class="n">小計 NT$</th><th>備註 Note</th></tr></thead><tbody id="costBody"></tbody><tfoot id="costFoot"></tfoot></table>
@@ -472,12 +444,44 @@ footer.src p { margin: 0 0 1em; }
     <p class="srcs">參考售價 Price references：<a href="https://hkcn.rs-online.com/web/p/arduino/2662937">RS：Arduino UNO R4 WiFi 原廠（港幣報價）</a>、<a href="https://www.tenlong.com.tw/products/10244044202">天瓏：HC-SR04</a>、<a href="https://tw.bid.yahoo.com/item/100088343797">Yahoo 拍賣：L298N</a>、<a href="https://tw.bid.yahoo.com/item/100407782292">HC-SR04</a>、<a href="https://tw.bid.yahoo.com/item/101727019399">SG90</a>、<a href="https://twcn.rs-online.com/web/p/stem-motion-components/2153180">RS：品牌 SG90</a>、<a href="https://www.findprice.com.tw/a/tt">FindPrice：TT 馬達 1:48</a>、<a href="https://tw.bid.yahoo.com/item/100949833911">TT 輪子</a>、<a href="https://m.momoshop.com.tw/surl/category/1906100047">momo：18650</a>。價格會變動，實際以採購為準。 Prices change; check before ordering.</p>
   </section>
 
+  <section class="sec" id="build">
+    <div class="sechead">
+      <h2><small>03 · Build order</small>安裝順序</h2>
+      <div class="prose">
+        <p>順序跟著實作的限制走：先焊馬達線再上車，伺服先歸中再裝舵角，輪子最後裝。點任一步，回到上方模擬器。</p>
+        <p class="e">The order follows what the build allows: solder before mounting, centre the servo before the horn, wheels last. Tap a step to open it in the simulator above.</p>
+      </div>
+    </div>
+    <ol class="order" id="order"></ol>
+  </section>
+
+  <section class="sec" id="wiring">
+    <div class="sechead">
+      <h2><small>04 · Wiring</small>接線</h2>
+      <div class="prose">
+        <p>UNO 的腳位有四種：<b>數位</b> D0–D13 只分高低，標「~」的 3、5、6、9、10、11 還能輸出 <b>PWM</b> 調速；<b>類比</b> A0–A5 讀 0 到 1023；其餘是 5V、GND、Vin 等<b>電源</b>腳。點任一腳位，看它接了什麼、為什麼接這裡；「在 3D 裡看」會跳到第 11 步標出兩端。</p>
+        <p class="e">UNO pins come in four kinds: digital D0–D13 are high or low, and those marked ~ (3, 5, 6, 9, 10, 11) also output PWM; analog A0–A5 read 0 to 1023; the rest are power pins such as 5V, GND and Vin. Tap a pin to see what it connects to and why; “Show in 3D” jumps to step 11 and marks both ends.</p>
+      </div>
+    </div>
+    <div class="pinwrap">
+      <div>
+        <svg id="pinmap" viewBox="0 0 760 600" aria-label="Arduino UNO R4 WiFi 腳位圖"></svg>
+        <div class="legend"><span><span class="chip dig">D</span> 數位 digital</span><span><span class="chip pwm">~</span> PWM</span><span><span class="chip ana">A</span> 類比 analog</span><span><span class="chip pwr">+</span> 電源 power</span><span><span class="chip gnd">−</span> GND</span><span><span class="chip ser">·</span> 保留／未用 reserved, unused</span></div>
+      </div>
+      <div id="pinInfo"></div>
+    </div>
+    <h3 class="tblh">接線表 · WIRING TABLE <span>點一列，在 3D 裡看 · tap a row to see it in 3D</span></h3>
+    <div class="lw" id="lwSeg" role="group" aria-label="循線感測器接法"><button type="button" class="btn" data-lw="do">循線 數位 DO（第 1、2、5 階）</button><button type="button" class="btn" data-lw="ao">循線 類比 AO（第 3、4 階）</button><button type="button" class="btn" data-ln="3">3 顆</button><button type="button" class="btn" data-ln="5">5 顆</button></div>
+    <table style="margin-top:8px"><thead><tr><th>元件 Part</th><th>腳位 Pin</th><th>接到 To</th></tr></thead><tbody id="wt"></tbody></table>
+    <ol class="pit" id="pit"></ol>
+  </section>
+
 <section class="sec" id="stages">
     <div class="sechead">
       <h2><small>05 · Line following</small>循線的五個階段</h2>
       <div class="prose">
-        <p>同一台車、同一條感測器條，依程度選用。第 1、2 階只看黑或白；第 3、4 階讀 0 到 1023 的數值，算出線在哪裡、偏了多少；第 5 階數路口、照路線轉彎。車體也能調：感測器間距 15 或 20 mm、裝在車頭前 12 或 8 cm，同一條賽道比一比。</p>
-        <p class="e">Same car, same sensor bar, chosen by level. Stages 1 and 2 see only black or white; 3 and 4 read 0 to 1023 and work out where the line is and how far off it lies; 5 counts junctions and turns by a route. The bar itself can change too: 15 or 20 mm spacing, 12 or 8 cm ahead of the axle, compared on the same track.</p>
+        <p>同一台車、同一條感測器，依程度選階段：1、2 只分黑白；3、4 讀 0 到 1023，算出線偏了多少；5 數路口、照路線轉彎。感測器間距（15／20 mm）和位置（車頭前 12／8 cm）也能換，在同一條賽道上比較。</p>
+        <p class="e">Same car and sensor bar, chosen by level: stages 1 and 2 see only black or white; 3 and 4 read 0 to 1023 and work out how far off the line is; 5 counts junctions and turns by a route. Sensor spacing (15/20 mm) and position (12/8 cm ahead) can change too, compared on the same track.</p>
       </div>
     </div>
     <ol class="levels" id="levels"></ol>
@@ -487,8 +491,8 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>06 · How it works</small>圖解</h2>
       <div class="prose">
-        <p>程式裡最常讓人卡住的地方，拆成八張可以拖拉、切換的圖：避障用到的超音波和馬達驅動板，以及循線從「感測器怎麼看到線」、「三顆怎麼判斷」、「五顆怎麼算位置」、「Kp、Kd 怎麼變成輪速」、「P 和 PD 差在哪」到「路口怎麼數」。動一動，看數字怎麼跟著變。</p>
-        <p class="e">The places where people most often get stuck, as eight diagrams to drag and switch: the sonar and motor driver used for avoiding, then line following from how a sensor sees the line, how three sensors decide, how five work out the position, how Kp and Kd become wheel speeds and what D adds to P, to how junctions are counted.</p>
+        <p>最常卡住的觀念，做成八張可以拖拉的圖：避障的超音波與 H 橋，循線從感測器、加權平均、Kp／Kd 到數路口。動一動，看數字怎麼跟著變。</p>
+        <p class="e">The ideas people most often get stuck on, as eight diagrams to drag: the sonar and H-bridge for avoiding, then line following from the sensor and weighted average to Kp, Kd and counting junctions. Move them and watch the numbers.</p>
       </div>
     </div>
     <div class="figs">
@@ -572,11 +576,11 @@ footer.src p { margin: 0 0 1em; }
         <div>
           <h3>看症狀調參數 · Symptoms</h3>
           <table><thead><tr><th>現象 What you see</th><th>怎麼調 Try</th></tr></thead><tbody>
-            <tr><td>彎道轉不過去、衝出線外</td><td>Kp 加大，或降速</td></tr>
-            <tr><td>直線上也一直蛇行</td><td>Kp 小一點，或 Kd 加大</td></tr>
-            <tr><td>擺動越來越大，最後脫線</td><td>Kp 太大，減小</td></tr>
-            <tr><td>輪子一頓一頓地抖</td><td>Kd 太大，減小</td></tr>
-            <tr><td>長彎道一直貼著外側</td><td>降速；或加一點 I</td></tr>
+            <tr><td>彎道轉不過去、衝出線外<small>Runs wide on bends</small></td><td>Kp 加大，或降速<small>More Kp, or slow down</small></td></tr>
+            <tr><td>直線上也一直蛇行<small>Weaves on straights</small></td><td>Kp 小一點，或 Kd 加大<small>Less Kp, or more Kd</small></td></tr>
+            <tr><td>擺動越來越大，最後脫線<small>Swing grows until it leaves the line</small></td><td>Kp 太大，減小<small>Kp too high</small></td></tr>
+            <tr><td>輪子一頓一頓地抖<small>Wheels judder</small></td><td>Kd 太大，減小<small>Kd too high</small></td></tr>
+            <tr><td>長彎道一直貼著外側<small>Hugs the outside of long bends</small></td><td>降速；或加一點 I<small>Slow down, or add a little I</small></td></tr>
           </tbody></table>
           <p style="margin-top:12px"><b>那 I 呢？</b>PID 的 I 是把每一次的 e 累加起來：偏得久，就越轉越多，適合修正「一直偏一點」，例如一邊馬達比較弱。循線車常常左右換彎，累加的誤差反而會害它衝過頭（積分飽和），所以大多數循線比賽車只用 PD。真的要加 I，要限制累加的上限，脫線時歸零。<small>I adds up every error, so a lasting small offset — a weaker motor on one side — gets corrected. A line follower changes direction so often that the built-up sum makes it overshoot (wind-up), so most line-following racers use PD only. If you add I, cap the sum and reset it when the line is lost.</small></p>
         </div>
@@ -597,7 +601,7 @@ footer.src p { margin: 0 0 1em; }
     <div class="sechead">
       <h2><small>07 · Sketch</small>程式</h2>
       <div class="prose">
-        <p>模擬器的自動模式照對應的程式跑。避障：前進，小於 25 cm 停車、後退、左右看、轉向比較空的那邊。循線與循線＋避障各有分頁。</p>
+        <p>模擬器的自動模式就是跑這些程式。避障：前進，小於 25 cm 就停車、後退、左右看，轉向較空的一邊。循線各階段與循線＋避障各有分頁。</p>
         <p class="e">The simulator's auto mode runs the matching sketch. Avoid: drive on, stop under 25 cm, back up, look both ways, turn toward the clearer side. Line following and line-plus-avoid each have a tab.</p>
       </div>
     </div>
@@ -889,9 +893,21 @@ const PIT = [['L298N 的 ENA、ENB 跳線帽要先拔掉。', '不拔的話 ENA 
  ['UNO 用 Vin 還是 5V 供電？', '電池接 Vin 最安全，插 USB 也沒關係（R4 WiFi 的 Vin 可接 6–24 V）；接 5V 腳要確定是穩定的 5V，上傳時先關電池。', 'Battery into Vin is safest with USB plugged in too (6–24 V on the R4 WiFi); into 5V needs a clean 5 V, and switch the battery off to upload.'],
  ['D13 板上就有 L 燈。', '看到 L 亮不代表外接 LED 接對了；LED 長腳是正極。', 'The L light on D13 can hide a reversed LED; the long leg is plus.'],
  ['A4、A5 就是 SDA、SCL。', '循線用了 5 顆，就不能再接 I²C 的螢幕或感測器。', 'A4 and A5 are SDA and SCL; five line sensors leave no I²C.']];
+/* ---------- theme toggle, same as the portfolio header ---------- */
+(function () {
+  const btn = $('#theme'), root = document.documentElement;
+  const current = () => root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const label = () => { btn.textContent = current() === 'dark' ? 'Light' : 'Dark'; };
+  label();
+  btn.addEventListener('click', () => {
+    root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+})();
 /* ---------- table of contents ---------- */
 (function () {
-  const TOC = [['app', '', '模擬器'], ['why', '01', '為什麼'], ['build', '02', '安裝順序'], ['wiring', '03', '接線'], ['cost', '04', '費用'], ['stages', '05', '循線五階段'], ['howto', '06', '圖解'], ['sketch', '07', '程式']];
+  const TOC = [['app', '', '模擬器'], ['why', '01', '為什麼'], ['cost', '02', '零件費用'], ['build', '03', '安裝順序'], ['wiring', '04', '接線'], ['stages', '05', '循線五階段'], ['howto', '06', '圖解'], ['sketch', '07', '程式']];
   const SUB = [['fig-us', '超音波'], ['fig-hb', 'H 橋'], ['fig-ir', '紅外線'], ['fig-dg', '三顆判斷'], ['fig-wa', '加權平均'], ['fig-pid', 'Kp／Kd'], ['fig-pd', 'P 與 PD'], ['fig-tune', '調參'], ['fig-jc', '路口']];
   const li = t => `<li><a href="#${t[0]}">${t[1] ? `<b>${t[1]}</b>` : ''}${esc(t[2] || t[1])}</a></li>`;
   const sl = t => `<li><a href="#${t[0]}">${esc(t[1])}</a></li>`;
