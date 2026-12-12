@@ -139,6 +139,12 @@ projects/wood-lathe/    work page: 木工車床 Wood Lathe (Work 031). A bench-t
                        開機前 (SVG figure with a face shield, seven checks), 車削 (nine steps between centres, four tools) and
                        車木筆 (ten steps after common 7 mm slimline kits, from sawing to pressing the parts, with after-use
                        and care lists). Speeds are illustrative; pulley sizes are estimated from the ratios.
+projects/esp-drone/     work page: ESP-Drone 組裝 ESP-Drone Assembly (Work 033). A three.js (r128) bench for Espressif's
+                       ESP32-S2-Drone V1.2 in eleven steps: parts, snapping the panel, legs, motors, A/B props with a
+                       test hover, battery, flashing and lights, pre-flight check, balance (motor shares from a moment
+                       balance), a one-axis PID toy and checks (voltage, IMU traces, hardware list). index.html holds the
+                       text sections; js/app.js the 3D bench and steps. Each step card has an 開源對應 drawer linking the
+                       official docs and source files in espressif/esp-drone. Weights and board details are estimates.
 ```
 
 ```

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ESP-Drone 組裝 · Assembly</title>
+<meta name="claude:search" content="A 3D assembly bench for a small open-source quadcopter, the ESP32-S2-Drone V1.2. Step through eleven stages on a cutting mat, each linked to the matching hardware files, firmware source and apps of the open-source project; tap parts to learn their names and pins, choose A or B propellers for each motor run a test hover that flips the drone if a prop is wrong, see how the centre of gravity loads each motor, try P, I and D on a one-axis model, and run battery, sensor and hardware checks. Text is in Traditional Chinese with English.">
+<meta name="description" content="ESP-Drone 組裝指引：樂鑫開源小四軸 ESP32-S2-Drone V1.2 的 3D 組裝台，十一步從認識零件、焊馬達、判斷 A、B 螺旋槳，到重心回饋、PID 調校和檢測，每一步對照開源專案的硬體、韌體與軟體。A 3D assembly bench for Espressif’s open-source ESP32-S2-Drone V1.2: eleven steps from parts and motors to propellers, balance, PID tuning and checks, each tied to the project’s hardware, firmware and software.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* Layout: the bench is the page's first screen. The 3D bench sits on the left and the step card on the right;
+   on phones the bench stays pinned on top and the card scrolls under it. Text sections follow the other works. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 60px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.85 var(--sans); overflow-x: clip; }
+body.lock { overflow: hidden; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.tocbar { border-top: 1px solid var(--rule); }
+.top .tocbar .wrap { display: block; padding-block: 0; }
+.tocbar ol { list-style: none; margin: 0; padding: 6px 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tocbar ol::-webkit-scrollbar { display: none; }
+.tocbar li { flex: none; }
+.top .tocbar a { display: inline-block; padding: 4px 9px; border: 1px solid transparent; font: 400 12.5px var(--sans); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.top .tocbar a b { font: 400 11px var(--mono); color: var(--ink-3); margin-right: 5px; }
+.top .tocbar a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.top .tocbar a[aria-current] b { color: var(--paper); opacity: .7; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 26px); }
+h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spacing: .12em; }
+h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw, 21px)/1.3 var(--serif); letter-spacing: .02em; color: var(--ink-2); }
+.lede { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+.lede span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.7; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; padding-block: 16px 12px; } .lede { display: none; } h1 small { display: block; margin: 2px 0 0; } }
+
+/* simulator */
+
+/* assembly lab: 3D bench on the left, step card on the right; on phones the bench stays pinned on top.
+   The bench is a cutting mat under a lamp and stays dark in both themes. */
+.app { --s-bg: #0f100f; --s-card: #171715; --s-rule: #2e2d2a; --s-ink: #ece9e1; --s-dim: #9a968d; --s-hot: #ff6b4f; --s-ok: #9fd3a6; --s-cw: #ffb347; --s-ccw: #7fc8ff;
+  display: grid; grid-template-columns: minmax(0, 1fr) 410px; height: min(calc(100svh - 64px), 860px); min-height: 560px; border: 1px solid var(--rule); background: var(--s-card); color: var(--s-ink); scroll-margin-top: 104px; }
+.stage { position: relative; background: var(--s-bg); overflow: hidden; touch-action: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov { position: absolute; z-index: 3; }
+.tl { left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; } .tr { right: 10px; top: 10px; }
+.seg { display: inline-flex; gap: 1px; background: var(--s-rule); border: 1px solid var(--s-rule); }
+.seg button { border: 0; background: rgba(23,23,21,.9); color: var(--s-ink); padding: 6px 11px; font: 400 12px var(--sans); cursor: pointer; white-space: nowrap; min-height: 36px; }
+.seg button small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .65; margin-left: 4px; }
+.seg button[aria-pressed="true"] { background: var(--s-ink); color: #141412; }
+.tag { left: 50%; bottom: 12px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 8px 14px; background: rgba(13,13,12,.86); border: 1px solid var(--s-rule); font-size: 13px; line-height: 1.5; text-align: center; pointer-events: none; }
+.tag b { font-weight: 500; } .tag small { display: block; font: 400 10.5px var(--mono); color: var(--s-dim); letter-spacing: .04em; }
+.tag.bad { border-color: var(--s-hot); } .tag.good { border-color: var(--s-ok); }
+.panel { border-left: 1px solid var(--s-rule); min-height: 0; overflow: auto; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 16px; }
+.panel h3 { margin: 0 0 7px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--s-dim); }
+.dots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.dots button { border: 1px solid var(--s-rule); background: none; color: var(--s-dim); min-height: 40px; padding: 2px 0; font: 400 11px var(--mono); cursor: pointer; line-height: 1.2; }
+.dots button small { display: block; font: 400 10.5px var(--sans); letter-spacing: 0; }
+.dots button.done { color: var(--s-ink); border-color: #4b4a45; }
+.dots button[aria-current] { background: var(--s-ink); color: #141412; border-color: var(--s-ink); }
+.card h2 { margin: 0; font: 300 24px/1.35 var(--serif); letter-spacing: .08em; }
+.card h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--s-dim); margin-bottom: 2px; }
+.card p { margin: 8px 0 0; font-size: 14px; line-height: 1.75; color: #d7d3ca; }
+.card p.e { font-size: 12.5px; color: var(--s-dim); line-height: 1.65; margin-top: 4px; }
+.card ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.card li { position: relative; padding: 6px 0 6px 18px; border-top: 1px solid var(--s-rule); font-size: 13.5px; line-height: 1.65; color: #d7d3ca; }
+.card li::before { content: "·"; position: absolute; left: 4px; color: var(--s-hot); }
+.card li small { display: block; color: var(--s-dim); font-size: 12px; }
+.card .os { margin-top: 12px; border: 1px solid var(--s-rule); }
+.card .os summary { display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 10px; cursor: pointer; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--s-ok); list-style: none; }
+.card .os summary::-webkit-details-marker { display: none; }
+.card .os summary::after { content: "+"; font-size: 14px; } .card .os[open] summary::after { content: "−"; }
+.card .os summary span { margin-left: auto; margin-right: 10px; color: var(--s-dim); }
+.card .os ul { margin: 0; padding: 0 10px 4px; }
+.card .os li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; padding: 8px 0; font-size: 13px; }
+.card .os li::before { content: none; }
+.card .os i { font: 500 12px var(--sans); font-style: normal; color: var(--s-ok); }
+.card .os i small { display: block; font: 400 9.5px var(--mono); color: var(--s-dim); letter-spacing: .08em; }
+.card .os a { display: inline-block; margin-top: 2px; font: 400 11.5px var(--mono); color: var(--s-ccw); word-break: break-all; }
+.card li.warn::before { content: "!"; font: 500 12px var(--mono); top: 7px; }
+.nav { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; position: sticky; bottom: 0; z-index: 4; margin: auto -16px 0; padding: 10px 16px 14px; background: var(--s-card); border-top: 1px solid var(--s-rule); }
+.nav .sbtn small { display: block; margin: 1px 0 0; font: 400 11px var(--sans); letter-spacing: 0; opacity: .75; }
+.mini { border: 1px solid var(--s-rule); background: none; color: var(--s-ink); font: 400 11px var(--sans); letter-spacing: 0; text-transform: none; padding: 3px 8px; min-height: 30px; cursor: pointer; }
+.sl { display: grid; grid-template-columns: 112px minmax(0, 1fr) 58px; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+.sl span small { display: block; font: 400 10px var(--mono); color: var(--s-dim); }
+.sl input { width: 100%; accent-color: var(--s-cw); min-height: 32px; }
+.sl output { font: 400 12px var(--mono); text-align: right; color: var(--s-cw); }
+.chips .lab { align-self: center; font: 400 11px var(--sans); color: var(--s-dim); margin-right: 2px; }
+.bars { display: grid; gap: 5px; }
+.bar { display: grid; grid-template-columns: 30px minmax(0, 1fr) 46px; gap: 8px; align-items: center; font: 400 12px var(--mono); }
+.bar span { position: relative; height: 12px; background: #232320; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s-ok); transition: width .15s; }
+.bar.warn i { background: var(--s-cw); } .bar.bad i { background: var(--s-hot); }
+.bar em { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--s-ink); }
+.bar output { text-align: right; }
+.fb { margin: 10px 0 0; padding: 8px 10px; border-left: 2px solid var(--s-rule); font-size: 13px; line-height: 1.65; color: #d7d3ca; }
+.fb small { display: block; margin-top: 3px; font-size: 12px; color: var(--s-dim); }
+.fb.ok { border-color: var(--s-ok); } .fb.warn { border-color: var(--s-cw); } .fb.bad { border-color: var(--s-hot); }
+.plot { display: block; width: 100%; height: 150px; margin-top: 10px; background: #0f100f; border: 1px solid var(--s-rule); }
+.sbtn { border: 1px solid var(--s-rule); background: none; color: var(--s-ink); min-height: 44px; padding: 0 12px; font: 400 13px var(--sans); cursor: pointer; }
+.sbtn:hover { border-color: var(--s-dim); }
+.sbtn.pri { background: var(--s-ink); color: #141412; border-color: var(--s-ink); font-weight: 500; }
+.sbtn:disabled { opacity: .35; cursor: default; }
+.sbtn small { font: 400 10px var(--mono); letter-spacing: .06em; opacity: .7; margin-left: 4px; }
+.tool { border: 1px solid var(--s-rule); padding: 12px; background: #121211; }
+.tool .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips button { border: 1px solid var(--s-rule); background: none; padding: 4px 9px; min-height: 36px; font: 400 12.5px var(--sans); cursor: pointer; color: var(--s-ink); }
+.chips button small { font: 400 10px var(--mono); color: var(--s-dim); margin-left: 3px; }
+.chips button[aria-pressed="true"] { background: var(--s-ink); color: #141412; border-color: var(--s-ink); }
+.chips button[aria-pressed="true"] small { color: inherit; opacity: .7; }
+.info { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--s-rule); }
+.info b { font: 500 15px var(--serif); letter-spacing: .04em; }
+.info b small { font: 400 11px var(--mono); color: var(--s-dim); margin-left: 6px; letter-spacing: .04em; }
+.info p { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: #d7d3ca; }
+.info p.e { font-size: 12px; color: var(--s-dim); margin-top: 3px; }
+.info code, .card code { font: 400 12px var(--mono); color: var(--s-cw); }
+.props { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pslot { border: 1px solid var(--s-rule); padding: 8px; }
+.pslot.ok { border-color: var(--s-ok); } .pslot.bad { border-color: var(--s-hot); }
+.pslot .h { display: flex; justify-content: space-between; align-items: baseline; font: 400 12px var(--mono); }
+.pslot .h i { font-style: normal; font-size: 11px; }
+.pslot .h i.cw { color: var(--s-cw); } .pslot .h i.ccw { color: var(--s-ccw); }
+.pslot .h span { color: var(--s-dim); font: 400 11px var(--sans); }
+.pslot .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+.pslot .ab button { min-height: 38px; border: 1px solid var(--s-rule); background: none; color: var(--s-ink); font: 500 14px var(--mono); cursor: pointer; }
+.pslot .ab button.a { color: #ff8a6b; } .pslot .ab button.b { color: #cfcac0; }
+.pslot .ab button[aria-pressed="true"].a { background: #e5482a; color: #fff; border-color: #e5482a; }
+.pslot .ab button[aria-pressed="true"].b { background: #2a2a28; color: #fff; border-color: #8a877f; }
+.leds { display: flex; gap: 14px; align-items: center; margin-top: 8px; font: 400 11px var(--mono); color: var(--s-dim); }
+.leds i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #333; margin-right: 5px; vertical-align: -2px; box-shadow: none; }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 2px 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--s-rule); font-size: 13.5px; line-height: 1.6; cursor: pointer; }
+.check input { margin: 4px 0 0; accent-color: var(--s-ok); width: 16px; height: 16px; }
+.check small { grid-column: 2; color: var(--s-dim); font-size: 12px; }
+.fullx { position: fixed; z-index: 80; top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); border: 1px solid #ece9e1; background: #ece9e1; color: #141412; font: 400 13px var(--sans); padding: 0 14px; min-height: 40px; cursor: pointer; }
+.app.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; margin: 0; padding-top: env(safe-area-inset-top, 0px); overscroll-behavior: contain; }
+.app.full .tr { display: none; }
+@media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
+  .app { display: block; height: auto; min-height: 0; border: 0; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--hdr, 84px)); z-index: 5; height: 42svh; min-height: 240px; box-shadow: 0 6px 14px rgba(0,0,0,.3); }
+  .panel { border-left: 0; overflow: visible; padding: 12px 16px 0; gap: 14px; }
+  .nav { bottom: 0; margin: 0 -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 14px rgba(0,0,0,.35); }
+  .app.full .nav { position: sticky; bottom: 0; }
+  .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 48fr) minmax(0, 52fr); }
+  .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
+  .app.full .panel { overflow: auto; }
+  .seg button { padding: 5px 9px; }
+  .tag { font-size: 12.5px; padding: 6px 10px; bottom: 8px; }
+  .tag small { font: 400 11px/1.45 var(--sans); }
+}
+
+/* text sections */
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; scroll-margin-top: 104px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+@media (max-width: 860px) { .sechead { grid-template-columns: 1fr; gap: 14px; } .sec { padding-block: 40px 12px; margin-top: 40px; } }
+table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.t th, table.t td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.t th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+table.t td.p { font: 400 13px var(--mono); white-space: nowrap; color: var(--accent); }
+table.t td small { display: block; color: var(--ink-3); font-size: 12px; }
+.tscroll { overflow-x: auto; }
+@media (max-width: 700px) { .tscroll table.wide { min-width: 560px; } table.t { font-size: 13.5px; } }
+.steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; color: var(--ink-2); line-height: 1.75; }
+.steps li::before { content: counter(s, decimal-leading-zero); font: 400 12px var(--mono); color: var(--ink-3); padding-top: 4px; }
+.steps li b { display: block; font: 500 16px/1.5 var(--serif); letter-spacing: .04em; color: var(--ink); }
+.steps li small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+pre.sk { margin: 14px 0 0; padding: 16px; border: 1px solid var(--rule); background: var(--mat); overflow-x: auto; font: 400 12.5px/1.65 var(--mono); }
+.sec h3.sub { margin: 28px 0 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.steps li a { font-size: 12px; word-break: break-all; }
+.note { margin: 14px 0 0; padding: 12px 14px; background: var(--warn-bg); font-size: 14px; line-height: 1.75; }
+.note small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding-block: 40px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 44px; }
+footer.src h2 { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+footer.src p { margin: 0 0 8px; font-size: 13px; line-height: 1.75; color: var(--ink-2); }
+footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<header class="top" id="top"><div class="wrap">
+  <a href="https://tosaint.com/portfolio/">← tosaint</a>
+  <span>Work 033 · 2026</span>
+</div><nav class="tocbar" aria-label="本頁目錄 On this page"><div class="wrap"><ol id="toc">
+  <li><a href="#app">組裝台</a></li>
+  <li><a href="#drone"><b>01</b>這台無人機</a></li>
+  <li><a href="#props"><b>02</b>槳為什麼分 A、B</a></li>
+  <li><a href="#pins"><b>03</b>腳位</a></li>
+  <li><a href="#preflight"><b>04</b>起飛前</a></li>
+  <li><a href="#balance"><b>05</b>重心與回饋</a></li>
+  <li><a href="#pid"><b>06</b>PID 調校</a></li>
+  <li><a href="#checks"><b>07</b>檢測與工具</a></li>
+  <li><a href="#opensource"><b>08</b>開源專案對照</a></li>
+  <li><a href="#model"><b>09</b>模型的假設</a></li>
+</ol></div></nav></header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="eyebrow">Work 033 · 實作 Making · 2026</p>
+      <h1>ESP-Drone 組裝<small>Assembly</small></h1>
+    </div>
+    <p class="lede">樂鑫 Espressif 開源的小四軸 ESP32-S2-Drone V1.2，官方組裝說明只有一張流程圖。這裡把它拆成十一步，在 3D 裡一步一步裝起來：先認識零件，再折板、裝腳架、焊馬達，然後自己判斷每顆馬達該裝 A 槳還是 B 槳，裝錯會在試飛時翻給你看。接著看重心怎麼影響四顆馬達、用一個單軸模型練習調 PID，最後做電池、感測器和硬體檢測。<span>Espressif’s open-source micro quad, the ESP32-S2-Drone V1.2, comes with a single picture as its assembly guide. Here the build is split into eleven steps in 3D: meet the parts, snap the board apart, fit the legs, solder the motors, then decide for yourself whether each motor takes an A or a B propeller. Get one wrong and the test hover shows you what happens. The last two steps show how the centre of gravity loads the four motors, let you practise PID tuning on a one-axis model, and end with battery, sensor and hardware checks.</span></p>
+  </section>
+
+  <section class="app" id="app" aria-label="組裝台 Assembly bench">
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div class="ov tl">
+        <div class="seg" id="viewSeg"><button data-v="auto" aria-pressed="true">跟著步驟<small>Auto</small></button><button data-v="top" aria-pressed="false">俯視<small>Top</small></button><button data-v="under" aria-pressed="false">底面<small>Under</small></button></div>
+      </div>
+      <div class="ov tr"><div class="seg"><button id="fullBtn">展開<small>Expand</small></button></div></div>
+      <div class="ov tag" id="tag" role="status" aria-live="polite" hidden></div>
+    </div>
+    <div class="panel" id="panel">
+      <div><h3>步驟 Steps<span id="stepNo"></span></h3><div class="dots" id="dots"></div></div>
+      <div class="card" id="card"></div>
+      <div class="tool" id="tool"></div>
+      <div class="nav"><button class="sbtn" id="prevBtn">← 上一步<small>Back</small></button><button class="sbtn pri" id="nextBtn">下一步<small>Next</small> →</button></div>
+    </div>
+  </section>
+
+  <section class="sec" id="drone">
+    <div class="sechead">
+      <h2><small>01 · The drone</small>這台無人機</h2>
+      <div class="prose">
+        <p>ESP-Drone 是樂鑫為教學和原型開發開源的小四軸，韌體和電路都公開，授權是 GPL-3.0。飛控核心改自瑞典 Bitcraze 的 Crazyflie，所以 M1 到 M4 的編號、轉向和槳的配置都沿用 Crazyflie 的習慣。程式在 ESP-IDF 裡編譯；手機 App 透過 Wi-Fi 直接連上飛機。</p>
+        <p class="e">ESP-Drone is a micro quadcopter that Espressif released as open source for teaching and prototyping, firmware and hardware alike, under GPL-3.0. Its flight-control core comes from Bitcraze’s Crazyflie, so the M1–M4 numbering, the spin directions and the propeller layout follow Crazyflie’s. The firmware builds in ESP-IDF, and a phone app talks to the drone directly over Wi-Fi.</p>
+        <p>這一台 ESP32-S2-Drone V1.2 有個特別的地方：電路板本身就是機架。四支機臂、腳架、馬達夾和電池框都是同一片板子的一部分，出廠時連在一起，組裝的第一步就是把它們折下來。</p>
+        <p class="e">What sets the ESP32-S2-Drone V1.2 apart is that the circuit board is the frame. The four arms, the legs, the motor clips and the battery frame are all cut from the same panel and arrive joined; the first step of the build is to snap them apart.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t wide">
+      <thead><tr><th>零件 Part</th><th>數量 Qty</th><th>說明 Notes</th></tr></thead>
+      <tbody>
+        <tr><td>主控板 Main board<small>ESP32-S2-Drone V1.2</small></td><td class="p">1</td><td>ESP32-S2-WROVER 模組加 MPU6050 六軸感測器；另有 I2C、SPI、GPIO 擴充接點。<small>ESP32-S2-WROVER module and MPU6050 six-axis IMU, with I2C, SPI and GPIO for extensions.</small></td></tr>
+        <tr><td>716 空心杯馬達 Coreless motor</td><td class="p">4</td><td>直徑 7 mm、長 16 mm 的有刷馬達；可改用 720，韌體要跟著改設定。<small>Brushed, 7 mm × 16 mm; 720 motors also fit with a firmware setting.</small></td></tr>
+        <tr><td>馬達橡膠圈 Rubber ring</td><td class="p">4</td><td>夾在馬達和板子之間，吸震也讓馬達卡緊。<small>Between motor and board; damps vibration and holds the motor tight.</small></td></tr>
+        <tr><td>46 mm 螺旋槳 A／B</td><td class="p">2 + 2</td><td>A、B 的葉片斜向相反，要配合馬達轉向；可改用 55 mm 槳。<small>A and B have opposite blade pitch to suit the two spin directions; 55 mm props also fit.</small></td></tr>
+        <tr><td>1S 鋰聚合物電池 LiPo</td><td class="p">1</td><td>300 mAh，單顆 3.7 V（充飽 4.2 V）；可改用 350 mAh 高放電率電池。<small>300 mAh, one cell, 3.7 V nominal (4.2 V full); a 350 mAh high-rate cell is an option.</small></td></tr>
+        <tr><td>1S 充電板 Charger</td><td class="p">1</td><td>只用來幫電池充電，不裝在飛機上。<small>Charges the cell; it does not fly.</small></td></tr>
+        <tr><td>8 Pin 排針 Header</td><td class="p">2</td><td>25 mm 長，擴充接頭用。<small>25 mm long, for the extension connector.</small></td></tr>
+        <tr><td>保護罩 Guards<small>選配 optional</small></td><td class="p">4</td><td>套在槳外圍，室內和第一次飛建議裝上。<small>Ring the props; worth fitting indoors and on first flights.</small></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">擴充板（定點模組 PMW3901＋VL53L1X、氣壓計 MS5611、指南針 HMC5883）不在基本套件裡，這一版先不裝。<small>The extension boards (position hold PMW3901 + VL53L1X, barometer MS5611, compass HMC5883) are not in the basic kit and are left out of this version.</small></p>
+  </section>
+
+  <section class="sec" id="props">
+    <div class="sechead">
+      <h2><small>02 · Why A and B</small>槳為什麼分 A、B</h2>
+      <div class="prose">
+        <p>馬達把槳往一個方向轉，槳也會把馬達、連同整台飛機往反方向推回去，這叫反扭矩。四顆如果都同方向轉，飛機一離地就會原地打轉。所以四軸是兩顆順時針、兩顆逆時針，而且同方向的放在對角，扭矩剛好抵消。</p>
+        <p class="e">A motor turning a propeller one way is pushed back the other way, and the whole drone with it: reaction torque. If all four turned the same way the drone would spin on the spot as soon as it lifted. So a quad has two motors turning clockwise and two counter-clockwise, with like directions on the diagonals, and the torques cancel.</p>
+        <p>槳葉是斜的，像螺絲的牙。順時針轉要把空氣往下推，葉片要斜一個方向（A）；逆時針轉要往下推，葉片要斜另一個方向（B）。A 槳裝到逆時針的馬達上，轉得再快也是把空氣往上吹，那一角不但不升，還會被往下壓，飛機一起飛就朝那一角翻過去。</p>
+        <p class="e">The blades are pitched like the thread of a screw. To push air down while turning clockwise they lean one way (A); turning counter-clockwise, the other way (B). Put an A prop on a counter-clockwise motor and however fast it turns it blows air upward: that corner is pushed down instead of lifted, and the drone flips toward it on take-off.</p>
+        <p>飛機要轉向（偏航）時，就故意讓順時針那一對和逆時針那一對的轉速不一樣，用的正是同一個反扭矩。</p>
+        <p class="e">To turn (yaw), the drone deliberately runs the clockwise pair and the counter-clockwise pair at different speeds, using the same reaction torque.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t wide">
+      <thead><tr><th>馬達 Motor</th><th>位置 Position<small>從上往下看，機頭朝前</small></th><th>轉向 Spin</th><th>槳 Prop</th><th>常見線色 Usual wires</th><th>腳位 Pin</th></tr></thead>
+      <tbody>
+        <tr><td class="p">M1</td><td>右前 Front right</td><td>逆時針 CCW</td><td>B</td><td>白＋／黑－</td><td class="p">GPIO5</td></tr>
+        <tr><td class="p">M2</td><td>右後 Rear right</td><td>順時針 CW</td><td>A</td><td>紅＋／藍－</td><td class="p">GPIO6</td></tr>
+        <tr><td class="p">M3</td><td>左後 Rear left</td><td>逆時針 CCW</td><td>B</td><td>白＋／黑－</td><td class="p">GPIO3</td></tr>
+        <tr><td class="p">M4</td><td>左前 Front left</td><td>順時針 CW</td><td>A</td><td>紅＋／藍－</td><td class="p">GPIO4</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">線色是 7 mm 空心杯馬達常見的慣例，不是 ESP-Drone 文件寫的；有刷馬達正負接反就會反轉，所以焊之前先拆槳、短暫通電看轉向，以手上的套件為準。<small>The wire colours are a common convention for 7 mm coreless motors, not something the ESP-Drone documents state. A brushed motor reverses if its leads are swapped, so check the spin with the props off before soldering, and trust the kit in your hands.</small></p>
+  </section>
+
+  <section class="sec" id="pins">
+    <div class="sechead">
+      <h2><small>03 · Pins</small>腳位</h2>
+      <div class="prose">
+        <p>依官方硬體參考整理。學過 Work 020 的同學可以對照：Arduino 上的 D9、A0，在 ESP32-S2 上都叫 GPIO 幾號；I2C 一樣是 SDA、SCL 兩條線，只是這塊板子有兩組。</p>
+        <p class="e">From the official hardware reference. Students who have done Work 020 can compare: what an Arduino calls D9 or A0, the ESP32-S2 calls GPIO-something; I2C is the same two wires, SDA and SCL, except that this board has two sets.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t">
+      <thead><tr><th>功能 Function</th><th>腳位 GPIO</th></tr></thead>
+      <tbody>
+        <tr><td>馬達 Motors M1 · M2 · M3 · M4</td><td class="p">5 · 6 · 3 · 4</td></tr>
+        <tr><td>MPU6050（I2C0）SDA · SCL · 中斷 INT</td><td class="p">11 · 10 · 12</td></tr>
+        <tr><td>VL53L1X（I2C1）SDA · SCL</td><td class="p">40 · 41</td></tr>
+        <tr><td>SPI MISO · MOSI · CLK · CS0</td><td class="p">37 · 35 · 36 · 34</td></tr>
+        <tr><td>LED 紅 · 綠 · 藍 Red · Green · Blue</td><td class="p">8 · 9 · 7</td></tr>
+        <tr><td>蜂鳴器 Buzzer BUZ_1 · BUZ_2</td><td class="p">39 · 38</td></tr>
+        <tr><td>電池電壓 Battery sense<small>量的是 VBAT ÷ 2</small></td><td class="p">2</td></tr>
+        <tr><td>按鍵 SW1 Boot · SW2 Reset</td><td class="p">1 · EN</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sec" id="preflight">
+    <div class="sechead">
+      <h2><small>04 · Before flight</small>起飛前</h2>
+      <div class="prose">
+        <p>第一項是測馬達的注意事項，後面是官方文件的起飛前檢查，再加一項場地安全。組裝台第 8 步也有這份清單，全部勾完才能試飛。</p>
+        <p class="e">First a note on testing the motors, then the official pre-flight check, with one safety item added. Step 8 of the bench has the same list, and the test hover unlocks only when every item is ticked.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><div><b>第一次測轉向，先拆槳</b>官方文件說上電自檢時要檢查轉向。開機時轉不轉馬達由設定 <code>CONFIG_MOTORS_STARTUP_TEST</code> 決定；第一次測試建議先把四支槳拆掉，確認轉向對了再裝回去。<small>The official guide says to check the spin during the power-on self-test. Whether the motors turn at power-up depends on the <code>CONFIG_MOTORS_STARTUP_TEST</code> setting; for the first test, take all four props off and put them back once the spin is right.</small></div></li>
+      <li><div><b>機頭朝前，天線朝自己</b>放在平的桌面上，等機身不動了再接電，讓感測器校正。<small>Nose forward, antenna toward you, on a flat surface; power up only once it is still, so the sensors can calibrate.</small></div></li>
+      <li><div><b>看水平和燈號</b>上位機畫面上的水平要是平的；連線後機尾綠燈快速閃爍；機頭紅燈亮著代表電池快沒電。<small>The ground station should show it level; the green at the tail blinks fast once connected; a steady red at the nose means a low battery.</small></div></li>
+      <li><div><b>周圍淨空</b>附近沒有人、沒有易碎物再推油門。這一項是補充的，官方清單沒有寫。<small>Nobody and nothing fragile nearby before any throttle. This item is added; the official list does not have it.</small></div></li>
+      <li><div><b>輕推油門和方向</b>輕推左手油門，看飛機是不是很快有反應；再輕推右手搖桿，看方向控制對不對。都正常就可以起飛。<small>Nudge the left throttle and see that the drone responds at once; nudge the right stick and see that it moves the right way. Then fly.</small></div></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="balance">
+    <div class="sechead">
+      <h2><small>05 · Balance and feedback</small>重心與回饋</h2>
+      <div class="prose">
+        <p>四軸飛機本身站不穩，是靠回饋才飛得平：MPU6050 量出機身歪了多少、轉得多快，飛控算出每顆馬達該多轉一點還是少轉一點，再量、再算，一秒幾百次。重心偏了，這個迴路會自己補，所以飛機看起來還是平的，代價是偏重那一側的馬達一直出比較多力。</p>
+        <p class="e">A quadcopter cannot balance on its own; feedback keeps it level. The MPU6050 measures how far the body leans and how fast it turns, the flight controller works out how much faster or slower each motor should run, then measures again, hundreds of times a second. An off-centre weight is corrected by this loop, so the drone still looks level; the price is that the motors on the heavy side keep working harder.</p>
+        <p>所以重心要從馬達看，不是從機身看。組裝台第 9 步用估計的重量算出懸停時四顆馬達各要出多少力；實機上可以在 cfclient 的飛行資料讀「電機實際輸出 M1–M4」做同樣的判斷。</p>
+        <p class="e">So you read the balance from the motors, not the body. Step 9 of the bench uses estimated weights to work out each motor’s share in hover; on the real drone, the motor outputs M1–M4 under Flight Data in cfclient tell you the same thing.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t wide">
+      <thead><tr><th>你看到 You see</th><th>可能原因 Likely cause</th><th>怎麼處理 What to do</th></tr></thead>
+      <tbody>
+        <tr><td>四顆輸出差很多<small>Outputs far apart</small></td><td>重心偏向輸出高的那一側。<small>The weight sits toward the high side.</small></td><td>把電池卡回電池框中間，或移動加裝的零件。<small>Re-seat the battery in the middle of the frame, or move the added part.</small></td></tr>
+        <tr><td>輸出差不多，卻一直往同一邊飄<small>Outputs even, steady drift</small></td><td>感測器沒有裝水平，或校正時沒放平。<small>The sensor is not level, or it calibrated on a slope.</small></td><td>放平重新接電校正，再用 cfclient 的 Roll Trim、Pitch Trim 修正。<small>Recalibrate on a level surface, then correct with Roll Trim and Pitch Trim in cfclient.</small></td></tr>
+        <tr><td>有一顆一直特別高<small>One motor always high</small></td><td>那顆馬達或槳比較弱、槳裝反或有損傷。<small>A weak motor, a damaged or reversed prop.</small></td><td>拆槳試轉比較，換槳或換馬達。<small>Spin-test with props off, then swap the prop or motor.</small></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">官方文件說 Roll Trim、Pitch Trim 是「用於彌補感測器水平安裝誤差」，不是用來補重心。重量是估計值：電池約 8.5 g、其餘約 25 g，有實機秤過再修正。<small>The official guide describes Roll Trim and Pitch Trim as making up for a sensor that is not mounted level, not for balance. The weights are estimates (battery about 8.5 g, the rest about 25 g), to be corrected against a real drone.</small></p>
+  </section>
+
+  <section class="sec" id="pid">
+    <div class="sechead">
+      <h2><small>06 · PID tuning</small>PID 調校</h2>
+      <div class="prose">
+        <p>ESP-Drone 每個軸都是串級 PID：外圈 Attitude 管角度，內圈 Rate 管轉速。預設俯仰和橫滾用角度控制，偏航用轉速控制。調的時候要從內圈開始，用 cfclient 在線上改參數，馬上生效；但斷電不保存，定案的數字要寫回程式再燒錄。</p>
+        <p class="e">ESP-Drone runs a cascaded PID on each axis: the outer Attitude loop holds the angle, the inner Rate loop holds the turning speed. By default pitch and roll use attitude control and yaw uses rate control. Tune from the inner loop out, changing values live in cfclient; they take effect at once but are lost at power-off, so write the final values into the code and flash again.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><div><b>只留 Rate，固定在單軸</b>把 rollType、pitchType、yawType 都設成 <code>RATE</code>，Attitude 的 KP、KI、KD 歸零，Rate 的 KI、KD 也先歸零。把飛機固定住，讓它只能沿 pitch 軸翻。<small>Set rollType, pitchType and yawType to RATE, zero the Attitude KP, KI and KD, and zero the Rate KI and KD for now. Fix the drone so it can only turn about the pitch axis.</small></div></li>
+      <li><div><b>先調 P</b>慢慢加 pitch 的 KP，加到開始震盪，再往回退 5–10%。roll、yaw 用同樣方法。<small>Raise the pitch KP until it starts to oscillate, then back off 5–10%. Do roll and yaw the same way.</small></div></li>
+      <li><div><b>再加 I</b>KI 先設成 KP 的一半左右，往上加到出現震盪再退 5–10%；官方說最後的 KI 通常是 KP 的八成以上。<small>Start KI at about half of KP, raise it until it oscillates and back off 5–10%. The official guide says the final KI is usually 80% of KP or more.</small></div></li>
+      <li><div><b>換外圈 Attitude</b>Rate 調好後，把 roll、pitch 改成 <code>ANGLE</code>，KI、KD 歸零，yaw 的 Attitude 參數也歸零。roll、pitch 的 KP 從 3.5 開始往上加，加到不穩為止。<small>With Rate done, set roll and pitch to ANGLE, zero their KI and KD, and zero yaw’s Attitude values. Start the roll and pitch KP at 3.5 and raise it until it becomes unstable.</small></div></li>
+      <li><div><b>KP 超過 4 還是不穩</b>回頭把 Rate 的 KP、KI 調低 5–10，再慢慢加 Attitude 的 KI；不穩會表現成低頻的晃動。<small>If it is still unstable with KP above 4, lower the Rate KP and KI by 5–10, then slowly add Attitude KI; instability shows as a slow sway.</small></div></li>
+    </ol>
+    <p class="note">調參時飛機會震盪、超調，旁邊不要有人。官方文件在這幾步都把 KD 設成 0，沒有說怎麼調 KD；組裝台第 10 步的 D 只是示意。那一步是單級 PID 控制俯仰角的簡化模型，數字和 ESP-Drone 的參數單位不同，不能直接填進 cfclient。<small>The drone oscillates and overshoots during tuning, so keep people clear. The official guide sets KD to 0 throughout these steps and gives no method for KD; the D in step 10 of the bench is only illustrative. That step is a simplified single-loop PID on the pitch angle, and its numbers are not in ESP-Drone’s units, so do not type them into cfclient.</small></p>
+  </section>
+
+  <section class="sec" id="checks">
+    <div class="sechead">
+      <h2><small>07 · Checks and tools</small>檢測與工具</h2>
+      <div class="prose">
+        <p>飛不好的時候，先量、先看數字，再動手改。下面是做這台小四軸最常用到的工具，組裝台第 11 步可以試電壓、感測器讀數和硬體檢查。</p>
+        <p class="e">When it flies badly, measure and read the numbers before changing anything. These are the tools most used with this micro quad; step 11 of the bench lets you try the voltage, sensor and hardware checks.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t">
+      <thead><tr><th>工具 Tool</th><th>檢查什麼 What it checks</th><th>什麼時候用 When</th></tr></thead>
+      <tbody>
+        <tr><td>三用電錶 Multimeter</td><td>電池座正負極沒有短路、焊點有導通、電池電壓。<small>No short across the battery socket, solder joints conduct, battery voltage.</small></td><td>第一次接電前；換過零件後。<small>Before the first power-up; after replacing a part.</small></td></tr>
+        <tr><td>電池電壓 Battery voltage</td><td>單顆鋰電池充飽約 4.2 V。主板用 GPIO2 量 VBAT ÷ 2，電量不足時機頭紅燈亮。<small>A full single cell is about 4.2 V. The board reads VBAT ÷ 2 on GPIO2, and the red light at the nose comes on when the charge is low.</small></td><td>每次飛之前、飛完之後。<small>Before and after every flight.</small></td></tr>
+        <tr><td>序列埠 Serial monitor<small><code>idf.py monitor</code></small></td><td>USB 接電腦看開機訊息：有沒有一直重開、感測器有沒有初始化成功。<small>Boot messages over USB: whether it keeps restarting and whether the sensors start up.</small></td><td>燒錄後第一次開機；開機燈號不對時。<small>First boot after flashing; when the lights look wrong.</small></td></tr>
+        <tr><td>cfclient 即時圖表 Live plots</td><td>陀螺儀、加速度計的即時讀數，看感測器正不正常、機身有沒有振動。<small>Live gyro and accelerometer data, to see whether the sensor works and whether the frame vibrates.</small></td><td>開機後放著看一下；飛起來會抖時。<small>At rest after power-up; when it shakes in the air.</small></td></tr>
+        <tr><td>cfclient 飛行資料 Flight Data</td><td>目標和實際姿態、油門，和四顆馬達的實際輸出 M1–M4。<small>Target and actual attitude, thrust, and the real outputs of M1–M4.</small></td><td>調 PID、檢查重心時。<small>When tuning PID or checking the balance.</small></td></tr>
+        <tr><td>拆槳試轉 Props-off spin</td><td>四顆馬達都會轉、轉向正確。官方說開機自檢時要確認螺旋槳轉向。<small>All four motors run and turn the right way. The official guide says to check the prop directions during the power-up self-test.</small></td><td>焊完馬達後；摔機後。<small>After soldering the motors; after a crash.</small></td></tr>
+        <tr><td>手機慢動作錄影 Slow-motion video</td><td>肉眼看不清的轉向和振動，慢動作看得出來。<small>Shows spin direction and vibration too fast for the eye.</small></td><td>轉向不確定時。<small>When you are unsure of a direction.</small></td></tr>
+        <tr><td>電子秤 Scale</td><td>整機和加裝零件的重量，算重心和推重比。<small>Weight of the drone and any add-on, for the balance and the thrust margin.</small></td><td>加裝鏡頭或擴充板前後。<small>Before and after fitting a camera or extension board.</small></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">電池電壓的門檻（3.7 V 以上可飛、3.5 V 以下要降落）是單顆鋰電池的一般經驗，不是 ESP-Drone 文件裡的數字；文件也沒寫紅燈在幾伏亮。感測器曲線是示意，不是實機錄下的資料。<small>The voltage thresholds (fly above 3.7 V, land below 3.5 V) are general single-cell LiPo practice, not figures from the ESP-Drone docs, which also do not say at what voltage the red light comes on. The sensor traces are illustrative, not recordings from a real drone.</small></p>
+  </section>
+
+  <section class="sec" id="opensource">
+    <div class="sechead">
+      <h2><small>08 · The open-source project</small>開源專案對照</h2>
+      <div class="prose">
+        <p>ESP-Drone 是樂鑫的開源專案，分成四層：硬體（主板設計檔）、韌體（跑在 ESP32-S2 上的飛控程式）、通訊（Wi-Fi 上的 CRTP 協定）和軟體（手機 App、電腦上的 cfclient）。組裝台每一步的卡片下面都有「開源對應」，點開會看到這一步牽涉到的設計檔、程式檔和工具。</p>
+        <p class="e">ESP-Drone is Espressif’s open-source project in four layers: hardware (the board design files), firmware (the flight controller running on the ESP32-S2), communication (the CRTP protocol over Wi-Fi) and software (the phone app and cfclient on a computer). Every step card on the bench has an Open source drawer listing the design files, source files and tools behind that step.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t">
+      <thead><tr><th>層 Layer</th><th>內容 What it is</th><th>在哪裡 Where</th></tr></thead>
+      <tbody>
+        <tr><td>硬體 Hardware</td><td>ESP32-S2-Drone V1.2 主板的原理圖和 PCB（PDF）；另有定點（PMW3901＋VL53L1X）、氣壓定高（MS5611）、指南針（HMC5883）擴充板。<small>Schematic and PCB of the V1.2 board as PDFs, plus extension boards for position hold, altitude hold and a compass.</small></td><td><a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/hardware.html">硬體參考 Hardware reference</a></td></tr>
+        <tr><td>韌體 Firmware</td><td>用 ESP-IDF 開發，飛控核心移植自 Bitcraze Crazyflie；<code>components/drivers</code> 放感測器和馬達驅動，<code>components/core/crazyflie</code> 放飛控模組。<small>Built on ESP-IDF, with the flight core ported from Bitcraze Crazyflie; drivers live in components/drivers, flight modules in components/core/crazyflie.</small></td><td><a href="https://github.com/espressif/esp-drone">github.com/espressif/esp-drone</a></td></tr>
+        <tr><td>通訊 Link</td><td>飛機當 Wi-Fi 熱點（SSID：ESP-DRONE_XXXX，密碼 12345678）。UDP 裡包 CRTP 封包：32 位元組（1 位元組標頭＋31 位元組資料），後面加 1 位元組總和校驗。飛機用 2390 埠，App 用 2399 埠。<small>The drone is a Wi-Fi access point. Each UDP packet carries a 32-byte CRTP packet (1-byte header, 31 bytes of data) plus a 1-byte checksum. Port 2390 on the drone, 2399 on the app.</small></td><td><a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/communication.html">通訊協定 Communication</a></td></tr>
+        <tr><td>軟體 Software</td><td>手機 ESP-Drone App（Android、iOS）飛行；電腦 cfclient 看飛行資料、即時圖表、在線改參數；Python 可用 cflib 寫程式控制。<small>The ESP-Drone app on Android or iOS to fly; cfclient on a computer for flight data, live plots and live parameters; cflib to script it in Python.</small></td><td><a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/gettingstarted.html">快速入門 Getting started</a></td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="sub">一圈控制迴圈 One pass of the control loop</h3>
+    <ol class="steps">
+      <li><div><b>感測器 Sensors</b>MPU6050 讀到新資料就發中斷，這是整個飛控的時間基準。SENSORS 任務讀出陀螺儀和加速度計。<small>The MPU6050 raises an interrupt when new data is ready; that is the flight controller’s clock. The SENSORS task reads the gyro and accelerometer.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/drivers/i2c_devices/mpu6050/mpu6050.c"><code>mpu6050.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c"><code>sensors_mpu6050_hm5883L_ms5611.c</code></a></div></li>
+      <li><div><b>姿態估算 Estimator</b>把感測器讀數融合成目前的角度和角速度。有互補濾波和 Kalman 兩種，文件說定點模式預設用 Kalman。<small>Fuses the readings into the current angles and rates. There is a complementary filter and a Kalman filter; the docs say position hold uses Kalman by default.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/estimator_complementary.c"><code>estimator_complementary.c</code></a></div></li>
+      <li><div><b>指令 Commander</b>手機或 cfclient 送來的搖桿指令，經 Wi-Fi、CRTP 解碼後變成目標姿態和油門。<small>Stick commands from the phone or cfclient arrive over Wi-Fi, are decoded from CRTP and become a target attitude and thrust.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/hal/src/wifilink.c"><code>wifilink.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/crtp_commander_rpyt.c"><code>crtp_commander_rpyt.c</code></a></div></li>
+      <li><div><b>控制器 Controller</b>串級 PID 比較目標和實際，算出要多少 roll、pitch、yaw 力矩。程式也有 Mellinger、INDI 兩種控制器可選。<small>The cascaded PID compares target and actual and works out the roll, pitch and yaw effort. Mellinger and INDI controllers are also in the code.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/controller_pid.c"><code>controller_pid.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/attitude_pid_controller.c"><code>attitude_pid_controller.c</code></a></div></li>
+      <li><div><b>分配到馬達 Motor mix</b>把油門和三個力矩分給 M1–M4，再由馬達驅動輸出 PWM。這兩步都在優先權最高的 STABILIZER 任務裡。<small>Splits thrust and the three efforts across M1–M4, and the motor driver outputs PWM. All of this runs in the STABILIZER task, the highest priority.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/power_distribution_stock.c"><code>power_distribution_stock.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/drivers/general/motors/motors.c"><code>motors.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/stabilizer.c"><code>stabilizer.c</code></a></div></li>
+    </ol>
+    <p class="note">檔名和路徑是用 GitHub 程式碼搜尋確認存在的，連結指向預設分支；我讀不到檔案內容，所以 PWM 頻率、迴圈頻率、各檔案的細節頁面上都沒寫。文件也沒寫電路裡穩壓、MOSFET、充電 IC 的型號。<small>File names and paths were confirmed to exist with GitHub code search, and the links point to the default branch. I could not read the files themselves, so PWM frequency, loop rates and file details are left out. The docs also do not give part numbers for the regulator, MOSFETs or charger IC.</small></p>
+  </section>
+
+  <section class="sec" id="model">
+    <div class="sechead">
+      <h2><small>09 · What is assumed</small>模型的假設</h2>
+      <div class="prose">
+        <p>3D 模型是依官方照片重建的教學模型，不是 CAD 原檔。下面是目前的估計和簡化，有實機量到的數字後再修正。</p>
+        <p class="e">The 3D model is a teaching model rebuilt from the official photographs, not the CAD files. Below are the current estimates and simplifications, to be corrected against a real drone.</p>
+      </div>
+    </div>
+    <div class="tscroll"><table class="t">
+      <thead><tr><th>項目 Item</th><th>這裡怎麼做 In the model</th></tr></thead>
+      <tbody>
+        <tr><td>尺寸 Dimensions</td><td>以官方照片中 46 mm 槳長當比例尺：主板約 37 × 36 mm，前後左右馬達間距約 70 × 68 mm。<small>Scaled from the 46 mm props in the official photograph: main board about 37 × 36 mm, motors about 70 × 68 mm apart.</small></td></tr>
+        <tr><td>腳架與馬達夾 Legs and clips</td><td>依官方流程圖簡化成「直立的環形腳架＋水平的 C 形馬達夾」，實際卡榫形狀請看實物。<small>Simplified from the official flow chart into an upright loop leg and a flat C-shaped motor clip; check the real tabs on the kit.</small></td></tr>
+        <tr><td>電池框 Battery frame</td><td>依照片推定電池框套在兩排排針上壓住電池。<small>Inferred from the photographs: the frame sits on the two header rows and holds the battery down.</small></td></tr>
+        <tr><td>LED 位置 LED positions</td><td>文件只說紅燈在機頭、綠燈在機尾，確切位置是推定的。<small>The documents only place the red at the nose and the green at the tail; exact spots are inferred.</small></td></tr>
+        <tr><td>主板細節 Board details</td><td>板上的小零件、絲印、馬達驅動 MOSFET 和穩壓 IC 的位置是依照片推定的，數量和位置不一定和實物相同；ESP32-S2-WROVER 的天線和邊緣焊點依模組常見外觀畫。<small>The small parts, silkscreen, motor-driver MOSFETs and regulator are placed from the photographs and may not match the real board in number or position; the module’s antenna and edge pads follow its usual look.</small></td></tr>
+        <tr><td>重量 Weights</td><td>電池約 8.5 g、其餘約 25 g、黏土 3 g，都是估計；馬達出力用「力矩平衡」算，不考慮馬達差異。<small>Battery about 8.5 g, the rest about 25 g, clay 3 g, all estimated; the motor shares come from a moment balance and ignore differences between motors.</small></td></tr>
+        <tr><td>PID 模型 PID model</td><td>單軸、單級 PID 控制俯仰角，加上馬達延遲和一股固定的下壓力；不是 ESP-Drone 的串級控制器。<small>One axis, a single-loop PID on the pitch angle with motor lag and a constant downward push; not ESP-Drone’s cascaded controller.</small></td></tr>
+        <tr><td>檢測 Checks</td><td>電壓門檻用單顆鋰電池的一般經驗；陀螺儀曲線是依情境產生的示意雜訊，不是實機資料。<small>The voltage thresholds follow general single-cell LiPo practice; the gyro traces are generated noise for each situation, not data from a real drone.</small></td></tr>
+        <tr><td>試飛 Test hover</td><td>只是示意：每顆馬達的推力相同，裝錯的槳推力反向，看飛機往哪邊倒。不是飛控模擬。<small>Illustrative only: equal thrust from each motor, reversed where the prop is wrong, to show which way the drone tips. It is not a flight-controller simulation.</small></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer class="src">
+    <div>
+      <h2>Source · 來源</h2>
+      <p>零件、腳位、組裝順序與螺旋槳方向依樂鑫 <a href="https://github.com/espressif/esp-drone">ESP-Drone</a> 專案與其<a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/gettingstarted.html">中文文件</a>。ESP-Drone 以 GPL-3.0 授權，飛控核心衍生自 Bitcraze Crazyflie。</p>
+      <p>Parts, pins, build order and propeller layout follow Espressif’s ESP-Drone project and its documentation (linked above). ESP-Drone is GPL-3.0; its flight core derives from Bitcraze’s Crazyflie. This page is an independent teaching model and does not speak for Espressif or Bitcraze.</p>
+    </div>
+    <div>
+      <h2>Credit · 製作</h2>
+      <p>余致賢 ChihHsien Yu · 2026</p>
+      <p>相關作品 Related: <a href="../arduino-lab/">Work 020 Arduino 電子實驗室</a> · <a href="../uno-rover/">Work 017 Arduino 循線避障車</a> · <a href="../cubesat/">Work 018 壢方衛星</a></p>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/app.js?v=20261212e"></script>
+</body>
+</html>
