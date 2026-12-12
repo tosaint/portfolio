@@ -84,7 +84,8 @@ const CAT = [
     extra: [['U6-6-1', '6-1 L293D 驅動馬達正轉', 'l293d']],
     pre: ['mot', 'bb'] },
 
-  { id: 'led', g: 'out', type: 'led', t: 'LED', te: 'LED', spec: { a: 'c15', k: 'c14', color: 'red' }, yaw: .5, pitch: .45,
+  { id: 'led', g: 'out', type: 'led', t: 'LED', te: 'LED', spec: { a: 'c15', k: 'c14', color: 'red', clear: true }, yaw: .35, pitch: .3, zoom: 1.0,
+    anat: [['透鏡', 'lens'], ['晶片', 'chip'], ['反射杯', 'cup'], ['金線', 'wire'], ['陰極支架（大片）', 'anvil'], ['陽極支架（小片）', 'post'], ['平邊＝－', 'flat']],
     d: '通電會發光的零件，有方向：長腳是 ＋（接訊號那一邊），短腳是 －（往 GND）。接反不會亮。一定要串一顆 220Ω 電阻限流。', de: 'It lights when current flows, and has a direction: the long leg is + (the signal side) and the short leg − (toward GND). Reversed, it stays dark. It always needs a 220Ω resistor in series.',
     pins: [['長腳 ＋', '接 Arduino 的腳位（經電阻） to the Arduino pin, through the resistor', 'A'], ['短腳 －', '往 GND toward GND', 'K']],
     syn: [['pinMode(7, OUTPUT);', '把 D7 設成輸出 make D7 an output'], ['digitalWrite(7, HIGH);', '送出 5V：亮 5V out, on'], ['delay(500);', '等 0.5 秒 wait half a second'], ['analogWrite(9, 128);', '有 ~ 的腳：亮度 0～255 brightness on a ~ pin']],
@@ -100,6 +101,25 @@ const CAT = [
         'In 2014 the three shared the Nobel Prize in Physics. Science asks whether a thing can be done and why; engineering asks whether it can be done reliably, cheaply and in quantity. Without the first there is no direction; without the second it never reaches every home. The LEDs in phone screens and white bulbs all come from here.'],
       ask: ['想一想：你接線時「接得亮一次」和「每次都接得亮」，差在哪裡？', 'Think: what separates lighting your LED once from lighting it every time?'],
       src: [['諾貝爾獎官方新聞稿 Nobel Prize press release, 2014', 'https://www.nobelprize.org/prizes/physics/2014/press-release/']] },
+    more: [
+      { t: '構造：從外到內', te: 'Inside, from the outside in',
+        tb: [['環氧樹脂外殼', '透明或帶顏色的塑膠，把裡面封起來保護；圓頂的部分像透鏡，把光往前集中。', 'Epoxy case and lens: seals and protects the inside; the dome gathers light forward.'],
+          ['晶片', '真正發光的地方，比芝麻還小。電流流過時，材料決定它發出什麼顏色。', 'Chip: the part that actually glows, smaller than a sesame seed; its material sets the colour.'],
+          ['反射杯', '晶片坐在一個小碗裡，把往旁邊跑的光反射到前面。', 'Reflector cup: a tiny bowl under the chip that throws sideways light forward.'],
+          ['金線', '比頭髮還細的線，從陽極支架接到晶片頂端。', 'Bond wire: finer than a hair, from the anode post to the top of the chip.'],
+          ['陰極支架（大片）', '較大、上面有反射杯的那片金屬，連到短腳（－）。', 'Anvil: the larger frame holding the cup, joined to the short leg (−).'],
+          ['陽極支架（小片）', '較小的那片金屬，連到長腳（＋）。', 'Post: the smaller frame, joined to the long leg (+).'],
+          ['平邊', '底座的圓環有一邊被切平，那一邊是陰極（－）。', 'Flat spot: the rim is cut flat on the cathode (−) side.']] },
+      { t: '怎麼判斷正負極', te: 'Telling + from −',
+        tb: [['1　看腳長', '長腳＝＋（陽極 anode），短腳＝－（陰極 cathode）。最快，但腳剪過或彎過就看不出來。', 'Leg length: long is +, short is −. Quickest, but useless once the legs are trimmed.'],
+          ['2　看平邊', '摸底座的圓環，切平的那一邊是 －。腳剪短了也看得出來。', 'Flat spot: the flattened side of the rim is −. Works even with trimmed legs.'],
+          ['3　看裡面', '對著光看透明的 LED：大片、有反射杯的是 －，小片是 ＋。大多數 LED 是這樣，少數不同，最好和前兩種一起確認。', 'Look inside: against the light, the large frame with the cup is −, the small one +. True of most LEDs, so confirm with 1 or 2.'],
+          ['4　接上去試', '三用電表轉到二極體檔，紅棒、黑棒各碰一腳：LED 微亮或有讀數時，紅棒那一腳是 ＋。在 Arduino 上接反只是不亮，反過來插就好。', 'Test it: on a multimeter’s diode setting, the LED glows faintly when the red probe is on +. Reversed on an Arduino it simply stays dark; turn it round.']] },
+      { t: '為什麼一定要串電阻', te: 'Why it always needs a resistor',
+        p: ['LED 一旦導通，電流會一直往上衝，自己停不下來，幾秒內就燒掉。電阻把電流限制在安全範圍。紅光 LED 大約吃掉 2V，剩下的 3V 落在電阻上：3V ÷ 220Ω ≈ 14 mA，比 5 mm LED 常見的上限 20 mA 小，亮度也夠。',
+          'Once an LED conducts, its current keeps climbing and it burns out within seconds. The resistor holds the current down. A red LED takes about 2 V, leaving 3 V across the resistor: 3 V ÷ 220 Ω ≈ 14 mA, under the usual 20 mA limit of a 5 mm LED and still bright.'],
+        tb: [['紅、黃', '約 1.8～2.2 V', 'Red, yellow: about 1.8–2.2 V'], ['綠', '約 2.0～3.2 V（看材料）', 'Green: about 2.0–3.2 V, by material'], ['藍、白', '約 3.0～3.4 V', 'Blue, white: about 3.0–3.4 V']], th: ['顏色 colour', '大約吃掉的電壓 forward voltage'] },
+    ],
     pre: ['bb', 'res'] },
   { id: 'buzzer', g: 'out', type: 'buzzer', t: '有源蜂鳴器', te: 'Active buzzer', spec: { p: 'e15', n: 'e17' }, yaw: .5, pitch: .65,
     d: '「有源」是指裡面已經有發聲的電路：給它 5V 就響，音高固定。所以控制它和控制 LED 用的是同一個指令。有方向：頂面標 ＋ 的那支腳接訊號，另一支接 GND。', de: '“Active” means the sound circuit is built in: give it 5V and it sounds, at one fixed pitch. So it is driven with the very same command as an LED. It has a direction: the leg marked + takes the signal, the other goes to GND.',
@@ -220,6 +240,8 @@ const PG = (function () {
     o.group.position.sub(ctr); pivot.add(o.group); pivot.visible = false; scene.add(pivot);
     // label anchors, in the pivot's frame
     const anchors = [];
+    if (c.anat) for (const m of [o.group]) m.traverse(x => { if (x.isSprite) x.visible = false; });
+    for (const [name, key] of c.anat || []) { const p = o.anat && o.anat[key]; if (p) anchors.push({ name, v: new THREE.Vector3(p.x, p.y, p.z).sub(ctr) }); }
     for (const [name, , key] of c.pins || []) {
       if (!key) continue;
       let p = (o.sockets && o.sockets[key]) || (o.pins && o.pins[key]); if (!p) continue;
@@ -234,7 +256,7 @@ const PG = (function () {
     if (cv.width !== w || cv.height !== h) r.setSize(w, h, false);
     cam.aspect = w / h; cam.updateProjectionMatrix();
     const fov = cam.fov * Math.PI / 180, half = Math.min(fov / 2, Math.atan(Math.tan(fov / 2) * cam.aspect));
-    const dist = it.rad / Math.sin(half) * 1.04;
+    const dist = it.rad / Math.sin(half) * 1.04 * (it.c.zoom || 1);
     cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 0, 0);
     for (const k in items) items[k].pivot.visible = k === id;
     r.render(scene, cam);
@@ -276,6 +298,9 @@ catEl.addEventListener('click', e => { const b = e.target.closest('.pcard'); if 
 const ppEl = document.getElementById('pp'), ppBody = document.getElementById('ppBody');
 let PP = null;      // { id, yaw, pitch, auto, raf }
 function codeHtml(src) { return esc(src).replace(/(\/\/[^\n]*)/g, '<i>$1</i>'); }
+function moreHtml(c) {
+  return (c.more || []).map(m => `<div class="pmore"><h5>${esc(m.t)}<small>${esc(m.te)}</small></h5>${m.p ? `<p>${esc(m.p[0])}<span>${esc(m.p[1])}</span></p>` : ''}${m.tb ? `<div class="stb"><table>${m.th ? `<thead><tr><th>${esc(m.th[0])}</th><th>${esc(m.th[1])}</th></tr></thead>` : ''}<tbody>${m.tb.map(r => `<tr><td class="p">${esc(r[0])}</td><td>${esc(r[1])}<span>${esc(r[2])}</span></td></tr>`).join('')}</tbody></table></div>` : ''}</div>`).join('');
+}
 function storyHtml(c) {
   const st = c.story; if (!st) return '';
   return `<details class="pstory" open><summary>故事<small>Story</small><b>${esc(st.t)}</b></summary>${st.p.map((t, i) => `<p>${esc(t)}<span>${esc(st.pe[i])}</span></p>`).join('')}${st.ask ? `<p class="ask">${esc(st.ask[0])}<span>${esc(st.ask[1])}</span></p>` : ''}${(st.src || []).map(x => `<p class="src"><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a></p>`).join('')}</details>`;
@@ -293,7 +318,7 @@ function partHtml(c) {
   const ext = c.ext ? c.ext.map(x => `<div class="slink"><a class="btn" href="${esc(x[0])}" target="_blank" rel="noopener">${esc(x[1])} ↗<small>${esc(x[2])}</small></a></div>`).join('') : '';
   return `<header><div><small>${esc(g.t)} · ${esc(g.te)}</small><b id="ppTitle">${esc(c.t)}</b><span>${esc(c.te)}</span></div><button type="button" class="btn" id="ppClose" aria-label="關閉">✕</button></header>
   <div class="ppgrid"><div class="ppview"><canvas id="ppCv" aria-label="${esc(c.t)} 3D"></canvas><p>拖曳可以旋轉<span>drag to turn</span></p></div>
-  <div class="ppinfo"><p class="ppd">${esc(c.d)}<span>${esc(c.de)}</span></p>${pins}${story}${syn}${note}${lessons}${ext}${pre}</div></div>`;
+  <div class="ppinfo"><p class="ppd">${esc(c.d)}<span>${esc(c.de)}</span></p>${pins}${moreHtml(c)}${story}${syn}${note}${lessons}${ext}${pre}</div></div>`;
 }
 function viewFrame(PP, cv) {
   fitCanvas(cv);
@@ -391,7 +416,7 @@ function renderPath() {
   const pre = c.pre ? `<p class="scpre">先認識這些 First meet：${c.pre.map(id => `<button type="button" class="chip" data-sel="${PATH.includes(id) ? id : ''}" data-part="${id}">${esc(CAT_BY[id].t)}</button>`).join('')}</p>` : '';
   let n = 0;
   pathEl.innerHTML = `<div class="phd"><b><i>${PATH.indexOf(SEL) + 1}</i>${esc(c.t)}<small>${esc(c.te)}</small></b><span class="scway">照順序往下：先認識零件，再寫程式、接線、組合 <small>Top to bottom: the part, its code, wiring, pairing</small></span></div>` +
-    `<section class="sc"><h4><i>${++n}</i>認識這個零件<small>Meet the part</small></h4><div class="scmeet"><div class="ppview"><canvas id="scCv" aria-label="${esc(c.t)} 3D"></canvas><p>拖曳可以旋轉<span>drag to turn</span></p></div><div class="scinfo"><p class="ppd">${esc(c.d)}<span>${esc(c.de)}</span></p>${pins}${pre}</div></div>${storyHtml(c)}</section>` +
+    `<section class="sc"><h4><i>${++n}</i>認識這個零件<small>Meet the part</small></h4><div class="scmeet"><div class="ppview"><canvas id="scCv" aria-label="${esc(c.t)} 3D"></canvas><p>拖曳可以旋轉<span>drag to turn</span></p></div><div class="scinfo"><p class="ppd">${esc(c.d)}<span>${esc(c.de)}</span></p>${pins}${pre}</div></div>${moreHtml(c) ? `<div class="scmore">${moreHtml(c)}</div>` : ''}${storyHtml(c)}</section>` +
     sec(++n, '最基礎的程式', 'Its basic code', '', code) +
     (lay[0].length ? sec(++n, '動手接線', 'Wire it', '一個零件＋一個指令。點一課，下面的實驗室就換成那一課。 One part, one command. Pick a lesson and the lab below switches to it.', `<p class="scl">${chips(0)}</p>`) : '') +
     (lay[1].length ? sec(++n, '和別的零件組合', 'Pair it', '一個輸入＋一個輸出。 One input with one output.', `<p class="scl">${chips(1)}</p>`) : '') +

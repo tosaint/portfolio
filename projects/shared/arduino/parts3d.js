@@ -471,7 +471,7 @@ function buildLED(spec) {
   const a = holePos(spec.a), k = holePos(spec.k);
   const cx = (a.x + k.x) / 2, cz = (a.z + k.z) / 2, y0 = BB.h + 3.2;
   const [c0, c1] = LED_COL[spec.color || 'red'];
-  const mat = new THREE.MeshPhysicalMaterial({ color: c0, roughness: .25, transparent: true, opacity: .9, emissive: c1, emissiveIntensity: 0, clearcoat: .6 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: c0, roughness: .25, transparent: true, opacity: spec.clear ? .4 : .9, emissive: c1, emissiveIntensity: 0, clearcoat: .6, depthWrite: !spec.clear });
   // flange with the flat that marks the cathode (short leg) side, as on a real 5 mm LED
   const fa = Math.atan2(-(k.z - a.z), k.x - a.x), f0 = Math.acos(2.5 / 2.95);
   const fs = new THREE.Shape(); fs.absarc(0, 0, 2.95, fa + f0, fa + Math.PI * 2 - f0, false); fs.closePath();
@@ -484,7 +484,24 @@ function buildLED(spec) {
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: c1, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   spr.scale.set(34, 34, 1); spr.position.set(cx, y0 + 4.5, cz); spr.renderOrder = 6; g.add(spr);
   const light = new THREE.PointLight(c1, 0, 60, 2); light.position.set(cx, y0 + 6, cz); g.add(light);
-  return { group: g, pins: { A: spec.a, K: spec.k }, mat, spr, light, top: V(cx, y0 + 8, cz) };
+  // inside the epoxy: the anode post (small), the cathode anvil (large) with its reflector cup, the chip, and the gold bond wire
+  const ux = k.x - a.x, uz = k.z - a.z, ul = Math.hypot(ux, uz) || 1, s = ul / 2;
+  const ins = new THREE.Group(); ins.position.set(cx, 0, cz); ins.rotation.y = -Math.atan2(uz / ul, ux / ul); g.add(ins);
+  const fm = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: .85, roughness: .3 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe0b44a, metalness: .9, roughness: .25 });
+  box(.5, 3.6, .3, fm, -s, y0 + 1 + 1.8 - 1, 0, ins);                                         // anode post
+  box(.75, .3, .3, fm, -s + .2, y0 + 3.45, 0, ins);
+  box(.5, 2.4, .3, fm, s, y0 + 1.2, 0, ins);                                                 // cathode lead up to the anvil
+  const anv = new THREE.Shape(); anv.moveTo(s + .25, 0); anv.lineTo(s + .25, 1.9); anv.lineTo(-.55, 1.9); anv.lineTo(-.55, 1.2); anv.lineTo(s - .25, 0); anv.closePath();
+  const ag = new THREE.ExtrudeGeometry(anv, { depth: .3, bevelEnabled: false }); ag.translate(0, 0, -.15);
+  const am = new THREE.Mesh(ag, fm); am.position.y = y0 + 2.4; ins.add(am);                  // the anvil, a wide flag
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(.75, .45, .55, 20, 1, true), fm); cup.position.set(.25, y0 + 4.58, 0); ins.add(cup);
+  const cupB = cyl(.45, .08, fm, 20, ins); cupB.position.set(.25, y0 + 4.34, 0);
+  const chip = box(.38, .22, .38, new THREE.MeshStandardMaterial({ color: 0x3a3a3e, emissive: c1, emissiveIntensity: 0, roughness: .4 }), .25, y0 + 4.5, 0, ins);
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-s + .3, y0 + 3.6, 0), V(-.5, y0 + 6.0, 0), V(.25, y0 + 4.62, 0)), 24, .045, 6, false), gold); ins.add(wire);
+  const at = (lx, ly) => { const c = Math.cos(ins.rotation.y), sn = Math.sin(ins.rotation.y); return V(cx + lx * c, ly, cz - lx * sn); };
+  const anat = { lens: V(cx, y0 + 8.1, cz), case: at(-2.5, y0 + 3.4), chip: at(.25, y0 + 4.6), cup: at(.95, y0 + 4.6), wire: at(-.45, y0 + 5.5), anvil: at(s - .3, y0 + 3.4), post: at(-s, y0 + 2.6), flat: at(2.5, y0 + .5) };
+  return { group: g, pins: { A: spec.a, K: spec.k }, anat, mat, spr, light, chip, top: V(cx, y0 + 8, cz) };
 }
 const BAND = { 0: 0x111111, 1: 0x7a4a22, 2: 0xd42a1e, 3: 0xf0821e, 4: 0xf0d21e, 5: 0x2c9a3c, 6: 0x2a5bd7, 7: 0x8a3fc0, 8: 0x8a8a8a, 9: 0xf5f5f5 };
 function buildRes(spec) {
