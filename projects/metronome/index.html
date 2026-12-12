@@ -62,7 +62,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
     <h1>節拍器與調音器</h1>
     <p class="en">Metronome and Tuner</p>
   </div>
-  <p class="lede">練二胡時桌上常放的兩件東西。節拍器照梅爾策爾 1815 年的專利圖重畫，分七步看發條怎麼一拍一拍推動擺錘，下方的 3D 模型可以轉、可以拆。調音器敲音叉或開麥克風，指針告訴你差幾音分。</p>
+  <p class="lede">練二胡時桌上常放的兩件東西。節拍器照梅爾策爾 1815 年的專利圖重畫，往下捲動就能看發條怎麼一拍一拍推動擺錘，下方的 3D 模型可以轉、可以拆。調音器敲音叉或開麥克風，指針告訴你差幾音分。</p>
 </section>
 <div class="wrap bar">
   <div class="seg" role="tablist" aria-label="樂器">
@@ -72,8 +72,17 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 </div>
 
 <style>
-.tour { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 18px clamp(18px, 3vw, 36px); padding-bottom: 8px; }
-.plate { --pi: var(--ink); --pa: #b5532e; position: relative; background: var(--mat); border: 1px solid var(--rule); color: var(--pi); }
+/* 捲動導覽：線稿黏在畫面上，右側（手機在下方）的說明往上捲過時自動換步 */
+.tour { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 clamp(18px, 3vw, 44px); padding-bottom: 8px; }
+.plate { --pi: var(--ink); --pa: #b5532e; position: sticky; top: 64px; align-self: start; z-index: 2; background: var(--mat); border: 1px solid var(--rule); color: var(--pi); }
+.pgs { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.pgs button { width: 34px; height: 34px; border: 1px solid var(--rule); background: var(--mat); cursor: pointer; font: 400 12px var(--mono); color: var(--ink-3); }
+.pgs button[aria-current="step"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.steps { padding-block: 6vh 34vh; }
+.cue { margin: 0 0 4vh; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.st { min-height: 64vh; display: flex; flex-direction: column; justify-content: center; opacity: .3; transition: opacity .4s; }
+.st.on { opacity: 1; }
+.st .btn { align-self: flex-start; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plate { --pa: #ff8a65; } }
 :root[data-theme="dark"] .plate { --pa: #ff8a65; }
 .plate svg { display: block; width: 100%; height: auto; aspect-ratio: 1260 / 740; }
@@ -84,23 +93,24 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 .plate .lt { font-style: italic; font-size: 17px; }
 .plate .ft { font-style: italic; font-size: 15px; }
 .plate .nt { font-size: 11px; }
-.steps ol { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.steps ol button { width: 100%; min-height: 44px; border: 1px solid var(--rule); background: var(--mat); cursor: pointer; font: 400 14px var(--mono); }
-.steps ol button[aria-current="step"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .steps h2 { margin: 0 0 6px; font: 500 21px/1.4 var(--serif); }
 .steps p.tx { margin: 0 0 14px; font-size: 15px; color: var(--ink-2); line-height: 1.85; }
 .bar3 { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding-block: 28px 12px; border-top: 1px solid var(--rule); margin-top: 26px; }
 .bar3 h2 { margin: 0; font: 500 19px var(--serif); }
-@media (max-width: 860px) { .tour { grid-template-columns: 1fr; } .plate svg { aspect-ratio: 3 / 4; } }
+@media (max-width: 860px) {
+  .tour { grid-template-columns: 1fr; }
+  .plate { top: 49px; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); border-inline: 0; }
+  .plate svg { aspect-ratio: auto; height: 44vh; }
+  .pgs { left: 8px; bottom: 6px; } .pgs button { width: 30px; height: 30px; }
+  .steps { padding-block: 4vh 24vh; }
+  .st { min-height: 52vh; justify-content: flex-start; padding-top: 3vh; }
+}
+@media (prefers-reduced-motion: reduce) { .st { opacity: 1; } }
 </style>
 <section class="wrap tour" id="tour" aria-label="機構導覽">
-  <div class="plate" id="plate"><svg id="pv" viewBox="0 40 1260 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="節拍器機構線稿：正視、側視與擒縱俯視，跟著節拍器一起動"></svg></div>
-  <div class="steps">
-    <ol id="stepList"></ol>
-    <p class="eyebrow" id="sNo"></p>
-    <h2 id="sTitle"></h2>
-    <p class="tx" id="sText"></p>
-    <div class="row"><button class="btn" id="prev">上一步</button><button class="btn solid" id="next">下一步</button></div>
+  <div class="plate" id="plate"><svg id="pv" viewBox="0 40 1260 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="節拍器機構線稿：正視、側視與擒縱俯視，跟著節拍器一起動"></svg><ol class="pgs" id="stepList" aria-label="跳到某一段"></ol></div>
+  <div class="steps" id="steps">
+    <p class="cue">往下捲動 · 線稿會跟著說明移動、標出重點</p>
   </div>
 </section>
 
@@ -185,7 +195,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; font: 400 
   </div>
   <div>
     <h2>機構怎麼動</h2>
-    <p>上面七步是專利文字的白話版。機芯的排法和齒數照法國專利原圖：頂板 P 加兩支吊架掛住齒輪，大齒輪 L 130 齒在上，擒縱輪 K 30 方齒在下，K 軸上的小齒輪約 8 葉（原圖這個數字看不清，是推估）。擺軸末端頂著一片薄板，讓「嗒」更響。按「看內部機構」會打開側板，看到的就是專利 Fig. 2 的方向。發條走時這裡有加速，方便看它鬆完。</p>
+    <p>上面的導覽是專利文字的白話版。機芯的排法和齒數照法國專利原圖：頂板 P 加兩支吊架掛住齒輪，大齒輪 L 130 齒在上，擒縱輪 K 30 方齒在下，K 軸上的小齒輪約 8 葉（原圖這個數字看不清，是推估）。擺軸末端頂著一片薄板，讓「嗒」更響。按「看內部機構」會打開側板，看到的就是專利 Fig. 2 的方向。發條走時這裡有加速，方便看它鬆完。</p>
   </div>
   <div>
     <h2>為什麼砝碼往上就變慢</h2>
@@ -634,29 +644,37 @@ function tourDraw(){
 
 // ===== 分步導覽 =====
 const STEPS=[
- {t:'外觀',hi:[],d:[0,40,1260,740],m:[40,50,440,720],x:'1815 年專利裡的節拍器：上半是金字塔外殼，正面開口，刻度板立在擺桿後面；下半是放機芯的木箱，底下四隻腳。Fig. 1 從正面看，Fig. 2 從側面剖開。按「開始」，三張圖都會跟著動。'},
+ {t:'1815：一根會數拍子的擺',hi:[],d:[0,40,1260,740],m:[40,50,440,720],x:'1814 年前後，阿姆斯特丹的溫克爾做出上下兩頭都有重量的擺，短短一根就能擺得很慢。梅爾策爾在擺桿後面加上刻度，1815 年在巴黎和倫敦申請專利，從此樂譜上的「M.M. ♩=96」就是梅爾策爾節拍器每分鐘 96 下。貝多芬是最早在作品上標這種速度的作曲家之一；1820 年荷蘭的學會則判定，原理其實是溫克爾想出來的。'},
+ {t:'外觀',hi:[],d:[0,40,1260,740],m:[40,50,440,720],x:'專利裡的節拍器：上半是金字塔外殼，正面開口，刻度板立在擺桿後面；下半是放機芯的木箱，底下四隻腳。Fig. 1 從正面看，Fig. 2 從側面剖開。圖上的擺正在無聲示範，按下方「開始」才會出聲。'},
  {t:'雙配重擺 D–E–F–H',hi:['pend','F','board'],d:[40,40,470,720],m:[40,50,440,720],x:'擺桿在支點 E 上下兩邊都有重量：下方的擺錘 H 把它拉回中間，上方可滑動的砝碼 F 反過來拖住它。F 越往上，擺得越慢，所以短短一根就能慢到每分鐘 50 下。刻度板上的數字就是每分鐘擺幾下。'},
  {t:'機架：頂板 P 與吊架 p',hi:['P','I'],d:[560,240,470,520],m:[580,250,440,520],x:'打開側板，機芯整個掛在一條頂板 P 下面，左右兩支吊架 p 撐住齒輪軸。擺軸 I 從前面的擺桿一路穿到後方，跟齒輪軸互相垂直。'},
  {t:'動力：發條盒 M',hi:['M','L','R'],d:[630,330,360,330],m:[640,330,350,330],x:'發條捲在發條盒 M 裡，外端勾住盒壁、內端勾住方軸 m。從右側用鑰匙轉 m 上緊，棘輪 n 和掣子 o 不讓它倒轉，止上輪 R 數著圈數，上滿就卡住。放開後，發條推著盒子和大齒輪 L 慢慢轉。'},
  {t:'輪系：130 → 8 → 30',hi:['L','Kp','K'],d:[610,320,400,400],m:[620,320,390,400],x:'大齒輪 L 有 130 齒，咬著擒縱輪軸上約 8 葉的小齒輪，所以 L 轉一圈，擒縱輪 K 轉約 16 圈。K 有 30 齒，每擺一下前進半齒，轉一圈是 60 拍；L 轉一圈大約 975 拍。'},
- {t:'擒縱：a、b 輪流擋',hi:['ab','K','I'],d:[700,150,560,480],m:[1030,150,230,300],x:'擺軸後段有兩片一前一後的扇形鋼片 a、b，相鄰的邊排成一直線。擺向一邊時 a 擋住齒；擺過中線，齒從 a 的斜邊滑下、落到 b；再擺回中線又從 b 滑下，換下一齒落到 a。齒滑下時推擺一下補充能量，落下的撞擊就是「嗒」。Fig. 6 從上面往下看，建議開「慢動作」。'},
- {t:'拆開來看',hi:[],d:[0,40,1260,740],m:[560,50,470,720],x:'下面的 3D 模型可以轉著看，按「拆開零件」，機芯會沿著齒輪軸一件一件分開：吊架、擒縱輪、小齒輪、大齒輪、發條盒、棘輪。',go:1}];
-let step=0,vb=[0,40,1260,740],vbT=null;
-$('#stepList').innerHTML=STEPS.map((s,i)=>`<li><button type="button" data-i="${i}" aria-label="第 ${i+1} 步：${s.t}">${i+1}</button></li>`).join('');
-const narrow=()=>$('#plate').clientWidth<700;
-function setStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[step];
-  $('#sNo').textContent=`Step ${step+1} / ${STEPS.length}`;$('#sTitle').textContent=s.t;$('#sText').textContent=s.x;
-  [...$('#stepList').querySelectorAll('button')].forEach((b,j)=>b.toggleAttribute('aria-current',j===step)&&b.setAttribute('aria-current','step'));
+ {t:'擒縱：a、b 輪流擋',hi:['ab','K','I'],d:[700,150,560,480],m:[1030,150,230,300],x:'擺軸後段有兩片一前一後的扇形鋼片 a、b，相鄰的邊排成一直線。擺向一邊時 a 擋住齒；擺過中線，齒從 a 的斜邊滑下、落到 b；再擺回中線又從 b 滑下，換下一齒落到 a。齒滑下時推擺一下補充能量，落下的撞擊就是「嗒」。右邊的 Fig. 6 從上面往下看，這一段的示範放慢成四分之一。',slow:1},
+ {t:'拆開來看',hi:[],d:[0,40,1260,740],m:[560,50,470,720],x:'下面的 3D 模型可以轉著看，也能拆開：機芯會沿著齒輪軸一件一件分開，吊架、擒縱輪、小齒輪、大齒輪、發條盒、棘輪。',go:1}];
+let step=-1,vb=[0,40,1260,740],vbT=null;
+const pad2=n=>String(n).padStart(2,'0');
+$('#stepList').innerHTML=STEPS.map((s,i)=>`<li><button type="button" data-i="${i}" aria-label="第 ${i+1} 段：${s.t}">${i+1}</button></li>`).join('');
+$('#steps').insertAdjacentHTML('beforeend',STEPS.map((s,i)=>`<article class="st" data-i="${i}"><p class="eyebrow">${pad2(i+1)} / ${pad2(STEPS.length)}</p><h2>${s.t}</h2><p class="tx">${s.x}</p>${s.go?'<button class="btn solid" id="goBoom">拆開 3D 零件</button>':''}</article>`).join(''));
+const ARTS=[...document.querySelectorAll('#steps .st')],PGS=[...$('#stepList').querySelectorAll('button')];
+const narrow=()=>$('#plate').clientWidth<700,stacked=matchMedia('(max-width: 860px)');
+function setStep(i){i=Math.max(0,Math.min(STEPS.length-1,i));if(i===step)return;step=i;const s=STEPS[step];
+  ARTS.forEach((a,j)=>a.classList.toggle('on',j===step));
+  PGS.forEach((b,j)=>j===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
   $('#plate').classList.toggle('focus',s.hi.length>0);pv.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('hi',s.hi.includes(e.dataset.p)));
-  [mechF,palF].forEach(g=>g.querySelectorAll('path,rect').forEach(x=>{if(x!==KfT)x.setAttribute('stroke-dasharray',step>=2?'none':'4 3');}));
-  const to=narrow()?s.m:s.d;vbT={from:vb.slice(),to,t0:performance.now()};
-  $('#prev').disabled=step===0;$('#next').textContent=step===STEPS.length-1?(s.go?'去拆開 3D':'完成'):'下一步';}
-$('#stepList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStep(+b.dataset.i);});
-$('#prev').onclick=()=>setStep(step-1);
-$('#next').onclick=()=>{if(step===STEPS.length-1){if(STEPS[step].go){$('#bar3').scrollIntoView({behavior:'smooth'});setBoom(true);}return;}setStep(step+1);};
+  [mechF,palF].forEach(g=>g.querySelectorAll('path,rect').forEach(x=>{if(x!==KfT)x.setAttribute('stroke-dasharray',step>=3?'none':'4 3');}));
+  const to=narrow()?s.m:s.d;vbT={from:vb.slice(),to,t0:performance.now()};}
+// 哪一段說明最靠近閱讀線，就換到哪一步：桌機在畫面中間，手機在線稿下方的空間中間
+let picking=false;
+function pick(){picking=false;const top=stacked.matches?$('#plate').getBoundingClientRect().bottom:0,line=top+(innerHeight-top)*(stacked.matches?.35:.5);
+  let best=0,bd=Infinity;ARTS.forEach((a,i)=>{const r=a.getBoundingClientRect(),d=r.top>line?r.top-line:r.bottom<line?line-r.bottom:0;if(d<bd){bd=d;best=i;}});setStep(best);}
+addEventListener('scroll',()=>{if(!picking){picking=true;requestAnimationFrame(pick);}},{passive:true});
+$('#stepList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=ARTS[+b.dataset.i],off=stacked.matches?$('#plate').getBoundingClientRect().bottom+16:innerHeight*.3;
+  scrollTo({top:scrollY+a.getBoundingClientRect().top-off,behavior:'smooth'});});
+$('#goBoom').onclick=()=>{$('#bar3').scrollIntoView({behavior:'smooth'});setBoom(true);};
 new ResizeObserver(()=>{vb=(narrow()?STEPS[step].m:STEPS[step].d).slice();pv.setAttribute('viewBox',vb.join(' '));}).observe($('#plate'));
 function tourView(now){if(!vbT)return;const k=Math.min(1,(now-vbT.t0)/600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;vb=vbT.from.map((v,i)=>v+(vbT.to[i]-v)*e);pv.setAttribute('viewBox',vb.map(f2).join(' '));if(k>=1)vbT=null;}
-setStep(0);
+setStep(0);pick();
 
 /* ---------- 視角與互動 ---------- */
 let mode='M';
@@ -678,6 +696,8 @@ setMode('M');
 
 let plateOn=true,stageOn=true;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target===stage)stageOn=e.isIntersecting;else plateOn=e.isIntersecting;}));io.observe($('#plate'));io.observe(stage);
 let pang=0,gearStep=0,keyAng=0,lastT=performance.now();const AMP=.42;
+// 無聲示範：沒按開始時，只要線稿在畫面上，擺就照目前的速度輕輕擺；擒縱那一段放慢四倍
+let demo=false,demoPh=0,demoBase=0;
 spring(1);showE();
 function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   const amp=AMP*(.3+.7*Math.min(1,S.E/.25));
@@ -687,7 +707,12 @@ function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.
     if(S.on){const ph=(t-S.first)*rateBpm()/60,tg=amp*Math.sin(Math.PI*ph);pang=(t-S.start<.35)?pang+(tg-pang)*.3:tg;
       if(ph>=0){const c=Math.floor(ph),f=Math.min(1,(ph-c)/.05),e=f*f*(3-2*f);gearStep=S.base+c+e;}
       if(S.last){const bi=S.bar?S.last.b%S.bar:0,fresh=(t-S.last.t)<.15;[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i===bi&&fresh));}}}
-  else{pang*=.93;[...$('#dots').children].forEach(d=>d.classList.remove('on'));}
+  else{[...$('#dots').children].forEach(d=>d.classList.remove('on'));
+    const want=mode==='M'&&plateOn&&S.E>0&&!drag&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(want&&!demo){demo=true;demoPh=0;demoBase=Math.round(gearStep);}else if(!want)demo=false;
+    if(demo){demoPh+=dt*S.bpm/60*(STEPS[step]&&STEPS[step].slow?.25:1);pang+=(amp*Math.sin(Math.PI*demoPh)-pang)*.15;
+      const c=Math.floor(demoPh),f=Math.min(1,(demoPh-c)/.05);gearStep=demoBase+c+f*f*(3-2*f);}
+    else pang*=.93;}
   pend.rotation.z=pang;
   K.rotation.z=-gearStep*Math.PI/NK;Kp.rotation.z=K.rotation.z;L.rotation.z=gearStep*Math.PI/NK*NPN/NL;Mback.rotation.z=L.rotation.z;Mbox.rotation.y=L.rotation.z;sprG.rotation.z=L.rotation.z;
   Rh.rotation.z=L.rotation.z;Rw.rotation.z=-S.E*5*Math.PI/3;
