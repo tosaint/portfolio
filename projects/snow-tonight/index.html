@@ -77,7 +77,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--ink);outline-offset
 .end{position:fixed;inset:0;z-index:4;opacity:0;transition:opacity 2.2s ease;pointer-events:none}
 .end.on{opacity:1}
 .end[hidden],.shot[hidden],.card[hidden]{display:none}
-.greet{position:absolute;left:50%;top:8%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:22px}
+.greet{position:absolute;left:50%;top:8%;transform:translateX(-50%)}
 .motto{margin:0;display:flex;flex-direction:row-reverse;gap:14px}
 .motto i{font-style:normal;opacity:0;filter:blur(7px);transition:opacity 1.8s ease,filter 2.4s ease}
 .greet.show .motto i{opacity:1;filter:blur(0)}
@@ -85,7 +85,8 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--ink);outline-offset
 .greet.show .dateline{opacity:1}
 .end:not(.tap) .endact{pointer-events:none}
 .motto span{writing-mode:vertical-rl;white-space:nowrap;font:400 32px/1 "Yuji Syuku","Noto Serif TC",serif;letter-spacing:.32em;color:#f4ecdb;text-shadow:0 0 14px rgba(20,18,16,.6)}
-.dateline{margin:0;display:flex;align-items:center;gap:8px;font:400 11px/1 var(--serif);letter-spacing:.3em;color:#e2d9c6;text-shadow:0 0 10px rgba(20,18,16,.6);white-space:nowrap}
+/* 日子是落款：直排、小一號，貼在主句的左下 */
+.dateline{position:absolute;right:100%;bottom:0;margin:0 12px 0 0;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;gap:7px;font:400 11px/1 var(--serif);letter-spacing:.3em;color:#e2d9c6;text-shadow:0 0 10px rgba(20,18,16,.6);white-space:nowrap}
 .dateline canvas{width:11px;height:11px;display:block}
 .endact{position:absolute;left:0;right:0;bottom:0;padding:30px 0 18px;display:flex;justify-content:center;gap:28px;pointer-events:auto;background:linear-gradient(rgba(20,18,16,0),rgba(20,18,16,.5));opacity:0;transition:opacity 1.2s ease}
 .end.tap .endact{opacity:1}
@@ -1351,9 +1352,10 @@ function roundPoly(p,pts,r){
 }
 const starPts=(Rr,r)=>Array.from({length:10},(_,i)=>{const th=Math.PI/2+i*Math.PI/5,q=i%2?r:Rr;return [Math.cos(th)*q,Math.sin(th)*q];});
 const seg01=(k,a,b)=>clamp((k-a)/(b-a),0,1);
+const CARD_H=296,CH2=CARD_H/2;                                // 紙條的長度與一半
 const KIND={
   // 明信片：每一種都先寫在這張卡上
-  card:{box:[-50,0,50,148],wb:[-45,6,45,142],cb:[-54,-4,54,152],S:6,pen:4.4,fs:13.5,cols:1},
+  card:{box:[-50,0,50,296],wb:[-45,6,45,290],cb:[-54,-4,54,300],S:6,pen:4.4,fs:13.5,cols:1},   // 紙條：寬 100、長 296，比原本長一倍
   tea:{name:'珍珠奶茶',where:'樹上'},mochi:{name:'信玄餅',where:'樹上'},sign:{name:'小心地滑',where:'樹上'},mug:{name:'馬克杯',where:'樹上'},tower:{name:'龍虎塔',where:'樹上'},
   toesock:{name:'五指襪',where:'樹上'},plant:{name:'花燭',where:'樹上'},massager:{name:'頭皮按摩器',where:'樹上'},sock:{name:'聖誕襪',where:'樹上'},snowman:{name:'雪人',where:'樹上'},box:{name:'禮物盒',where:'樹上'},star:{name:'星星',where:'樹頂'},flake:{name:'雪花',where:'樹上'},
 };
@@ -1606,16 +1608,31 @@ const SC=.41;                                                // 公釐 → 巷�
 const hinokiWash=washMat('hinoki',1.1,0xffffff);
 const kraftMat=washMat('#b38c5c',1.5,0xf2e6d2);
 const twineMat2=shade(new THREE.MeshBasicMaterial({color:0x8f7a58}),0x8f7a58);
-const stampTex=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
-  g.fillStyle='#f1e8d4';g.fillRect(0,0,96,96);g.fillStyle='#a9503f';g.beginPath();g.moveTo(10,12);g.lineTo(86,8);g.lineTo(88,86);g.lineTo(8,88);g.closePath();g.fill();
-  g.fillStyle='#f6ecd8';g.font='700 52px "Noto Serif TC","Songti TC",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('澄',48,50);
+const DOV=new URLSearchParams(location.search).get('d');
+const today=()=>DOV?new Date(DOV+'T20:00:00'):new Date();
+function greetOf(d){const m=d.getMonth()+1,day=d.getDate();
+  if(m===12)return '良いお年を';
+  if(m===1&&day<=7)return 'あけましておめでとう';   // 松の內
+  return '虛室生白　吉祥止止';}
+const ST_NAME='小寒大寒立春雨水驚蟄春分清明穀雨立夏小滿芒種夏至小暑大暑立秋處暑白露秋分寒露霜降立冬小雪大雪冬至';
+const ST_BASE=[5,19,3,18,5,20,4,19,5,20,5,20,6,22,7,22,7,22,7,23,7,21,6,21];
+const ST_TAB='011000110101110101100111011111111111111111100111111100000001000000100100010000010101100101100110011000110101110101100111011111111111111111100111111100000001000000100100010000010101100101100110011000110101110101100111011111110111110111100111111100000001000000100100010000010101100101100110011000110101110101100111011111110111110111100111111100000001000000100100010000010001100100100110011000010101110101100111011111110111110111100111111100000001000000000100010000000001100100100110011000010101100101100111011111110111110111100111111100000000000000000000000000000001000000100110010000010101100101100111';   // 2026–2050 各節氣的日期（臺灣時間），對過中央氣象署與天文館的曆表
+function termsOf(y){let r=y-2026;while(r<0)r+=4;while(r>24)r-=4;
+  return ST_BASE.map((b,k)=>({n:ST_NAME.substr(k*2,2),d:new Date(y,k>>1,b+ +ST_TAB[r*24+k])}));}
+// 干支：以立春換年，所以一月還是前一年的干支
+function ganzhi(d){let y=d.getFullYear();if(d<termsOf(y)[2].d)y--;return '甲乙丙丁戊己庚辛壬癸'[((y-4)%10+10)%10]+'子丑寅卯辰巳午未申酉戌亥'[((y-4)%12+12)%12];}
+const STAMP_W=8,STAMP_H=42;                                    // 右上角直排朱印：「丙午　大雪紛飛」
+const stampTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=336;const g=c.getContext('2d');
+  g.fillStyle='#f1e8d4';g.fillRect(0,0,64,336);g.fillStyle='#a9503f';g.beginPath();g.moveTo(6,7);g.lineTo(58,4);g.lineTo(60,330);g.lineTo(4,332);g.closePath();g.fill();
+  g.fillStyle='#f6ecd8';g.font='700 40px "Noto Serif TC","Songti TC",serif';g.textAlign='center';g.textBaseline='middle';
+  const gz=ganzhi(today());[gz[0],gz[1],'','大','雪','紛','飛'].reduce((y,q)=>{if(q)g.fillText(q,32,y);return y+(q?46:20);},34);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
 const stampMat=shade(new THREE.MeshBasicMaterial({map:stampTex,side:THREE.DoubleSide}),0xffffff);
-// 一張明信片：毛邊、紙纖維、右上角一枚朱印；字是滲進紙裡的墨
+// 一張紙條：毛邊、紙纖維、右上角一條直排朱印；字是滲進紙裡的墨
 function buildCardMesh(card,M){
   const K=KIND.card,sh=new THREE.Shape();CARD_EDGE.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));sh.closePath();
   const g=new THREE.Group(),P=paperMat(PAPER_W,M,K,0),mesh=new THREE.Mesh(new THREE.ShapeGeometry(sh),P.m);g.add(mesh);
-  const st=new THREE.Mesh(new THREE.PlaneGeometry(13,13),stampMat);st.position.set(36,133,.3);g.add(st);
+  const st=new THREE.Mesh(new THREE.PlaneGeometry(STAMP_W,STAMP_H),stampMat);st.position.set(39,CARD_H-6-STAMP_H/2,.3);g.add(st);
   const out=[];CARD_EDGE.forEach((q,i)=>{const r=CARD_EDGE[(i+1)%CARD_EDGE.length];out.push(q[0],q[1],.4,r[0],r[1],.4);});g.add(segs(out,softLineMat));
   return {g,mesh,paper:P};
 }
@@ -1623,7 +1640,7 @@ function cardFrame(O,M){                                      // 寫字的那一
   const C=buildCardMesh(O.card,M);O.cardG=C.g;O.cardMesh=C.mesh;O.root.add(C.g);O.wf=C.g;
   O.writeHit=e=>planeHit(e,C.g);
 }
-const cardStart=K=>new THREE.Vector3(0,K.mid-74,130);
+const cardStart=K=>new THREE.Vector3(0,K.mid-CH2,130);
 function putCard(O,p,s,ry){O.cardG.position.copy(p);O.cardG.scale.setScalar(s);O.cardG.rotation.set(0,ry||0,0);}
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function pathCard(O,k,pts,scales){                            // 沿著幾個點走，k 0→1
@@ -1932,13 +1949,14 @@ function buildAll(card,lite){
   O.str=new THREE.LineSegments(sg,objLineMat);O.root.add(O.str);
   const setStr=(a,b)=>{const p=sg.attributes.position;p.setXYZ(0,a.x,a.y,a.z);p.setXYZ(1,b.x,b.y,b.z);p.needsUpdate=true;sg.computeBoundingSphere();};
   const b=O.bbR;
-  const below=card.kind==='flake',tagC=below?V3(0,b[1]-10-74*TAG,5):V3(b[2]+14,-HANG-16-74*TAG,10),knot=below?V3(0,b[1]+6,2):V3(2,-8,1);
-  O.writeC=()=>V3(0,b[1]*WCS-GAP-74,6);
-  O.writeRegion=()=>{const y0=b[1]*WCS-GAP-148,y1=Math.max(8,b[3]*WCS+4);return {cx:0,cy:(y0+y1)/2,w:Math.max(100,(b[2]-b[0])*WCS),h:y1-y0};};
+  const below=card.kind==='flake',tagC=below?V3(0,b[1]-10-CH2*TAG,5):V3(b[2]+14,-HANG-16-CH2*TAG,10),knot=below?V3(0,b[1]+6,2):V3(2,-8,1);
+  O.writeC=()=>V3(0,b[1]*WCS-GAP-CH2,6);
+  O.writeRegion=()=>{const y0=b[1]*WCS-GAP-CARD_H,y1=b[1]*WCS-GAP+14;   // 紙變長了，寫字時鏡頭只框紙條，紙才夠大好寫
+    return {cx:0,cy:(y0+y1)/2,w:110,h:y1-y0};};
   const cardAt=(c,s,ry)=>{s=Math.max(.01,s);const rk=clamp(O.rollK,.02,1);
-    O.cardG.position.set(c.x,c.y-74*s+148*s*(1-rk),c.z);O.cardG.scale.set(s,s*rk,s);O.cardG.rotation.set(0,ry||0,0);
-    if(rk<.999){const rr=1.6+5.2*(1-rk);roll.visible=true;roll.position.copy(O.cardG.position);roll.rotation.set(0,ry||0,0);roll.scale.set(104*s,rr*s,rr*s);tie.visible=rk<.35;}else roll.visible=false;
-    return V3(c.x,c.y+74*s,c.z);};
+    O.cardG.position.set(c.x,c.y-CH2*s+CARD_H*s*(1-rk),c.z);O.cardG.scale.set(s,s*rk,s);O.cardG.rotation.set(0,ry||0,0);
+    if(rk<.999){const rr=1.6+7.2*(1-rk);roll.visible=true;roll.position.copy(O.cardG.position);roll.rotation.set(0,ry||0,0);roll.scale.set(104*s,rr*s,rr*s);tie.visible=rk<.35;}else roll.visible=false;
+    return V3(c.x,c.y+CH2*s,c.z);};
   const path=(m,pts,sc)=>{const n=pts.length-1,f=clamp(m,0,1)*n,i=Math.min(n-1,Math.floor(f)),t=ease(f-i);return [_cv.lerpVectors(pts[i],pts[i+1],t).clone(),lerp(sc[i],sc[i+1],t)];};
   const between=(k,cs)=>{const mid=V3((b[2]+14)/2,b[1]*cs-10,40);
     const [c,s]=path(k,[tagC,mid,O.writeC()],[TAG,.7,1]);
@@ -2096,15 +2114,17 @@ const SNOW=(()=>{
       const mt=Array.isArray(o.material)?o.material[0]:o.material;if(!mt||mt.transparent||mt.visible===false)return;
       const ge=o.geometry,P=ge.attributes.position;if(!P)return;const I=ge.index;const cnt=I?I.count:P.count;
       const M=new THREE.Matrix4().multiplyMatrices(toLocal,o.matrixWorld);
+      // 只有真正朝上的面才積雪：單面的盒子底面（陽台、屋簷、招牌的下緣）朝下，不積；雙面的薄片才可以翻過來算
+      const ds=mt.side===THREE.DoubleSide,fl=o.matrixWorld.determinant()<0;
       for(let t=0;t<cnt;t+=3){const ia=I?I.getX(t):t,ib=I?I.getX(t+1):t+1,ic=I?I.getX(t+2):t+2;
         _a.fromBufferAttribute(P,ia).applyMatrix4(M);_b.fromBufferAttribute(P,ib).applyMatrix4(M);_c.fromBufferAttribute(P,ic).applyMatrix4(M);
-        _n.subVectors(_c,_b).cross(_e.subVectors(_a,_b));const L=_n.length();if(L<1e-9)continue;_n.multiplyScalar(1/L);if(_n.y<0)_n.negate();if(_n.y<thr)continue;
+        _n.subVectors(_c,_b).cross(_e.subVectors(_a,_b));const L=_n.length();if(L<1e-9)continue;_n.multiplyScalar(1/L);let rv=fl;if(fl)_n.negate();if(ds&&_n.y<0){_n.negate();rv=!rv;}if(_n.y<thr)continue;
         if(box&&(_a.x<box[0]||_a.x>box[1]||_a.z<box[2]||_a.z>box[3]||_a.y>box[4]))continue;
-        [_a,_b,_c].forEach(v=>out.push(v.x+_n.x*lift,v.y+_n.y*lift,v.z+_n.z*lift));}
+        (rv?[_a,_c,_b]:[_a,_b,_c]).forEach(v=>out.push(v.x+_n.x*lift,v.y+_n.y*lift,v.z+_n.z*lift));}
     }));
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(out,3));return g;
   }
-  let built=false;
+  let built=false,md=null;
   function build(){
     if(built)return;built=true;scene.updateMatrixWorld(true);
     const orn=new Set(cards.map(c=>c.O&&c.O.root).filter(Boolean));if(TOPCARD.O)orn.add(TOPCARD.O.root);
@@ -2112,7 +2132,7 @@ const SNOW=(()=>{
     const gs=collect([scene],skipStreet,new THREE.Matrix4(),.008,.6,[-4,4.6,-46,4,30]);
     const ms=new THREE.Mesh(gs,capMat(1));ms.renderOrder=2;scene.add(ms);
     const deco=new Set();U.children.forEach(ch=>{if(ch!==treeG&&ch.userData.deco)deco.add(ch);});
-    const gd=collect([...deco],new Set(),new THREE.Matrix4(),.008,.55,null);const md=new THREE.Mesh(gd,capMat(1));md.renderOrder=2;scene.add(md);
+    const gd=collect([...deco],new Set(),new THREE.Matrix4(),.008,.55,null);md=new THREE.Mesh(gd,capMat(1));md.renderOrder=2;scene.add(md);
     const inv=new THREE.Matrix4().copy(treeG.matrixWorld).invert();
     const gt=collect([treeG],orn,inv,1.5,.62,null);const mt=new THREE.Mesh(gt,capMat(1/MU));mt.renderOrder=2;treeG.add(mt);
   }
@@ -2130,7 +2150,7 @@ const SNOW=(()=>{
     g2.attributes.position.needsUpdate=true;
     if(t0.v==null)t0.v=clk;K.value=.2+.68*clamp((clk-t0.v)/150000,0,1);Nn.value=NIGHT.value;
   }
-  return {build,step,K,points:pts,A};
+  return {build,step,K,points:pts,A,deco:v=>{if(md)md.visible=v;}};
 })();
 /* ───────── 天上：幾片看得出六角形的雪、幾片微微發光的引導雪、手指靠近時的回應 ───────── */
 const flakeTex=(()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.translate(S/2,S/2);
@@ -2261,6 +2281,9 @@ function setPen(m){penMode=m;document.body.dataset.pen=m;$('penbrush').setAttrib
   refresh();if(state==='write'&&P&&P.card.strokes.length&&P.card.typed)flash(m==='type'?'剛才寫的字先收著，切回毛筆還在':'打的字先收著，切回打字還在');}
 function enterWrite(){P.card.mode=penMode;state='write';setMode('write');$('typer').value=P.card.typed||'';paintMask(P.card,P.M);refresh();}
 function countLabel(){$('count').textContent='巷口 '+cards.length+' 個';}
+// 每一趟都從沒有樹的巷子開始；紙卷飛一圈回來，同一條巷子才多了這棵樹
+let treeOn=true;
+function showTree(v){treeOn=v;treeG.visible=v;U.children.forEach(ch=>{if(ch!==treeG&&ch.userData.deco)ch.visible=v;});SNOW.deco(v);$('count').style.visibility=v?'':'hidden';}
 function retire(){if(!P)return;P.root.parent&&P.root.parent.remove(P.root);P.hit.forEach(m=>{const i=hits.indexOf(m);if(i>=0)hits.splice(i,1);});if(P.placed)makeItem(P.card);P=null;}
 function poseFor(O,margin,region,frame){
   const r=region,top=44,bot=170,avail=Math.max(200,VH-top-bot),f=three.fpx;
@@ -2358,16 +2381,31 @@ async function launch(){
     O.root.quaternion.copy(Q0).slerp(QA,e).multiply(_q.setFromAxisAngle(UPW,Math.sin(e*Math.PI)*.9)).multiply(_q2.setFromAxisAngle(ZV,Math.sin(k*Math.PI*2)*.1));
     cam.p.lerpVectors(camA,camB,e);cam.t.lerpVectors(tA,pos,ease(Math.min(1,k*1.4)));},lin);
   await nt1;
-  // 3 停：在最高的地方停一下，只剩它和一點光；問候在夜空裡浮出來
-  showGreet();
-  await tween(1700,k=>{O.root.position.copy(A).add(V3(0,Math.sin(k*Math.PI)*.06*MU,0));O.root.quaternion.copy(QA);O.bump=.55*Math.sin(k*Math.PI);O.lit(.9);cam.t.copy(O.root.position).add(V3(0,(b[1]+b[3])/2*O.root.scale.x,0));},lin);
+  // 3 停：在最高的地方停一下，只剩它和一點光
+  const TS=still?.45:1;                                        // 減少動態：往前飛那一段縮短
+  await tween(1700*TS,k=>{O.root.position.copy(A).add(V3(0,Math.sin(k*Math.PI)*.06*MU,0));O.root.quaternion.copy(QA);O.bump=.55*Math.sin(k*Math.PI);O.lit(.9);cam.t.copy(O.root.position).add(V3(0,(b[1]+b[3])/2*O.root.scale.x,0));},lin);
   O.bump=0;O.lit(.9);
-  // 4 俯瞰：鏡頭往前、往上，轉成往下看整條巷子；它開始往下飄
-  const H=new THREE.Vector3(CAMX+.15*MU,10.6*MU,CAMZ-1.4*MU),H1=camB.clone().add(V3(0,4.2*MU,-.2*MU)),TT=new THREE.Vector3(TX+.1*MU,.4*MU,TZ-.6*MU);
-  const D1=A.clone().add(V3(-.3*MU,-1.2*MU,-.9*MU)),camC=cam.p.clone(),tC=cam.t.clone();
-  const nt2=nightTo(NIGHT_MAX,5000);
-  await tween(5000,k=>{const e=ease(k);cam.p.copy(bez3(camC,H1,H.clone().add(V3(0,.6*MU,.8*MU)),H,e));cam.t.lerpVectors(tC,TT,e);
-    O.root.position.lerpVectors(A,D1,e*e);O.root.quaternion.copy(QA).slerp(facePoseQ(O.root.position,cam.p),e);treeG.rotation.y=lerp(tree0,tree0+(treeEnd-tree0)*.3,e);},lin);
+  // 4 往前飛：鏡頭跟到它後上方，順著巷子往前飛，往下看街景；飛到巷子深處，一陣大雪把畫面蓋白
+  const nt2=nightTo(NIGHT_MAX,5600*TS);
+  const F1=new THREE.Vector3(CAMX+.1*MU,9.6*MU,-15*MU),back=V3(0,1.5*MU,3.4*MU),look=V3(0,-4.6*MU,-6.5*MU);
+  const camC=cam.p.clone(),tC=cam.t.clone(),camR=A.clone().add(back),C1=camC.clone().add(V3(0,3.2*MU,-.6*MU));
+  cutEl.style.background='#e6e3dd';
+  await tween(5600*TS,k=>{const e=ease(k),pos=A.clone().lerp(F1,e).add(V3(Math.sin(k*Math.PI*2)*.25*MU,Math.sin(k*Math.PI*3)*.12*MU,0));
+    O.root.position.copy(pos);O.root.quaternion.copy(QA).slerp(facePoseQ(pos,cam.p),Math.min(1,k*2)).multiply(_q.setFromAxisAngle(ZV,Math.sin(k*Math.PI*4)*.08));
+    const f=ease(Math.min(1,k*1.8));cam.p.copy(bez3(camC,C1,camR,camR,f)).lerp(pos.clone().add(back),ease(clamp((k-.35)/.65,0,1)));
+    cam.t.lerpVectors(tC,pos.clone().add(look),f);cutEl.style.opacity=(.98*ease(clamp((k-.8)/.2,0,1))).toFixed(3);},lin);
+  if(id!==runId)return;
+  // 雪白裡換場：樹出現；它和鏡頭回到巷口上方，再往前飛進同一條巷子
+  showTree(true);cutEl.style.opacity=.98;
+  const R0=new THREE.Vector3(CAMX+.1*MU,10.2*MU,CAMZ+.4*MU),camR0=R0.clone().add(back),tR0=R0.clone().add(look);
+  O.root.position.copy(R0);O.root.quaternion.copy(facePoseQ(R0,camR0));cam.p.copy(camR0);cam.t.copy(tR0);
+  await wait(still?150:450);
+  const H=new THREE.Vector3(CAMX+.15*MU,10.6*MU,CAMZ-1.4*MU),TT=new THREE.Vector3(TX+.1*MU,.4*MU,TZ-.6*MU);
+  const D1=new THREE.Vector3(CAMX+.15*MU,6.2*MU,CAMZ-3.3*MU-.9*MU),RQ=O.root.quaternion.clone();
+  await tween(4200*TS,k=>{const e=ease(k);cam.p.lerpVectors(camR0,H,e);cam.t.lerpVectors(tR0,TT,e);
+    O.root.position.copy(bez3(R0,R0.clone().add(V3(0,-.4*MU,-1.6*MU)),D1.clone().add(V3(0,1.4*MU,0)),D1,e));O.root.quaternion.copy(RQ).slerp(facePoseQ(O.root.position,cam.p),e);
+    treeG.rotation.y=lerp(tree0,tree0+(treeEnd-tree0)*.3,e);cutEl.style.opacity=(.98*(1-ease(Math.min(1,k*1.7)))).toFixed(3);},lin);
+  cutEl.style.opacity=0;
   await nt2;
   // 5 落下：畫著大弧線慢慢降下來，一片雪陪著它
   const toCam=new THREE.Vector3(C0.p.x-E.x,0,C0.p.z-E.z).normalize();
@@ -2400,17 +2438,6 @@ async function launch(){
 function facePoseQ(pos,target){const o=new THREE.Object3D();o.position.copy(pos).multiplyScalar(1/MU);o.lookAt(_cm.copy(target).multiplyScalar(1/MU));return o.quaternion.clone();}
 
 /* ───────── 最後一顆鏡頭：直式的問候（依日期），日期、月相 ───────── */
-const DOV=new URLSearchParams(location.search).get('d');
-const today=()=>DOV?new Date(DOV+'T20:00:00'):new Date();
-function greetOf(d){const m=d.getMonth()+1,day=d.getDate();
-  if(m===12)return '良いお年を';
-  if(m===1&&day<=7)return 'あけましておめでとう';   // 松の內
-  return '虛室生白　吉祥止止';}
-const ST_NAME='小寒大寒立春雨水驚蟄春分清明穀雨立夏小滿芒種夏至小暑大暑立秋處暑白露秋分寒露霜降立冬小雪大雪冬至';
-const ST_BASE=[5,19,3,18,5,20,4,19,5,20,5,20,6,22,7,22,7,22,7,23,7,21,6,21];
-const ST_TAB='011000110101110101100111011111111111111111100111111100000001000000100100010000010101100101100110011000110101110101100111011111111111111111100111111100000001000000100100010000010101100101100110011000110101110101100111011111110111110111100111111100000001000000100100010000010101100101100110011000110101110101100111011111110111110111100111111100000001000000100100010000010001100100100110011000010101110101100111011111110111110111100111111100000001000000000100010000000001100100100110011000010101100101100111011111110111110111100111111100000000000000000000000000000001000000100110010000010101100101100111';   // 2026–2050 各節氣的日期（臺灣時間），對過中央氣象署與天文館的曆表
-function termsOf(y){let r=y-2026;while(r<0)r+=4;while(r>24)r-=4;
-  return ST_BASE.map((b,k)=>({n:ST_NAME.substr(k*2,2),d:new Date(y,k>>1,b+ +ST_TAB[r*24+k])}));}
 const CN=n=>{const c='〇一二三四五六七八九';return n<10?c[n]:n===10?'十':n<20?'十'+c[n-10]:'二十'+(n>20?c[n-20]:'');};
 const FEST='除夕元宵端午七夕中秋重陽',FEST_TAB='021603030619081909251018020502200609080809151008012502090528082610031026021202270616081609221016020202170605080509121005012202060624082410011024021002250612081209191012013002140601080109081001021803050620082009271020020702220610081009161009012702110530082810041027021403010618081709241017020302180607080709131007012302070527082610021026021102260614081409201014013102150603080309101003012102050622082209281022020902240611081109171011012902130531073110051029021603030619081909251018020502200608080809151008012502090529082710041027021302280615081609221016020102160604080509111005012202060623082309301024';   // 2026–2050 的農曆節日（臺灣時間），之後只記節氣
 function festOf(d){const r=d.getFullYear()-2026;if(r<0||r>24)return '';
@@ -2446,7 +2473,7 @@ function showGreet(){                                         // 問候在夜空
   const mc=$('moon'),mx=mc.getContext('2d');mx.clearRect(0,0,36,36);drawMoon(mx,18,18,15,moonPhase(d),getComputedStyle($('dateline')).color);
   endEl.hidden=false;endEl.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>$('greet').classList.add('show')));
 }
-function onEnd(){state='end';setMode('end');showGreet();showEndAct(7000);}
+function onEnd(){cutEl.style.opacity=0;showTree(true);state='end';setMode('end');showGreet();showEndAct(7000);}
 addEventListener('pointerdown',e=>{if(state==='end'&&shotEl.hidden&&!e.target.closest('.endact'))showEndAct(5000);});
 function closeEnd(){greetOn=false;$('greet').classList.remove('show');endEl.classList.remove('on','tap');endEl.hidden=true;shotEl.hidden=true;}
 function makeShot(){
@@ -2456,9 +2483,7 @@ function makeShot(){
     x.font=cs.fontWeight+' '+fs+'px '+cs.fontFamily;x.fillStyle=cs.color;x.textBaseline='middle';x.textAlign='center';x.shadowColor='rgba(20,18,16,.6)';x.shadowBlur=10*k;
     let py=r.top*k+fs/2;const px=(r.left+r.width/2)*k;Array.from(str).forEach(q=>{if(q==='　'||q===' '){py+=fs+ls;return;}x.fillText(q,px,py);py+=fs+ls;});x.shadowBlur=0;};
   $('motto').querySelectorAll('span').forEach(e=>vtext(e,e.textContent));
-  {const el=$('datetxt'),cs=getComputedStyle(el),r=el.getBoundingClientRect(),fs=parseFloat(cs.fontSize)*k,ls=(parseFloat(cs.letterSpacing)||0)*k;
-    x.font=cs.fontWeight+' '+fs+'px '+cs.fontFamily;x.fillStyle=cs.color;x.textBaseline='middle';x.textAlign='left';x.shadowColor='rgba(20,18,16,.6)';x.shadowBlur=8*k;
-    let px=r.left*k;const py=(r.top+r.height/2)*k;Array.from(el.textContent).forEach(q=>{x.fillText(q,px,py);px+=x.measureText(q).width+ls;});x.shadowBlur=0;}
+  vtext($('datetxt'),$('datetxt').textContent);   // 落款也是直排
   {const r=$('moon').getBoundingClientRect(),cs=getComputedStyle($('dateline'));drawMoon(x,(r.left+r.width/2)*k,(r.top+r.height/2)*k,r.width/2*k*.84,moonPhase(today()),cs.color);}
   return c;
 }
@@ -2470,7 +2495,7 @@ $('shotclose').addEventListener('click',()=>{shotEl.hidden=true;});
 $('stay').addEventListener('click',()=>{closeEnd();state='scene';setMode('scene');spinHold=clock+2500;say('點樹上的紙條，可以拆開看看');countLabel();});
 $('again2').addEventListener('click',()=>{closeEnd();toWrite(true);});
 async function toScene(){if(state!=='write')return;state='arrive';if(P)P.root.visible=false;sharp(false);Object.assign(cam,sceneCam());await nightTo(NIGHT_MAX,1800);
-  state='scene';setMode('scene');spinHold=clock+2500;say('點樹上的紙條，可以拆開看看');countLabel();}
+  state='scene';setMode('scene');spinHold=clock+2500;say(treeOn?'點樹上的紙條，可以拆開看看':'雪正在下……');countLabel();}
 const flakeSp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,transparent:true,depthWrite:false,opacity:0,fog:false}));flakeSp.visible=false;U.add(flakeSp);
 async function catchFlake(sx,sy){                              // 點一下天上的雪：最近的那片慢下來，打著轉飄到眼前，展開成紙條
   if(state!=='scene')return;state='arrive';setMode('none');say('');closeCard();
@@ -2487,6 +2512,7 @@ async function catchFlake(sx,sy){                              // 點一下天�
   const mid=p0.clone().lerp(cc,.45).add(V3(.3*MU,.25*MU,0));
   await tween(2100,k=>{const u=1-k;flakeSp.position.set(u*u*p0.x+2*u*k*mid.x+k*k*cc.x,u*u*p0.y+2*u*k*mid.y+k*k*cc.y,u*u*p0.z+2*u*k*mid.z+k*k*cc.z);
     flakeSp.position.x+=Math.sin(k*11)*.05*MU*(1-k);flakeSp.scale.setScalar(lerp(.035,.2,k*k)*MU);SNOW.A.p=k<.7?flakeSp.position.clone().multiplyScalar(1/MU):null;},ease);SNOW.A.p=null;
+  showTree(false);                                            // 紙條展開的時候，樹先收起來：這一趟也從沒有樹的巷子出發
   P.root.position.copy(w.p);P.root.quaternion.copy(w.q);P.root.scale.setScalar(1);P.unfurl(0);P.cont.scale.setScalar(.15);P.root.visible=true;
   await tween(600,k=>{P.cont.scale.setScalar(lerp(.15,1,k));flakeSp.material.opacity=.95*(1-k);},ease);flakeSp.visible=false;
   await tween(1400,k=>P.unfurl(k),ease);
@@ -2561,7 +2587,7 @@ function pointerEnd(e){
   if(swipe){const s=swipe;swipe=null;if(s.btn&&Math.abs(s.y0-e.clientY)<10&&state==='write')launch();return;}
   if(!drag)return;const d=drag;drag=null;if(d.moved||state!=='scene'||e.type==='pointercancel')return;
   ndc.set(e.clientX/VW*2-1,-(e.clientY/VH)*2+1);applyCam();ray.setFromCamera(ndc,camera);
-  const h=ray.intersectObjects(hits,false);if(h.length)reveal(h[0].object.userData.card);else if(e.clientY<VH*.56)catchFlake(e.clientX,e.clientY);
+  const h=treeOn?ray.intersectObjects(hits,false):[];if(h.length)reveal(h[0].object.userData.card);else if(e.clientY<VH*.56)catchFlake(e.clientX,e.clientY);
 }
 addEventListener('pointerup',pointerEnd);addEventListener('pointercancel',pointerEnd);
 // LINE 等 App 內的瀏覽器：手指拖動一律不交給瀏覽器（不捲動、不回彈），也不讓雙指縮放；只有存圖畫面例外，好長按存圖
@@ -2620,9 +2646,9 @@ function drawCard(c,card,S,ms,sch){
   c.beginPath();CARD_EDGE.forEach((q,i)=>i?c.lineTo(q[0],-q[1]):c.moveTo(q[0],-q[1]));c.closePath();c.fillStyle='#f3ead7';c.fill();c.restore();
   c.save();c.beginPath();CARD_EDGE.forEach((q,i)=>i?c.lineTo(q[0],-q[1]):c.moveTo(q[0],-q[1]));c.closePath();c.clip();
   let s=3;const r=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};
-  c.fillStyle='rgba(120,100,70,.07)';for(let i=0;i<140;i++)c.fillRect(-50+r()*100,-148+r()*148,r()*5,.3);
+  c.fillStyle='rgba(120,100,70,.07)';for(let i=0;i<280;i++)c.fillRect(-50+r()*100,-CARD_H+r()*CARD_H,r()*5,.3);
   c.fillStyle=c.strokeStyle='#1d140c';drawWriting(c,card,ms,sch,DRY_K);c.restore();
-  c.drawImage(stampTex.image,29.5,-139.5,13,13);
+  c.drawImage(stampTex.image,39-STAMP_W/2,-(CARD_H-6),STAMP_W,STAMP_H);
 }
 
 /* ───────── 每一格 ───────── */
@@ -2645,7 +2671,7 @@ function sharp(on){const pr=on?Math.min(devicePixelRatio||1,2):1;if(pr!==PR){PR=
 function resize(){VW=innerWidth;VH=innerHeight;three.resize(PR);SILL.size();
   if(state==='write'&&P){Object.assign(cam,sceneCam());placeWriting();}else if(state==='scene'||state==='end'||state==='pick')Object.assign(cam,sceneCam());}
 addEventListener('resize',resize);
-resize();applyNight(NIGHT_MAX);countLabel();Object.assign(cam,sceneCam());SNOW.build();state='scene';setMode('scene');say('雪正在下……');
+resize();applyNight(NIGHT_MAX);countLabel();Object.assign(cam,sceneCam());SNOW.build();showTree(false);state='scene';setMode('scene');say('雪正在下……');
 if(STEP){window.__step=ms=>frame(last+ms);window.__dbg={get state(){return state;},get P(){return P;},launch,toScene,reveal,cards,catchFlake,SNOW,pick(k){ring.goal=ring.a=ORDER.indexOf(k);pickLabel();},set fast(v){fast=v;}};frame(0);}
 else requestAnimationFrame(t=>{last=t;frame(t);});
 })();
