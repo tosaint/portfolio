@@ -16,7 +16,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;width:100%;touch-action:none;background:#c9d2dd;color:var(--ink);font:400 13px/1.6 var(--sans);
+body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#c9d2dd;color:var(--ink);font:400 13px/1.6 var(--sans);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:0 16px 12px;pointer-events:none}
@@ -2376,6 +2376,9 @@ function pointerEnd(e){
   const h=ray.intersectObjects(hits,false);if(h.length)reveal(h[0].object.userData.card);else if(e.clientY<VH*.56)catchFlake(e.clientX,e.clientY);
 }
 addEventListener('pointerup',pointerEnd);addEventListener('pointercancel',pointerEnd);
+// LINE 等 App 內的瀏覽器：手指拖動一律不交給瀏覽器（不捲動、不回彈），也不讓雙指縮放；只有存圖畫面例外，好長按存圖
+document.addEventListener('touchmove',e=>{if(shotEl.hidden)e.preventDefault();},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ───────── 拆開別人的：被風送到眼前，打開，取出明信片 ───────── */
 let opening=false,held=null;
