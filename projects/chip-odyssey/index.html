@@ -8,23 +8,24 @@
 <meta name="description" content="造山者 觀影評量 A Chip Odyssey: a 22-question viewing quiz for the documentary 造山者—世紀的賭注. Each answer lights one die on a line-drawn wafer; pass and the wafer becomes a certificate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
-/* Same paper, ink and type as the portfolio. One accent only: vermilion marks a good die.
+/* Same paper, ink and type as the portfolio: dark by default, light on request, same theme switch.
+   One accent only: vermilion marks a good die.
    Layout: title and quiz on the left, the wafer on the right (sticky on wide screens). */
 :root {
-  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --verm: #d9643a; --verm-soft: #d9643a1f;
+  --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --verm: #e0703f; --verm-soft: #e0703f24;
   --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
-  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  color-scheme: light;
+  color-scheme: dark;
 }
-:root[data-theme="dark"] {
-  --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --verm: #e0703f; --verm-soft: #e0703f24; color-scheme: dark;
+:root[data-theme="light"] {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --verm: #d9643a; --verm-soft: #d9643a1f; color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --verm: #e0703f; --verm-soft: #e0703f24; color-scheme: dark;
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --verm: #d9643a; --verm-soft: #d9643a1f; color-scheme: light;
 } }
 * { box-sizing: border-box; }
 body {
@@ -38,7 +39,11 @@ button { font: inherit; color: inherit; }
 
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
-.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
+.top .wrap { display: flex; align-items: baseline; gap: 10px 20px; padding-block: 14px; }
+.top .mark { margin-right: auto; }
+.theme { font: 400 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; background: none; border: 1px solid var(--rule); color: var(--ink-2); border-radius: 0; padding: 3px 8px; cursor: pointer; }
+.theme:hover { color: var(--ink); border-color: var(--ink-2); }
+.quiz, .result { scroll-margin-top: 72px; }
 .top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
 .top a:hover { color: var(--ink); }
 
@@ -135,6 +140,8 @@ h1 { margin: 0; font: 300 clamp(36px, 5.4vw, 64px)/1.15 var(--serif); letter-spa
 
 /* ---------- notes */
 .note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(20px, 6vw, 80px); padding-block: clamp(28px, 5vw, 56px); border-top: 1px solid var(--rule); }
+.stage + .note { border-top-color: var(--ink); }
+.kbd { font: 400 12px var(--mono); letter-spacing: .06em; color: var(--ink-3); }
 .note h2 { margin: 0; font: 400 11px/2.1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .note h2 b { display: block; font: 300 20px/1.5 var(--serif); letter-spacing: .12em; text-transform: none; color: var(--ink); }
 .note p, .note ul { margin: 0 0 14px; max-width: 36em; }
@@ -158,13 +165,15 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
   .cert-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cert-form .name { grid-column: 1 / -1; }
 }
+@media (max-width: 520px) { .top .wrap > span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .die rect, .die text { transition: none; } }
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a href="../../">← tosaint</a>
-  <span>Work 016 · 2026</span>
+  <a class="mark" href="../../">← tosaint</a>
+  <span>016 · 造山者 A Chip Odyssey</span>
+  <button class="theme" id="theme" type="button" aria-label="切換深色／淺色">Light</button>
 </div></header>
 
 <main class="wrap">
@@ -173,8 +182,8 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
       <p class="eyebrow">Work 016 · Viewing quiz · 2026</p>
       <h1>造山者 觀影評量</h1>
       <p class="en-title">A Chip Odyssey</p>
-      <p class="lede">看完紀錄片《造山者—世紀的賭注》之後的二十二道題。從南陽街的一頓早餐、赴美國 RCA 的十九個年輕工程師，到台積電與大崎村，每一題都能在片中找到答案。</p>
-      <p class="lede">每答一題，晶圓上的一顆晶粒就跟著揭曉：答對的亮起來，二十二顆排成一座山。六十分以上，這片晶圓會變成一張可以下載的證書。</p>
+      <p class="lede">看完紀錄片《造山者—世紀的賭注》後的二十二道題。從南陽街的一頓早餐、赴美受訓的十九位年輕工程師，到台積電與大崎村，答案都在片中。</p>
+      <p class="lede">每答一題，晶圓上就揭曉一顆晶粒，答對的會亮起來，二十二顆疊成一座山。拿到六十分，這片晶圓就成為你的證書。</p>
       <a class="watch" href="https://www.ptsplus.tv/zh/programs/926ed3b2-1ff1-4b24-8a1e-05aedfb2bb4e" target="_blank" rel="noopener">公視+ 觀看《造山者—世紀的賭注》 ↗</a>
     </div>
 
@@ -235,30 +244,31 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
         <i class="ok"></i><span>答對：良品晶粒</span>
         <i class="no"></i><span>答錯：留著框，提醒回去再看一次</span>
       </div>
-      <p class="dim" style="margin-top:16px">山由下往上是 7、6、5、3、1 顆。第 1–15 顆是單選題，第 16–17 顆是時間軸，第 18–22 顆是人物配對。晶圓外圈沿著圓弧印的是片中的年代。點任何一顆晶粒，可以回到那一題。</p>
+      <p class="dim" style="margin-top:16px">山由下往上是 7、6、5、3、1 顆：1–15 單選、16–17 時間軸、18–22 人物配對。外圈印的是片中的年代。點任一顆晶粒就能回到那一題。</p>
+      <p class="kbd">鍵盤：A–E 或 1–5 作答，← → 換題。</p>
     </div>
   </section>
 
   <section class="note">
     <h2>Scoring<b>分數與證書</b></h2>
     <div>
-      <p>單選每題 4 分，時間軸每題 10 分，人物配對每題 4 分，滿分 100。六十分以上可以下載證書，班級、座號、姓名和觀影一句話都要填。</p>
-      <p class="dim">這是公開的練習版，作答只存在你自己的瀏覽器裡，不會上傳。證書右下角記的是你完成評量那一天的節氣和月相。</p>
+      <p>單選與人物配對每題 4 分，時間軸每題 10 分，滿分 100。六十分以上，填好班級、座號、姓名和觀影一句話，就能下載證書。</p>
+      <p class="dim">作答只存在你的瀏覽器裡，不會上傳。證書右下角是完成那天的節氣與月相。</p>
     </div>
   </section>
 
   <section class="note">
     <h2>Check it yourself<b>自行驗證</b></h2>
     <div>
-      <p>每一題的解析都寫了它在片中的段落，看片時可以對照。題目依影片內容出題，影片沒有說明的細節不列入。</p>
-      <p class="dim">逐字稿的語音辨識有兩處錯誤，這裡依史實更正：第 1 題的店名是「小欣欣豆漿店」，不是「小星星」；第 9 題的人名是徐賢修（前清華大學校長，時任國科會主委）。</p>
+      <p>每題解析都附上片中段落，看片時可以對照。影片沒有交代的細節不出題。</p>
+      <p class="dim">逐字稿的語音辨識有兩處錯誤，這裡依史實更正：第 1 題的店名是「小欣欣豆漿店」，第 9 題的人名是徐賢修（前清華大學校長，時任國科會主委）。</p>
     </div>
   </section>
 
   <section class="note">
     <h2>Paper version<b>紙本版</b></h2>
     <div>
-      <p>同樣的二十二題，做成可以列印的 A4 考卷與答案，課堂上可以直接使用。</p>
+      <p>同樣二十二題的 A4 考卷與答案，課堂上可以直接列印使用。</p>
       <div class="dl">
         <a class="btn" href="papers/chip-odyssey-quiz.pdf" download>下載考卷 PDF</a>
         <a class="btn" href="papers/chip-odyssey-answers.pdf" download>下載答案 PDF</a>
@@ -269,7 +279,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 18px; font: 400 11px va
   <section class="note">
     <h2>About the film<b>關於這部片</b></h2>
     <div>
-      <p>《造山者—世紀的賭注》是蕭菊貞導演的紀錄片，記錄台灣半導體產業半世紀的發展與其中的人。影片可以在公視+ 觀看，這一頁只放題目，不收錄影片內容。</p>
+      <p>蕭菊貞導演的紀錄片，記錄台灣半導體產業半世紀的發展與其中的人。影片在公視+ 觀看，這一頁只放題目，不收錄影片內容。</p>
     </div>
   </section>
 
@@ -282,6 +292,20 @@ const PARTS = { 1: 'Part 1 · 單選', 2: 'Part 2 · 時間軸', 3: 'Part 3 · �
 const KEYS = ['A', 'B', 'C', 'D', 'E'];
 const PASS = 60, STORE = 'chip-odyssey-v1';
 const $ = (id) => document.getElementById(id);
+const SMOOTH = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+/* ---------- theme: the same switch and storage key as the portfolio */
+(function () {
+  const btn = $('theme'), root = document.documentElement;
+  const current = () => root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const label = () => { btn.textContent = current() === 'dark' ? 'Light' : 'Dark'; };
+  label();
+  btn.addEventListener('click', () => {
+    root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    label();
+  });
+})();
 
 /* ---------- state: answers[i] = chosen option index, or null */
 let st = { ans: Q.map(() => null), cur: 0, ver: 'night', form: { cls: '', seat: '', name: '', quote: '' } };
@@ -319,7 +343,7 @@ function buildWafer() {
     el('rect', { x: d.x, y: d.y, width: SIZE, height: SIZE }, gd);
     el('path', { class: 'x', d: `M ${d.x + 3} ${d.y + SIZE - 3} l 6 -6 M ${d.x + SIZE - 9} ${d.y + 9} l 6 -6` }, gd);
     const tx = el('text', { x: d.x + SIZE / 2, y: d.y + SIZE / 2 }, gd); tx.textContent = d.n + 1;
-    const go = () => { st.cur = d.n; save(); render(); $('quiz').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+    const go = () => { st.cur = d.n; save(); render(); $('quiz').scrollIntoView({ behavior: SMOOTH(), block: 'start' }); };
     gd.addEventListener('click', go);
     gd.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
@@ -368,8 +392,7 @@ function render() {
   } else fb.hidden = true;
   $('prev').disabled = i === 0;
   const allDone = done() === Q.length;
-  $('next').textContent = i === Q.length - 1 || (allDone && a !== null && nextOpen(i) === -1) ? (allDone ? '看結果 →' : '下一題 →') : '下一題 →';
-  $('next').disabled = a === null && !allDone ? false : false;
+  $('next').textContent = allDone ? (i === Q.length - 1 ? '看結果 →' : '下一題 →') : (a === null ? '先跳過 →' : '下一題 →');
   paintWafer();
   showResult();
 }
@@ -377,12 +400,29 @@ function nextOpen(from) { for (let k = from + 1; k < Q.length; k++) if (st.ans[k
 function answer(k) {
   if (st.ans[st.cur] !== null) return;
   st.ans[st.cur] = k; save(); render();
+  requestAnimationFrame(() => $('fb').scrollIntoView({ behavior: SMOOTH(), block: 'nearest' }));
 }
-$('prev').addEventListener('click', () => { if (st.cur > 0) { st.cur--; save(); render(); } });
+/* move to a question; bring the card back into view if the page has scrolled past it */
+function goTo(n) {
+  st.cur = n; save(); render();
+  if ($('quiz').getBoundingClientRect().top < 0) $('quiz').scrollIntoView({ behavior: SMOOTH(), block: 'start' });
+}
+$('prev').addEventListener('click', () => { if (st.cur > 0) goTo(st.cur - 1); });
 $('next').addEventListener('click', () => {
-  if (done() === Q.length && (st.cur === Q.length - 1 || nextOpen(st.cur) === -1) && $('next').textContent.startsWith('看結果')) { $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (st.cur < Q.length - 1) { st.cur++; save(); render(); }
-  else { const n = nextOpen(st.cur); if (n >= 0) { st.cur = n; save(); render(); } }
+  if (done() === Q.length) {   // all answered: walk through in order, then the result
+    if (st.cur < Q.length - 1) goTo(st.cur + 1);
+    else $('result').scrollIntoView({ behavior: SMOOTH(), block: 'start' });
+    return;
+  }
+  const n = nextOpen(st.cur); if (n >= 0) goTo(n);   // otherwise the next unanswered one
+});
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest('input, textarea'))) return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  let k = '12345'.indexOf(key); if (k < 0) k = 'abcde'.indexOf(key);
+  if (k >= 0 && key.length === 1) { if (st.ans[st.cur] === null && k < Q[st.cur].o.length) { e.preventDefault(); answer(k); } }
+  else if (key === 'ArrowRight') { e.preventDefault(); $('next').click(); }
+  else if (key === 'ArrowLeft' && st.cur > 0) { e.preventDefault(); $('prev').click(); }
 });
 
 /* ---------- result */
@@ -396,14 +436,14 @@ function showResult() {
     ? `良品晶粒 <em>${g}</em> / 22，檢測通過。`
     : `良品晶粒 ${g} / 22，還差 ${PASS - s} 分到 60 分。`;
   $('r-dim').textContent = pass
-    ? '填好下面的欄位，這片晶圓就會變成你的證書。答錯的題目可以點晶粒回去看解析。'
-    : '點晶圓上留著框的晶粒，回去看解析和片中段落。複習之後可以重新作答。';
+    ? '填好下面四欄，晶圓就成為你的證書。答錯的題目，點晶粒可以回去看解析。'
+    : '點留著框的晶粒，回去看解析與片中段落，複習後再重新作答。';
   $('cert').hidden = !pass;
   if (pass) drawCert();
 }
 $('again').addEventListener('click', () => {
   st.ans = Q.map(() => null); st.cur = 0; save(); render();
-  $('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('quiz').scrollIntoView({ behavior: SMOOTH(), block: 'start' });
 });
 
 /* ---------- certificate form */
