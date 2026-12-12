@@ -29,6 +29,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
 .top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 14px; }
 .top a, .top span { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); }
+.top .tr { display: flex; gap: 20px; align-items: baseline; }
+.tg { background: none; border: 0; padding: 0; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.tg:hover { color: var(--ink); }
 .eyebrow { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -36,8 +39,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 <body>
 <header class="top"><div class="wrap">
   <a href="../../">← tosaint</a>
-  <span>Work 023 · 2026</span>
+  <span class="tr"><span>Work 023 · 2026</span><button type="button" id="theme" class="tg" aria-label="切換深淺色">Light</button></span>
 </div></header>
+<script>{const b=document.getElementById('theme'),r=document.documentElement,cur=()=>r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const show=()=>{b.textContent=cur()==='dark'?'Light':'Dark';};b.onclick=()=>{r.dataset.theme=cur()==='dark'?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme);}catch(e){}show();};show();}</script>
 
 <style>
 .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(22px, 3.4vw, 40px) clamp(16px, 2.4vw, 24px); }
@@ -58,7 +62,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
     <h1>節拍器與調音器</h1>
     <p class="en">Metronome and Tuner</p>
   </div>
-  <p class="lede">練二胡時桌上常放的兩件東西。節拍器照梅爾策爾 1815 年的專利圖重新畫過，正視、側視和擒縱放大三張圖會跟著節拍一起動，分七步看懂發條怎麼一拍一拍推動擺錘；下面還有可以轉著看、拆開零件的 3D 模型。調音器敲音叉就會響，指針告訴你差幾音分。</p>
+  <p class="lede">練二胡時桌上常放的兩件東西。節拍器照梅爾策爾 1815 年的專利圖重畫，分七步看發條怎麼一拍一拍推動擺錘，下方的 3D 模型可以轉、可以拆。調音器敲音叉或開麥克風，指針告訴你差幾音分。</p>
 </section>
 <div class="wrap bar">
   <div class="seg" role="tablist" aria-label="樂器">
@@ -109,15 +113,27 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
     <input type="range" id="sl" min="50" max="160" value="96" aria-label="速度">
     <button class="btn" id="plus" aria-label="加快">＋</button>
     <button class="btn" id="tap">點擊測速</button>
-    <button class="btn" id="slow" aria-pressed="false">慢動作 ¼</button>
-    <label>提示鈴 <select id="bar"><option value="0" selected>不響（原件沒有鈴）</option><option value="2">每 2 拍</option><option value="3">每 3 拍</option><option value="4">每 4 拍</option><option value="6">6 拍</option></select></label>
   </div>
   <div class="row wind">
+    <button class="btn" id="slow" aria-pressed="false">慢動作 ¼</button>
+    <label>提示鈴 <select id="bar"><option value="0" selected>不響（原件無鈴）</option><option value="2">每 2 拍</option><option value="3">每 3 拍</option><option value="4">每 4 拍</option><option value="6">每 6 拍</option></select></label>
     <button class="btn" id="wind">上發條</button>
     <div class="gauge" role="meter" aria-label="發條" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="gauge"><i id="eBar"></i></div>
     <span class="small" id="eTxt">發條 100%</span>
   </div>
-  <p class="hint" id="mh">拖曳擺桿上的梯形黃銅砝碼也能調速：砝碼越往上，擺得越慢。發條會一拍一拍用掉，快鬆完時擺幅變小，最後停下，再按「上發條」。刻度照原件只有 50–160。</p>
+  <p class="hint" id="mh">拖曳 3D 模型上的黃銅砝碼也能調速，砝碼越高擺得越慢。發條一拍一拍用掉，鬆完就停，再按「上發條」。刻度照原件只有 50–160。</p>
+</section>
+
+<section class="wrap panel" id="pT" hidden>
+  <div class="read"><b id="note">—</b><span id="hz">等待聲音</span><em id="cents">— 音分</em></div>
+  <div class="row">
+    <button class="btn solid" id="fD">敲 D 音叉</button>
+    <button class="btn solid" id="fA">敲 A 音叉</button>
+    <button class="btn" id="micb">開啟麥克風</button>
+    <label><input type="checkbox" id="det"> 走音練習</label>
+    <label>標準音 A4 <select id="a4"><option>440</option><option>442</option></select> Hz</label>
+  </div>
+  <p class="hint" id="st">二胡定弦：內弦 D4、外弦 A4。勾選「走音練習」再敲音叉，音叉會隨機偏高或偏低 8–30 音分，先讀指針判斷往哪邊調，再看答案。</p>
 </section>
 
 <div class="wrap bar3" id="bar3"><h2 id="h3">3D 模型・拖曳旋轉</h2><div class="seg" id="mtools"><button class="btn" id="cut" aria-pressed="false">看內部機構</button><button class="btn" id="boom" aria-pressed="false">拆開零件</button></div></div>
@@ -155,17 +171,6 @@ input[type=range] { flex: 1 1 200px; accent-color: var(--ink); height: 44px; }
 @media (max-width: 600px) { .row .btn.solid { flex: 1 1 40%; } }
 </style>
 
-<section class="wrap panel" id="pT" hidden>
-  <div class="read"><b id="note">—</b><span id="hz">等待聲音</span><em id="cents">— 音分</em></div>
-  <div class="row">
-    <button class="btn solid" id="fD">敲 D 音叉</button>
-    <button class="btn solid" id="fA">敲 A 音叉</button>
-    <button class="btn" id="micb">開啟麥克風</button>
-    <label><input type="checkbox" id="det"> 走音示範</label>
-    <label>標準音 A4 <select id="a4"><option>440</option><option>442</option></select> Hz</label>
-  </div>
-  <p class="hint" id="st">二胡定弦：內弦 D4、外弦 A4。勾選「走音示範」後再敲音叉，音叉會隨機偏高或偏低 8–30 音分，先讀指針說出要往哪邊調，再看答案。</p>
-</section>
 
 <style>
 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px clamp(24px, 4vw, 56px); padding-block: 36px 24px; border-top: 1px solid var(--rule); margin-top: 32px; }
@@ -180,7 +185,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 18px 28px; font: 400 
   </div>
   <div>
     <h2>機構怎麼動</h2>
-    <p>照專利的文字：發條捲在發條盒 M 裡，外端勾住盒壁、內端勾住方軸 m；上發條時轉 m，棘輪 n 和掣子 o 不讓它倒轉，止上輪 R 數著圈數，上滿就卡住。放開後發條帶著盒子和大齒輪 L 轉，L 推動擒縱輪 K 軸上的小齒輪。擺軸 I 從擺桿前後貫穿到箱內，後端裝著兩片一前一後的扇形鋼片 a、b，相鄰的邊排成一直線。擺桿往一邊擺時，前片 a 擋住 K 的齒；擺過中線，齒從 a 的斜邊滑下、落到後片 b；再擺回中線，又從 b 滑下、換下一齒落到 a。齒滑過斜邊時推擺一下，補回損失的能量；齒落下的撞擊就是「嗒」，所以聲音出在擺桿經過正中間的時候。擺軸末端頂著一片薄板，讓聲音更響。按「看內部機構」會打開右側板，看到的就是專利 Fig. 2 那個方向。機芯的排法和齒數照法國專利原圖：一條頂板 P 加兩支吊架掛住齒輪，大齒輪 L 130 齒在上，擒縱輪 K 30 齒在下（方形齒），K 軸上的小齒輪約 8 葉（原圖這個數字看不清，是推估）。發條的走時這裡有加速，方便看到它鬆完。</p>
+    <p>上面七步是專利文字的白話版。機芯的排法和齒數照法國專利原圖：頂板 P 加兩支吊架掛住齒輪，大齒輪 L 130 齒在上，擒縱輪 K 30 方齒在下，K 軸上的小齒輪約 8 葉（原圖這個數字看不清，是推估）。擺軸末端頂著一片薄板，讓「嗒」更響。按「看內部機構」會打開側板，看到的就是專利 Fig. 2 的方向。發條走時這裡有加速，方便看它鬆完。</p>
   </div>
   <div>
     <h2>為什麼砝碼往上就變慢</h2>
@@ -629,7 +634,7 @@ function tourDraw(){
 
 // ===== 分步導覽 =====
 const STEPS=[
- {t:'外觀',hi:[],d:[0,40,1260,740],m:[40,50,440,720],x:'1815 年專利裡的節拍器：上半是金字塔外殼，正面開口，刻度板 立在擺桿後面；下半是放機芯的木箱，底下四隻腳。Fig. 1 從正面看，Fig. 2 從側面剖開。按「開始」，三張圖都會跟著動。'},
+ {t:'外觀',hi:[],d:[0,40,1260,740],m:[40,50,440,720],x:'1815 年專利裡的節拍器：上半是金字塔外殼，正面開口，刻度板立在擺桿後面；下半是放機芯的木箱，底下四隻腳。Fig. 1 從正面看，Fig. 2 從側面剖開。按「開始」，三張圖都會跟著動。'},
  {t:'雙配重擺 D–E–F–H',hi:['pend','F','board'],d:[40,40,470,720],m:[40,50,440,720],x:'擺桿在支點 E 上下兩邊都有重量：下方的擺錘 H 把它拉回中間，上方可滑動的砝碼 F 反過來拖住它。F 越往上，擺得越慢，所以短短一根就能慢到每分鐘 50 下。刻度板上的數字就是每分鐘擺幾下。'},
  {t:'機架：頂板 P 與吊架 p',hi:['P','I'],d:[560,240,470,520],m:[580,250,440,520],x:'打開側板，機芯整個掛在一條頂板 P 下面，左右兩支吊架 p 撐住齒輪軸。擺軸 I 從前面的擺桿一路穿到後方，跟齒輪軸互相垂直。'},
  {t:'動力：發條盒 M',hi:['M','L','R'],d:[630,330,360,330],m:[640,330,350,330],x:'發條捲在發條盒 M 裡，外端勾住盒壁、內端勾住方軸 m。從右側用鑰匙轉 m 上緊，棘輪 n 和掣子 o 不讓它倒轉，止上輪 R 數著圈數，上滿就卡住。放開後，發條推著盒子和大齒輪 L 慢慢轉。'},
@@ -671,6 +676,7 @@ addEventListener('pointerup',e=>{if(drag){drag=false;controls.enabled=true;retur
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});ro.observe(stage);
 setMode('M');
 
+let plateOn=true,stageOn=true;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target===stage)stageOn=e.isIntersecting;else plateOn=e.isIntersecting;}));io.observe($('#plate'));io.observe(stage);
 let pang=0,gearStep=0,keyAng=0,lastT=performance.now();const AMP=.42;
 spring(1);showE();
 function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
@@ -685,14 +691,14 @@ function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.
   pend.rotation.z=pang;
   K.rotation.z=-gearStep*Math.PI/NK;Kp.rotation.z=K.rotation.z;L.rotation.z=gearStep*Math.PI/NK*NPN/NL;Mback.rotation.z=L.rotation.z;Mbox.rotation.y=L.rotation.z;sprG.rotation.z=L.rotation.z;
   Rh.rotation.z=L.rotation.z;Rw.rotation.z=-S.E*5*Math.PI/3;
-  boomStep();if(mode==='M'&&!$('#tour').hidden){tourDraw();tourView(now);}
+  boomStep();if(mode==='M'&&plateOn&&!$('#tour').hidden){tourDraw();tourView(now);}
   const W=stage.clientWidth,H=stage.clientHeight;if(!(mode==='M'&&cut))LABELS.forEach(o=>{o.el.hidden=true;});
   if(!(mode==='M'&&boom&&bk>.9))BL.forEach(o=>{o.el.hidden=true;});else BL.forEach(o=>{const v=o.f().project(camera);o.el.hidden=v.z>1;o.el.style.left=((v.x+1)/2*W)+'px';o.el.style.top=((1-v.y)/2*H)+'px';});
   if(mode==='M'&&cut)LABELS.forEach(o=>{const v=o.f().project(camera);o.el.hidden=v.z>1;o.el.style.left=((v.x+1)/2*W)+'px';o.el.style.top=((1-v.y)/2*H)+'px';});
   if(mode==='T'){if(ac&&++frameN%2===0)analyse(now);
     const tgt=Math.max(-62,Math.min(62,cents));nVel+=(tgt-nPos)*.08;nVel*=.72;nPos+=nVel;NP.rotation.z=-nPos/50*AMAX;
     for(const n in forks){const F=forks[n];if(F.ring>.002){F.ring*=.988;const o=Math.sin(now*.9)*.006*F.ring;F.pr[0].position.x=-.1-o;F.pr[1].position.x=.1+o;}}}
-  controls.update();renderer.render(scene,camera);}
+  if(stageOn){controls.update();renderer.render(scene,camera);}}
 loop();
 }
 </script>
