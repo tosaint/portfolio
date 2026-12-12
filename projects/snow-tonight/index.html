@@ -514,10 +514,33 @@ function build(){
     B(par, 0.03, h, 0.03, x - dx, h/2, z - dz, 0x2b2826); B(par, 0.03, h, 0.03, x + dx, h/2, z + dz, 0x2b2826);
     B(par, 0.6, 0.03, 0.28, x, 0.015, z, 0x2b2826);
   }
-  function groundCircle(par, x, z, r, rings){
-    for(var k=0; k<(rings||1); k++){ var rr = r * (1 - k*0.22), pts = [];
-      for(var i=0;i<=32;i++){ var a = i/32*Math.PI*2; pts.push(new THREE.Vector3(x + Math.cos(a)*rr, 0.012, z + Math.sin(a)*rr)); }
-      par.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), edgeMat)); }
+  /* round iron covers: a filled disc that the snow does not cover (the drain is warm), drawn after the
+     snow caps, with its ink rim on top. "deco" is the patterned manhole, "lid" the small plain ones. */
+  function coverTex(kind){
+    return tex("cover-" + kind, 256, 256, function(g, w, h){
+      var c = w/2, R = w*0.39, i;
+      var gr = g.createRadialGradient(c,c,R*0.92,c,c,w/2); gr.addColorStop(0,"rgba(72,70,68,.5)"); gr.addColorStop(1,"rgba(72,70,68,0)");
+      g.fillStyle = gr; g.fillRect(0,0,w,h);
+      g.fillStyle = kind === "deco" ? "#6c6863" : "#55514d"; g.beginPath(); g.arc(c,c,R,0,Math.PI*2); g.fill();
+      g.strokeStyle = "#c6c1b8";
+      if(kind === "deco"){
+        g.lineWidth = 5; [0.88,0.64,0.42].forEach(function(f){ g.beginPath(); g.arc(c,c,R*f,0,Math.PI*2); g.stroke(); });
+        g.lineWidth = 3; for(i=0;i<28;i++){ var a = i/28*Math.PI*2; g.beginPath(); g.moveTo(c+Math.cos(a)*R*0.44, c+Math.sin(a)*R*0.44); g.lineTo(c+Math.cos(a)*R*0.86, c+Math.sin(a)*R*0.86); g.stroke(); }
+        g.fillStyle = "#c6c1b8"; g.beginPath(); g.arc(c,c,R*0.15,0,Math.PI*2); g.fill();
+      } else {
+        g.lineWidth = 4; g.beginPath(); g.arc(c,c,R*0.76,0,Math.PI*2); g.stroke();
+        g.fillStyle = "#8a857e"; for(var y=-3;y<=3;y++) for(var x=-3;x<=3;x++){ if(x*x+y*y>8) continue; g.fillRect(c+x*R*0.2-3, c+y*R*0.2-3, 6, 6); }
+      }
+      g.strokeStyle = "rgba(26,24,22,.85)"; g.lineWidth = 4; g.beginPath();
+      for(i=0;i<=40;i++){ var a2 = i/40*Math.PI*2, rr = R*(1+(Math.random()-0.5)*0.03); if(i) g.lineTo(c+Math.cos(a2)*rr, c+Math.sin(a2)*rr); else g.moveTo(c+Math.cos(a2)*rr, c+Math.sin(a2)*rr); }
+      g.stroke();
+    });
+  }
+  function coverDisc(par, x, z, r, kind){
+    var P = r / 0.39, m = new THREE.Mesh(new THREE.PlaneGeometry(P, P), shade(new THREE.MeshBasicMaterial({map:coverTex(kind), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4}), 0xffffff));
+    m.rotation.x = -Math.PI/2; m.position.set(x, 0.02, z); m.renderOrder = 3; par.add(m);
+    var pts = []; for(var i=0;i<=40;i++){ var a = i/40*Math.PI*2; pts.push(new THREE.Vector3(x + Math.cos(a)*r, 0.024, z + Math.sin(a)*r)); }
+    var ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), edgeMat); ln.renderOrder = 4; par.add(ln);
   }
   function wireBundle(par, a, b, n, sag0, spread, seed){
     var R = srand(seed || 1);
@@ -792,11 +815,10 @@ function build(){
       board(g, "pf-stand", [{t:"居酒屋",x:.72,y:.12,s:.1,v:true},{t:"味加",x:.47,y:.3,s:.25,v:true,c:"#c0392b"},{t:"飲んで唄える",x:.22,y:.1,s:.085,v:true}], sr.w / Math.cos(0.3), sr.h, sr.x, sr.y, Z(sb.z), 0.3, "#f8f3e6", "#1d1b1a");
       legs(g, sr.x + 0.05, Z(sb.z), sr.bot, 0.3);
       glow(g, sr.x, sr.y, Z(sb.z) + 0.2, 0xfff6e0, 1.6, 0.55);
-      /* ground: small cover bottom-left, the decorative manhole, a road stud, a drain */
-      var m1 = PX(125, 2607, "y", 0), m1e = PX(15, 2607, "y", 0); groundCircle(g, m1.x, Z(m1.z), m1.x - m1e.x, 2);
-      var m2 = PX(662, 2386, "y", 0), m2e = PX(565, 2386, "y", 0); groundCircle(g, m2.x, Z(m2.z), m2.x - m2e.x, 3);
-      
-      var dr = PX(60, 2665, "y", 0); groundCircle(g, dr.x, Z(dr.z), 0.12, 1);
+      /* ground covers, centre and half-width in photo px: the decorative manhole mid-road, a road stud,
+         the lid under the stand sign, and the big and small lids at the bottom left */
+      [[660,2386,79,"deco"],[485,2382,18,"lid"],[320,2487,72,"lid"],[222,2665,91,"lid"],[160,2722,32,"lid"]].forEach(function(c){
+        var a = PX(c[0], c[1], "y", 0), b = PX(c[0] - c[2], c[1], "y", 0); coverDisc(g, a.x, Z(a.z), a.x - b.x, c[3]); });
       var patch = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5), new THREE.MeshBasicMaterial({color:0x9a958d, transparent:true, opacity:0.16})); patch.rotation.x = -Math.PI/2; patch.position.set(0.1, 0.006, Z(-9)); g.add(patch);
 
       /* right: the near building is plain stucco (no balconies) to its corner at z -10.7;
@@ -812,11 +834,11 @@ function build(){
       C(g, 0.06, 15, AL.right - 0.08, 8.5, Z(dp2.z), 0x8a4a3a); B(g, 0.5, 0.08, 0.08, AL.right - 0.3, 14.0, Z(dp2.z), 0x8a4a3a);
       C(g, 0.065, 16, AL.right - 0.06, 8, Z(-10.65), 0x8a4a3a);
       for(var bb=0; bb<5; bb++) B(g, 0.12, 0.04, 0.12, AL.right - 0.08, 2 + bb*3, Z(-10.65), 0x55524d, true);
-      /* ground floor: shop under a grey fabric awning (photo 1140–1290, 1340–1590), red lantern (1190–1280, 1650–1810) */
+      /* ground floor: shop under a grey fabric awning (photo 1140–1290, 1340–1590), red lantern (1086–1168, 1650–1810) */
       tone(tplane(g, TX.dark, L, 3.0, AL.right + 0.03, 1.5, -L/2, -Math.PI/2), "rshop");
       var aw = RC(1140, 1340, 1290, 1590, "x", AL.balc);
       awning(g, TX.awning("#b9b2a6", "#9c958a"), 1.0, aw.w + 2.5, AL.balc - 0.1, aw.top, Z(aw.z), 0.5);
-      var rlc = PX(1235, 1730, "x", 2.2), rl = RC(1190, 1650, 1280, 1810, "z", rlc.z);
+      var rlc = PX(1127, 1730, "x", 2.2), rl = RC(1086, 1652, 1168, 1811, "z", rlc.z);
       lantern(g, "たこ焼", rl.x, rl.y, Z(rlc.z), "#c8352a", "#f2efe8", rl.w * 0.5, rl.h, 0xff6a45);
       var sh = RC(1170, 1820, 1290, 2100, "x", AL.right);
       tplane(g, TX.shutter, sh.w + 0.8, 1.9, AL.right - 0.01, 0.45 + 0.95, Z(sh.z) - 0.4, -Math.PI/2);
@@ -834,12 +856,16 @@ function build(){
       C(g, 0.04, 0.22, bk.x + 0.06, 0.8, Z(bk.z) + 0.05, 0x9fc4b0);
     }
     if(k === 1){
-      /* left: the wooden-lattice izakaya front (photo 260–370, 1780–2100), its noren and a column of AC units */
+      /* left: the wooden-lattice izakaya front runs from the unlit lantern to the lit one on the stand
+         (photo 335–437, top at 1844 → z -12.2 to -18.7, 2 m tall), its noren and a column of AC units */
       var lf = RC(260, 1780, 370, 2100, "x", AL.left);
-      tone(tplane(g, TX.louver, 5.0, 1.6, AL.left + 0.01, 1.05, Z(-12.2), Math.PI/2), "lshop");
+      tone(tplane(g, TX.louver, 6.5, 1.9, AL.left + 0.01, 1.0, Z(-15.45), Math.PI/2), "lshop");
       board(g, "pf-vs", [{t:"酒",x:.5,y:.28,s:.32},{t:"処",x:.5,y:.68,s:.32}], 0.24, 0.8, -1.9, 2.56, Z(-13.1), 0, "#efe6d0", "#2b2321"); glow(g, -1.9, 2.56, Z(-12.9), 0xfff0c8, 0.9, 0.4);
       tone(tplane(g, TX.dark, L, 2.7, AL.left - 0.02, 1.35, -L/2, Math.PI/2), "lshop");
       for(var nr=0; nr<3; nr++) tplane(g, TX.awning("#3a3634", null), 0.42, 0.75, AL.left + 0.03, 1.85, Z(lf.z) + 0.5 - nr*0.44, Math.PI/2);
+      /* an unlit red lantern by the lattice door (photo 333–352, 1826–1896) */
+      var ulc = PX(342, 1861, "x", AL.left + 0.25), ul = RC(333, 1826, 352, 1896, "z", ulc.z);
+      C(g, ul.w * 0.5, ul.h, ulc.x, ul.y, Z(ulc.z), 0x7a2c24); C(g, 0.06, 0.05, ulc.x, ul.top + 0.025, Z(ulc.z), 0x2b2826);
       [[3.05,-10.2]].forEach(function(p){ B(g, 0.38, 0.52, 0.8, AL.left + 0.2, p[0], Z(p[1]), 0xd9d4ca); tplane(g, TX.ac, 0.8, 0.52, AL.left + 0.4, p[0], Z(p[1]), Math.PI/2); });
       antenna(g, -2.6, Z(-11), 8.2, 11.4, 0.4);
       /* right: the balcony building, z -10.7 → -16. Its balconies stick out to x 2.1 and face us end-on:
@@ -923,9 +949,9 @@ function build(){
       var af = PX(975, 2100, "y", 0); B(g, 0.06, 0.85, 0.5, Math.min(af.x, AL.deck - 0.1), 0.43, Z(af.z), 0xf2eee6);
     }
     if(k === 2){
-      /* left: red lantern on a stand (412–475, 1880–1975), spotlight (460, 1780), potted plant, standing snack sign */
+      /* left: red lantern on a stand (453–507, 1882–1970), spotlight (460, 1780), potted plant, standing snack sign */
       tplane(g, TX.warm, L, 2.6, AL.left - 0.02, 1.3, -L/2, Math.PI/2);
-      var rb = PX(443, 2085, "y", 0), rr = RC(412, 1880, 475, 1975, "z", rb.z);
+      var rb = PX(480, 2085, "y", 0), rr = RC(453, 1882, 507, 1970, "z", rb.z);
       B(g, 0.04, rr.bot, 0.04, rr.x, rr.bot/2, Z(rb.z), 0x3b3733);
       lantern(g, "酒", rr.x, rr.y, Z(rb.z), "#c8352a", "#1d1b1a", rr.w/2, rr.h, 0xff6a45);
       var spp = PX(460, 1780, "z", rb.z - 1.5);
@@ -933,12 +959,12 @@ function build(){
       var pp = PX(440, 2098, "y", 0);
       C(g, 0.18, 0.4, pp.x, 0.2, Z(pp.z) - 0.6, 0xa8693f);
       var leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32,1), new THREE.MeshBasicMaterial({map:washTex("#6f8a4a"), color:0xe6e6e6})); leaf.position.set(pp.x, 0.65, Z(pp.z) - 0.6); leaf.scale.set(1,1.3,1); g.add(leaf);
-      var ssb = PX(541, 2058, "y", 0), ssr = RC(515, 1955, 568, 2055, "z", ssb.z);
+      var ssb = PX(560, 2058, "y", 0), ssr = RC(538, 1957, 582, 2050, "z", ssb.z);
       board(g, "pf-snackS", [{t:"スナック",x:.5,y:.2,s:.1},{t:"路",x:.5,y:.55,s:.32,c:"#ff6a3d"},{t:"TEL",x:.5,y:.86,s:.07}], ssr.w, ssr.h, ssr.x, ssr.y, Z(ssb.z), 0.1, "#151313", "#f2efe8");
       legs(g, ssr.x, Z(ssb.z), ssr.bot, 0.1); glow(g, ssr.x, ssr.y, Z(ssb.z) + 0.2, 0xff6a3d, 1.3, 0.45);
-      /* hanging snack sign (530–600, 1740–1785), pinned to a bracket off the left wall */
-      var hz = -22.5, hs = RC(530, 1740, 600, 1785, "z", hz);
-      board(g, "pf-snackH", [{t:"スナック",x:.3,y:.5,s:.22},{t:"路",x:.78,y:.5,s:.55,c:"#ff6a3d"}], hs.w, hs.h, hs.x, hs.y, Z(hz), 0, "#151313", "#f2efe8");
+      /* hanging snack sign (550–608, 1742–1788), pinned to a bracket off the left wall */
+      var hz = -22.5, hs = RC(550, 1742, 608, 1788, "z", hz);
+      board(g, "pf-snackH", [{t:"スナック",x:.3,y:.24,s:.2},{t:"路",x:.6,y:.62,s:.55,c:"#ff6a3d"}], hs.w, hs.h, hs.x, hs.y, Z(hz), 0, "#151313", "#f2efe8");
       B(g, hs.x - AL.left, 0.04, 0.04, (hs.x + AL.left)/2, hs.top + 0.05, Z(hz), 0x3b3733); glow(g, hs.x, hs.y, Z(hz) + 0.2, 0xff6a3d, 1.6, 0.5);
       antenna(g, -2.7, Z(-17), 8.2, 11.0, -0.3, 1.2); antenna(g, -3.1, Z(-20), 8.2, 10.4, 0.2, 1.0);
       /* right: the tiled block continues to the corner; projecting blue sign (750–810, 1676–1730) */
@@ -947,7 +973,7 @@ function build(){
       tone(tplane(g, TX.dark, L, 3.0, AL.right + 0.31, 1.5, -L/2, -Math.PI/2), "rshop");
       for(var f2=1; f2<5; f2++){ B(g, 0.8, 0.12, L - 0.4, AL.right - 0.1, 1 + f2*3.0, -L/2, 0xbdb7ad); railing(g, AL.right - 0.48, 1.06 + f2*3.0, -L/2, L - 0.6); }
       var bz = -21, bs = RC(750, 1676, 810, 1730, "z", bz);
-      board(g, "pf-blue", [{t:"居酒屋",x:.5,y:.28,s:.16},{t:"O:H",x:.5,y:.68,s:.3}], bs.w, bs.h, bs.x, bs.y, Z(bz), 0, "#2f6fb0", "#f4f6fa");
+      board(g, "pf-blue", [{t:"居酒屋",x:.5,y:.28,s:.16},{t:"O'oH",x:.5,y:.66,s:.28}], bs.w, bs.h, bs.x, bs.y, Z(bz), 0, "#2f6fb0", "#f4f6fa");
       B(g, AL.right - bs.x, 0.04, 0.04, (AL.right + bs.x)/2, bs.top + 0.05, Z(bz), 0x3b3733); glow(g, bs.x, bs.y, Z(bz) + 0.2, 0x7fb4ff, 1.8, 0.5);
     }
     if(k === 3){
@@ -1216,17 +1242,37 @@ function build(){
   for(var cb=0; cb<4; cb++){ var sideB = new THREE.MeshBasicMaterial({map:winT}); var bb = new THREE.Mesh(UB, [fill(0xe9e7e1)[0],fill(0xe9e7e1)[1],fill(0xdcdad3)[2],fill(0x55524d)[3],sideB,sideB]); bb.scale.set(19.6,2.8,2.6); bb.position.set(cb*20.2, 7.3, 0); trainB.add(bb); var eb = new THREE.LineSegments(UBE, edgeMat); eb.scale.copy(bb.scale); eb.position.copy(bb.position); trainB.add(eb); }
   trainB.visible = false; var trainBT = 0;
 
-  /* ---------- people far down the alley: small silhouettes walking away ---------- */
+  /* ---------- the two people in the photo, walking away down the alley ----------
+     older person in a dark coat with white hair, a red scarf and a cane (photo 635–696, feet at 2110 → z -14.8, 1.62 m);
+     younger one in a dark jacket and light trousers with a pale bag (597–638, feet at 2072 → z -18.8, 1.69 m).
+     Legs and arms swing on hip and shoulder pivots; when they reach the far end they step out of the izakaya again. */
   var walkers = [];
-  function makeWalker(x, z, v){
-    var g = new THREE.Group(); scene.add(g);
-    var m = new THREE.MeshBasicMaterial({color:new THREE.Color(0x2a2724).convertSRGBToLinear(), transparent:true});
-    var body = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.2,1.0,10), m); body.position.y = 0.62; g.add(body);
-    var lg = new THREE.Mesh(new THREE.BoxGeometry(0.26,0.2,0.16), m); lg.position.y = 0.06; g.add(lg);
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8), m); head.position.y = 1.32; g.add(head);
-    var w = {g:g, m:m, x:x, z:z, v:v, phase:Math.random()*6}; walkers.push(w); return w;
+  function makeWalker(o){
+    var g = new THREE.Group(), mats = []; scene.add(g);
+    function mat(hex){ var m = shade(new THREE.MeshBasicMaterial({transparent:true}), hex); mats.push(m); return m; }
+    function part(par, geo, m, x, y, z){ var me = new THREE.Mesh(geo, m); me.position.set(x, y, z); par.add(me); return me; }
+    var H = o.h, hip = 0.47*H, coat = mat(o.coat), leg = mat(o.legs), shoe = mat(0x1c1a19), skin = mat(o.hair);
+    var legs = [-1, 1].map(function(sd){ var pv = new THREE.Group(); pv.position.set(sd*0.075, hip, 0); g.add(pv);
+      part(pv, new THREE.BoxGeometry(0.1, hip, 0.11), leg, 0, -hip/2, 0);
+      part(pv, new THREE.BoxGeometry(0.1, 0.05, 0.22), shoe, 0, -hip + 0.025, -0.04); return pv; });
+    var up = new THREE.Group(); up.position.y = hip; up.rotation.x = -o.lean; g.add(up);
+    var cl = 0.82*H - o.hem;
+    var body = part(up, new THREE.CylinderGeometry(0.16, o.flare, cl, 10), coat, 0, o.hem - hip + cl/2, 0); body.scale.z = 0.72;
+    if(o.scarf) part(up, new THREE.CylinderGeometry(0.1, 0.13, 0.07, 10), mat(o.scarf), 0, 0.82*H - hip + 0.01, 0);
+    part(up, new THREE.SphereGeometry(0.1, 10, 8), skin, 0, H - 0.1 - hip, 0).scale.set(1, 1.1, 1);
+    var arms = [-1, 1].map(function(sd){ var pv = new THREE.Group(); pv.position.set(sd*0.19, 0.8*H - hip, 0); up.add(pv);
+      part(pv, new THREE.BoxGeometry(0.075, 0.36*H, 0.085), coat, 0, -0.18*H, 0);
+      if(sd > 0 && o.cane) part(pv, new THREE.CylinderGeometry(0.012, 0.012, 0.47*H, 5), shoe, 0.03, -0.36*H - 0.235*H + 0.03, -0.06);
+      if(sd > 0 && o.bag) part(pv, new THREE.BoxGeometry(0.06, 0.2, 0.26), mat(o.bag), 0.05, -0.36*H - 0.08, 0);
+      return pv; });
+    var w = {g:g, mats:mats, legs:legs, arms:arms, o:o, x:o.x, z:o.z, z0:o.z + 2, p:Math.random()*6};
+    walkers.push(w); return w;
   }
-  [[0.17,-15.7,0.42],[-0.38,-20.5,0.36],[0.55,-29,0.4]].forEach(function(p){ makeWalker(p[0], p[1], p[2]); });
+  [{x:0.16, z:-14.8, h:1.62, v:0.3, stride:1.0, amp:0.22, lean:0.1, hem:0.3*1.62, flare:0.22, coat:0x2b2a2c, legs:0x242222, hair:0xd9d5cc, scarf:0xb0472e, cane:true},
+   {x:-0.28, z:-18.8, h:1.69, v:0.4, stride:1.25, amp:0.32, lean:0.03, hem:0.46*1.69, flare:0.19, coat:0x232426, legs:0x9c927f, hair:0x2a2724, bag:0xd8d2c6}]
+    .forEach(makeWalker);
+  /* where they step out: the lattice izakaya door on the left */
+  var DOOR = {x:AL.left + 0.25, z:-12.4};
 
   /* ---------- this page drives the clock and the camera ---------- */
   var W = 1, H = 1, t = 0;
@@ -1246,10 +1292,20 @@ function build(){
       if(trainA.position.z < S.z - 260){ trainA.visible = false; trainAT = 16 + Math.random()*10; }
     }
     walkers.forEach(function(w){
-      w.z -= w.v * dt;
-      if(w.z < -62){ w.z = -14 - Math.random()*3; w.x = (Math.random() - 0.5) * 1.4; }
-      w.m.opacity = clamp((-14 - w.z) / 3, 0, 1) * clamp((w.z + 62) / 6, 0, 1);
-      w.g.position.set(w.x, reduce ? 0 : Math.abs(Math.sin(t*5 + w.phase)) * 0.03, w.z);
+      var o = w.o;
+      w.z -= o.v * dt;
+      if(w.z < -62){ w.z = w.z0 = DOOR.z - Math.random()*0.8; w.door = true; }
+      /* fresh out of the door they angle across to their own side of the alley */
+      var k = clamp((w.z0 - w.z) / 3, 0, 1), side = w.door ? 1 - k*k*(3 - 2*k) : 0;
+      var x = o.x + (DOOR.x - o.x) * side, op = clamp((w.z0 - w.z) / 0.8, 0, 1) * clamp((w.z + 62) / 6, 0, 1);
+      w.mats.forEach(function(m){ m.opacity = op; });
+      var sw = 0, bob = 0;
+      if(!reduce){ w.p += dt * o.v / o.stride * Math.PI * 2; sw = Math.sin(w.p); bob = 0.018 * (1 + Math.cos(2*w.p)) * 0.5; }
+      w.legs[0].rotation.x = o.amp * sw; w.legs[1].rotation.x = -o.amp * sw;
+      w.arms[0].rotation.x = -o.amp * 0.7 * sw; w.arms[1].rotation.x = o.amp * (o.cane ? 0.35 : 0.7) * sw;
+      var vx = (x - (w.px === undefined ? x : w.px)) / Math.max(dt, 1e-3); w.px = x;
+      w.g.rotation.y = Math.atan2(-vx, o.v);
+      w.g.position.set(x + 0.012 * sw, bob, w.z);
     });
   };
   updateSegs();
