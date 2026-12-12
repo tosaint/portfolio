@@ -139,6 +139,12 @@ projects/wood-lathe/    work page: 木工車床 Wood Lathe (Work 031). A bench-t
                        開機前 (SVG figure with a face shield, seven checks), 車削 (nine steps between centres, four tools) and
                        車木筆 (ten steps after common 7 mm slimline kits, from sawing to pressing the parts, with after-use
                        and care lists). Speeds are illustrative; pulley sizes are estimated from the ratios.
+projects/bazi/          work page: 八字排盤與合盤 BaZi Chart (Work 033), one self-contained index.html. Birth clock time becomes
+                       true solar time (longitude + equation of time from astronomy-engine), with the historical zone and summer
+                       time read from the browser's IANA data; year and month pillars change at the solar terms found by sun
+                       longitude. Chart: pillars, hidden stems, ten gods, life stages, nayin, empty pair, ten-year luck pillars;
+                       the correction steps fold away. Optional second person: pillar-by-pillar relations and a reference score
+                       (base 60, the page's own simplification). Inputs stay in localStorage; a text block can be copied for AI.
 ```
 
 ```
