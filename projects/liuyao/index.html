@@ -67,7 +67,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
     <h1>六爻卦盤</h1>
     <p class="en">納甲筮法的排盤與判讀 · Liuyao Board</p>
   </div>
-  <p class="lede">六爻的斷語常被說得很玄，其實背後是一套寫在書裡的規則。這一頁把排盤和判讀都寫成程式：起一卦，它排出卦盤，再照《增刪卜易》的章法一步一步列出理由，每條後面標著章名，可以回原書對。它不替人決定事情，只讓「這句斷語從哪裡來」看得見。</p>
+  <p class="lede">六爻的斷語聽來玄，背後其實是寫在書裡的規則。起一卦，這一頁排出卦盤，再照《增刪卜易》一步步列出理由，每條標上章名，可以回原書對照。它不替你做決定，只讓每句斷語的來源看得見。</p>
 </section>
 
 <style>
@@ -120,7 +120,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
           <label>第三數（動爻）<input id="n3" type="number" min="1" inputmode="numeric" value="4"></label>
         </div>
         <label style="margin-top:10px">上下卦順序<select id="order"><option value="lo">第一數下卦、第二數上卦（本頁預設）</option><option value="up">第一數上卦、第二數下卦（梅花易數常見）</option></select></label>
-        <p class="small" style="margin:8px 0 0">心裡想著問題，隨意給三個正整數。前兩數除以 8 取餘配先天八卦（1乾 2兌 3離 4震 5巽 6坎 7艮 8坤），第三數除以 6 取餘定動爻。</p>
+        <p class="small" style="margin:8px 0 0">想著問題，隨意給三個正整數。前兩數除以 8 取餘定卦（1乾 2兌 3離 4震 5巽 6坎 7艮 8坤），第三數除以 6 取餘定動爻。</p>
       </div>
       <div id="paneCoin" hidden>
         <div class="editor" id="editor"></div>
@@ -130,7 +130,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
           <button type="button" class="btn" id="tossAll">六爻一次搖完</button>
           <button type="button" class="btn" id="tossReset">重來</button>
         </div>
-        <p class="small" id="tossMsg" style="margin:8px 0 0" aria-live="polite">三枚銅錢搖六次，由初爻往上；也可以直接點選每一爻。老陽、老陰是動爻。</p>
+        <p class="small" id="tossMsg" style="margin:8px 0 0" aria-live="polite">三枚銅錢搖六次，由初爻往上；也可直接點選每一爻。老陽、老陰是動爻。</p>
       </div>
       <div class="acts"><button class="btn main" type="submit">起卦</button><span class="small" id="formMsg"></span></div>
     </form>
@@ -218,7 +218,7 @@ table.pan { border-collapse: collapse; width: 100%; min-width: 320px; font: 400 
       <div class="tblwrap" id="tblwrap"><table class="pan" id="pan"></table><svg id="arcs" aria-hidden="true"></svg></div>
       <div class="side" id="side"></div>
     </div>
-    <p class="warn" id="warn" hidden>起卦時間離節氣交接不到一個多小時，月建可能差一個月，請對照萬年曆。</p>
+    <p class="warn" id="warn" hidden>起卦時間靠近節氣交接（前後約一小時內），月建可能差一個月，請對照萬年曆。</p>
     <div class="replay">
       <button type="button" class="btn" id="replay">重播排卦</button>
       <button type="button" class="btn" id="prev" aria-label="排卦上一步">‹</button>
@@ -337,11 +337,10 @@ cite { display: block; font: 400 11px var(--mono); font-style: normal; color: va
 <section class="wrap block">
   <h2>拿去問 AI</h2>
   <div class="ask">
-    <p class="small" style="margin:0">這一頁只列規則，不替你把話說圓。想聽白話的解讀，可以把整張卦盤連同程式列出的理由複製下來，貼給任何一個 AI。</p>
+    <p class="small" style="margin:0">這一頁只列規則，不把話說圓。想聽白話解讀，可把卦盤和理由一起複製，貼給任何 AI。內容含問的事與補充背景，不含「綜合傾向」，免得先替 AI 畫了靶。</p>
     <label>補充背景（選填，會放進內容）<textarea id="bg" maxlength="300" placeholder="例如：現職做了十年，明年想調到台北"></textarea></label>
     <label>要它怎麼答<select id="pver"><option value="plain">白話解讀（給一般人）</option><option value="proof">逐條論證（給想學的人）</option></select></label>
     <div class="acts"><button type="button" class="btn main" id="prompt" style="letter-spacing:.08em">複製給 AI 的內容</button><span class="small" id="promptMsg" aria-live="polite"></span></div>
-    <p class="small" style="margin:0">複製的內容包含你問的事和補充背景；不含程式的「綜合傾向」，免得先替 AI 畫了靶。</p>
     <textarea id="promptBox" readonly hidden aria-label="給 AI 的內容"></textarea>
   </div>
 </section>
@@ -359,7 +358,7 @@ dl.gloss dt { font: 500 15px var(--serif); } dl.gloss dd { margin: 0; color: var
 </style>
 <section class="wrap block">
   <h2>卦例紀錄</h2>
-  <p class="small" style="max-width:62ch">每次起卦會記在這台裝置的瀏覽器裡，不會上傳。事情有結果後回來補一句，日子久了就是自己的卦例本，可以回頭看哪些規則對得上、哪些對不上。</p>
+  <p class="small" style="max-width:62ch">每次起卦都記在這台裝置的瀏覽器裡，不會上傳。事後回來補一句結果，久了就是自己的卦例本，看得出哪些規則對得上。</p>
   <div class="acts" style="margin:10px 0 4px">
     <button type="button" class="btn" id="exp">匯出 JSON</button>
     <label class="btn" style="cursor:pointer">匯入<input id="imp" type="file" accept="application/json" hidden></label>
@@ -466,17 +465,17 @@ $("cand").addEventListener("change", () => { state.pos = +$("cand").value; rende
 const gly = (bits, mv, a) => `<div class="gly ${a ? "a" : ""}">${[5, 4, 3, 2, 1, 0].map((i) => `<i style="--n:${i}" class="${bits[i] ? "y" : ""} ${mv[i] ? "m" : ""}"></i>`).join("")}</div>`;
 const li = (i) => `<li data-key="${i.from || ""}"><span class="chip k${i.k}">${i.k}</span><span>${i.txt}${i.gloss ? `<span class="gl">${i.gloss}</span>` : ""}${i.src ? `<cite>《增刪卜易》${i.src}</cite>` : ""}</span></li>`;
 const WHAT = {
-  pick: "六爻不是整張卦一起看，而是先找出「誰代表這件事」。這一爻叫用神，問工作看官鬼、問錢看妻財、問長輩看父母；世爻永遠是問卦的你。主角抓錯，後面全錯，所以這一步最重要。",
-  yong: "主角有沒有力，要過三關。第一關是月份：它在這個季節是旺是衰。第二關是起卦當天：日子對它是扶是沖。第三關是卦裡動的爻：誰動了來幫它、誰動了來傷它。三關看完，才知道這件事站不站得住。輕重的排序是程式定的。",
-  shi: "事情有力，還要看你自己接不接得住。用同樣三關再看一次世爻：月份、當天、動爻。世爻弱，代表自己的條件、體力或心意是變數。",
-  rel: "最後看兩邊怎麼牽在一起：這件事是來找你，還是你去追它；對方（應爻）對你是幫是擋。再看整張卦的體質，例如六沖主散、六合主成、歸魂主回頭。",
-  time: "六爻推時間不是算命盤，而是看主角現在卡在哪裡：被沖破的等填實，落空的等出空，被合住的等沖開，安靜的等輪到它。地支同時代表月份和日子，所以會有遠近兩種可能。",
+  pick: "先找出「誰代表這件事」，這一爻叫用神：問工作看官鬼、問錢看妻財、問長輩看父母；世爻永遠是你。主角抓錯，後面全錯。",
+  yong: "主角有沒有力，看三關：月份讓它旺還是衰，起卦當天扶它還是沖它，卦裡動的爻是幫它還是傷它。輕重排序是程式定的。",
+  shi: "事情有力，還要看你接不接得住。用同樣三關看世爻；世爻弱，自己的條件、體力或心意就是變數。",
+  rel: "看兩邊怎麼牽在一起：事情來找你，還是你去追它；對方（應爻）是幫是擋。再看卦的體質，例如六沖主散、六合主成。",
+  time: "看主角卡在哪裡：被沖破的等填實，落空的等出空，被合住的等沖開，安靜的等輪到它。地支兼指月和日，所以有遠近兩種可能。",
   img: "卦除了吉凶，還帶一些形象：地支有方位，六獸有性情。這些是聯想的線索，不是判斷的依據，對不上就略過。",
-  sum: "把前面每一步的理由加起來排個輕重。這個加總是這一頁自己的做法，古書並不算分，所以它只是索引，方便你回頭找最關鍵的那一條。"
+  sum: "把前面的理由加總排出輕重。古書不算分，這只是本頁的索引，方便回頭找最關鍵的那一條。"
 };
 const what = (k) => `<details class="what"><summary>這一步在做什麼</summary><p>${WHAT[k]}</p></details>`;
 const sens = (arr) => `<p class="narr">${arr.map((x, i) => `<span class="sen" data-n="${i}" data-key="${x.key || ""}">${x.t}</span>`).join("")}</p>`;
-const playRow = (arr) => (arr.some((x) => x.key) ? '<div class="playrow"><button type="button" class="btn" data-act="play">▸ 逐句播放</button><span class="small">有虛線的句子可以點，圓盤上對應的線會加粗。</span></div>' : "");
+const playRow = (arr) => (arr.some((x) => x.key) ? '<div class="playrow"><button type="button" class="btn" data-act="play">▸ 逐句播放</button><span class="small">點虛線句子，圓盤上對應的線會加粗。</span></div>' : "");
 const ruleList = (e) => `<p class="rules">依據的規則</p><ul class="items">${e.items.map(li).join("") || none}</ul>`;
 const none = '<li><span class="chip">平</span><span>日月與動爻對它沒有明顯作用</span></li>';
 function render(anim) {
@@ -622,7 +621,7 @@ function goStep(i) {
   $("sNo").textContent = all ? "全部展開" : `${stepIdx + 1} / ${steps.length}`;
   $("sPrev").disabled = all || stepIdx === 0; $("sNext").disabled = all || stepIdx === steps.length - 1;
   applyFocus(focusFor(all ? "yong" : steps[stepIdx].key)); paint();
-  $("stepMsg").textContent = "點卦盤上任一爻，看那一爻單獨的判讀；再點一次回到目前這一步。";
+  $("stepMsg").textContent = "點卦盤任一爻看單爻判讀，再點一次回到這一步。";
 }
 $("sPrev").onclick = () => goStep(stepIdx - 1); $("sNext").onclick = () => goStep(stepIdx + 1);
 $("dots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { $("sAll").checked = false; goStep(+b.dataset.i); } });
