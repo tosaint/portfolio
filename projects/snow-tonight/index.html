@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>今夜大雪紛飛</title>
 <meta name="description" content="下著細雪的巷口。點一下天上的雪，它飄到眼前變成一張紙條；用毛筆寫一句話，掛到巷口的杉樹上。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,8 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#c9d2dd;color:var(--ink);font:400 13px/1.6 var(--sans);
+html{background:#4a4c55}
+body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#4a4c55;color:var(--ink);font:400 13px/1.6 var(--sans);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .pen{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:3;display:none;pointer-events:auto;background:rgba(241,233,214,.88);border:1px solid var(--rule)}
@@ -53,6 +54,8 @@ body[data-mode="write"] .up{display:grid;place-items:center}
 .peek:active,.up:active{color:var(--ember)}
 .bar{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;margin:0 -16px -12px;padding:8px 12px 12px;background:var(--paper);border-top:1px solid var(--rule);pointer-events:auto;transition:opacity .6s}
 body[data-mode="end"] .bar,body[data-mode="none"] .bar{opacity:0;pointer-events:none}
+body:not([data-mode="write"]) .bar{background:transparent;border-top-color:transparent}
+body:not([data-mode="write"]) .bar button{color:rgba(242,238,230,.82);text-shadow:0 0 8px rgba(20,18,16,.7)}
 .grp{display:none;align-items:center;gap:6px;width:100%;justify-content:space-between}
 body[data-mode="scene"] .g-scene,body[data-mode="story"] .g-story,body[data-mode="write"] .g-write,body[data-mode="pick"] .g-pick{display:flex}
 .pname{font:500 15px var(--serif);letter-spacing:.3em;color:var(--ink);min-width:5.5em;text-align:center}
@@ -988,6 +991,20 @@ function build(){
       board(g, "pf-30", [{t:"30",x:.5,y:.55,s:.6,c:"#2f6fb0"}], 0.34, 0.34, s30.x, s30.y, Z(-24.43), 0, "#f6f2ea", "#2f6fb0");
     }
     if(k === 4){
+      /* 補起路口兩側：巷子的屋子接下去，矮一點、各不相同；中間留給鐵塔、天橋，高架在左上方經過 */
+      var fillB = function(side, z1, z2, h, hex, floors, shop, sign){
+        var xe = side < 0 ? -2.55 : 2.75, dep = 5, cx = xe + side*dep/2, len = z1 - z2, cz = (z1 + z2)/2, ry = side < 0 ? Math.PI/2 : -Math.PI/2;
+        B(g, dep, h, len, cx, h/2, Z(cz), hex);
+        for(var fy = 3; fy + 3 <= h; fy += 3) tone(facade(g, floors[Math.round(fy/3) % floors.length], len - 0.2, 3, xe - side*0.02, fy + 1.5, Z(cz), ry), "rshop");
+        tone(tplane(g, shop, len - 0.6, 2.6, xe - side*0.03, 1.3, Z(cz), ry), "rshop");
+        B(g, 0.8, 0.08, len - 0.2, xe - side*0.4, 2.75, Z(cz), 0x6f6a63);
+        if(sign){ board(g, sign.k, sign.l, 0.46, 1.2, xe - side*0.6, 3.7, Z(cz) + len*0.28, 0, sign.bg, sign.ink);
+          B(g, 0.6, 0.04, 0.04, xe - side*0.3, 4.35, Z(cz) + len*0.28, 0x3b3733); glow(g, xe - side*0.6, 3.7, Z(cz) + len*0.28 + 0.2, sign.gl, 1.4, 0.45); }
+        glow(g, xe - side*0.7, 1.3, Z(cz), 0xffd9a0, 2.4, 0.35);
+      };
+      fillB(-1, -32.6, -36.7, 6, 0x9a9187, [TX.floorB, TX.floorC], TX.warm, {k:"fill-kissa", l:[{t:"喫",x:.5,y:.3,s:.36},{t:"茶",x:.5,y:.72,s:.36}], bg:"#efe6d2", ink:"#2b2320", gl:0xffe0b0});
+      fillB(-1, -39.3, -48, 9, 0x8f8880, [TX.floorA, TX.floorC, TX.floorB], TX.dark, {k:"fill-yu", l:[{t:"ゆ",x:.5,y:.5,s:.6,c:"#ffffff"}], bg:"#2f5d8a", ink:"#ffffff", gl:0x7fb4ff});
+      fillB(1, -32.6, -37.2, 8, 0xa39b90, [TX.floorC, TX.floorA], TX.warm, {k:"fill-sakaba", l:[{t:"酒",x:.5,y:.3,s:.36,c:"#ff6a3d"},{t:"場",x:.5,y:.72,s:.36,c:"#ff6a3d"}], bg:"#151313", ink:"#f2efe8", gl:0xff6a3d});
       /* across the road: more globe lamps (647, 1780) and (612, 1812), crossing signs, the bus, the white footbridge */
       var g2 = PX(647, 1780, "z", -34.8); lampPost(g, g2.x, g2.y, Z(-34.8));
       var g3 = PX(612, 1812, "z", -45); lampPost(g, g3.x, g3.y, Z(-45) + 5);
@@ -1028,6 +1045,7 @@ function build(){
   function pL0(){ return PX(85, 1500, "x", -1.45); }
 
   function buildSeg(k){
+    if(k >= 7){ var c = k % 7, g2 = buildSeg(c); g2.position.z -= (k - c) * L; g2.userData.k = k; return g2; }   // 無盡巷：照片裡那一段巷子（連同盡頭那棟樓）每 56 公尺重複一次
     if(k < 6) return buildPhotoSeg(k);
     var r = rng(k), kind = kindOf(k), g = new THREE.Group(), z0 = -k*L;
     g.position.z = z0; g.userData = {k:k, spots:[]};
@@ -1278,6 +1296,8 @@ function build(){
     camera.setViewOffset(W, fullH, 0, 0, W, H); camera.updateProjectionMatrix(); api.fpx = fpx; };
   var fogD = new THREE.Color(0.62,0.64,0.72), fogN = new THREE.Color(0.17,0.18,0.24);
   api.setNight = function(n){ skyU.night.value = n * 0.82; fogCol.copy(fogD).lerp(fogN, n); scene.fog.color.copy(fogCol).convertSRGBToLinear(); applyNight(n * 0.7); };
+  api.extend = function(a, b){ for(var k = a; k <= b; k++) if(!segs[k]) segs[k] = buildSeg(k); };
+  api.trim = function(a, b){ for(var k = a; k <= b; k++) if(segs[k]){ disposeSeg(segs[k]); delete segs[k]; } };
   api.step = function(dt){
     t += dt;
     trainAT -= dt;
@@ -2111,6 +2131,7 @@ if(document.fonts&&document.fonts.load){
   const all=cards.concat([TOPCARD]).filter(c=>c.text);
   Promise.all(all.map(c=>document.fonts.load('500 20px "Noto Serif TC"',c.text))).then(()=>all.forEach(c=>{if(c.O&&c.O.M)paintMask(c,c.O.M);})).catch(()=>{});
 }
+const LOOP=56;                                                // 無盡巷的一圈：56 公尺後，是同一條巷子
 /* ───────── 雪：一直飄的細雪，時間久了慢慢積在屋簷、招牌、街道、樹上 ───────── */
 const SNOW=(()=>{
   const N=2800,X0=-3.2,X1=3.8,Y1=10,Z0=-20,Z1=2.6,pos=new Float32Array(N*3),vel=new Float32Array(N*2);
@@ -2198,13 +2219,13 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);if(r>1.)discard;
     }));
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(out,3));return g;
   }
-  let built=false,md=null;
+  let built=false,md=null,ms=null,cc=null;
   function build(){
     if(built)return;built=true;scene.updateMatrixWorld(true);
     const orn=new Set(cards.map(c=>c.O&&c.O.root).filter(Boolean));if(TOPCARD.O)orn.add(TOPCARD.O.root);
     const skipStreet=new Set([U,pts]);
     const gs=collect([scene],skipStreet,new THREE.Matrix4(),.008,.6,[-4,4.6,-46,4,30]);
-    const ms=new THREE.Mesh(gs,capMat(1));ms.renderOrder=2;scene.add(ms);
+    ms=new THREE.Mesh(gs,capMat(1));ms.renderOrder=2;scene.add(ms);
     const deco=new Set();U.children.forEach(ch=>{if(ch!==treeG&&ch.userData.deco)deco.add(ch);});
     const gd=collect([...deco],new Set(),new THREE.Matrix4(),.008,.55,null);md=new THREE.Mesh(gd,capMat(1));md.renderOrder=2;scene.add(md);
     const inv=new THREE.Matrix4().copy(treeG.matrixWorld).invert();
@@ -2214,18 +2235,23 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);if(r>1.)discard;
   const A={p:null};
   function step(dt,clk){
     const s=dt/1000,P=g.attributes.position.array,tt=clk*.001,ap=A.p;
+    const zc=api_.zc,SZ=Z1-Z0,SNZ=NZ1-NZ0;
     for(let i=0;i<N;i++){const j=i*3;P[j+1]-=vel[i*2]*s;P[j]+=Math.sin(tt*.9+vel[i*2+1])*.12*s;P[j+2]+=Math.cos(tt*.7+vel[i*2+1])*.06*s;
+      if(P[j+2]>Z1+zc)P[j+2]-=SZ;else if(P[j+2]<Z0+zc)P[j+2]+=SZ;
       if(ap){const dx=ap.x-P[j],dy=ap.y-P[j+1],dz=ap.z-P[j+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<1.3&&d>.02){const f=(1-d/1.3)*1.1*s/d;P[j]+=dx*f;P[j+1]+=dy*f*.8+vel[i*2]*s*.6*(1-d/1.3);P[j+2]+=dz*f;}}
-      if(P[j+1]<0){P[j+1]=Y1;P[j]=X0+Math.random()*(X1-X0);P[j+2]=Z0+Math.random()*(Z1-Z0);}}
+      if(P[j+1]<0){P[j+1]=Y1;P[j]=X0+Math.random()*(X1-X0);P[j+2]=Z0+zc+Math.random()*SZ;}}
     g.attributes.position.needsUpdate=true;
     const Q=g2.attributes.position.array;
     for(let i=0;i<N2;i++){const j=i*3;Q[j+1]-=vel2[i*2]*s;Q[j]+=Math.sin(tt*1.1+vel2[i*2+1])*.16*s;Q[j+2]+=Math.cos(tt*.8+vel2[i*2+1])*.05*s;
-      if(Q[j+1]<0){Q[j+1]=NY1;Q[j]=NX0+Math.random()*(NX1-NX0);Q[j+2]=NZ0+Math.random()*(NZ1-NZ0);}}
+      if(Q[j+2]>NZ1+zc)Q[j+2]-=SNZ;else if(Q[j+2]<NZ0+zc)Q[j+2]+=SNZ;
+      if(Q[j+1]<0){Q[j+1]=NY1;Q[j]=NX0+Math.random()*(NX1-NX0);Q[j+2]=NZ0+zc+Math.random()*SNZ;}}
     g2.attributes.position.needsUpdate=true;
     if(t0.v==null)t0.v=clk;K.value=.2+.68*clamp((clk-t0.v)/150000,0,1);Nn.value=nU.value=NIGHT.value;
     TM.value=clk*.001;renderer.getDrawingBufferSize(_db);SCL.value=_db.y*.5;
   }
-  return {build,step,K,points:pts,A,deco:v=>{if(md)md.visible=v;}};
+  const api_={build,step,K,points:pts,A,zc:0,deco:v=>{if(md)md.visible=v;},decoZ:z=>{if(md)md.position.z=z;},
+    copy:v=>{if(!cc&&ms){cc=new THREE.Mesh(ms.geometry,ms.material);cc.renderOrder=2;cc.position.z=-LOOP;scene.add(cc);}if(cc)cc.visible=v;}};
+  return api_;
 })();
 /* ───────── 天上：幾片看得出六角形的雪、幾片微微發光的引導雪、手指靠近時的回應 ───────── */
 const flakeTex=(()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.translate(S/2,S/2);
@@ -2408,6 +2434,7 @@ async function launch(){
   if(state!=='write')return;
   if(!hasInk(P.card)){flash(P.card.mode==='type'?'先打一句話':'先寫一句話');return;}
   const id=++runId;state='story';setMode('story');say('');fast=false;spin=0;
+  three.extend(8,13);SNOW.copy(true);
   const O=P,card=O.card;
   delete card.writing;if(card.mode==='type'){card.typed=card.typed.trim().slice(0,48);card.strokes=[];}else delete card.typed;
   delete card.mode;delete card.off;card.scroll=true;paintMask(card,O.M);
@@ -2436,35 +2463,36 @@ async function launch(){
     O.root.quaternion.copy(Q0).slerp(QA,e).multiply(_q.setFromAxisAngle(UPW,Math.sin(e*Math.PI)*.9)).multiply(_q2.setFromAxisAngle(ZV,Math.sin(k*Math.PI*2)*.1));
     cam.p.lerpVectors(camA,camB,e);cam.t.lerpVectors(tA,pos,ease(Math.min(1,k*1.4)));},lin);
   await nt1;
+  showGreet();                                                  // 問候在雪飄上天空的時候浮出來，之後一直留著
   // 3 停：在最高的地方停一下，只剩它和一點光
   const TS=still?.45:1;                                        // 減少動態：往前飛那一段縮短
   await tween(1700*TS,k=>{O.root.position.copy(A).add(V3(0,Math.sin(k*Math.PI)*.06*MU,0));O.root.quaternion.copy(QA);O.bump=.55*Math.sin(k*Math.PI);O.lit(.9);cam.t.copy(O.root.position).add(V3(0,(b[1]+b[3])/2*O.root.scale.x,0));},lin);
   O.bump=0;O.lit(.9);
-  // 4 往前飛：鏡頭跟到它後上方，順著巷子往前飛；它斜斜鑽進右手邊的灰泥牆，鏡頭追上去貼著牆面
-  const nt2=nightTo(NIGHT_MAX,5600*TS);
-  const bk=V3(0,1.5*MU,3.4*MU),lk=V3(0,-4.6*MU,-6.5*MU);
-  const P1=V3(-.1*MU,8.4*MU,-5.5*MU),P2=V3(1.0*MU,9.3*MU,-8.6*MU),W1=V3(3.3*MU,9.3*MU,-8.6*MU);
-  const CW=V3(2.52*MU,9.3*MU,-8.6*MU),WP=V3(3.6*MU,9.3*MU,-8.6*MU);   // 離牆 15 公分，整個畫面只剩灰泥
-  const camC=cam.p.clone(),tC=cam.t.clone(),C1=camC.clone().add(V3(0,1.6*MU,-1.2*MU));
-  await tween(5200*TS,k=>{const e=ease(k),pos=bez3(A,P1,P2,W1,e);
-    O.root.position.copy(pos);O.root.quaternion.copy(QA).slerp(facePoseQ(pos,cam.p),Math.min(1,k*2)).multiply(_q.setFromAxisAngle(ZV,Math.sin(k*Math.PI*4)*.08));
-    const f=ease(Math.min(1,k*1.8)),t=clamp((k-.45)/.55,0,1),g=t*t*(2-t);   // 最後還帶著速度撞上牆
-    cam.p.copy(bez3(camC,C1,pos.clone().add(bk),pos.clone().add(bk),f)).lerp(CW,g);
-    cam.t.lerpVectors(tC,pos.clone().add(lk),f).lerp(WP,g);},lin);
-  if(id!==runId)return;
-  // 穿過牆：接到同一面牆往回三公尺的地方（同樣是灰泥），這時候樹已經在巷子裡了；鏡頭退出來，它也從牆裡飄出來
-  showTree(true);
-  const CW2=V3(2.52*MU,9.3*MU,-5.6*MU),WP2=V3(3.6*MU,9.3*MU,-5.6*MU),W2=V3(3.0*MU,9.1*MU,-5.9*MU);
-  const H=new THREE.Vector3(CAMX+.15*MU,10.6*MU,CAMZ-1.4*MU),TT=new THREE.Vector3(TX+.1*MU,.4*MU,TZ-.6*MU);
-  const D1=new THREE.Vector3(CAMX+.15*MU,6.2*MU,CAMZ-3.3*MU-.9*MU),RQ=facePoseQ(W2,CW2);
-  const CB1=V3(1.6*MU,9.4*MU,-5.5*MU),CB2=H.clone().add(V3(.6*MU,.5*MU,.4*MU)),PB1=V3(1.9*MU,8.9*MU,-5.8*MU),PB2=D1.clone().add(V3(.6*MU,1.2*MU,0));
-  const go=k=>.5*easeOut(k)+.5*ease(k);                         // 一開始就在動，接住撞牆的速度
-  cam.p.copy(CW2);cam.t.copy(WP2);O.root.position.copy(W2);O.root.quaternion.copy(RQ);
-  await tween(4600*TS,k=>{const e=go(k);
-    cam.p.copy(bez3(CW2,CB1,CB2,H,e));cam.t.lerpVectors(WP2,TT,ease(Math.min(1,k*1.3)));
-    O.root.position.copy(bez3(W2,PB1,PB2,D1,e));O.root.quaternion.copy(RQ).slerp(facePoseQ(O.root.position,cam.p),Math.min(1,k*2.5));
-    treeG.rotation.y=lerp(tree0,tree0+(treeEnd-tree0)*.3,ease(k));},lin);
-  await nt2;
+  // 4 順著巷子：它從電線底下滑出去、慢慢降低，鏡頭跟在後面稍高一點，兩側的屋簷、招牌、燈一格格往後退；遠方隱約一團暖光
+  const D=LOOP*MU;moveLoop(-D);showTree(true);E.z-=D;EC.z-=D;
+  const nt2=nightTo(NIGHT_MAX,17000*TS),M=v=>V3(v[0]*MU,v[1]*MU,v[2]*MU);
+  const camC=cam.p.clone(),tC=cam.t.clone(),pA=O.root.position.clone(),P1=M([-.5,4.2,-14]),P2=M([-.55,3.5,-23.5]);
+  halo.visible=true;
+  const faceP=(pos,k,amp)=>{O.root.position.copy(pos);O.root.quaternion.copy(facePoseQ(pos,cam.p)).multiply(_q.setFromAxisAngle(ZV,Math.sin(k*Math.PI*3)*(amp||.07)));};
+  await tween(5600*TS,k=>{const e=ease(k),pos=bez3(pA,V3(pA.x,pA.y-.6*MU,pA.z-4*MU),P1,P2,e);faceP(pos,k);
+    const cp=pos.clone().add(M([.3,1.1,3.4])),ct=pos.clone().add(M([-.1,-.9,-7])),f=ease(Math.min(1,k*1.3));cam.p.lerpVectors(camC,cp,f);cam.t.lerpVectors(tC,ct,f);halo.material.opacity=.1*ease(k);},lin);
+  // 5 路口：鏡頭在路口停住，只轉頭看它從鐵塔旁邊擦過去、飄向天橋；高架就在左上方
+  const camS=cam.p.clone(),tS=cam.t.clone(),camHold=M([.55,2.1,-21.5]),P3=M([.45,3.2,-30]),P4=M([.5,3.0,-36]);
+  await tween(4200*TS,k=>{const e=ease(k),pos=bez3(P2,M([-.4,3.3,-26.5]),M([.55,3.3,-28]),P4,k);faceP(pos,k,.1);
+    cam.p.lerpVectors(camS,camHold,ease(Math.min(1,k*2.2)));cam.t.copy(tS).lerp(pos.clone().add(M([0,.2,0])),ease(Math.min(1,k*1.6)));},lin);
+  // 6 追上去：鏡頭壓低，貼著地面從天橋底下鑽過去，仰著看它和橋腹；過了橋，巷子又接上了
+  const camH=cam.p.clone(),tH=cam.t.clone(),P5=M([0,3.7,-45]),P6=M([-.35,4.6,-52]);
+  await tween(5200*TS,k=>{const e=ease(k),pos=bez3(P4,M([.55,2.9,-39]),P5,P6,e);faceP(pos,k,.06);
+    const cp=pos.clone().add(M([.35,lerp(-1.3,-.6,e),lerp(2.6,3.2,e)])),ct=pos.clone().add(M([0,lerp(.6,-.4,e),-6]));
+    const f=ease(Math.min(1,k*1.8));cam.p.lerpVectors(camH,cp,f);cam.t.lerpVectors(tH,ct,f);},lin);
+  // 7 又是同一條巷子：鏡頭升回它後上方，速度慢下來，遠方那團光就是樹
+  const D0=V3(A.x,A.y,A.z-D),pT=O.root.position.clone(),cT=cam.p.clone(),tT=cam.t.clone();
+  await tween(5200*TS,k=>{const e=ease(k),pos=bez3(pT,M([-.4,5.2,-55.5]),V3(A.x,A.y,A.z-D+3*MU),D0,e);O.root.position.copy(pos);
+    O.root.quaternion.copy(facePoseQ(pos,cam.p)).multiply(_q.setFromAxisAngle(UPW,Math.sin(k*Math.PI)*.4));
+    const cp=pos.clone().add(M([.3,lerp(.4,1.6,e),lerp(3.2,4.2,e)])),ct=pos.clone().add(M([0,lerp(-.4,-2.2,e),lerp(-6,-6.5,e)]));
+    cam.p.copy(cT).lerp(cp,ease(Math.min(1,k*2.5)));cam.t.copy(tT).lerp(ct,ease(Math.min(1,k*2.5)));halo.material.opacity=.15*(1-ease(k));
+    treeG.rotation.y=lerp(tree0,tree0+(treeEnd-tree0)*.3,e);},lin);
+  halo.visible=false;await nt2;
   ESC.stop();
   // 5 落下：畫著大弧線慢慢降下來，一片雪陪著它
   const toCam=new THREE.Vector3(C0.p.x-E.x,0,C0.p.z-E.z).normalize();
@@ -2490,10 +2518,14 @@ async function launch(){
   near.forEach(o=>{o.bump=0;o.lit(o.base);});O.root.rotation.z=0;O.root.position.y=pose.y;
   O.placed=true;O.hit.forEach(m=>{m.userData.card=card;hits.push(m);});cards.push(card);card.O=O;saveMine();countLabel();
   // 7 退回巷口
-  await camTo(sceneCam(),3400,ease);
+  const SC0=sceneCam();SC0.p.z-=D;SC0.t.z-=D;await camTo(SC0,3400,ease);
+  moveLoop(D);cam.p.z+=D;cam.t.z+=D;three.trim(8,13);SNOW.copy(false);   // 回到原點：跟開場同一格，只是多了這棵樹
   if(id!==runId)return;
   fast=false;onEnd();
 }
+function moveLoop(dz){treeG.position.z+=dz;U.children.forEach(ch=>{if(ch!==treeG&&ch.userData.deco)ch.position.z+=dz;});SNOW.decoZ(Math.min(0,treeG.position.z-TZ)/MU);}
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:linc(0xffc98f),transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,opacity:0,fog:false}));
+halo.scale.set(9*MU,5*MU,1);halo.position.set(TX,4.5*MU,TZ-LOOP*MU);halo.visible=false;U.add(halo);
 function facePoseQ(pos,target){const o=new THREE.Object3D();o.position.copy(pos).multiplyScalar(1/MU);o.lookAt(_cm.copy(target).multiplyScalar(1/MU));return o.quaternion.clone();}
 
 /* ───────── 最後一顆鏡頭：直式的問候（依日期），日期、月相 ───────── */
@@ -2718,7 +2750,7 @@ function frame(now){
   if(state==='pick'||(state==='arrive'&&ring.items.some(o=>o.root.visible&&!o.hold))){if(!ring.drag)ring.a=lerp(ring.a,ring.goal,clamp(dt*.006,0,1));layoutRing();}
   if(!drag&&!opening&&!held&&state!=='story'){spin=lerp(spin,clock>spinHold?(still?0:.00011):spin*.96,clamp(dt*.002,0,1));treeG.rotation.y+=spin*dt;}
   if(!still)bulbs.forEach(b=>{const u=b.userData;if(u.k>0)u.sp.material.opacity=u.k*.45*(.88+.12*Math.sin(clock*.003*u.f+u.ph));});
-  three.step(dt/1000);SNOW.step(dt,clock);SKY.step(dt,clock,state==='scene'&&!open&&!held&&!opening);ESC.step(dt,clock);
+  SNOW.zc=(cam.p.z-CAMZ)/MU;three.step(dt/1000);SNOW.step(dt,clock);SKY.step(dt,clock,state==='scene'&&!open&&!held&&!opening);ESC.step(dt,clock);
   GLINT.forEach((m,i)=>{m.opacity=Math.pow(Math.max(0,Math.sin(clock*.0017+i*2.1)),28)*.85;});
   applyCam();
   if(!STEP||window.__draw!==false)renderer.render(scene,camera);
