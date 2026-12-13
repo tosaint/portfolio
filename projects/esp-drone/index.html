@@ -517,11 +517,11 @@ motorPower.m4 =  limitThrust(control->thrust + r + p - control->yaw);</pre><a hr
     <div class="tscroll"><table class="t">
       <thead><tr><th>項目 Item</th><th>這裡怎麼做 In the model</th></tr></thead>
       <tbody>
-        <tr><td>尺寸 Dimensions</td><td>以官方照片中 46 mm 槳長當比例尺：主板約 37 × 36 mm，前後左右馬達間距約 70 × 68 mm。<small>Scaled from the 46 mm props in the official photograph: main board about 37 × 36 mm, motors about 70 × 68 mm apart.</small></td></tr>
-        <tr><td>腳架與馬達夾 Legs and clips</td><td>依官方流程圖簡化成「直立的環形腳架＋水平的 C 形馬達夾」，實際卡榫形狀請看實物。<small>Simplified from the official flow chart into an upright loop leg and a flat C-shaped motor clip; check the real tabs on the kit.</small></td></tr>
-        <tr><td>電池框 Battery frame</td><td>依照片推定電池框套在兩排排針上壓住電池。<small>Inferred from the photographs: the frame sits on the two header rows and holds the battery down.</small></td></tr>
-        <tr><td>LED 位置 LED positions</td><td>文件只說紅燈在機頭、綠燈在機尾，確切位置是推定的。<small>The documents only place the red at the nose and the green at the tail; exact spots are inferred.</small></td></tr>
-        <tr><td>主板細節 Board details</td><td>板上的小零件、絲印、馬達驅動 MOSFET 和穩壓 IC 的位置是依照片推定的，數量和位置不一定和實物相同；ESP32-S2-WROVER 的天線和邊緣焊點依模組常見外觀畫。<small>The small parts, silkscreen, motor-driver MOSFETs and regulator are placed from the photographs and may not match the real board in number or position; the module’s antenna and edge pads follow its usual look.</small></td></tr>
+        <tr><td>尺寸 Dimensions</td><td>依官方 PCB 圖：整片板 100 × 100 mm、主板 45 mm 寬；馬達間距約 84 × 83 mm、零件位置量自官方組裝圖（Assemble_ESP32-S2-Drone_V1.2）。高度方向（腳架、排針、電池框）沒有圖，是估計。<small>From the official PCB drawing: a 100 × 100 mm panel and a 45 mm board; motors about 84 × 83 mm apart, part positions measured off the official assembly drawing. Heights (legs, headers, battery frame) have no drawing and are estimated.</small></td></tr>
+        <tr><td>腳架與馬達夾 Legs and clips</td><td>C 形馬達夾畫成機臂的一部分（PCB 圖上就連在機臂末端）；腳架是從主板兩側折下的四片，簡化成直立的環形，實際卡榫形狀請看實物。<small>The C-shaped clips are part of the arms, as on the PCB drawing; the legs are the four pieces from the sides of the panel, simplified into upright loops. Check the real tabs on the kit.</small></td></tr>
+        <tr><td>電池框 Battery frame</td><td>依組裝圖，電池框是天線後方那片，上面有排母 J10、J11，和主板上的 J3、J4 對齊；翻面插到排針上壓住電池是依官方照片推定的。前方那片依形狀推定是鏡頭座。<small>From the assembly drawing, the frame is the piece behind the antenna, with sockets J10 and J11 lined up with J3 and J4 on the board; turning it over onto the header pins to clamp the battery is inferred from the official photographs. The front piece is taken to be a camera mount from its shape.</small></td></tr>
+        <tr><td>LED 位置 LED positions</td><td>依組裝圖：紅 D8 右前、綠 D9 右後、藍 D7 左後、白 D6 左前。<small>From the assembly drawing: red D8 front right, green D9 rear right, blue D7 rear left, white D6 front left.</small></td></tr>
+        <tr><td>主板細節 Board details</td><td>主要零件（插座、USB、按鍵、MPU6050、ESP32 模組、穩壓 IC、馬達 MOSFET）照組裝圖的位置；小電阻電容只畫了一部分，數量不對。所有零件都在正面，ESP32 模組在後半部、電池壓在它上面。<small>Main parts (sockets, USB, buttons, MPU6050, ESP32 module, regulators, motor MOSFETs) sit where the assembly drawing puts them; only some of the small resistors and capacitors are drawn. All parts are on top, with the ESP32 module over the rear half and the battery resting on it.</small></td></tr>
         <tr><td>重量 Weights</td><td>電池約 8.5 g、其餘約 25 g、黏土 3 g，都是估計；馬達出力用「力矩平衡」算，不考慮馬達差異。<small>Battery about 8.5 g, the rest about 25 g, clay 3 g, all estimated; the motor shares come from a moment balance and ignore differences between motors.</small></td></tr>
         <tr><td>PID 模型 PID model</td><td>單軸、單級 PID 控制俯仰角，加上馬達延遲和一股固定的下壓力；不是 ESP-Drone 的串級控制器。<small>One axis, a single-loop PID on the pitch angle with motor lag and a constant downward push; not ESP-Drone’s cascaded controller.</small></td></tr>
         <tr><td>檢測 Checks</td><td>紅燈 3.2 V 依韌體，3.7 V／3.5 V 的建議依單顆鋰電池的一般經驗；陀螺儀曲線是依情境產生的示意雜訊，不是實機資料。<small>The 3.2 V red light follows the firmware and the 3.7 V / 3.5 V advice general single-cell practice; the gyro traces are generated noise for each situation, not data from a real drone.</small></td></tr>
@@ -546,6 +546,6 @@ motorPower.m4 =  limitThrust(control->thrust + r + p - control->yaw);</pre><a hr
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="js/app.js?v=20261213a"></script>
+<script src="js/app.js?v=20261213b"></script>
 </body>
 </html>
