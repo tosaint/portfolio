@@ -145,6 +145,8 @@ projects/esp-drone/     work page: ESP-Drone 組裝 ESP-Drone Assembly (Work 033
                        balance), a one-axis PID toy and checks (voltage, IMU traces, hardware list). index.html holds the
                        text sections; js/app.js the 3D bench and steps. Each step card has an 開源對應 drawer linking the
                        official docs and source files in espressif/esp-drone. Weights and board details are estimates.
+../linkage/ (other repo)  Work 034: 四連桿放樣 Four-Bar Layout, at tosaint.com/linkage/ in the tosaint.github.io repo, not here.
+                       This list only links to it; its plate image is linkage/img/plate.jpg in that repo.
 ```
 
 ```
