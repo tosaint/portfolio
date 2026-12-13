@@ -441,7 +441,7 @@ const STEPS = [
     p: '用 USB 線接電腦，在 ESP-IDF 裡把韌體燒進去：目標設成 esp32s2，就會自動選這塊板子。燒完拔掉 USB，把飛機放平，再接電看燈號。',
     pe: 'Connect USB and flash the firmware from ESP-IDF; setting the target to esp32s2 selects this board automatically. Unplug USB, set the drone down level and power it up, watching the lights.',
     li: [['<code>idf.py set-target esp32s2</code>，再 <code>idf.py flash</code>。', '<code>idf.py set-target esp32s2</code>, then <code>idf.py flash</code>.'],
-         ['接電後先別動它：藍燈慢閃是感測器在校正，這時一動，水平就校歪了。', 'Leave it alone after power-up: a slow blue blink means the sensors are calibrating, and moving it now skews the level.', 'warn']],
+         ['接電後先別動它：藍燈每 2 秒閃一下，是陀螺儀在找零點：最近 1024 筆讀數要夠穩定才算數，機身一動就得等。變成每 0.5 秒閃一下才算校正好。', 'Leave it alone after power-up: a blue flash every 2 s means the gyro is finding its zero: the last 1,024 readings must be steady enough, so any movement makes it wait. A flash every 0.5 s means it is calibrated.', 'warn']],
     cam: [[0, 12, 0], [150, 100, 90]] },
   { k: '試飛', en: 'Fly', t: '保護罩與起飛前', te: 'Guards and pre-flight',
     p: '第一次飛、在室內飛，建議裝上保護罩。照官方的起飛前檢查一項一項確認，全部勾完再試飛。',
@@ -467,11 +467,11 @@ const STEPS = [
     p: '組好、調好之後，每次飛之前和出問題的時候，都要有方法確認「它真的沒問題」。這一步有三個檢測：電池電壓、感測器讀數、硬體檢查。',
     pe: 'Once it is built and tuned, you need ways to confirm it really is fine, before each flight and whenever something goes wrong. This step has three checks: battery voltage, sensor readings and a hardware check.',
     li: [['感測器的即時讀數，在實機上用 cfclient 的即時圖表看；開機訊息用 USB 接電腦跑 <code>idf.py monitor</code> 看。', 'On the real drone, watch live sensor data in cfclient’s plots, and read the boot messages over USB with <code>idf.py monitor</code>.'],
-         ['電壓門檻和感測器曲線是一般經驗的示意，不是 ESP-Drone 文件裡的數字。', 'The voltage thresholds and sensor traces are general-practice illustrations, not figures from the ESP-Drone docs.']],
+         ['紅燈的 3.2 V 來自韌體原始碼；3.7 V／3.5 V 是一般經驗。感測器曲線是示意。', 'The 3.2 V red-light level comes from the firmware source; 3.7 V / 3.5 V is general practice. The sensor traces are illustrative.']],
     cam: [[0, 14, 0], [120, 150, 210]] }
 ];
-/* where each step lives in the open-source project: [layer, what, where] — paths confirmed to exist by GitHub code search, docs pages from docs.espressif.com */
-const GH = 'https://github.com/espressif/esp-drone/blob/HEAD/', DOC = 'https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/';
+/* where each step lives in the open-source project: [layer, what, where] — paths read at commit 9d5a4f8 (2026-10-26), docs pages from docs.espressif.com */
+const GH = 'https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/', DOC = 'https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/';
 const OS = [
   [['hw', '主要元件、腳位表', 'Components and pin table', DOC + 'hardware.html', '硬體參考 hardware'],
    ['hw', '主板原理圖與 PCB', 'Schematic and PCB', DOC + 'hardware.html', 'SCH_ / PCB_Mainboard_ESP32_S2_Drone_V1_2.pdf']],
@@ -489,7 +489,7 @@ const OS = [
    ['fw', 'SYSTEM 任務：初始化與自檢', 'SYSTEM task: start-up and self-test', GH + 'components/core/crazyflie/modules/src/system.c', 'modules/src/system.c'],
    ['fw', 'LED 驅動與燈號序列', 'LED driver and light sequences', GH + 'components/drivers/general/led/led_esp32.c', 'led_esp32.c · ledseq.c'],
    ['doc', '開發環境 ESP-IDF', 'ESP-IDF set-up', DOC + 'gettingstarted.html', '快速入門 getting started']],
-  [['sw', 'ESP-Drone App（Android／iOS）連飛機的 Wi-Fi 熱點 ESP-DRONE_XXXX', 'The ESP-Drone app (Android/iOS) joins the drone’s hotspot ESP-DRONE_XXXX', DOC + 'gettingstarted.html', '快速入門 getting started'],
+  [['sw', 'ESP-Drone App（Android／iOS）連飛機的 Wi-Fi 熱點 ESP-DRONE_ 加 12 碼 MAC 位址', 'The ESP-Drone app (Android/iOS) joins the drone’s hotspot, ESP-DRONE_ followed by its 12-digit MAC address', DOC + 'gettingstarted.html', '快速入門 getting started'],
    ['net', 'Wi-Fi 收發：UDP 包著 CRTP 封包，飛機用 2390 埠、App 用 2399 埠', 'Wi-Fi link: CRTP packets inside UDP, port 2390 on the drone and 2399 on the app', GH + 'components/core/crazyflie/hal/src/wifilink.c', 'wifilink.c · wifi_esp32.c'],
    ['fw', '把搖桿指令換成目標姿態，並選角度或角速度模式', 'Turns stick commands into targets and picks angle or rate mode per axis', GH + 'components/core/crazyflie/modules/src/crtp_commander_rpyt.c', 'crtp_commander_rpyt.c']],
   [['sw', 'cfclient 飛行資料：電機實際輸出 M1–M4', 'cfclient Flight Data: motor outputs M1–M4', DOC + 'gettingstarted.html', '快速入門 getting started'],
@@ -666,7 +666,7 @@ function renderTool() {
     if (chk.tab === 'v') h += `<h3 style="margin-top:14px">電池電壓 Battery voltage<span>單顆 1S</span></h3>
       <label class="sl"><span>靜置電壓 At rest</span><input type="range" id="vb" min="3.0" max="4.3" step="0.05" value="${chk.v}"><output id="vbO"></output></label>
       <div class="bars" id="vbar"></div><p class="fb" id="vFb"></p>
-      <p class="hint" style="margin:8px 0 0;font-size:12.5px;color:var(--s-dim)">門檻是單顆鋰電池的一般經驗，不是 ESP-Drone 文件寫的；紅燈在幾伏亮起，文件也沒寫，這裡用 3.5 V 示意。<br>The thresholds are general single-cell LiPo practice, not from the ESP-Drone docs, which also do not say at what voltage the red light comes on; 3.5 V here is illustrative.</p>`;
+      <p class="hint" style="margin:8px 0 0;font-size:12.5px;color:var(--s-dim)">紅燈：韌體 <code>pm_esplane.h</code> 設定低於 3.2 V 持續 5 秒就亮、3.0 V 是極低電壓。3.7 V／3.5 V 的建議是單顆鋰電池的一般經驗，比韌體早一步降落。<br>Red light: the firmware (pm_esplane.h) turns it on after 5 s below 3.2 V, with 3.0 V as critically low. The 3.7 V / 3.5 V advice is general single-cell practice, landing before the firmware warns.</p>`;
     else if (chk.tab === 'imu') h += `<h3 style="margin-top:14px">MPU6050 即時讀數 Live readings<span>示意 Illustrative</span></h3>
       <div class="chips">${Object.keys(IMU).map(k => `<button data-act="imu" data-v="${k}" aria-pressed="${chk.imu === k}">${IMU[k][0]}<small>${IMU[k][1]}</small></button>`).join('')}</div>
       <canvas id="imuPlot" class="plot" aria-label="陀螺儀三軸讀數對時間 Gyro readings over time"></canvas>
@@ -777,6 +777,7 @@ function vBand(v) {
   if (v >= 4.1) return ['ok', '滿電，可以飛。', 'Full: good to fly.'];
   if (v >= 3.7) return ['ok', '電量夠，可以飛。', 'Enough charge to fly.'];
   if (v >= 3.5) return ['warn', '偏低：這時候該降落了。馬達一出力電壓會再往下掉。', 'Getting low: time to land. The voltage sags further when the motors pull hard.'];
+  if (v >= 3.2) return ['bad', '很低：韌體還沒亮紅燈，但已經該停了。', 'Very low: the firmware has not lit the red yet, but you should already have landed.'];
   return ['bad', '太低：立刻降落、充電。鋰電池放到太低會受損，甚至鼓起來。', 'Too low: land and charge now. Running a LiPo this low damages it and can make it swell.'];
 }
 function updV() {
@@ -785,7 +786,7 @@ function updV() {
   o.textContent = v.toFixed(2) + ' V';
   $('#vbar').innerHTML = `<div class="bar ${c}"><b>VBAT</b><span><i style="width:${pct * 100}%"></i></span><output>${v.toFixed(2)} V</output></div><div class="bar"><b>GPIO2</b><span><i style="width:${pct * 100}%;opacity:.5"></i></span><output>${(v / 2).toFixed(2)} V</output></div>`;
   const fb = $('#vFb'); fb.className = 'fb ' + c;
-  fb.innerHTML = `${zh}主板用 GPIO2 量電池：先分壓成一半再讀，所以 GPIO2 上是 ${(v / 2).toFixed(2)} V。${v < 3.5 ? '機頭紅燈亮起。' : ''}<small>${en} The board measures the battery on GPIO2 through a divider that halves it, so GPIO2 sees ${(v / 2).toFixed(2)} V.${v < 3.5 ? ' The red light at the nose comes on.' : ''}</small>`;
+  fb.innerHTML = `${zh}主板用 GPIO2 量電池：先分壓成一半再讀，所以 GPIO2 上是 ${(v / 2).toFixed(2)} V。${v < 3.2 ? '低於 3.2 V 超過 5 秒，韌體亮機頭紅燈。' : ''}<small>${en} The board measures the battery on GPIO2 through a divider that halves it, so GPIO2 sees ${(v / 2).toFixed(2)} V.${v < 3.2 ? ' Below 3.2 V for 5 s, the firmware lights the red at the nose.' : ''}</small>`;
 }
 function updHw() {
   const n = chk.hw.filter(Boolean).length, cnt = $('#hwCount'), fb = $('#hwFb'); if (cnt) cnt.textContent = `${n} / ${HW.length}`;
@@ -1064,13 +1065,16 @@ function frame(now) {
   led.t += dt; const lt = led.t;
   let r = false, g = false, b = false;
   if (step >= 6) {
-    if (led.mode === 'boot') { if (lt < 1.4) r = g = b = true; else if (lt < 5) b = ((lt - 1.4) % 1) < .5; else b = ((lt - 5) % .5) < .25; }
-    else if (led.mode === 'link') { b = (lt % .5) < .25; g = (lt % .2) < .1; }
-    else if (led.mode === 'low') { r = true; b = (lt % .5) < .25; }
+    /* firmware ledseq.c: self-test passed = green 7 quick flashes; seq_alive = blue 50 ms every 2 s; seq_calibrated = blue 50 ms every 0.5 s
+       (flashes drawn at 90 ms so they show on screen); link = green flash per packet; seq_lowbat = red steady */
+    const fl = (t, per) => (t % per) < .09;
+    if (led.mode === 'boot') { if (lt < 1.2) r = g = b = true; else if (lt < 2.6) g = ((lt - 1.2) % .2) < .1; else if (lt < 6) b = fl(lt - 2.6, 2); else b = fl(lt - 6, .5); }
+    else if (led.mode === 'link') { b = fl(lt, .5); g = Math.random() < .35; }
+    else if (led.mode === 'low') { r = true; b = fl(lt, .5); }
   }
-  if (step === 10 && chk.v < 3.5) r = true;                 /* illustrative low-battery threshold */
+  if (step === 10 && chk.v < 3.2) r = true;                 /* firmware PM_BAT_LOW_VOLTAGE 3.2 V (after 5 s below) */
   setLed('r', r); setLed('g', g); setLed('b', b);
-  if (step === 6) { const st = $('#ledState'); if (st) { const s2 = led.mode === 'boot' ? (lt < 1.4 ? '白燈恆亮：開機 Power on' : lt < 5 ? '藍燈慢閃：校正中，別動 Calibrating' : '藍燈閃：就緒 Ready') : ledText(); if (st.textContent !== s2) st.textContent = s2; }
+  if (step === 6) { const st = $('#ledState'); if (st) { const s2 = led.mode === 'boot' ? (lt < 1.2 ? '燈全亮：開機 Power on' : lt < 2.6 ? '綠燈快閃：自檢通過 Self-test passed' : lt < 6 ? '藍燈每 2 秒閃：等校正，別動 Calibrating' : '藍燈每 0.5 秒閃：校正好了 Calibrated') : ledText(); if (st.textContent !== s2) st.textContent = s2; }
     const dot = (id, on, c) => { const el = $(id); if (el) el.style.background = on ? c : '#333'; }; dot('#lr', r, '#ff3b2a'); dot('#lg', g, '#46e070'); dot('#lb', b, '#4a8cff'); }
   /* camera */
   if (camAnim) { camAnim.t = Math.min(1, camAnim.t + dt / 1.2); const k = ease(camAnim.t); ctl.target.copy(camAnim.ft).lerp(camAnim.tt, k); cam.position.copy(camAnim.fp).lerp(camAnim.tp, k); if (camAnim.t >= 1) camAnim = null; }
