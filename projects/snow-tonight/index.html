@@ -54,8 +54,9 @@ body[data-mode="write"] .up{display:grid;place-items:center}
 .peek:active,.up:active{color:var(--ember)}
 .bar{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;margin:0 -16px -12px;padding:8px 12px 12px;background:var(--paper);border-top:1px solid var(--rule);pointer-events:auto;transition:opacity .6s}
 body[data-mode="end"] .bar,body[data-mode="none"] .bar{opacity:0;pointer-events:none}
-body:not([data-mode="write"]) .bar{background:transparent;border-top-color:transparent}
-body:not([data-mode="write"]) .bar button{color:rgba(242,238,230,.82);text-shadow:0 0 8px rgba(20,18,16,.7)}
+.bar{background:transparent;border-top-color:transparent}
+.bar button{color:rgba(242,238,230,.86);text-shadow:0 0 8px rgba(20,18,16,.75)}
+.bar button:disabled{color:rgba(242,238,230,.38)}
 .grp{display:none;align-items:center;gap:6px;width:100%;justify-content:space-between}
 body[data-mode="scene"] .g-scene,body[data-mode="story"] .g-story,body[data-mode="write"] .g-write,body[data-mode="pick"] .g-pick{display:flex}
 .pname{font:500 15px var(--serif);letter-spacing:.3em;color:var(--ink);min-width:5.5em;text-align:center}
@@ -1949,17 +1950,11 @@ const ORN={
     const DK=new THREE.Color(0x3a302a),WN=new THREE.Color(0xf2c766);
     return {bb:[-78,-76,84,104],hang:[-30,101],set(k){W.forEach(([y,G,c],i)=>{const v=clamp(k*12-i*.45,0,1);G.value=v;c.copy(DK).lerp(WN,v);});}};
   },
-  flake(O,B){                                                  // 接住的那片雪：剪出來的六角枝狀雪花，中間疊一片淡藍，繡線、小珠子
+  flake(O,B){                                                  // 接住的那片雪：剪出來的六角枝狀白毛氈雪花，中間一顆、枝尖各一顆小珠子
     const w=3.6,arm=[[w,9],[w,18],[w+8.6,27.4],[w,22.2],[w,31],[w+5.8,38],[w,35.2],[w,43],[0,54],[-w,43],[-w,35.2],[-w-5.8,38],[-w,31],[-w,22.2],[-w-8.6,27.4],[-w,18],[-w,9]];
     const pts=[];for(let k=0;k<6;k++){const a=k*Math.PI/3,c=Math.cos(a),s=Math.sin(a);arm.forEach(([x,y])=>pts.push([x*c-y*s,x*s+y*c]));}
     const T=pv(B,0,0,0);
     felt(O,T,'flake',poly(pts,1.1),{col:0xf5f7f9,d:10,lum:1.25,wob:.35,bev:3.2});
-    const hex=[];for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;hex.push([Math.cos(a)*14,Math.sin(a)*14]);}
-    felt(O,T,'hex',poly(hex,2.5),{col:0xc9d9e6,d:3,p:[0,0,5.4],wob:.2,lum:1.2,stitch:true,thread:0x8aa6bf});
-    decalB(O,T,'emb',-50,-50,50,50,5.3,x=>{x.strokeStyle='rgba(120,156,190,.95)';x.lineWidth=.9;x.lineCap='round';x.setLineDash([2.2,1.6]);
-      for(let k=0;k<6;k++){const a=Math.PI/2+k*Math.PI/3,c=Math.cos(a),s=Math.sin(a),L=(u,v)=>[c*v-s*u,s*v+c*u];
-        const seg=(p,q)=>{x.beginPath();x.moveTo(...L(p[0],p[1]));x.lineTo(...L(q[0],q[1]));x.stroke();};
-        seg([0,15],[0,49]);seg([0,20.5],[-7.2,27]);seg([0,20.5],[7.2,27]);seg([0,33.5],[-4.8,37.6]);seg([0,33.5],[4.8,37.6]);}});
     const bead=new THREE.MeshBasicMaterial({color:linc(0xdfe9f2)});shade(bead,0xdfe9f2);
     const bm=new THREE.Mesh(sphereG,bead);bm.scale.setScalar(3.4);bm.position.set(0,0,8.2);T.add(bm);
     const tipM=shade(new THREE.MeshBasicMaterial({color:linc(0xeaf3fb)}),0xeaf3fb);O.glints=[];
@@ -2032,7 +2027,7 @@ function planeHit(e,frame){
   if(!ray.ray.intersectPlane(plane,hitV))return null;loc.copy(hitV);frame.worldToLocal(loc);return {x:loc.x,y:loc.y};
 }
 /* ───────── 杉樹：種在檜木桶裡，一層層枝葉用墨線勾、灰綠淡彩，細細的暖黃串燈 ───────── */
-const TX=-.95*MU,TZ=-4.6*MU,CAMX=-.25*MU,CAMZ=.9*MU;
+const TX=.72*MU,TZ=-3.1*MU,CAMX=-.25*MU,CAMZ=.9*MU;   // 樹在巷子右側路邊，最後一格落在畫面右下角
 const treeG=new THREE.Group();treeG.position.set(TX,0,TZ);U.add(treeG);
 const TIERS=[{y:.46,h:.40,r:.64},{y:.68,h:.38,r:.54},{y:.90,h:.36,r:.44},{y:1.10,h:.33,r:.35},{y:1.29,h:.30,r:.26},{y:1.46,h:.27,r:.17}];
 let treeDots;
@@ -2091,8 +2086,8 @@ function decoBox(w,h,d,col,band,rot){
   g.rotation.y=rot;nightFns.push(n=>{O.G.value=clamp((n-.45)*2.5,0,1)*.4;});return g;
 }
 (()=>{const fa=Math.atan2(CAMX-TX,CAMZ-TZ);   // 樹旁邊擺著這些羊毛氈小東西
-  [['plant',-1.25,.64,1.55,.3],['tower',-.78,.74,1.45,.15],['mochi',-.38,.56,1.6,-.25],['tea',.02,.62,1.6,.2],['mug',.42,.55,1.6,-.15],['sign',1.22,.7,1.6,-.35],['toesock',1.6,.6,1.5,.2]]
-  .forEach(([k,da,r,sc,ry])=>{const O=buildOrn(k,false),s=SC*sc,a=fa+da;let x=TX+Math.sin(a)*r*MU,z=TZ+Math.cos(a)*r*MU;x=Math.max(x,-1.7*MU);
+  [['plant',-1.25,.64,1.55,.3],['tower',-.78,.74,1.45,.15],['mochi',-.38,.56,1.6,-.25],['tea',.02,.62,1.6,.2],['mug',.42,.55,1.6,-.15],['sign',-.62,1.0,1.6,-.2],['toesock',.5,.85,1.5,.2]]
+  .forEach(([k,da,r,sc,ry])=>{const O=buildOrn(k,false),s=SC*sc,a=fa+da;let x=TX+Math.sin(a)*r*MU,z=TZ+Math.cos(a)*r*MU;x=Math.min(Math.max(x,-1.7*MU),2.3*MU);
     O.cont.children.forEach(c=>{if(c.geometry&&c.geometry.type==='TubeGeometry')c.visible=false;});
     O.root.position.set(x,-O.bbR[1]*s,z);O.root.rotation.y=faceCam(x,z)+ry;O.root.scale.setScalar(s);O.root.userData.deco=true;U.add(O.root);
     nightFns.push(n=>O.lit(clamp((n-.45)*2.5,0,1)*.55));});})();
