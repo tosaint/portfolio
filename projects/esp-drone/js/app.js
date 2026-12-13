@@ -79,96 +79,109 @@ function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.w
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: .92 })); m.position.set(0, -.01, 0); m.receiveShadow = true; scene.add(m);
 })();
 
-/* ================= the drone (main board and arms) ================= */
+/* ================= the drone (main board and arms) =================
+   Geometry from Espressif's own design files (hardware/ESP32_S2_Drone_V1_2): the PCB drawing gives a 100 × 100 mm panel
+   and a 45 mm board; positions of parts are read off the assembly drawing (Assemble_ESP32-S2-Drone_V1.2_20200512.pdf). */
 const MOT = [null,
-  { n: 1, x: 35, z: -34, cw: false, prop: 'B', gpio: 5, pos: '右前 Front right' },
-  { n: 2, x: 35, z: 34, cw: true, prop: 'A', gpio: 6, pos: '右後 Rear right' },
-  { n: 3, x: -35, z: 34, cw: false, prop: 'B', gpio: 3, pos: '左後 Rear left' },
-  { n: 4, x: -35, z: -34, cw: true, prop: 'A', gpio: 4, pos: '左前 Front left' }];
+  { n: 1, x: 42, z: -41.5, cw: false, prop: 'B', gpio: 5, pos: '右前 Front right' },
+  { n: 2, x: 42, z: 41.5, cw: true, prop: 'A', gpio: 6, pos: '右後 Rear right' },
+  { n: 3, x: -42, z: 41.5, cw: false, prop: 'B', gpio: 3, pos: '左後 Rear left' },
+  { n: 4, x: -42, z: -41.5, cw: true, prop: 'A', gpio: 4, pos: '左前 Front left' }];
 MOT.slice(1).forEach(m => { const L = Math.hypot(m.x, m.z); m.ux = m.x / L; m.uz = m.z / L; m.th = Math.atan2(-m.uz, m.ux); });
 const H = 14;                                        /* legs: mat to underside of the board */
+const PY = .6;                                       /* the panel lying on the mat */
+const HX = 12.5, HZ = 6.3;                           /* the two 8-pin header rows (J3, J4): x = ±12.5, centred 6.3 mm behind the middle */
+const BAT = { y: 7.5, z: 7 };                        /* battery centre on the drone, resting on the module */
 const D = new THREE.Group(); scene.add(D);           /* the board; parts fitted to the drone follow it */
 const DB = new THREE.Group(); D.add(DB);             /* board meshes, so they can be picked as one part */
 const REF = {};
+const sub = (o, k) => { o.traverse(c => { c.userData.sub = k; }); return o; };
 (function buildBoard() {
-  const s = new THREE.Shape(), w = 18.5, d = 18, r = 3;
-  s.moveTo(-w + r, -d); s.lineTo(w - r, -d); s.quadraticCurveTo(w, -d, w, -d + r); s.lineTo(w, d - r); s.quadraticCurveTo(w, d, w - r, d);
-  s.lineTo(-w + r, d); s.quadraticCurveTo(-w, d, -w, d - r); s.lineTo(-w, -d + r); s.quadraticCurveTo(-w, -d, -w + r, -d);
+  /* outline in (x, z): a 45 mm square with rounded corners and a tab under the module's antenna at the tail */
+  const w = 22.5, d = 22.4, r = 3, tw = 9, tz = 29.5, P = [];
+  const s = new THREE.Shape(), mv = (x, z) => s.moveTo(x, -z), ln = (x, z) => s.lineTo(x, -z), q = (cx, cz, x, z) => s.quadraticCurveTo(cx, -cz, x, -z);
+  mv(-w + r, -d); ln(w - r, -d); q(w, -d, w, -d + r); ln(w, d - r); q(w, d, w - r, d);
+  ln(tw, d); ln(tw, tz - 2); q(tw, tz, tw - 2, tz); ln(-tw + 2, tz); q(-tw, tz, -tw, tz - 2); ln(-tw, d);
+  ln(-w + r, d); q(-w, d, -w, d - r); ln(-w, -d + r); q(-w, -d, -w + r, -d);
   const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
   mesh(g, [M.pcb, M.fr4], 0, 0, 0, DB);                                                              /* black solder mask, FR4 showing at the edges */
-  /* arms: body corner to just short of the motor clip */
+  /* arms: body corner to the C-shaped motor clip, which is part of the same board */
   MOT.slice(1).forEach(m => {
-    const c = [Math.sign(m.x) * 14, Math.sign(m.z) * 14], e = [m.x - m.ux * 8, m.z - m.uz * 8];
+    const c = [Math.sign(m.x) * 19, Math.sign(m.z) * 19], e = [m.x - m.ux * 8, m.z - m.uz * 8];
     const L = Math.hypot(e[0] - c[0], e[1] - c[1]);
-    const a = box(L, 1, 3.4, M.pcb, (c[0] + e[0]) / 2, .5, (c[1] + e[1]) / 2, DB); a.rotation.y = m.th;
-    /* solder pads, 11 mm in from the motor */
-    for (const sd of [-1, 1]) box(2.2, .1, 1.3, M.gold, m.x - m.ux * 11 + sd * -m.uz * .9, 1.05, m.z - m.uz * 11 + sd * m.ux * .9, DB).rotation.y = m.th;
-    const t = label('M' + m.n, 7, 0, 40); t.position.set(m.x * .5 + (m.x > 0 ? 3.5 : -3.5), 1.06, m.z * .5); DB.add(t);
+    const a = box(L, 1, 3.8, M.pcb, (c[0] + e[0]) / 2, .5, (c[1] + e[1]) / 2, DB); a.rotation.y = m.th;
+    for (const sd of [-1, 1]) box(2.2, .1, 1.3, M.gold, m.x - m.ux * 11 + sd * -m.uz * .9, 1.05, m.z - m.uz * 11 + sd * m.ux * .9, DB).rotation.y = m.th;   /* motor pads */
+    const t = label('M' + m.n, 7, 0, 40); t.position.set(m.x * .56 + (m.x > 0 ? 3.5 : -3.5), 1.06, m.z * .56); DB.add(t);
   });
-  /* top side */
-  box(14, 1.4, 3, M.chip, 0, 1.7, -16.2, DB); box(12, .2, .8, M.gold, 0, 2.5, -16.8, DB);           /* camera FPC socket, front edge */
-  box(6.2, 4.4, 4.2, M.white, -13.2, 3.2, -9, DB);                                                    /* battery socket */
-  box(7.6, 2.6, 5.6, M.silver, 16.4, 2.3, -6, DB);                                                    /* micro USB */
-  for (const z of [2, 8]) { box(3.2, 1.4, 4.2, M.silver, -16.4, 1.7, z, DB); cylY(.9, .6, M.black, -16.4, 2.6, z, DB); }  /* SW1, SW2 */
-  REF.mpu = box(4, .9, 4, M.chip, 7, 1.45, 10, DB);                                                   /* MPU6050 */
-  box(3, .8, 3, M.chip, -6, 1.4, 12, DB); box(2, .6, 1.2, M.chip, 2, 1.3, -11, DB); box(2.4, .6, 1.4, M.chip, -4, 1.3, -12, DB);
-  for (let i = 0; i < 8; i++) for (const x of [-11, 11]) ringY(.9, .5, .1, M.gold, x, 1, -8.9 + i * 2.54, DB);  /* header holes */
-  const fr = label('▲ FRONT', 13, 0, 44); fr.position.set(5, 1.06, -12.5); DB.add(fr);
-  /* underside: ESP32-S2-WROVER, metal can forward, antenna out past the tail */
-  REF.module = box(18, .8, 31, M.chip, 0, -.4, 7, DB); box(16, 2.4, 18, M.can, 0, -2, -.5, DB);
-  box(18, .9, 9.5, M.black, 0, -.45, 18.6, DB);
-  for (let i = 0; i < 7; i++) box(.45, .1, 5.2, M.gold, -6 + i * 2, -.93, 19.2, DB);                   /* PCB antenna, meandered */
-  for (let i = 0; i < 6; i++) box(2.45, .1, .45, M.gold, -5 + i * 2, -.93, i % 2 ? 21.6 : 16.8, DB);
-  for (const x of [-9.05, 9.05]) for (let i = 0; i < 18; i++) box(.4, .82, .8, M.gold, x, -.4, -7.3 + i * 1.27, DB);   /* castellated pads */
-  for (let i = 0; i < 12; i++) box(.8, .82, .4, M.gold, -7 + i * 1.27, -.4, -8.55, DB);
-  const ml = new THREE.Mesh(new THREE.PlaneGeometry(15, 17), new THREE.MeshBasicMaterial({ map: canvasTex(600, 680, x => {
-    x.fillStyle = '#c9ccd0'; x.fillRect(0, 0, 600, 680); x.fillStyle = '#3b3d40'; x.textAlign = 'center';
-    x.font = '500 44px "IBM Plex Mono", monospace'; x.fillText('ESP32-S2-WROVER', 300, 250);
-    x.font = '400 30px "IBM Plex Mono", monospace'; x.fillText('4MB FLASH · 2MB PSRAM', 300, 320); x.fillText('Wi-Fi 2.4 GHz', 300, 370);
-    x.strokeStyle = '#3b3d40'; x.lineWidth = 3; x.strokeRect(40, 160, 520, 260);
+  /* top side, positions from the assembly drawing */
+  box(17, 1.6, 4.4, M.chip, 0, 1.8, -18.6, DB); box(15, .2, .8, M.gold, 0, 2.7, -19.6, DB);         /* J2 camera FPC socket, front edge */
+  box(7.6, 4.4, 6, M.white, -17.4, 3.2, -8.5, DB); box(5, 2.6, .3, M.black, -17.4, 3.3, -5.4, DB);     /* J7 battery socket (PH 2.0) */
+  box(5.6, 2.6, 7.6, M.silver, 20.4, 2.3, -7.8, DB);                                                  /* J1 micro USB, opening to the right */
+  for (const z of [-3.4, 4.6]) { box(3.2, 1.6, 3.6, M.silver, -20.8, 1.8, z, DB); box(.9, .9, 1.4, M.black, -22.7, 1.8, z, DB); }   /* SW1, SW2, side-press */
+  REF.mpu = sub(box(4, .9, 4, M.chip, 0, 1.45, -6.3, DB), 'mpu');                                     /* U7 MPU-6050 */
+  sub(box(5, .9, 5, M.chip, 18, 1.45, 5.7, DB), 'board');                                             /* U3 CP2102N */
+  /* J3, J4: 8-pin, 2.0 mm sockets for the header rows */
+  for (const x of [-HX, HX]) { box(2.5, 4.3, 16.4, M.black, x, 3.15, HZ, DB); for (let i = 0; i < 8; i++) box(.9, .1, .9, M.gold, x, 5.31, HZ - 7 + i * 2, DB); }
+  /* U6 ESP32-S2-WROVER on top, metal shield forward, PCB antenna over the tail tab; the battery rests on it */
+  const mod = new THREE.Group(); DB.add(mod); REF.module = mod;
+  box(18, .8, 31.2, M.chip, 0, 1.4, 13.9, mod); box(16, 2.4, 23, M.can, 0, 3, 10.3, mod);
+  for (let i = 0; i < 7; i++) box(.45, .1, 4.6, M.gold, -6 + i * 2, 1.85, 26.2, mod);                  /* PCB antenna, meandered */
+  for (let i = 0; i < 6; i++) box(2.45, .1, .45, M.gold, -5 + i * 2, 1.85, i % 2 ? 28.4 : 24, mod);
+  for (const x of [-9.05, 9.05]) for (let i = 0; i < 18; i++) box(.4, .82, .8, M.gold, x, 1.4, -.6 + i * 1.27, mod);   /* castellated pads */
+  const ml = new THREE.Mesh(new THREE.PlaneGeometry(15, 21.5), new THREE.MeshBasicMaterial({ map: canvasTex(600, 860, x => {
+    x.fillStyle = '#c9ccd0'; x.fillRect(0, 0, 600, 860); x.fillStyle = '#3b3d40'; x.textAlign = 'center';
+    x.font = '500 44px "IBM Plex Mono", monospace'; x.fillText('ESP32-S2-WROVER', 300, 360);
+    x.font = '400 30px "IBM Plex Mono", monospace'; x.fillText('4MB FLASH · 2MB PSRAM', 300, 430); x.fillText('Wi-Fi 2.4 GHz', 300, 480);
+    x.strokeStyle = '#3b3d40'; x.lineWidth = 3; x.strokeRect(40, 270, 520, 260);
   }) }));
-  ml.rotation.x = Math.PI / 2; ml.position.set(0, -3.22, -.5); DB.add(ml);                            /* marking on the shield, facing down */
+  ml.rotation.x = -Math.PI / 2; ml.position.set(0, 4.22, 10.3); mod.add(ml);
+  sub(mod, 'module');
+  const fr = label('▲ FRONT', 11, 0, 44); fr.position.set(6.5, 1.06, -12.5); DB.add(fr);
+  const ant = label('ANTENNA', 9, 0, 36, '#9a968d'); ant.position.set(0, 1.9, 29); ant.rotation.y = Math.PI; DB.add(ant);
 })();
-/* finer parts on the top side: silkscreen, small surface-mount parts, motor drivers. Positions are estimates from photos. */
+/* finer parts on the top side: silkscreen and surface-mount parts, placed after the assembly drawing */
 (function detailTop() {
-  const silk = new THREE.Mesh(new THREE.PlaneGeometry(37, 36).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(740, 720, x => {
-    const P = (mx, mz) => [(mx + 18.5) * 20, (mz + 18) * 20];                                    /* mm on the board to pixels */
+  const silk = new THREE.Mesh(new THREE.PlaneGeometry(45, 45).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(900, 900, x => {
+    const P = (mx, mz) => [(mx + 22.5) * 20, (mz + 22.5) * 20];
     x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 5; x.lineCap = 'round';                    /* copper traces under the mask */
-    [[[-11, -6], [-4, -6], [-4, 2], [3, 2]], [[11, -3], [5, -3], [5, 6]], [[-11, 4], [-8, 4], [-8, 9], [0, 9]], [[3, 8], [3, -4], [9, -8]],
-     [[14, 12], [9, 12], [9, 8]], [[-14, 12], [-9, 14], [-2, 14]], [[14, -12], [9, -12], [9, -9]], [[-14, -13], [-9, -14], [-5, -14]]].forEach(l => {
+    [[[-12, -12], [-4, -12], [-4, -4], [0, -4]], [[14, -6], [6, -6], [6, 0]], [[-14, 2], [-10, 2], [-10, 9]], [[18, 5], [15, 5], [15, -2]],
+     [[18, 15], [14, 15], [14, 10]], [[-18, 15], [-14, 17], [-10, 17]], [[16, -17], [9, -17], [6, -14]], [[-16, -17], [-9, -17], [-6, -14]]].forEach(l => {
       x.beginPath(); l.forEach((q, i) => { const [a, b] = P(...q); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); });
-    x.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 40; i++) { const [a, b] = P(-16 + (i * 7.3) % 32, -15 + (i * 11.7) % 30); x.beginPath(); x.arc(a, b, 5, 0, 7); x.fill(); }   /* vias */
-    x.strokeStyle = '#e9e6dd'; x.fillStyle = '#e9e6dd'; x.lineWidth = 3; x.lineCap = 'butt';
+    x.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 46; i++) { const [a, b] = P(-20 + (i * 7.3) % 40, -20 + (i * 11.7) % 40); x.beginPath(); x.arc(a, b, 5, 0, 7); x.fill(); }   /* vias */
+    x.strokeStyle = '#e9e6dd'; x.fillStyle = '#e9e6dd'; x.lineWidth = 3;
     const rect = (mx, mz, w, d) => { const [a, b] = P(mx - w / 2, mz - d / 2); x.strokeRect(a, b, w * 20, d * 20); };
-    rect(-11, 0, 3.4, 21); rect(11, 0, 3.4, 21); rect(7, 10, 5.4, 5.4); rect(-13.2, -9, 7, 5);
+    rect(-HX, HZ, 3.2, 17.2); rect(HX, HZ, 3.2, 17.2); rect(0, -6.3, 5.4, 5.4); rect(-17.4, -8.5, 8.4, 6.8); rect(18, 5.7, 6, 6);
     const txt = (t, mx, mz, px, al) => { const [a, b] = P(mx, mz); x.font = `500 ${px}px "IBM Plex Mono", monospace`; x.textAlign = al || 'center'; x.textBaseline = 'middle'; x.fillText(t, a, b); };
-    txt('ESP32-S2-Drone V1.2', 0, 16.6, 34); txt('BAT', -13.2, -5.7, 28); txt('USB', 16.2, -1.8, 26); txt('SW1', -16.3, -.4, 24); txt('SW2', -16.3, 10.6, 24);
-    txt('MPU', 7, 13.4, 24); txt('J1', -11, 11.6, 24); txt('J2', 11, 11.6, 24);
+    txt('J7', -17.4, -4, 24); txt('USB', 18, 1.2, 24); txt('SW1', -18.6, -3.4, 22, 'left'); txt('SW2', -18.6, 4.6, 22, 'left');
+    txt('MPU', 0, -2.4, 22); txt('J4', -HX, -3, 22); txt('J3', HX, -3, 22); txt('J2', 0, -15.4, 22);
+    txt('SDA0 GND ASDA B1', HX + 2.6, HZ, 16, 'left'); txt('CS0 CLK GND SCL1', -HX - 2.6, HZ, 16, 'right');
   }) }));
   silk.position.y = 1.015; DB.add(silk);
-  /* 0402 resistors and capacitors */
   const smd = (mx, mz, rot, cap) => { const g = new THREE.Group(); box(1, .45, .5, cap ? M.tan : M.smdK, 0, .22, 0, g); for (const s of [-.45, .45]) box(.18, .47, .52, M.tin, s, .23, 0, g); g.position.set(mx, 1, mz); g.rotation.y = rot ? Math.PI / 2 : 0; DB.add(g); };
-  [[8.4, 6.2, 1, 1], [9.4, 6.2, 1, 0], [3.4, 6.4, 0, 1], [3.4, 13.4, 0, 0], [10.6, 13.2, 1, 1], [14, -1.5, 0, 1], [14, -2.7, 0, 0], [12.4, -10.6, 0, 1],
-   [-3, -8.5, 1, 1], [-1.8, -8.5, 1, 0], [-.6, -8.5, 1, 1], [-7.5, 8.6, 0, 0], [-7.5, 9.8, 0, 1], [2.6, -13.4, 0, 1], [6.4, -13.4, 0, 0],
-   [-2.4, 15, 1, 1], [-1.2, 15, 1, 1], [5.2, 4, 0, 0], [-9, -2, 1, 1], [8.8, -.2, 1, 0]].forEach(q => smd(q[0], q[1], q[2], q[3]));
-  /* SOT-23 parts: the LDO by the USB, and a MOSFET plus a diode for each motor */
+  [[-3, -13.4, 1, 1], [-1.8, -13.4, 1, 1], [-4.2, -10.6, 0, 0], [3.2, -10.6, 0, 1], [6, -12.4, 1, 1], [9, -10.8, 1, 0], [-15, -1.5, 0, 0], [-15, 2.6, 0, 1],
+   [15.6, -1.4, 0, 1], [17.4, -1.4, 0, 1], [16.2, 10.4, 1, 0], [14.6, 15.6, 0, 1], [-14.6, 15.6, 0, 0], [-15.4, 11.4, 1, 0], [10.8, -5.6, 0, 0], [-6.6, -4.4, 1, 1],
+   [6.6, -4.4, 1, 1], [-9.6, -17.8, 0, 0], [9.6, -17.8, 0, 0], [-9.6, 18.4, 0, 1], [9.6, 18.4, 0, 1]].forEach(q => smd(q[0], q[1], q[2], q[3]));
   const sot = (mx, mz, pins) => { const g = new THREE.Group(); box(2.9, .9, 1.6, M.smdK, 0, .45, 0, g);
     pins.forEach(([px, pz]) => box(.4, .25, .6, M.tin, px, .13, pz, g)); g.position.set(mx, 1, mz); DB.add(g); return g; };
-  sot(14.5, -10.2, [[-.95, -1], [0, -1], [.95, -1], [-.95, 1], [.95, 1]]);
-  [[15.6, -12.8], [15.6, 12.2], [-15.6, 12.2], [-15.6, -13.4]].forEach(([mx, mz]) => {
-    sot(mx, mz, [[-.95, -1], [.95, -1], [0, 1]]).rotation.y = Math.PI / 2;
-    const d = new THREE.Group(); box(1.7, .7, 1.25, M.smdK, 0, .35, 0, d); box(.3, .72, 1.27, M.tin, -.6, .36, 0, d); d.position.set(mx - Math.sign(mx) * 2.6, 1, mz); DB.add(d);
+  [[-10.5, -8.9], [-6.5, -8.9], [7.4, -9.7]].forEach(([mx, mz]) => sot(mx, mz, [[-.95, -1], [0, -1], [.95, -1], [-.95, 1], [.95, 1]]));   /* U2, U4, U5 regulators */
+  sot(13.2, -6.3, [[-.95, -1], [0, -1], [.95, -1], [-.95, 1], [0, 1], [.95, 1]]);                       /* U1 USB ESD */
+  sot(-17.3, -.8, [[-.95, -1], [.95, -1], [0, 1]]);                                                     /* Q3 power path */
+  /* Q4–Q7 motor MOSFETs, each with its diode */
+  [[11.2, -16.9], [18.8, 12.4], [-19.2, 12.4], [-11.6, -16.9]].forEach(([mx, mz]) => {
+    sot(mx, mz, [[-.95, -1], [.95, -1], [0, 1]]);
+    const d = new THREE.Group(); box(1.7, .7, 1.25, M.smdK, 0, .35, 0, d); box(.3, .72, 1.27, M.tin, -.6, .36, 0, d); d.position.set(mx + Math.sign(mx) * 2.4, 1, mz + Math.sign(mz) * 2.4); DB.add(d);
   });
 })();
-/* LEDs: red at the nose, green and blue at the tail (inferred from the pre-flight notes) */
+/* LEDs from the assembly drawing: D8 red front right, D9 green rear right, D7 blue rear left, D6 white front left */
 const LED = {};
-[['r', 13.5, -15, 0xff3b2a], ['g', -13.5, 15.5, 0x46e070], ['b', 13.5, 15.5, 0x4a8cff]].forEach(([k, x, z, c]) => {
+[['r', 12.5, -21, 0xff3b2a], ['g', 12.5, 21.6, 0x46e070], ['b', -12.8, 21.6, 0x4a8cff]].forEach(([k, x, z, c]) => {
   const mat = new THREE.MeshBasicMaterial({ color: lin(0x3a3a36) });
-  const m = box(2, .8, 1.3, mat, x, 1.4, z, DB);
+  box(2, .8, 1.3, mat, x, 1.4, z, DB);
   const halo = new THREE.Mesh(new THREE.CircleGeometry(4.2, 24), new THREE.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   halo.rotation.x = -Math.PI / 2; halo.position.set(x, 1.9, z); DB.add(halo);
   LED[k] = { mat, halo, on: lin(c), off: lin(0x3a3a36) };
 });
+box(2, .8, 1.3, new THREE.MeshBasicMaterial({ color: lin(0x55544f) }), -12.8, 1.4, -21, DB);         /* D6 white, not driven by the firmware */
 function setLed(k, on) { const L = LED[k]; L.mat.color.copy(on ? L.on : L.off); L.halo.material.opacity = on ? .55 : 0; }
 
 /* ================= parts ================= */
@@ -204,27 +217,33 @@ function legObj() {                          /* upright loop leg in its own xy p
   box(2.2, .1, 1.02, M.gold, -w + 1.1, h - 2, 0, g); box(2.2, .1, 1.02, M.gold, w - 1.1, h - 2, 0, g);
   return g;
 }
-function frameObj() {                        /* battery frame: sits on the two header rows */
-  const s = new THREE.Shape(); s.moveTo(-13.5, -14); s.lineTo(13.5, -14); s.lineTo(13.5, 14); s.lineTo(-13.5, 14); s.lineTo(-13.5, -14);
-  const hole = new THREE.Path(); hole.moveTo(-8, -10.5); hole.lineTo(8, -10.5); hole.lineTo(8, 10.5); hole.lineTo(-8, 10.5); hole.lineTo(-8, -10.5); s.holes.push(hole);
+function frameObj() {                        /* battery frame: the piece behind the antenna, with sockets J10, J11 on its parts side */
+  const s = new THREE.Shape(), w = 15.25, d = 11.5, r = 2.5;
+  s.moveTo(-w + r, -d); s.lineTo(w - r, -d); s.quadraticCurveTo(w, -d, w, -d + r); s.lineTo(w, d - r); s.quadraticCurveTo(w, d, w - r, d);
+  s.lineTo(-w + r, d); s.quadraticCurveTo(-w, d, -w, d - r); s.lineTo(-w, -d + r); s.quadraticCurveTo(-w, -d, -w + r, -d);
+  const hole = new THREE.Path(); hole.moveTo(-8.5, -9.5); hole.lineTo(8.5, -9.5); hole.lineTo(8.5, 9.5); hole.lineTo(-8.5, 9.5); hole.lineTo(-8.5, -9.5); s.holes.push(hole);
   const geo = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
   const g = new THREE.Group(); mesh(geo, M.pcb, 0, 0, 0, g);
-  for (let i = 0; i < 8; i++) for (const x of [-11, 11]) ringY(.9, .5, .1, M.gold, x, 1, -8.9 + i * 2.54, g);
+  for (const x of [-HX, HX]) { box(2.5, 4.3, 16.4, M.black, x, 3.15, 0, g); for (let i = 0; i < 8; i++) box(.9, .1, .9, M.gold, x, 5.31, -7 + i * 2, g); }
+  return g;
+}
+function camMountObj() {                     /* the small piece in front of the camera socket: a holder for a camera module (not in the kit) */
+  const g = new THREE.Group();
+  box(18.5, 1, 4, M.pcb, 0, .5, 12, g); box(7.6, 1, 6, M.pcb, 0, .5, 7, g); box(10, 1, 10, M.pcb, 0, .5, -1, g); box(8.5, 1, 9, M.pcb, 0, .5, -10.5, g);
+  ringY(3.4, 3.0, .12, M.gold, 0, 1, -1, g);
   return g;
 }
 MOT.slice(1).forEach(m => {
-  const kx = m.x, kz = m.z;
-  part('clip', 'clip', clipObj(), [
-    [0, { w: [kx, 3.7, kz], r: [0, m.th, 0] }],
-    [1, { w: [kx + m.ux * 14, 0, kz + m.uz * 14], r: [0, m.th, 0] }],
-    [2, { l: [m.x, 0, m.z], r: [0, m.th, 0] }]]);
-  const sx = Math.sign(m.x), sz = Math.sign(m.z);
+  part('clip', 'clip', clipObj(), [[0, { l: [m.x, 0, m.z], r: [0, m.th, 0] }]]);     /* part of the arm: never comes off */
+  const sx = Math.sign(m.x), zc = m.z < 0 ? -20.7 : 22.5;                            /* legs sit in the panel beside the board */
   part('leg', 'leg', legObj(), [
-    [0, { w: [sx * 29, 3.7, sz * 11 + 7], r: [-Math.PI / 2, 0, 0] }],
-    [1, { w: [sx * 44, .5, sz * 12 + 7], r: [-Math.PI / 2, 0, 0] }],
+    [0, { w: [sx * 39.8, PY, zc + 7], r: [-Math.PI / 2, 0, 0] }],
+    [1, { w: [sx * 62, .5, zc * 1.2 + 7], r: [-Math.PI / 2, 0, 0] }],
     [2, { l: [m.x, -H, m.z], r: [0, m.th, 0] }]]);
 });
-part('frame', 'frame', frameObj(), [[0, { w: [0, 3.7, -33] }], [1, { w: [0, 0, -50] }], [5, { l: [0, 8, 0] }]]);
+/* frame: lies behind the antenna in the panel, parts side up; flipped over onto the header pins */
+part('frame', 'frame', frameObj(), [[0, { w: [0, PY, 39] }], [1, { w: [0, 0, 70] }], [5, { l: [0, 13.1, HZ], r: [Math.PI, 0, 0] }]]);
+part('cammount', 'cammount', camMountObj(), [[0, { w: [0, PY, -36.5] }], [1, { w: [0, 0, -66] }]]);
 
 /* --- rubber rings, motors --- */
 const motorObjs = [];
@@ -298,18 +317,19 @@ MOT.slice(1).forEach(m => { const a = arrowObj(m.cw); a.position.set(m.x, 17, m.
 /* --- battery with its lead, header strips, guards, charger, USB cable --- */
 (function () {
   const g = new THREE.Group();
-  box(17, 6.2, 22, M.cell, 0, 0, 0, g); box(17.2, 1.2, 22.2, M.cellEdge, 0, -2.6, 0, g);
+  box(19, 6.2, 24, M.cell, 0, 0, 0, g); box(19.2, 1.2, 24.2, M.cellEdge, 0, -2.6, 0, g);
   box(12, .4, 3, M.white, 0, 3.2, 4, g);
   const bl = label('1S 3.7V 300mAh', 11, 0, 40, '#2b2a27'); bl.position.set(0, 3.42, 4); g.add(bl);
-  /* lead: from the front face to the socket on the board (battery-local; battery sits at (0, 4.3, 2)) */
-  tube([[-3, 0, -11], [-5, .5, -14.5], [-10, 1, -13.5], [-13.2, 0, -11.5]], .55, M.wR, g);
-  tube([[-1.5, 0, -11], [-4, -.2, -15.2], [-10.5, -.3, -14.6], [-13.2, -1, -11.8]], .55, M.wK, g);
-  box(5.8, 3.6, 3, M.white, -13.2, -.5, -12.4, g);
-  part('battery', 'battery', g, [[0, { w: [100, 3.2, 52], r: [0, .3, 0] }], [5, { l: [0, 4.3, 2] }]]);
+  /* lead: from the front face to the socket J7 at front left (battery-local; battery sits at (0, BAT.y, BAT.z)) */
+  tube([[-3, 0, -12], [-6, .6, -15], [-12, .4, -16], [-17.4, -3.6, -12.6]], .55, M.wR, g);
+  tube([[-1.5, 0, -12], [-5, -.2, -15.8], [-12.5, -.6, -16.8], [-16.4, -4.2, -12.6]], .55, M.wK, g);
+  box(5.6, 3, 3.4, M.white, -17.4, -4.5, -11.9, g);
+  part('battery', 'battery', g, [[0, { w: [100, 3.2, 52], r: [0, .3, 0] }], [5, { l: [0, BAT.y, BAT.z] }]]);
 })();
-function headerObj() { const g = new THREE.Group(); box(2.5, 2.5, 20.3, M.black, 0, 1.25, 0, g); for (let i = 0; i < 8; i++) box(.64, 12, .64, M.gold, 0, 4, -8.9 + i * 2.54, g); return g; }
-part('header', 'header', headerObj(), [[0, { w: [-4, 1.3, 75], r: [0, 0, Math.PI / 2] }], [5, { l: [-11, 1, 0] }]]);
-part('header', 'header', headerObj(), [[0, { w: [-4, 1.3, 84], r: [0, 0, Math.PI / 2] }], [5, { l: [11, 1, 0] }]]);
+/* 8-pin, 2.0 mm male headers: lower pins into J3/J4 on the board, upper pins into J10/J11 on the frame */
+function headerObj() { const g = new THREE.Group(); box(2, 2.5, 16, M.black, 0, 1.25, 0, g); for (let i = 0; i < 8; i++) box(.5, 10, .5, M.gold, 0, .8, -7 + i * 2, g); return g; }
+part('header', 'header', headerObj(), [[0, { w: [40, 1.3, 80], r: [0, 0, Math.PI / 2] }], [5, { l: [-HX, 5.3, HZ] }]]);
+part('header', 'header', headerObj(), [[0, { w: [40, 1.3, 90], r: [0, 0, Math.PI / 2] }], [5, { l: [HX, 5.3, HZ] }]]);
 (function () {
   const g = new THREE.Group(); box(25, 1, 17, M.blue, 0, .5, 0, g); box(6, 2.4, 6, M.chip, 2, 1.7, 0, g); box(7.6, 2.6, 5.6, M.silver, -10, 2.3, 0, g);
   box(2, .6, 1.2, M.chip, 7, 1.3, 5, g); box(2, .6, 1.2, M.chip, 7, 1.3, -5, g);
@@ -334,7 +354,7 @@ MOT.slice(1).forEach((m, i) => {
 (function () {
   const g = new THREE.Group(); box(8.6, 3.6, 7, M.black, 0, 0, 0, g); box(6, 1.8, 4, M.silver, -5.5, 0, 0, g);
   tube([[4, 0, 0], [16, -2, 0], [40, -10, 6], [80, -16, 10], [130, -17, 4]], 1.6, M.black, g);
-  part('usb', 'usbcable', g, [[0, { w: [160, 2, -20], hide: true }], [6, { l: [24.6, 2.3, -6] }], [7, { w: [160, 2, -20], hide: true }]]);
+  part('usb', 'usbcable', g, [[0, { w: [160, 2, -20], hide: true }], [6, { l: [27.5, 2.3, -7.8] }], [7, { w: [160, 2, -20], hide: true }]]);
 })();
 
 /* ---- balance markers (step 9) and the pitch rig (step 10) ---- */
@@ -371,8 +391,8 @@ function updMarkers() {
 
 /* ================= part info ================= */
 const INFO = {
-  board: ['主控板', 'ESP32-S2-Drone V1.2', '整片電路板就是機架。正面有電池插座、USB、兩顆按鍵、MPU6050 和 LED；背面是 ESP32-S2-WROVER 模組，天線朝機尾。', 'The board is the frame. On top: battery socket, USB, two buttons, the MPU6050 and the LEDs; underneath, the ESP32-S2-WROVER module with its antenna toward the tail.'],
-  module: ['ESP32-S2-WROVER 模組', 'ESP32-S2 module', '飛機的大腦：跑飛控程式、處理感測器、用 Wi-Fi 和手機連線。在主板背面，金屬殼後面那一截是天線，不要用手壓或貼東西。', 'The brain: runs the flight controller, reads the sensors and talks to the phone over Wi-Fi. It sits under the board; the stub behind the metal can is the antenna, so keep fingers and tape off it.'],
+  board: ['主控板', 'ESP32-S2-Drone V1.2', '整片電路板就是機架，主板 45 × 45 mm。零件都在正面：前緣是鏡頭排線座，左前是電池插座，右邊是 USB，左邊兩顆按鍵，中間偏前是 MPU6050，後半部是 ESP32-S2-WROVER 模組，兩側是擴充用的 8 Pin 排母。', 'The board is the frame, 45 × 45 mm. All parts are on top: the camera socket at the front edge, the battery socket at front left, USB on the right, two buttons on the left, the MPU6050 just ahead of centre, the ESP32-S2-WROVER module over the rear half, and the 8-pin extension sockets on either side.'],
+  module: ['ESP32-S2-WROVER 模組', 'ESP32-S2 module', '飛機的大腦：跑飛控程式、處理感測器、用 Wi-Fi 和手機連線。在主板正面後半部，電池就壓在它上面；金屬殼後面伸出機尾那一截是天線，不要壓、不要貼東西。', 'The brain: runs the flight controller, reads the sensors and talks to the phone over Wi-Fi. It sits on the rear half of the board with the battery resting on it; the stub past the metal can, over the tail, is the antenna, so keep weight and tape off it.'],
   mpu: ['MPU6050 六軸感測器', 'IMU', '三軸加速度計加三軸陀螺儀，讓飛機知道自己傾斜多少、轉多快。接 I2C0：SDA <code>GPIO11</code>、SCL <code>GPIO10</code>，中斷 <code>GPIO12</code>。', 'Three-axis accelerometer and gyroscope: how far the drone leans and how fast it turns. On I2C0: SDA GPIO11, SCL GPIO10, interrupt GPIO12.'],
   motor: ['716 空心杯馬達', 'Coreless motor', '直徑 7 mm、長 16 mm 的有刷直流馬達，由板上的 MOSFET 用 PWM 控制轉速。M1–M4 分別接 <code>GPIO5</code>、<code>6</code>、<code>3</code>、<code>4</code>。', 'Brushed DC motor, 7 mm × 16 mm, speed set by PWM through a MOSFET on the board. M1–M4 on GPIO5, 6, 3 and 4.'],
   ring: ['馬達橡膠圈', 'Rubber ring', '套在馬達外面再塞進馬達夾，吸收震動，也讓馬達卡緊不晃。震動太大，MPU6050 的讀數會很亂。', 'Goes round the motor inside the clip, damping vibration and holding it tight. Too much vibration and the MPU6050 readings turn to noise.'],
@@ -380,81 +400,78 @@ const INFO = {
   propB: ['螺旋槳 B', '46 mm prop B', '這套件裡是黑色的兩支。葉片的斜向和 A 相反。', 'The two black ones in this kit. The blades lean the opposite way to A.'],
   battery: ['1S 鋰聚合物電池', '300 mAh LiPo', '一顆電芯，3.7 V，充飽 4.2 V。主板用 <code>GPIO2</code> 量電池電壓的一半（VBAT ÷ 2）。不要刺破、壓扁或放到完全沒電。', 'One cell, 3.7 V, 4.2 V when full. The board reads half the battery voltage on GPIO2. Never puncture, crush or run it flat.'],
   charger: ['1S 充電板', '1S charger', '只用來幫電池充電，不裝上飛機。充電時要有人看著。', 'Only for charging the cell; it does not fly. Stay with it while it charges.'],
-  header: ['8 Pin 排針', '8-pin header', '兩排焊在主板上，是擴充接頭（I2C、SPI、蜂鳴器），也撐住電池框。', 'Two rows soldered to the board: the extension connector (I2C, SPI, buzzer), and the posts that hold the battery frame.'],
+  header: ['8 Pin 排針', '8-pin header', '間距 2.0 mm 的公排針。下端插進主板的排母 J3、J4，上端插進電池框的排母 J10、J11，把電池夾在中間；這兩排也是擴充接頭（I2C、SPI、蜂鳴器）。', '2.0 mm-pitch male headers. The lower ends go into sockets J3 and J4 on the board, the upper ends into J10 and J11 on the battery frame, holding the battery between; the same rows are the extension connector (I2C, SPI, buzzer).'],
   leg: ['腳架', 'Leg', '原本連在主板兩側，折下來直立插在機臂末端。四支高度一致，飛機放在桌上才會平。', 'Snapped off the sides of the panel and stood upright at the arm ends. Four equal legs keep the drone level on the table.'],
-  clip: ['馬達夾', 'Motor clip', 'C 形的小板子，接在機臂末端，夾住橡膠圈和馬達。', 'A C-shaped piece at the end of each arm that grips the rubber ring and the motor.'],
-  frame: ['電池框', 'Battery frame', '原本連在主板前面，折下來後套在排針上，把電池壓在主板上。', 'Snapped off the front of the panel; it sits on the headers and holds the battery down.'],
+  clip: ['馬達夾', 'Motor clip', '機臂末端的 C 形環，和機臂是同一片板子，不用折下來。橡膠圈塞進去，再夾住馬達。', 'The C-shaped ring at the end of each arm, part of the same board, so nothing to snap off. The rubber ring goes in it and grips the motor.'],
+  frame: ['電池框', 'Battery frame', '原本連在主板後方（天線後面），上面有兩排排母 J10、J11。折下來翻面，插到排針上，把電池壓在模組上。', 'Snapped off behind the antenna at the rear of the panel, with sockets J10 and J11 on it. Turn it over and press it onto the header pins to hold the battery down on the module.'],
   guard: ['保護罩', 'Guard', '選配。套在馬達夾外，擋住槳尖，撞到牆或手時保護槳和人。', 'Optional. Clips round the motor mount and rings the prop, protecting prop and people from bumps.'],
   clay: ['黏土', '3 g of clay', '練習用的負載，代表加裝的鏡頭或擴充板。放在哪一支機臂，那一側的馬達就要多出力。', 'A practice load standing in for a camera or an extension board. Whichever arm it sits on, the motors on that side work harder.'],
+  cammount: ['鏡頭座', 'Camera mount', '原本連在主板前方的小板子，看起來是給接在 J2 排線座的鏡頭模組用的；基本套件沒有附鏡頭，折下來先收著。用途是依形狀推定的。', 'The small piece in front of the board, apparently a holder for a camera module on the J2 socket. The basic kit has no camera, so snap it off and keep it. Its purpose is inferred from its shape.'],
   usbcable: ['USB 線', 'USB cable', '接電腦燒錄韌體、看序列埠訊息。燒完拔掉再飛。', 'From the computer, for flashing firmware and reading the serial log. Unplug it before flying.']
 };
-/* picking the board finds its sub-areas by position */
-function boardInfo(local) {
-  if (local.y < -.2) return 'module';
-  if (Math.abs(local.x - 7) < 4 && Math.abs(local.z - 10) < 4 && local.y > 1) return 'mpu';
-  return 'board';
-}
+/* picking the board: the module and the MPU-6050 are tagged as sub-parts */
+function boardInfo(o) { return (o && o.userData.sub) || 'board'; }
 DB.traverse(o => { o.userData.part = { key: 'board', info: 'board', isBoard: true }; if (o.isMesh) { o.castShadow = !(o.material.transparent); o.receiveShadow = true; } });
 
 /* ================= steps ================= */
 const STEPS = [
   { k: '零件', en: 'Parts', t: '認識零件', te: 'Meet the parts',
-    p: '整套零件攤在切割墊上。點 3D 裡的零件，或點下面的名稱，看它叫什麼、做什麼。可以拖曳旋轉、雙指縮放，按「底面」看主板背面。',
-    pe: 'The kit is laid out on the mat. Tap a part in 3D, or a name below, to see what it is and does. Drag to orbit, pinch to zoom, and press Under to see the bottom of the board.',
+    p: '整套零件攤在切割墊上。點 3D 裡的零件，或點下面的名稱，看它叫什麼、做什麼。可以拖曳旋轉、雙指縮放，按「俯視」從正上方看，可以和官方組裝圖對照。',
+    pe: 'The kit is laid out on the mat. Tap a part in 3D, or a name below, to see what it is and does. Drag to orbit, pinch to zoom, and press Top to look straight down and compare with the official assembly drawing.',
     li: [['主板中間那片就是飛機本身，四周的小零件都還連在它身上。', 'The middle of the panel is the drone itself; the small pieces round it are still attached.'],
          ['充電板只用來充電，不會裝上飛機。', 'The charger only charges; it never flies.']],
-    cam: [[0, 0, -5], [0, 400, 230]] },
+    cam: [[0, 0, 12], [0, 430, 300]] },
   { k: '折板', en: 'Snap', t: '分離 PCB', te: 'Snap the panel apart',
-    p: '機臂末端的四個 C 形馬達夾、兩側四支腳架和前面的電池框，出廠時和主板連在同一片電路板上。沿著連接點輕輕上下折，把它們分開。',
-    pe: 'The four C-shaped motor clips at the arm ends, the four legs at the sides and the battery frame in front come joined to the board in one panel. Bend gently up and down at each joint to free them.',
+    p: '兩側四支腳架、天線後方的電池框和前方的鏡頭座，出廠時和主板連在同一片 100 × 100 mm 的電路板上。沿著連接點輕輕上下折，把它們分開；機臂末端的 C 形馬達夾是機臂的一部分，不用折。',
+    pe: 'The four legs at the sides, the battery frame behind the antenna and the camera mount in front come joined to the board in one 100 × 100 mm panel. Bend gently up and down at each joint to free them; the C-shaped motor clips are part of the arms and stay on.',
     li: [['用手指壓住機臂根部再折，機臂很細，不要讓力氣傳到主板上。', 'Hold the arm near the joint while you bend; the arms are thin, so keep the force off the board.', 'warn'],
          ['用斜口鉗剪斷連接點比硬折安全。', 'Cutting the joints with side cutters is safer than forcing them.'],
          ['折下來的毛邊用砂紙磨平，免得刮手、刮破電線。', 'Sand the burrs smooth so they don’t cut fingers or wires.']],
-    cam: [[0, 0, -6], [50, 290, 250]] },
+    cam: [[0, 0, 8], [60, 340, 300]] },
   { k: '腳架', en: 'Legs', t: '安裝腳架', te: 'Fit the legs',
-    p: '四支腳架直立插進機臂末端，接上 C 形馬達夾，再把橡膠圈塞進馬達夾。',
-    pe: 'Stand the four legs upright in the arm ends, fit the C-shaped clips, then press a rubber ring into each clip.',
+    p: '四支腳架直立插進機臂末端，再把橡膠圈塞進機臂末端的 C 形馬達夾。',
+    pe: 'Stand the four legs upright in the arm ends, then press a rubber ring into the C-shaped clip at each arm end.',
     li: [['四支腳架要插到一樣深。開機時飛機要放平才能校正，腳一長一短，校正就是歪的。', 'Push all four legs in equally. The drone calibrates on power-up while sitting still, so an uneven leg means a tilted calibration.', 'warn'],
          ['橡膠圈要壓到底，等一下馬達才夾得緊。', 'Seat the rubber rings fully so the motors grip.']],
-    cam: [[0, 10, 0], [120, 120, 200]] },
+    cam: [[0, 10, 0], [140, 140, 235]] },
   { k: '馬達', en: 'Motors', t: '焊接電機', te: 'Solder the motors',
     p: '馬達從上往下穿過橡膠圈，兩條線沿著機臂拉到焊點焊好。對角的兩顆同一個方向轉：M1、M3 逆時針，M2、M4 順時針。',
     pe: 'Push each motor down through its rubber ring and run the two leads along the arm to the pads. Diagonal motors turn the same way: M1 and M3 counter-clockwise, M2 and M4 clockwise.',
     li: [['7 mm 空心杯馬達常用線色分轉向：紅＋藍－是順時針，白＋黑－是逆時針。這是常見慣例，請以手上的套件為準。', 'A common convention marks direction by colour: red + / blue − clockwise, white + / black − counter-clockwise. Check against the kit in your hands.'],
          ['有刷馬達正負接反就會反轉。焊之前先不裝槳，短暫通電看轉向，按下面的「試轉」看看應該怎麼轉。', 'A brushed motor reverses if its leads are swapped. With no props on, power it briefly and check; press Spin below to see which way each should turn.', 'warn'],
          ['烙鐵碰一下就好，別燙到馬達外殼和橡膠圈。', 'Touch and go with the iron; keep it off the motor can and the rubber ring.']],
-    cam: [[0, 10, 0], [110, 120, 180]] },
+    cam: [[0, 10, 0], [130, 140, 210]] },
   { k: '槳', en: 'Props', t: '安裝螺旋槳', te: 'Fit the propellers',
     p: '看每顆馬達上方的箭頭（橘色順時針、藍色逆時針），替它選 A 槳或 B 槳。四支都選好，按「試飛」看結果。',
     pe: 'Read the arrow over each motor (orange clockwise, blue counter-clockwise) and choose an A or a B prop for it. With all four chosen, press Test hover.',
     li: [['槳的葉片是斜的。湊近看：槳轉過去時，前緣要比後緣高，才會把空氣往下撥。', 'The blades are pitched. Look closely: as the prop turns, the leading edge must ride higher than the trailing edge to push air down.'],
          ['裝槳時用手指捏住馬達，不要把力氣壓在馬達軸上。', 'Hold the motor while pressing the prop on; don’t load the shaft.', 'warn']],
-    cam: [[0, 12, 0], [0, 250, 180]] },
+    cam: [[0, 12, 0], [0, 280, 200]] },
   { k: '電池', en: 'Battery', t: '安裝電池', te: 'Fit the battery',
-    p: '兩排排針焊在主板上，電池放在中間，電池框從上面套進排針壓住電池。最後把插頭插進左前方的白色插座。',
-    pe: 'Solder the two header rows to the board, set the battery between them and press the frame down over the pins to hold it. Plug the lead into the white socket at front left.',
+    p: '兩排排針插進主板兩側的排母，電池平放在 ESP32 模組上，再把電池框翻面、對準排針壓下去，把電池夾住。最後把插頭插進左前方的白色插座。',
+    pe: 'Push the two header rows into the sockets on either side of the board, lay the battery flat on the ESP32 module, then turn the frame over and press it onto the pins to clamp the battery. Plug the lead into the white socket at front left.',
     li: [['插頭有方向，紅線是正極。插不進去就翻面，不要硬塞。', 'The plug is keyed; red is positive. If it won’t go, turn it over rather than forcing it.', 'warn'],
          ['電線收好，不要碰到槳。', 'Tuck the lead away from the props.'],
          ['鋰電池不要刺破、壓扁、彎折，也不要放到完全沒電；充電時要有人看著。', 'Never puncture, crush or bend the cell or run it flat, and stay with it while it charges.', 'warn']],
-    cam: [[0, 14, 0], [-100, 130, 150]] },
+    cam: [[0, 14, 0], [-110, 140, 170]] },
   { k: '開機', en: 'Power', t: '燒錄與開機', te: 'Flash and power up',
     p: '用 USB 線接電腦，在 ESP-IDF 裡把韌體燒進去：目標設成 esp32s2，就會自動選這塊板子。燒完拔掉 USB，把飛機放平，再接電看燈號。',
     pe: 'Connect USB and flash the firmware from ESP-IDF; setting the target to esp32s2 selects this board automatically. Unplug USB, set the drone down level and power it up, watching the lights.',
     li: [['<code>idf.py set-target esp32s2</code>，再 <code>idf.py flash</code>。', '<code>idf.py set-target esp32s2</code>, then <code>idf.py flash</code>.'],
-         ['接電後先別動它：藍燈慢閃是感測器在校正，這時一動，水平就校歪了。', 'Leave it alone after power-up: a slow blue blink means the sensors are calibrating, and moving it now skews the level.', 'warn']],
-    cam: [[0, 12, 0], [150, 100, 90]] },
+         ['接電後先別動它：藍燈每 2 秒閃一下，是陀螺儀在找零點：最近 1024 筆讀數要夠穩定才算數，機身一動就得等。變成每 0.5 秒閃一下才算校正好。', 'Leave it alone after power-up: a blue flash every 2 s means the gyro is finding its zero: the last 1,024 readings must be steady enough, so any movement makes it wait. A flash every 0.5 s means it is calibrated.', 'warn']],
+    cam: [[0, 12, 0], [160, 110, 100]] },
   { k: '試飛', en: 'Fly', t: '保護罩與起飛前', te: 'Guards and pre-flight',
     p: '第一次飛、在室內飛，建議裝上保護罩。照官方的起飛前檢查一項一項確認，全部勾完再試飛。',
     pe: 'For first flights and flying indoors, fit the guards. Work through the official pre-flight check and tick every item before the test hover.',
     li: [],
-    cam: [[0, 14, 0], [130, 150, 230]] },
+    cam: [[0, 14, 0], [150, 170, 260]] },
   { k: '重心', en: 'Balance', t: '重心與微調', te: 'Balance and trim',
     p: '飛控每秒幾百次讀 MPU6050，自動調四顆馬達把機身扶平，這就是回饋。所以重心偏了，飛機不會歪，而是偏重那一側的馬達要出比較多力。移動下面的電池和黏土，看四顆馬達的出力怎麼變。',
     pe: 'Hundreds of times a second the flight controller reads the MPU6050 and adjusts the four motors to hold the drone level: that is the feedback loop. So an off-centre weight does not tilt it; the motors on the heavy side work harder. Move the battery and the clay below and watch the four outputs change.',
     li: [['實機上看得到同一件事：懸停時在 cfclient 的飛行資料看「電機實際輸出 M1–M4」，四個數字差不多，重心就在中間。', 'You can see the same thing on the real drone: while it hovers, read the motor outputs M1–M4 under Flight Data in cfclient. If the four are close, the weight is centred.'],
          ['四顆出力差不多，飛機卻一直往同一邊飄，通常是感測器沒裝水平：用 cfclient 的 Roll Trim、Pitch Trim 修正，或放平重新校正。', 'If the outputs are even but it keeps drifting one way, the sensor is usually not level: correct it with Roll Trim and Pitch Trim in cfclient, or recalibrate on a level surface.'],
          ['電池要卡在電池框正中間；加裝鏡頭或擴充板之後，重心都要重新看一次。', 'Seat the battery in the middle of the frame, and check the balance again after adding a camera or an extension board.', 'warn']],
-    cam: [[0, 16, 0], [60, 210, 170]] },
+    cam: [[0, 16, 0], [70, 240, 190]] },
   { k: 'PID', en: 'PID', t: 'PID 調校', te: 'PID tuning',
     p: '回饋要調得好，靠的是 PID 三個參數。這裡把飛機固定在只能俯仰的支架上，讓它從水平轉到 20°，旁邊還有一股一直往下壓的力（像重心偏了）。調 P、I、D，按「測試」看曲線。',
     pe: 'How well the feedback works depends on three numbers, P, I and D. Here the drone is fixed in a rig that lets it pitch only; it is asked to go from level to 20°, against a steady push downward like an off-centre weight. Set P, I and D and press Run to see the curve.',
@@ -467,11 +484,11 @@ const STEPS = [
     p: '組好、調好之後，每次飛之前和出問題的時候，都要有方法確認「它真的沒問題」。這一步有三個檢測：電池電壓、感測器讀數、硬體檢查。',
     pe: 'Once it is built and tuned, you need ways to confirm it really is fine, before each flight and whenever something goes wrong. This step has three checks: battery voltage, sensor readings and a hardware check.',
     li: [['感測器的即時讀數，在實機上用 cfclient 的即時圖表看；開機訊息用 USB 接電腦跑 <code>idf.py monitor</code> 看。', 'On the real drone, watch live sensor data in cfclient’s plots, and read the boot messages over USB with <code>idf.py monitor</code>.'],
-         ['電壓門檻和感測器曲線是一般經驗的示意，不是 ESP-Drone 文件裡的數字。', 'The voltage thresholds and sensor traces are general-practice illustrations, not figures from the ESP-Drone docs.']],
-    cam: [[0, 14, 0], [120, 150, 210]] }
+         ['紅燈的 3.2 V 來自韌體原始碼；3.7 V／3.5 V 是一般經驗。感測器曲線是示意。', 'The 3.2 V red-light level comes from the firmware source; 3.7 V / 3.5 V is general practice. The sensor traces are illustrative.']],
+    cam: [[0, 14, 0], [140, 170, 240]] }
 ];
-/* where each step lives in the open-source project: [layer, what, where] — paths confirmed to exist by GitHub code search, docs pages from docs.espressif.com */
-const GH = 'https://github.com/espressif/esp-drone/blob/HEAD/', DOC = 'https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/';
+/* where each step lives in the open-source project: [layer, what, where] — paths read at commit 9d5a4f8 (2026-10-26), docs pages from docs.espressif.com */
+const GH = 'https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/', DOC = 'https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/';
 const OS = [
   [['hw', '主要元件、腳位表', 'Components and pin table', DOC + 'hardware.html', '硬體參考 hardware'],
    ['hw', '主板原理圖與 PCB', 'Schematic and PCB', DOC + 'hardware.html', 'SCH_ / PCB_Mainboard_ESP32_S2_Drone_V1_2.pdf']],
@@ -489,7 +506,7 @@ const OS = [
    ['fw', 'SYSTEM 任務：初始化與自檢', 'SYSTEM task: start-up and self-test', GH + 'components/core/crazyflie/modules/src/system.c', 'modules/src/system.c'],
    ['fw', 'LED 驅動與燈號序列', 'LED driver and light sequences', GH + 'components/drivers/general/led/led_esp32.c', 'led_esp32.c · ledseq.c'],
    ['doc', '開發環境 ESP-IDF', 'ESP-IDF set-up', DOC + 'gettingstarted.html', '快速入門 getting started']],
-  [['sw', 'ESP-Drone App（Android／iOS）連飛機的 Wi-Fi 熱點 ESP-DRONE_XXXX', 'The ESP-Drone app (Android/iOS) joins the drone’s hotspot ESP-DRONE_XXXX', DOC + 'gettingstarted.html', '快速入門 getting started'],
+  [['sw', 'ESP-Drone App（Android／iOS）連飛機的 Wi-Fi 熱點 ESP-DRONE_ 加 12 碼 MAC 位址', 'The ESP-Drone app (Android/iOS) joins the drone’s hotspot, ESP-DRONE_ followed by its 12-digit MAC address', DOC + 'gettingstarted.html', '快速入門 getting started'],
    ['net', 'Wi-Fi 收發：UDP 包著 CRTP 封包，飛機用 2390 埠、App 用 2399 埠', 'Wi-Fi link: CRTP packets inside UDP, port 2390 on the drone and 2399 on the app', GH + 'components/core/crazyflie/hal/src/wifilink.c', 'wifilink.c · wifi_esp32.c'],
    ['fw', '把搖桿指令換成目標姿態，並選角度或角速度模式', 'Turns stick commands into targets and picks angle or rate mode per axis', GH + 'components/core/crazyflie/modules/src/crtp_commander_rpyt.c', 'crtp_commander_rpyt.c']],
   [['sw', 'cfclient 飛行資料：電機實際輸出 M1–M4', 'cfclient Flight Data: motor outputs M1–M4', DOC + 'gettingstarted.html', '快速入門 getting started'],
@@ -539,16 +556,16 @@ let step = 0, guardsOn = true, motorSpin = false, sel = null, tagTimer = 0;
 const checks = CHECK.map(() => false);
 const test = { on: false, t: 0, mode: '', k: null, wrong: [] };
 const led = { mode: 'off', t: 0 };
-let Dy = 3.7, DyFrom = 3.7, Dt = 1;
+let Dy = PY, DyFrom = PY, Dt = 1;
 let camAnim = null, view = 'auto';
 const bal = { x: 0, z: 0, load: 0 };                      /* battery offset (mm) and where 3 g of clay sits (0 = none, 1–4 = arm) */
 const MB = 8.5, MR = 25, ML = 3;                          /* estimated grams: battery, rest of the drone, clay */
 const pid = { P: 30, I: 0, D: 6, dist: true, run: null, ang: 0 };
 const chk = { tab: 'v', v: 3.9, imu: 'still', hw: HW.map(() => false), buf: [], acc: 0, t: 0 };
 
-function dTarget(s) { return s === 9 ? 60 : s >= 2 ? H : 3.7; }
+function dTarget(s) { return s === 9 ? 60 : s >= 2 ? H : PY; }
 function partTarget(p, s) {
-  if (p.key === 'battery' && s >= 5) return { l: [bal.x, 4.3, 2 + bal.z] };
+  if (p.key === 'battery' && s >= 5) return { l: [bal.x, BAT.y, BAT.z + bal.z] };
   if (p.key === 'guard') return s >= 7 && guardsOn ? p.poses[1][1] : p.poses[0][1];
   return poseAt(p, s);
 }
@@ -609,7 +626,7 @@ function replayBtn() { return `<button class="sbtn" data-act="replay">重播這�
 function renderTool() {
   const T = $('#tool');
   if (step === 0) {
-    const keys = ['board', 'module', 'mpu', 'motor', 'ring', 'propA', 'propB', 'clip', 'leg', 'frame', 'battery', 'header', 'charger', 'guard'];
+    const keys = ['board', 'module', 'mpu', 'motor', 'ring', 'propA', 'propB', 'clip', 'leg', 'frame', 'cammount', 'battery', 'header', 'charger', 'guard'];
     T.innerHTML = `<h3>零件 Parts<span>點一下 Tap</span></h3><div class="chips" id="pchips">${keys.map(k => `<button data-k="${k}" aria-pressed="${sel === k}">${INFO[k][0]}</button>`).join('')}</div><div class="info" id="pinfo">${infoHTML(sel)}</div>`;
     return;
   }
@@ -666,7 +683,7 @@ function renderTool() {
     if (chk.tab === 'v') h += `<h3 style="margin-top:14px">電池電壓 Battery voltage<span>單顆 1S</span></h3>
       <label class="sl"><span>靜置電壓 At rest</span><input type="range" id="vb" min="3.0" max="4.3" step="0.05" value="${chk.v}"><output id="vbO"></output></label>
       <div class="bars" id="vbar"></div><p class="fb" id="vFb"></p>
-      <p class="hint" style="margin:8px 0 0;font-size:12.5px;color:var(--s-dim)">門檻是單顆鋰電池的一般經驗，不是 ESP-Drone 文件寫的；紅燈在幾伏亮起，文件也沒寫，這裡用 3.5 V 示意。<br>The thresholds are general single-cell LiPo practice, not from the ESP-Drone docs, which also do not say at what voltage the red light comes on; 3.5 V here is illustrative.</p>`;
+      <p class="hint" style="margin:8px 0 0;font-size:12.5px;color:var(--s-dim)">紅燈：韌體 <code>pm_esplane.h</code> 設定低於 3.2 V 持續 5 秒就亮、3.0 V 是極低電壓。3.7 V／3.5 V 的建議是單顆鋰電池的一般經驗，比韌體早一步降落。<br>Red light: the firmware (pm_esplane.h) turns it on after 5 s below 3.2 V, with 3.0 V as critically low. The 3.7 V / 3.5 V advice is general single-cell practice, landing before the firmware warns.</p>`;
     else if (chk.tab === 'imu') h += `<h3 style="margin-top:14px">MPU6050 即時讀數 Live readings<span>示意 Illustrative</span></h3>
       <div class="chips">${Object.keys(IMU).map(k => `<button data-act="imu" data-v="${k}" aria-pressed="${chk.imu === k}">${IMU[k][0]}<small>${IMU[k][1]}</small></button>`).join('')}</div>
       <canvas id="imuPlot" class="plot" aria-label="陀螺儀三軸讀數對時間 Gyro readings over time"></canvas>
@@ -777,6 +794,7 @@ function vBand(v) {
   if (v >= 4.1) return ['ok', '滿電，可以飛。', 'Full: good to fly.'];
   if (v >= 3.7) return ['ok', '電量夠，可以飛。', 'Enough charge to fly.'];
   if (v >= 3.5) return ['warn', '偏低：這時候該降落了。馬達一出力電壓會再往下掉。', 'Getting low: time to land. The voltage sags further when the motors pull hard.'];
+  if (v >= 3.2) return ['bad', '很低：韌體還沒亮紅燈，但已經該停了。', 'Very low: the firmware has not lit the red yet, but you should already have landed.'];
   return ['bad', '太低：立刻降落、充電。鋰電池放到太低會受損，甚至鼓起來。', 'Too low: land and charge now. Running a LiPo this low damages it and can make it swell.'];
 }
 function updV() {
@@ -785,7 +803,7 @@ function updV() {
   o.textContent = v.toFixed(2) + ' V';
   $('#vbar').innerHTML = `<div class="bar ${c}"><b>VBAT</b><span><i style="width:${pct * 100}%"></i></span><output>${v.toFixed(2)} V</output></div><div class="bar"><b>GPIO2</b><span><i style="width:${pct * 100}%;opacity:.5"></i></span><output>${(v / 2).toFixed(2)} V</output></div>`;
   const fb = $('#vFb'); fb.className = 'fb ' + c;
-  fb.innerHTML = `${zh}主板用 GPIO2 量電池：先分壓成一半再讀，所以 GPIO2 上是 ${(v / 2).toFixed(2)} V。${v < 3.5 ? '機頭紅燈亮起。' : ''}<small>${en} The board measures the battery on GPIO2 through a divider that halves it, so GPIO2 sees ${(v / 2).toFixed(2)} V.${v < 3.5 ? ' The red light at the nose comes on.' : ''}</small>`;
+  fb.innerHTML = `${zh}主板用 GPIO2 量電池：先分壓成一半再讀，所以 GPIO2 上是 ${(v / 2).toFixed(2)} V。${v < 3.2 ? '低於 3.2 V 超過 5 秒，韌體亮機頭紅燈。' : ''}<small>${en} The board measures the battery on GPIO2 through a divider that halves it, so GPIO2 sees ${(v / 2).toFixed(2)} V.${v < 3.2 ? ' Below 3.2 V for 5 s, the firmware lights the red at the nose.' : ''}</small>`;
 }
 function updHw() {
   const n = chk.hw.filter(Boolean).length, cnt = $('#hwCount'), fb = $('#hwFb'); if (cnt) cnt.textContent = `${n} / ${HW.length}`;
@@ -967,7 +985,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (!hits.length) { select(null); return; }
   const h = hits[0], pp = h.object.userData.part;
   let k = pp.info, obj = h.object;
-  if (pp.isBoard) { k = boardInfo(DB.worldToLocal(h.point.clone())); obj = REF[k] || DB; }
+  if (pp.isBoard) { k = boardInfo(h.object); obj = REF[k] || DB; }
   else { while (obj.parent && obj.parent !== scene && obj.parent !== D) obj = obj.parent; }
   select(k, obj);
 });
@@ -1064,13 +1082,16 @@ function frame(now) {
   led.t += dt; const lt = led.t;
   let r = false, g = false, b = false;
   if (step >= 6) {
-    if (led.mode === 'boot') { if (lt < 1.4) r = g = b = true; else if (lt < 5) b = ((lt - 1.4) % 1) < .5; else b = ((lt - 5) % .5) < .25; }
-    else if (led.mode === 'link') { b = (lt % .5) < .25; g = (lt % .2) < .1; }
-    else if (led.mode === 'low') { r = true; b = (lt % .5) < .25; }
+    /* firmware ledseq.c: self-test passed = green 7 quick flashes; seq_alive = blue 50 ms every 2 s; seq_calibrated = blue 50 ms every 0.5 s
+       (flashes drawn at 90 ms so they show on screen); link = green flash per packet; seq_lowbat = red steady */
+    const fl = (t, per) => (t % per) < .09;
+    if (led.mode === 'boot') { if (lt < 1.2) r = g = b = true; else if (lt < 2.6) g = ((lt - 1.2) % .2) < .1; else if (lt < 6) b = fl(lt - 2.6, 2); else b = fl(lt - 6, .5); }
+    else if (led.mode === 'link') { b = fl(lt, .5); g = Math.random() < .35; }
+    else if (led.mode === 'low') { r = true; b = fl(lt, .5); }
   }
-  if (step === 10 && chk.v < 3.5) r = true;                 /* illustrative low-battery threshold */
+  if (step === 10 && chk.v < 3.2) r = true;                 /* firmware PM_BAT_LOW_VOLTAGE 3.2 V (after 5 s below) */
   setLed('r', r); setLed('g', g); setLed('b', b);
-  if (step === 6) { const st = $('#ledState'); if (st) { const s2 = led.mode === 'boot' ? (lt < 1.4 ? '白燈恆亮：開機 Power on' : lt < 5 ? '藍燈慢閃：校正中，別動 Calibrating' : '藍燈閃：就緒 Ready') : ledText(); if (st.textContent !== s2) st.textContent = s2; }
+  if (step === 6) { const st = $('#ledState'); if (st) { const s2 = led.mode === 'boot' ? (lt < 1.2 ? '燈全亮：開機 Power on' : lt < 2.6 ? '綠燈快閃：自檢通過 Self-test passed' : lt < 6 ? '藍燈每 2 秒閃：等校正，別動 Calibrating' : '藍燈每 0.5 秒閃：校正好了 Calibrated') : ledText(); if (st.textContent !== s2) st.textContent = s2; }
     const dot = (id, on, c) => { const el = $(id); if (el) el.style.background = on ? c : '#333'; }; dot('#lr', r, '#ff3b2a'); dot('#lg', g, '#46e070'); dot('#lb', b, '#4a8cff'); }
   /* camera */
   if (camAnim) { camAnim.t = Math.min(1, camAnim.t + dt / 1.2); const k = ease(camAnim.t); ctl.target.copy(camAnim.ft).lerp(camAnim.tt, k); cam.position.copy(camAnim.fp).lerp(camAnim.tp, k); if (camAnim.t >= 1) camAnim = null; }

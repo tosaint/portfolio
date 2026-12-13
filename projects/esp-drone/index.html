@@ -193,6 +193,10 @@ table.t td small { display: block; color: var(--ink-3); font-size: 12px; }
 pre.sk { margin: 14px 0 0; padding: 16px; border: 1px solid var(--rule); background: var(--mat); overflow-x: auto; font: 400 12.5px/1.65 var(--mono); }
 .sec h3.sub { margin: 28px 0 8px; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .steps li a { font-size: 12px; word-break: break-all; }
+.steps.code li b i { font: 400 11px var(--mono); font-style: normal; color: var(--ink-3); margin-left: 8px; letter-spacing: .04em; }
+.steps.code pre.sk { margin: 8px 0 6px; font-size: 12px; white-space: pre; }
+.steps.code .tscroll { display: block; margin: 8px 0 6px; }
+.t.mini { font-size: 13px; } .t.mini td, .t.mini th { padding: 5px 10px; }
 .note { margin: 14px 0 0; padding: 12px 14px; background: var(--warn-bg); font-size: 14px; line-height: 1.75; }
 .note small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 4px; }
 footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding-block: 40px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 44px; }
@@ -216,7 +220,8 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
   <li><a href="#pid"><b>06</b>PID 調校</a></li>
   <li><a href="#checks"><b>07</b>檢測與工具</a></li>
   <li><a href="#opensource"><b>08</b>開源專案對照</a></li>
-  <li><a href="#model"><b>09</b>模型的假設</a></li>
+  <li><a href="#code"><b>09</b>程式碼解說</a></li>
+  <li><a href="#model"><b>10</b>模型的假設</a></li>
 </ol></div></nav></header>
 
 <main class="wrap">
@@ -395,7 +400,7 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
         <tr><td>電子秤 Scale</td><td>整機和加裝零件的重量，算重心和推重比。<small>Weight of the drone and any add-on, for the balance and the thrust margin.</small></td><td>加裝鏡頭或擴充板前後。<small>Before and after fitting a camera or extension board.</small></td></tr>
       </tbody>
     </table></div>
-    <p class="note">電池電壓的門檻（3.7 V 以上可飛、3.5 V 以下要降落）是單顆鋰電池的一般經驗，不是 ESP-Drone 文件裡的數字；文件也沒寫紅燈在幾伏亮。感測器曲線是示意，不是實機錄下的資料。<small>The voltage thresholds (fly above 3.7 V, land below 3.5 V) are general single-cell LiPo practice, not figures from the ESP-Drone docs, which also do not say at what voltage the red light comes on. The sensor traces are illustrative, not recordings from a real drone.</small></p>
+    <p class="note">韌體原始碼設定低於 3.2 V 持續 5 秒亮紅燈（見 09）。3.7 V 以上可飛、3.5 V 以下降落是單顆鋰電池的一般經驗，比韌體早一步。感測器曲線是示意，不是實機錄下的資料。<small>The firmware lights the red after 5 s below 3.2 V (see 09). Fly above 3.7 V and land below 3.5 V is general single-cell practice, one step ahead of the firmware. The sensor traces are illustrative, not recordings from a real drone.</small></p>
   </section>
 
   <section class="sec" id="opensource">
@@ -411,24 +416,99 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
       <tbody>
         <tr><td>硬體 Hardware</td><td>ESP32-S2-Drone V1.2 主板的原理圖和 PCB（PDF）；另有定點（PMW3901＋VL53L1X）、氣壓定高（MS5611）、指南針（HMC5883）擴充板。<small>Schematic and PCB of the V1.2 board as PDFs, plus extension boards for position hold, altitude hold and a compass.</small></td><td><a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/hardware.html">硬體參考 Hardware reference</a></td></tr>
         <tr><td>韌體 Firmware</td><td>用 ESP-IDF 開發，飛控核心移植自 Bitcraze Crazyflie；<code>components/drivers</code> 放感測器和馬達驅動，<code>components/core/crazyflie</code> 放飛控模組。<small>Built on ESP-IDF, with the flight core ported from Bitcraze Crazyflie; drivers live in components/drivers, flight modules in components/core/crazyflie.</small></td><td><a href="https://github.com/espressif/esp-drone">github.com/espressif/esp-drone</a></td></tr>
-        <tr><td>通訊 Link</td><td>飛機當 Wi-Fi 熱點（SSID：ESP-DRONE_XXXX，密碼 12345678）。UDP 裡包 CRTP 封包：32 位元組（1 位元組標頭＋31 位元組資料），後面加 1 位元組總和校驗。飛機用 2390 埠，App 用 2399 埠。<small>The drone is a Wi-Fi access point. Each UDP packet carries a 32-byte CRTP packet (1-byte header, 31 bytes of data) plus a 1-byte checksum. Port 2390 on the drone, 2399 on the app.</small></td><td><a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/communication.html">通訊協定 Communication</a></td></tr>
+        <tr><td>通訊 Link</td><td>飛機當 Wi-Fi 熱點（名稱 ESP-DRONE_ 加 12 碼 MAC 位址，預設密碼 12345678）。UDP 裡包 CRTP 封包：32 位元組（1 位元組標頭＋31 位元組資料），後面加 1 位元組總和校驗。飛機用 2390 埠，App 用 2399 埠。<small>The drone is a Wi-Fi access point. Each UDP packet carries a 32-byte CRTP packet (1-byte header, 31 bytes of data) plus a 1-byte checksum. Port 2390 on the drone, 2399 on the app.</small></td><td><a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/communication.html">通訊協定 Communication</a></td></tr>
         <tr><td>軟體 Software</td><td>手機 ESP-Drone App（Android、iOS）飛行；電腦 cfclient 看飛行資料、即時圖表、在線改參數；Python 可用 cflib 寫程式控制。<small>The ESP-Drone app on Android or iOS to fly; cfclient on a computer for flight data, live plots and live parameters; cflib to script it in Python.</small></td><td><a href="https://docs.espressif.com/projects/espressif-esp-drone/zh_CN/latest/gettingstarted.html">快速入門 Getting started</a></td></tr>
       </tbody>
     </table></div>
     <h3 class="sub">一圈控制迴圈 One pass of the control loop</h3>
     <ol class="steps">
-      <li><div><b>感測器 Sensors</b>MPU6050 讀到新資料就發中斷，這是整個飛控的時間基準。SENSORS 任務讀出陀螺儀和加速度計。<small>The MPU6050 raises an interrupt when new data is ready; that is the flight controller’s clock. The SENSORS task reads the gyro and accelerometer.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/drivers/i2c_devices/mpu6050/mpu6050.c"><code>mpu6050.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c"><code>sensors_mpu6050_hm5883L_ms5611.c</code></a></div></li>
-      <li><div><b>姿態估算 Estimator</b>把感測器讀數融合成目前的角度和角速度。有互補濾波和 Kalman 兩種，文件說定點模式預設用 Kalman。<small>Fuses the readings into the current angles and rates. There is a complementary filter and a Kalman filter; the docs say position hold uses Kalman by default.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/estimator_complementary.c"><code>estimator_complementary.c</code></a></div></li>
-      <li><div><b>指令 Commander</b>手機或 cfclient 送來的搖桿指令，經 Wi-Fi、CRTP 解碼後變成目標姿態和油門。<small>Stick commands from the phone or cfclient arrive over Wi-Fi, are decoded from CRTP and become a target attitude and thrust.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/hal/src/wifilink.c"><code>wifilink.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/crtp_commander_rpyt.c"><code>crtp_commander_rpyt.c</code></a></div></li>
-      <li><div><b>控制器 Controller</b>串級 PID 比較目標和實際，算出要多少 roll、pitch、yaw 力矩。程式也有 Mellinger、INDI 兩種控制器可選。<small>The cascaded PID compares target and actual and works out the roll, pitch and yaw effort. Mellinger and INDI controllers are also in the code.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/controller_pid.c"><code>controller_pid.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/attitude_pid_controller.c"><code>attitude_pid_controller.c</code></a></div></li>
-      <li><div><b>分配到馬達 Motor mix</b>把油門和三個力矩分給 M1–M4，再由馬達驅動輸出 PWM。這兩步都在優先權最高的 STABILIZER 任務裡。<small>Splits thrust and the three efforts across M1–M4, and the motor driver outputs PWM. All of this runs in the STABILIZER task, the highest priority.</small><a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/power_distribution_stock.c"><code>power_distribution_stock.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/drivers/general/motors/motors.c"><code>motors.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/HEAD/components/core/crazyflie/modules/src/stabilizer.c"><code>stabilizer.c</code></a></div></li>
+      <li><div><b>感測器 Sensors</b>MPU6050 讀到新資料就發中斷，這是整個飛控的時間基準。SENSORS 任務讀出陀螺儀和加速度計。<small>The MPU6050 raises an interrupt when new data is ready; that is the flight controller’s clock. The SENSORS task reads the gyro and accelerometer.</small><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/drivers/i2c_devices/mpu6050/mpu6050.c"><code>mpu6050.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c"><code>sensors_mpu6050_hm5883L_ms5611.c</code></a></div></li>
+      <li><div><b>姿態估算 Estimator</b>把感測器讀數融合成目前的角度和角速度。有互補濾波和 Kalman 兩種，文件說定點模式預設用 Kalman。<small>Fuses the readings into the current angles and rates. There is a complementary filter and a Kalman filter; the docs say position hold uses Kalman by default.</small><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/src/estimator_complementary.c"><code>estimator_complementary.c</code></a></div></li>
+      <li><div><b>指令 Commander</b>手機或 cfclient 送來的搖桿指令，經 Wi-Fi、CRTP 解碼後變成目標姿態和油門。<small>Stick commands from the phone or cfclient arrive over Wi-Fi, are decoded from CRTP and become a target attitude and thrust.</small><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/src/wifilink.c"><code>wifilink.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/src/crtp_commander_rpyt.c"><code>crtp_commander_rpyt.c</code></a></div></li>
+      <li><div><b>控制器 Controller</b>串級 PID 比較目標和實際，算出要多少 roll、pitch、yaw 力矩。程式也有 Mellinger、INDI 兩種控制器可選。<small>The cascaded PID compares target and actual and works out the roll, pitch and yaw effort. Mellinger and INDI controllers are also in the code.</small><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/src/controller_pid.c"><code>controller_pid.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/src/attitude_pid_controller.c"><code>attitude_pid_controller.c</code></a></div></li>
+      <li><div><b>分配到馬達 Motor mix</b>把油門和三個力矩分給 M1–M4，再由馬達驅動輸出 PWM。這兩步都在優先權最高的 STABILIZER 任務裡。<small>Splits thrust and the three efforts across M1–M4, and the motor driver outputs PWM. All of this runs in the STABILIZER task, the highest priority.</small><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/src/power_distribution_stock.c"><code>power_distribution_stock.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/drivers/general/motors/motors.c"><code>motors.c</code></a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/src/stabilizer.c"><code>stabilizer.c</code></a></div></li>
     </ol>
-    <p class="note">檔名和路徑是用 GitHub 程式碼搜尋確認存在的，連結指向預設分支；我讀不到檔案內容，所以 PWM 頻率、迴圈頻率、各檔案的細節頁面上都沒寫。文件也沒寫電路裡穩壓、MOSFET、充電 IC 的型號。<small>File names and paths were confirmed to exist with GitHub code search, and the links point to the default branch. I could not read the files themselves, so PWM frequency, loop rates and file details are left out. The docs also do not give part numbers for the regulator, MOSFETs or charger IC.</small></p>
+    <p class="note">連結固定在 commit 9d5a4f8（2026-10-26），之後原始碼改了，行號也不會跑掉。每個檔案實際寫了什麼、電路用了哪些元件，見下一節「程式碼解說」。<small>Links are pinned to commit 9d5a4f8 (26 Oct 2026), so line numbers stay put if the source changes. What each file actually does, and which parts the circuit uses, is in the next section.</small></p>
+  </section>
+
+  <section class="sec" id="code">
+    <div class="sechead">
+      <h2><small>09 · Reading the source</small>程式碼解說</h2>
+      <div class="prose">
+        <p>這一節是實際讀過原始碼和硬體設計檔後整理的：韌體依 <a href="https://github.com/espressif/esp-drone/tree/9d5a4f85199ea056f40472b2248e10dcb6988b5c">esp-drone 的 commit 9d5a4f8</a>（2026-10-26），電路依同一份專案裡的 BOM（V0.2）和原理圖。每張卡片標出它對應組裝台的哪一步，程式片段後面的連結會跳到那幾行。片段摘自 GPL-3.0 的原始碼，著作權屬於 Espressif 和 Bitcraze。</p>
+        <p class="e">This section comes from reading the source and the hardware files: the firmware at commit 9d5a4f8 of esp-drone (26 Oct 2026), the circuit from the BOM (V0.2) and schematic in the same project. Each card names the bench step it belongs to, and the link after each excerpt jumps to those lines. Excerpts are from GPL-3.0 source, copyright Espressif and Bitcraze.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">硬體：板子上誰負責什麼 Hardware: who does what on the board</h3>
+    <div class="tscroll"><table class="t wide">
+      <thead><tr><th>功能 Job</th><th>元件 Parts（BOM）</th><th>怎麼運作 How it works</th><th>組裝台 Bench</th></tr></thead>
+      <tbody>
+        <tr><td>馬達驅動 Motor drive</td><td class="p">Q4–Q7 IRLML6344<br>D1, D2, D4, D5 1N4148WT</td><td>每顆馬達一顆 N 通道 MOSFET 接在馬達的負端（低邊開關），馬達正端直接接電池 VBAT。GPIO 送 PWM 到 MOSFET 的閘極，開得越久馬達越快。二極體並在馬達兩端，吸收馬達關掉瞬間反衝的電壓。<small>One N-channel MOSFET per motor switches the motor’s negative side (a low-side switch); the positive side goes straight to VBAT. The GPIO’s PWM drives the gate, and the longer it is on, the faster the motor. A diode across each motor soaks up the voltage spike when it switches off.</small></td><td>04 馬達</td></tr>
+        <tr><td>電源切換 Power path</td><td class="p">Q3 AO3401<br>D3 BAT60B</td><td>只接電池時，P 通道 MOSFET 導通，電池供電給 VSYS。插上 USB 時，USB 的 5 V 把它關掉，改由 USB 經蕭特基二極體供電。所以插 USB 時是 USB 在供電，<b>不會幫電池充電</b>，充電要用套件附的充電板。<small>On battery alone, the P-channel MOSFET conducts and the cell feeds VSYS. With USB plugged in, its 5 V turns that MOSFET off and USB feeds VSYS through the Schottky diode. So USB powers the board but does not charge the cell; the kit’s charger does that.</small></td><td>06 電池</td></tr>
+        <tr><td>穩壓 Regulators</td><td class="p">U5 SGM2205-ADJ<br>U2 ME6211 2.8 V<br>U4 ME6211 1.5 V</td><td>U5 把 VSYS 穩成 3.3 V 給 ESP32-S2 和感測器（原理圖寫最大 500 mA）。2.8 V 和 1.5 V 兩路是給前方 24 Pin 鏡頭排線座用的。<small>U5 regulates VSYS to 3.3 V for the ESP32-S2 and sensors (500 mA max on the schematic). The 2.8 V and 1.5 V rails serve the 24-pin camera connector at the front.</small></td><td>01 零件</td></tr>
+        <tr><td>USB 燒錄 Flashing</td><td class="p">U3 CP2102N<br>U8 BC847BDW1T1G<br>U1 USBLC6-2SC6</td><td>CP2102N 把 USB 轉成序列埠。兩顆電晶體用序列埠的 DTR、RTS 自動控制 EN 和 IO0，所以 <code>idf.py flash</code> 會自己讓晶片進燒錄模式，不用按按鈕。USBLC6 擋靜電。<small>The CP2102N turns USB into a serial port. Two transistors use its DTR and RTS lines to drive EN and IO0, so idf.py flash puts the chip into download mode by itself, no buttons needed. The USBLC6 guards against static.</small></td><td>07 開機</td></tr>
+        <tr><td>電池電壓 Battery sense</td><td class="p">R17, R19 82 kΩ</td><td>兩顆一樣的電阻把電池電壓分成一半，接到 GPIO2 的 ADC。<small>Two equal resistors halve the battery voltage into the ADC on GPIO2.</small></td><td>11 檢測</td></tr>
+        <tr><td>感測器 IMU</td><td class="p">U7 MPU-6050</td><td>I2C 位址 0x68，接 I2C0；資料準備好時用 GPIO12 發中斷。<small>I2C address 0x68 on I2C0; it signals new data on GPIO12.</small></td><td>01 零件</td></tr>
+        <tr><td>燈 LEDs</td><td class="p">D6 白 · D7 藍 · D8 紅 · D9 綠</td><td>板上有四顆 LED。紅、綠、藍由韌體控制（GPIO8、9、7）；白色那顆不在韌體的腳位設定裡。<small>Four LEDs on the board. Red, green and blue are driven by the firmware (GPIO8, 9, 7); the white one is not among the firmware’s pins.</small></td><td>07 開機</td></tr>
+        <tr><td>擴充與接頭 Connectors</td><td class="p">J3, J4, J10, J11<br>J7 · J2</td><td>四個 8 Pin、間距 2.0 mm 的排母是擴充接頭；J7 是電池插座（PH 2.0）；J2 是 24 Pin 鏡頭排線座。<small>Four 8-pin, 2.0 mm-pitch sockets form the extension connector; J7 is the battery socket (PH 2.0); J2 is the 24-pin camera connector.</small></td><td>06 電池</td></tr>
+        <tr><td>板外零件 Off-board</td><td colspan="2">BOM 寫的規格：716 空心杯馬達 3.7 V、50000 轉；46 mm 螺旋槳，軸孔 0.75 mm；300 mAh 動力型電池，PH 2.0 插頭；7 mm 孔徑的馬達橡膠圈。<small>From the BOM: 716 coreless motors, 3.7 V, 50,000 rpm; 46 mm props with a 0.75 mm bore; a 300 mAh high-rate cell with a PH 2.0 plug; 7 mm rubber rings.</small></td><td>01 零件</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub">韌體：一次開機、一圈控制 Firmware: one boot, one control loop</h3>
+    <ol class="steps code">
+      <li><div><b>開機 Boot<i>07 開機</i></b>ESP-IDF 呼叫 <code>app_main()</code>：先初始化存 Wi-Fi 設定的 NVS，再檢查韌體是不是燒在對的硬體上，對了才啟動 SYSTEM 任務。SYSTEM 跑完所有模組的自檢，全部通過才讓飛控開始運作，並點亮自檢通過的燈號。<small>ESP-IDF calls app_main(): it sets up NVS for the Wi-Fi settings, checks the firmware is on the right hardware, then launches the SYSTEM task. SYSTEM runs every module’s self-test and only starts flight control, with the passed light sequence, if all pass.</small>
+<pre class="sk">if (platformInit() == false) {
+    while (1);//if  firmware is running on the wrong hardware, Halt
+}
+systemLaunch();</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/main/main.c#L54-L59"><code>main/main.c</code> L54–59</a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/src/system.c#L256-L264"><code>system.c</code> L256–264</a></div></li>
+      <li><div><b>感測器設定 Sensor set-up<i>03 腳架 · 04 馬達</i></b>陀螺儀量程 ±2000°/s、加速度計 ±16 g，每秒輸出 1000 筆。程式註解直接寫「V1.2 這塊板子振動比較大」，所以把晶片內的低通濾波調低到 42 Hz，軟體再各加一道二階低通（陀螺儀 80 Hz、加速度 30 Hz）。這就是橡膠圈要壓到底、槳要完好的原因：振動越大，濾波要犧牲越多反應速度。<small>Gyro range ±2000°/s, accelerometer ±16 g, 1,000 readings a second. A comment in the code says outright that the V1.2 board vibrates more, so the chip’s low-pass is set down to 42 Hz, and software adds a second-order low-pass on each (gyro 80 Hz, accel 30 Hz). That is why the rubber rings must be seated and the props undamaged: the more it shakes, the more response the filters must give up.</small>
+<pre class="sk">// board ESP32_S2_DRONE_V1_2 has more vibrations, bandwidth should be lower
+mpu6050SetRate(0);
+mpu6050SetDLPFMode(MPU6050_DLPF_BW_42);</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c#L88-L92">量程 L88–92</a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c#L445-L463">濾波 L445–463</a></div></li>
+      <li><div><b>找陀螺儀零點 Gyro zero<i>03 腳架 · 07 開機</i></b>陀螺儀靜止時讀數也不是 0。韌體拿最近 1024 筆讀數算平均和變異量，變異量夠小（機身真的沒動）才把平均當成零點，藍燈這時從每 2 秒閃一下變成每 0.5 秒閃一下。開機時一直動它，就一直校不好。<small>A gyro at rest does not read zero. The firmware takes the latest 1,024 readings, and only when their variance is small enough (the drone truly still) does it take the average as the zero; the blue light then goes from a flash every 2 s to a flash every 0.5 s. Keep moving it at power-up and it never settles.</small>
+<pre class="sk">if (gyroBiasRunning.isBiasValueFound) {
+    soundSetEffect(SND_CALIB);
+    ledseqRun(&amp;seq_calibrated);</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c#L110-L117">1024 筆、變異門檻 L110–117</a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/src/sensors_mpu6050_hm5883L_ms5611.c#L810-L820">校正完成 L810–820</a></div></li>
+      <li><div><b>控制的節奏 Loop timing<i>10 PID</i></b>主迴圈每秒 1000 次（跟著 MPU6050 的中斷），姿態 PID 每兩圈算一次（500 Hz），位置控制 100 Hz。FreeRTOS 裡 STABILIZER 任務優先權最高（7），SENSORS 次之（6），Wi-Fi、LOG、PARAM 都是 2：通訊慢一點沒關係，平衡不能等。<small>The main loop runs 1,000 times a second (paced by the MPU6050 interrupt), the attitude PID every second pass (500 Hz), position control at 100 Hz. In FreeRTOS the STABILIZER task has the top priority (7), SENSORS next (6), and Wi-Fi, LOG and PARAM sit at 2: the link can wait, the balance cannot.</small>
+<pre class="sk">#define RATE_MAIN_LOOP RATE_1000_HZ
+#define ATTITUDE_RATE RATE_500_HZ
+#define POSITION_RATE RATE_100_HZ</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/interface/stabilizer_types.h#L270-L272"><code>stabilizer_types.h</code> L270–272</a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/config/include/config.h#L84-L110">優先權 <code>config.h</code> L84–110</a></div></li>
+      <li><div><b>出廠 PID 值 Default PID<i>10 PID</i></b>V1.2 有自己的一組參數，比其他板子的預設低一點。注意內圈 Rate 的 KD 預設是 2.6，不是 0；官方調參教學把 KD 歸零，是為了一次只看一個參數。<small>The V1.2 has its own set, a little lower than the other boards’ defaults. Note the inner Rate loop’s KD defaults to 2.6, not 0; the official tuning guide zeroes KD only to look at one term at a time.</small>
+<span class="tscroll"><table class="t mini"><thead><tr><th></th><th>KP</th><th>KI</th><th>KD</th></tr></thead><tbody>
+<tr><td>Roll／Pitch Rate</td><td class="p">190</td><td class="p">440</td><td class="p">2.6</td></tr>
+<tr><td>Yaw Rate</td><td class="p">120</td><td class="p">16.7</td><td class="p">0</td></tr>
+<tr><td>Roll／Pitch Attitude</td><td class="p">5.3</td><td class="p">2.5</td><td class="p">0</td></tr>
+<tr><td>Yaw Attitude</td><td class="p">6</td><td class="p">1</td><td class="p">0.35</td></tr></tbody></table></span><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/interface/pid.h#L33-L66"><code>pid.h</code> L33–66</a></div></li>
+      <li><div><b>分給四顆馬達 Motor mix<i>05 槳</i></b>這四行就是 A、B 槳那一課的答案。偏航 yaw 在 M1、M3 是加、在 M2、M4 是減：要轉向時，讓逆時針那一對（M1、M3）和順時針那一對（M2、M4）一快一慢，靠反扭矩轉身。roll 的 −r 都在右邊的 M1、M2，pitch 的 +p 都在前面的 M1、M4。槳裝反，這張表算出來的「加速」就會變成往下壓。<small>These four lines are the answer to the A/B prop lesson. Yaw is added on M1 and M3 and subtracted on M2 and M4: to turn, the counter-clockwise pair (M1, M3) and the clockwise pair (M2, M4) run faster and slower, and reaction torque does the rest. The −r for roll sits on the right-hand M1 and M2, the +p for pitch on the front M1 and M4. With a prop reversed, the “more” this table asks for turns into a push down.</small>
+<pre class="sk">int16_t r = control->roll / 2.0f;
+int16_t p = control->pitch / 2.0f;
+motorPower.m1 = limitThrust(control->thrust - r + p + control->yaw);
+motorPower.m2 = limitThrust(control->thrust - r - p - control->yaw);
+motorPower.m3 =  limitThrust(control->thrust + r - p + control->yaw);
+motorPower.m4 =  limitThrust(control->thrust + r + p - control->yaw);</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/modules/src/power_distribution_stock.c#L89-L95"><code>power_distribution_stock.c</code> L89–95</a></div></li>
+      <li><div><b>PWM 輸出 PWM out<i>04 馬達</i></b>用 ESP32 的 LEDC 周邊產生 15 kHz、8 位元（256 階）的 PWM 到 MOSFET。程式裡出力用 16 位元表示，註解寫 65536 約等於 60 g 推力。依電池電壓補償出力的功能（<code>ENABLE_THRUST_BAT_COMPENSATED</code>）目前是註解掉的，所以電池越沒電，同樣的 PWM 推力越小，飛機會越飛越「沉」。<small>The ESP32’s LEDC peripheral makes a 15 kHz, 8-bit (256-step) PWM for the MOSFETs. Thrust is carried as 16 bits, and a comment maps 65,536 to about 60 g. Battery-voltage compensation (ENABLE_THRUST_BAT_COMPENSATED) is commented out, so as the cell drains the same PWM gives less thrust and the drone feels heavier.</small>
+<pre class="sk">.duty_resolution = MOTORS_PWM_BITS, // resolution of PWM duty
+.freq_hz = 15000,					// frequency of PWM signal</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/drivers/general/motors/motors.c#L112-L117"><code>motors.c</code> L112–117</a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/drivers/general/motors/include/motors.h#L39-L46"><code>motors.h</code> L39–46</a></div></li>
+      <li><div><b>電池監測 Battery watch<i>06 電池 · 11 檢測</i></b>PWRMGNT 任務每 100 ms 讀一次 GPIO2，乘 2 還原成電池電壓。低於 3.2 V 超過 5 秒，進入低電量狀態：紅燈恆亮、發出提示音，但仍然允許飛；3.0 V 是極低電壓。<small>The PWRMGNT task reads GPIO2 every 100 ms and doubles it back to the battery voltage. Below 3.2 V for more than 5 s it enters low power: steady red, a warning sound, but flight is still allowed; 3.0 V counts as critically low.</small>
+<pre class="sk">#define PM_BAT_CRITICAL_LOW_VOLTAGE   3.0f
+#define PM_BAT_LOW_VOLTAGE   3.2f</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/interface/pm_esplane.h#L34-L53"><code>pm_esplane.h</code> L34–53</a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/src/pm_esplane.c#L330-L376"><code>pm_esplane.c</code> L330–376</a></div></li>
+      <li><div><b>燈號 Lights<i>07 開機 · 08 試飛</i></b>韌體用用途命名燈：連線燈是綠、充電和低電量燈是紅、系統燈是藍。自檢通過綠燈快閃 7 下；之後藍燈每 2 秒閃一下（活著），找到陀螺儀零點後改成每 0.5 秒閃一下；每收到一個封包綠燈閃一下，所以連線時綠燈一直在跳。<small>The firmware names LEDs by job: link is green, charge and low battery are red, system is blue. A passed self-test flashes green 7 times; then blue flashes every 2 s (alive), every 0.5 s once the gyro zero is found; green blinks for every packet received, so it flickers while connected.</small>
+<pre class="sk">#define LINK_LED         LED_GREEN
+#define CHG_LED          LED_RED
+#define LOWBAT_LED       LED_RED
+#define SYS_LED          LED_BLUE</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/drivers/general/led/include/led.h#L38-L43"><code>led.h</code> L38–43</a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/core/crazyflie/hal/src/ledseq.c#L53-L171">燈號序列 <code>ledseq.c</code></a></div></li>
+      <li><div><b>Wi-Fi 熱點 Hotspot<i>08 試飛</i></b>飛機自己當熱點：名稱是 ESP-DRONE_ 加上 12 碼 MAC 位址，預設密碼 12345678、頻道 6、最多 3 台裝置連線，飛機在 UDP 2390 埠收指令。這些都能在 <code>idf.py menuconfig</code> 改。整班一起飛時，所有飛機預設都在頻道 6 會互相搶頻寬，建議分散到 1、6、11 頻道。<small>The drone is its own hotspot: ESP-DRONE_ plus its 12-digit MAC, default password 12345678, channel 6, up to 3 devices, commands on UDP port 2390. All of these change in idf.py menuconfig. With a whole class flying, every drone defaults to channel 6 and they share the airtime, so spread them over channels 1, 6 and 11.</small>
+<pre class="sk">int ssid_len = snprintf(WIFI_SSID, sizeof(WIFI_SSID), "%s_%02X%02X%02X%02X%02X%02X",
+                        CONFIG_WIFI_BASE_SSID, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);</pre><a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/components/drivers/general/wifi/wifi_esp32.c#L326-L337"><code>wifi_esp32.c</code> L326–337</a> · <a href="https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/main/Kconfig.projbuild#L98-L117">預設值 <code>Kconfig.projbuild</code> L98–117</a></div></li>
+    </ol>
+    <p class="note">分頻道的建議是 Wi-Fi 的一般做法，不是 ESP-Drone 文件寫的。電路說明依 BOM 和原理圖；白色 LED 接在哪裡，原理圖這次沒有讀清楚，所以只寫它不在韌體腳位裡。<small>The channel advice is general Wi-Fi practice, not from the ESP-Drone docs. The circuit notes follow the BOM and schematic; I did not trace where the white LED connects, so the page only says it is not among the firmware’s pins.</small></p>
   </section>
 
   <section class="sec" id="model">
     <div class="sechead">
-      <h2><small>09 · What is assumed</small>模型的假設</h2>
+      <h2><small>10 · What is assumed</small>模型的假設</h2>
       <div class="prose">
         <p>3D 模型是依官方照片重建的教學模型，不是 CAD 原檔。下面是目前的估計和簡化，有實機量到的數字後再修正。</p>
         <p class="e">The 3D model is a teaching model rebuilt from the official photographs, not the CAD files. Below are the current estimates and simplifications, to be corrected against a real drone.</p>
@@ -437,14 +517,14 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
     <div class="tscroll"><table class="t">
       <thead><tr><th>項目 Item</th><th>這裡怎麼做 In the model</th></tr></thead>
       <tbody>
-        <tr><td>尺寸 Dimensions</td><td>以官方照片中 46 mm 槳長當比例尺：主板約 37 × 36 mm，前後左右馬達間距約 70 × 68 mm。<small>Scaled from the 46 mm props in the official photograph: main board about 37 × 36 mm, motors about 70 × 68 mm apart.</small></td></tr>
-        <tr><td>腳架與馬達夾 Legs and clips</td><td>依官方流程圖簡化成「直立的環形腳架＋水平的 C 形馬達夾」，實際卡榫形狀請看實物。<small>Simplified from the official flow chart into an upright loop leg and a flat C-shaped motor clip; check the real tabs on the kit.</small></td></tr>
-        <tr><td>電池框 Battery frame</td><td>依照片推定電池框套在兩排排針上壓住電池。<small>Inferred from the photographs: the frame sits on the two header rows and holds the battery down.</small></td></tr>
-        <tr><td>LED 位置 LED positions</td><td>文件只說紅燈在機頭、綠燈在機尾，確切位置是推定的。<small>The documents only place the red at the nose and the green at the tail; exact spots are inferred.</small></td></tr>
-        <tr><td>主板細節 Board details</td><td>板上的小零件、絲印、馬達驅動 MOSFET 和穩壓 IC 的位置是依照片推定的，數量和位置不一定和實物相同；ESP32-S2-WROVER 的天線和邊緣焊點依模組常見外觀畫。<small>The small parts, silkscreen, motor-driver MOSFETs and regulator are placed from the photographs and may not match the real board in number or position; the module’s antenna and edge pads follow its usual look.</small></td></tr>
+        <tr><td>尺寸 Dimensions</td><td>依官方 PCB 圖：整片板 100 × 100 mm、主板 45 mm 寬；馬達間距約 84 × 83 mm、零件位置量自官方組裝圖（Assemble_ESP32-S2-Drone_V1.2）。高度方向（腳架、排針、電池框）沒有圖，是估計。<small>From the official PCB drawing: a 100 × 100 mm panel and a 45 mm board; motors about 84 × 83 mm apart, part positions measured off the official assembly drawing. Heights (legs, headers, battery frame) have no drawing and are estimated.</small></td></tr>
+        <tr><td>腳架與馬達夾 Legs and clips</td><td>C 形馬達夾畫成機臂的一部分（PCB 圖上就連在機臂末端）；腳架是從主板兩側折下的四片，簡化成直立的環形，實際卡榫形狀請看實物。<small>The C-shaped clips are part of the arms, as on the PCB drawing; the legs are the four pieces from the sides of the panel, simplified into upright loops. Check the real tabs on the kit.</small></td></tr>
+        <tr><td>電池框 Battery frame</td><td>依組裝圖，電池框是天線後方那片，上面有排母 J10、J11，和主板上的 J3、J4 對齊；翻面插到排針上壓住電池是依官方照片推定的。前方那片依形狀推定是鏡頭座。<small>From the assembly drawing, the frame is the piece behind the antenna, with sockets J10 and J11 lined up with J3 and J4 on the board; turning it over onto the header pins to clamp the battery is inferred from the official photographs. The front piece is taken to be a camera mount from its shape.</small></td></tr>
+        <tr><td>LED 位置 LED positions</td><td>依組裝圖：紅 D8 右前、綠 D9 右後、藍 D7 左後、白 D6 左前。<small>From the assembly drawing: red D8 front right, green D9 rear right, blue D7 rear left, white D6 front left.</small></td></tr>
+        <tr><td>主板細節 Board details</td><td>主要零件（插座、USB、按鍵、MPU6050、ESP32 模組、穩壓 IC、馬達 MOSFET）照組裝圖的位置；小電阻電容只畫了一部分，數量不對。所有零件都在正面，ESP32 模組在後半部、電池壓在它上面。<small>Main parts (sockets, USB, buttons, MPU6050, ESP32 module, regulators, motor MOSFETs) sit where the assembly drawing puts them; only some of the small resistors and capacitors are drawn. All parts are on top, with the ESP32 module over the rear half and the battery resting on it.</small></td></tr>
         <tr><td>重量 Weights</td><td>電池約 8.5 g、其餘約 25 g、黏土 3 g，都是估計；馬達出力用「力矩平衡」算，不考慮馬達差異。<small>Battery about 8.5 g, the rest about 25 g, clay 3 g, all estimated; the motor shares come from a moment balance and ignore differences between motors.</small></td></tr>
         <tr><td>PID 模型 PID model</td><td>單軸、單級 PID 控制俯仰角，加上馬達延遲和一股固定的下壓力；不是 ESP-Drone 的串級控制器。<small>One axis, a single-loop PID on the pitch angle with motor lag and a constant downward push; not ESP-Drone’s cascaded controller.</small></td></tr>
-        <tr><td>檢測 Checks</td><td>電壓門檻用單顆鋰電池的一般經驗；陀螺儀曲線是依情境產生的示意雜訊，不是實機資料。<small>The voltage thresholds follow general single-cell LiPo practice; the gyro traces are generated noise for each situation, not data from a real drone.</small></td></tr>
+        <tr><td>檢測 Checks</td><td>紅燈 3.2 V 依韌體，3.7 V／3.5 V 的建議依單顆鋰電池的一般經驗；陀螺儀曲線是依情境產生的示意雜訊，不是實機資料。<small>The 3.2 V red light follows the firmware and the 3.7 V / 3.5 V advice general single-cell practice; the gyro traces are generated noise for each situation, not data from a real drone.</small></td></tr>
         <tr><td>試飛 Test hover</td><td>只是示意：每顆馬達的推力相同，裝錯的槳推力反向，看飛機往哪邊倒。不是飛控模擬。<small>Illustrative only: equal thrust from each motor, reversed where the prop is wrong, to show which way the drone tips. It is not a flight-controller simulation.</small></td></tr>
       </tbody>
     </table></div>
@@ -466,6 +546,6 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="js/app.js?v=20261212e"></script>
+<script src="js/app.js?v=20261213b"></script>
 </body>
 </html>
