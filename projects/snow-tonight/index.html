@@ -19,7 +19,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 html{background:#4a4c55}
 body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#4a4c55;color:var(--ink);font:400 13px/1.6 var(--sans);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0}   /* 畫到螢幕最下緣，Safari 工具列底下也有街景 */
 .pen{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:3;display:none;pointer-events:auto;background:rgba(241,233,214,.88);border:1px solid var(--rule)}
 body[data-mode="write"] .pen{display:flex}
 .pen button{background:none;border:0;cursor:pointer;padding:5px 14px;font:400 13px var(--serif);letter-spacing:.24em;color:var(--ink-3)}
@@ -160,6 +160,8 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--ink);outline-offset
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+function viewH(){const c=document.getElementById('c');return Math.max(innerHeight,(c&&c.getBoundingClientRect().height)||0);}
+
 (function(){
 "use strict";
 var $ = function(s){ return document.querySelector(s); };
@@ -1291,7 +1293,7 @@ function build(){
   /* ---------- this page drives the clock and the camera ---------- */
   var W = 1, H = 1, t = 0;
   var api = {scene:scene, camera:camera, renderer:renderer, fpx:1, nightK:function(){ return nightK; }, nightTint:nightTint};
-  api.resize = function(pr){ W = window.innerWidth; H = window.innerHeight; renderer.setPixelRatio(pr || 1); renderer.setSize(W,H,false);
+  api.resize = function(pr){ W = window.innerWidth; H = viewH(); renderer.setPixelRatio(pr || 1); renderer.setSize(W,H,false);
     var hf = 1920/2796, fpx = W < H ? H * 2005/2796 : Math.min(H * 1.05, W * 0.62), fullH = 2 * hf * H;
     camera.fov = 2 * Math.atan(hf * H / fpx) * 180/Math.PI; camera.aspect = W / fullH;
     camera.setViewOffset(W, fullH, 0, 0, W, H); camera.updateProjectionMatrix(); api.fpx = fpx; };
@@ -1344,7 +1346,7 @@ const INKC=0x2b2520;
 // 這一頁的東西用公釐級的單位做，放進一個縮小的群組，跟無盡巷的公尺世界對齊
 const U=new THREE.Group();U.scale.setScalar(1/MU);scene.add(U);
 const cam={p:new THREE.Vector3(),t:new THREE.Vector3()};
-let VW=innerWidth,VH=innerHeight;
+let VW=innerWidth,VH=viewH();
 const NIGHT={value:0},TINTU={value:new THREE.Color(1,1,1)},TINT=TINTU.value,TL=new THREE.Color(1,1,1);
 const shaded=[],nightFns=[];
 function shade(m,hex){m.userData.base=linc(hex);m.color.copy(m.userData.base).multiply(TL);shaded.push(m);return m;}
@@ -2754,7 +2756,7 @@ function frame(now){
 }
 let PR=1;
 function sharp(on){const pr=on?Math.min(devicePixelRatio||1,2):1;if(pr!==PR){PR=pr;three.resize(PR);}}
-function resize(){VW=innerWidth;VH=innerHeight;three.resize(PR);
+function resize(){VW=innerWidth;VH=viewH();three.resize(PR);
   if(state==='write'&&P){Object.assign(cam,sceneCam());placeWriting();}else if(state==='scene'||state==='end'||state==='pick')Object.assign(cam,sceneCam());}
 addEventListener('resize',resize);
 resize();applyNight(NIGHT_MAX);countLabel();Object.assign(cam,sceneCam());SNOW.build();showTree(false);state='scene';setMode('scene');say('');
