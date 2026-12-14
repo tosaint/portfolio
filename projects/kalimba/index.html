@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>壢壢拇指琴 · Tin-Can Kalimba</title>
+<meta name="claude:search" content="tosaint portfolio Work 036. 壢壢拇指琴教學頁：一把用罐頭、抽屜板和髮夾做成的八鍵拇指琴 3D 模型，版面照 tosaint 作品集的紙色、細線與襯線標題。可點琴鍵彈奏、拖曳旋轉；開始練習時樂譜像譜架一樣出現在琴的上方，可切換簡譜、五線譜或兩者對照。有示範、跟彈（亮起下一個琴鍵）、挑戰（跟著節拍彈並計分）三種練習，加上視譜小測、調音長度表與教學指引。又稱卡林巴、kalimba、thumb piano、罐頭拇指琴。">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* 版面：和 tosaint 作品頁同一張紙、同一種墨色與細線。3D 琴放在深色展示櫃裡，兩種主題都一樣；
+   開始彈奏時，樂譜像譜架一樣出現在展示櫃上方，控制項放在下面的紙上。 */
+:root{
+  --paper:#f3f1ec;--ink:#2b2a27;--ink-2:#5f5b54;--ink-3:#8b877e;--rule:#d9d5cc;--mat:#faf9f5;--brass:#a5802e;--ok:#3f7a43;--bad:#a2513f;
+  --serif:"Noto Serif TC","Songti TC",Georgia,serif;
+  --sans:"Noto Sans TC","PingFang TC",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#141412;--ink:#e8e5de;--ink-2:#b3aea4;--ink-3:#8e8a82;--rule:#2c2b28;--mat:#1a1a17;--brass:#d4ad55;--ok:#8fcf8a;--bad:#e08a72;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#141412;--ink:#e8e5de;--ink-2:#b3aea4;--ink-3:#8e8a82;--rule:#2c2b28;--mat:#1a1a17;--brass:#d4ad55;--ok:#8fcf8a;--bad:#e08a72;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:60px}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.85 var(--sans);overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:1px solid var(--ink-2);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--paper);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-block:14px}
+.top a,.top span{font:400 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--ink-2)}
+.top nav{display:flex;gap:16px;flex-wrap:wrap}
+.top nav a:hover{color:var(--ink)}
+.eyebrow{margin:0 0 8px;font:400 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,5vw,64px);align-items:end;padding-block:clamp(22px,3.4vw,40px) clamp(16px,2.4vw,24px)}
+h1{margin:0;font:300 clamp(30px,3.8vw,44px)/1.25 var(--serif);letter-spacing:.12em;text-wrap:balance}
+.en{margin:4px 0 0;font:300 clamp(16px,1.7vw,20px)/1.3 var(--serif);color:var(--ink-2)}
+.lede{margin:0;font-size:15px;color:var(--ink-2);line-height:1.85}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--mat);cursor:pointer;font-size:14px;letter-spacing:.04em;border-radius:0}
+.btn:hover{border-color:var(--ink-2)}
+.btn[aria-pressed="true"],.btn.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.sec{border-top:1px solid var(--rule);margin-top:36px;padding-top:28px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:12px}
+.sec-h h2{margin:0;font:500 19px/1.4 var(--serif);letter-spacing:.04em}
+.sec-h span{font:400 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.sec p{margin:0 0 12px}
+.txt{font-size:15px;color:var(--ink-2);max-width:68ch}
+.small{font-size:13px;color:var(--ink-3);line-height:1.8}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.row label,.lab{display:flex;align-items:center;gap:8px;color:var(--ink-2);min-height:44px;font-size:14px}
+label.sl{flex:1 1 220px}
+input[type=range]{flex:1 1 160px;accent-color:var(--ink);height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.k{font:400 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);min-width:4.2em}
+.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px;color:var(--ink-2)}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.shake{animation:sh .28s}
+.src{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:48px;border-top:1px solid var(--rule);padding-block:40px 30px}
+.src h2{margin:0 0 8px;font:400 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.src p{margin:0 0 10px;font-size:13px;color:var(--ink-2);line-height:1.75}
+@media (max-width:760px){.src{grid-template-columns:1fr;gap:16px}}
+@media (max-width:760px){.head{grid-template-columns:1fr;gap:10px;padding-block:18px 12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 譜架與樂譜 */
+#stand{scroll-margin-top:60px;background:var(--mat);border:1px solid var(--rule);border-bottom:0;padding:10px 14px 6px;max-height:46vh;overflow:auto}
+.standHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.standHead b{font:500 16px var(--serif);letter-spacing:.06em}
+#score{min-height:3em;padding:4px 0;font-variant-numeric:tabular-nums}
+.jp{display:flex;flex-wrap:wrap;row-gap:12px}
+.jp .bar{display:inline-flex;align-items:flex-end;gap:2px;padding:0 8px;border-right:1px solid var(--ink);line-height:1.4}
+.jp .bar:last-child{border-right-width:3px;border-right-style:double}
+.jn{position:relative;display:inline-block;font:400 1.3rem var(--mono);padding:2px 4px 3px;white-space:nowrap}
+.jn.q8::after{content:"";position:absolute;left:4px;right:4px;bottom:1px;border-bottom:1.5px solid currentColor}
+.jn .hi{position:relative;font-style:normal}
+.jn .hi::before{content:"";position:absolute;left:50%;top:-1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.jn i{font-style:normal}
+.jn .ds{color:var(--ink-3)}
+.jn.now{background:var(--ink);color:var(--paper)}
+.jn.now .ds{color:var(--paper)}
+.jn.ok{color:var(--ok)}
+.jn.bad{color:var(--bad)}
+.jn.next{box-shadow:inset 0 0 0 1px var(--brass)}
+#score svg{display:block;max-width:100%;margin-bottom:4px;overflow:visible}
+.sl line{stroke:var(--ink-3);stroke-width:.9}
+.bl{stroke:var(--ink);stroke-width:1.1}
+.bl.end{stroke-width:3.5}
+.clef path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.clef circle{fill:var(--ink)}
+.nt{color:var(--ink)}
+.nt .hl{fill:transparent}
+.nt.now .hl{fill:var(--ink)}
+.nt.now{color:var(--paper)}
+.nt.ok{color:var(--ok)}
+.nt.bad{color:var(--bad)}
+.nt.next .hl{fill:none;stroke:var(--brass);stroke-width:1.2;stroke-dasharray:4 3}
+.nn{font:400 14px var(--mono);fill:currentColor}
+#status{min-height:1.8em;margin:4px 0 0;font-size:14px;color:var(--ink-2)}
+#status.win{color:var(--ok)}
+
+/* 展示櫃 */
+#stageWrap{background:#141412;position:relative;border:1px solid #2c2b28}
+#stage{display:block;width:100%;touch-action:none;cursor:grab}
+#hint{position:absolute;left:14px;bottom:10px;margin:0;font:400 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8e8a82;pointer-events:none}
+#view{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+#view button{min-height:36px;min-width:36px;padding:0 10px;background:rgba(20,20,18,.78);color:#e8e5de;border:1px solid #3a3833;border-radius:0;font:400 12px var(--sans);letter-spacing:.04em;cursor:pointer}
+#view button[aria-pressed="true"]{background:#e8e5de;color:#141412;border-color:#e8e5de}
+#view #zIn,#view #zOut{font:400 16px var(--mono);padding:0}
+#keys{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px}
+#keys button{background:var(--mat);border:1px solid var(--rule);border-radius:0;padding:8px 0 6px;font:400 1.15rem/1.1 var(--mono);cursor:pointer;min-height:56px}
+#keys button small{display:block;font:400 .62rem var(--sans);color:var(--ink-3);margin-top:3px}
+#keys button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#keys button.on small{color:var(--paper)}
+#keys button.sel{border-color:var(--ink-2)}
+#keys button.hint{border-color:var(--brass);box-shadow:inset 0 0 0 2px var(--brass)}
+body.nolab #keys .lb{visibility:hidden}
+
+/* 練習控制 */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+#modeTip{margin:2px 0 0}
+details.mine{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
+details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
+#custom{width:100%;margin-top:8px;background:var(--mat);border:1px solid var(--rule);border-radius:0;padding:10px 12px;font:400 1.05rem/1.6 var(--mono)}
+
+/* 視譜小測 */
+#quiz{background:var(--mat);border:1px solid var(--rule);padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#qNote{min-height:110px;display:flex;align-items:center;justify-content:center}
+#qNote .big{font:300 4.2rem/1 var(--serif)}
+#qNote .big .hi{position:relative}
+#qNote .big .hi::before{content:"";position:absolute;left:50%;top:-2px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:currentColor}
+#qNote svg{overflow:visible}
+#qInfo{font:400 13px var(--mono);letter-spacing:.06em;color:var(--ink-2)}
+
+/* 調音 */
+#tune{border-top:1px solid var(--ink);padding-top:12px}
+#tuneHead{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-variant-numeric:tabular-nums}
+#tuneHead b{font:300 clamp(40px,6vw,56px)/1 var(--serif);min-width:2.2ch}
+#tuneHead span{font-size:14px;color:var(--ink-2)}
+#cents{font:400 15px var(--serif);padding:2px 12px;border:1px solid var(--rule)}
+#cents.off{border-color:var(--bad);color:var(--bad)}
+#ttab{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
+#ttab th,#ttab td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--rule)}
+#ttab th:first-child,#ttab td:first-child{text-align:left}
+#ttab th{font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+#ttab td{font-family:var(--mono);font-size:13px}
+#ttab tr{cursor:pointer}
+#ttab tbody tr.sel td{background:var(--mat);color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+
+/* 構件、製作、指引 */
+#parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0;border-top:1px solid var(--rule)}
+#parts button{text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:12px 12px 12px 0;cursor:pointer;font-size:14px;line-height:1.7;color:var(--ink-2)}
+#parts button b{display:block;font:500 16px var(--serif);color:var(--ink);margin-bottom:2px}
+#parts button:hover b{color:var(--brass)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px clamp(24px,4vw,56px)}
+.notes h3{margin:0 0 6px;font:500 17px/1.5 var(--serif)}
+.notes ul,.notes ol{margin:0 0 14px;padding-left:1.2em;font-size:15px;color:var(--ink-2)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:3.2em 1fr;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.steps li:first-child{border-top:1px solid var(--rule)}
+.steps .n{font:400 12px/2 var(--mono);letter-spacing:.1em;color:var(--ink-3)}
+.steps b{display:block;font:500 16px var(--serif)}
+.steps span{color:var(--ink-2);font-size:14.5px}
+.qa details{border-bottom:1px solid var(--rule);padding:10px 0}
+.qa details:first-child{border-top:1px solid var(--rule)}
+.qa summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1fr 16px;gap:12px;font-size:15px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";font:400 16px var(--mono);color:var(--ink-3);text-align:right}
+.qa details[open] summary::after{content:"–"}
+.qa details p{margin:6px 0 0;color:var(--ink-2);font-size:14.5px}
+#vids{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+#vids li{border-bottom:1px solid var(--rule)}
+#vids a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;text-decoration:none;font-size:15px}
+#vids a::after{content:"↗";font-family:var(--mono);color:var(--ink-3)}
+#vids a:hover{color:var(--brass)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="../../">← tosaint</a>
+  <span>Work 036 · 2026</span>
+</div></header>
+
+<main>
+<section class="wrap head">
+  <div>
+    <p class="eyebrow">Work 036 · Tin-Can Kalimba · 2016 / 2026</p>
+    <h1>壢壢拇指琴</h1>
+    <p class="en">Tin-Can Kalimba</p>
+  </div>
+  <p class="lede">用罐頭當音箱、抽屜板當面板、髮夾當琴鍵做成的八鍵拇指琴。點琴鍵就能彈，拖曳空白處可以轉著看；在下面挑一首曲子開始練習，樂譜會像譜架一樣出現在琴的上方。</p>
+</section>
+
+<section class="wrap" aria-label="3D 拇指琴">
+  <div id="stand" hidden>
+    <div class="standHead"><b id="standTitle"></b><button type="button" class="btn sm" id="standClose">收起樂譜</button></div>
+    <div id="score"></div>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <div id="stageWrap">
+    <canvas id="stage"></canvas>
+    <p id="hint">點琴鍵彈奏 · 拖曳旋轉 · 雙指縮放</p>
+    <div id="view" role="group" aria-label="視角與縮放">
+      <button type="button" data-v="play" aria-pressed="false">彈奏視角</button>
+      <button type="button" data-v="whole" aria-pressed="true">全琴</button>
+      <button type="button" id="zIn" aria-label="放大">＋</button>
+      <button type="button" id="zOut" aria-label="縮小">－</button>
+    </div>
+  </div>
+  <div id="keys"></div>
+  <div class="row" style="justify-content:space-between;margin-top:4px">
+    <label class="lab"><input type="checkbox" id="showLab" checked> 琴鍵顯示數字</label>
+    <span class="small">電腦可按數字鍵 1 到 8</span>
+  </div>
+  <p class="small" style="margin:0">中間最低音，左右交替往外變高，兩手拇指輪流撥。音色是程式合成，之後換成真琴錄音。</p>
+</section>
+
+<section class="wrap sec" id="practice" aria-label="彈奏練習">
+  <div class="sec-h"><h2>彈奏練習</h2><span>Practice</span></div>
+  <div class="ctl"><span class="k">曲子</span><div class="seg" id="songs"></div></div>
+  <div class="ctl">
+    <span class="k">樂譜</span>
+    <div class="seg" id="notation">
+      <button type="button" class="btn" data-n="jp" aria-pressed="true">簡譜</button>
+      <button type="button" class="btn" data-n="st" aria-pressed="false">五線譜</button>
+      <button type="button" class="btn" data-n="both" aria-pressed="false">對照</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="k">練習</span>
+    <div class="seg" id="modes">
+      <button type="button" class="btn" data-m="demo" aria-pressed="true">示範</button>
+      <button type="button" class="btn" data-m="follow" aria-pressed="false">跟彈</button>
+      <button type="button" class="btn" data-m="beat" aria-pressed="false">挑戰</button>
+    </div>
+  </div>
+  <p class="txt" id="modeTip"></p>
+  <div class="row">
+    <button class="btn solid" id="play">播放</button>
+    <label class="sl" for="bpm"><span class="k">速度</span><input type="range" id="bpm" min="50" max="180" value="96"><span class="num" id="bpmv">96</span></label>
+  </div>
+  <details class="mine">
+    <summary>自己輸入簡譜</summary>
+    <textarea id="custom" rows="2" aria-label="自己輸入簡譜" placeholder="例如 1 2 3 1 | 1 2 3 1"></textarea>
+    <div class="row"><button class="btn" id="loadCustom">放進樂譜</button></div>
+    <p class="small" style="margin-top:8px">寫法：1 到 7 是 Do 到 Si，8 是高音 Do，0 休止，- 延長一拍。數字後加 _ 是半拍，加 . 是一拍半。小節線會每四拍自動畫上。</p>
+  </details>
+</section>
+
+<section class="wrap sec" id="quizSec">
+  <div class="sec-h"><h2>視譜小測：看到音，找到鍵</h2><span>Sight reading</span></div>
+  <p class="txt">一次出一個音，在琴上彈出來。拇指琴的音是左右交替排的，跟鋼琴不一樣，練到不看數字也找得到才算熟。</p>
+  <div id="quiz">
+    <div id="qNote" aria-live="polite"><span class="small">按下開始，題目會用上面選的樂譜顯示</span></div>
+    <div id="qInfo"></div>
+    <button class="btn solid" id="qStart">開始 10 題</button>
+    <div class="small" id="qBest"></div>
+  </div>
+  <p class="small" style="margin-top:8px">錯兩次會亮出正確的琴鍵。熟了之後把「琴鍵顯示數字」關掉再測一次。</p>
+</section>
+
+<section class="wrap sec" id="tuneSec">
+  <div class="sec-h"><h2>調音：琴鍵越短，聲音越高</h2><span>Tuning</span></div>
+  <p class="txt">先點一根琴鍵，再拉下面的長度。實作時就是把髮夾往前推或往後拉，再用調音 app 對音。</p>
+  <div id="tune">
+    <div id="tuneHead"><b id="tKey">1</b><span id="tLen"></span><span id="tHz"></span><span id="cents"></span></div>
+    <div class="row"><label class="sl" for="len"><span class="k">長度</span><input type="range" id="len" min="25" max="60" step="0.1" value="45"></label></div>
+    <div class="row"><button class="btn" id="resetOne">這根調回原位</button><button class="btn" id="resetAll">全部調回 C 大調</button></div>
+    <table id="ttab"><thead><tr><th>琴鍵</th><th>露出長度</th><th>頻率</th><th>最接近的音</th></tr></thead><tbody></tbody></table>
+  </div>
+  <p class="small" style="margin-top:10px">示意模型：頻率與長度平方成反比，長度少三成，音高大約高一個八度。實際音高還會受髮夾粗細和壓緊程度影響。表格可以點列選鍵，也能當學習單的記錄表。</p>
+</section>
+
+<section class="wrap sec">
+  <div class="sec-h"><h2>構件</h2><span>Parts · 點一下，模型上對應的部位會亮起來</span></div>
+  <div id="parts">
+    <button data-part="can"><b>音箱</b>罐頭。空腔讓聲音變大。</button>
+    <button data-part="board"><b>面板</b>抽屜板。背面挖薄，振動才傳得下去。</button>
+    <button data-part="hole"><b>音窗</b>魚形開孔，聲音從這裡出來。</button>
+    <button data-part="bridge"><b>琴橋</b>兩根鋁管加竹筷，用鐵絲穿孔綁緊。</button>
+    <button data-part="tines"><b>琴鍵</b>髮夾。露出的長度決定音高。</button>
+  </div>
+</section>
+
+<section class="wrap sec">
+  <div class="sec-h"><h2>製作</h2><span>Materials &amp; tools</span></div>
+  <div class="notes">
+    <div><h3>材料</h3><ul><li>罐頭</li><li>抽屜板</li><li>髮夾</li><li>不銹鋼鐵絲 #22、#20</li><li>3 mm、5 mm 鐵絲或鋁棒</li><li>竹筷</li><li>膠</li></ul></div>
+    <div><h3>工具</h3><ul><li>線鋸機</li><li>圓盤砂磨機</li><li>鑽床，1、1.5、4 mm 鑽頭</li><li>圓規</li><li>鐵皮剪</li><li>尖嘴鉗、斜口鉗</li><li>調音 app</li></ul></div>
+  </div>
+</section>
+
+<section class="wrap sec" id="guide">
+  <div class="sec-h"><h2>教學指引</h2><span>Teaching guide</span></div>
+  <div class="notes">
+    <div>
+      <h3>學習目標</h3>
+      <ol>
+        <li>說出琴鍵長度和音高的關係，並用數據說明。</li>
+        <li>看懂簡譜或五線譜，在左右交替排列的琴鍵上找到對的音。</li>
+        <li>做出一把八鍵拇指琴，用調音 app 調成 C 大調。</li>
+      </ol>
+      <h3>延伸</h3>
+      <ul>
+        <li>用「自己輸入簡譜」編一段旋律，讓同學用跟彈模式試彈。</li>
+        <li>同一首歌用「對照」看簡譜和五線譜，說說哪個比較好讀、為什麼。</li>
+        <li>把一根琴鍵調成升記號的音，看看能不能彈出別的調。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>建議流程（約兩節課，接著進入實作）</h3>
+      <ol class="steps">
+        <li><span class="n">01</span><div><b>探索 5 分鐘</b><span>自由點 3D 琴，找出最低音在哪裡、音是怎麼排的。</span></div></li>
+        <li><span class="n">02</span><div><b>認鍵 10 分鐘</b><span>視譜小測先開數字做一輪，再關掉數字做一輪，比較時間。</span></div></li>
+        <li><span class="n">03</span><div><b>跟彈 10 分鐘</b><span>選小星星，用「跟彈」模式，亮起的琴鍵就是下一個音，彈對才會前進。</span></div></li>
+        <li><span class="n">04</span><div><b>挑戰 10 分鐘</b><span>換「挑戰」模式，跟著節拍彈，記下準確率；到 80% 以上再把速度調快。</span></div></li>
+        <li><span class="n">05</span><div><b>調音探究 15 分鐘</b><span>拉動一根琴鍵的長度，在長度表上記下長度和頻率，畫成折線圖找規律。</span></div></li>
+        <li><span class="n">06</span><div><b>實作</b><span>依材料與工具清單製作，最後用調音 app 逐根對音，再回到這頁彈一首曲子驗收。</span></div></li>
+      </ol>
+    </div>
+  </div>
+  <h3 style="margin:28px 0 8px;font:500 17px/1.5 var(--serif)">課堂提問</h3>
+  <div class="qa">
+    <details><summary>為什麼最低音在中間，而不是在最左邊？</summary><p>左右手拇指輪流撥，相鄰的兩個音分在兩手，彈音階或旋律時兩手交替比較順，也能讓整把琴左右受力平衡。</p></details>
+    <details><summary>琴鍵長度變成一半，音高會變多少？</summary><p>依這頁的示意模型，頻率和長度平方成反比，長度一半頻率變四倍，高兩個八度。實際的髮夾會因粗細和固定方式而有落差，可以用調音 app 驗證。</p></details>
+    <details><summary>想加第 9、10 根琴鍵（高音 Re、Mi），大約要多長？</summary><p>以 Do 45 mm 推算，高音 Re 約 30.0 mm，高音 Mi 約 28.3 mm。可以在調音區拉長度試試看。</p></details>
+    <details><summary>面板為什麼要挖薄？</summary><p>琴鍵的振動經過琴橋傳到面板，面板越薄越容易跟著振動，帶動罐頭裡的空氣，聲音才會大。太厚的板子振不動，聲音就小。</p></details>
+  </div>
+</section>
+
+<section class="wrap sec">
+  <div class="sec-h"><h2>影片</h2><span>Videos</span></div>
+  <ul id="vids">
+    <li><a href="https://youtu.be/pRwi0SmW438">上賀茂手作市集的 Karimba</a></li>
+    <li><a href="https://youtu.be/WkSIJKkhv-o">手工拇指琴</a></li>
+    <li><a href="https://youtu.be/INGI2zXSICM">髮夾拇指琴</a></li>
+    <li><a href="https://youtu.be/1jtAKSmQ7ps">壢中 320 課堂</a></li>
+  </ul>
+</section>
+
+<footer class="wrap src">
+  <div>
+    <h2>Note · 說明</h2>
+    <p>原為 2016 年的生活科技實作課程「Make 壢壢拇指琴」，2016-11-05 於板中教師研習、2016 年於壢中授課。3D 模型依當年實作照片重建，尺寸為示意。音色目前以程式合成，之後換成實體拇指琴錄音。調音區「頻率與長度平方成反比」為示意模型，實際音高還受髮夾粗細與壓緊程度影響。</p>
+    <p>Rebuilt from a 2016 maker course. The 3D model follows photos of the original, with approximate sizes. The sound is synthesized for now and will be replaced by recordings of the real instrument. The tuning model is a simplification.</p>
+  </div>
+  <div>
+    <h2>Credit · 製作</h2>
+    <p>余致賢 ChihHsien Yu · 2016 / 2026</p>
+  </div>
+</footer>
+<p class="wrap small" style="padding-bottom:40px">tosaint.com · Work 036 · Built by hand. No template.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var SOL=['','Do','Re','Mi','Fa','Sol','La','Si','Do'];
+var SEMI=[0,0,2,4,5,7,9,11,12];
+var ORDER=[8,6,4,2,1,3,5,7];           // 由左到右的音級
+var C4=261.63, BASE=45;                // Do 的琴鍵長 45 mm
+var NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function lab(d){return d===8?'1̇':String(d);}
+
+var tines=[];   // 依位置
+var byDeg={};
+ORDER.forEach(function(d,p){
+  var f=C4*Math.pow(2,SEMI[d]/12);
+  var t={deg:d,pos:p,f0:f,base:BASE*Math.sqrt(C4/f),len:0,amp:0,t0:0,glow:0,hint:false};
+  t.len=t.base; tines.push(t); byDeg[d]=t;
+});
+function freq(t){return t.f0*Math.pow(t.base/t.len,2);}
+
+/* ---------- 聲音 ---------- */
+var ctx=null,master=null;
+function audio(){
+  if(!ctx){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      ctx=new AC();
+      var comp=ctx.createDynamicsCompressor();
+      master=ctx.createGain(); master.gain.value=0.55;
+      master.connect(comp); comp.connect(ctx.destination);
+    }catch(e){ctx=null;}
+  }
+  if(ctx&&ctx.state==='suspended'){ctx.resume().catch(function(){});}
+  return ctx;
+}
+function voice(f,peak,dur,t,type){
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||'sine'; o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(peak,t+0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.05);
+}
+function sound(f){
+  if(!audio())return;
+  var t=ctx.currentTime;
+  voice(f,0.6,1.7,t);          // 基音
+  voice(f*2,0.10,0.6,t);       // 八度泛音
+  voice(f*5.4,0.09,0.13,t);    // 金屬片敲擊的短促高音
+}
+function tick(strong){         // 節拍器
+  if(!audio())return;
+  voice(strong?1760:1320,strong?0.16:0.09,0.05,ctx.currentTime,'triangle');
+}
+function ding(){
+  if(!audio())return;
+  var t=ctx.currentTime;voice(1568,0.12,0.25,t);voice(2093,0.12,0.4,t+0.09);
+}
+
+/* ---------- 3D ---------- */
+var canvas=document.getElementById('stage');
+var renderer=null,scene,camera,ray,hits=[],glowMats={},reduce=false,labels=[];
+try{reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
+var az=0.35,pol=0.92,rad=19,target;
+var GLOW,HINTC;
+
+function mat(color,metal,rough){
+  return new THREE.MeshStandardMaterial({color:color,metalness:metal,roughness:rough,emissive:0x000000});
+}
+function reg(part,m){(glowMats[part]=glowMats[part]||[]).push(m);m.userData.g=0;return m;}
+
+function labelTex(){
+  var c=document.createElement('canvas');c.width=1024;c.height=256;
+  var g=c.getContext('2d');
+  g.fillStyle='#1b1a18';g.fillRect(0,0,1024,256);
+  g.fillStyle='#a5802e';g.fillRect(0,26,1024,3);g.fillRect(0,227,1024,3);
+  g.fillStyle='#e8e5de';g.textAlign='center';g.textBaseline='middle';
+  for(var i=0;i<3;i++){
+    var x=1024/6+i*1024/3;
+    g.font='300 80px "Noto Serif TC","Songti TC",serif';
+    g.fillText('壢 壢',x,110);
+    g.fillStyle='#b3aea4';g.font='400 22px "IBM Plex Mono",monospace';
+    g.fillText('T H U M B   P I A N O',x,178);g.fillStyle='#e8e5de';
+  }
+  return new THREE.CanvasTexture(c);
+}
+function woodTex(){
+  var c=document.createElement('canvas');c.width=256;c.height=256;
+  var g=c.getContext('2d');
+  g.fillStyle='#d8b684';g.fillRect(0,0,256,256);
+  for(var i=0;i<70;i++){
+    var y=(i*37)%256;
+    g.strokeStyle='rgba(120,80,40,'+(0.05+((i*13)%10)/90)+')';
+    g.lineWidth=1+(i%3);
+    g.beginPath();g.moveTo(0,y);
+    g.bezierCurveTo(80,y+((i*7)%9)-4,170,y-((i*5)%9)+4,256,y);g.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+function numTex(d){            // 琴鍵上的刻字
+  var c=document.createElement('canvas');c.width=64;c.height=64;
+  var g=c.getContext('2d');
+  g.fillStyle='rgba(20,20,18,.82)';g.beginPath();g.arc(32,32,27,0,Math.PI*2);g.fill();
+  g.strokeStyle='#d4ad55';g.lineWidth=2;g.stroke();
+  g.fillStyle='#f1e6cc';g.textAlign='center';g.textBaseline='middle';
+  g.font='400 34px "IBM Plex Mono",monospace';
+  g.fillText(d===8?'1':String(d),32,36);
+  if(d===8){g.beginPath();g.arc(32,13,3.5,0,Math.PI*2);g.fill();}
+  return new THREE.CanvasTexture(c);
+}
+
+function build(){
+  renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(34,1,0.1,200);
+  target=new THREE.Vector3(0,-0.9,0.5);
+  ray=new THREE.Raycaster();
+  GLOW=new THREE.Color(0xd4ad55);
+  HINTC=new THREE.Color(0xf1e6cc);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8370,0.7));
+  var d=new THREE.DirectionalLight(0xffffff,0.6);d.position.set(6,12,8);scene.add(d);
+  var d2=new THREE.DirectionalLight(0xffffff,0.25);d2.position.set(-8,4,-6);scene.add(d2);
+
+  // 音箱：罐頭
+  var tin=reg('can',mat(0xc9ccd0,0.35,0.45));
+  var side=reg('can',new THREE.MeshStandardMaterial({map:labelTex(),metalness:0.25,roughness:0.55,emissive:0x000000}));
+  var can=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.3,4.6,56),[side,tin,tin]);
+  can.position.y=-0.8-2.3;scene.add(can);
+  [-0.82,-5.38].forEach(function(y){
+    var rim=new THREE.Mesh(new THREE.TorusGeometry(3.32,0.07,8,56),tin);
+    rim.rotation.x=Math.PI/2;rim.position.y=y;scene.add(rim);
+  });
+
+  // 面板：抽屜板
+  var wtop=reg('board',new THREE.MeshStandardMaterial({map:woodTex(),roughness:0.8,metalness:0,emissive:0x000000}));
+  var wside=reg('board',mat(0xc29f6c,0,0.85));
+  var board=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,0.8,56),[wside,wtop,wside]);
+  board.position.y=-0.4;scene.add(board);
+
+  // 音窗：魚形
+  var s=new THREE.Shape();
+  s.moveTo(-1.15,0);
+  s.bezierCurveTo(-0.3,0.08,0.45,0.5,0.85,0.28);
+  s.bezierCurveTo(1.12,0.1,1.12,-0.1,0.85,-0.28);
+  s.bezierCurveTo(0.45,-0.5,-0.3,-0.08,-1.15,0);
+  var hm=reg('hole',mat(0x1a1410,0,1));
+  var hole=new THREE.Mesh(new THREE.ShapeGeometry(s,24),hm);
+  hole.rotation.x=-Math.PI/2;hole.position.set(0.1,0.006,1.75);scene.add(hole);
+  var dot=new THREE.Mesh(new THREE.CircleGeometry(0.1,16),hm);
+  dot.rotation.x=-Math.PI/2;dot.position.set(-1.05,0.006,1.75);scene.add(dot);
+
+  // 琴橋：竹筷、壓桿、前橋、鐵絲
+  var alu=reg('bridge',mat(0xc4c9ce,0.35,0.45));
+  var bam=reg('bridge',mat(0xe2c98f,0,0.8));
+  var wire=reg('bridge',mat(0x9aa0a6,0.35,0.5));
+  function bar(r,len,m,y,z){
+    var b=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),m);
+    b.rotation.z=Math.PI/2;b.position.set(0,y,z);scene.add(b);return b;
+  }
+  bar(0.2,4.4,bam,0.2,-2.45);      // 竹筷
+  bar(0.27,5.6,alu,0.93,-1.6);     // 壓桿
+  bar(0.27,5.2,alu,0.27,-0.8);     // 前橋
+  [-2.2,-1.1,0,1.1,2.2].forEach(function(x){
+    var l=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.035,8,24),wire);
+    l.rotation.y=Math.PI/2;l.scale.y=1.55;l.position.set(x,0.62,-1.6);scene.add(l);
+  });
+
+  // 琴鍵：髮夾
+  var gFront=new THREE.CylinderGeometry(0.055,0.055,1,10);gFront.rotateX(Math.PI/2);gFront.translate(0,0,0.5);
+  var gBack=new THREE.CylinderGeometry(0.055,0.055,1,10);gBack.rotateX(Math.PI/2);gBack.translate(0,0,-0.5);
+  var gTip=new THREE.SphereGeometry(0.1,12,10);
+  var gHit=new THREE.BoxGeometry(0.54,1.1,1);
+  var hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+  tines.forEach(function(t){
+    var m=mat(0x2a2c30,0.3,0.45);m.userData.g=0;t.mat=m;
+    reg('tines',m);
+    var grp=new THREE.Group();
+    grp.position.set((t.pos-3.5)*0.55,0.6,-0.8);
+    var back=new THREE.Mesh(gBack,m);back.scale.z=1.7;back.rotation.x=-0.06;grp.add(back);
+    var front=new THREE.Group();front.rotation.x=-0.07;grp.add(front);
+    var rod=new THREE.Mesh(gFront,m);front.add(rod);
+    var tip=new THREE.Mesh(gTip,m);front.add(tip);
+    var hit=new THREE.Mesh(gHit,hitMat);hit.userData.t=t;front.add(hit);hits.push(hit);
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:numTex(t.deg),transparent:true,depthWrite:false}));
+    sp.scale.set(0.42,0.42,1);front.add(sp);labels.push(sp);
+    t.front=front;t.rod=rod;t.tip=tip;t.hit=hit;t.sp=sp;
+    scene.add(grp);
+    applyLen(t);
+  });
+  setLabels(showLab.checked);
+}
+function applyLen(t){
+  if(!t.rod)return;
+  var L=t.len/10;
+  t.rod.scale.z=L;t.tip.position.z=L;
+  t.hit.scale.z=L+0.9;t.hit.position.z=L/2+0.35;
+  t.sp.position.set(0,0.3,L+0.42);
+}
+function resize(){
+  if(!renderer)return;
+  var w=canvas.parentElement.clientWidth,h=Math.round(Math.min(w*(w<600?1.05:0.72),560));
+  renderer.setSize(w,h,false);canvas.style.height=h+'px';
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+var VIEWS={
+  whole:{az:0.35,pol:0.92,rad:19,t:[0,-0.9,0.5]},
+  play:{az:0,pol:0.36,rad:9.2,t:[0,0.5,1.35]}     // 從琴鍵尖端這一側往下看，琴鍵佔滿畫面
+};
+var anim=null;
+function setView(name){
+  var v=VIEWS[name];if(!v||!target)return;
+  [].forEach.call(document.querySelectorAll('#view [data-v]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===name?'true':'false');});
+  var a0={az:az,pol:pol,rad:rad,x:target.x,y:target.y,z:target.z},t0=performance.now(),D=reduce?1:450;
+  var daz=((v.az-az)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+  anim=function(now){
+    var k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    az=a0.az+daz*e;pol=a0.pol+(v.pol-a0.pol)*e;rad=a0.rad+(v.rad-a0.rad)*e;
+    target.set(a0.x+(v.t[0]-a0.x)*e,a0.y+(v.t[1]-a0.y)*e,a0.z+(v.t[2]-a0.z)*e);
+    placeCam();if(k>=1)anim=null;
+  };
+}
+function zoom(f){anim=null;rad=Math.max(6,Math.min(30,rad*f));placeCam();}
+function placeCam(){
+  camera.position.set(target.x+rad*Math.sin(pol)*Math.sin(az),target.y+rad*Math.cos(pol),target.z+rad*Math.sin(pol)*Math.cos(az));
+  camera.lookAt(target);
+}
+var ndc=null;
+function pick(e){
+  var r=canvas.getBoundingClientRect();
+  ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  var h=ray.intersectObjects(hits,false);
+  return h.length?h[0].object.userData.t:null;
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  if(anim)anim(now);
+  var s=now/1000;
+  tines.forEach(function(t){
+    var dt=s-t.t0,v=0;
+    if(t.amp>0&&!reduce){
+      var a=t.amp*Math.exp(-3.2*dt);
+      if(a<0.0005){t.amp=0;}else{v=a*Math.sin(dt*2*Math.PI*17);}
+    }
+    t.front.rotation.x=-0.07+v;
+  });
+  for(var k in glowMats){
+    glowMats[k].forEach(function(m){
+      if(m.userData.g>0.001){m.userData.g*=0.93;m.emissive.copy(GLOW).multiplyScalar(m.userData.g);}
+      else if(m.userData.g!==0){m.userData.g=0;m.emissive.setRGB(0,0,0);}
+    });
+  }
+  tines.forEach(function(t){
+    var m=t.mat;
+    if(t.hint){if(m.userData.g<0.15)m.emissive.copy(HINTC).multiplyScalar(reduce?0.6:0.45+0.3*Math.sin(s*7));}
+    else if(m.userData.g===0)m.emissive.setRGB(0,0,0);
+  });
+  renderer.render(scene,camera);
+}
+
+/* ---------- 彈一個音 ---------- */
+var keyBtns={},selected=byDeg[1];
+function pluck(t,quiet){
+  sound(freq(t));
+  t.amp=0.05;t.t0=performance.now()/1000;
+  if(t.mat){t.mat.userData.g=0.9;}
+  var b=keyBtns[t.deg];
+  if(b){b.classList.add('on');clearTimeout(b._o);b._o=setTimeout(function(){b.classList.remove('on');},220);}
+  if(!quiet)select(t);
+}
+function userPluck(t){         // 學生親手彈的音，交給練習判斷
+  pluck(t);
+  onUserNote(t.deg);
+}
+function select(t){
+  selected=t;
+  for(var d in keyBtns){keyBtns[d].classList.toggle('sel',keyBtns[d]===keyBtns[t.deg]);}
+  showTune();
+}
+function setHint(d){
+  tines.forEach(function(t){
+    t.hint=(t.deg===d);
+    keyBtns[t.deg].classList.toggle('hint',t.hint);
+  });
+}
+
+/* 琴鍵按鈕列 */
+var keysEl=document.getElementById('keys');
+tines.forEach(function(t){
+  var b=document.createElement('button');
+  b.type='button';
+  b.innerHTML='<span class="lb">'+lab(t.deg)+'<small>'+SOL[t.deg]+'</small></span>';
+  b.setAttribute('aria-label','彈 '+SOL[t.deg]+(t.deg===8?'（高音）':''));
+  b.addEventListener('pointerdown',function(e){e.preventDefault();userPluck(t);});
+  b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();userPluck(t);}});
+  keysEl.appendChild(b);keyBtns[t.deg]=b;
+});
+window.addEventListener('keydown',function(e){
+  if(e.target&&(/^(TEXTAREA|INPUT)$/).test(e.target.tagName)&&e.target.type!=='checkbox'&&e.target.type!=='range')return;
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  var d=parseInt(e.key,10);
+  if(d>=1&&d<=8){e.preventDefault();userPluck(byDeg[d]);}
+});
+var showLab=document.getElementById('showLab');
+function setLabels(on){
+  document.body.classList.toggle('nolab',!on);
+  labels.forEach(function(sp){sp.visible=on;});
+}
+showLab.addEventListener('change',function(){setLabels(showLab.checked);});
+
+/* ---------- 調音 ---------- */
+var lenEl=document.getElementById('len'),lastTick=0,ttBody=document.querySelector('#ttab tbody'),ttRows={};
+[1,2,3,4,5,6,7,8].forEach(function(d){
+  var tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td><td></td>';
+  tr.addEventListener('click',function(){select(byDeg[d]);pluck(byDeg[d],true);});
+  ttBody.appendChild(tr);ttRows[d]=tr;
+});
+function noteName(f){
+  var midi=69+12*Math.log(f/440)/Math.LN2,near=Math.round(midi);
+  return {n:NAMES[((near%12)+12)%12]+(Math.floor(near/12)-1),c:Math.round((midi-near)*100)};
+}
+function showTune(){
+  var t=selected,f=freq(t),nn=noteName(f),c=nn.c;
+  document.getElementById('tKey').textContent=lab(t.deg)+' '+SOL[t.deg];
+  document.getElementById('tLen').textContent='長度 '+t.len.toFixed(1)+' mm';
+  document.getElementById('tHz').textContent=f.toFixed(1)+' Hz';
+  var ce=document.getElementById('cents');
+  ce.textContent=nn.n+(c===0?' 準':(c>0?' 偏高 ':' 偏低 ')+Math.abs(c)+' 音分');
+  ce.className=Math.abs(c)>8||Math.abs(t.len-t.base)>0.6?'off':'';
+  lenEl.value=t.len;
+  [1,2,3,4,5,6,7,8].forEach(function(d){
+    var tt=byDeg[d],ff=freq(tt),n2=noteName(ff),cells=ttRows[d].children;
+    cells[0].textContent=lab(d)+' '+SOL[d];
+    cells[1].textContent=tt.len.toFixed(1)+' mm';
+    cells[2].textContent=ff.toFixed(1)+' Hz';
+    cells[3].textContent=n2.n+(Math.abs(n2.c)>8?(n2.c>0?' 偏高':' 偏低'):'');
+    ttRows[d].classList.toggle('sel',tt===t);
+  });
+}
+lenEl.addEventListener('input',function(){
+  selected.len=parseFloat(lenEl.value);applyLen(selected);showTune();
+  var n=performance.now();
+  if(n-lastTick>140){lastTick=n;pluck(selected,true);}
+});
+document.getElementById('resetOne').addEventListener('click',function(){
+  selected.len=selected.base;applyLen(selected);showTune();pluck(selected,true);
+});
+document.getElementById('resetAll').addEventListener('click',function(){
+  tines.forEach(function(t){t.len=t.base;applyLen(t);});showTune();
+});
+
+/* ---------- 樂譜 ---------- */
+var SONGS=[
+ {n:'小星星',s:'1 1 5 5 6 6 5 - 4 4 3 3 2 2 1 - 5 5 4 4 3 3 2 - 5 5 4 4 3 3 2 - 1 1 5 5 6 6 5 - 4 4 3 3 2 2 1 -'},
+ {n:'歡樂頌',s:'3 3 4 5 5 4 3 2 1 1 2 3 3. 2_ 2 - 3 3 4 5 5 4 3 2 1 1 2 3 2. 1_ 1 -'},
+ {n:'小蜜蜂',s:'5 3 3 - 4 2 2 - 1 2 3 4 5 5 5 - 5 3 3 - 4 2 2 - 1 3 5 5 3 - - - 2 2 2 2 2 3 4 - 3 3 3 3 3 4 5 - 5 3 3 - 4 2 2 - 1 3 5 5 1 - - -'},
+ {n:'倫敦鐵橋',s:'5. 6_ 5 4 3 4 5 - 2 3 4 - 3 4 5 - 5. 6_ 5 4 3 4 5 - 2 - 5 - 3 1 - -'},
+ {n:'音階',s:'1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1'}
+];
+function parse(str){
+  var ev=[],re=/([0-8iI])([._]?)|(-)/g,m;
+  while((m=re.exec(str))){
+    if(m[3]){if(ev.length){ev[ev.length-1].b+=1;}continue;}
+    var d=(m[1]==='i'||m[1]==='I')?8:parseInt(m[1],10);
+    ev.push({d:d,b:m[2]==='.'?1.5:(m[2]==='_'?0.5:1)});
+  }
+  return ev;
+}
+function bars(ev){             // 每四拍一小節
+  var out=[],cb=[],acc=0;
+  ev.forEach(function(e,i){
+    cb.push(i);acc+=e.b;
+    if(acc>=4-1e-6){out.push(cb);cb=[];acc-=4;}
+  });
+  if(cb.length)out.push(cb);
+  return out;
+}
+var scoreEl=document.getElementById('score'),songsEl=document.getElementById('songs');
+var playBtn=document.getElementById('play'),bpmEl=document.getElementById('bpm'),statusEl=document.getElementById('status');
+var NOT='jp',MODE='demo',cur=[],els=[],lastW=0;
+
+/* 簡譜 */
+function jpHtml(e){
+  var s=e.d===0?'0':(e.d===8?'<i class="hi">1</i>':String(e.d));
+  var dash=e.b>=2?Math.floor(e.b)-1:0;
+  if(e.b===1.5)s+='<i>·</i>';
+  for(var k=0;k<dash;k++)s+='<i class="ds"> –</i>';
+  if(e.b>2&&e.b%1===0.5)s+='<i>·</i>';
+  return s;
+}
+function renderJp(){
+  var wrap=document.createElement('div');wrap.className='jp';
+  bars(cur).forEach(function(bi){
+    var bar=document.createElement('span');bar.className='bar';
+    bi.forEach(function(i){
+      var e=cur[i],sp=document.createElement('span');
+      sp.className='jn'+(e.b===0.5?' q8':'');sp.innerHTML=jpHtml(e);
+      bar.appendChild(sp);els[i]=sp;
+    });
+    wrap.appendChild(bar);
+  });
+  scoreEl.appendChild(wrap);
+}
+/* 五線譜：高音譜號，第一線 E4，Do（C4）在下加一線 */
+function stepOf(d){return d===8?7:d-1;}
+function yOf(st){return 60-(st-2)*5;}
+function noteW(e){return 22+10*Math.min(e.b,4);}
+function noteSvg(x,e,i,num){
+  var s='<g class="nt"'+(i!=null?' data-i="'+i+'"':'')+'>';
+  s+='<rect class="hl" x="'+(x-12)+'" y="10" width="24" height="'+(num?94:72)+'" rx="5"/>';
+  if(e.d===0){
+    if(e.b>=2)s+='<rect x="'+(x-6)+'" y="'+(e.b>=4?30:35)+'" width="12" height="5" fill="currentColor"/>';
+    else s+='<path d="M'+(x-2)+' 28l5 6-5 6 5 6q-7-2-3 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
+  }else{
+    var st=stepOf(e.d),y=yOf(st),hollow=e.b>=2,up=st<6;
+    if(st===0)s+='<line x1="'+(x-10)+'" x2="'+(x+10)+'" y1="70" y2="70" stroke="currentColor" stroke-width="1.3"/>';
+    s+='<ellipse cx="'+x+'" cy="'+y+'" rx="6.2" ry="4.4" transform="rotate(-20 '+x+' '+y+')" '+(hollow?'fill="none" stroke="currentColor" stroke-width="1.9"':'fill="currentColor"')+'/>';
+    if(e.b<4){
+      var sx=up?x+5.6:x-5.6,y2=up?y-30:y+30;
+      s+='<line x1="'+sx+'" x2="'+sx+'" y1="'+y+'" y2="'+y2+'" stroke="currentColor" stroke-width="1.4"/>';
+      if(e.b<1)s+='<path d="M'+sx+' '+y2+(up?'c1 7 9 9 7 18':'c1 -7 9 -9 7 -18')+'" fill="none" stroke="currentColor" stroke-width="1.7"/>';
+    }
+    if(e.b===1.5||e.b===3)s+='<circle cx="'+(x+11)+'" cy="'+(st%2===0?y-3:y)+'" r="1.9" fill="currentColor"/>';
+  }
+  if(num){
+    s+='<text x="'+x+'" y="99" text-anchor="middle" class="nn">'+(e.d===8?'1':e.d)+'</text>';
+    if(e.d===8)s+='<circle cx="'+x+'" cy="83" r="1.9" fill="currentColor"/>';
+  }
+  return s+'</g>';
+}
+var CLEF='<g class="clef"><path d="M15 71c3 4 9 2 8-3L19 12c1-4 6-6 7 0c1 6-4 11-10 17c-6 6-9 13-7 19c2 7 10 9 15 5c5-4 3-12-4-12c-6 0-8 7-3 10"/><circle cx="15" cy="70" r="2.6"/></g>';
+function staffSvg(W,H,inner){
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="五線譜"><g class="sl">';
+  for(var k=0;k<5;k++)s+='<line x1="0" x2="'+W+'" y1="'+(20+k*10)+'" y2="'+(20+k*10)+'"/>';
+  s+='</g>'+CLEF;
+  return s+inner+'</svg>';
+}
+function renderStaff(num){
+  var W=Math.max(260,scoreEl.clientWidth),H=num?108:84,bs=bars(cur),lines=[],line=[],used=40;
+  lastW=W;
+  bs.forEach(function(bi){
+    var bw=14;bi.forEach(function(i){bw+=noteW(cur[i]);});
+    if(line.length&&used+bw>W){lines.push(line);line=[];used=40;}
+    line.push(bi);used+=bw;
+  });
+  if(line.length)lines.push(line);
+  var html='';
+  lines.forEach(function(ln,li){
+    var x=40,inner='';
+    ln.forEach(function(bi,bj){
+      x+=6;
+      bi.forEach(function(i){inner+=noteSvg(x+12,cur[i],i,num);x+=noteW(cur[i]);});
+      x+=6;
+      var last=(li===lines.length-1&&bj===ln.length-1);
+      inner+='<line class="bl'+(last?' end':'')+'" x1="'+(x-(last?2:0))+'" x2="'+(x-(last?2:0))+'" y1="20" y2="60"/>';
+    });
+    html+=staffSvg(Math.ceil(x)+2,H,inner);
+  });
+  scoreEl.innerHTML=html;
+  [].forEach.call(scoreEl.querySelectorAll('[data-i]'),function(g){els[+g.getAttribute('data-i')]=g;});
+}
+function render(){
+  stopPractice();
+  els=[];scoreEl.innerHTML='';
+  if(!cur.length){scoreEl.innerHTML='<p class="note">樂譜是空的，請輸入簡譜。</p>';return;}
+  if(NOT==='jp')renderJp();else renderStaff(NOT==='both');
+}
+window.addEventListener('resize',function(){
+  if(!stand.hidden&&NOT!=='jp'&&Math.abs(scoreEl.clientWidth-lastW)>20)render();
+});
+var stand=document.getElementById('stand'),standTitle=document.getElementById('standTitle'),songName='小星星';
+function cls(i,c,on){if(els[i]){els[i].classList.toggle(c,on);if(c==='now'&&on)keepVisible(els[i]);}}
+function keepVisible(el){        // 譜架內自動捲到正在彈的音
+  var r=el.getBoundingClientRect(),s=stand.getBoundingClientRect();
+  if(r.bottom>s.bottom-8)stand.scrollTop+=r.bottom-s.bottom+40;
+  else if(r.top<s.top+36)stand.scrollTop-=s.top+36-r.top;
+}
+function openStand(){            // 開始練習時，樂譜出現在琴的上方
+  standTitle.textContent=songName;
+  if(stand.hidden){
+    stand.hidden=false;
+    if(NOT!=='jp')render();
+    if(renderer)setView('play');
+    stand.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  }
+}
+document.getElementById('standClose').addEventListener('click',function(){stopPractice();clearMarks();stand.hidden=true;});
+function clearMarks(){els.forEach(function(el){if(el)el.classList.remove('now','ok','bad','next');});}
+function flashBad(i){
+  var el=els[i];if(!el)return;
+  el.classList.remove('shake');void el.getBoundingClientRect();el.classList.add('shake');
+}
+
+/* ---------- 練習：示範、跟彈、挑戰 ---------- */
+var run=null;                  // 正在進行的練習
+var TIPS={
+  demo:'示範：聽一遍，看樂譜和琴鍵怎麼對應。',
+  follow:'跟彈：亮起藍光的琴鍵就是下一個音，彈對才會往前，不限速度。',
+  beat:'挑戰：先數四拍，再跟著節拍彈，沒有提示，結束後計分。'
+};
+function setStatus(t,win){statusEl.textContent=t||'';statusEl.className=win?'win':'';}
+function btnLabel(){
+  if(run){playBtn.textContent='停止';return;}
+  playBtn.textContent=MODE==='demo'?'播放':(MODE==='follow'?'開始跟彈':'開始挑戰');
+}
+function stopPractice(silent){
+  if(run){clearTimeout(run.timer);clearInterval(run.iv);run=null;}
+  if(!quiz)setHint(0);
+  if(!silent)setStatus('');
+  btnLabel();
+}
+function stopAll(silent){
+  if(run){clearTimeout(run.timer);clearInterval(run.iv);run=null;}
+  if(quiz){quiz=null;qTarget=0;qStart.textContent='開始 10 題';qInfo.textContent='';qNote.innerHTML='<span class="note">已停止</span>';}
+  setHint(0);
+  if(!silent)setStatus('');
+  btnLabel();
+}
+function playable(i){return i<cur.length&&cur[i].d>0;}
+function nextPlayable(i){while(i<cur.length&&!playable(i))i++;return i;}
+
+function startDemo(){
+  stopAll();clearMarks();audio();
+  var r=run={kind:'demo',i:0};btnLabel();
+  (function step(){
+    if(run!==r)return;
+    if(r.i>0)cls(r.i-1,'now',false);
+    if(r.i>=cur.length){stopAll(true);return;}
+    var e=cur[r.i];cls(r.i,'now',true);
+    if(e.d>0)pluck(byDeg[e.d],true);
+    r.i++;
+    r.timer=setTimeout(step,e.b*60000/+bpmEl.value);
+  })();
+}
+function startFollow(){
+  stopAll();clearMarks();audio();
+  var r=run={kind:'follow',i:nextPlayable(0),wrong:0,t0:performance.now()};btnLabel();
+  if(r.i>=cur.length){stopAll();return;}
+  cls(r.i,'now',true);setHint(cur[r.i].d);
+  setStatus('彈亮起的琴鍵');
+}
+function followNote(d){
+  var r=run;
+  if(cur[r.i].d===d){
+    cls(r.i,'now',false);cls(r.i,'ok',true);
+    r.i=nextPlayable(r.i+1);
+    if(r.i>=cur.length){
+      var sec=Math.round((performance.now()-r.t0)/1000),w=r.wrong;
+      stopAll(true);ding();
+      setStatus('完成！用了 '+sec+' 秒'+(w?'，彈錯 '+w+' 次。':'，一次都沒錯。')+(w<=2?' 可以換挑戰模式了。':''),true);
+      return;
+    }
+    cls(r.i,'now',true);setHint(cur[r.i].d);
+    setStatus('');
+  }else{
+    r.wrong++;flashBad(r.i);
+    setStatus('不是這根，找亮起的琴鍵（錯 '+r.wrong+' 次）');
+  }
+}
+function startBeat(){
+  stopAll();clearMarks();audio();
+  var beat=60000/+bpmEl.value,acc=0,notes=[];
+  cur.forEach(function(e,i){notes.push({i:i,at:acc*beat,dur:e.b*beat,d:e.d,done:e.d===0});acc+=e.b;});
+  var r=run={kind:'beat',notes:notes,beat:beat,win:Math.min(260,beat*0.45),total:acc*beat,
+    t0:performance.now()+4*beat,lastBeat:-5,hit:0,great:0,miss:0,wrong:0,cur:-1};
+  btnLabel();setStatus('預備…');
+  r.iv=setInterval(function(){
+    if(run!==r)return;
+    var now=performance.now()-r.t0,b=Math.floor(now/beat);
+    if(b!==r.lastBeat&&now<r.total){
+      r.lastBeat=b;tick(((b%4)+4)%4===0);
+      if(b<0)setStatus('預備 '+(-b));else if(b===0)setStatus('開始！');
+    }
+    // 目前這個音
+    var ci=-1;
+    for(var k=0;k<notes.length;k++){if(now>=notes[k].at-r.win*0.3&&now<notes[k].at+notes[k].dur-r.win*0.3){ci=k;break;}}
+    if(ci!==r.cur){
+      if(r.cur>=0)cls(notes[r.cur].i,'now',false);
+      if(ci>=0)cls(notes[ci].i,'now',true);
+      r.cur=ci;
+    }
+    // 過了判定時間還沒彈，算漏掉
+    notes.forEach(function(n){
+      if(!n.done&&now>n.at+r.win){n.done=true;r.miss++;cls(n.i,'bad',true);}
+    });
+    if(now>r.total+r.win)endBeat();
+  },16);
+}
+function beatNote(d){
+  var r=run,now=performance.now()-r.t0,best=null,bd=1e9;
+  r.notes.forEach(function(n){
+    if(n.done||n.d!==d)return;
+    var dt=Math.abs(now-n.at);
+    if(dt<r.win&&dt<bd){bd=dt;best=n;}
+  });
+  if(best){best.done=true;r.hit++;if(bd<90)r.great++;cls(best.i,'ok',true);}
+  else if(now>-r.win){r.wrong++;}
+}
+function endBeat(){
+  var r=run,total=r.notes.filter(function(n){return n.d>0;}).length;
+  var pct=Math.max(0,Math.round((r.hit-r.wrong*0.5)/(total||1)*100));
+  if(r.cur>=0)cls(r.notes[r.cur].i,'now',false);
+  stopAll(true);
+  if(pct>=80)ding();
+  setStatus('準確率 '+pct+'%：彈中 '+r.hit+'/'+total+'（很準 '+r.great+'），漏掉 '+r.miss+'，多彈或彈錯 '+r.wrong+'。'+(pct>=80?' 可以把速度調快一點。':' 先把速度調慢再試。'),pct>=80);
+}
+
+function onUserNote(d){
+  if(quiz){quizNote(d);return;}
+  if(!run)return;
+  if(run.kind==='follow')followNote(d);
+  else if(run.kind==='beat')beatNote(d);
+}
+
+/* 曲目、樂譜、模式按鈕 */
+function pressOnly(box,btn){[].forEach.call(box.children,function(c){c.setAttribute('aria-pressed',c===btn?'true':'false');});}
+SONGS.forEach(function(sg,i){
+  var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=sg.n;
+  b.setAttribute('aria-pressed',i===0?'true':'false');
+  b.addEventListener('click',function(){
+    pressOnly(songsEl,b);cur=parse(sg.s);songName=sg.n;render();
+    openStand();if(MODE==='demo')startDemo();
+  });
+  songsEl.appendChild(b);
+});
+var notEl=document.getElementById('notation'),modesEl=document.getElementById('modes');
+[].forEach.call(notEl.children,function(b){
+  b.addEventListener('click',function(){pressOnly(notEl,b);NOT=b.getAttribute('data-n');render();if(qTarget)drawQuiz();});
+});
+[].forEach.call(modesEl.children,function(b){
+  b.addEventListener('click',function(){
+    pressOnly(modesEl,b);MODE=b.getAttribute('data-m');
+    stopPractice();clearMarks();
+    document.getElementById('modeTip').textContent=TIPS[MODE];
+    btnLabel();
+  });
+});
+playBtn.addEventListener('click',function(){
+  if(run){var k=run.kind;stopAll();clearMarks();if(k==='beat')setStatus('已停止');return;}
+  openStand();
+  if(MODE==='demo')startDemo();else if(MODE==='follow')startFollow();else startBeat();
+});
+bpmEl.addEventListener('input',function(){document.getElementById('bpmv').textContent=bpmEl.value;});
+document.getElementById('loadCustom').addEventListener('click',function(){
+  cur=parse(document.getElementById('custom').value);
+  pressOnly(songsEl,null);songName='我的簡譜';render();openStand();
+  if(cur.length)setStatus('已放進樂譜，按下方的按鈕開始練習');
+});
+
+/* ---------- 視譜小測 ---------- */
+var quiz=null,qTarget=0,qStart=document.getElementById('qStart'),qNote=document.getElementById('qNote'),qInfo=document.getElementById('qInfo'),qBest=document.getElementById('qBest');
+var BEST_KEY='lili-kalimba-quiz-best';
+function getBest(){try{return +localStorage.getItem(BEST_KEY)||0;}catch(e){return 0;}}
+function setBest(v){try{localStorage.setItem(BEST_KEY,String(v));}catch(e){}}
+function showBest(){var b=getBest();qBest.textContent=b?'最佳紀錄：全對 '+b+' 秒':'';}
+function drawQuiz(){
+  if(NOT==='jp'){qNote.innerHTML='<span class="big">'+(qTarget===8?'<i class="hi" style="font-style:normal">1</i>':qTarget)+'</span>';return;}
+  var num=NOT==='both';
+  qNote.innerHTML=staffSvg(120,num?108:84,noteSvg(86,{d:qTarget,b:1},null,num));
+}
+function newQ(){
+  var d;do{d=1+Math.floor(Math.random()*8);}while(d===qTarget);
+  qTarget=d;quiz.tries=0;drawQuiz();setHint(0);
+  qInfo.textContent='第 '+(quiz.n+1)+' / 10 題';
+}
+qStart.addEventListener('click',function(){
+  if(quiz){stopAll();return;}
+  stopAll();clearMarks();audio();
+  quiz={n:0,wrong:0,tries:0,t0:performance.now()};
+  qStart.textContent='停止';newQ();
+});
+function quizNote(d){
+  if(d===qTarget){
+    quiz.n++;setHint(0);
+    if(quiz.n>=10){
+      var sec=Math.round((performance.now()-quiz.t0)/100)/10,w=quiz.wrong;
+      quiz=null;qStart.textContent='再測一次';ding();qTarget=0;
+      qNote.innerHTML='<span class="big" style="color:var(--ok)">✓</span>';
+      var rec='';
+      if(w===0){var b=getBest();if(!b||sec<b){setBest(sec);rec='，新紀錄！';}}
+      qInfo.textContent='10 題用了 '+sec+' 秒，彈錯 '+w+' 次'+rec;
+      showBest();return;
+    }
+    newQ();
+  }else{
+    quiz.wrong++;quiz.tries++;
+    qNote.classList.remove('shake');void qNote.offsetWidth;qNote.classList.add('shake');
+    if(quiz.tries>=2)setHint(qTarget);
+  }
+}
+
+/* 構件亮起 */
+[].forEach.call(document.querySelectorAll('#parts button'),function(b){
+  b.addEventListener('click',function(){
+    (glowMats[b.getAttribute('data-part')]||[]).forEach(function(m){m.userData.g=1;});
+    var w=document.getElementById('stageWrap');
+    if(w.scrollIntoView)w.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+  });
+});
+
+/* ---------- 啟動 ---------- */
+cur=parse(SONGS[0].s);render();
+document.getElementById('modeTip').textContent=TIPS[MODE];
+select(byDeg[1]);showBest();
+try{
+  if(!window.THREE)throw new Error('no three');
+  build();ndc=new THREE.Vector2();resize();placeCam();
+  window.addEventListener('resize',resize);
+  var ptr={};
+  canvas.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+    var t=pick(e);
+    if(t){ptr[e.pointerId]={play:true,last:t};userPluck(t);}
+    else{ptr[e.pointerId]={play:false,x:e.clientX,y:e.clientY};canvas.style.cursor='grabbing';anim=null;}
+  });
+  function pinchPair(){
+    var ids=Object.keys(ptr).filter(function(k){return !ptr[k].play;});
+    return ids.length>=2?[ptr[ids[0]],ptr[ids[1]]]:null;
+  }
+  var pinchD=0;
+  canvas.addEventListener('pointermove',function(e){
+    var p=ptr[e.pointerId];if(!p)return;
+    if(p.play){
+      var t=pick(e);
+      if(t&&t!==p.last)userPluck(t);
+      p.last=t;
+    }else{
+      var pr=pinchPair();
+      if(pr){                 // 兩指：縮放
+        p.x=e.clientX;p.y=e.clientY;
+        var d=Math.hypot(pr[0].x-pr[1].x,pr[0].y-pr[1].y);
+        if(pinchD>0&&d>0)zoom(pinchD/d);
+        pinchD=d;return;
+      }
+      pinchD=0;
+      az-=(e.clientX-p.x)*0.008;
+      pol=Math.max(0.12,Math.min(1.5,pol-(e.clientY-p.y)*0.006));
+      p.x=e.clientX;p.y=e.clientY;placeCam();
+    }
+  });
+  function end(e){delete ptr[e.pointerId];pinchD=0;canvas.style.cursor='grab';}
+  canvas.addEventListener('pointerup',end);
+  canvas.addEventListener('pointercancel',end);
+  canvas.addEventListener('wheel',function(e){
+    e.preventDefault();zoom(Math.exp(e.deltaY*0.0012));
+  },{passive:false});
+  [].forEach.call(document.querySelectorAll('#view [data-v]'),function(b){
+    b.addEventListener('click',function(){setView(b.getAttribute('data-v'));});
+  });
+  document.getElementById('zIn').addEventListener('click',function(){zoom(0.82);});
+  document.getElementById('zOut').addEventListener('click',function(){zoom(1.22);});
+  requestAnimationFrame(frame);
+}catch(err){
+  document.getElementById('view').hidden=true;
+  document.getElementById('hint').textContent='這個裝置無法顯示 3D，請用下面的按鍵彈奏';
+  canvas.style.height='60px';
+}
+})();
+</script>
+</body>
+</html>
