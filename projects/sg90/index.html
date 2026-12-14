@@ -130,13 +130,15 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
   .chapter { padding-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-@page { size: A4 landscape; margin: 0; }
+/* Print on a portrait A4 page with the sheet turned 90°: every browser prints portrait the same way,
+   while some (Safari on iPhone/iPad) ignore a landscape request. Scale stays 2:1. The landscape PDF is a separate download. */
+@page { size: A4 portrait; margin: 0; }
 @media print {
   html, body { margin: 0; background: #fff; }
   body::before, .top, .head, .story, #in3d, .src, .sechead, .dwg-actions, .parts-table, main > .small { display: none !important; }
   .wrap, .sec { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; }
-  .sheet { border: 0; padding: 0; overflow: hidden; width: 297mm; height: 209.9mm; }
-  .sheet svg { width: 297mm; height: 210mm; min-width: 0; }
+  .sheet { border: 0; padding: 0; overflow: hidden; width: 210mm; height: 296.9mm; }
+  .sheet svg { width: 297mm; height: 210mm; min-width: 0; transform-origin: 0 0; transform: rotate(90deg) translateY(-210mm); }
 }
 </style>
 </head>
@@ -315,7 +317,8 @@ void loop() {
     <div class="sheet" id="dwg"></div>
     <div class="dwg-actions">
       <button class="btn" id="dl-svg">下載 SVG</button>
-      <button class="btn" id="dl-print">列印 / 存成 PDF</button>
+      <a class="btn" href="sg90-drawings.pdf" style="text-decoration:none">下載 PDF（A4 橫式）</a>
+      <button class="btn" id="dl-print">直接列印（直放）</button>
     </div>
     <table class="parts-table" id="ptable">
       <thead><tr><th>#</th><th>零件</th><th>Part</th><th>說明</th></tr></thead>
