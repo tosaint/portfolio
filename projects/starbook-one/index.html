@@ -50,7 +50,7 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
 .read .mv{color:#ffd27a;font-weight:500}
 .stage{position:relative;background:#0b1020;border:1px solid #23283a;border-radius:6px;overflow:hidden;color:#e9ecf6;height:min(64vh,620px)}
 #three{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.stage.push #three{cursor:crosshair}
+#three{cursor:grab}.stage.grab #three{cursor:pointer}.stage.push #three{cursor:grabbing}
 .stage.push .ep,.stage.push .task,.stage.push .read{pointer-events:none}
 .stage.push .ep{opacity:.85}
 .hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:12.5px;line-height:1.4}
@@ -89,7 +89,6 @@ h1{margin:0;font:300 clamp(28px,3.6vw,44px)/1.25 var(--serif);letter-spacing:.12
     <div class="ep" id="ep" role="button" tabindex="0" aria-label="目鏡視野，點一下放大或縮小"><span class="ep-tag" id="epTag">目鏡 20mm · 46×</span><canvas id="eyepiece" width="560" height="560"></canvas></div>
   </section>
   <div class="tools">
-    <button id="pushBtn" aria-pressed="false">✋ 用手推鏡筒</button>
     <button id="viewBtn">切到尋星鏡</button>
     <button id="epBtn">換目鏡 6mm</button>
     <button id="timeBtn">時間 ×1</button>
@@ -193,7 +192,6 @@ details.note{margin-top:8px;font-size:14px;color:var(--ink-2)}details.note summa
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 {
 const $=id=>document.getElementById(id);
 const D2R=Math.PI/180,TAU=Math.PI*2,OMEGA=TAU/86164.0905,LAT=24.96*D2R,LON=121.22*D2R;
@@ -250,7 +248,7 @@ function aimAt(t,offDeg,dirDeg){const off=offDeg*D2R,a=dirDeg*D2R;S.h=wrapPi(LST
 const lessons=[
  {title:"找到兩個軸",body:"長按 ◀ 或 ▶，看 3D 圖上哪一軸亮起來、鏡筒怎麼走；再長按 ▲ 或 ▼（單軸機型改按住下方的赤緯旋鈕）。",hint:"◀ ▶ 轉赤經軸：斜斜指向北極星的那根，鏡筒和平衡錘一起繞著走。▲ ▼ 轉赤緯軸：只有鏡筒在點頭。",goal:"兩個軸都要轉轉看。",done:"赤經軸讓鏡筒繞著北極轉，赤緯軸讓鏡筒往南北點頭。",keys:["left","right","up","down","knobUp"],aim:[1.5,40]},
  {title:"快慢兩種速度",body:"開機是最高速（AP x60）。先用最高速長按 ▶，看虛線在天空移多遠；再按 − 降到 x1.0 或 x0.5，看目鏡裡的星移得多慢。",hint:"LCD 第二行是方向鍵的最高速。x60 每秒約四分之一度，x1 每秒只有 15 角秒，跟星星自己移動的速度一樣。",goal:"先試最高速，再試低速。",done:"高速用來大範圍轉向，低速用來在目鏡裡微調。",keys:["minus","right"],aim:[.3,20]},
- {title:"用手推，先進尋星鏡",body:"鏡筒現在離目標很遠。按「✋ 用手推鏡筒」，在 3D 圖的天空上按住拖曳，鏡筒的虛線會跟著手指走；拖到綠色的目標標籤附近，讓目標進到尋星鏡視野裡。",hint:"綠色圈是目標，視野邊緣的綠色箭頭指向它。先看 3D 圖裡虛線和綠色標籤的距離，拉近後再看尋星鏡。",goal:"讓目標進入尋星鏡視野（7°）。",done:"目標已在尋星鏡視野裡。AP 赤道儀有摩擦離合，實機也是直接用手推。",keys:[],aim:[28,200],finder:true},
+ {title:"用手推，先進尋星鏡",body:"鏡筒現在離目標很遠。在 3D 圖上抓住發亮的鏡筒，拖到綠色的目標標籤上再放開，讓目標進到尋星鏡視野裡。拖天空的其他地方是轉頭看；看不到目標就按「視角對準目標」。",hint:"手指要先按在鏡筒上才抓得到。拖到畫面邊緣，視角會跟著轉過去。目標不在畫面裡時，邊緣的綠色箭頭會指向它。",goal:"抓住發亮的鏡筒，拖到綠色目標上。",done:"目標已在尋星鏡視野裡。AP 赤道儀有摩擦離合，實機也是直接用手推。",keys:[],aim:[28,200],finder:true},
  {title:"用方向鍵放進目鏡中央",body:"切回目鏡。用方向鍵把目標放到十字線中央，最後用 x1.0 或 x0.5 微調，放手讓它停在中央 1 秒。",hint:"目鏡裡北方在上、左右相反（天頂鏡）：按 ◀ ▶ 星只會左右移，按 ▲ ▼ 星只會上下移。目標在視野外時，跟著邊緣的綠色箭頭走。",goal:"低速把目標放進中央小圈，放手 1 秒。",done:"目標已置中。這就是實際觀測的順序：手推 → 尋星鏡 → 目鏡微調。",keys:["left","right","up","down","minus"],aim:[.9,130]},
  {title:"停止追蹤會怎樣",body:"時間已加速為 ×30。按 MOUNT，在 TrackSpd 按 ▼ 改成 Stop，再按 MOUNT 回主畫面，放手看 3 秒。",hint:"Stop 之後赤經軸不再轉，地球自轉讓星往西漂出目鏡。",goal:"改成 Stop，放手觀察 3 秒。",done:"星點往西漂走了：赤道儀沒有跟著地球自轉補償。",keys:["mount","down"],aim:[0,0],time:30},
  {title:"恢復恆星時追蹤",body:"追蹤被停掉了，一按鍵時間就開始走，星會往西漂。按 MOUNT，把 TrackSpd 從 Stop 按 ▲ 改回 Star，回主畫面後放手觀察 3 秒。注意 3D 圖上的赤經軸一直在慢慢亮著轉。",hint:"Star 追蹤時，赤經軸以每天一圈的速度轉，正好抵消地球自轉。",goal:"改回 Star，放手觀察 3 秒。",done:"星留在原處了。追蹤就是赤經軸自己慢慢轉。",keys:["mount","up"],aim:[.3,180],time:10,track:"Stop",freeze:true},
@@ -348,8 +346,8 @@ const F=new THREE.Vector3(0,1.22,0);
 function camHome(){let t=new THREE.Vector3(1,.5,-1).normalize();if(target&&SX)t=worldOfEq(eqVec(target.ra,target.de));
   const up=new THREE.Vector3(0,1,0).addScaledVector(t,-t.y);if(up.lengthSq()<1e-4)up.set(0,0,1);up.normalize();const side=new THREE.Vector3().crossVectors(t,up).normalize();
   cam.position.copy(F).addScaledVector(t,-1.7).addScaledVector(side,.55).addScaledVector(up,.25);if(cam.position.y<.3)cam.position.y=.3;
-  ctl.target.copy(F).addScaledVector(t,1.6).addScaledVector(side,.75).addScaledVector(up,-.25);ctl.update();}
-const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.minDistance=.7;ctl.maxDistance=9;ctl.maxPolarAngle=2.7;ctl.addEventListener("change",()=>{if(cam.position.y<.2)cam.position.y=.2;});ctl.enablePan=false;
+  ctl.target.copy(F).addScaledVector(t,1.6).addScaledVector(side,.75).addScaledVector(up,-.25);cam.fov=58;cam.updateProjectionMatrix();ctl.update();}
+const ctl={target:new THREE.Vector3(),update(){cam.lookAt(this.target);}};
 scene.add(new THREE.HemisphereLight(0x9fb2ff,0x2a2a20,1.1));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(3,6,4);scene.add(sun);
 const P=new THREE.Vector3(0,sL,-cL);
 const Qv=h=>new THREE.Vector3(-Math.sin(h),cL*Math.cos(h),sL*Math.cos(h));
@@ -400,7 +398,7 @@ const decRing=new THREE.Mesh(new THREE.TorusGeometry(.06,.007,8,48),new THREE.Me
 const decG=new THREE.Group();decG.position.set(.17,0,0);raG.add(decG);
 const saddle=new THREE.Mesh(new THREE.BoxGeometry(.03,.05,.2),black);decG.add(saddle);
 const tubeG=new THREE.Group();tubeG.position.x=.085;decG.add(tubeG);
-const tube=cyl(.048,.048,.72,white,32);tube.rotation.x=Math.PI/2;tube.position.z=.08;tubeG.add(tube);
+const tube=cyl(.048,.048,.72,white.clone(),32);tube.rotation.x=Math.PI/2;tube.position.z=.08;tubeG.add(tube);
 const dew=cyl(.054,.054,.16,white,32);dew.rotation.x=Math.PI/2;dew.position.z=.5;tubeG.add(dew);
 const lens=new THREE.Mesh(new THREE.CircleGeometry(.046,32),new THREE.MeshStandardMaterial({color:0x223a66,metalness:.6,roughness:.15}));lens.position.z=.44;tubeG.add(lens);
 const focus=cyl(.022,.022,.12,black);focus.rotation.x=Math.PI/2;focus.position.z=-.34;tubeG.add(focus);
@@ -427,20 +425,33 @@ function pullTo(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.l
   const hit=new THREE.Vector3();if(!ray.ray.intersectSphere(domeS,hit))return;const w=hit.sub(F).normalize();if(w.y<.03)return;
   const d=Math.asin(clamp(w.dot(P),-1,1)),q=w.clone().sub(P.clone().multiplyScalar(Math.sin(d))).normalize();
   S.h=Math.atan2(-q.x,q.y*cL+q.z*sL);S.d=clamp(d,-80*D2R,90*D2R);S.pushed=true;}
-/* push mode: one finger pushes the tube, two fingers turn the view; a finger near the edge also turns the view */
-const fingers=new Map();let twoPrev=null,before=null;
-const centroid=()=>{let x=0,y=0;for(const f of fingers.values()){x+=f.x;y+=f.y;}return{x:x/fingers.size,y:y/fingers.size};};
+/* grab the tube to push it; drag the sky to look around; pinch or wheel to zoom */
+const grab=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.05,12),new THREE.MeshBasicMaterial({visible:false}));grab.rotation.x=Math.PI/2;grab.position.z=.1;tubeG.add(grab);
+const grabTip=sized(label("✋ 抓住鏡筒拖曳","#ffd27a",40),.1);grabTip.position.set(0,.2,.3);grabTip.visible=false;tubeG.add(grabTip);
+let glow=0;
+function onTube(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);return ray.intersectObject(grab,false).length>0;}
+const fingers=new Map();let look=null,pinch=0,downAt=null;
 function turnView(yaw,pit){const o=ctl.target.clone().sub(cam.position),len=o.length();o.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
   const right=new THREE.Vector3().crossVectors(o,new THREE.Vector3(0,1,0)).normalize(),el=Math.asin(clamp(o.y/len,-1,1));
-  o.applyAxisAngle(right,clamp(el+pit,-.15,1.45)-el);ctl.target.copy(cam.position).add(o);cam.lookAt(ctl.target);}
-canvas.addEventListener("pointerdown",e=>{if(!pushMode)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId);}catch(_){}
-  if(fingers.size>=2){drag=null;twoPrev=centroid();if(before){S.h=before[0];S.d=before[1];before=null;}}else{before=[S.h,S.d];setTimeout(()=>{before=null;},350);drag={clientX:e.clientX,clientY:e.clientY};pullTo(drag);}});
-canvas.addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(fingers.size>=2&&twoPrev){const c=centroid();turnView((c.x-twoPrev.x)*.005,(c.y-twoPrev.y)*.005);twoPrev=c;}
-  else if(drag){drag.clientX=e.clientX;drag.clientY=e.clientY;pullTo(drag);}});
+  o.applyAxisAngle(right,clamp(el+pit,-.3,1.5)-el);ctl.target.copy(cam.position).add(o);cam.lookAt(ctl.target);}
+const spread=()=>{const a=[...fingers.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
+function zoom(f){cam.fov=clamp(cam.fov*f,22,78);cam.updateProjectionMatrix();}
+function endPush(){drag=null;pushMode=false;$("stage").classList.remove("push");}
+canvas.addEventListener("pointerdown",e=>{fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  if(fingers.size>=2){endPush();look=null;pinch=spread();return;}
+  if(onTube(e)){pushMode=true;downAt={x:e.clientX,y:e.clientY};$("stage").classList.add("push");$("ep").classList.remove("big");S.pushed=true;}
+  else look={x:e.clientX,y:e.clientY};});
+canvas.addEventListener("pointermove",e=>{
+  if(!fingers.has(e.pointerId)){$("stage").classList.toggle("grab",e.pointerType==="mouse"&&onTube(e));return;}
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fingers.size>=2){if(pinch){const d=spread();zoom(pinch/Math.max(1,d));pinch=d;}return;}
+  if(pushMode){if(!drag&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>10)drag={clientX:e.clientX,clientY:e.clientY};
+    if(drag){drag.clientX=e.clientX;drag.clientY=e.clientY;pullTo(drag);}}
+  else if(look){const k=cam.fov*D2R/canvas.getBoundingClientRect().height;turnView((e.clientX-look.x)*k,(e.clientY-look.y)*k);look={x:e.clientX,y:e.clientY};}});
 function edgePan(dt){const r=canvas.getBoundingClientRect(),x=(drag.clientX-r.left)/r.width*2-1,y=-((drag.clientY-r.top)/r.height*2-1);
   const k=v=>Math.abs(v)>.62?Math.sign(v)*(Math.abs(v)-.62)/.38:0,yaw=-k(x)*1.1*dt,pit=k(y)*.9*dt;if(!yaw&&!pit)return;turnView(yaw,pit);pullTo(drag);}
-for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,e=>{fingers.delete(e.pointerId);drag=null;twoPrev=fingers.size>=2?centroid():null;});
+for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,e=>{fingers.delete(e.pointerId);endPush();look=null;pinch=0;});
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001));},{passive:false});
 /* green arrow at the edge of the picture when the target is out of view */
 const tv3=new THREE.Vector3();
 function targetArrow(){const el=$("tgtArrow");if(!target||$("ep").classList.contains("big")){el.hidden=true;return;}
@@ -506,7 +517,9 @@ function tick(now){
   raRing.material.color.set(raMoving?0xe9a83a:tracking?(Math.sin(now/300)>0?0x8a7a4a:0x55586a):0x55586a);
   decRing.material.color.set(deMoving?0xe9a83a:0x55586a);
   if(drag)edgePan(dt);
-  ctl.enabled=!pushMode;ctl.update();renderer.render(scene,cam);targetArrow();
+  const tip=mode==="guide"&&step===2&&!done.has(2)&&!pushMode;grabTip.visible=tip;
+  glow=pushMode?1:tip?.5+.5*Math.sin(now/260):0;tube.material.emissive.setRGB(.55*glow,.36*glow,.05*glow);
+  renderer.render(scene,cam);targetArrow();
   if(now-paint>40){paint=now;tSep=drawEyepiece();readout();}
   if(mode==="guide"&&!summary&&!done.has(step)){
     const quiet=S.power&&!bootPhase()&&!S.menu&&active.size===0&&!drag;
@@ -540,9 +553,8 @@ function legend(){
   if(!S.power)return"電源關閉，赤道儀不追蹤，設定仍存在記憶體裡。點 ＋ 和 紅燈代表按住，再按電源＝恢復原廠設定。";
   if(bootPhase())return"開機中……赤道儀一通電就開始追蹤。";
   if(S.menu)return"選單中：左右換項目，上下改設定，方向鍵不會轉動赤道儀。再按同一個選單鍵返回。";
-  if(pushMode)return"手推模式：在 3D 圖的天空上按住拖曳，鏡筒會轉向手指指的地方。手指拖到畫面邊緣，或用兩指拖曳，視角會跟著轉。再按一次「用手推鏡筒」恢復轉動視角。";
   if(!model().dec)return"單軸：▲▼ 與 DEC 反轉不作用，赤緯請按住手動旋鈕。";
-  return"長按方向鍵轉動赤道儀，按住會加速到最高速。"+(matchMedia("(pointer:fine)").matches?"電腦上也能用鍵盤的方向鍵和 ＋ −。":"");
+  return"長按方向鍵轉動赤道儀，按住會加速到最高速。3D 圖：拖天空是轉頭看，抓住鏡筒拖曳是用手推。"+(matchMedia("(pointer:fine)").matches?"電腦上也能用鍵盤的方向鍵和 ＋ −。":"");
 }
 function render(){
   const [a,b]=lcd();$("lcdTop").textContent=a||" ";$("lcdBottom").textContent=b||" ";
@@ -553,7 +565,6 @@ function render(){
   $("power").textContent=S.power?"電源 ON":"電源 OFF";$("modelBtn").textContent="機型："+model().label;$("knobs").hidden=model().dec;
   $("legend").textContent=legend();
   const tc=$("trackChip");tc.textContent=!S.power?"電源關閉 · 不追蹤":(trackName[S.track]||S.track)+(S.hemi?" · 南半球設定":"");tc.className=!S.power||S.track==="Stop"||S.hemi?"bad":"on";
-  $("pushBtn").setAttribute("aria-pressed",String(pushMode));$("stage").classList.toggle("push",pushMode);
   $("viewBtn").textContent=viewFinder?"切到目鏡":"切到尋星鏡";$("epBtn").textContent="換目鏡 "+(epMm===20?"6mm":"20mm");$("epBtn").hidden=viewFinder;
   $("epTag").innerHTML=viewFinder?"尋星鏡 6×<i> · 視野 7° · 上下左右顛倒</i>":`目鏡 ${epMm}mm · ${Math.round(FOCAL/epMm)}×<i> · 北在上 · 左右相反</i>`;
   $("timeBtn").textContent="時間 ×"+timeScale;
@@ -577,7 +588,7 @@ function render(){
     $("next").hidden=!ok||chalDone.size===3;$("next").disabled=!ok;$("next").textContent="下一題";$("reset").textContent="重做本題";
     [...$("chals").children].forEach((b,i)=>{b.setAttribute("aria-pressed",String(i===chal));b.dataset.done=String(chalDone.has(i));});
   }else{
-    $("prog").textContent="自由操作";$("gTitle").textContent="自己找一顆星";$("ins").textContent="選一顆目標星，用手推、尋星鏡和方向鍵把它放進目鏡中央；也可以試試停掉追蹤、加速時間，看看會怎樣。";
+    $("prog").textContent="自由操作";$("gTitle").textContent="自己找一顆星";$("ins").textContent="選一顆目標星，抓住鏡筒用手推，再用尋星鏡和方向鍵把它放進目鏡中央；也可以試試停掉追蹤、加速時間，看看會怎樣。";
     $("fb").textContent="自由操作不計分。";$("fb").classList.remove("done");$("hintText").hidden=true;$("hint").hidden=true;$("next").hidden=true;$("reset").textContent="控制器回原廠";
   }
   const tk=$("task");tk.hidden=mode==="free";
@@ -599,7 +610,6 @@ document.addEventListener("keyup",e=>{const id=keyMap[e.key];if(dirs[id])stopHol
 addEventListener("blur",clearHeld);
 $("unit").addEventListener("contextmenu",e=>e.preventDefault());
 $("modelBtn").onclick=()=>{modelIndex=(modelIndex+1)%models.length;clearHeld();if(!model().dec)S.dec=false;render();};
-$("pushBtn").onclick=()=>{pushMode=!pushMode;if(pushMode)$("ep").classList.remove("big");render();};
 $("viewBtn").onclick=()=>{viewFinder=!viewFinder;render();};
 $("epBtn").onclick=()=>{epMm=epMm===20?6:20;render();};
 $("timeBtn").onclick=()=>{timeScale=timeScale===1?30:timeScale===30?300:1;render();};
