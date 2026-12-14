@@ -130,15 +130,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
   .chapter { padding-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-/* Print on a portrait A4 page with the sheet turned 90°: every browser prints portrait the same way,
-   while some (Safari on iPhone/iPad) ignore a landscape request. Scale stays 2:1. The landscape PDF is a separate download. */
-@page { size: A4 portrait; margin: 0; }
+@page { size: A4 landscape; margin: 0; }
 @media print {
   html, body { margin: 0; background: #fff; }
   body::before, .top, .head, .story, #in3d, .src, .sechead, .dwg-actions, .parts-table, main > .small { display: none !important; }
   .wrap, .sec { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; }
-  .sheet { border: 0; padding: 0; overflow: hidden; width: 210mm; height: 296.9mm; }
-  .sheet svg { width: 297mm; height: 210mm; min-width: 0; transform-origin: 0 0; transform: rotate(90deg) translateY(-210mm); }
+  .sheet { border: 0; padding: 0; overflow: hidden; width: 297mm; height: 209.9mm; }
+  .sheet svg { width: 297mm; height: 210mm; min-width: 0; }
 }
 </style>
 </head>
@@ -317,8 +315,7 @@ void loop() {
     <div class="sheet" id="dwg"></div>
     <div class="dwg-actions">
       <button class="btn" id="dl-svg">下載 SVG</button>
-      <a class="btn" href="sg90-drawings.pdf" style="text-decoration:none">下載 PDF（A4 橫式）</a>
-      <button class="btn" id="dl-print">直接列印（直放）</button>
+      <a class="btn" href="sg90-drawings.pdf" target="_blank" rel="noopener" style="text-decoration:none">下載 PDF（A4 橫式）</a>
     </div>
     <table class="parts-table" id="ptable">
       <thead><tr><th>#</th><th>零件</th><th>Part</th><th>說明</th></tr></thead>
@@ -842,7 +839,6 @@ document.getElementById('dl-svg').addEventListener('click', function () {
   var blob = new Blob([drawing()], { type: 'image/svg+xml' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'SG90_three_views.svg'; document.body.appendChild(a); a.click(); a.remove();
 });
-document.getElementById('dl-print').addEventListener('click', function () { window.print(); });
 window.SG90 = { buildModel: buildModel, PARTS: PARTS };
 })();
 </script>
