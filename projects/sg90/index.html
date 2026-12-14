@@ -130,11 +130,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
   .chapter { padding-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@page { size: A4 landscape; margin: 0; }
 @media print {
-  body * { visibility: hidden; }
-  #dwg, #dwg * { visibility: visible; }
-  #dwg { position: absolute; left: 0; top: 0; width: 100%; border: 0; padding: 0; }
-  @page { size: A4 landscape; margin: 0; }
+  html, body { margin: 0; background: #fff; }
+  body::before, .top, .head, .story, #in3d, .src, .sechead, .dwg-actions, .parts-table, main > .small { display: none !important; }
+  .wrap, .sec { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; }
+  .sheet { border: 0; padding: 0; overflow: hidden; width: 297mm; height: 209.9mm; }
+  .sheet svg { width: 297mm; height: 210mm; min-width: 0; }
 }
 </style>
 </head>
@@ -782,6 +784,7 @@ function drawing() {
   // RIGHT VIEW (z → -x on paper, y)
   Rc(rz(HW), fy(0), rz(-HW), fy(D.yFl0)); Rc(rz(HW), fy(D.yFl0), rz(-HW), fy(D.yFl1)); Rc(rz(HW), fy(D.yFl1), rz(-HW), fy(D.yTop));
   Rc(rz(D.R), fy(D.yTop), rz(-D.R), fy(D.yBoss)); Rc(rz(2.3), fy(D.yBoss), rz(-2.3), fy(D.ySpl));
+  L(rz(D.r2), fy(D.yTop), rz(D.r2), fy(D.yBoss)); L(rz(-D.r2), fy(D.yTop), rz(-D.r2), fy(D.yBoss));
   L(rz(D.slot / 2), fy(D.yFl0), rz(D.slot / 2), fy(D.yFl1)); L(rz(-D.slot / 2), fy(D.yFl0), rz(-D.slot / 2), fy(D.yFl1));
   L(rz(0), fy(-2), rz(0), fy(D.ySpl + 2), 'c');
 
