@@ -158,6 +158,7 @@ Rules I kept for the whole project:
 | 12-03 | Part tags added to the model library; view-mode button (as built / see-through / exploded). |
 | 12-07 | Desktop arrows; phone layout on one ground line; station name in the header; steadier in LINE. |
 | 12-08 | Share link and preview image, saved progress, counter, all-17 panel, first-time demo, loading messages, reduced motion. |
+| 12-17 | Play button beside the day/night button: opens the 70-second intro film (`film/`) full-screen on top of the page; it closes itself when the film ends. |
 
 ### A significant AI error and how it was found
 **The see-through view used a hard-coded list of parts.**
@@ -176,6 +177,7 @@ It was found when the views were checked again after the model update.
 | Path | |
 |---|---|
 | `index.html` | the page |
+| `film/index.html` | the 70-second intro film (real-time 3D, same model library). Opened on its own it loops; opened from the page's play button (`film/#once`, inside an iframe) it plays once and tells the page to close it |
 | `img/p01.jpg` … `img/p17.jpg` | site photos |
 | `img/plate.jpg` | cover on the portfolio index |
 | `img/og.jpg` | link preview image (1200 × 630) |
