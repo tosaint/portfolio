@@ -33,6 +33,14 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 button[aria-pressed="true"],button.main{background:var(--ink);color:var(--paper)}
 #bSun,#mute{padding:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+#bFilm{padding:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:inherit;text-decoration:none;border:1px solid var(--ink);background:transparent;cursor:pointer;pointer-events:auto;transition:background .2s,color .2s}#bFilm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#bFilm svg{width:15px;height:15px;fill:currentColor;margin-left:2px}#bFilm:hover{color:var(--ink)}
+#bFilm.nudge{animation:filmNudge 1.2s ease-in-out 2.4s 3}
+@keyframes filmNudge{0%,100%{box-shadow:0 0 0 0 rgba(128,124,116,0)}50%{box-shadow:0 0 0 7px rgba(128,124,116,.3);color:var(--ink)}}
+#film{position:fixed;inset:0;z-index:60;background:#0b1020;opacity:0;transition:opacity .5s}#film.on{opacity:1}#film[hidden]{display:none}
+#film iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#filmX{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(238,242,251,.5);background:rgba(11,16,32,.55);color:#eef2fb;display:grid;place-items:center}
+#filmX svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 #bSun svg,#mute svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #card .tip{font-size:12px;color:var(--soft);letter-spacing:.08em;margin:-4px 0 12px}
 #hint{position:fixed;left:0;right:0;bottom:18px;text-align:center;letter-spacing:.12em;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper);pointer-events:none;transition:opacity .35s;padding:0 16px}
@@ -99,7 +107,8 @@ body.rev #opts{opacity:0;pointer-events:none}
 </style></head><body>
 <canvas id="cv" aria-label="白色扭蛋機，罩子裡有 17 顆扭蛋"></canvas>
 <header><div class="l"><a class="home" href="../../" aria-label="回到 tosaint 作品目錄">← tosaint</a><h1 lang="ja">東京公共トイレ</h1><span id="hdSt" lang="ja"></span></div>
- <div class="r"><span id="cnt" aria-label="已收下的數量"></span><button id="bSun" aria-pressed="false" aria-label="切換白天與夜晚"></button></div></header>
+ <div class="r"><span id="cnt" aria-label="已收下的數量"></span><a id="bFilm" href="film/" aria-label="播放介紹動畫（約 70 秒）"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.4v11.2l9.4-5.6z"/></svg></a><button id="bSun" aria-pressed="false" aria-label="切換白天與夜晚"></button></div></header>
+<div id="film" hidden><iframe title="介紹動畫" allow="fullscreen; autoplay"></iframe><button id="filmX" aria-label="關閉動畫"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
 <div id="hint" aria-live="polite"></div>
 <div id="tune" hidden><div class="row"><button data-t="prev">◀</button><b id="tuName"></b><button data-t="next">▶</button></div>
 <div class="row"><button data-t="l">←</button><button data-t="r">→</button><button data-t="u">↑</button><button data-t="d">↓</button><button data-t="s-">縮小</button><button data-t="s+">放大</button><button data-t="r-">左轉</button><button data-t="r+">右轉</button></div>
@@ -795,7 +804,7 @@ document.addEventListener("keydown",function(e){if((e.key==="ArrowLeft"||e.key==
 
 /* ---------- 迴圈 ---------- */
 var last=performance.now(),T=0;
-function frame(now){requestAnimationFrame(frame);var nOff=!(state==="idle"&&stage==="machine");if(nOff!==navOff){navOff=nOff;document.body.classList.toggle("navoff",nOff);}var dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;
+function frame(now){requestAnimationFrame(frame);if(filmOn){last=now;return;}var nOff=!(state==="idle"&&stage==="machine");if(nOff!==navOff){navOff=nOff;document.body.classList.toggle("navoff",nOff);}var dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;
  var sp=rush?3.5:1,i;
  for(i=tws.length-1;i>=0;i--){var t=tws[i];t.t+=dt*sp;var k=Math.min(1,t.t/t.dur);t.fn(t.ease(k));if(k>=1){tws.splice(tws.indexOf(t),1);t.res();}}
  phys(dt);coinsGrp.rotation.y=mach.rotation.y;
@@ -852,6 +861,17 @@ window.__g={scene:scene,cam:cam,get state(){return state;},get busy(){return cam
  document.querySelector("header h1").addEventListener("click",function(){var n=Date.now();taps=taps.filter(function(t){return n-t<2500;});taps.push(n);if(taps.length>=5){taps=[];open();}});
  if(/tune/.test(location.search+location.hash))open();
  window.__tune={open:open,act:act};
+})();
+/* ---------- 介紹動畫（film/）：右上角的播放鈕把動畫頁疊在上面播；播完或按關閉就回來。播放時這一頁暫停運算 ---------- */
+var filmOn=false;
+(function(){var bx=$("film"),fr=bx.querySelector("iframe"),b=$("bFilm"),tm=0;
+ function open(){if(filmOn)return;clearTimeout(tm);filmOn=true;b.classList.remove("nudge");fr.src=b.getAttribute("href")+"#once";bx.hidden=false;void bx.offsetWidth;bx.classList.add("on");}
+ function close(){if(!filmOn||!bx.classList.contains("on"))return;bx.classList.remove("on");tm=setTimeout(function(){bx.hidden=true;fr.src="about:blank";filmOn=false;last=performance.now();},520);}
+ b.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();open();});
+ $("filmX").onclick=close;
+ window.addEventListener("message",function(e){if(!filmOn||e.source!==fr.contentWindow)return;var d=e.data;if(d&&d.type==="toilet-film"&&d.ev==="end")close();});
+ document.addEventListener("keydown",function(e){if(!filmOn)return;if(e.key==="Escape")close();else e.stopPropagation();},true);
+ try{if(!localStorage.getItem("gachaFilmHint")){localStorage.setItem("gachaFilmHint","1");if(!RM)b.classList.add("nudge");}}catch(e){}
 })();
 requestAnimationFrame(frame);
 })();
