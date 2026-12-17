@@ -31,7 +31,10 @@ Inside the capsule you can look at the building as it is, see through its walls,
 | E3 | Counter (k/17) and an "all 17 collected" panel | done |
 | E4 | First-time demo of the three views; reduced-motion support; loading / failure messages | done |
 | E5 | Printable 50 mm 3D models of all 17 toilets | files made, not printed yet |
-| E6 | A server-side record of collections (e.g. a Google Apps Script endpoint) | not started |
+| E6 | A server-side record of collections (Google Apps Script + Google Sheet) | done (`collect.js`) |
+| E7 | Nickname + device code instead of accounts; a message (up to 150 characters) to each creator and a message wall per toilet | done |
+| E8 | Collection page: a 4:5 map image (collected = colour, not yet = silhouette) that can be saved at any time; totals, roll of completers, most-collected list | done |
+| E9 | "収蔵帳" capsule: flick it upward (or tap) to open the collection page | done |
 | E7 | A physical gachapon machine that unlocks a capsule after the online collection | idea only |
 
 ---
@@ -81,7 +84,10 @@ flowchart LR
 
 - **Model library** (`../toilet-models/`): `kit.js` defines `ToiletKit`; each `tNN-*.js` registers one toilet. The same files are used by other works, so a fix to a model shows up everywhere.
 - **Page** (`index.html`): built from a local template by a small script that turns the model files into `<script src>` tags. It holds the text tables (names, creators, design notes, night notes) and all interaction code.
-- **Storage**: only the visitor's own browser (localStorage). Nothing is sent anywhere.
+- **Storage**: progress lives in the visitor's own browser (localStorage) and stays the source of truth for the game.
+- **Collection records** (`collect.js`): a separate module. On 収蔵 it sends one record (device code, nickname, toilet number, optional message) to a Google Apps Script web app that writes to a Google Sheet (columns: time, code, nickname, number, message, hidden). No account, e-mail or password. Records that cannot be sent wait in a queue and are retried; if the module or the server fails, the game still works. Ticking "hidden" in the Sheet removes a message from the wall.
+- **Hooks in `index.html` for `collect.js`** (re-add these if the page is rebuilt from the template): `Collect.info(n,inf)` at the end of `fillInfo`; `Collect.keep(n)` in the 収蔵 handler; `#book,#cask` in the touchmove scroll allow-list; `window.__gc` before the first frame; `<script src="collect.js">` before `</body>`.
+- **Building thumbnails** (`img/b01.png`–`b17.png`): rendered once from the model library for the map image. They do not update by themselves when a model changes.
 
 ## 4. Sequence: one capsule
 
@@ -119,6 +125,10 @@ sequenceDiagram
 | `gachaHave` | JSON array of collected numbers, e.g. `[3,8,12]` | not JSON, not an array, or numbers outside 1–17 → ignored |
 | `gachaDemo` | `"1"` after the first-time demo has played | — |
 | `gachaTune` | placement overrides from the tuning panel (author only) | ignored if it cannot be read |
+| `gachaId` | device code (8 letters/digits), made on first visit; replaced when a code is restored | regenerated if malformed |
+| `gachaName` | nickname (up to 20 characters) | — |
+| `gachaMsg` | the visitor's own messages, by toilet number | ignored if it cannot be read |
+| `gachaQ` / `gachaSent` | records waiting to be sent / numbers already recorded | ignored if it cannot be read |
 
 ### Model library (`ToiletKit`)
 | Call | Returns |

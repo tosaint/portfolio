@@ -128,7 +128,7 @@ var PARK=[[587,451],[652,433],[660,549],[631,629],[573,682],[500,646],[508,558],
 var RAIL=[[[638,300],[652,380],[663,607],[647,824],[770,1026],[794,1065]],[[573,300],[424,415],[279,483],[148,547],[87,561]]];
 var SERIF='"Noto Serif JP","Noto Serif TC","Hiragino Mincho ProN","Songti TC","PMingLiU",serif',MONO='"IBM Plex Mono",ui-monospace,Menlo,monospace';
 var imgs=null,sils=[];
-function loadImgs(){if(imgs)return imgs;var a=[];for(var n=1;n<=17;n++)a.push(new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src="../toilet-gacha/img/b"+pad(n)+".png";}));
+function loadImgs(){if(imgs)return imgs;var a=[];for(var n=1;n<=17;n++)a.push(new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src="img/b"+pad(n)+".png";}));
  imgs=Promise.all(a);return imgs;}
 function sil(im,i){if(sils[i])return sils[i];var c=D.createElement("canvas");c.width=im.width;c.height=im.height;var g=c.getContext("2d");g.drawImage(im,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#D0D6D1";g.fillRect(0,0,c.width,c.height);sils[i]=c;return c;}
 function poly(g,p,close){g.beginPath();p.forEach(function(v,i){if(i)g.lineTo(v[0],v[1]);else g.moveTo(v[0],v[1]);});if(close)g.closePath();}
