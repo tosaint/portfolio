@@ -629,10 +629,10 @@ function fillInfo(){var n=curN,I=INFO[n],c=CRD[n],h="",nn=(n<10?"0":"")+n;
  if(NTD[n])h+="<h3>夜晚</h3><p>"+NTD[n]+"</p>";
  h+='<h3>創作者</h3><dl><dt>名字</dt><dd lang="ja">'+c[0]+"</dd><dt>身分</dt><dd>"+c[1]+"</dd>"+(c[2]?"<dt>生年</dt><dd>"+c[2]+"</dd>":"")+(c[3]?"<dt>作品名</dt><dd>"+c[3]+"</dd>":"")+"</dl>";
  h+='<p class="share"><button id="bShare">分享這一間</button></p>';
- var inf=$("infoIn");inf.innerHTML=h;inf.scrollTop=0;
+ var inf=$("infoIn");inf.innerHTML=h;inf.scrollTop=0;try{if(window.Collect)Collect.info(n,inf);}catch(e){}
  $("bShare").onclick=function(){shareOne(n,this);};inf.querySelector("img").onclick=function(){var z=$("zoom");z.firstChild.src=this.src;z.classList.add("on");};}
 $("zoom").onclick=function(){this.classList.remove("on");};
-/* 收下的進度存在這支手機／這台電腦上（不上傳） */
+/* 收下的進度存在這支手機／這台電腦上；另外由 collect.js 記一筆到伺服器（送不出去也不影響這裡） */
 function saveHave(){try{localStorage.setItem("gachaHave",JSON.stringify(Object.keys(have).map(Number)));}catch(e){}}
 function loadHave(){try{var a=JSON.parse(localStorage.getItem("gachaHave")||"[]");if(Array.isArray(a))a.forEach(function(n){if(n>=1&&n<=17)have[n]=true;});}catch(e){}
  coinsLeft=17-Object.keys(have).length;coins.forEach(function(c,i){c.visible=i<coinsLeft;});}
@@ -741,7 +741,7 @@ $("bKeep").onclick=function(){if(state!=="show")return;busy("keep");this.blur();
  if(reviewing){reviewing=false;snd.soft();var q0=holder.position.clone();tw(.5,function(k){holder.scale.setScalar(MS*(1-k));});
   backToPark().then(function(){scene.remove(holder);ready("idle","");refreshIdle();});return;}
 /* 蛋殼合起來把建築包回去，整顆飛進機器上的陣容卡 */
- snd.keep();have[n]=true;saveHave();showCnt();if(Object.keys(have).length===17)setTimeout(showDone,2600);faceFront();var cm=capMats(),cap=makeCapsule(cm);cap.remove(cap.userData.inn);cap.position.copy(C);cap.scale.setScalar(1.9);scene.add(cap);
+ snd.keep();have[n]=true;saveHave();showCnt();try{if(window.Collect)Collect.keep(n);}catch(e){}if(Object.keys(have).length===17)setTimeout(showDone,2600);faceFront();var cm=capMats(),cap=makeCapsule(cm);cap.remove(cap.userData.inn);cap.position.copy(C);cap.scale.setScalar(1.9);scene.add(cap);
  var top=cap.userData.top,bot=cap.userData.bot,p0=holder.position.clone(),hs=holder.scale.x,ts=1.9*S0,tp=C.clone();tp.y-=.12*1.9;cm.bot.transparent=true;
  tw(.5,function(k){holder.scale.setScalar(hs+(ts-hs)*k);holder.position.lerpVectors(p0,tp,k);top.position.y=3.2*(1-k);bot.position.y=-1.6*(1-k);top.rotation.y=1.4*(1-k);cm.top.opacity=.26*k;cm.bot.opacity=k;cm.seam.opacity=k;})
  .then(function(){snd.thunk();cap.attach(holder);cap.remove(top);cap.add(top);var cp=LW(cellFront()),a=cap.position.clone(),m=a.clone().lerp(cp,.5);m.y+=2.2;backToPark();
@@ -836,7 +836,7 @@ window.addEventListener("resize",function(){if(touching)resizeLater=true;else si
 document.addEventListener("pointerdown",function(){touching++;},true);
 function touchEnd(){touching=Math.max(0,touching-1);if(!touching&&resizeLater){resizeLater=false;setTimeout(size,60);}}
 document.addEventListener("pointerup",touchEnd,true);document.addEventListener("touchend",function(e){if(!e.touches.length&&touching){touching=1;touchEnd();}},true);document.addEventListener("pointercancel",touchEnd,true);
-document.addEventListener("touchmove",function(e){if(!(e.target.closest&&e.target.closest("#infoIn,#tune")))e.preventDefault();},{passive:false});
+document.addEventListener("touchmove",function(e){if(!(e.target.closest&&e.target.closest("#infoIn,#tune,#book,#cask")))e.preventDefault();},{passive:false});
 document.addEventListener("gesturestart",function(e){e.preventDefault();});
 var qn=+(new URLSearchParams(location.search).get("n"));phi=-((qn>=1&&qn<=17?qn:Math.floor(Math.random()*17)+1)-1)*STEP;sel=0;loadHave();showCnt();env(0);size();setTrees(2);setGround(2);parkApply();prevPhi=phi;setCam(vMachine());setLeft();ready("idle",IDLE);refreshIdle();
 requestAnimationFrame(function(){requestAnimationFrame(function(){window.__loadOk();});});
@@ -873,7 +873,10 @@ var filmOn=false;
  document.addEventListener("keydown",function(e){if(!filmOn)return;if(e.key==="Escape")close();else e.stopPropagation();},true);
  try{if(!localStorage.getItem("gachaFilmHint")){localStorage.setItem("gachaFilmHint","1");if(!RM)b.classList.add("nudge");}}catch(e){}
 })();
+/* 收藏記錄模組（collect.js）用的接口：讀名字與進度；用代碼取回進度時把收過的併進來 */
+window.__gc={JN:JN,CRD:CRD,have:function(){return have;},merge:function(a){a.forEach(function(n){if(n>=1&&n<=17){have[n]=true;got[n]=true;}});saveHave();coinsLeft=17-Object.keys(have).length;coins.forEach(function(c,i){c.visible=i<coinsLeft;});showCnt();drawBand();showSel();refreshIdle();}};
 requestAnimationFrame(frame);
 })();
 </script>
+<script src="collect.js"></script>
 </body></html>
