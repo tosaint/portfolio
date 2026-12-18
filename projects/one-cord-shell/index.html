@@ -123,7 +123,12 @@ main.sc{display:block}
 .step sup{font-size:.75em;line-height:0}.step .kpis{border:1px solid var(--rule);border-right:0;margin:6px 0 14px;grid-template-columns:repeat(3,1fr)}.step .kpi{padding:8px 10px;border-bottom:1px solid var(--rule)}.step .kpi b{font-size:16px;white-space:normal;overflow-wrap:anywhere}.step .dets{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.step .dwg{max-width:none}.step .tl p{font-size:14px}.step h3[id],.step h4[id],.step p[id]{scroll-margin-top:14px}
 .step .more{margin-top:12px;font-size:13.5px}.step .more a{color:inherit}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 12px}
-.ctl .seg{flex:none}.ctl .seg button{flex:none;padding:0 12px}.ctl .go{font:inherit;font-size:13px;min-height:36px;padding:0 14px;border:1px solid #c8312a;border-radius:2px;background:#c8312a;color:#fff;cursor:pointer;margin-left:auto}.ctl .go .en{color:inherit;opacity:.8;font-size:.85em}
+.ctl .seg{flex:none}.ctl .seg button{flex:none;padding:0 12px}.ctl .go{font:inherit;font-size:13px;min-height:36px;padding:0 14px;border:1px solid #c8312a;border-radius:2px;background:#c8312a;color:#fff;cursor:pointer;margin-left:auto}.ctl .go .en{color:inherit;opacity:.8;font-size:.85em}.ctl .go.film{margin-left:auto;background:none;color:#c8312a;text-decoration:none;display:inline-flex;align-items:center}.ctl .go.film+.go{margin-left:0}
+.filmcard{position:relative;display:block;margin:2px 0 14px;border:1px solid var(--rule);overflow:hidden;color:#fff;text-decoration:none;background:var(--panel)}.filmcard img{display:block;width:100%;height:auto;transition:transform .5s}.filmcard:hover img{transform:scale(1.02)}
+.filmcard .play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#c8312a;box-shadow:0 2px 14px rgba(0,0,0,.25)}.filmcard .play::after{content:"";position:absolute;left:26px;top:20px;border-style:solid;border-width:12px 0 12px 19px;border-color:transparent transparent transparent #fff}
+.filmcard .lab{position:absolute;left:0;bottom:0;padding:6px 12px;background:rgba(43,42,39,.78);font-size:13.5px}.filmcard .lab .en{color:inherit;opacity:.8;font-size:.9em}
+#film{position:fixed;inset:0;z-index:80;background:#f3f1ec;opacity:0;transition:opacity .4s}#film.on{opacity:1}#film[hidden]{display:none}#film iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#filmX{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(43,42,39,.4);background:rgba(243,241,236,.8);color:#2b2a27;font:400 18px/1 system-ui;cursor:pointer}
 .crow{flex:1 1 100%;display:flex;gap:8px;align-items:center;font-size:13.5px}.crow label{color:var(--quiet);white-space:nowrap}.crow input[type=range]{flex:1;min-width:80px}.crow output{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .crow button{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}.crow .seg button{min-height:34px;padding:0 9px}
 .disp{position:absolute;right:12px;bottom:10px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--rule);font-size:13px;padding:4px 10px;max-width:220px}.disp summary{cursor:pointer;list-style:none;min-height:26px;display:flex;align-items:center;gap:6px}.disp summary::-webkit-details-marker{display:none}.disp summary::after{content:"▾";color:var(--quiet)}.disp[open] summary::after{content:"▴"}.disp .chk{margin:6px 0;font-size:13px}
@@ -159,6 +164,7 @@ th .en{font-size:12px}legend[data-en]::after{content:attr(data-en);font-size:12.
     <article class="step" data-state="whole" id="s-built">
       <p class="num">00</p>
       <h3>成品：第一件原型「花瓣」 <span class="en" lang="en">The first prototype, “Petal”</span></h3>
+      <a class="filmcard" data-film href="film/" aria-label="播放 42 秒的介紹動畫 Play the 42-second intro film"><img src="img/film_poster.jpg" alt="介紹動畫的一格：三座放大的單索薄殼排在廣場上，旁邊有人形比例尺" width="1280" height="720"><span class="play" aria-hidden="true"></span><span class="lab">42 秒介紹動畫 <span class="en" lang="en">Intro film, 42 s</span></span></a>
       <div class="pics pics3">
         <figure><img src="img/cord_final_side.jpg" alt="組裝完成的單索花瓣側面：殼片在柱頭上張開成一朵花瓣，橘色的繩繞在柱身與底盤上"><figcaption>側面 <span class="en" lang="en">Side</span></figcaption></figure>
         <figure><img src="img/cord_final_top.jpg" alt="由上往下看組裝完成的單索花瓣：兩圈殼片與內側的肋，橘色的繩橫過花瓣內側"><figcaption>由上往下看內側 <span class="en" lang="en">Inside, from above</span></figcaption></figure>
@@ -530,6 +536,7 @@ th .en{font-size:12px}legend[data-en]::after{content:attr(data-en);font-size:12.
     </div>
       <div class="ctl">
         <div class="seg" id="modeSeg" role="group" aria-label="看什麼"><button data-m="whole">組立 <span class="en" lang="en">Whole</span></button><button data-m="order">穿繩 <span class="en" lang="en">Cord</span></button><button data-m="asm">裝配 <span class="en" lang="en">Assembly</span></button></div>
+        <a class="go film" id="bFilm" data-film href="film/" title="42 秒的介紹動畫">▶ 影片 <span class="en" lang="en">Film</span></a>
         <button class="go" id="tourGo" title="全螢幕，一次看一步">▶ 簡報 <span class="en" lang="en">Slides</span></button>
         <div class="crow" id="orderBox"><label for="ord">穿到第幾片</label><input type="range" id="ord" min="0" max="27" step="1" value="27"><output id="ord_o"></output><button id="ordPlay">▶ 播放</button></div>
         <div class="crow" id="asmBox"><label for="asmT">進度</label><input type="range" id="asmT" min="0" max="1000" step="1" value="0"><output id="asmT_o"></output><button id="asmPlay">▶ 播放</button>
@@ -539,6 +546,7 @@ th .en{font-size:12px}legend[data-en]::after{content:attr(data-en);font-size:12.
     </div>
   </div>
 </main>
+<div id="film" hidden><iframe title="介紹動畫 Intro film" allow="fullscreen; autoplay"></iframe><button id="filmX" aria-label="關閉動畫 Close">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -798,6 +806,14 @@ function setSlides(on) {
   else { tAuto = false; const el = stepEls.find(x => x.dataset.step === String(tStep)); curStep = null; apply(); if (el) { el.scrollIntoView({ block: 'center' }); activate(el); } }
 }
 $('tourGo').addEventListener('click', () => setSlides(true));
+// ---------- 介紹動畫（film/）：疊在頁面上播，播完、按關閉或 Esc 就回來；播放時這一頁暫停運算 ----------
+let filmOn = false;
+{ const bx = $('film'), fr = bx.querySelector('iframe');
+  const close = () => { if (!filmOn) return; filmOn = false; bx.classList.remove('on'); setTimeout(() => { bx.hidden = true; fr.src = 'about:blank'; }, 400); };
+  document.querySelectorAll('[data-film]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); filmOn = true; bx.hidden = false; fr.src = 'film/#once'; requestAnimationFrame(() => bx.classList.add('on')); }));
+  $('filmX').addEventListener('click', close);
+  addEventListener('message', e => { if (e.data && e.data.type === 'ocs-film' && e.data.ev === 'end') close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); }); }
 addEventListener('keydown', e => { if (!slides) return; if (e.key === 'Escape') setSlides(false); else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); $('tNext').click(); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); $('tPrev').click(); } });
 $('tNext').addEventListener('click', () => { userMoved = false; tourEnter(tStep === STEPS.length - 1 ? 0 : tStep + 1); });
 $('tPrev').addEventListener('click', () => { userMoved = false; if (tStep > 0) tourEnter(tStep - 1); });
@@ -810,7 +826,7 @@ function placeLabels() {
   labels.forEach((el, k) => { if (el.style.display === 'none') return; v3.set(...D.tiles[k].label).add(tiles[k].position).project(camera);
     el.style.left = ((v3.x + 1) / 2 * w) + 'px'; el.style.top = ((1 - v3.y) / 2 * h) + 'px'; });
 }
-renderer.setAnimationLoop(() => { if (M === 'tour' && D) tourFrame(); else if (camFrom && !userMoved) { const k = ease((performance.now() - tT0) / 1100); camera.position.lerpVectors(camFrom[0], camTo[0], k); controls.target.lerpVectors(camFrom[1], camTo[1], k); if (k >= 1) camFrom = null; } controls.update(); renderer.render(scene, camera); placeLabels(); });
+renderer.setAnimationLoop(() => { if (filmOn) return; if (M === 'tour' && D) tourFrame(); else if (camFrom && !userMoved) { const k = ease((performance.now() - tT0) / 1100); camera.position.lerpVectors(camFrom[0], camTo[0], k); controls.target.lerpVectors(camFrom[1], camTo[1], k); if (k >= 1) camFrom = null; } controls.update(); renderer.render(scene, camera); placeLabels(); });
 
 $('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stop(); tAuto = false; M = b.dataset.m; if (M === 'tour') tStep = 0; if (M === 'order') ord = 27; if (M === 'asm') asmT = 0; $('ord').value = ord; $('asmT').value = asmT; apply(); });
 $('ampSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; amp = +b.dataset.a; apply(); });
