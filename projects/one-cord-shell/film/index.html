@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>單索薄殼 One-Cord Shell · 42 秒</title>
-<meta name="description" content="單索薄殼的 42 秒介紹動畫，在瀏覽器裡即時運算：從 26 顆方塊的拼圖，到 26 片薄殼穿在一條繩上、分圈入座、拉緊，最後放大成廣場遮陽傘的尺度示意。">
+<title>單索薄殼 One-Cord Shell · 48 秒</title>
+<meta name="description" content="單索薄殼的 48 秒介紹動畫，在瀏覽器裡即時運算，音效現場合成：從 26 顆方塊的拼圖，到 26 片薄殼穿在一條繩上、分圈入座、拉緊，最後放大成廣場遮陽傘、再套在空橋柱頭上當外皮的尺度示意。">
 <meta name="theme-color" content="#f3f1ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +23,7 @@ body{position:fixed;inset:0;background:#f3f1ec;color:#2b2a27;font-family:"Noto S
 #cap .en{font:400 clamp(13px,1.6vw,17px)/1.45 "Noto Sans TC",sans-serif;margin:6px 0 0;opacity:.72;text-wrap:balance}
 #cap .note{font:400 clamp(11.5px,1.25vw,13.5px)/1.5 "Noto Sans TC",sans-serif;margin:10px 0 0;opacity:.72;border-left:2px solid #c8312a;padding-left:9px;max-width:56ch}
 #cap>*{text-shadow:0 0 12px var(--halo,#f3f1ec),0 0 3px var(--halo,#f3f1ec)}
+#cap.box{background:rgba(243,241,236,.82);padding:12px 16px;right:auto;max-width:min(560px,91vw);border:1px solid rgba(43,42,39,.12)}#cap.box>*{text-shadow:none}
 #count{right:max(4.5vw,18px);top:max(6vh,22px);text-align:right;font:400 clamp(12px,1.4vw,15px) "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;opacity:0}
 #count b{display:block;font:400 clamp(34px,6vw,64px)/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:0;color:#c8312a}
 #mark{left:max(4.5vw,18px);top:max(6vh,22px);font:400 12px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
@@ -34,6 +35,8 @@ body{position:fixed;inset:0;background:#f3f1ec;color:#2b2a27;font-family:"Noto S
 #bar{left:0;right:0;bottom:0;height:3px;background:rgba(43,42,39,.12)}#bar i{display:block;height:100%;width:0;background:#c8312a}
 #pause{inset:0;display:none;place-content:center;font:400 13px "IBM Plex Mono",monospace;letter-spacing:.2em;color:#2b2a27}#pause span{background:rgba(243,241,236,.86);padding:10px 16px;border:1px solid rgba(43,42,39,.25)}
 body.paused #pause{display:grid}
+#snd{position:absolute;right:max(4.5vw,18px);bottom:max(3.2vh,18px);font:400 12px "IBM Plex Mono","Noto Sans TC",monospace;letter-spacing:.08em;color:#2b2a27;background:rgba(243,241,236,.82);border:1px solid rgba(43,42,39,.3);border-radius:2px;padding:7px 11px;cursor:pointer}#snd.ask{border-color:#c8312a;color:#c8312a;animation:ask 1.4s ease-in-out infinite}@keyframes ask{50%{box-shadow:0 0 0 5px rgba(200,49,42,.16)}}
+@media(max-aspect-ratio:1/1){#snd{right:auto;bottom:auto;left:max(4.5vw,18px);top:calc(max(6vh,22px) + 26px)}}
 #err{inset:0;display:none;place-content:center;padding:24px;text-align:center;font-size:15px}
 </style>
 </head>
@@ -46,6 +49,7 @@ body.paused #pause{display:grid}
 <div class="lay" id="title"><h1>單索薄殼</h1><p lang="en">One-Cord Shell</p><small id="tSub"></small></div>
 <div class="lay" id="veil"></div>
 <div class="lay" id="bar"><i id="barI"></i></div>
+<button id="snd" hidden></button>
 <div class="lay" id="pause"><span>已暫停 PAUSED · 點一下繼續</span></div>
 <div class="lay" id="err">動畫載入失敗，請重新整理。<br>The film could not load.</div>
 
@@ -54,10 +58,10 @@ body.paused #pause{display:grid}
 import * as THREE from 'three';
 const $ = id => document.getElementById(id);
 const C1 = 0xcdb98f, C2 = 0xece6d8, CC = 0xc8312a, CS = 0xb9b6ad, INK = 0x33332f, BLUE = 0x2f6fd0;
-const TOTAL = 42.5;
-// 場次：開場 → 拼圖 → 穿繩 → 入座 → 拉緊 → 放大的情境 → 片尾
-const SC = { title: [0, 4.5], puzzle: [4.5, 11.5], thread: [11.5, 19], asm: [19, 26], tight: [26, 31], site: [31, 40], end: [40, TOTAL] };
-const CUTS = [4.5, 11.5, 19, 31, 40];   // 這幾個時間點用紙色一閃帶過
+const TOTAL = 48;
+// 場次：開場 → 拼圖 → 穿繩 → 入座 → 拉緊 → 放大成廣場遮陽傘 → 套在空橋的柱頭上 → 片尾
+const SC = { title: [0, 4.5], puzzle: [4.5, 11.5], thread: [11.5, 19], asm: [19, 26], tight: [26, 31], site: [31, 36.5], street: [36.5, 45.5], end: [45.5, TOTAL] };
+const CUTS = [4.5, 11.5, 19, 31, 36.5, 45.5];   // 這幾個時間點用紙色一閃帶過
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -76,10 +80,10 @@ const group = new THREE.Group(); desk.add(group);
 // 放大的情境場景
 const site = new THREE.Group(); scene.add(site); site.visible = false;
 const sun2 = new THREE.DirectionalLight(0xfff3df, 2.6); sun2.position.set(-520, 760, 380); sun2.visible = false; scene.add(sun2, sun2.target);
-sun2.castShadow = true; sun2.shadow.mapSize.set(4096, 4096); Object.assign(sun2.shadow.camera, { left: -760, right: 760, top: 520, bottom: -520, near: 100, far: 2400 }); sun2.shadow.bias = -0.0012; sun2.shadow.normalBias = 0.7;
+sun2.castShadow = true; sun2.shadow.mapSize.set(4096, 4096); Object.assign(sun2.shadow.camera, { left: -1150, right: 1150, top: 800, bottom: -800, near: 100, far: 3200 }); sun2.shadow.bias = -0.0012; sun2.shadow.normalBias = 0.7;
 
 let D = null, stem = null, cordFull = null, seamG = null, puzzle = null, pzCubes = null, pzCord = null, cordIdx = 0;
-const tiles = [], people = [];
+const tiles = [];
 function mesh(buf, p, color) {
   const q = new Uint16Array(buf, p.vo, p.nv * 3), V = new Float32Array(p.nv * 3);
   for (let i = 0; i < p.nv * 3; i++) V[i] = p.lo[i % 3] + q[i] * p.sc[i % 3];
@@ -115,28 +119,40 @@ function puzzlePose(k, shrink) {
 }
 // 放大的情境：同一組殼片放大約 28 倍（這裡的做法是把人縮小），三座排成一列
 const SCALE = 6000 / 216, MAN = 1700 / SCALE;
+const plaza = new THREE.Group(), street = new THREE.Group(), walkers = [];
 function buildSite() {
+  site.add(plaza, street);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: 0xe2ddd2, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; site.add(ground);
-  const grid = new THREE.GridHelper(9000, 150, 0xb9b2a2, 0xb9b2a2); grid.position.y = .3; grid.material.transparent = true; grid.material.opacity = .5; site.add(grid);
-  const white = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: .9 }), colM = new THREE.MeshStandardMaterial({ color: 0xe4e0d6, roughness: .9 });
-  const post = new THREE.LatheGeometry([[0, 0], [8.2, 0], [8.2, 58], [17, 90], [17, 99.6], [0, 99.6]].map(p => new THREE.Vector2(p[0], p[1])), 40);
-  [[-340, -50, .5], [0, 0, 2.1], [340, 50, 3.9]].forEach(([x, z, rot]) => {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot;
-    tiles.forEach(t => { const m = new THREE.Mesh(t.geometry, white); m.castShadow = m.receiveShadow = true; g.add(m); });
-    const c = new THREE.Mesh(post, colM); c.castShadow = c.receiveShadow = true; g.add(c); site.add(g);
-  });
-  // 遠處幾棟素色量體，只是讓廣場有背景；不代表任何實際基地
-  const blockM = new THREE.MeshStandardMaterial({ color: 0xdedbd3, roughness: 1 });
-  [[-1500, -1500, 900, 420, 500], [-520, -1750, 700, 640, 420], [330, -1600, 520, 300, 460], [1150, -1500, 880, 520, 520], [2100, -1300, 600, 380, 700], [-2300, -900, 560, 300, 800], [1900, -200, 420, 260, 900]].forEach(([x, z, w, h, d]) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), blockM); b.position.set(x * 1.45, h / 2, z * 1.45 - 250); site.add(b);
-  });
+  const grid = new THREE.GridHelper(9000, 150, 0xb9b2a2, 0xb9b2a2); grid.position.y = .3; grid.material.transparent = true; grid.material.opacity = .5; plaza.add(grid);
+  const white = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: .9 }), colM = new THREE.MeshStandardMaterial({ color: 0xe4e0d6, roughness: .9 }), blockM = new THREE.MeshStandardMaterial({ color: 0xdedbd3, roughness: 1 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x4a4844, roughness: 1 });
+  const box = (g, w, h, d, x, y, z, m, shadow) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = !!shadow; o.receiveShadow = true; g.add(o); return o; };
+  const post = new THREE.LatheGeometry([[0, 0], [8.2, 0], [8.2, 58], [17, 90], [17, 99.6], [0, 99.6]].map(p => new THREE.Vector2(p[0], p[1])), 40);
+  const shell = (g, x, z, rot) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = rot; tiles.forEach(t => { const m = new THREE.Mesh(t.geometry, white); m.castShadow = m.receiveShadow = true; c.add(m); }); const k = new THREE.Mesh(post, colM); k.castShadow = k.receiveShadow = true; c.add(k); g.add(c); return c; };
   const body = new THREE.CapsuleGeometry(MAN * .085, MAN * .6, 4, 10), head = new THREE.SphereGeometry(MAN * .075, 12, 10);
-  [[-70, 80, 0], [-38, 86, 0], [120, -150, 12], [-430, 60, 0], [230, 40, -9], [470, -60, 0], [-200, -210, 8], [395, 120, 0]].forEach(([x, z, vx], i) => {
-    const g = new THREE.Group(), s = i === 1 ? .78 : 1;   // 其中一個比較矮
-    const b = new THREE.Mesh(body, dark); b.position.y = MAN * .385; const h = new THREE.Mesh(head, dark); h.position.y = MAN * .925;
-    b.castShadow = h.castShadow = true; g.add(b, h); g.scale.setScalar(s); g.userData = { x, z, vx }; site.add(g); people.push(g);
-  });
+  const person = (g, x, y, z, vx, vz, sc) => { const o = new THREE.Group(); const bd = new THREE.Mesh(body, dark); bd.position.y = MAN * .385; const h = new THREE.Mesh(head, dark); h.position.y = MAN * .925; bd.castShadow = h.castShadow = true; o.add(bd, h); o.scale.setScalar(sc || 1); o.userData = { x, y, z, vx: vx || 0, vz: vz || 0 }; g.add(o); walkers.push(o); };
+
+  // ---- 廣場：三座排成一列。遠處幾棟素色量體只是襯景，不代表任何實際基地
+  [[-340, -50, .5], [0, 0, 2.1], [340, 50, 3.9]].forEach(([x, z, r]) => shell(plaza, x, z, r));
+  [[-1500, -1500, 900, 420, 500], [-520, -1750, 700, 640, 420], [330, -1600, 520, 300, 460], [1150, -1500, 880, 520, 520], [2100, -1300, 600, 380, 700], [-2300, -900, 560, 300, 800], [1900, -200, 420, 260, 900]].forEach(([x, z, w, h, d]) => box(plaza, w, h, d, x * 1.45, h / 2, z * 1.45 - 250, blockM));
+  [[-70, 80, 0], [-38, 86, 0, .78], [120, -150, 12], [-430, 60, 0], [230, 40, -9], [470, -60, 0], [-200, -210, 8], [395, 120, 0]].forEach(([x, z, vx, sc]) => person(plaza, x, 0, z, vx, 0, sc));
+
+  // ---- 街道：一座簡化的聯通空橋。殼片是包在結構柱外的皮層，橋面由中間的柱子撐著
+  const roadM = new THREE.MeshStandardMaterial({ color: 0xbdb9b0, roughness: 1 }), lineM = new THREE.MeshBasicMaterial({ color: 0xf2efe8 }), deckM = new THREE.MeshStandardMaterial({ color: 0xeceae4, roughness: .9 }), glassM = new THREE.MeshStandardMaterial({ color: 0xcfd9dc, roughness: .3, transparent: true, opacity: .45 });
+  const leafM = new THREE.MeshStandardMaterial({ color: 0xb4c0a6, roughness: 1 }), trunkM = new THREE.MeshStandardMaterial({ color: 0x8d8576, roughness: 1 }), carM = [0xf1eee8, 0xc9c6bf, 0xb9483f].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .6 })), winM = new THREE.MeshStandardMaterial({ color: 0x55585a, roughness: .4 });
+  const DECK = 224, XS = [-420, 0, 420];
+  [-210, 210].forEach(x => { box(street, 300, .6, 5000, x, .3, 0, roadM); for (let z = -2400; z < 2400; z += 150) box(street, 4, .3, 70, x, .8, z, lineM); });
+  XS.forEach((x, i) => { shell(street, x, 0, [.6, 2.4, 4.3][i]); const core = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, DECK - 99, 28), colM); core.position.set(x, 99 + (DECK - 99) / 2, 0); core.castShadow = true; street.add(core); });
+  box(street, 1900, 40, 200, 0, DECK + 20, 0, deckM, true);                                                // 橋面
+  [-97, 97].forEach(z => box(street, 1900, 40, 3, 0, DECK + 60, z, glassM));                               // 玻璃欄杆
+  [-1, 1].forEach(sd => { box(street, 620, 1300, 900, sd * 1250, 650, -180, blockM, true); box(street, 620, 60, 240, sd * 945, DECK + 30, 0, blockM); });   // 橋兩端的建築
+  [[-1900, -1500, 700, 900, 600], [-700, -1900, 800, 520, 500], [500, -2000, 700, 760, 500], [1900, -1700, 800, 1000, 600]].forEach(([x, z, w, h, d]) => box(street, w, h, d, x, h / 2, z, blockM));
+  const tree = (x, z, k) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(3, 4, 62 * k, 8), trunkM); t.position.set(x, 31 * k, z); t.castShadow = true; const c = new THREE.Mesh(new THREE.SphereGeometry(44 * k, 14, 10), leafM); c.position.set(x, 96 * k, z); c.scale.y = .9; c.castShadow = true; street.add(t, c); };
+  [[-640, 300, 1], [-700, 640, .9], [-610, -380, 1.1], [600, -300, 1], [640, -640, 1.1], [-30, -480, .95], [20, -820, 1], [-640, -760, .9]].forEach(a => tree(...a));
+  const car = (x, z0, vz, m) => { const o = new THREE.Group(); const b1 = new THREE.Mesh(new THREE.BoxGeometry(64, 26, 160), m); b1.position.y = 22; const b2 = new THREE.Mesh(new THREE.BoxGeometry(58, 22, 84), winM); b2.position.set(0, 45, -6); b1.castShadow = b2.castShadow = true; o.add(b1, b2); o.userData = { x, y: 0, z: z0, vx: 0, vz }; street.add(o); walkers.push(o); };
+  car(-150, 1250, -135, carM[0]); car(250, -1500, 150, carM[1]); car(-270, 300, -90, carM[2]);
+  [[-60, 0, 150, 6, 0], [-28, 0, 162, 6, 0, .78], [70, 0, 120, -6, 0], [-470, 0, 200, 0, 5], [470, 0, 90, 0, -6], [500, 0, 260, 0, 0], [-560, 0, -150, 0, 4], [40, 0, -260, 5, 0]].forEach(([x, y, z, vx, vz, sc]) => person(street, x, y, z, vx, vz, sc));
+  [[-300, 30, 9], [-250, -20, 9], [120, -40, -8], [520, 25, -7], [-620, -30, 6]].forEach(([x, z, vx]) => person(street, x, DECK + 40, z, vx, 0));   // 橋上的行人
 }
 
 Promise.all([fetch('../img/cord_v33.json').then(r => r.json()), fetch('../img/cord_v33.bin').then(r => r.arrayBuffer()), document.fonts ? document.fonts.ready : 0]).then(([d, buf]) => {
@@ -149,16 +165,16 @@ Promise.all([fetch('../img/cord_v33.json').then(r => r.json()), fetch('../img/co
   seamG = new THREE.Group(); group.add(seamG);
   D.seams.forEach(sm => { const m = tube(sm.pts, sm.id === 'groove' ? 0.7 : 1.0, sm.cord ? CC : INK); m.userData = sm; seamG.add(m); });
   buildPuzzle(); buildSite();
-  ready = true; t0 = performance.now(); resize();
+  ready = true; t0 = performance.now(); resize(); audioStart();
 }).catch(e => { console.error(e); $('err').style.display = 'grid'; });
 
 // ---------- 鏡頭 ----------
 const P = new THREE.Vector3(), Q = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
 let aspect = 1;
-function cam(p0, t0_, p1, t1, k) {   // 兩個鏡位之間內插；直式螢幕把鏡頭往後拉，東西才放得下
+function cam(p0, t0_, p1, t1, k, fmax) {   // 兩個鏡位之間內插；直式螢幕把鏡頭往後拉，東西才放得下
   P.set(...p0).lerp(A.set(...p1), k); Q.set(...t0_).lerp(B.set(...t1), k);
-  const f = aspect < 1 ? Math.min(2.25, .98 / aspect) : 1;
-  camera.position.copy(Q).add(P.sub(Q).multiplyScalar(f)); camera.lookAt(Q);
+  const f = aspect < 1 ? Math.min(fmax || 2.25, .98 / aspect) : 1;
+  camera.position.copy(Q).add(P.sub(Q).multiplyScalar(f)); if (fmax) camera.position.y = Math.max(camera.position.y, 40); camera.lookAt(Q);   // 戶外的鏡頭不低於人的視線
 }
 let fw = 1, fh = 1;
 function shift(fx, fy) { camera.setViewOffset(fw, fh, -fx * fw, fy * fh, fw, fh); }   // 把畫面裡的東西往右（fx）或往上（fy）挪，讓出字的位置
@@ -170,14 +186,15 @@ const CAPS = [
   [SC.thread, '把方塊換成 26 片薄殼，一條繩每片只穿一次', 'Swap the cubes for 26 shell tiles. One cord passes through each tile once.'],
   [SC.asm, '一圈一圈入座', 'Seated ring by ring (travel shown ×4).'],
   [SC.tight, '拉緊：繩跨過的 26 道縫被壓緊', 'Tightened: the cord clamps the 26 seams it crosses, out of 51.'],
-  [SC.site, '如果放大成廣場上的遮陽傘？', 'What if it were scaled up to a plaza canopy?', '放大約 28 倍、高約 6 m 的尺度示意；人高 1.7 m。未經結構驗證。Scale study at about ×28 (≈ 6 m tall); not structurally verified.']
+  [SC.site, '如果放大成廣場上的遮陽傘？', 'What if it were scaled up to a plaza canopy?', '放大約 28 倍、高約 6 m 的尺度示意，未經結構驗證。Scale study at about ×28 (≈ 6 m); not structurally verified.'],
+  [SC.street, '或者回到南港那座空橋，當成柱頭的外皮', 'Or back at the link bridge in Nangang, as the skin of a column head.', '示意：殼片是包在結構柱外的皮層，不承重；橋與街景是簡化的量體。Illustration: a non-structural skin around the column; bridge and street are simplified.']
 ];
 let capNow = -2;
 function caption(T) {
   let i = -1, op = 0;
   CAPS.forEach((c, k) => { const [a, b] = c[0]; if (T >= a && T < b) { i = k; op = Math.min(clamp01((T - a - .35) / .5), clamp01((b - T - .1) / .4)); } });
   if (i !== capNow) { capNow = i; const c = CAPS[i]; $('zh').textContent = c ? c[1] : ''; $('en').textContent = c ? c[2] : ''; $('note').hidden = !(c && c[3]); $('note').textContent = c && c[3] ? c[3] : ''; }
-  $('cap').style.opacity = op; $('cap').style.setProperty('--halo', i === 4 ? '#e6e3d8' : '#f3f1ec');
+  $('cap').style.opacity = op; $('cap').classList.toggle('box', i >= 4);
 }
 function counter(n, label, op) { $('cN').textContent = n; $('cL').textContent = label; $('count').style.opacity = op; }
 
@@ -188,8 +205,9 @@ function resetDesk() {
 }
 function render(T) {
   if (!ready) return;
-  const inSite = T >= SC.site[0] && T < SC.site[1];
-  desk.visible = !inSite; site.visible = inSite; sun.visible = !inSite; sun2.visible = inSite; $('sky').classList.toggle('site', inSite);
+  const inPlaza = T >= SC.site[0] && T < SC.site[1], inStreet = T >= SC.street[0] && T < SC.street[1], inSite = inPlaza || inStreet;
+  desk.visible = !inSite; site.visible = inSite; plaza.visible = inPlaza; street.visible = inStreet; sun.visible = !inSite; sun2.visible = inSite; $('sky').classList.toggle('site', inSite);
+  if (inSite) { if (inStreet) sun2.position.set(-420, 620, 760); else sun2.position.set(-520, 760, 380); }
   scene.fog = inSite ? siteFog : null; hemi.intensity = inSite ? 1.2 : 1.25; hemi.groundColor.setHex(inSite ? 0xd8d0c0 : 0x8a8370);
   resetDesk(); counter('', '', 0);
   let titleOp = 0;
@@ -233,10 +251,14 @@ function render(T) {
     const shown = Math.min(26, Math.max(0, Math.floor((u - .5) / .06)));
     counter(String(shown).padStart(2, '0'), '/ 51 道縫 SEAMS', clamp01((u - .3) / .4) * clamp01((4.8 - u) / .3));
     cam(orbit([0, 150, 0], 420, 380, 1.75 + u * .09), [0, 150, 0], orbit([0, 150, 0], 420, 380, 1.75 + u * .09), [0, 150, 0], 0);
-  } else if (inSite) {                                     // 放大的情境：從人的視線高度抬頭看，再退開
-    const u = T - SC.site[0], k = ease(u / 8.2);
-    people.forEach(g => { const d = g.userData; g.position.set(d.x + d.vx * u, 0, d.z); });
-    cam([-250, 62, 440], [0, 128, 0], [470, 140, 820], [30, 112, 10], k);
+  } else if (inPlaza) {                                    // 放大成廣場上的遮陽傘：從人的視線高度看，再退開
+    const u = T - SC.site[0], k = ease(u / 5.2);
+    walkers.forEach(g => { const d = g.userData; g.position.set(d.x + d.vx * u, d.y, d.z + d.vz * u); });
+    cam([-250, 62, 440], [0, 128, 0], [470, 140, 820], [30, 112, 10], k, 1.7);
+  } else if (inStreet) {                                   // 套在空橋的柱頭上：從人行道抬頭看，再升到橋面的高度
+    const u = T - SC.street[0], k = ease(u / 8.4);
+    walkers.forEach(g => { const d = g.userData; g.position.set(d.x + d.vx * u, d.y, d.z + d.vz * u); });
+    cam([-190, 50, 600], [70, 168, 0], [690, 300, 900], [0, 165, 0], k, 1.5);
   } else {                                                 // 片尾
     const u = T - SC.end[0]; cordFull.visible = true;
     cam(orbit([0, 122, 0], 500, 150, 1.05 + u * .05), [0, 122, 0], orbit([0, 122, 0], 500, 150, 1.05 + u * .05), [0, 122, 0], 0);
@@ -254,6 +276,103 @@ function render(T) {
 }
 const siteFog = new THREE.Fog(0xe3e6e2, 900, 3600);
 
+// ---------- 聲音：全部用 Web Audio 現場合成，沒有音檔 ----------
+// makeAudio(ctx) 把聲音接在給定的 context 上；正式播放和離線檢查用的是同一份
+const MASTER = 2.2;
+function makeAudio(ctx) {
+  const out = ctx.createGain(); out.gain.value = MASTER;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; out.connect(comp); comp.connect(ctx.destination);
+  const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0); let seed = 7;
+  for (let i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 1073741823.5 - 1; }
+  const env = (g, t, a, d, v) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const osc = (type, f, t, dur) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(t + dur); return o; };
+  const noise = (t, dur) => { const n = ctx.createBufferSource(); n.buffer = nb; n.loop = true; n.start(t, (t * 0.37) % 1.5); n.stop(t + dur); return n; };
+  const A = {
+    click(t, f, v) {            // 木頭輕敲：方塊、殼片入位
+      const g = ctx.createGain(); env(g, t, .003, .09, v); const o = osc('sine', f, t, .12); o.frequency.exponentialRampToValueAtTime(f * .7, t + .09); o.connect(g).connect(out);
+      const g2 = ctx.createGain(); env(g2, t, .001, .025, v * .5); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200; noise(t, .04).connect(hp).connect(g2).connect(out);
+    },
+    pluck(t, f, v) {            // 撥弦：繩穿過一片
+      const g = ctx.createGain(); env(g, t, .004, .55, v); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 6, t); lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + .4);
+      osc('triangle', f, t, .6).connect(lp); const o2 = osc('sine', f * 2, t, .6), g2 = ctx.createGain(); g2.gain.value = .25; o2.connect(g2).connect(lp); lp.connect(g).connect(out);
+    },
+    thud(t, v) {                // 低沉的一聲：整圈入座
+      const g = ctx.createGain(); env(g, t, .005, .32, v); const o = osc('sine', 120, t, .4); o.frequency.exponentialRampToValueAtTime(48, t + .22); o.connect(g).connect(out);
+    },
+    whoosh(t, dur, f0, f1, v) { // 氣流：移動、換場
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + dur * .45); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .9; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur); noise(t, dur + .05).connect(bp).connect(g).connect(out);
+    },
+    glide(t, f0, f1, dur, v) {  // 繩被拉緊：音高往上
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + dur * .7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .25);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; const o = osc('sawtooth', f0, t, dur + .3); o.frequency.exponentialRampToValueAtTime(f1, t + dur); o.connect(lp).connect(g).connect(out);
+    },
+    bell(t, fs, v, dur) { fs.forEach((f, i) => { const g = ctx.createGain(); env(g, t + i * .04, .01, dur, v / (1 + i * .5)); osc('sine', f, t + i * .04, dur + .1).connect(g).connect(out); }); },
+    chirp(t, v) { [0, .11, .2].forEach((d, i) => { const g = ctx.createGain(); env(g, t + d, .01, .07, v); const o = osc('sine', 2600 + i * 250, t + d, .1); o.frequency.exponentialRampToValueAtTime(3900 + i * 200, t + d + .07); o.connect(g).connect(out); }); }
+  };
+  // 兩層持續的底：和弦與風聲，音量跟著場次走
+  const padG = ctx.createGain(); padG.gain.value = 0; const padLp = ctx.createBiquadFilter(); padLp.type = 'lowpass'; padLp.frequency.value = 900; padLp.connect(padG).connect(out);
+  [146.83, 220, 293.66, 369.99].forEach((f, i) => { const o = ctx.createOscillator(); o.type = i === 3 ? 'sine' : 'triangle'; o.frequency.value = f * (1 + (i - 1.5) * .0015); const g = ctx.createGain(); g.gain.value = i === 3 ? .12 : .25; o.connect(g).connect(padLp); o.start(); });
+  const windG = ctx.createGain(); windG.gain.value = 0; const wLp = ctx.createBiquadFilter(); wLp.type = 'lowpass'; wLp.frequency.value = 520; const wn = ctx.createBufferSource(); wn.buffer = nb; wn.loop = true; wn.connect(wLp).connect(windG).connect(out); wn.start();
+  const lfo = ctx.createOscillator(); lfo.frequency.value = .17; const lg = ctx.createGain(); lg.gain.value = 160; lfo.connect(lg).connect(wLp.frequency); lfo.start();
+  return { A, out, padG, windG };
+}
+const PENTA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3];
+const note = d => 146.83 * PENTA[d % 5] * Math.pow(2, Math.floor(d / 5));
+// 時間表：哪一秒出什麼聲音（對著畫面上的事件排）
+const EV = [];
+const ev = (t, f) => EV.push({ t, f });
+ev(.5, (A, w) => A.bell(w, [293.66, 440, 739.99], .09, 2.6));
+CUTS.forEach(c => ev(c - .22, (A, w) => A.whoosh(w, .5, 500, 1700, .05)));
+for (let i = 0; i < 26; i++) ev(SC.puzzle[0] + 1.25 + i * .115, (A, w) => A.click(w, 210 + (i % 5) * 22, .11));        // 拼圖折起來
+for (let i = 1; i <= 26; i++) ev(SC.thread[0] + .9 + (i - .1) / 27 * 6.1, (A, w) => A.pluck(w, note(Math.floor(i * .6)), .12));   // 穿過第 i 片
+ev(SC.thread[0] + 7.05, (A, w) => { A.thud(w, .22); A.pluck(w, 146.83, .12); });                                        // 結打在 13 號
+ev(SC.asm[0] + .35, (A, w) => A.whoosh(w, 1.2, 300, 900, .05));                                                         // 第一圈收攏
+ev(SC.asm[0] + .3 + .44 * 5.6, (A, w) => { A.thud(w, .3); A.click(w, 180, .1); });                                      // 第一圈入座
+ev(SC.asm[0] + .3 + .5 * 5.6, (A, w) => A.whoosh(w, 1.9, 380, 1300, .055));                                             // 第二圈滑入
+for (let i = 0; i < 14; i++) ev(SC.asm[0] + .3 + .845 * 5.6 + i * .028, (A, w) => A.click(w, 300 + i * 9, .07));        // 14 片陸續到位
+ev(SC.asm[0] + .3 + .93 * 5.6, (A, w) => A.pluck(w, 220, .11));
+ev(SC.tight[0] + .15, (A, w) => A.glide(w, 110, 174.6, 1.1, .1));                                                       // 拉緊
+for (let i = 0; i < 26; i++) ev(SC.tight[0] + .5 + i * .06, (A, w) => A.click(w, 520 + i * 14, .05));                   // 26 道縫亮起
+ev(SC.tight[0] + 2.6, (A, w) => { A.thud(w, .2); A.bell(w, [220, 329.63], .07, 1.6); });                                // 沒有繩的縫
+[SC.site[0] + 2.1, SC.street[0] + 1.6, SC.street[0] + 6.2].forEach(t => ev(t, (A, w) => A.chirp(w, .025)));                  // 戶外
+ev(SC.street[0] + 2.2, (A, w) => A.whoosh(w, 2.4, 140, 420, .05));                                                      // 車開過
+ev(SC.end[0] + .3, (A, w) => A.bell(w, [293.66, 440, 587.33, 739.99], .1, 2.2));
+EV.sort((a, b) => a.t - b.t);
+function bedLevels(T) {   // [和弦, 風聲]
+  if (T < SC.title[1]) return [.05, 0]; if (T < SC.puzzle[1]) return [.028, 0]; if (T < SC.thread[1]) return [.022, 0];
+  if (T < SC.asm[1]) return [.022, 0]; if (T < SC.tight[1]) return [.035, 0]; if (T < SC.street[1]) return [.045, .09];
+  return [.05 * clamp01((TOTAL - T) / 1.2), 0];
+}
+let AC = null, AU = null, prevT = -1, muted = false, locked = false;
+try { muted = localStorage.getItem('ocs-film-mute') === '1'; } catch (e) {}
+function audioStart() {
+  if (AC) return;
+  try {
+    let shared = null; try { if (parent !== window) shared = parent.__ocsFilmCtx || null; } catch (e) {}
+    AC = shared || new (window.AudioContext || window.webkitAudioContext)(); AU = makeAudio(AC);
+    locked = AC.state !== 'running'; if (locked) AC.resume().then(() => { locked = AC.state !== 'running'; sndUi(); });
+  } catch (e) { AC = null; }
+  sndUi();
+}
+function sndUi() { const b = $('snd'); b.hidden = !AC; b.textContent = muted ? '♪ 靜音 Off' : locked ? '♪ 點一下開聲音 Tap for sound' : '♪ 聲音 On'; b.classList.toggle('ask', !muted && locked); }
+function audioFrame(T, playing) {
+  if (!AC || !AU) return;
+  const now = AC.currentTime, on = playing && !muted && !locked ? 1 : 0, [p, w] = bedLevels(T);
+  AU.out.gain.setTargetAtTime(MASTER * on, now, .08); AU.padG.gain.setTargetAtTime(p, now, .5); AU.windG.gain.setTargetAtTime(w, now, .7);
+  if (on && T > prevT && T - prevT < .3) for (const e of EV) { if (e.t > prevT && e.t <= T) e.f(AU.A, now + .01); }
+  prevT = T;
+}
+// 檢查用：把整支的聲音離線算一遍，回報每秒的音量與最大值
+window.__audioCheck = async () => {
+  const sr = 22050, off = new OfflineAudioContext(1, Math.ceil(sr * TOTAL), sr), U = makeAudio(off);
+  EV.forEach(e => e.f(U.A, e.t));
+  for (let T = 0; T < TOTAL; T += .25) { const [p, w] = bedLevels(T); U.padG.gain.setTargetAtTime(p, T, .5); U.windG.gain.setTargetAtTime(w, T, .7); }
+  const d = (await off.startRendering()).getChannelData(0), rms = []; let peak = 0;
+  for (let s = 0; s < Math.floor(TOTAL); s++) { let q = 0; for (let i = s * sr; i < (s + 1) * sr; i++) { q += d[i] * d[i]; if (Math.abs(d[i]) > peak) peak = Math.abs(d[i]); } rms.push(+Math.sqrt(q / sr).toFixed(4)); }
+  return { peak: +peak.toFixed(3), rms, events: EV.length };
+};
+
 // ---------- 播放 ----------
 let ready = false, t0 = 0, held = 0, paused = false, ended = false;
 const once = /(^|[#&])once(&|$)/.test(location.hash);
@@ -265,14 +384,17 @@ function tick() {
   if (!ready || paused || ended || manual) return;
   let T = (performance.now() - t0) / 1000;
   if (T >= TOTAL) {
-    if (once) { ended = true; render(TOTAL - .001); try { parent.postMessage({ type: 'ocs-film', ev: 'end' }, '*'); } catch (e) {} return; }
-    t0 = performance.now(); T = 0;
+    if (once) { ended = true; render(TOTAL - .001); audioFrame(TOTAL, false); try { parent.postMessage({ type: 'ocs-film', ev: 'end' }, '*'); } catch (e) {} return; }
+    t0 = performance.now(); T = 0; prevT = -1;
   }
-  render(T);
+  render(T); audioFrame(T, true);
 }
 let manual = false;
 window.__seek = T => { manual = true; render(T); };        // 檢查用：停掉時鐘，直接畫某一秒
-document.body.addEventListener('click', () => { if (!ready || ended) return; paused = !paused; if (paused) held = (performance.now() - t0) / 1000; else t0 = performance.now() - held * 1000; document.body.classList.toggle('paused', paused); });
+$('snd').addEventListener('click', e => { e.stopPropagation(); if (locked && !muted && AC) { AC.resume().then(() => { locked = AC.state !== 'running'; sndUi(); }); return; } muted = !muted; try { localStorage.setItem('ocs-film-mute', muted ? '1' : '0'); } catch (e2) {} if (!muted && AC && AC.state !== 'running') AC.resume().then(() => { locked = AC.state !== 'running'; sndUi(); }); sndUi(); });
+document.body.addEventListener('click', () => { if (!ready || ended) return;
+  if (AC && locked && !muted) { AC.resume().then(() => { locked = AC.state !== 'running'; sndUi(); }); return; }   // 第一下用來開聲音，不暫停
+  paused = !paused; if (paused) audioFrame(now(), false); if (paused) held = (performance.now() - t0) / 1000; else t0 = performance.now() - held * 1000; document.body.classList.toggle('paused', paused); });
 addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); document.body.click(); } });
 requestAnimationFrame(tick);
 </script>
