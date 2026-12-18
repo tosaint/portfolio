@@ -164,7 +164,7 @@ th .en{font-size:12px}legend[data-en]::after{content:attr(data-en);font-size:12.
     <article class="step" data-state="whole" id="s-built">
       <p class="num">00</p>
       <h3>成品：第一件原型「花瓣」 <span class="en" lang="en">The first prototype, “Petal”</span></h3>
-      <a class="filmcard" data-film href="film/" aria-label="播放 42 秒的介紹動畫 Play the 42-second intro film"><img src="img/film_poster.jpg" alt="介紹動畫的一格：三座放大的單索薄殼排在廣場上，旁邊有人形比例尺" width="1280" height="720"><span class="play" aria-hidden="true"></span><span class="lab">42 秒介紹動畫 <span class="en" lang="en">Intro film, 42 s</span></span></a>
+      <a class="filmcard" data-film href="film/" aria-label="播放 48 秒的介紹動畫 Play the 48-second intro film"><img src="img/film_poster.jpg" alt="介紹動畫的一格：單索薄殼套在空橋的柱頭上，橋上和街上有行人與車" width="1280" height="720"><span class="play" aria-hidden="true"></span><span class="lab">48 秒介紹動畫（有音效） <span class="en" lang="en">Intro film, 48 s, with sound</span></span></a>
       <div class="pics pics3">
         <figure><img src="img/cord_final_side.jpg" alt="組裝完成的單索花瓣側面：殼片在柱頭上張開成一朵花瓣，橘色的繩繞在柱身與底盤上"><figcaption>側面 <span class="en" lang="en">Side</span></figcaption></figure>
         <figure><img src="img/cord_final_top.jpg" alt="由上往下看組裝完成的單索花瓣：兩圈殼片與內側的肋，橘色的繩橫過花瓣內側"><figcaption>由上往下看內側 <span class="en" lang="en">Inside, from above</span></figcaption></figure>
@@ -536,7 +536,7 @@ th .en{font-size:12px}legend[data-en]::after{content:attr(data-en);font-size:12.
     </div>
       <div class="ctl">
         <div class="seg" id="modeSeg" role="group" aria-label="看什麼"><button data-m="whole">組立 <span class="en" lang="en">Whole</span></button><button data-m="order">穿繩 <span class="en" lang="en">Cord</span></button><button data-m="asm">裝配 <span class="en" lang="en">Assembly</span></button></div>
-        <a class="go film" id="bFilm" data-film href="film/" title="42 秒的介紹動畫">▶ 影片 <span class="en" lang="en">Film</span></a>
+        <a class="go film" id="bFilm" data-film href="film/" title="48 秒的介紹動畫">▶ 影片 <span class="en" lang="en">Film</span></a>
         <button class="go" id="tourGo" title="全螢幕，一次看一步">▶ 簡報 <span class="en" lang="en">Slides</span></button>
         <div class="crow" id="orderBox"><label for="ord">穿到第幾片</label><input type="range" id="ord" min="0" max="27" step="1" value="27"><output id="ord_o"></output><button id="ordPlay">▶ 播放</button></div>
         <div class="crow" id="asmBox"><label for="asmT">進度</label><input type="range" id="asmT" min="0" max="1000" step="1" value="0"><output id="asmT_o"></output><button id="asmPlay">▶ 播放</button>
@@ -809,8 +809,8 @@ $('tourGo').addEventListener('click', () => setSlides(true));
 // ---------- 介紹動畫（film/）：疊在頁面上播，播完、按關閉或 Esc 就回來；播放時這一頁暫停運算 ----------
 let filmOn = false;
 { const bx = $('film'), fr = bx.querySelector('iframe');
-  const close = () => { if (!filmOn) return; filmOn = false; bx.classList.remove('on'); setTimeout(() => { bx.hidden = true; fr.src = 'about:blank'; }, 400); };
-  document.querySelectorAll('[data-film]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); filmOn = true; bx.hidden = false; fr.src = 'film/#once'; requestAnimationFrame(() => bx.classList.add('on')); }));
+  const close = () => { if (!filmOn) return; filmOn = false; bx.classList.remove('on'); try { if (window.__ocsFilmCtx) { window.__ocsFilmCtx.close(); window.__ocsFilmCtx = null; } } catch (e) {} setTimeout(() => { bx.hidden = true; fr.src = 'about:blank'; }, 400); };
+  document.querySelectorAll('[data-film]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); try { window.__ocsFilmCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__ocsFilmCtx.resume(); } catch (e2) {} filmOn = true; bx.hidden = false; fr.src = 'film/#once'; requestAnimationFrame(() => bx.classList.add('on')); }));
   $('filmX').addEventListener('click', close);
   addEventListener('message', e => { if (e.data && e.data.type === 'ocs-film' && e.data.ev === 'end') close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); }); }
