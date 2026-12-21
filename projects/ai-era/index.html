@@ -762,7 +762,10 @@ function countUp(el){
 }
 var io = new IntersectionObserver(function(es){
   es.forEach(function(e){
-    if (e.isIntersecting && e.intersectionRatio > .5){
+    /* a slide taller than the screen (cards stacked on a phone) never shows half of itself,
+       so it also counts once it fills half of the screen */
+    var fill = e.intersectionRect.height / (window.innerHeight || 1);
+    if (e.isIntersecting && (e.intersectionRatio > .5 || fill > .5)){
       var s = e.target; s.classList.add("in");
       cur = slides.indexOf(s);
       posEl.textContent = pad(cur+1).slice(1)+" / "+pad(slides.length).slice(1);
@@ -774,7 +777,7 @@ var io = new IntersectionObserver(function(es){
       if (history.replaceState) history.replaceState(null,"","#"+s.id);
     } else if (!e.isIntersecting && e.target.id === "s-lead") { scatter(); }
   });
-}, {threshold:[0,.5,.6]});
+}, {threshold:[0,.05,.1,.15,.2,.25,.3,.35,.4,.45,.5,.55,.6,.7,.8,.9,1]});
 slides.forEach(function(s){ io.observe(s); });
 /* open at the slide named in the address, e.g. #s-vote1 */
 (function(){ var t = location.hash && document.getElementById(location.hash.slice(1)); if (t && t.classList.contains("slide")) requestAnimationFrame(function(){ t.scrollIntoView({block:"start"}); }); })();
