@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 時代，最缺的是什麼？ · What Does the AI Era Lack Most?</title>
+<meta name="description" content="一場跨校教師分享，也是一件作品：四碗牛肉麵，四種缺乏——信任、好奇心、行動力、判斷決策力，穿插三十七件小實作。A talk for teachers that is also a work: four bowls of beef noodles, four things the AI era lacks — trust, curiosity, action and judgement — told through thirty-seven small projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500&family=Noto+Serif+TC:wght@300;400;500&display=swap">
+<script>
+/* 與作品集共用同一個深淺色設定 Shares the theme choice with the portfolio */
+(function(){try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+<style>
+/* 與作品集同一套紙、墨、字：虛室生白。一頁一個念頭，一張一張翻。 */
+:root{
+  --ground:#141412; --ground-2:#1b1a18; --ink:#e8e5de; --ink-2:#9a968d; --ink-3:#6c6962;
+  --hair:#2c2b28; --accent:#b9b4a9; --warm:#d9a86a;
+  --serif:"Noto Serif TC","Songti TC",Georgia,serif;
+  --sans:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){--ground:#f3f1ec;--ground-2:#ebe8e1;--ink:#2b2a27;--ink-2:#6f6b63;--ink-3:#a19c92;--hair:#d9d5cc;--accent:#55524b;--warm:#a8692a;color-scheme:light}
+}
+:root[data-theme="light"]{--ground:#f3f1ec;--ground-2:#ebe8e1;--ink:#2b2a27;--ink-2:#6f6b63;--ink-3:#a19c92;--hair:#d9d5cc;--accent:#55524b;--warm:#a8692a;color-scheme:light}
+
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+@media (min-width:900px) and (min-height:560px){html{scroll-snap-type:y mandatory}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- top bar ---------- */
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:baseline;gap:12px 20px;
+  padding:12px max(16px,env(safe-area-inset-left)) 10px;background:linear-gradient(var(--ground) 70%,transparent)}
+.top a,.top span,.top button{font:400 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--ink-2)}
+.top a:hover{color:var(--ink)}
+.top .mark{color:var(--ink)}
+.top .act{margin-right:auto;transition:opacity .4s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top .theme{background:none;border:1px solid var(--hair);padding:3px 8px;cursor:pointer}
+.top .theme:hover{color:var(--ink);border-color:var(--ink-2)}
+
+/* ---------- slides ---------- */
+.slide{min-height:100vh;min-height:100svh;scroll-snap-align:start;position:relative;
+  display:grid;align-content:center;padding:84px max(20px,5vw) 72px;overflow:hidden}
+.inner{width:100%;max-width:1180px;margin:0 auto;display:grid;gap:clamp(18px,3vh,32px)}
+.eyebrow{margin:0;font:400 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{margin:0;font-weight:300;font-family:var(--serif)}
+h1{font-size:clamp(34px,5.6vw,76px);line-height:1.2;letter-spacing:.14em}
+h2{font-size:clamp(28px,4.2vw,56px);line-height:1.25;letter-spacing:.12em}
+h3{font-size:clamp(18px,1.8vw,22px);letter-spacing:.08em;font-weight:400}
+.en{display:block;font:400 clamp(13px,1.15vw,16px)/1.6 var(--sans);letter-spacing:.01em;color:var(--ink-2);margin-top:.5em;font-family:var(--sans)}
+h1 .en,h2 .en{font-size:clamp(14px,1.4vw,19px);letter-spacing:.02em;margin-top:.8em}
+.lead{margin:0;max-width:36em;font:300 clamp(17px,1.7vw,22px)/1.85 var(--serif);letter-spacing:.06em;text-wrap:pretty}
+.lead .en{font-size:clamp(13px,1.1vw,15px)}
+.big-no{position:absolute;right:max(20px,5vw);bottom:48px;font:300 clamp(90px,17vw,240px)/.8 var(--serif);color:var(--hair);letter-spacing:-.04em;pointer-events:none;user-select:none}
+
+/* entrance animation: each child of [data-in] rises in turn */
+[data-in]>*{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.slide.in [data-in]>*{opacity:1;transform:none}
+.slide.in [data-in]>*:nth-child(2){transition-delay:.15s}
+.slide.in [data-in]>*:nth-child(3){transition-delay:.3s}
+.slide.in [data-in]>*:nth-child(4){transition-delay:.45s}
+.slide.in [data-in]>*:nth-child(5){transition-delay:.6s}
+.slide.in [data-in]>*:nth-child(6){transition-delay:.75s}
+@media (prefers-reduced-motion:reduce){[data-in]>*{transition:none!important;opacity:1;transform:none}}
+
+/* presenter notes: one quiet line, shown with N */
+.note{position:absolute;left:max(20px,5vw);bottom:44px;margin:0;font:400 12px var(--mono);letter-spacing:.06em;color:var(--warm);opacity:0;transition:opacity .3s;max-width:70ch}
+body.notes .note{opacity:.9}
+
+/* ---------- cover ---------- */
+.cover h1{letter-spacing:.2em}
+.cover .meta{display:flex;flex-wrap:wrap;gap:8px 28px;font:400 12px var(--mono);letter-spacing:.12em;color:var(--ink-2);text-transform:uppercase}
+.rings{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.rings circle{fill:none;stroke:var(--hair);stroke-width:1;transform-origin:center;animation:ring 9s ease-out infinite}
+.rings circle:nth-child(2){animation-delay:3s}.rings circle:nth-child(3){animation-delay:6s}
+@keyframes ring{from{r:20;opacity:1}to{r:900;opacity:0}}
+
+/* ---------- four steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.step{padding:18px 18px 4px;border-right:1px solid var(--hair);position:relative}
+.step:last-child{border-right:0}
+.step:first-child{padding-left:0}
+.step .k{font:400 12px var(--mono);letter-spacing:.14em;color:var(--ink-2)}
+.step b{display:block;font:300 clamp(24px,3vw,40px)/1.3 var(--serif);letter-spacing:.16em;margin-top:10px}
+.step small{display:block;font:400 13px var(--sans);color:var(--ink-2);margin-top:4px}
+.step .role{display:inline-block;margin-top:14px;font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--hair);padding:2px 8px}
+.step.here{background:linear-gradient(var(--ground-2),transparent)}
+@media (max-width:720px){.steps{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--hair)}}
+
+/* ---------- bowls ---------- */
+.bowls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,28px)}
+.bowl{display:grid;justify-items:center;gap:8px;text-align:center;transition:opacity .8s}
+.bowl svg{width:100%;max-width:190px;overflow:visible}
+.bowl svg .l{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bowl svg .s{fill:none;stroke:var(--ink-2);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:4 7;animation:steam 3.2s linear infinite}
+.bowl svg .s:nth-of-type(2){animation-duration:4s}
+@keyframes steam{to{stroke-dashoffset:-44}}
+.bowl .name{font:400 15px var(--serif);letter-spacing:.2em}
+.bowl .score{font:400 12px var(--mono);letter-spacing:.08em;color:var(--ink-2);opacity:0;transition:opacity .6s}
+.slide.in .bowl .score{opacity:1}
+.slide.in .bowl:nth-child(2) .score{transition-delay:.4s}.slide.in .bowl:nth-child(3) .score{transition-delay:.8s}.slide.in .bowl:nth-child(4) .score{transition-delay:1.2s}
+.bowl .mine{font:400 12px var(--mono);letter-spacing:.12em;color:var(--warm);opacity:0;transition:opacity .8s 2.2s}
+.slide.in .bowl .mine{opacity:1}
+.slide.in .bowls.pick .bowl:not(:last-child){opacity:.35;transition-delay:2s}
+.bowl.last svg .l{stroke:var(--warm)}
+@media (max-width:620px){.bowls{grid-template-columns:1fr 1fr}}
+
+/* ---------- act title ---------- */
+.act-title{align-content:end}
+.act-title .num{font:300 clamp(14px,1.3vw,16px) var(--mono);letter-spacing:.2em;color:var(--ink-2)}
+.act-title h2{font-size:clamp(44px,8vw,120px);letter-spacing:.3em}
+.act-title .bowlq{border-left:2px solid var(--warm);padding-left:16px;max-width:34em}
+.act-title .bowlq p{margin:0;font:300 clamp(16px,1.5vw,20px)/1.8 var(--serif);letter-spacing:.06em}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:clamp(14px,2vw,24px)}
+.card{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--hair);background:var(--ground);text-decoration:none;transition:border-color .3s,transform .4s}
+.card:hover{border-color:var(--ink-2);transform:translateY(-3px)}
+.plate{margin:0;aspect-ratio:4/3;background:var(--ground-2);border-bottom:1px solid var(--hair);position:relative;overflow:hidden}
+.plate img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 6s ease}
+.card:hover .plate img{transform:scale(1.04)}
+.plate.line{background:var(--ground)}
+.plate.line img{object-fit:contain;padding:8%;mix-blend-mode:multiply}
+:root[data-theme="dark"] .plate.line img{filter:invert(1);mix-blend-mode:screen}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .plate.line img{filter:invert(1);mix-blend-mode:screen}}
+.plate .tag{position:absolute;left:10px;top:10px;font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;background:var(--ground);color:var(--ink-2);padding:2px 7px;border:1px solid var(--hair)}
+.card .body{padding:14px 16px 16px;display:grid;gap:6px;align-content:start}
+.card .no{font:400 12px var(--mono);letter-spacing:.12em;color:var(--ink-2)}
+.card h3{font-size:18px}
+.card p{margin:0;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.card .row{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.btn{font:400 11.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;background:none;border:1px solid var(--hair);padding:4px 10px;cursor:pointer;color:var(--ink-2);text-decoration:none}
+.btn:hover{color:var(--ink);border-color:var(--ink-2)}
+.btn.live{border-color:var(--warm);color:var(--warm)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{font:400 13px var(--sans);text-decoration:none;color:var(--ink-2);border:1px solid var(--hair);padding:4px 10px;transition:color .3s,border-color .3s}
+.chips a:hover{color:var(--ink);border-color:var(--ink-2)}
+.chips a span{font:400 11px var(--mono);margin-right:6px;color:var(--ink-3)}
+
+.cards.wide{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
+.cards.wide .card{grid-template-columns:44% 1fr;grid-template-rows:none}
+.cards.wide .plate{aspect-ratio:auto;height:100%;min-height:170px;border-bottom:0;border-right:1px solid var(--hair)}
+@media (max-width:520px){.cards.wide .card{grid-template-columns:1fr}.cards.wide .plate{aspect-ratio:4/3;border-right:0;border-bottom:1px solid var(--hair)}}
+/* ---------- wall of works ---------- */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(96px,22vw),1fr));gap:6px}
+.wall a{position:relative;aspect-ratio:1;border:1px solid var(--hair);overflow:hidden;background:var(--ground-2);opacity:0;transform:scale(.85);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.slide.in .wall a{opacity:1;transform:none}
+.wall a:hover{border-color:var(--ink)}
+.wall img{width:100%;height:100%;object-fit:cover;display:block}
+.wall a.line{background:var(--ground)}
+.wall a.line img{object-fit:contain;padding:10%;mix-blend-mode:multiply}
+:root[data-theme="dark"] .wall a.line img{filter:invert(1);mix-blend-mode:screen}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wall a.line img{filter:invert(1);mix-blend-mode:screen}}
+.wall a span{position:absolute;left:4px;bottom:3px;font:400 10px var(--mono);color:var(--ink-2);background:var(--ground);padding:0 3px}
+.wall a.self{border-color:var(--warm)}
+.wall a.self span{color:var(--warm)}
+.wall a.self b{position:absolute;inset:0;display:grid;place-items:center;font:300 clamp(13px,1.3vw,17px)/1.4 var(--serif);letter-spacing:.2em;color:var(--warm);text-align:center}
+.count{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.count b{font:300 clamp(56px,8vw,110px)/1 var(--serif);letter-spacing:-.02em}
+.count small{font:400 13px var(--mono);letter-spacing:.12em;color:var(--ink-2);text-transform:uppercase}
+
+/* ---------- TT → SG90 ---------- */
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(14px,3vw,40px);align-items:center}
+.versus .side{display:grid;gap:12px}
+.versus figure{margin:0;height:clamp(140px,32vh,330px);border:1px solid var(--hair);background:var(--ground)}
+.versus figure img{width:100%;height:100%;object-fit:contain;padding:8%;mix-blend-mode:multiply}
+:root[data-theme="dark"] .versus figure img{filter:invert(1);mix-blend-mode:screen}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .versus figure img{filter:invert(1);mix-blend-mode:screen}}
+.versus .t{font:300 clamp(40px,6vw,84px)/1 var(--serif);letter-spacing:.02em}
+.versus .t small{font:400 14px var(--mono);letter-spacing:.1em;color:var(--ink-2);margin-left:8px}
+.versus .side.fast .t{color:var(--warm)}
+.versus .arrow{font:300 clamp(28px,4vw,48px) var(--serif);color:var(--ink-2)}
+.versus .cap{font:400 13px var(--mono);letter-spacing:.08em;color:var(--ink-2)}
+@media (max-width:720px){.versus{grid-template-columns:1fr}.versus .arrow{transform:rotate(90deg);justify-self:center}}
+
+/* ---------- timeline ---------- */
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:0;border-top:1px solid var(--ink);align-items:start}
+.timeline .y{padding:16px 16px 0 0;border-right:1px solid var(--hair);display:grid;gap:10px}
+.timeline .y b{font:300 clamp(30px,4vw,54px)/1 var(--serif)}
+.timeline .y figure{margin:0;aspect-ratio:4/3;border:1px solid var(--hair);background:var(--ground)}
+.timeline .y figure img{width:100%;height:100%;object-fit:contain;padding:10%;mix-blend-mode:multiply}
+:root[data-theme="dark"] .timeline .y figure img{filter:invert(1);mix-blend-mode:screen}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .timeline .y figure img{filter:invert(1);mix-blend-mode:screen}}
+.timeline .y span{font:400 15px var(--serif);letter-spacing:.14em}
+.timeline .now{padding:16px 0 0 20px;font:300 clamp(30px,4vw,54px)/1 var(--serif);color:var(--warm);writing-mode:vertical-rl;letter-spacing:.1em}
+@media (max-width:720px){.timeline{grid-template-columns:1fr 1fr 1fr}.timeline .now{grid-column:1/-1;writing-mode:horizontal-tb;padding:14px 0 0}}
+
+/* ---------- generals and one leader ---------- */
+.field{position:relative;height:clamp(110px,18vh,180px);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.field i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ink-3);transition:left 1.6s cubic-bezier(.3,.6,.2,1),top 1.6s cubic-bezier(.3,.6,.2,1),background .6s}
+.field i.lead{width:12px;height:12px;background:var(--warm);margin:-3px 0 0 -3px}
+.field .lbl{position:absolute;font:400 11px var(--mono);letter-spacing:.12em;color:var(--ink-2);text-transform:uppercase}
+
+/* ---------- three practices ---------- */
+.practice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--ink);counter-reset:p}
+.practice div{padding:18px 18px 0;border-right:1px solid var(--hair);counter-increment:p}
+.practice div:last-child{border-right:0}
+.practice div:first-child{padding-left:0}
+.practice div::before{content:"0" counter(p);display:block;font:400 12px var(--mono);letter-spacing:.14em;color:var(--ink-2);margin-bottom:10px}
+.practice b{display:block;font:300 clamp(22px,2.6vw,34px)/1.3 var(--serif);letter-spacing:.14em}
+.practice small{display:block;font:400 13.5px/1.7 var(--sans);color:var(--ink-2);margin-top:6px}
+@media (max-width:720px){.practice{grid-template-columns:1fr}.practice div{border-right:0;padding-left:0;border-bottom:1px solid var(--hair);padding-bottom:14px}}
+.closing{font:300 clamp(20px,2.4vw,32px)/1.7 var(--serif);letter-spacing:.1em;margin:0;border-left:2px solid var(--warm);padding-left:18px}
+
+/* ---------- voting ---------- */
+.vote{display:grid;gap:10px}
+.opt{position:relative;display:grid;grid-template-columns:2.4em 1fr auto;align-items:center;gap:14px;width:100%;text-align:left;
+  border:1px solid var(--hair);background:var(--ground);padding:14px 16px;cursor:pointer;overflow:hidden;transition:border-color .3s}
+.opt:hover{border-color:var(--ink-2)}
+.opt .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--ground-2);transition:width .8s cubic-bezier(.2,.8,.2,1);z-index:0}
+.opt .ghost{position:absolute;top:0;bottom:0;width:0;border-right:1px dashed var(--warm);opacity:.7;transition:left .8s;z-index:0}
+.opt>*:not(.fill):not(.ghost){position:relative;z-index:1}
+.opt .k{font:400 13px var(--mono);color:var(--ink-2)}
+.opt b{font:400 clamp(18px,2vw,24px)/1.3 var(--serif);letter-spacing:.16em}
+.opt b em{font:400 13px var(--sans);font-style:normal;letter-spacing:.02em;color:var(--ink-2);margin-left:10px}
+.opt .n{font:400 14px var(--mono);color:var(--ink-2);min-width:7ch;text-align:right}
+.opt.pop{animation:pop .35s}
+@keyframes pop{50%{border-color:var(--warm)}}
+.opt.top b{color:var(--warm)}
+.vote-foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font:400 12px var(--mono);letter-spacing:.06em;color:var(--ink-2)}
+.vote-foot button{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--ink-2);font:inherit}
+.vote-foot .legend{display:inline-flex;align-items:center;gap:6px}
+.vote-foot .legend i{width:14px;border-top:1px dashed var(--warm)}
+.vote-foot .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink-3);margin-right:6px;vertical-align:1px}
+.vote-foot .dot.on{background:var(--warm);animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.opt.mine{border-color:var(--warm)}
+.opt.mine .k::after{content:" ✓";color:var(--warm)}
+
+/* ---------- end ---------- */
+.links{display:flex;flex-wrap:wrap;gap:10px 24px;font:400 13px var(--mono);letter-spacing:.1em}
+.links a{text-decoration:none;color:var(--ink-2);border-bottom:1px solid var(--hair)}
+.links a:hover{color:var(--ink)}
+
+/* ---------- pager ---------- */
+.pager{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:14px;z-index:20;display:flex;align-items:center;gap:12px;font:400 12px var(--mono);letter-spacing:.12em;color:var(--ink-2)}
+.pager button{background:none;border:1px solid var(--hair);width:30px;height:30px;cursor:pointer;color:var(--ink-2)}
+.pager button:hover{color:var(--ink);border-color:var(--ink-2)}
+.bar{position:fixed;left:0;bottom:0;height:2px;background:var(--warm);z-index:21;width:0;transition:width .5s}
+.keys{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:18px;z-index:20;font:400 11px var(--mono);letter-spacing:.08em;color:var(--ink-3)}
+@media (max-width:720px),(hover:none){.keys{display:none}}
+
+/* ---------- live overlay ---------- */
+.live-wrap{position:fixed;inset:0;z-index:40;background:var(--ground);display:none;grid-template-rows:auto 1fr}
+.live-wrap.open{display:grid}
+.live-wrap header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--hair);font:400 12px var(--mono);letter-spacing:.12em;color:var(--ink-2);text-transform:uppercase}
+.live-wrap iframe{width:100%;height:100%;border:0;background:var(--ground)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="../../">tosaint</a>
+  <span class="act" id="act">037</span>
+  <a href="../../#index">Index</a>
+  <button class="theme" id="theme" type="button">Light</button>
+</header>
+
+<main id="deck">
+
+<!-- 00 cover -->
+<section class="slide cover" id="s-cover" data-act="037">
+  <svg class="rings" viewBox="-600 -400 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="300" cy="120" r="20"/><circle cx="300" cy="120" r="20"/><circle cx="300" cy="120" r="20"/></svg>
+  <div class="inner" data-in>
+    <p class="eyebrow">Nº 037 · 跨校教師分享 Cross-school teacher talk · 2026.12.22</p>
+    <h1>AI 時代，<br>最缺的是什麼？<span class="en">What does the AI era lack most?</span></h1>
+    <p class="lead">四碗牛肉麵，四種缺乏，三十七件小實作。<span class="en">Four bowls of beef noodles, four things we lack, thirty-seven small projects.</span></p>
+    <div class="meta"><span>余致賢 tosaint</span><span>生活科技老師 Life Technology teacher</span></div>
+  </div>
+  <p class="note">講者：先不解釋，直接請大家投票。</p>
+</section>
+
+<!-- 01 vote 1 -->
+<section class="slide" id="s-vote1" data-act="投票 Vote">
+  <div class="inner" data-in>
+    <p class="eyebrow">投票 ① Vote</p>
+    <h2>你覺得 AI 時代，最缺哪一個？<span class="en">Which one do you think the AI era lacks most?</span></h2>
+    <div class="vote" data-vote="v1"></div>
+    <div class="vote-foot"><span class="vstatus" data-q="v1"></span><button type="button" data-undo="v1">復原 Undo</button><button type="button" data-reset="v1">重設 Reset</button></div>
+  </div>
+  <p class="note">講者：按鍵盤 1–4 直接計票。先不公布我的答案。</p>
+</section>
+
+<!-- 02 bowls -->
+<section class="slide" id="s-bowls" data-act="開場 Opening">
+  <div class="inner" data-in>
+    <p class="eyebrow">開場 Opening · 中壢四碗牛肉麵 Four bowls in Zhongli</p>
+    <h2>AI 幫我看照片評分<span class="en">I asked AI to rate four bowls from their photos.</span></h2>
+    <div class="bowls pick" id="bowls"></div>
+    <p class="lead">AI 給了它的答案。我選的是第四碗，因為那是我小時候的味道——吃的是故事。<span class="en">AI gave its answer. I chose the fourth bowl: it tastes of my childhood. What I eat there is a story.</span></p>
+  </div>
+  <p class="note">講者：小時候的那一碗。（店名不出現）</p>
+</section>
+
+<!-- 03 four steps -->
+<section class="slide" id="s-map" data-act="地圖 Map">
+  <div class="inner" data-in>
+    <p class="eyebrow">今天的路線 Today's route</p>
+    <h2>一個問題，兩帖藥，一個結果<span class="en">One problem, two remedies, one outcome.</span></h2>
+    <div class="steps">
+      <div class="step"><span class="k">01</span><b>信任</b><small>Trust</small><span class="role">問題 Problem</span></div>
+      <div class="step"><span class="k">02</span><b>好奇心</b><small>Curiosity</small><span class="role">藥 Remedy</span></div>
+      <div class="step"><span class="k">03</span><b>行動力</b><small>Action</small><span class="role">藥 Remedy</span></div>
+      <div class="step"><span class="k">04</span><b>判斷決策力</b><small>Judgement</small><span class="role">結果 Outcome</span></div>
+    </div>
+    <p class="lead">信任越來越薄；好奇心和行動力把它補回來；最後長出來的，是判斷決策力。<span class="en">Trust is wearing thin. Curiosity and action repair it. What grows in the end is judgement.</span></p>
+  </div>
+</section>
+
+<!-- 04 act I -->
+<section class="slide act-title" id="s-trust" data-act="01 信任 Trust">
+  <span class="big-no">01</span>
+  <div class="inner" data-in>
+    <span class="num">第一幕 Act I</span>
+    <h2>信任<span class="en">Trust is wearing thin</span></h2>
+    <div class="bowlq"><p>AI 的評分、網路上的星星、朋友的推薦——你信誰？<span class="en">An AI's rating, stars online, a friend's advice — whom do you believe?</span></p></div>
+    <p class="lead">老師不信作業是學生寫的，學生不信分數是公平的，大家都不太信網路上看到的。不信任，來自看不見。<span class="en">Teachers doubt the homework, students doubt the grades, everyone doubts what they read online. Distrust grows where we cannot see.</span></p>
+  </div>
+</section>
+
+<!-- 05 trust works -->
+<section class="slide" id="s-trust-works" data-act="01 信任 Trust">
+  <div class="inner" data-in>
+    <p class="eyebrow">把蓋子掀開 Lift the lid</p>
+    <h2>讓過程看得見<span class="en">Make the process visible.</span></h2>
+    <div class="cards" data-cards="trust"></div>
+  </div>
+  <p class="note">講者：先公開自己怎麼跟 AI 做，才能要求學生誠實。六爻是玩笑也是示範：專家說了算，拆開就是規則。</p>
+</section>
+
+<!-- 06 act II -->
+<section class="slide act-title" id="s-curiosity" data-act="02 好奇心 Curiosity">
+  <span class="big-no">02</span>
+  <div class="inner" data-in>
+    <span class="num">第二幕 Act II</span>
+    <h2>好奇心<span class="en">Curiosity grows from daily life</span></h2>
+    <div class="bowlq"><p>為什麼那一家，總是在排隊？<span class="en">Why is there always a queue at that one shop?</span></p></div>
+    <p class="lead">以為 AI 什麼都知道，就不會再問。可是問題不會從 AI 長出來，它從旅行、校園和節日裡長出來。<span class="en">If we believe AI knows everything, we stop asking. Questions do not grow from AI; they grow from travel, school and the seasons.</span></p>
+  </div>
+</section>
+
+<!-- 07 curiosity works -->
+<section class="slide" id="s-curiosity-works" data-act="02 好奇心 Curiosity">
+  <div class="inner" data-in>
+    <p class="eyebrow">從生活出發 Starting from life</p>
+    <h2>旅行、校園、節日、季節<span class="en">Travel, campus, festivals, seasons.</span></h2>
+    <div class="cards" data-cards="curiosity"></div>
+    <div class="chips" data-chips="curiosity"></div>
+  </div>
+  <p class="note">講者：深講扭蛋機和神社，天燈、雪各一分鐘。</p>
+</section>
+
+<!-- 08 act III -->
+<section class="slide act-title" id="s-action" data-act="03 行動力 Action">
+  <span class="big-no">03</span>
+  <div class="inner" data-in>
+    <span class="num">第三幕 Act III</span>
+    <h2>行動力<span class="en">Hands before answers</span></h2>
+    <div class="bowlq"><p>看再多評分，不如自己去吃一碗。<span class="en">No number of ratings beats going to eat a bowl yourself.</span></p></div>
+    <p class="lead">等 AI 做完，自己先不動手，也就無從驗證。<span class="en">Wait for AI to do it all, and you never check anything yourself.</span></p>
+  </div>
+</section>
+
+<!-- 09 wall -->
+<section class="slide" id="s-wall" data-act="03 行動力 Action">
+  <div class="inner" data-in>
+    <div class="count"><b data-count="38">0</b><small>件作品 works · 2002–2026</small></div>
+    <div class="wall" id="wall"></div>
+    <p class="lead">不用一件一件講。這面牆本身就是行動力。<span class="en">No need to show each one. The wall itself is the action.</span></p>
+  </div>
+  <p class="note">講者：停五秒，讓牆說話。最後一格是今天這一頁。</p>
+</section>
+
+<!-- 10 TT → SG90 -->
+<section class="slide" id="s-motor" data-act="03 行動力 Action">
+  <div class="inner" data-in>
+    <p class="eyebrow">第一次慢，第二次快 Slow the first time, fast the second</p>
+    <div class="versus">
+      <div class="side">
+        <figure><img data-src="projects/tt-motor/img/line.png" alt="TT 減速馬達線稿"></figure>
+        <div class="t">好幾天<small>days</small></div>
+        <div class="cap">Nº 010 · TT 減速馬達 TT Gear Motor</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="side fast">
+        <figure><img data-src="projects/sg90/img/line.png" alt="SG90 伺服馬達線稿"></figure>
+        <div class="t"><span data-count="10">0</span><small>分鐘 min</small></div>
+        <div class="cap">Nº 035 · SG90 伺服馬達 SG90 Micro Servo</div>
+      </div>
+    </div>
+    <p class="lead">第一版跟 AI 來回討論了好幾天；有了它，SG90 只花十分鐘就照著做出來。動手做過，AI 才有東西可以學。<span class="en">The first version took days of back and forth with AI. With it in hand, the SG90 followed in ten minutes. Once you have made something, AI has something to learn from.</span></p>
+    <div class="card-row" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" data-href="projects/tt-motor/" target="_blank" rel="noopener">TT ↗</a><button class="btn live" type="button" data-live="projects/tt-motor/" data-title="TT 減速馬達">TT 互動 Live</button><a class="btn" data-href="projects/sg90/" target="_blank" rel="noopener">SG90 ↗</a><button class="btn live" type="button" data-live="projects/sg90/" data-title="SG90 伺服馬達">SG90 互動 Live</button></div>
+  </div>
+  <p class="note">講者：全場最有說服力的一張。強調「第一版是自己磨出來的」。</p>
+</section>
+
+<!-- 11 action works -->
+<section class="slide" id="s-action-works" data-act="03 行動力 Action">
+  <div class="inner" data-in>
+    <p class="eyebrow">螢幕看完，手要動 After the screen, the hands</p>
+    <h2>模擬完，印出來，動手做<span class="en">Simulate, print, build.</span></h2>
+    <div class="cards" data-cards="action"></div>
+    <div class="chips" data-chips="action"></div>
+  </div>
+</section>
+
+<!-- 12 act IV -->
+<section class="slide act-title" id="s-judgement" data-act="04 判斷 Judgement">
+  <span class="big-no">04</span>
+  <div class="inner" data-in>
+    <span class="num">第四幕 Act IV</span>
+    <h2>判斷決策力<span class="en">Judgement takes a lifetime</span></h2>
+    <div class="bowlq"><p>我選第四碗。你會選不一樣的——那就是判斷力。<span class="en">I chose the fourth bowl. You would choose differently — and that is judgement.</span></p></div>
+    <p class="lead">美感、人生經驗、每個人自己的故事，讓我們做出不一樣的決定。<span class="en">Taste, experience and each person's own story lead us to different decisions.</span></p>
+  </div>
+</section>
+
+<!-- 13 timeline -->
+<section class="slide" id="s-time" data-act="04 判斷 Judgement">
+  <div class="inner" data-in>
+    <p class="eyebrow">二十年前親手做的 Made by hand twenty years ago</p>
+    <div class="timeline">
+      <a class="y" data-href="projects/dougong/" style="text-decoration:none"><b>2002</b><figure><img data-src="projects/dougong/img/line.png" alt="斗栱"></figure><span>斗栱 Dougong</span></a>
+      <a class="y" data-href="projects/gchair/" style="text-decoration:none"><b>2007</b><figure><img data-src="projects/gchair/img/line.svg" alt="高音譜椅"></figure><span>高音譜椅 Gchair</span></a>
+      <a class="y" data-href="projects/water-echo/" style="text-decoration:none"><b>2008</b><figure><img data-src="projects/water-echo/img/plan.svg" alt="水聲木"></figure><span>水聲木 Water's Echo</span></a>
+      <div class="now">2026 · AI 重建</div>
+    </div>
+    <p class="lead">AI 能把模型重建出來，重建不了當年為什麼這樣做。<span class="en">AI can rebuild the model. It cannot rebuild why it was made that way.</span></p>
+  </div>
+  <p class="note">講者：斗栱實體已經不在，只剩照片。</p>
+</section>
+
+<!-- 14 generals -->
+<section class="slide" id="s-lead" data-act="04 判斷 Judgement">
+  <div class="inner" data-in>
+    <p class="eyebrow">兵將很多，誰來領軍 Many soldiers; who leads?</p>
+    <h2>AI 給方案，人做決定<span class="en">AI offers options. People decide.</span></h2>
+    <div class="field" id="field"><span class="lbl" style="left:0;top:8px">AI 方案 Options</span><span class="lbl" style="right:0;bottom:8px">方向 Direction →</span></div>
+    <div class="cards wide" data-cards="judgement"></div>
+  </div>
+  <p class="note">講者：亂世出梟雄——但學校不能只等天才，要讓每個人練習。</p>
+</section>
+
+<!-- 15 practice -->
+<section class="slide" id="s-practice" data-act="04 判斷 Judgement">
+  <div class="inner" data-in>
+    <p class="eyebrow">在學校怎麼練 How to practise it at school</p>
+    <h2>讓每個學生練習做決定<span class="en">Let every student practise deciding.</span></h2>
+    <div class="practice">
+      <div><b>自己選題</b><small>訪談爸媽的職業，找出他們最累、最危險、最容易出錯的那一個動作。<br>Interview a parent and find the one task that is most tiring, risky or error-prone.</small></div>
+      <div><b>取捨</b><small>替爸媽設計一件小發明：AI 可以給十個點子，只能做一個。<br>Design one small invention for them. AI can offer ten ideas; you build one.</small></div>
+      <div><b>上台說理由</b><small>說得出為什麼選它、為什麼放棄其他的。<br>Say on stage why you chose it and why you let the others go.</small></div>
+    </div>
+    <p class="closing">敢做決定、說得出理由的人，別人才會信任他。<br>信任，從問題變成了答案。<span class="en" style="font-size:15px;letter-spacing:.02em">People trust those who decide and can say why. Trust turns from the problem into the answer.</span></p>
+  </div>
+  <p class="note">講者：回扣第一幕，頭尾接起來。</p>
+</section>
+
+<!-- 16 vote 2 -->
+<section class="slide" id="s-vote2" data-act="投票 Vote">
+  <div class="inner" data-in>
+    <p class="eyebrow">投票 ② Vote again</p>
+    <h2>你的學校，最缺哪一個？<span class="en">And your school — which one does it lack most?</span></h2>
+    <div class="vote" data-vote="v2" data-ghost="v1"></div>
+    <div class="vote-foot"><span class="legend"><i></i>開場的結果 Opening result</span><span class="vstatus" data-q="v2"></span><button type="button" data-undo="v2">復原 Undo</button><button type="button" data-reset="v2">重設 Reset</button></div>
+  </div>
+  <p class="note">講者：比較兩次結果有沒有移動。</p>
+</section>
+
+<!-- 17 end -->
+<section class="slide" id="s-end" data-act="037">
+  <div class="inner" data-in>
+    <p class="eyebrow">謝謝 Thank you</p>
+    <h2>AI 很會回答，<br>問題和決定還是我們的。<span class="en">AI is good at answers. The questions and the decisions are still ours.</span></h2>
+    <p class="lead">這一頁和三十七件作品都在網站上，歡迎帶回去用。<span class="en">This page and all thirty-seven works are online. Take them back to your classroom.</span></p>
+    <div class="links"><a href="../../#index">作品索引 Index ↗</a><a href="../../projects/">課程頁 Course ↗</a><a href="mailto:yu@tosaint.com">yu@tosaint.com</a><a href="https://www.instagram.com/tosaint" target="_blank" rel="noopener">Instagram ↗</a></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="pager" aria-label="翻頁 Slides"><button type="button" id="prev" aria-label="上一頁 Previous">↑</button><span id="pos">01 / 18</span><button type="button" id="next" aria-label="下一頁 Next">↓</button></nav>
+<div class="keys">← → 翻頁 · 1–4 計票 · N 提示 · L 互動</div>
+<div class="bar" id="bar"></div>
+
+<div class="live-wrap" id="live" role="dialog" aria-modal="true" aria-label="作品互動 Live work">
+  <header><span id="live-title">Live</span><span><a class="btn" id="live-open" target="_blank" rel="noopener">新分頁 New tab ↗</a> <button class="btn" type="button" id="live-close">關閉 Close · Esc</button></span></header>
+  <iframe id="live-frame" title="作品 Work" allow="fullscreen; autoplay; xr-spatial-tracking"></iframe>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* 在 tosaint.com 或本機用相對路徑；在其他地方預覽時指向網站 */
+var h = location.hostname;
+var ROOT = (/tosaint\.com$/.test(h) || h === "localhost" || h === "127.0.0.1" || location.protocol === "file:")
+  ? new URL("../../", location.href).href
+  : "https://tosaint.com/portfolio/";
+function u(p){ return new URL(p, ROOT).href; }
+
+/* ---------- works, from projects.json (000–036) plus this page ---------- */
+var W = [
+ ["高音譜椅","Gchair","projects/gchair/","projects/gchair/img/line.svg",1],
+ ["水聲木","Water's Echo in Wood","projects/water-echo/","projects/water-echo/img/plan.svg",1],
+ ["透明公廁的環境知覺調查","Seen Through","projects/seen-through/","projects/seen-through/img/axon.png",1],
+ ["與 AI 協作的網站與專題導覽","Architecture App","projects/architecture-app/","projects/architecture-app/img/line.svg",1],
+ ["中壢神社 古今對照","Zhongli Shrine, Then and Now","projects/zhongli-shrine/","projects/zhongli-shrine/img/axon-core.png",1],
+ ["望遠鏡實境操作室","Telescope Lab","projects/telescope/","projects/telescope/img/line.svg",1],
+ ["壢馬連桿","Horse Linkage","projects/horse-linkage/","projects/horse-linkage/img/plate.jpg",0],
+ ["連桿機構","Linkages","projects/linkage/","projects/linkage/img/plate.jpg",0],
+ ["斗栱","Dougong","projects/dougong/","projects/dougong/img/line.png",1],
+ ["互承","Reciprocal","projects/reciprocal/","projects/reciprocal/img/plate.jpg",0],
+ ["TT 減速馬達","TT Gear Motor","projects/tt-motor/","projects/tt-motor/img/line.png",1],
+ ["消防分隊廳舍 綠建築改善前後比較","Fire Station Green Retrofit","projects/fire-station-green/","projects/fire-station-green/img/axon.png",1],
+ ["東京公廁十七箇所","Tokyo Toilets, Seventeen Stations","projects/toilet-henro/","projects/toilet-henro/img/line.svg",1],
+ ["天燈","Sky Lantern","projects/sky-lantern/","projects/sky-lantern/img/plate.jpg",0],
+ ["東京公共トイレ","Tokyo Public Toilets","projects/toilet-gacha/","projects/toilet-gacha/img/plate.jpg",0],
+ ["藻礁健行趣","Algal Reef Walk","projects/algal-reef/","projects/algal-reef/img/line.svg",1],
+ ["造山者 觀影評量","A Chip Odyssey","projects/chip-odyssey/","projects/chip-odyssey/img/line.svg",1],
+ ["Arduino 循線避障車","Line and Obstacle Rover","projects/uno-rover/","projects/uno-rover/img/line.png",1],
+ ["壢方衛星","AiCubeSat","projects/cubesat/","projects/cubesat/img/line.png",1],
+ ["空氣火箭發射實驗室","Air Rocket Lab","projects/air-rocket/","projects/air-rocket/img/line.png",1],
+ ["Arduino 電子實驗室","Arduino Electronics Lab","projects/arduino-lab/","projects/arduino-lab/img/line.png",1],
+ ["一音一課","One Note at a Time","projects/compose/","projects/compose/img/line.svg",1],
+ ["ArduBot 競速循線車","ArduBot Line Racer","projects/ardubot/","projects/ardubot/img/line.svg",1],
+ ["節拍器與調音器","Metronome and Tuner","projects/metronome/","projects/metronome/img/line.svg",1],
+ ["不插電十進位計算機","Slide Adder","projects/slide-adder/","projects/slide-adder/img/line.svg",1],
+ ["六爻卦盤","Liuyao Board","projects/liuyao/","projects/liuyao/img/line.svg",1],
+ ["赤道儀操作教室","STAR BOOK ONE Lab","projects/starbook-one/","projects/starbook-one/img/line.svg",1],
+ ["線鋸機","Scroll Saw","projects/scroll-saw/","projects/scroll-saw/img/line.svg",1],
+ ["鑽床","Drill Press","projects/drill-press/","projects/drill-press/img/line.svg",1],
+ ["單索薄殼","One-Cord Shell","projects/one-cord-shell/","projects/one-cord-shell/img/line.png",1],
+ ["切片","Slicer","projects/slicer/","projects/slicer/img/line.png",1],
+ ["木工車床","Wood Lathe","projects/wood-lathe/","projects/wood-lathe/img/line.svg",1],
+ ["今夜大雪紛飛","Heavy Snow Tonight","projects/snow-tonight/","projects/snow-tonight/img/plate.jpg",0],
+ ["ESP-Drone 組裝","ESP-Drone Assembly","projects/esp-drone/","projects/esp-drone/img/line.svg",1],
+ ["四連桿放樣","Four-Bar Layout","../linkage/","../linkage/img/plate.jpg",0],
+ ["SG90 伺服馬達","SG90 Micro Servo","projects/sg90/","projects/sg90/img/line.png",1],
+ ["壢壢拇指琴","Tin-Can Kalimba","projects/kalimba/","projects/kalimba/img/line.svg",1]
+];
+function pad(n){ return String(n).padStart(3,"0"); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+/* deep cards: [index or custom, tag, zh text, en text, live?] */
+var CARDS = {
+  trust: [
+    {custom:{zh:"課程頁：規則公開",en:"Course page: rules in the open",link:"projects/",img:"projects/115-1-course.png",no:"Nº 001–005"},tag:"規則 Rules",zh:"配分、出勤、補交、學習程度，開學第一天就寫在網頁上，還附成績證書。",en:"Scoring, attendance, late work and levels are on the page from day one, with a certificate to download."},
+    {i:3,tag:"過程 Process",zh:"這個網站怎麼跟 AI 一起做出來的：完整對話、前後對照，全部公開。",en:"How this site was made with AI: the full scripts and before-and-after comparisons, all public."},
+    {i:25,tag:"規則 Rules",zh:"「專家說了算」的六爻，拆開來其實是一套寫得出來的規則。",en:"Six-line divination, usually a verdict from an expert, opened up as a rule system you can read.",live:1},
+    {i:27,tag:"機構 Inside",zh:"線鋸機、鑽床、木工車床：外殼淡出，先看懂裡面再動手。",en:"Scroll saw, drill press, wood lathe: the cover fades away so students see inside before they use it.",live:1,also:[28,31]}
+  ],
+  curiosity: [
+    {i:14,tag:"旅行 Travel",zh:"東京澀谷的十七座公廁，一座一座從白色扭蛋機轉出來。",en:"Shibuya's seventeen public toilets, one at a time from a white capsule-toy machine.",live:1},
+    {i:4,tag:"校園 Campus",zh:"學校原址曾是中壢神社。滑桿一拉，神社在今天的空拍圖上淡出。",en:"The school stands where Zhongli Shrine once was. A slider fades it away over today's aerial photo.",live:1},
+    {i:13,tag:"節日 Festival",zh:"用手指在天燈上寫心願，轉面、點火、放手。",en:"Write a wish with your finger on a sky lantern, turn it, light it, let go.",live:1},
+    {i:32,tag:"季節 Season",zh:"聖誕前夕的巷子，細雪慢慢積在屋簷、招牌和樹上。",en:"An alley before Christmas, where fine snow slowly settles on eaves, signs and a tree.",live:1}
+  ],
+  action: [
+    {i:6,tag:"機構 Mechanism",zh:"在網頁上改四根桿長，看馬會不會走；再印 A5 學習單，剪下來釘起來。",en:"Change four bar lengths in the browser and see if the horse walks, then print the A5 sheet and pin it together.",live:1},
+    {i:33,tag:"組裝 Assembly",zh:"官方只給一張圖的小無人機，拆成十一步的 3D 組裝台。",en:"A micro drone with a one-picture official guide, turned into an eleven-step 3D assembly bench.",live:1},
+    {i:19,tag:"實驗 Experiment",zh:"自己設計的空氣火箭發射器，九個關卡由淺入深，先練再做。",en:"An air-rocket launcher of our own design, nine stages from easy to hard, practised before it is built.",live:1}
+  ],
+  judgement: [
+    {i:11,tag:"取捨 Trade-offs",zh:"同一棟消防分隊，改善前後並排比較，每一項都是取捨。",en:"One fire station, before and after side by side: every improvement is a trade-off.",live:1},
+    {i:2,tag:"選擇 Choice",zh:"讓受試者自己挑一間透明廁所，研究的正是人怎麼做選擇。",en:"Participants choose a transparent toilet booth themselves; the study is about how people choose.",live:1}
+  ]
+};
+var CHIPS = { curiosity:[12,15,24,23,36,21], action:[7,34,20,17,22,18,5,26,9,29,30] };
+
+function imgTag(src,alt){ return '<img data-src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy">'; }
+
+document.querySelectorAll("[data-cards]").forEach(function(box){
+  box.innerHTML = CARDS[box.dataset.cards].map(function(c){
+    var w = c.custom ? null : W[c.i];
+    var zh = c.custom ? c.custom.zh : w[0], en = c.custom ? c.custom.en : w[1];
+    var link = c.custom ? c.custom.link : w[2], img = c.custom ? c.custom.img : w[3];
+    var line = c.custom ? 0 : w[4];
+    var no = c.custom ? c.custom.no : "Nº "+pad(c.i);
+    var extra = c.also ? c.also.map(function(j){ return '<a class="btn" data-href="'+W[j][2]+'" target="_blank" rel="noopener">'+esc(W[j][0])+' ↗</a>'; }).join("") : "";
+    return '<div class="card">'+
+      '<figure class="plate'+(line?" line":"")+'">'+imgTag(img,zh)+'<span class="tag">'+esc(c.tag)+'</span></figure>'+
+      '<div class="body"><span class="no">'+no+'</span><h3>'+esc(zh)+'</h3><p>'+esc(c.zh)+'<br><span style="font-size:13px">'+esc(c.en)+'</span></p>'+
+      '<div class="row"><a class="btn" data-href="'+esc(link)+'" target="_blank" rel="noopener">開啟 Open ↗</a>'+
+      (c.live?'<button class="btn live" type="button" data-live="'+esc(link)+'" data-title="'+esc(zh)+'">互動 Live</button>':'')+extra+'</div></div></div>';
+  }).join("");
+});
+document.querySelectorAll("[data-chips]").forEach(function(box){
+  box.innerHTML = CHIPS[box.dataset.chips].map(function(i){
+    return '<a data-href="'+W[i][2]+'" target="_blank" rel="noopener"><span>'+pad(i)+'</span>'+esc(W[i][0])+'</a>';
+  }).join("");
+});
+
+/* wall: 000–036 and this page as 037 */
+var wall = document.getElementById("wall");
+wall.innerHTML = W.map(function(w,i){
+  return '<a class="'+(w[4]?"line":"")+'" data-href="'+w[2]+'" title="'+esc(w[0]+" · "+w[1])+'" style="transition-delay:'+(i*35)+'ms">'+imgTag(w[3],w[0])+'<span>'+pad(i)+'</span></a>';
+}).join("") + '<a class="self" href="#s-cover" title="037 · 這一頁 This page" style="transition-delay:'+(W.length*35)+'ms"><b>這一頁<br>This page</b><span>037</span></a>';
+
+/* resolve every relative link and image against ROOT */
+document.querySelectorAll("[data-href]").forEach(function(a){ a.href = u(a.dataset.href); });
+document.querySelectorAll("img[data-src]").forEach(function(im){ im.src = u(im.dataset.src); im.addEventListener("error",function(){ im.style.visibility="hidden"; }); });
+if (ROOT.indexOf("https://tosaint.com") === 0) {
+  document.querySelectorAll('a[href^="../../"]').forEach(function(a){ a.href = u(a.getAttribute("href").replace("../../","")); });
+}
+
+/* ---------- bowls ---------- */
+var bowlSVG = function(last){
+  return '<svg viewBox="0 0 120 110" aria-hidden="true">'+
+    '<path class="s" d="M44 34 C38 24 50 18 44 6"/><path class="s" d="M62 34 C56 22 70 16 62 2"/><path class="s" d="M80 34 C74 24 86 18 80 8"/>'+
+    '<ellipse class="l" cx="60" cy="48" rx="50" ry="10"/>'+
+    '<path class="l" d="M10 48 C12 76 32 92 60 92 C88 92 108 76 110 48"/>'+
+    '<path class="l" d="M42 92 L44 100 L76 100 L78 92"/>'+
+    '<path class="l" d="M26 48 C34 44 40 52 48 47 S62 44 70 49 S86 44 94 48" style="stroke-width:1.1"/>'+
+    (last?'<path class="l" d="M70 42 L112 14 M76 44 L116 20"/>':'')+
+    '</svg>';
+};
+var bowlData = [["第一碗","No. 1","4.6"],["第二碗","No. 2","4.4"],["第三碗","No. 3","4.3"],["第四碗","No. 4","4.1"]];
+document.getElementById("bowls").innerHTML = bowlData.map(function(b,i){
+  var last = i===3;
+  return '<div class="bowl'+(last?" last":"")+'">'+bowlSVG(last)+'<span class="name">'+b[0]+' <small style="font:400 11px var(--mono);color:var(--ink-2)">'+b[1]+'</small></span>'+
+    '<span class="score">AI ★ '+b[2]+'</span>'+(last?'<span class="mine">我的選擇 · 吃的是故事</span>':'')+'</div>';
+}).join("");
+
+/* ---------- generals → one leader ---------- */
+var field = document.getElementById("field");
+var dots = [];
+for (var k=0;k<42;k++){ var d=document.createElement("i"); field.appendChild(d); dots.push(d); }
+dots[0].className = "lead";
+function scatter(){ dots.forEach(function(d,j){ d.style.left=(4+Math.random()*90)+"%"; d.style.top=(14+Math.random()*72)+"%"; }); dots[0].style.left="4%"; dots[0].style.top="50%"; }
+function rally(){ dots.forEach(function(d,j){ if(!j){ d.style.left="88%"; d.style.top="50%"; return; } var row=j%6, col=Math.floor(j/6); d.style.left=(50+col*5)+"%"; d.style.top=(28+row*9)+"%"; }); }
+scatter();
+
+/* ---------- voting ----------
+   API 留空：票只存在這台電腦，講者按 1–4 計票。
+   API 填入 Google Apps Script 網址：大家用手機投票，即時合計。
+   講者用 ?key=你的密碼 打開這一頁，才能按 1–4 計聊天室的票、復原和重設。
+   Leave API empty to count locally; paste the Apps Script /exec URL to share the count.
+   Open the page once with ?key=YOUR_KEY to count the chat, undo and reset. */
+var API = "";
+var OPTS = [["信任","Trust"],["好奇心","Curiosity"],["行動力","Action"],["判斷決策力","Judgement"]];
+var KEY = "ai-era-votes";
+var SHARED = /^https:\/\/script\.google(usercontent)?\.com\//.test(API);
+function ls(k,v){ try { if (v===undefined) return localStorage.getItem(k); if (v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); } catch(e){ return null; } }
+(function(){ var m = location.search.match(/[?&]key=([^&]+)/); if (m){ ls("ai-era-key", decodeURIComponent(m[1])); if (history.replaceState) history.replaceState(null,"",location.pathname+location.hash); } })();
+var HOSTKEY = ls("ai-era-key") || "";
+var VOTER = ls("ai-era-voter"); if (!VOTER){ VOTER = "v" + Math.random().toString(36).slice(2,12); ls("ai-era-voter", VOTER); }
+var mine = {}; try { mine = JSON.parse(ls("ai-era-mine")) || {}; } catch(e){}
+var store; try { store = JSON.parse(ls(KEY)) || {}; } catch(e){ store = {}; }
+var server = { v1:[0,0,0,0], v2:[0,0,0,0], people:{v1:0,v2:0} }, online = false;
+var hist = {};
+function save(){ ls(KEY, JSON.stringify(store)); }
+function counts(id){
+  if (SHARED) return server[id] || [0,0,0,0];
+  if (!store[id]) store[id]=[0,0,0,0]; return store[id];
+}
+function canHost(){ return !SHARED || !!HOSTKEY; }
+document.querySelectorAll("[data-vote]").forEach(function(box){
+  var id = box.dataset.vote;
+  box.innerHTML = OPTS.map(function(o,i){
+    return '<button class="opt" type="button" data-i="'+i+'"><span class="fill"></span><span class="ghost"></span><span class="k">'+(i+1)+'</span><b>'+o[0]+'<em>'+o[1]+'</em></b><span class="n">0</span></button>';
+  }).join("");
+  box.addEventListener("click", function(e){ var b=e.target.closest(".opt"); if(b) add(id, +b.dataset.i, false); });
+});
+function pop(id,i){
+  var b = document.querySelector('[data-vote="'+id+'"] .opt[data-i="'+i+'"]');
+  if (b){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+}
+function post(body){
+  return fetch(API, { method:"POST", body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if (d && d.v1){ server = d; online = true; render(); } return d; })
+    .catch(function(){ online = false; render(); });
+}
+function pull(){
+  if (!SHARED) return;
+  fetch(API + "?t=" + Date.now()).then(function(r){ return r.json(); })
+    .then(function(d){ if (d && d.v1){ server = d; online = true; render(); } })
+    .catch(function(){ online = false; render(); });
+}
+/* fromKey: the speaker counting the chat with keys 1–4 */
+function add(id,i,fromKey){
+  pop(id,i);
+  if (!SHARED){ counts(id)[i]++; (hist[id]=hist[id]||[]).push(i); save(); render(); return; }
+  if (fromKey){
+    if (!HOSTKEY) return;
+    server[id][i]++; render();
+    post({ action:"vote", q:id, choice:i, host:1, key:HOSTKEY });
+    return;
+  }
+  /* one vote per phone; tapping again changes it */
+  var prev = mine[id];
+  if (prev === i) return;
+  if (prev !== undefined && server[id][prev] > 0) server[id][prev]--;
+  server[id][i]++; mine[id] = i; ls("ai-era-mine", JSON.stringify(mine)); render();
+  post({ action:"vote", q:id, choice:i, voter:VOTER });
+}
+function render(){
+  document.querySelectorAll("[data-vote]").forEach(function(box){
+    var id = box.dataset.vote;
+    var c = counts(id), total = c.reduce(function(a,b){return a+b;},0), max = Math.max.apply(null,c);
+    var g = box.dataset.ghost ? counts(box.dataset.ghost) : null, gt = g ? g.reduce(function(a,b){return a+b;},0) : 0;
+    box.querySelectorAll(".opt").forEach(function(b,i){
+      var p = total ? c[i]/total : 0;
+      b.querySelector(".fill").style.width = (p*100)+"%";
+      b.querySelector(".n").textContent = total ? c[i]+" · "+Math.round(p*100)+"%" : "0";
+      b.classList.toggle("top", total>0 && c[i]===max);
+      b.classList.toggle("mine", SHARED && mine[id]===i);
+      var gh = b.querySelector(".ghost");
+      if (g && gt){ gh.style.left = (g[i]/gt*100)+"%"; gh.style.display="block"; } else gh.style.display="none";
+    });
+  });
+  document.querySelectorAll(".vstatus").forEach(function(el){
+    var id = el.dataset.q;
+    if (!SHARED) el.textContent = "視訊中請在聊天室打 1–4，講者在這裡計票 · In a video call, type 1–4 in the chat; the speaker counts here.";
+    else el.innerHTML = '<i class="dot'+(online?" on":"")+'"></i>'+(online?"即時合計 Live":"連線中 Connecting")+
+      " · 用手機打開 tosaint.com/portfolio/projects/ai-era 就能投票 · Open this page on your phone to vote"+
+      (server.people && server.people[id] ? " · "+server.people[id]+" 人 voters" : "");
+  });
+  document.querySelectorAll("[data-undo],[data-reset]").forEach(function(b){ b.hidden = !canHost(); });
+}
+document.querySelectorAll("[data-undo]").forEach(function(b){ b.addEventListener("click",function(){
+  var id=b.dataset.undo;
+  if (SHARED){ post({ action:"undo", q:id, key:HOSTKEY }); return; }
+  var h=hist[id]; if(h&&h.length){ counts(id)[h.pop()]--; save(); render(); }
+}); });
+document.querySelectorAll("[data-reset]").forEach(function(b){ b.addEventListener("click",function(){
+  var id=b.dataset.reset;
+  if (!confirmReset(b)) return;
+  if (SHARED){ post({ action:"reset", q:id, key:HOSTKEY }); return; }
+  store[id]=[0,0,0,0]; hist[id]=[]; save(); render();
+}); });
+/* reset needs a second tap within three seconds, instead of a browser dialog */
+function confirmReset(b){
+  if (b.dataset.armed){ delete b.dataset.armed; b.textContent = "重設 Reset"; return true; }
+  b.dataset.armed = 1; b.textContent = "再按一次確認 Tap again";
+  setTimeout(function(){ if (b.dataset.armed){ delete b.dataset.armed; b.textContent = "重設 Reset"; } }, 3000);
+  return false;
+}
+render();
+if (SHARED){
+  pull();
+  setInterval(function(){ if (!document.hidden && slides[cur] && slides[cur].querySelector("[data-vote]")) pull(); }, 4000);
+}
+
+/* ---------- slides ---------- */
+var slides = [].slice.call(document.querySelectorAll(".slide"));
+var cur = 0, posEl = document.getElementById("pos"), actEl = document.getElementById("act"), bar = document.getElementById("bar");
+function countUp(el){
+  if (el.dataset.done) return; el.dataset.done = 1;
+  var to = +el.dataset.count, t0 = performance.now(), dur = 1400;
+  (function step(t){ var k=Math.min(1,(t-t0)/dur); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); })(t0);
+}
+var io = new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if (e.isIntersecting && e.intersectionRatio > .5){
+      var s = e.target; s.classList.add("in");
+      cur = slides.indexOf(s);
+      posEl.textContent = pad(cur+1).slice(1)+" / "+pad(slides.length).slice(1);
+      actEl.textContent = s.dataset.act || "037";
+      bar.style.width = ((cur+1)/slides.length*100)+"%";
+      s.querySelectorAll("[data-count]").forEach(countUp);
+      if (s.id === "s-lead") setTimeout(rally, 700);
+      if (s.querySelector("[data-vote]") && typeof pull === "function") pull();
+      if (history.replaceState) history.replaceState(null,"","#"+s.id);
+    } else if (!e.isIntersecting && e.target.id === "s-lead") { scatter(); }
+  });
+}, {threshold:[0,.5,.6]});
+slides.forEach(function(s){ io.observe(s); });
+/* open at the slide named in the address, e.g. #s-vote1 */
+(function(){ var t = location.hash && document.getElementById(location.hash.slice(1)); if (t && t.classList.contains("slide")) requestAnimationFrame(function(){ t.scrollIntoView({block:"start"}); }); })();
+function go(n){ n=Math.max(0,Math.min(slides.length-1,n)); slides[n].scrollIntoView({behavior:"smooth",block:"start"}); }
+document.getElementById("prev").onclick = function(){ go(cur-1); };
+document.getElementById("next").onclick = function(){ go(cur+1); };
+
+/* ---------- live overlay ---------- */
+var live = document.getElementById("live"), frame = document.getElementById("live-frame");
+function openLive(path,title){
+  frame.src = u(path); document.getElementById("live-open").href = u(path);
+  document.getElementById("live-title").textContent = title + " · Live"; live.classList.add("open");
+}
+function closeLive(){ live.classList.remove("open"); frame.src = "about:blank"; }
+document.addEventListener("click", function(e){ var b=e.target.closest("[data-live]"); if(b) openLive(b.dataset.live, b.dataset.title||""); });
+document.getElementById("live-close").onclick = closeLive;
+
+/* ---------- keys ---------- */
+document.addEventListener("keydown", function(e){
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (live.classList.contains("open")){ if (e.key==="Escape") closeLive(); return; }
+  var k = e.key;
+  if (k==="ArrowDown"||k==="ArrowRight"||k==="PageDown"||k===" "){ e.preventDefault(); go(cur+1); }
+  else if (k==="ArrowUp"||k==="ArrowLeft"||k==="PageUp"){ e.preventDefault(); go(cur-1); }
+  else if (k==="Home"){ e.preventDefault(); go(0); }
+  else if (k==="End"){ e.preventDefault(); go(slides.length-1); }
+  else if (k==="n"||k==="N"){ document.body.classList.toggle("notes"); }
+  else if (k==="l"||k==="L"){ var b = slides[cur].querySelector("[data-live]"); if (b) b.click(); }
+  else if (/^[1-4]$/.test(k)){ var v = slides[cur].querySelector("[data-vote]"); if (v) add(v.dataset.vote, +k-1, true); }
+});
+
+/* ---------- theme, shared with the portfolio ---------- */
+var tb = document.getElementById("theme"), root = document.documentElement;
+function curTheme(){ return root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); }
+function label(){ tb.textContent = curTheme()==="dark" ? "Light" : "Dark"; }
+label();
+tb.onclick = function(){ root.dataset.theme = curTheme()==="dark" ? "light" : "dark"; try{ localStorage.setItem("theme", root.dataset.theme); }catch(e){} label(); };
+})();
+</script>
+</body>
+</html>
