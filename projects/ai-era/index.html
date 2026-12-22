@@ -401,7 +401,7 @@ body.notes .note{opacity:.9}
       </div>
     </div>
     <p class="lead">第一版跟 AI 來回討論了好幾天；有了它，SG90 只花十分鐘就照著做出來。動手做過，AI 才有東西可以學。<span class="en">The first version took days of back and forth with AI. With it in hand, the SG90 followed in ten minutes. Once you have made something, AI has something to learn from.</span></p>
-    <div class="card-row" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" data-href="projects/tt-motor/" target="_blank" rel="noopener">TT ↗</a><button class="btn live" type="button" data-live="projects/tt-motor/" data-title="TT 減速馬達">TT 互動 Live</button><a class="btn" data-href="projects/sg90/" target="_blank" rel="noopener">SG90 ↗</a><button class="btn live" type="button" data-live="projects/sg90/" data-title="SG90 伺服馬達">SG90 互動 Live</button></div>
+    <div class="card-row" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" data-href="projects/tt-motor/" target="_blank" rel="noopener">TT ↗</a><button class="btn live" type="button" data-live="projects/tt-motor/film/" data-title="TT 減速馬達 影片">TT 影片 Film</button><button class="btn live" type="button" data-live="projects/tt-motor/" data-title="TT 減速馬達">TT 互動 Live</button><a class="btn" data-href="projects/sg90/" target="_blank" rel="noopener">SG90 ↗</a><button class="btn live" type="button" data-live="projects/sg90/" data-title="SG90 伺服馬達">SG90 互動 Live</button></div>
   </div>
   <p class="note">講者：全場最有說服力的一張。強調「第一版是自己磨出來的」。</p>
 </section>
@@ -449,16 +449,6 @@ body.notes .note{opacity:.9}
   <p class="note">講者：斗栱實體已經不在，只剩照片。</p>
 </section>
 
-<section class="slide" id="s-lead" data-act="04 決策力 Decision">
-  <div class="inner" data-in>
-    <p class="eyebrow">兵將很多，誰來領軍 Many soldiers; who leads?</p>
-    <h2>AI 給方案，人做決定<span class="en">AI offers options. People decide.</span></h2>
-    <div class="field" id="field"><span class="lbl" style="left:0;top:8px">AI 方案 Options</span><span class="lbl" style="right:0;bottom:8px">方向 Direction →</span></div>
-    <div class="cards wide one" data-cards="judgement"></div>
-  </div>
-  <p class="note">講者：亂世出梟雄——AI 給很多兵將，方向要有人決定。</p>
-</section>
-
 <!-- back at the gate -->
 <section class="slide" id="s-end" data-act="037">
   <div class="inner" data-in>
@@ -475,7 +465,7 @@ body.notes .note{opacity:.9}
 
 </main>
 
-<nav class="pager" aria-label="翻頁 Slides"><button type="button" id="prev" aria-label="上一頁 Previous">↑</button><span id="pos">01 / 15</span><button type="button" id="next" aria-label="下一頁 Next">↓</button></nav>
+<nav class="pager" aria-label="翻頁 Slides"><button type="button" id="prev" aria-label="上一頁 Previous">↑</button><span id="pos">01 / 14</span><button type="button" id="next" aria-label="下一頁 Next">↓</button></nav>
 <div class="keys">← → 翻頁 · 1–4 計票 · N 提示 · L 互動</div>
 <div class="bar" id="bar"></div>
 
@@ -557,9 +547,6 @@ var CARDS = {
     {i:19,tag:"實驗 Experiment",zh:"自己設計的空氣火箭發射器，九個關卡由淺入深，先練再做。",en:"An air-rocket launcher of our own design, nine stages from easy to hard, practised before it is built.",live:1},
     {i:20,tag:"電路 Circuits",zh:"麵包板、Arduino 和零件都在網頁上，先接對了再碰真的。",en:"Breadboard, Arduino and parts in the browser: wire it right before touching the real ones.",live:1},
     {i:17,tag:"整合 Integration",zh:"循線加避障的小車，感測、判斷、馬達一次整合。",en:"A rover that follows lines and avoids obstacles: sensing, logic and motors in one build.",live:1}
-  ],
-  judgement: [
-    {i:2,tag:"選擇 Choice",zh:"讓受試者自己挑一間透明廁所，研究的正是人怎麼做選擇。",en:"Participants choose a transparent toilet booth themselves; the study is about how people choose.",live:1}
   ]
 };
 var CHIPS = { curiosity:[12,15,24,23,36,21] };
@@ -611,15 +598,6 @@ document.getElementById("bowls").innerHTML = bowlData.map(function(b,i){
   return '<div class="bowl'+(last?" last":"")+'">'+bowlSVG(last)+'<span class="name">'+b[0]+' <small style="font:400 11px var(--mono);color:var(--ink-2)">'+b[1]+'</small></span>'+
     '<span class="score">AI ★ '+b[2]+'</span>'+(last?'<span class="mine">我的選擇 · 吃的是故事</span>':'')+'</div>';
 }).join("");
-
-/* ---------- generals → one leader ---------- */
-var field = document.getElementById("field");
-var dots = [];
-for (var k=0;k<42;k++){ var d=document.createElement("i"); field.appendChild(d); dots.push(d); }
-dots[0].className = "lead";
-function scatter(){ dots.forEach(function(d,j){ d.style.left=(4+Math.random()*90)+"%"; d.style.top=(14+Math.random()*72)+"%"; }); dots[0].style.left="4%"; dots[0].style.top="50%"; }
-function rally(){ dots.forEach(function(d,j){ if(!j){ d.style.left="88%"; d.style.top="50%"; return; } var row=j%6, col=Math.floor(j/6); d.style.left=(50+col*5)+"%"; d.style.top=(28+row*9)+"%"; }); }
-scatter();
 
 /* ---------- voting ----------
    API 留空：票只存在這台電腦，講者按 1–4 計票。
@@ -753,10 +731,9 @@ var io = new IntersectionObserver(function(es){
       actEl.textContent = s.dataset.act || "037";
       bar.style.width = ((cur+1)/slides.length*100)+"%";
       s.querySelectorAll("[data-count]").forEach(countUp);
-      if (s.id === "s-lead") setTimeout(rally, 700);
       if (s.querySelector("[data-vote]") && typeof pull === "function") pull();
       if (history.replaceState) history.replaceState(null,"","#"+s.id);
-    } else if (!e.isIntersecting && e.target.id === "s-lead") { scatter(); }
+    }
   });
 }, {threshold:[0,.05,.1,.15,.2,.25,.3,.35,.4,.45,.5,.55,.6,.7,.8,.9,1]});
 slides.forEach(function(s){ io.observe(s); });
