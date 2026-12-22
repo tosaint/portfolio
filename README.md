@@ -39,7 +39,8 @@ projects/horse-linkage/ work page: 壢馬連桿 Horse Linkage, a four-bar linkag
 projects/reciprocal/    work page: 互承 Reciprocal, six simulators (arch, grid, pavilion, interlocking panel and vault,
                        origami skin) with worked examples; downloads are switched off in nav.js
 projects/tt-motor/      work page: TT 減速馬達 TT Gear Motor, a scroll story with slide mode (motor, gear train, axles, case),
-                       with sim.html (3D simulator and Onshape guide) and tt-motor-drawings.pdf
+                       with sim.html (3D simulator and Onshape guide), film/ (a 65-second real-time three.js film with
+                       synthesised sound; #once plays it once inside the page) and tt-motor-drawings.pdf
 projects/algal-reef/    work page: 藻礁健行趣 Algal Reef Walk, a 2015 Flash app restored for the browser. The app rests on the page
                        as a still and 展開 opens it full screen; app/ holds the player (player.js, data.json, img/, snd/)
                        and also runs alone. Student names are masked (梁Ｏ夢)

@@ -110,6 +110,20 @@ body.slides .xs ~ .slidecap { z-index: 2; }
 .sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
 .sec .lead { margin: 0; font-size: 14px; color: var(--ink-2); }
 .sec .lead span { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; }
+.starts { display: flex; flex-wrap: wrap; gap: 10px; }
+a.start { text-decoration: none; }
+.filmcard { position: relative; display: block; overflow: hidden; border: 1px solid var(--rule); background: #0b1022; color: #fff; text-decoration: none; }
+.filmcard img { display: block; width: 100%; height: auto; }
+.filmcard .play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: #ff4d1f; display: grid; place-items: center; transition: transform .2s; }
+.filmcard:hover .play { transform: scale(1.06); }
+.filmcard .play svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
+#film { position: fixed; inset: 0; z-index: 90; background: #ecebe6; opacity: 0; transition: opacity .35s; }
+#film.on { opacity: 1; }
+#film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#filmX { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: max(8px, env(safe-area-inset-top, 0px)); width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border: 1px solid rgba(43,42,39,.45); border-radius: 50%; background: rgba(250,249,245,.88); color: #2b2a27; font: 400 20px/1 system-ui, sans-serif; cursor: pointer; }
+@media (max-width: 600px) { .filmcard .play { width: 52px; height: 52px; margin: -26px 0 0 -26px; } .filmcard .play svg { width: 22px; height: 22px; margin-left: 3px; } }
+body.film .simwrap iframe, body.film #xs3d iframe { display: none; }
+@media (prefers-reduced-motion: reduce) { #film, .filmcard .play { transition: none; } }
 .simwrap { position: relative; height: min(86vh, 900px); min-height: 520px; border: 1px solid var(--rule); background: var(--mat); }
 .simwrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .simwrap.full { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 60; border: 0; }
@@ -172,7 +186,10 @@ footer.src p { margin: 0 0 1em; }
     </div>
     <div>
       <p class="lede">學校機器人常用的黃色小馬達，拆開來只有一顆 130 直流馬達、四級塑膠齒輪和兩根軸。往下捲動，右側的圖會跟著每一段拆解馬達、齒輪組、軸和外殼；最後附上 3D 模擬器、Onshape 外殼建模導覽與兩張工程圖。<span>The small yellow gear motor in school robots holds only a 130 DC motor, four stages of plastic gears and two axles. Scroll down and the plate on the right follows each paragraph through the motor, the gear train, the axles and the case, then a 3D simulator, an Onshape guide to modelling the case and two engineering drawings.</span></p>
-      <button class="start" id="startslides" type="button">簡報模式 ▶ <small>Slides · P</small></button>
+      <div class="starts">
+        <a class="start" data-film href="film/">動畫 ▶ <small>Film · 65 s</small></a>
+        <button class="start" id="startslides" type="button">簡報模式 ▶ <small>Slides · P</small></button>
+      </div>
     </div>
   </section>
 
@@ -191,6 +208,14 @@ footer.src p { margin: 0 0 1em; }
       </div>
     </div>
   </div>
+
+  <section class="sec" id="filmsec">
+    <div class="sechead">
+      <h2><small>Film</small>動畫：從圖面長成</h2>
+      <p class="lead">打開自走車的開關，跟著電流跑進 TT 馬達：線圈輪流通電、冠狀齒輪把轉軸轉 90°、四次減速，最後外殼從圖面長出來。65 秒，有聲音。<span>Switch on a small robot car and follow the current into the motor: the coils take turns, the crown gear turns the axis 90°, four stages slow it down, and the case grows from its drawing. 65 seconds, with sound.</span></p>
+    </div>
+    <a class="filmcard" data-film href="film/" aria-label="播放 65 秒動畫 Play the 65-second film"><img src="img/film_poster.jpg" width="1600" height="900" loading="lazy" alt="動畫的一格：TT 減速馬達的上下殼、齒輪、軸與馬達零件全部拆開"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></a>
+  </section>
 
   <section class="sec" id="in3d">
     <div class="sechead">
@@ -1153,6 +1178,7 @@ footer.src p { margin: 0 0 1em; }
     </div>
   </footer>
 </main>
+<div id="film" hidden><iframe title="TT 減速馬達動畫 Film" allow="fullscreen; autoplay"></iframe><button id="filmX" type="button" aria-label="關閉動畫 Close">×</button></div>
 
 <script>
 (function () {
@@ -1968,7 +1994,9 @@ $('next').onclick = function () { activate(idx + 1); };
 $('b-play').onclick = function () { playing = !playing; this.textContent = playing ? '暫停' : '播放'; this.setAttribute('aria-pressed', String(!playing)); };
 $('b-slow').onclick = function () { slow = !slow; this.setAttribute('aria-pressed', String(slow)); };
 if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { playing = false; $('b-play').textContent = '播放'; }
+var filmOn = false;
 function onKey(e) {
+  if (filmOn) return;
   if (e.target.closest && e.target.closest('input, iframe')) return;
   if (e.key === 'p' || e.key === 'P') { setSlides(!slides); return; }
   if (!slides) return;
@@ -1983,6 +2011,26 @@ document.addEventListener('fullscreenchange', function () { if (!document.fullsc
 var sw = null;
 stage.addEventListener('touchstart', function (e) { if (!slides || e.touches.length !== 1 || e.target.closest('input, .ctrl, button')) { sw = null; return; } sw = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
 stage.addEventListener('touchend', function (e) { if (!sw) return; var dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y; sw = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) activate(idx + (dx < 0 ? 1 : -1)); });
+
+/* Film: plays over this page, closes itself at the end, with the button or Esc. This page stops drawing meanwhile. */
+var filmBox = $('film'), filmFr = filmBox.querySelector('iframe'), filmFrom = null;
+function closeFilm() {
+  if (!filmOn) return; filmOn = false; filmBox.classList.remove('on'); document.body.classList.remove('film'); document.documentElement.style.overflow = '';
+  try { if (window.__ttFilmCtx) window.__ttFilmCtx.close(); } catch (e) {} window.__ttFilmCtx = null;
+  setTimeout(function () { if (!filmOn) { filmBox.hidden = true; filmFr.src = 'about:blank'; } }, 380);
+  if (filmFrom) filmFrom.focus({ preventScroll: true });
+}
+document.querySelectorAll('[data-film]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (filmOn) return;
+    try { window.__ttFilmCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__ttFilmCtx.resume(); } catch (err) { window.__ttFilmCtx = null; }
+    filmOn = true; filmFrom = a; filmBox.hidden = false; filmFr.src = 'film/#once'; document.body.classList.add('film'); document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function () { filmBox.classList.add('on'); });
+  });
+});
+$('filmX').onclick = closeFilm;
+addEventListener('message', function (e) { if (e.source === filmFr.contentWindow && e.data && e.data.type === 'tt-film') closeFilm(); });
+addEventListener('keydown', function (e) { if (filmOn && e.key === 'Escape') closeFilm(); });
 
 /* 3D window and drawings */
 var sw3 = $('simwrap');
@@ -2000,7 +2048,7 @@ var last = performance.now();
 function frame(now) {
   var dt = Math.min(.05, (now - last) / 1000); last = now;
   var g = figs[curS];
-  if (!xOn && g && g.f && !document.hidden) g.f.update(playing ? dt * (slow ? .3 : 1) : 0, curK);
+  if (!xOn && !filmOn && g && g.f && !document.hidden) g.f.update(playing ? dt * (slow ? .3 : 1) : 0, curK);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
