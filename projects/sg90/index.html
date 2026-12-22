@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SG90 伺服馬達 · SG90 Micro Servo</title>
+<meta name="description" content="SG90 伺服馬達：捲動式 3D 圖解，從三視圖、拆解到閉迴路控制，可切換簡報模式，附 30 秒動畫、自由操作的 3D 模型與工程圖。A scrolling 3D explainer of the SG90 micro servo, also playable as slides, with a 30-second film, a free 3D viewer and an engineering drawing.">
 <meta name="claude:search" content="tosaint portfolio Work 035. An interactive teaching page about the SG90 micro servo motor. A scroll story turns a 3D model through its front, top and right views with dimensions, explodes it into shells, gears, motor, potentiometer and board, and shows the pulse-width closed loop. A free 3D viewer and a dimensioned third-angle engineering drawing follow. Similar to a product teardown or exploded-view explainer.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
@@ -100,14 +101,76 @@ h1 { margin: 0; font: 300 clamp(34px, 4.6vw, 56px)/1.3 var(--serif); letter-spac
 input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; margin: 0; }
 .btn { border: 1px solid var(--ink); background: none; padding: 7px 14px; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; min-height: 36px; }
 .btn:hover { background: var(--ink); color: var(--paper); }
+.btn:disabled { opacity: .35; pointer-events: none; }
 .plist { display: flex; flex-wrap: wrap; gap: 6px; }
 .plist button { border: 1px solid var(--rule); background: none; padding: 3px 10px; font-size: 13px; cursor: pointer; color: var(--ink-2); min-height: 32px; }
 .plist button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .plist button i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: 0; border: 1px solid rgba(0,0,0,.25); }
 .small { font-size: 13px; color: var(--ink-3); margin: 0; }
 
-.sheet { background: #fff; border: 1px solid var(--rule); padding: 8px; overflow-x: auto; }
-.sheet svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.start { margin-top: 22px; display: inline-flex; gap: 10px; align-items: baseline; border: 1px solid var(--ink); background: none; padding: 10px 18px; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.start:hover { background: var(--ink); color: var(--paper); }
+.start small { font: inherit; color: var(--ink-3); letter-spacing: .08em; }
+.starts { display: flex; flex-wrap: wrap; gap: 10px; }
+a.start { text-decoration: none; }
+.filmcard { position: relative; display: block; overflow: hidden; border: 1px solid var(--rule); background: #0b1022; color: #fff; text-decoration: none; }
+.filmcard img { display: block; width: 100%; height: auto; }
+.filmcard .play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: #ff4d1f; display: grid; place-items: center; transition: transform .2s; }
+.filmcard:hover .play { transform: scale(1.06); }
+.filmcard .play svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
+#film { position: fixed; inset: 0; z-index: 90; background: #ecebe6; opacity: 0; transition: opacity .35s; }
+#film.on { opacity: 1; }
+#film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#filmX { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: max(8px, env(safe-area-inset-top, 0px)); width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border: 1px solid rgba(43,42,39,.45); border-radius: 50%; background: rgba(250,249,245,.88); color: #2b2a27; font: 400 20px/1 system-ui, sans-serif; cursor: pointer; }
+@media (max-width: 600px) { .filmcard .play { width: 52px; height: 52px; margin: -26px 0 0 -26px; } .filmcard .play svg { width: 22px; height: 22px; margin-left: 3px; } }
+@media (prefers-reduced-motion: reduce) { #film, .filmcard .play { transition: none; } }
+.tools { position: absolute; right: 10px; top: 10px; display: flex; gap: 1px; z-index: 3; }
+.tools button, .tools a { border: 1px solid #c9c5ba; background: rgba(250,249,245,.94); color: #2b2a27; padding: 4px 10px; min-height: 32px; font: 400 11px/22px var(--mono); letter-spacing: .08em; cursor: pointer; text-decoration: none; }
+/* slide mode: the story stage fills the screen, the caption sits below the model */
+.slidecap, .slidenav, .xdwg { display: none; }
+body.slides { overflow: hidden; }
+body.slides .stage-wrap { position: static; z-index: 60; }
+body.slides #story-stage { position: fixed; inset: 0; height: 100%; min-height: 0; margin: 0; z-index: 60; touch-action: pan-y; }
+body.slides #story-stage.free { touch-action: none; }
+body.slides #story-stage > canvas, body.slides #story-stage > .labels, body.slides .xdwg { position: absolute; left: 0; right: 0; top: 52px; bottom: auto; width: 100%; height: calc(100% - 52px - var(--cap, 180px)); }
+body.slides .ov-tl { top: 62px; }
+body.slides .ov-br { bottom: auto; top: 58px; }
+body.slides .slidenav { display: flex; right: auto; left: max(10px, env(safe-area-inset-left, 0px)); top: max(10px, env(safe-area-inset-top, 0px)); }
+body.slides .slidecap { display: block; position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 14px clamp(16px, 4vw, 48px) max(18px, env(safe-area-inset-bottom, 0px)); background: rgba(250,249,245,.94); border-top: 1px solid #d9d5cc; color: #2b2a27; }
+.slidecap .no { display: flex; justify-content: space-between; font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #6f6b62; }
+.slidecap h2 { margin: 2px 0 4px; font: 500 clamp(20px, 2.4vw, 30px)/1.35 var(--serif); letter-spacing: .06em; }
+.slidecap h2 span { font: 300 clamp(13px, 1.2vw, 16px) var(--serif); margin-left: 10px; color: #6f6b62; letter-spacing: 0; }
+.slidecap p, .slidecap ol { margin: 0; font-size: clamp(14px, 1.3vw, 18px); line-height: 1.65; max-width: 62em; }
+.slidecap ol { padding-left: 1.4em; }
+.slidecap .dl1 { font-size: clamp(12px, 1.1vw, 15px); color: #6f6b62; margin-top: 3px; } .slidecap .dl1 b { font: 500 .95em var(--mono); color: #2b2a27; }
+.slidecap pre { margin: 6px 0 0; font: 400 clamp(11px, 1vw, 13px)/1.45 var(--mono); }
+body.slides .xdwg.on { display: block; background: #fff; overflow: auto; }
+.xdwg svg { display: block; width: 100%; height: 100%; }
+body.slides #story-stage.dwgon canvas, body.slides #story-stage.dwgon .labels, body.slides #story-stage.dwgon .ov { visibility: hidden; }
+/* 3D viewer over the whole window */
+.lab.full { position: fixed; inset: 0; z-index: 70; background: var(--paper); padding: max(12px, env(safe-area-inset-top, 0px)) 16px 12px; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); overflow: auto; align-items: stretch; }
+.lab.full #lab-stage { aspect-ratio: auto; height: 100%; min-height: 50vh; }
+.lab.full .panel { align-content: start; overflow: auto; }
+.sheetbox { position: relative; }
+.sheetbox + .sheetbox { margin-top: 22px; }
+#cad-stage { aspect-ratio: 4 / 3; touch-action: none; cursor: grab; }
+.stepseg { justify-self: start; }
+.stepseg button { min-width: 38px; }
+#cad-text h3 { margin: 0 0 2px; font: 500 20px/1.45 var(--serif); letter-spacing: .06em; }
+#cad-text h3 span { display: block; font: 400 12px var(--mono); color: var(--ink-3); letter-spacing: .06em; }
+#cad-text p { margin: 8px 0 0; font-size: 15px; line-height: 1.75; }
+#cad-text .e { font-size: 13px; color: var(--ink-3); line-height: 1.65; }
+#cad-text .tl { font: 400 12px var(--mono); color: var(--accent); }
+.dimt { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+.dimt td { border-bottom: 1px solid var(--rule); padding: 4px 0; } .dimt td:last-child { text-align: right; font-family: var(--mono); font-size: 13px; }
+.xcad { display: none; }
+body.slides .xcad.on { display: block; position: absolute; inset: 0 0 var(--cap, 180px); }
+body.slides .xcad #cad-stage { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+body.slides .xcad #cad-stage canvas, body.slides .xcad #cad-stage .labels { top: 52px; height: calc(100% - 52px); }
+body.slides #story-stage.cadon > canvas, body.slides #story-stage.cadon > .labels, body.slides #story-stage.cadon > .ov { visibility: hidden; }
+.sheet { background: #fff; border: 1px solid var(--rule); padding: 8px; overflow: auto; }
+.sheet svg { display: block; width: 100%; height: auto; }
+.sheet.zoom svg { width: 230%; }
 .dwg-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 
 .parts-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 26px; }
@@ -128,15 +191,21 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
   .steps { padding-bottom: 20vh; }
   .beat { min-height: 44vh; background: var(--paper); }
   .chapter { padding-top: 40px; }
+  .sheetbox { padding-top: 42px; }
+  .sheetbox .tools { top: 0; right: 0; }
+  .lab.full { grid-template-columns: 1fr; align-items: start; }
+  .lab.full #lab-stage { height: 56vh; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 @page { size: A4 landscape; margin: 0; }
 @media print {
   html, body { margin: 0; background: #fff; }
-  body::before, .top, .head, .story, #in3d, .src, .sechead, .dwg-actions, .parts-table, main > .small { display: none !important; }
+  body::before, .top, .head, .story, #in3d, #build, .src, .sechead, .dwg-actions, .parts-table, main > .small, .tools, #filmsec, #film { display: none !important; }
   .wrap, .sec { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; }
   .sheet { border: 0; padding: 0; overflow: hidden; width: 297mm; height: 209.9mm; }
-  .sheet svg { width: 297mm; height: 210mm; min-width: 0; }
+  .sheet svg, .sheet.zoom svg { width: 297mm; height: 210mm; }
+  .sheetbox { padding: 0; }
+  .sheetbox + .sheetbox { margin: 0; break-before: page; }
 }
 </style>
 </head>
@@ -154,14 +223,19 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
       <p class="en-title">SG90 Micro Servo — three views, teardown and closed loop</p>
     </div>
     <div>
-      <p class="lede">一顆 9 克重的小盒子，裡面有馬達、四級齒輪、可變電阻和一片控制電路。先用三視圖讀懂它的外形，再一層層拆開，最後看它怎麼「自己找到角度」。
-        <span>外形尺寸依自測 SG90 工程圖（比例 2:1）建模；往下捲動，右側模型會跟著文字轉動與拆解。</span></p>
+      <p class="lede">一顆 9 克重的小盒子，裡面有馬達、四級齒輪、可變電阻和一片控制電路。先用三視圖讀懂它的外形，再一層層拆開，最後看它怎麼「自己找到角度」。頁尾附外殼的 Onshape 建模步驟與兩張工程圖。
+        <span>外形尺寸依自測 SG90 工程圖（比例 2:1）建模；往下捲動，模型會跟著文字轉動與拆解。</span>
+        <span>A nine-gram box with a motor, four stages of gears, a potentiometer and a control board inside. Read its outside in three views, take it apart layer by layer, then see how it finds an angle by itself. An eight-step Onshape guide to the case and two drawings follow. The outside follows a measured drawing at 2:1.</span></p>
       <dl class="specs">
         <div><dt>Mass</dt><dd>9<small>g</small></dd></div>
         <div><dt>Range</dt><dd>180<small>°</small></dd></div>
         <div><dt>Torque</dt><dd>1.8<small>kgf·cm</small></dd></div>
         <div><dt>Speed</dt><dd>0.1<small>s/60°</small></dd></div>
       </dl>
+      <div class="starts">
+        <a class="start" data-film href="film/">動畫 ▶ <small>Film · 30 s</small></a>
+        <button class="start" id="startslides" type="button">簡報模式 ▶ <small>Slides · P</small></button>
+      </div>
     </div>
   </section>
 
@@ -175,8 +249,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
       </div>
       <div class="beat" data-s='{"view":"iso","explode":0,"xray":false,"hl":["top","mid","bot"],"dims":null}'>
         <h3>三片外殼<span>Three shells</span></h3>
-        <p>外殼分成 <b>上蓋</b>、<b>中殼</b>、<b>底蓋</b> 三片，由底部兩根長螺絲一起鎖住。固定耳屬於中殼，厚 2.5 mm，兩端各有 Ø2 的半開口孔，螺絲可以從側面滑進去。</p>
-        <p class="e">Top cover, middle case (with the 2.5 mm mounting ears) and bottom cover, held together by two long screws from below.</p>
+        <p>外殼分成 <b>上蓋</b>、<b>中殼</b>、<b>底蓋</b> 三片，由底部兩根長螺絲一起鎖住（有些版本是四根）。固定耳屬於中殼，厚 2.5 mm，兩端各有 Ø2 的半開口孔，螺絲可以從側面滑進去。</p>
+        <p class="e">Top cover, middle case (with the 2.5 mm mounting ears) and bottom cover, held together by two long screws from below; some versions use four.</p>
       </div>
 
       <h2 class="chapter"><small>02 · Three Views</small>三視圖</h2>
@@ -210,6 +284,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
       <div class="beat" data-s='{"view":"iso","explode":0.3,"xray":false,"hl":["top"],"dims":null}'>
         <h3>拿掉上蓋<span>Lift the top cover</span></h3>
         <p>上蓋只是一個罩子，凸台內側剛好包住最大的輸出齒輪；小圓凸起則是中間軸的軸承座。</p>
+        <p class="e">The cover is only a hood. Its boss fits round the output gear, the largest one, and the small lobe holds the top of the idler pin.</p>
       </div>
       <div class="beat" data-s='{"view":"iso","explode":0.6,"xray":false,"hl":["out","g1","g2","g3"],"dims":null}'>
         <h3>四級減速齒輪<span>Four reduction stages</span></h3>
@@ -225,7 +300,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
       <h2 class="chapter"><small>04 · Closed Loop</small>運作</h2>
       <div class="beat" data-s='{"view":"iso","explode":0,"xray":false,"hl":[],"dims":null,"horn":true,"run":true}'>
         <h3>用脈寬指定角度<span>Pulse width sets the angle</span></h3>
-        <p>控制訊號每 20 ms（50 Hz）送一個脈衝，脈衝寬度約 0.5 ms 對應 0°、1.5 ms 對應 90°、2.5 ms 對應 180°（各廠商略有差異）。右下角會即時顯示角度與脈寬。</p>
+        <p>控制訊號每 20 ms（50 Hz）送一個脈衝，脈衝寬度約 0.5 ms 對應 0°、1.5 ms 對應 90°、2.5 ms 對應 180°（各廠商略有差異）。畫面上會即時顯示角度與脈寬。</p>
+        <p class="e">The signal line carries one pulse every 20 ms. About 0.5 ms asks for 0°, 1.5 ms for 90° and 2.5 ms for 180°; makers differ slightly.</p>
       </div>
       <div class="beat" data-s='{"view":"iso","explode":0,"xray":true,"hl":["pot","pcb","motor"],"dims":null,"horn":true,"run":true}'>
         <h3>閉迴路：量、比、轉<span>Measure, compare, drive</span></h3>
@@ -239,6 +315,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; marg
       <div class="beat" data-s='{"view":"iso","explode":0,"xray":false,"hl":["cable"],"dims":null,"horn":true,"run":true}'>
         <h3>三條線接 Arduino<span>Three wires</span></h3>
         <p><span class="wire" style="background:#6b4a34"></span>棕：GND　<span class="wire" style="background:#b8463a"></span>紅：5V　<span class="wire" style="background:#d9952f"></span>橘：訊號</p>
+        <p>Servo 函式庫會替你產生 50 Hz 的脈衝，write() 給的是角度。</p>
         <pre>#include &lt;Servo.h&gt;
 Servo s;
 void setup() { s.attach(9); }
@@ -246,27 +323,40 @@ void loop() {
   s.write(0);   delay(1000);
   s.write(180); delay(1000);
 }</pre>
-        <p class="e">Servo 函式庫會替你產生 50 Hz 的脈衝；write() 給的是角度。</p>
+        <p class="e">Brown is ground, red 5 V, orange the signal. The Servo library makes the 50 Hz pulses; write() takes the angle.</p>
       </div>
     </div>
     <div class="stage-wrap">
       <div class="stage" id="story-stage">
         <canvas></canvas>
         <div class="labels"></div>
+        <div class="xdwg" id="xdwg"></div>
+        <div class="xcad" id="xcad"></div>
+        <div class="tools slidenav" role="group" aria-label="簡報"><button id="s-prev" type="button" aria-label="上一段">←</button><button id="s-next" type="button" aria-label="下一段">→</button><button id="s-exit" type="button">結束</button></div>
+        <div class="slidecap" id="slidecap" aria-live="polite"></div>
         <div class="ov ov-tl"><b>●</b><span class="vname">Isometric · 等角</span></div>
         <div class="ov ov-br"><span class="pwm" hidden></span></div>
       </div>
     </div>
   </section>
 
+  <section class="sec" id="filmsec">
+    <div class="sechead">
+      <h2><small>Film</small>動畫：從圖面長成</h2>
+      <p class="lead">圖紙上的三個視圖站起來，摺成一個玻璃箱，長出一顆 SG90；三片外殼炸開，四級齒輪把 166 圈減成 1 圈，最後壓回圖紙。30 秒，有聲音。<span>Three views stand up from the sheet, fold into a glass box and grow into a servo. The shells come apart, four gear stages turn 166 turns into one, and it all folds back onto paper. 30 seconds, with sound.</span></p>
+    </div>
+    <a class="filmcard" data-film href="film/" aria-label="播放 30 秒動畫 Play the 30-second film"><img src="img/film_poster.jpg" width="1600" height="900" loading="lazy" alt="動畫的一格：夜色裡的 SG90 四級減速齒輪，咬合中的兩個齒輪亮起橘紅色"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></a>
+  </section>
+
   <section class="sec" id="in3d">
     <div class="sechead">
       <h2><small>05 · In 3D</small>自由操作</h2>
       <p class="lead">拖曳旋轉、滾輪或雙指縮放。切換視圖、拆解、透視，或拉動角度看齒輪怎麼一起轉。
-        <span>Drag to orbit, pinch or scroll to zoom.</span></p>
+        <span>Drag to orbit, pinch or scroll to zoom. Switch views, take it apart, see through the case, or move the angle and watch the gears turn together.</span></p>
     </div>
-    <div class="lab">
+    <div class="lab" id="lab">
       <div class="stage" id="lab-stage">
+        <div class="tools"><button id="labfull" type="button">展開 Full screen</button></div>
         <canvas></canvas>
         <div class="labels"></div>
         <div class="ov ov-tl"><b>●</b><span class="vname">Isometric · 等角</span></div>
@@ -306,15 +396,37 @@ void loop() {
     </div>
   </section>
 
+  <section class="sec" id="build">
+    <div class="sechead">
+      <h2><small>06 · Onshape</small>外殼建模</h2>
+      <p class="lead">跟著八個步驟在 Onshape 畫出外殼：先做一整顆，挖空、加細節，最後才切成三片。橘色是這一步新增的地方；括號內是估計值，請用自己量到的數字代替。
+        <span>Model the case in eight steps: one solid first, hollow it, add the details, and split it into three at the end. Orange marks what each step adds. Bracketed values are estimates; replace them with your own measurements.</span></p>
+    </div>
+    <div class="lab" id="cadlab">
+      <div class="stage" id="cad-stage">
+        <canvas></canvas>
+        <div class="labels"></div>
+        <div class="ov ov-tl"><b>●</b><span class="vname"></span></div>
+      </div>
+      <div class="panel">
+        <div class="seg stepseg" id="cad-steps" role="group" aria-label="建模步驟"></div>
+        <div id="cad-text" aria-live="polite"></div>
+        <div class="dwg-actions" style="margin-top:0"><button class="btn" id="cad-prev" type="button">← 上一步</button><button class="btn" id="cad-next" type="button">下一步 →</button></div>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="drawings">
     <div class="sechead">
-      <h2><small>06 · Drawings</small>工程圖</h2>
-      <p class="lead">依同一組尺寸重新繪製的三視圖，第三角法，比例 2:1，A4 橫式。右上等角圖由 3D 模型即時算出。
-        <span>Third-angle projection, scale 2:1, A4 landscape.</span></p>
+      <h2><small>07 · Drawings</small>工程圖</h2>
+      <p class="lead">第三角法，比例 2:1，單位 mm，A4 橫式。第 1 張是外觀圖，依實測尺寸重新繪製；第 2 張是外殼零件圖，剖面 A–A 中三片外殼以不同的剖面線區分。括號內為估計的參考尺寸。
+        <span>Third-angle projection, scale 2:1, millimetres, A4 landscape. Sheet 1 is the exterior, redrawn from the measured dimensions. Sheet 2 is the case; in section A–A each of the three shells has its own hatching. Bracketed values are estimates.</span></p>
     </div>
-    <div class="sheet" id="dwg"></div>
+    <div class="sheetbox"><div class="tools"><button type="button" data-zoom>放大 Zoom</button><a href="sg90-drawings.pdf" target="_blank" rel="noopener">PDF</a></div><div class="sheet" id="dwg"></div></div>
+    <div class="sheetbox"><div class="tools"><button type="button" data-zoom>放大 Zoom</button><a href="sg90-drawings.pdf#page=2" target="_blank" rel="noopener">PDF</a></div><div class="sheet" id="dwg2"></div></div>
     <div class="dwg-actions">
-      <button class="btn" id="dl-svg">下載 SVG</button>
+      <button class="btn" data-svg="1">下載 SVG 1 外觀圖</button>
+      <button class="btn" data-svg="2">下載 SVG 2 零件圖</button>
       <a class="btn" href="sg90-drawings.pdf" target="_blank" rel="noopener" style="text-decoration:none">下載 PDF（A4 橫式）</a>
     </div>
     <table class="parts-table" id="ptable">
@@ -326,8 +438,8 @@ void loop() {
   <footer class="src">
     <div>
       <h2>Note · 說明</h2>
-      <p>外形尺寸依自測 SG90 工程圖（Onshape 草圖與 2:1 圖紙）建模。內部零件位置與齒數為示意，依常見拆解結構估計，各廠牌可能不同。規格（9 g、1.8 kgf·cm、0.1 s/60°）取自常見規格書標示值。</p>
-      <p>Outer dimensions follow the measured drawing. Interior layout and tooth counts are illustrative and differ between makers.</p>
+      <p>外形尺寸依自測 SG90 工程圖（Onshape 草圖與 2:1 圖紙）建模。內部零件位置、齒數，以及外殼的壁厚、隔板、螺絲柱與孔徑為估計值，依常見拆解結構繪製，各廠牌可能不同；出線口與卡榫未繪出。規格（9 g、1.8 kgf·cm、0.1 s/60°）取自常見規格書標示值。</p>
+      <p>Outer dimensions follow the measured drawing. Interior layout, tooth counts, wall thickness, the inner plate, screw posts and hole sizes are estimates and differ between makers. The cable outlet and snap fits are left out.</p>
     </div>
     <div>
       <h2>Credit · 製作</h2>
@@ -336,6 +448,7 @@ void loop() {
   </footer>
   <p class="small" style="padding-bottom:40px">tosaint.com · Work 035 · Built by hand. No template.</p>
 </main>
+<div id="film" hidden><iframe title="SG90 伺服馬達動畫 Film" allow="fullscreen; autoplay"></iframe><button id="filmX" type="button" aria-label="關閉動畫 Close">×</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -366,27 +479,66 @@ function gearShape(r, n, hole, add, ded) {
   if (hole) s.holes.push(new THREE.Path().absarc(0, 0, hole, 0, Math.PI * 2, true));
   return s;
 }
-// slotted ear outline, for the flange plate
-function flangeShape() {
-  var s = new THREE.Shape(), xl = -D.ear, xr = D.L + D.ear, hs = D.slot / 2, cl = xl + D.hole, cr = xr - D.hole, a = Math.asin(hs / 1);
-  s.moveTo(xl, -HW); s.lineTo(xr, -HW); s.lineTo(xr, -hs);
-  s.lineTo(cr + Math.cos(a), -hs); s.absarc(cr, 0, 1, -a, -(2 * Math.PI - a), true); s.lineTo(xr, hs);
-  s.lineTo(xr, HW); s.lineTo(xl, HW); s.lineTo(xl, hs);
-  s.lineTo(cl - Math.cos(a), hs); s.absarc(cl, 0, 1, Math.PI - a, -Math.PI + a, true); s.lineTo(xl, -hs); s.lineTo(xl, -HW);
-  s.holes.push(rectP(new THREE.Path(), 1, -HW + 1, D.L - 1, HW - 1));
-  return s;
+// the two ears, each with its half-open Ø2 hole
+function earShapes() {
+  var hs = D.slot / 2, a = Math.asin(hs);
+  return [1, -1].map(function (k) { // k = 1: right ear, -1: left ear
+    var s = new THREE.Shape(), xi = k > 0 ? D.L : 0, xo = k > 0 ? D.L + D.ear : -D.ear, c = xo - k * D.hole;
+    s.moveTo(xi, -HW); s.lineTo(xo, -HW); s.lineTo(xo, -hs); s.lineTo(c + k * Math.cos(a), -hs);
+    if (k > 0) s.absarc(c, 0, 1, -a, -(2 * Math.PI - a), true); else s.absarc(c, 0, 1, Math.PI + a, 3 * Math.PI - a, false);
+    s.lineTo(xo, hs); s.lineTo(xo, HW); s.lineTo(xi, HW); s.lineTo(xi, -HW); return s;
+  });
+}
+
+/* ---------- the case ----------
+   Outside: measured. Inside (wall, plate, posts, holes): estimated, shown in brackets on sheet 2.
+   shellParts(step) gives the case as it stands after that step of the Onshape guide; step 8 is the finished case. */
+var Hs = { t: .8, plate: .8, post: 1.1, hole: .8, tap: .6, shaft: 2.15, pot: .9, pin: .5, motor: 1.3, collar: 1.1, colH: 1.2, topPost: 19.2 };
+var POSTS = [[1.6, 4.25], [D.L - 1.6, -4.25]];
+function shellParts(step) {
+  var o = [], t = Hs.t, fin = step >= 8;
+  function p(part, shape, y0, y1, hl, seg) { o.push({ part: part, geo: ext(shape, y0, y1, seg || 40), hl: !!hl }); }
+  function body() { return rectP(new THREE.Shape(), 0, -HW, D.L, HW); }
+  function tube(x, z, ro, ri) { var c = circP(new THREE.Shape(), x, z, ro); if (ri) c.holes.push(circP(new THREE.Path(), x, z, ri)); return c; }
+  if (step < 3) { p('mid', body(), 0, D.yTop, step === 1); if (step === 2) p('top', bossP(new THREE.Shape(), D.R, D.r2), D.yTop, D.yBoss, true, 48); return o; }
+  // hollow body
+  var fl = body(); if (step >= 7) POSTS.forEach(function (q) { fl.holes.push(circP(new THREE.Path(), q[0], q[1], Hs.hole)); });
+  var h3 = step === 3;
+  p('bot', fl, 0, t, h3); p('bot', rectRing(0, -HW, D.L, HW, t), t, D.yBot, h3);
+  p('mid', rectRing(0, -HW, D.L, HW, t), D.yBot, D.yFl0, h3);
+  p('mid', rectRing(0, -HW, D.L, HW, t), D.yFl0, D.yFl1, h3);
+  p('top', rectRing(0, -HW, D.L, HW, t), D.yFl1, D.yTop - t, h3);
+  var roof = body(); roof.holes.push(bossP(new THREE.Path(), D.R - t, D.r2 - t)); p('top', roof, D.yTop - t, D.yTop, h3, 48);
+  var bw = bossP(new THREE.Shape(), D.R, D.r2); bw.holes.push(bossP(new THREE.Path(), D.R - t, D.r2 - t)); p('top', bw, D.yTop, D.yBoss - t, h3, 48);
+  var cap = bossP(new THREE.Shape(), D.R, D.r2); if (step >= 6) cap.holes.push(circP(new THREE.Path(), D.sx, 0, Hs.shaft)); p('top', cap, D.yBoss - t, D.yBoss, h3 || step === 6, 48);
+  // ears
+  if (step === 4) [[-D.ear, 0], [D.L, D.L + D.ear]].forEach(function (e) { p('mid', rectP(new THREE.Shape(), e[0], -HW, e[1], HW), D.yFl0, D.yFl1, true); });
+  if (step >= 5) earShapes().forEach(function (e) { p('mid', e, D.yFl0, D.yFl1, step === 5, 32); });
+  // plate between gearbox and motor, bearing for the idler pin
+  if (step >= 6) {
+    var pl = rectP(new THREE.Shape(), t, -HW + t, D.L - t, HW - t);
+    [[D.sx, 0, Hs.pot], [IX, 0, Hs.pin], [MX, 0, Hs.motor]].forEach(function (q) { pl.holes.push(circP(new THREE.Path(), q[0], q[1], q[2])); });
+    if (step >= 7) POSTS.forEach(function (q) { pl.holes.push(circP(new THREE.Path(), q[0], q[1], Hs.hole)); });
+    p('mid', pl, D.yFl0, D.yFl0 + Hs.plate, step === 6);
+    p('top', tube(IX, 0, Hs.collar, Hs.pin), D.yBoss - t - Hs.colH, D.yBoss - t, step === 6, 24);
+  }
+  if (step >= 7) POSTS.forEach(function (q) {
+    p('bot', tube(q[0], q[1], Hs.post, Hs.hole), t, D.yBot, !fin, 24); p('mid', tube(q[0], q[1], Hs.post, Hs.hole), D.yBot, D.yFl0, !fin, 24);
+    p('top', tube(q[0], q[1], Hs.post, Hs.tap), Hs.topPost, D.yTop - t, !fin, 24);
+  });
+  return o;
 }
 
 /* ---------- parts ---------- */
 var PARTS = [
   { id: 'top', zh: '上蓋', en: 'Top cover', c: 0x4a69a8, shell: true, ex: 30, t: [.05, .3], note: '含凸台；內側包住輸出齒輪與中間軸。' },
-  { id: 'mid', zh: '中殼', en: 'Middle case', c: 0x4a69a8, shell: true, ex: 0, t: [0, 1], note: '含兩側固定耳（厚 2.5 mm，Ø2 半開口孔）。' },
-  { id: 'bot', zh: '底蓋', en: 'Bottom cover', c: 0x3a5590, shell: true, ex: -28, t: [.55, .75], note: '兩根長螺絲由此鎖入。' },
+  { id: 'mid', zh: '中殼', en: 'Middle case', c: 0x4a69a8, shell: true, ex: 0, t: [0, 1], note: '含兩側固定耳（厚 2.5 mm，Ø2 半開口孔）；中間的隔板把齒輪和馬達分開。' },
+  { id: 'bot', zh: '底蓋', en: 'Bottom cover', c: 0x3a5590, shell: true, ex: -28, t: [.55, .75], note: '兩根長螺絲由此鎖入（有些版本是四根）。' },
   { id: 'out', zh: '輸出齒輪', en: 'Output gear', c: 0xf7f4ec, ex: 15, t: [.25, .45], note: '47T（示意），上接 Ø4.6 齒軸。' },
   { id: 'g3', zh: '齒輪 3', en: 'Gear 3', c: 0xece6d8, ex: 11, t: [.3, .5], note: '49T / 16T，中間軸。' },
   { id: 'g2', zh: '齒輪 2', en: 'Gear 2', c: 0xe4dccb, ex: 7.5, t: [.35, .55], note: '51T / 14T，輸出軸上空轉。' },
   { id: 'g1', zh: '齒輪 1', en: 'Gear 1', c: 0xd9d0bd, ex: 4, t: [.4, .6], note: '38T / 12T，中間軸。' },
-  { id: 'pin', zh: '中間軸', en: 'Idler pin', c: 0xa8afb6, metal: true, ex: 0, t: [0, 1], note: '鋼銷，固定在中殼。' },
+  { id: 'pin', zh: '中間軸', en: 'Idler pin', c: 0xa8afb6, metal: true, ex: 0, t: [0, 1], note: '鋼銷，立在中殼的隔板上，上端套進上蓋。' },
   { id: 'motor', zh: '直流馬達', en: 'DC motor', c: 0xb5bcc3, metal: true, ex: -15, t: [.7, .95], note: '軸朝上，頂端 10T 小齒輪（pinion）。' },
   { id: 'pot', zh: '可變電阻', en: 'Potentiometer', c: 0x5d6151, ex: -15, t: [.7, .95], note: '軸接輸出齒輪，回報現在角度。' },
   { id: 'pcb', zh: '控制板', en: 'Control board', c: 0x4f7a5a, ex: -21, t: [.65, .85], note: '比較目標與現在角度，驅動馬達。' },
@@ -419,18 +571,7 @@ function buildModel(opts) {
     return mesh;
   }
   // shells
-  var t = 1;
-  add('bot', ext(rectP(new THREE.Shape(), 0, -HW, D.L, HW), 0, .8));
-  add('bot', ext(rectRing(0, -HW, D.L, HW, t), .8, D.yBot));
-  add('mid', ext(rectRing(0, -HW, D.L, HW, t), D.yBot, D.yFl0));
-  add('mid', ext(flangeShape(), D.yFl0, D.yFl1, 32));
-  add('top', ext(rectRing(0, -HW, D.L, HW, t), D.yFl1, D.yTop - 1));
-  var roof = rectP(new THREE.Shape(), 0, -HW, D.L, HW); roof.holes.push(bossP(new THREE.Path(), D.R - .6, D.r2 - .6));
-  add('top', ext(roof, D.yTop - 1, D.yTop));
-  var bw = bossP(new THREE.Shape(), D.R, D.r2); bw.holes.push(bossP(new THREE.Path(), D.R - .6, D.r2 - .6));
-  add('top', ext(bw, D.yTop, D.yBoss - 1, 48));
-  var cap = bossP(new THREE.Shape(), D.R, D.r2); cap.holes.push(circP(new THREE.Path(), D.sx, 0, 2.15));
-  add('top', ext(cap, D.yBoss - 1, D.yBoss, 48));
+  shellParts(8).forEach(function (q) { add(q.part, q.geo); });
   // gears: [id, axis x, radius, teeth, y0, y1]  stages alternate between output axis and idler axis
   function gear(id, ax, r, n, y0, y1, hole) { var m = add(id, ext(gearShape(r, n, hole), y0, y1, 16)); return m; }
   ['out', 'g2'].forEach(function (id) { map[id].pivot.position.x = D.sx; });
@@ -439,13 +580,13 @@ function buildModel(opts) {
   map.pot.pivot.position.x = D.sx;
   gear('g1', IX, 3.8, 38, 17.0, 17.8, .55); gear('g1', IX, 1.2, 12, 17.8, 19.0, .55);
   gear('g2', D.sx, 5.1, 51, 18.2, 19.0, .85); gear('g2', D.sx, 1.4, 14, 19.0, 20.2, .85);
-  gear('g3', IX, 4.9, 49, 19.4, 20.2, .55); gear('g3', IX, 1.6, 16, 20.2, 22.2, .55);
+  gear('g3', IX, 4.9, 49, 19.4, 20.2, .55); gear('g3', IX, 1.6, 16, 20.2, 21.8, .55);
   gear('out', D.sx, 4.7, 47, 20.8, 22.2, .85);
   add('out', cyl(2.0, 22.2, D.yBoss, 40));
   var spl = gearShape(2.15, 21, .85, .7, .8);
   add('out', ext(spl, D.yBoss, D.ySpl, 16));
   // idler pin
-  var pin = add('pin', cyl(.5, 16.4, 25.6, 16)); pin.position.x = IX;
+  var pin = add('pin', cyl(.45, 16.0, 26.0, 16)); pin.position.x = IX;
   // motor: can + end cap + pinion on its shaft
   add('motor', cyl(4.3, 4.6, 14.6, 48));
   add('motor', cyl(4.0, 14.6, 15.8, 48), 0x4a4d52);
@@ -456,7 +597,7 @@ function buildModel(opts) {
   add('pot', cyl(3.4, 14.6, 15.6, 40), 0x8a8f7a);
   add('pot', cyl(.8, 15.6, 20.8, 16), 0xa8afb6);
   // pcb + parts
-  add('pcb', box(1.3, 1.4, -HW + 1.4, D.L - 1.3, 2.2, HW - 1.4));
+  add('pcb', box(2.9, 1.4, -HW + 1.4, D.L - 2.9, 2.2, HW - 1.4)); // clear of the screw posts
   add('pcb', box(8, 2.2, -2.5, 12, 3.0, 1.5), 0x222326);
   add('pcb', box(14, 2.2, 1.5, 15.5, 2.8, 3.0), 0x6b6f73);
   add('pcb', box(3, 2.2, -3.5, 4.4, 2.8, -2.2), 0x6b6f73);
@@ -467,7 +608,7 @@ function buildModel(opts) {
   });
   // screws
   [[1.6, 4.25], [D.L - 1.6, -4.25]].forEach(function (s) {
-    var a = add('screw', cyl(.7, 0, 20, 16)); a.position.set(s[0], 0, s[1]);
+    var a = add('screw', cyl(.6, 0, 21, 16)); a.position.set(s[0], 0, s[1]);
     var h = add('screw', cyl(1.2, -.6, 0, 20)); h.position.set(s[0], 0, s[1]);
   });
   // horn: single arm over the spline
@@ -568,12 +709,12 @@ function Viewer(stageEl, o) {
   this.zoomBy = function (f) { C.zoom = Math.min(4, Math.max(.5, C.zoom * f)); };
   var pwmEl = stageEl.querySelector('.pwm');
   var W = 0, H = 0, tmp = new THREE.Vector3(), box = new THREE.Box3(), b2 = new THREE.Box3(), last = performance.now(), clock = 0;
-  function resize() { var r = stageEl.getBoundingClientRect(); if (r.width !== W || r.height !== H) { W = r.width; H = r.height; renderer.setSize(W, H, false); } }
+  function resize() { var r = canvas.getBoundingClientRect(); if (r.width !== W || r.height !== H) { W = r.width; H = r.height; renderer.setSize(W, H, false); } }
   var visible = true;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { rootMargin: '100px' }).observe(stageEl);
   function frame(now) {
     requestAnimationFrame(frame);
-    if (!visible) { last = now; return; }
+    if (!visible || document.body.classList.contains('film') || document.body.classList.contains('slides') !== !!(o.story && document.body.classList.contains('slides'))) { last = now; return; }
     var dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
     var k = first ? 1 : 1 - Math.pow(.002, dt);
     resize(); if (!W || !H) return;
@@ -653,17 +794,98 @@ function Viewer(stageEl, o) {
 }
 
 /* ---------- story stage ---------- */
-var story = new Viewer(document.getElementById('story-stage'));
+var story = new Viewer(document.getElementById('story-stage'), { story: true });
 var beats = [].slice.call(document.querySelectorAll('.beat'));
-function activate(b) {
-  beats.forEach(function (x) { x.classList.toggle('active', x === b); });
-  var s = JSON.parse(b.dataset.s); story.set({ view: s.view, explode: s.explode, xray: !!s.xray, hl: s.hl || [], dims: s.dims, horn: !!s.horn, run: !!s.run, angle: 90 });
+var stageBox = document.getElementById('story-stage'), slidecap = document.getElementById('slidecap'), xdwg = document.getElementById('xdwg'), xcad = document.getElementById('xcad'), cadStage = document.getElementById('cad-stage'), cur = 0, slides = false, filmOn = false;
+// slide mode adds two slides after the story: the model to turn by hand, and the drawing
+var EXTRA = [
+  { no: '05 · In 3D', h: '自由操作<span>Turn it yourself</span>', p: '<p>拖曳旋轉，雙指或滾輪縮放。</p>', s: { view: 'iso', explode: .55, horn: false } }
+].concat([1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return { cad: n }; }), [
+  { no: '07 · Drawings', h: '工程圖 1：外觀圖<span>Drawing 1: exterior</span>', p: '<p>第三角法，比例 2:1，單位 mm。</p>', dwg: 'dwg' },
+  { no: '07 · Drawings', h: '工程圖 2：外殼零件圖<span>Drawing 2: the case</span>', p: '<p>剖面 A–A 中，三片外殼以不同的剖面線區分。括號內為估計的參考尺寸。</p>', dwg: 'dwg2' }
+]);
+function apply(s) { story.set({ view: s.view, explode: s.explode, xray: !!s.xray, hl: s.hl || [], dims: s.dims || null, horn: !!s.horn, run: !!s.run, angle: 90 }); story.C.zoom = 1; }
+function go(i) {
+  var n = beats.length + (slides ? EXTRA.length : 0); cur = Math.max(0, Math.min(n - 1, i));
+  var b = beats[cur], x = b ? null : EXTRA[cur - beats.length];
+  beats.forEach(function (y) { y.classList.toggle('active', y === b); });
+  apply(b ? JSON.parse(b.dataset.s) : x.s || { view: 'front', explode: 0 });
+  stageBox.classList.toggle('free', !!(x && !x.dwg)); stageBox.classList.toggle('cadon', !!(x && x.cad)); xcad.classList.toggle('on', !!(x && x.cad)); stageBox.classList.toggle('dwgon', !!(x && x.dwg)); xdwg.classList.toggle('on', !!(x && x.dwg));
+  if (!slides) return;
+  if (x && x.dwg) { xdwg.innerHTML = ''; xdwg.appendChild(document.querySelector('#' + x.dwg + ' svg').cloneNode(true)); }
+  if (x && x.cad) cadGo(x.cad);
+  var no, h, t;
+  if (b) {
+    var ch = b; while (ch && !ch.classList.contains('chapter')) ch = ch.previousElementSibling;
+    no = ch ? ch.querySelector('small').textContent : ''; h = b.querySelector('h3').innerHTML;
+    t = [].filter.call(b.children, function (c) { return c.tagName !== 'H3' && !c.classList.contains('e'); }).map(function (c) { return c.outerHTML; }).join('');
+  } else if (x.cad) { var st = STEPS[x.cad - 1]; no = '06 · Onshape · ' + x.cad + ' / 8'; h = st.zh + '<span>' + st.en + '</span>'; t = '<p>' + st.p + '</p><p class="dl1">' + st.d.map(function (q) { return q[0] + ' <b>' + q[1] + '</b>'; }).join('　') + '</p>'; }
+  else { no = x.no; h = x.h; t = x.p; }
+  slidecap.innerHTML = '<div class="no"><span>' + no + '</span><span>' + (cur + 1) + ' / ' + n + '</span></div><h2>' + h + '</h2>' + t;
+  stageBox.style.setProperty('--cap', slidecap.offsetHeight + 'px');
+}
+function setSlides(on) {
+  if (on === slides) return; slides = on; document.body.classList.toggle('slides', on);
+  if (on) xcad.appendChild(cadStage); else document.getElementById('cadlab').prepend(cadStage);
+  try {
+    if (on) { history.replaceState(null, '', '#slides'); var f = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (f && f.catch) f.catch(function () {}); }
+    else { history.replaceState(null, '', location.pathname); if (document.fullscreenElement) document.exitFullscreen(); }
+  } catch (e) {}
+  var x = !on && cur >= beats.length ? EXTRA[cur - beats.length] : null;
+  go(x ? beats.length - 1 : cur);
+  if (x) document.getElementById(x.dwg ? 'drawings' : x.cad ? 'build' : 'in3d').scrollIntoView(); else if (!on) beats[cur].scrollIntoView({ block: 'center' });
 }
 if ('IntersectionObserver' in window) {
-  var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) activate(e.target); }); }, { rootMargin: '-55% 0px -40% 0px' });
+  var io = new IntersectionObserver(function (en) { if (slides) return; en.forEach(function (e) { if (e.isIntersecting) go(beats.indexOf(e.target)); }); }, { rootMargin: '-55% 0px -40% 0px' });
   beats.forEach(function (b) { io.observe(b); });
 }
-activate(beats[0]);
+go(0);
+document.getElementById('startslides').onclick = function () { cur = 0; setSlides(true); };
+document.getElementById('s-prev').onclick = function () { go(cur - 1); };
+document.getElementById('s-next').onclick = function () { go(cur + 1); };
+document.getElementById('s-exit').onclick = function () { setSlides(false); };
+addEventListener('resize', function () { if (slides) go(cur); });
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && slides) setSlides(false); });
+addEventListener('keydown', function (e) {
+  if (filmOn) { if (e.key === 'Escape') closeFilm(); return; }
+  if (e.key === 'Escape' && document.getElementById('lab').classList.contains('full')) { document.getElementById('labfull').click(); return; }
+  if (e.target.closest && e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'p' || e.key === 'P') { setSlides(!slides); return; }
+  if (!slides) return;
+  if (['ArrowRight', 'PageDown', ' '].indexOf(e.key) >= 0) { e.preventDefault(); go(cur + 1); }
+  if (['ArrowLeft', 'PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); go(cur - 1); }
+  if (e.key === 'Home') go(0); if (e.key === 'End') go(beats.length + EXTRA.length - 1);
+  if (e.key === 'Escape') setSlides(false);
+});
+// swipe left / right between slides; on the 3D slide a drag turns the model instead
+(function () {
+  var sw = null;
+  stageBox.addEventListener('touchstart', function (e) { sw = !slides || e.touches.length !== 1 || stageBox.classList.contains('free') || e.target.closest('button') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  stageBox.addEventListener('touchend', function (e) { if (!sw) return; var dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y; sw = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) go(cur + (dx < 0 ? 1 : -1)); });
+})();
+
+/* ---------- film: plays over this page, closes itself at the end, with the button or Esc ---------- */
+var filmBox = document.getElementById('film'), filmFr = filmBox.querySelector('iframe'), filmFrom = null;
+function closeFilm() {
+  if (!filmOn) return; filmOn = false; filmBox.classList.remove('on'); document.body.classList.remove('film'); document.documentElement.style.overflow = '';
+  try { if (window.__sg90FilmCtx) window.__sg90FilmCtx.close(); } catch (e) {} window.__sg90FilmCtx = null;
+  setTimeout(function () { if (!filmOn) { filmBox.hidden = true; filmFr.src = 'about:blank'; } }, 380);
+  if (filmFrom) filmFrom.focus({ preventScroll: true });
+}
+document.querySelectorAll('[data-film]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (filmOn) return;
+    try { window.__sg90FilmCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__sg90FilmCtx.resume(); } catch (err) { window.__sg90FilmCtx = null; }
+    filmOn = true; filmFrom = a; filmBox.hidden = false; filmFr.src = 'film/#once'; document.body.classList.add('film'); document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function () { filmBox.classList.add('on'); });
+  });
+});
+document.getElementById('filmX').onclick = closeFilm;
+addEventListener('message', function (e) { if (e.source === filmFr.contentWindow && e.data && e.data.type === 'sg90-film') closeFilm(); });
+document.getElementById('labfull').onclick = function () {
+  var on = document.getElementById('lab').classList.toggle('full'); this.textContent = on ? '收合 Close' : '展開 Full screen'; document.documentElement.style.overflow = on ? 'hidden' : '';
+};
+document.querySelectorAll('[data-zoom]').forEach(function (b) { b.onclick = function () { var on = b.closest('.sheetbox').querySelector('.sheet').classList.toggle('zoom'); b.textContent = on ? '縮小 Fit' : '放大 Zoom'; }; });
 
 /* ---------- lab viewer ---------- */
 function pressSeg(id, btn) { [].forEach.call(document.querySelectorAll('#' + id + ' button'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); }); }
@@ -701,9 +923,9 @@ PARTS.forEach(function (P) {
 });
 lab.set({ horn: true });
 // orbit + zoom
-(function () {
-  var el = document.getElementById('lab-stage'), pts = new Map(), pinch = 0;
-  el.addEventListener('pointerdown', function (e) { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+function orbitOn(el, lab, when) {
+  var pts = new Map(), pinch = 0;
+  el.addEventListener('pointerdown', function (e) { if (!when() || e.target.closest('button')) return; el.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
   el.addEventListener('pointermove', function (e) {
     if (!pts.has(e.pointerId)) return;
     var p = pts.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -712,8 +934,80 @@ lab.set({ horn: true });
   });
   function up(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; }
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  el.addEventListener('wheel', function (e) { e.preventDefault(); lab.zoomBy(Math.exp(-e.deltaY * .0015)); }, { passive: false });
-})();
+  el.addEventListener('wheel', function (e) { if (!when()) return; e.preventDefault(); lab.zoomBy(Math.exp(-e.deltaY * .0015)); }, { passive: false });
+}
+orbitOn(document.getElementById('lab-stage'), lab, function () { return true; });
+orbitOn(stageBox, story, function () { return slides && stageBox.classList.contains('free') && !stageBox.classList.contains('cadon'); });
+orbitOn(cadStage, cad, function () { return true; });
+
+/* ---------- Onshape guide ---------- */
+var STEPS = [
+  { zh: '本體', en: 'Body', tools: '草圖 Sketch・擠出 Extrude', p: '在 Top 平面畫矩形。原點放在輸出軸中心，之後每個孔都從這裡量。往上擠出。', e: 'Draw the rectangle on the Top plane with the origin at the output axis; every hole is measured from there. Extrude upward.', d: [['矩形', '22.8 × 11.8'], ['原點到左緣', '5.9'], ['高度', '22.7']], v: { az: .68, pol: 1.02 },
+    m: [[[0, -1.5, 5.9], [22.8, -1.5, 5.9], '22.8'], [[24.3, 0, -5.9], [24.3, 0, 5.9], '11.8'], [[-1.8, 0, 5.9], [-1.8, 22.7, 5.9], '22.7']] },
+  { zh: '圓凸台', en: 'Boss', tools: '草圖 Sketch・擠出新增 Add', p: '在頂面畫一個大圓和一個小圓，用兩條水平線把它們連起來，修剪後往上擠出。', e: 'On the top face draw a large and a small circle, join them with two level lines, trim, and extrude upward.', d: [['大圓', 'R5.7'], ['小圓', 'R2.5'], ['兩圓心距離', '6.3'], ['高度', '4.2']], v: { az: .55, pol: .8 },
+    m: [[[5.9, 28.2, 0], [12.2, 28.2, 0], '6.3'], [[-1.2, 22.7, 0], [-1.2, 26.9, 0], '4.2'], [[5.9, 27, 0], [1.87, 27, 4.03], 'R5.7'], [[12.2, 27, 0], [13.97, 27, 1.77], 'R2.5']] },
+  { zh: '挖空', en: 'Hollow', tools: '薄殼 Shell・勾選中空 Hollow', p: '用薄殼把整顆挖空，不移除任何面。要在加固定耳之前做，不然耳朵也會被挖空。', e: 'Shell the whole solid without removing a face. Do it before adding the ears, or they are hollowed out too.', d: [['壁厚', '(0.8)']], v: { az: .68, pol: 1.02 }, m: [] },
+  { zh: '固定耳', en: 'Ears', tools: '草圖 Sketch・擠出新增 Add', p: '在離底面 16 的平面上，左右各畫一個矩形，往上擠出，和本體合併。', e: 'On a plane 16 above the base draw a rectangle at each end, extrude upward and merge with the body.', d: [['離底面', '16'], ['伸出', '4.8'], ['厚度', '2.5']], v: { az: .5, pol: 1.15 },
+    m: [[[22.8, 20.2, 5.9], [27.6, 20.2, 5.9], '4.8'], [[29, 16, 5.9], [29, 18.5, 5.9], '2.5'], [[25.2, 0, 5.9], [25.2, 16, 5.9], '16']] },
+  { zh: '半開口孔', en: 'Open holes', tools: '草圖 Sketch・擠出移除 Remove', p: '在耳朵上畫圓，再從圓往外畫一道槽，一起切穿。另一邊用鏡射完成，鏡射面在本體中央。', e: 'Draw a circle on the ear and a slot from it to the edge, cut both through, and mirror across the middle of the body.', d: [['鏡射面距原點', '5.5'], ['孔', 'Ø2'], ['圓心到外緣', '2.3'], ['槽寬', '1.3']], v: { az: .45, pol: .62 },
+    m: [[[25.3, 19.3, 3.2], [27.6, 19.3, 3.2], '2.3'], [[29.2, 18.6, -.65], [29.2, 18.6, .65], '1.3']] },
+  { zh: '隔板與軸孔', en: 'Plate and shaft holes', tools: '草圖 Sketch・擠出新增／移除', p: '在耳朵底面的高度加一片隔板，把齒輪和馬達分開；隔板上開電位器、中間軸與馬達三個孔。凸台頂面開輸出軸孔，小圓下方做一圈凸環扶住中間軸。', e: 'Add a plate level with the underside of the ears to part the gears from the motor, with holes for the potentiometer, idler pin and motor. Open the shaft hole in the boss and add a collar under the small lobe to hold the pin.', d: [['隔板厚', '(0.8)'], ['輸出軸孔', '(Ø4.3)'], ['電位器孔', '(Ø1.8)'], ['中間軸孔，距原點 6.3', '(Ø1)'], ['馬達孔，距原點 (11.1)', '(Ø2.6)'], ['凸環', '(Ø2.2 × 1.2)']], v: { az: .55, pol: .85 }, m: [] },
+  { zh: '螺絲柱', en: 'Screw posts', tools: '草圖 Sketch・擠出新增／移除', p: '在對角的兩個角落立圓柱，貼著內壁。底蓋和中殼鑽通孔，上蓋的孔小一點，讓螺絲咬住。', e: 'Stand a post in two opposite corners against the inner wall. Drill clearance holes through the bottom and middle, and a smaller one in the top for the screw to bite.', d: [['柱', '(Ø2.2)'], ['通孔', '(Ø1.6)'], ['上蓋底孔', '(Ø1.2)'], ['左柱圓心', '(−4.3, −4.25)'], ['右柱圓心', '(15.3, 4.25)']], v: { az: .55, pol: .95 }, m: [] },
+  { zh: '切成三片', en: 'Split in three', tools: '分割 Split', p: '建立兩個水平面，把整顆切成底蓋、中殼、上蓋三個零件。放在最後做，三片的邊才會完全對齊。', e: 'Make two level planes and split the solid into bottom, middle and top. Leaving this to the end keeps all three edges flush.', d: [['下分割面離底面', '4'], ['上分割面離底面', '18.5']], v: { az: .68, pol: 1.02 }, m: [] }
+];
+function CadViewer(el) {
+  var canvas = el.querySelector('canvas'), layer = el.querySelector('.labels'), S = { az: .68, pol: 1.02 }, C = { az: .68, pol: 1.02, half: 30, zoom: 1, lift: 0, tx: new THREE.Vector3() };
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  var scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b0a0, .85));
+  var dl = new THREE.DirectionalLight(0xffffff, .75); dl.position.set(30, 60, 40); scene.add(dl); var d2 = new THREE.DirectionalLight(0xffffff, .25); d2.position.set(-40, 20, -30); scene.add(d2);
+  var root = new THREE.Group(); root.position.x = -D.L / 2; scene.add(root);
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 2000), step = 0, groups = {}, labels = [], first = true, W = 0, H = 0, last = 0, visible = true, box = new THREE.Box3(), tmp = new THREE.Vector3();
+  this.C = C; this.step = function () { return step; };
+  this.orbit = function (dx, dy) { S.az -= dx * .008; S.pol = Math.min(Math.PI - .05, Math.max(.0008, S.pol - dy * .008)); };
+  this.zoomBy = function (f) { C.zoom = Math.min(4, Math.max(.5, C.zoom * f)); };
+  this.go = function (n) {
+    if (n === step) return; step = n; C.zoom = 1; var st = STEPS[n - 1]; S.az = st.v.az; S.pol = st.v.pol;
+    root.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); while (root.children.length) root.remove(root.children[0]);
+    groups = { top: new THREE.Group(), mid: new THREE.Group(), bot: new THREE.Group() }; for (var k in groups) root.add(groups[k]);
+    var solid = n < 3 || n === 8, col = { top: 0x5b7ab8, mid: 0x4a69a8, bot: 0x3a5590 };
+    shellParts(n).forEach(function (q) {
+      var ghost = !solid && !(q.hl && n !== 3), m = new THREE.Mesh(q.geo, new THREE.MeshStandardMaterial({ color: q.hl && n !== 3 ? 0xe2714f : col[q.part], roughness: .6, side: THREE.DoubleSide, transparent: ghost, opacity: ghost ? .16 : 1, depthWrite: !ghost, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geo, 28), new THREE.LineBasicMaterial({ color: q.hl && n !== 3 ? 0x8f2c15 : 0x2b2a27, transparent: true, opacity: ghost ? .45 : .7 }))); groups[q.part].add(m);
+    });
+    layer.innerHTML = ''; labels = []; var pos = [];
+    st.m.forEach(function (a) { pos.push(a[0][0], a[0][1], a[0][2], a[1][0], a[1][1], a[1][2]); var s = document.createElement('div'); s.className = 'dl'; s.textContent = a[2]; layer.appendChild(s); labels.push({ el: s, p: new THREE.Vector3((a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2, (a[0][2] + a[1][2]) / 2) }); });
+    if (pos.length) { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); var ln = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xc8452e, depthTest: false })); ln.renderOrder = 9; root.add(ln); }
+    el.querySelector('.vname').textContent = 'Step ' + n + ' / 8 · ' + st.zh;
+  };
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[en.length - 1].isIntersecting; }, { rootMargin: '100px' }).observe(el);
+  function frame(now) {
+    requestAnimationFrame(frame); var dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!visible || document.body.classList.contains('film') || !step) return;
+    var r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return; if (r.width !== W || r.height !== H) { W = r.width; H = r.height; renderer.setSize(W, H, false); }
+    var k = first ? 1 : 1 - Math.pow(.002, dt); first = false;
+    C.az += (S.az - C.az) * k; C.pol += (S.pol - C.pol) * k; C.lift += ((step === 8 ? 9 : 0) - C.lift) * k; groups.top.position.y = C.lift; groups.bot.position.y = -C.lift;
+    var d = new THREE.Vector3(Math.sin(C.pol) * Math.sin(C.az), Math.cos(C.pol), Math.sin(C.pol) * Math.cos(C.az));
+    cam.position.copy(d).multiplyScalar(500); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); root.updateMatrixWorld(true); box.setFromObject(root);
+    var R = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), U = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), a = 1e9, b = -1e9, c = 1e9, e = -1e9;
+    for (var i = 0; i < 8; i++) { tmp.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z); var u = tmp.dot(R), v = tmp.dot(U); a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); e = Math.max(e, v); }
+    var asp = W / H, half = Math.max((e - c) / 2, (b - a) / 2 / asp) * 1.12; C.half += (half - C.half) * k; C.tx.lerp(R.multiplyScalar((a + b) / 2).add(U.multiplyScalar((c + e) / 2)), k);
+    var hh = C.half / C.zoom; cam.left = -hh * asp; cam.right = hh * asp; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix(); cam.position.copy(C.tx).addScaledVector(d, 500); cam.lookAt(C.tx); cam.updateMatrixWorld();
+    renderer.render(scene, cam);
+    labels.forEach(function (l) { tmp.copy(l.p).applyMatrix4(root.matrixWorld).project(cam); l.el.style.transform = 'translate(' + ((tmp.x + 1) / 2 * W) + 'px,' + ((1 - tmp.y) / 2 * H) + 'px) translate(-50%,-50%)'; });
+  }
+  requestAnimationFrame(frame);
+}
+var cad = new CadViewer(cadStage), stepSeg = document.getElementById('cad-steps');
+STEPS.forEach(function (st, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1; b.title = st.zh; b.onclick = function () { cadGo(i + 1); }; stepSeg.appendChild(b); });
+function cadGo(n) {
+  n = Math.max(1, Math.min(8, n)); cad.go(n); var st = STEPS[n - 1];
+  [].forEach.call(stepSeg.children, function (b, i) { b.setAttribute('aria-pressed', i === n - 1 ? 'true' : 'false'); });
+  document.getElementById('cad-text').innerHTML = '<h3>' + n + '. ' + st.zh + '<span>' + st.en + '</span></h3><p class="tl">' + st.tools + '</p><p>' + st.p + '</p><p class="e">' + st.e + '</p><table class="dimt">' + st.d.map(function (q) { return '<tr><td>' + q[0] + '</td><td>' + q[1] + '</td></tr>'; }).join('') + '</table>';
+  document.getElementById('cad-prev').disabled = n === 1; document.getElementById('cad-next').disabled = n === 8;
+}
+document.getElementById('cad-prev').onclick = function () { cadGo(cad.step() - 1); };
+document.getElementById('cad-next').onclick = function () { cadGo(cad.step() + 1); };
+cadGo(1);
 
 /* ---------- parts table ---------- */
 var tb = document.querySelector('#ptable tbody');
@@ -737,20 +1031,18 @@ function isoSnapshot() {
     var url = cv.toDataURL('image/png'); r.dispose(); return url;
   } catch (e) { return null; }
 }
-function drawing() {
-  var s = 2, Fx = 52, Fy = 168, Ty = 58, Rx = 158;
-  var out = [];
-  function fx(x) { return Fx + x * s; } function fy(y) { return Fy - y * s; } function tz(z) { return Ty + z * s; } function rz(z) { return Rx - z * s; }
+function pen() {
+  var out = [], words = [];
   function L(x1, y1, x2, y2, c) { out.push('<line x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '" class="' + (c || 'o') + '"/>'); }
   function Rc(x1, y1, x2, y2, c) { out.push('<rect x="' + Math.min(x1, x2).toFixed(2) + '" y="' + Math.min(y1, y2).toFixed(2) + '" width="' + Math.abs(x2 - x1).toFixed(2) + '" height="' + Math.abs(y2 - y1).toFixed(2) + '" class="' + (c || 'o') + '"/>'); }
   function Ci(cx, cy, r, c) { out.push('<circle cx="' + cx.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="' + r.toFixed(2) + '" class="' + (c || 'o') + '"/>'); }
-  function Tx(x, y, t, rot, anc) { out.push('<text x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '"' + (rot ? ' transform="rotate(-90 ' + x.toFixed(2) + ' ' + y.toFixed(2) + ')"' : '') + ' text-anchor="' + (anc || 'middle') + '">' + t + '</text>'); }
+  function Tx(x, y, t, rot, anc) { words.push('<text x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '"' + (rot ? ' transform="rotate(-90 ' + x.toFixed(2) + ' ' + y.toFixed(2) + ')"' : '') + ' text-anchor="' + (anc || 'middle') + '">' + t + '</text>'); }
   function arrow(x, y, ang) { var a = 2.2, w = .7, c = Math.cos(ang), sn = Math.sin(ang); out.push('<path class="ar" d="M' + x.toFixed(2) + ' ' + y.toFixed(2) + ' L' + (x - a * c - w * sn).toFixed(2) + ' ' + (y - a * sn + w * c).toFixed(2) + ' L' + (x - a * c + w * sn).toFixed(2) + ' ' + (y - a * sn - w * c).toFixed(2) + 'Z"/>'); }
   // horizontal dim: from (x1,y1) and (x2,y2) feature points to dim line at y=c
   function dH(x1, y1, x2, y2, c, t) {
     var sg = c < Math.min(y1, y2) ? -1 : 1; L(x1, y1 + sg * .8, x1, c + sg * 1.5, 'd'); L(x2, y2 + sg * .8, x2, c + sg * 1.5, 'd');
     var a = Math.min(x1, x2), b = Math.max(x1, x2); L(a, c, b, c, 'd');
-    if (b - a > 6) { arrow(a, c, Math.PI); arrow(b, c, 0); Tx((a + b) / 2, c - 1.1, t); } else { arrow(a, c, 0); arrow(b, c, Math.PI); L(a - 4, c, a, c, 'd'); L(b, c, b + 4, c, 'd'); Tx(b + 2.5, c - 1.1, t, false, 'start'); }
+    if (b - a > 6) { arrow(a, c, Math.PI); arrow(b, c, 0); Tx((a + b) / 2, c - (t[0] === '(' ? 1.7 : 1.1), t); } else { arrow(a, c, 0); arrow(b, c, Math.PI); L(a - 4, c, a, c, 'd'); L(b, c, b + 4, c, 'd'); Tx(b + 2.5, c - 1.1, t, false, 'start'); }
   }
   function dV(x1, y1, x2, y2, c, t) {
     var sg = c < Math.min(x1, x2) ? -1 : 1; L(x1 + sg * .8, y1, c + sg * 1.5, y1, 'd'); L(x2 + sg * .8, y2, c + sg * 1.5, y2, 'd');
@@ -758,6 +1050,13 @@ function drawing() {
     if (b - a > 6) { arrow(c, a, -Math.PI / 2); arrow(c, b, Math.PI / 2); Tx(c - 1.1, (a + b) / 2, t, true); } else { arrow(c, a, Math.PI / 2); arrow(c, b, -Math.PI / 2); L(c, a - 4, c, a, 'd'); L(c, b, c, b + 4, 'd'); Tx(c + sg * 1.4, (a + b) / 2 + 1.2, t, false, sg > 0 ? 'start' : 'end'); }
   }
   function leader(x, y, x2, y2, t) { L(x, y, x2, y2, 'd'); arrow(x, y, Math.atan2(y - y2, x - x2)); L(x2, y2, x2 + (x2 > x ? 7 : -7), y2, 'd'); Tx(x2 + (x2 > x ? 1 : -1), y2 - 1, t, false, x2 > x ? 'start' : 'end'); }
+  return { out: out, words: words, L: L, Rc: Rc, Ci: Ci, Tx: Tx, arrow: arrow, dH: dH, dV: dV, leader: leader };
+}
+function drawing() {
+  var s = 2, Fx = 52, Fy = 168, Ty = 58, Rx = 158;
+  var pn = pen(), out = pn.out, words = pn.words; // words go on top of the lines, with a white edge
+  function fx(x) { return Fx + x * s; } function fy(y) { return Fy - y * s; } function tz(z) { return Ty + z * s; } function rz(z) { return Rx - z * s; }
+  var L = pn.L, Rc = pn.Rc, Ci = pn.Ci, dH = pn.dH, dV = pn.dV, leader = pn.leader;
 
   // FRONT VIEW (x, y)
   Rc(fx(0), fy(0), fx(D.L), fy(D.yFl0));
@@ -810,7 +1109,7 @@ function drawing() {
   dV(fx(D.L + D.ear), tz(-D.slot / 2), fx(D.L + D.ear), tz(D.slot / 2), fx(D.L + D.ear) + 6, '1.3');
   leader(fx(D.sx - D.R * .7071), tz(-D.R * .7071), fx(D.sx - 9), tz(-11), 'R5.7');
   leader(fx(D.sx + 2.3 * .7071), tz(-2.3 * .7071), fx(D.sx + 6), tz(-11), 'Ø4.6');
-  leader(fx(D.sx - .85 * .7071), tz(.85 * .7071), fx(D.sx - 4.5), tz(4.3), 'Ø1.7');
+  leader(fx(D.sx - .85 * .2), tz(-.85 * .98), fx(D.sx - 2.2), tz(-11), 'Ø1.7');
   leader(fx(IX + D.r2 * .7071), tz(-D.r2 * .7071), fx(IX + 6), tz(-9.5), 'R2.5');
   leader(fx(cr + .7071), tz(-.7071), fx(cr + 3.5), tz(-9.5), 'R1');
   // dimensions — right
@@ -821,25 +1120,124 @@ function drawing() {
   dH(rz(2.3), fy(D.ySpl), rz(-2.3), fy(D.ySpl), fy(D.ySpl) - 6, '4.6');
 
   var iso = isoSnapshot();
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 297 210" width="297mm" height="210mm" font-family="IBM Plex Mono, Menlo, monospace" font-size="3.3">' +
-    '<style>.o{fill:none;stroke:#111;stroke-width:.45}.t{fill:none;stroke:#111;stroke-width:.25}.d{fill:none;stroke:#111;stroke-width:.18}.c{fill:none;stroke:#111;stroke-width:.18;stroke-dasharray:6 1.2 1 1.2}.ar{fill:#111}text{fill:#111}</style>' +
-    '<rect x="0" y="0" width="297" height="210" fill="#fff"/>' +
-    '<rect x="10" y="10" width="277" height="190" class="o"/>' +
-    (iso ? '<image x="190" y="20" width="88" height="74" href="' + iso + '" xlink:href="' + iso + '"/>' : '') +
-    out.join('') +
-    '<line x1="10" y1="190" x2="287" y2="190" class="o"/>' +
-    '<text x="283" y="197" text-anchor="end" font-family="Noto Sans TC, PingFang TC, sans-serif" font-size="4">中大壢中 生活科技　SG90伺服馬達　比例 2:1　單位 mm　第三角法</text>' +
+  return sheet(pn, { name: 'SG90 伺服馬達　外觀圖', no: '1 / 2', notes: ['註：', '1. 外形尺寸依實物量測；未標註單位為 mm。', '2. 外殼內部尺寸見第 2 張。'],
+    img: iso ? '<image x="190" y="20" width="88" height="74" href="' + iso + '" xlink:href="' + iso + '"/>' : '' });
+}
+// frame, title block, notes
+function sheet(pn, o) {
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 297 210" width="297mm" height="210mm" font-family="IBM Plex Mono, Menlo, monospace" font-size="3.3">' +
+    '<style>.o{fill:none;stroke:#111;stroke-width:.45}.t{fill:none;stroke:#111;stroke-width:.25}.d{fill:none;stroke:#111;stroke-width:.18}.c{fill:none;stroke:#111;stroke-width:.18;stroke-dasharray:6 1.2 1 1.2}.h{fill:none;stroke:#111;stroke-width:.13}.k{stroke:#111;stroke-width:.8}.ar{fill:#111}text{fill:#111}</style>' +
+    '<rect x="0" y="0" width="297" height="210" fill="#fff"/><rect x="10" y="10" width="277" height="190" class="o"/>' + (o.img || '') +
+    pn.out.join('') + '<g stroke="#fff" stroke-width="1.1" paint-order="stroke" stroke-linejoin="round">' + pn.words.join('') + '</g>' +
+    '<g font-family="Noto Sans TC, PingFang TC, sans-serif"><rect class="o" x="187" y="172" width="100" height="28"/><line class="t" x1="187" y1="182" x2="287" y2="182"/><line class="t" x1="187" y1="191" x2="287" y2="191"/><line class="t" x1="201" y1="172" x2="201" y2="182"/><text x="194" y="178.2" font-size="2.6" text-anchor="middle">圖名</text><text x="204" y="179" font-size="4.6" text-anchor="start" font-weight="700">' + o.name + '</text><line class="t" x1="217" y1="182" x2="217" y2="191"/><line class="t" x1="245" y1="182" x2="245" y2="191"/><text x="189" y="187.7" font-size="2.4" text-anchor="start">單位</text><text x="199" y="187.9" font-size="3.4" text-anchor="start">mm</text><text x="219" y="187.7" font-size="2.4" text-anchor="start">比例</text><text x="229" y="187.9" font-size="3.4" text-anchor="start">2 : 1</text><text x="247" y="187.7" font-size="2.4" text-anchor="start">投影</text><text x="271" y="187.7" font-size="2.6" text-anchor="start">第三角法</text><circle class="d" cx="258.5" cy="186.5" r="2.2"/><circle class="d" cx="258.5" cy="186.5" r="1.1"/><polygon class="d" points="262.5,185.4 268.5,184.3 268.5,188.7 262.5,187.6"/><line class="c" x1="255.3" y1="186.5" x2="269.7" y2="186.5"/><line class="c" x1="258.5" y1="183.3" x2="258.5" y2="189.7"/><line class="t" x1="233" y1="191" x2="233" y2="200"/><line class="t" x1="263" y1="191" x2="263" y2="200"/><text x="189" y="196.8" font-size="3" text-anchor="start">中大壢中 生活科技</text><text x="235" y="196.6" font-size="2.4" text-anchor="start">日期</text><text x="243" y="196.8" font-size="2.8" text-anchor="start">2026-12-22</text><text x="265" y="196.6" font-size="2.4" text-anchor="start">圖號</text><text x="274" y="196.8" font-size="3.2" text-anchor="start">' + o.no + '</text>' + o.notes.map(function (t, i) { return '<text x="14" y="' + (200 - 4.2 - (o.notes.length - 1 - i) * 4.4).toFixed(1) + '" font-size="2.7"' + (i ? '' : ' font-weight="700"') + '>' + t + '</text>'; }).join('') + '</g>' +
     '</svg>';
-  return svg;
+}
+// rectangles of one part in the cut plane: outline of their union, plus hatching
+function cutPart(pn, rs, fx, fy, slope, gap) {
+  var E = 1e-6;
+  function edge(v, at, a, b, side, me) { // keep only what no other rectangle of the part continues
+    var cuts = [[a, b]];
+    rs.forEach(function (q, i) { if (i === me) return; var lo = v ? q[1] : q[0], hi = v ? q[3] : q[2], n0 = v ? q[0] : q[1], n1 = v ? q[2] : q[3], pt = at + side * 1e-3; if (pt < n0 || pt > n1) return;
+      cuts = cuts.reduce(function (o, c) { if (hi <= c[0] + E || lo >= c[1] - E) { o.push(c); return o; } if (lo > c[0] + E) o.push([c[0], lo]); if (hi < c[1] - E) o.push([hi, c[1]]); return o; }, []); });
+    cuts.forEach(function (c) { if (v) pn.L(fx(at), fy(c[0]), fx(at), fy(c[1])); else pn.L(fx(c[0]), fy(at), fx(c[1]), fy(at)); });
+  }
+  rs.forEach(function (q, i) {
+    edge(true, q[0], q[1], q[3], -1, i); edge(true, q[2], q[1], q[3], 1, i); edge(false, q[1], q[0], q[2], -1, i); edge(false, q[3], q[0], q[2], 1, i);
+    // hatch lines y = slope * x + c, clipped to the rectangle
+    var x0 = q[0], y0 = q[1], x1 = q[2], y1 = q[3], cs = [y0 - slope * x0, y0 - slope * x1, y1 - slope * x0, y1 - slope * x1], c0 = Math.min.apply(null, cs), c1 = Math.max.apply(null, cs);
+    for (var c = Math.ceil(c0 / gap) * gap; c < c1; c += gap) { var xa = (y0 - c) / slope, xb = (y1 - c) / slope, a = Math.max(x0, Math.min(xa, xb)), b = Math.min(x1, Math.max(xa, xb)); if (b - a > .02) pn.L(fx(a), fy(slope * a + c), fx(b), fy(slope * b + c), 'h'); }
+  });
+}
+function caseSnapshot() {
+  try {
+    var cv = document.createElement('canvas'), w = 700, h = 1280, r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.setSize(w, h, false); r.setClearColor(0xffffff, 1);
+    var sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0xcfcfcf, .9)); var l = new THREE.DirectionalLight(0xffffff, .35); l.position.set(-20, 50, 40); sc.add(l);
+    var g = new THREE.Group(); g.position.x = -D.L / 2; sc.add(g); var up = { top: 17, mid: 0, bot: -14 };
+    shellParts(8).forEach(function (q) { var m = new THREE.Mesh(q.geo, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })); m.position.y = up[q.part]; m.add(new THREE.LineSegments(new THREE.EdgesGeometry(q.geo, 28), new THREE.LineBasicMaterial({ color: 0x111111 }))); g.add(m); });
+    var hw = 19.5, cam = new THREE.OrthographicCamera(-hw, hw, hw * h / w, -hw * h / w, .1, 1000), az = .68, pol = .92; cam.position.set(Math.sin(pol) * Math.sin(az) * 300, Math.cos(pol) * 300 + 15, Math.sin(pol) * Math.cos(az) * 300); cam.lookAt(0, 15, 0); r.render(sc, cam);
+    var u = cv.toDataURL('image/png'); r.dispose(); return u;
+  } catch (e) { return null; }
+}
+function drawing2() {
+  var pn = pen(), L = pn.L, Rc = pn.Rc, Ci = pn.Ci, Tx = pn.Tx, dH = pn.dH, dV = pn.dV, leader = pn.leader, s = 2, t = Hs.t, T = D.yTop, B = D.yBoss, y0 = D.yFl0, y1 = D.yFl1;
+  var X = 50, Y = 162, Z1 = 52, X2 = 158, Z2 = 46, Z3 = 104;
+  function fx(x) { return X + x * s; } function fy(y) { return Y - y * s; } function z1(z) { return Z1 + z * s; }
+  function gx(x) { return X2 + x * s; }
+  function label(x, y, a, b) { pn.words.push('<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Noto Sans TC, PingFang TC, sans-serif" font-size="3.6" font-weight="700">' + a + '<tspan font-size="2.7" font-weight="400" dx="2">' + b + '</tspan></text>'); }
+  // inner wall line: at the two post corners it follows the post instead of the corner
+  function inner(mx, mz, flip) {
+    var r = Hs.post, zi = HW - t, dz = Math.sqrt(r * r - Math.pow(1.6 - t, 2)), dx = Math.sqrt(r * r - Math.pow(zi - 4.25, 2)), sw = flip ? 1 : 0, A = ' A' + r * s + ' ' + r * s + ' 0 0 ' + sw + ' ';
+    pn.out.push('<path class="o" d="M' + mx(1.6 + dx) + ' ' + mz(zi) + ' H' + mx(D.L - t) + ' V' + mz(-4.25 + dz) + A + mx(D.L - 1.6 - dx) + ' ' + mz(-zi) + ' H' + mx(t) + ' V' + mz(4.25 - dz) + A + mx(1.6 + dx) + ' ' + mz(zi) + ' Z"/>');
+  }
+  function cross(x, y, r) { L(x - r, y, x + r, y, 'c'); L(x, y - r, x, y + r, 'c'); }
+  // ---- section A-A
+  var ie = -D.ear + D.hole + 1, bi = D.sx - (D.R - t), bo = D.sx - D.R, li = IX + D.r2 - t, lo = IX + D.r2;
+  cutPart(pn, [[0, 0, D.L, t], [0, t, t, D.yBot], [D.L - t, t, D.L, D.yBot]], fx, fy, 1, 1.1);
+  cutPart(pn, [[0, D.yBot, t, y0], [D.L - t, D.yBot, D.L, y0], [ie, y0, t, y1], [D.L - t, y0, D.L - ie, y1], [t, y0, D.sx - Hs.pot, y0 + Hs.plate], [D.sx + Hs.pot, y0, IX - Hs.pin, y0 + Hs.plate], [IX + Hs.pin, y0, MX - Hs.motor, y0 + Hs.plate], [MX + Hs.motor, y0, D.L - t, y0 + Hs.plate]], fx, fy, -1, 1.1);
+  cutPart(pn, [[0, y1, t, T], [D.L - t, y1, D.L, T], [t, T - t, bi, T], [li, T - t, D.L - t, T], [bo, T, bi, B - t], [li, T, lo, B - t], [bo, B - t, D.sx - Hs.shaft, B], [D.sx + Hs.shaft, B - t, lo, B], [IX - Hs.collar, B - t - Hs.colH, IX - Hs.pin, B - t], [IX + Hs.pin, B - t - Hs.colH, IX + Hs.collar, B - t]], fx, fy, 1, .75);
+  // seen behind the cut
+  [[-D.ear, ie], [D.L - ie, D.L + D.ear]].forEach(function (e) { Rc(fx(e[0]), fy(y0), fx(e[1]), fy(y1), 't'); });
+  L(fx(-D.ear + D.hole), fy(y0), fx(-D.ear + D.hole), fy(y1), 'c'); L(fx(D.L + D.ear - D.hole), fy(y0), fx(D.L + D.ear - D.hole), fy(y1), 'c');
+  L(fx(t), fy(D.yBot), fx(D.L - t), fy(D.yBot), 't'); L(fx(t), fy(y1), fx(D.L - t), fy(y1), 't'); L(fx(bi), fy(T), fx(li), fy(T), 't'); L(fx(bi), fy(T - t), fx(li), fy(T - t), 't');
+  L(fx(D.sx - Hs.shaft), fy(B), fx(D.sx + Hs.shaft), fy(B), 't'); L(fx(D.sx - Hs.shaft), fy(B - t), fx(D.sx + Hs.shaft), fy(B - t), 't');
+  [[D.sx, Hs.pot], [IX, Hs.pin], [MX, Hs.motor]].forEach(function (q) { L(fx(q[0] - q[1]), fy(y0), fx(q[0] + q[1]), fy(y0), 't'); L(fx(q[0] - q[1]), fy(y0 + Hs.plate), fx(q[0] + q[1]), fy(y0 + Hs.plate), 't'); });
+  L(fx(IX - Hs.pin), fy(B - t - Hs.colH), fx(IX + Hs.pin), fy(B - t - Hs.colH), 't');
+  var pe = D.L - 1.6 - Hs.post; L(fx(pe), fy(t), fx(pe), fy(y0), 't'); L(fx(pe), fy(Hs.topPost), fx(pe), fy(T - t), 't'); L(fx(pe), fy(Hs.topPost), fx(D.L - t), fy(Hs.topPost), 't');
+  [[D.sx, -2, B + 2], [IX, y0 - 2, B + 2], [MX, y0 - 2, y0 + Hs.plate + 2]].forEach(function (q) { L(fx(q[0]), fy(q[1]), fx(q[0]), fy(q[2]), 'c'); });
+  // dims on the section
+  dV(fx(0), fy(0), fx(0), fy(D.yBot), fx(-D.ear) - 7, '4'); dV(fx(0), fy(D.yBot), fx(-D.ear), fy(y1), fx(-D.ear) - 7, '14.5'); dV(fx(-D.ear), fy(y1), fx(bo), fy(B), fx(-D.ear) - 7, '8.4'); dV(fx(0), fy(0), fx(bo), fy(B), fx(-D.ear) - 15, '26.9');
+  dV(fx(D.L), fy(0), fx(D.L + D.ear), fy(y0), fx(D.L + D.ear) + 6, '16'); dV(fx(D.L), fy(T - t), fx(D.L), fy(T), fx(D.L + D.ear) + 6, '(0.8)');
+  dH(fx(D.sx), fy(-2), fx(IX), fy(0), fy(0) + 8, '6.3'); dH(fx(IX), fy(0), fx(MX), fy(0), fy(0) + 8, '(4.8)'); dH(fx(0), fy(0), fx(D.sx), fy(-2), fy(0) + 8, '5.9'); 
+  dH(fx(D.sx - Hs.shaft), fy(B), fx(D.sx + Hs.shaft), fy(B), fy(B) - 6, '(Ø4.3)');
+  leader(fx(D.L - t), fy(9), fx(D.L) - 9, fy(9) - 5, '(0.8)');
+  leader(fx(IX + Hs.collar), fy(B - t - .7), fx(lo) + 7, fy(B) - 3, '(Ø2.2)／(Ø1)');
+  L(fx(D.L + D.ear) + 1, fy(D.yBot), fx(D.L) + 1, fy(D.yBot), 'd'); L(fx(D.L + D.ear) + 1, fy(y1), fx(D.L) + 1, fy(y1), 'd');
+  label(fx(D.L / 2), fy(0) + 15.5, '剖面 A–A', 'Section');
+  // ---- middle case from above
+  var c1 = D.L + D.ear - D.hole, c0 = -D.ear + D.hole, hs = D.slot / 2, a = Math.asin(hs);
+  function outlineMid() {
+    var p = 'M' + fx(-D.ear) + ' ' + z1(-HW) + ' H' + fx(D.L + D.ear) + ' V' + z1(-hs) + ' H' + fx(c1 + Math.cos(a)) + ' A2 2 0 1 0 ' + fx(c1 + Math.cos(a)) + ' ' + z1(hs) + ' H' + fx(D.L + D.ear) + ' V' + z1(HW) + ' H' + fx(-D.ear) + ' V' + z1(hs) + ' H' + fx(c0 - Math.cos(a)) + ' A2 2 0 1 0 ' + fx(c0 - Math.cos(a)) + ' ' + z1(-hs) + ' H' + fx(-D.ear) + ' Z';
+    pn.out.push('<path class="o" d="' + p + '"/>');
+  }
+  outlineMid(); Rc(fx(t), z1(-HW + t), fx(D.L - t), z1(HW - t));
+  Ci(fx(D.sx), z1(0), Hs.pot * s); Ci(fx(IX), z1(0), Hs.pin * s); Ci(fx(MX), z1(0), Hs.motor * s);
+  POSTS.forEach(function (q) { Ci(fx(q[0]), z1(q[1]), Hs.hole * s); cross(fx(q[0]), z1(q[1]), 2.6); });
+  [D.sx, IX, MX].forEach(function (x) { L(fx(x), z1(-3), fx(x), z1(3), 'c'); });
+  L(fx(-D.ear) - 2, z1(0), fx(D.L + D.ear) + 2, z1(0), 'c');
+  [[-D.ear, -1], [D.L + D.ear, 1]].forEach(function (e) { var x = fx(e[0]) + e[1] * 5; L(x - 2, z1(0), x + 2, z1(0), 'k'); L(x + e[1], z1(0), x + e[1], z1(0) - 5, 'd'); pn.arrow(x + e[1], z1(0) - 5, -Math.PI / 2); pn.words.push('<text x="' + (x + e[1]) + '" y="' + (z1(0) - 6.5) + '" text-anchor="middle" font-weight="700" font-size="4">A</text>'); });
+  dH(fx(D.sx), z1(-HW), fx(MX), z1(-HW), z1(-HW) - 5, '(11.1)'); dH(fx(1.6), z1(-HW), fx(D.sx), z1(-HW), z1(-HW) - 5, '(4.3)'); dH(fx(MX), z1(-HW), fx(D.L - 1.6), z1(-HW), z1(-HW) - 5, '(4.2)');
+  leader(fx(D.sx - .64), z1(.64), fx(D.sx) - 4, z1(HW) + 6, '(Ø1.8)'); leader(fx(IX + .35), z1(.35), fx(IX) + 2, z1(HW) + 6, '(Ø1)'); leader(fx(MX + .92), z1(.92), fx(MX) + 5, z1(HW) + 6, '(Ø2.6)'); leader(fx(1.6 - .57), z1(4.25 + .57), fx(-3.6), z1(HW) + 6, '2×(Ø1.6)');
+  label(fx(D.L / 2), z1(HW) + 13.5, '中殼 俯視', 'Middle, from above');
+  // ---- top cover from below (mirrored front to back)
+  function bz(z) { return Z2 - z * s; }
+  Rc(gx(0), bz(-HW), gx(D.L), bz(HW)); inner(gx, bz, false);
+  var ri = D.R - t, r2 = D.r2 - t, xj = D.sx + Math.sqrt(ri * ri - r2 * r2);
+  pn.out.push('<path class="o" d="M' + gx(xj) + ' ' + bz(r2) + ' A' + ri * s + ' ' + ri * s + ' 0 1 0 ' + gx(xj) + ' ' + bz(-r2) + ' H' + gx(IX) + ' A' + r2 * s + ' ' + r2 * s + ' 0 0 0 ' + gx(IX) + ' ' + bz(r2) + ' Z"/>');
+  Ci(gx(D.sx), bz(0), Hs.shaft * s); Ci(gx(IX), bz(0), Hs.collar * s); Ci(gx(IX), bz(0), Hs.pin * s); cross(gx(D.sx), bz(0), 11); cross(gx(IX), bz(0), 4);
+  POSTS.forEach(function (q) { Ci(gx(q[0]), bz(q[1]), Hs.tap * s); });
+  leader(gx(D.sx - ri * .1), bz(ri * .995), gx(D.sx) - 4, bz(HW) - 6, '(R4.9)'); leader(gx(IX + r2 * .7071), bz(r2 * .7071), gx(IX) + 7, bz(HW) - 6, '(R1.7)');
+  leader(gx(D.L - 1.6 + .6 * .5), bz(-4.25 + .5), gx(D.L) + 5, bz(-HW) + 5, '2×(Ø1.2)'); leader(gx(D.L - 1.6 - Hs.post * .3), bz(-4.25 + Hs.post * .954), gx(D.L) + 5, bz(-HW) - 5, '2×(Ø2.2)');
+  label(gx(D.L / 2), bz(-HW) + 10, '上蓋 仰視', 'Top, from below');
+  // ---- bottom cover from above
+  function cz(z) { return Z3 + z * s; }
+  Rc(gx(0), cz(-HW), gx(D.L), cz(HW)); inner(gx, cz, true);
+  POSTS.forEach(function (q) { Ci(gx(q[0]), cz(q[1]), Hs.hole * s); cross(gx(q[0]), cz(q[1]), 3.4); });
+  dH(gx(0), cz(HW), gx(1.6), cz(4.25), cz(HW) + 7, '(1.6)'); dH(gx(1.6), cz(4.25), gx(D.L - 1.6), cz(HW), cz(HW) + 7, '(19.6)'); dH(gx(0), cz(HW), gx(D.L), cz(HW), cz(HW) + 14, '22.8');
+  dV(gx(D.L), cz(-HW), gx(D.L), cz(HW), gx(D.L) + 13, '11.8'); dV(gx(1.6), cz(4.25), gx(D.L - 1.6), cz(-4.25), gx(0) - 6, '(8.5)');
+  label(gx(D.L / 2), cz(HW) + 21, '底蓋 俯視', 'Bottom, from above');
+  var im = caseSnapshot();
+  return sheet(pn, { name: 'SG90 伺服馬達　外殼零件圖', no: '2 / 2', notes: ['註：', '1. 括號內為參考尺寸（估計值），請以實物量測為準。', '2. 未標註之壁厚皆為 (0.8)。3. 出線口與卡榫未繪出。'],
+    img: im ? '<image x="222" y="22" width="62" height="113" href="' + im + '" xlink:href="' + im + '"/><text x="253" y="142" text-anchor="middle" font-family="Noto Sans TC, PingFang TC, sans-serif" font-size="3.6" font-weight="700">等角分解圖</text>' : '' });
 }
 var dwg = document.getElementById('dwg');
-function renderDwg() { dwg.innerHTML = drawing(); }
+function renderDwg() { dwg.innerHTML = drawing(); document.getElementById('dwg2').innerHTML = drawing2(); }
 renderDwg();
-document.getElementById('dl-svg').addEventListener('click', function () {
-  var blob = new Blob([drawing()], { type: 'image/svg+xml' }), a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'SG90_three_views.svg'; document.body.appendChild(a); a.click(); a.remove();
-});
-window.SG90 = { buildModel: buildModel, PARTS: PARTS };
+document.querySelectorAll('[data-svg]').forEach(function (b) { b.addEventListener('click', function () {
+  var two = b.dataset.svg === '2', blob = new Blob([two ? drawing2() : drawing()], { type: 'image/svg+xml' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = two ? 'SG90_case.svg' : 'SG90_three_views.svg'; document.body.appendChild(a); a.click(); a.remove();
+}); });
+if (location.hash === '#slides') setSlides(true);
+window.SG90 = { go: go, slides: setSlides, closeFilm: closeFilm, buildModel: buildModel, PARTS: PARTS };
 })();
 </script>
 </body>

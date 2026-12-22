@@ -140,6 +140,10 @@ projects/wood-lathe/    work page: 木工車床 Wood Lathe (Work 031). A bench-t
                        開機前 (SVG figure with a face shield, seven checks), 車削 (nine steps between centres, four tools) and
                        車木筆 (ten steps after common 7 mm slimline kits, from sawing to pressing the parts, with after-use
                        and care lists). Speeds are illustrative; pulley sizes are estimated from the ratios.
+projects/sg90/          work page: SG90 伺服馬達 SG90 Micro Servo (Work 035), a scroll story with slide mode, a free 3D viewer,
+                       an eight-step Onshape guide to the case (shellParts() also feeds the model and drawing 2),
+                       film/ (a 30-second real-time three.js film with synthesised sound; #once plays it once inside
+                       the page) and sg90-drawings.pdf. Interior parts and tooth counts are estimates.
 projects/esp-drone/     work page: ESP-Drone 組裝 ESP-Drone Assembly (Work 033). A three.js (r128) bench for Espressif's
                        ESP32-S2-Drone V1.2 in eleven steps: parts, snapping the panel, legs, motors, A/B props with a
                        test hover, battery, flashing and lights, pre-flight check, balance (motor shares from a moment
