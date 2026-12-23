@@ -621,9 +621,10 @@ class Machine {
           this.t += hw.serialCost ? hw.serialCost(s) : 0;
           return s.length;
         }
-        if (m === 'available') return 0;
-        if (m === 'read') return -1;
-        if (m === 'parseInt') return 0;
+        /* serial input: the page (or a test) can type to the board through hw.serialAvailable / serialRead / serialParseInt */
+        if (m === 'available') { hw.t = this.t; return hw.serialAvailable ? hw.serialAvailable() : 0; }
+        if (m === 'read') { hw.t = this.t; return hw.serialRead ? hw.serialRead() : -1; }
+        if (m === 'parseInt') { hw.t = this.t; return hw.serialParseInt ? hw.serialParseInt() : 0; }
         return 0;
       }
       const sv = o.k === 'var' ? this.servos[o.name] : null;
