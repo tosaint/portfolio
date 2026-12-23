@@ -50,7 +50,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 </style>
 <header class="top">
   <h1>Arduino 循線車：虛實孿生課程<span class="proto">原型</span></h1>
-  <p>18 週、實際上課 15 週，最後做出一台會循線的車。這一版先做第 1 週和第 5 週，用來確認版型和虛實串接的做法。</p>
+  <p>18 週、實際上課 15 週，最後做出一台會循線的車。這一版做好了第一段「基礎」的第 1 到第 5 週，其他週先列出標題。</p>
 </header>
 <nav class="road" id="road" aria-label="18 週課程"></nav>
 <div class="stages"><span><i>W1–5</i> 基礎</span><span><i>W7–11</i> 感測與動力</span><span><i>W13–17</i> 循線</span><span><i>W6・12・18</i> 學檔</span></div>
@@ -107,6 +107,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .btn:hover { background: var(--paper); }
 .btn.pri { background: var(--ink); color: var(--paper); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.hold { touch-action: none; user-select: none; -webkit-user-select: none; }
+.btn.hold.down { background: var(--ink); color: var(--paper); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .opts .btn.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); }
@@ -156,6 +158,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
   </div>
   <div class="row"><button class="btn pri" id="bRun">▶ 在虛擬板執行</button><button class="btn" id="bStop" disabled>■ 停止</button><button class="btn" id="bReset">還原程式</button></div>
   <div class="slider" id="vKnobRow" hidden><label for="vKnob">虛擬旋鈕</label><input type="range" id="vKnob" min="0" max="1023" value="512"><output id="vKnobV">512</output></div>
+  <div class="row" id="vBtnRow" hidden><button class="btn hold" id="vBtn" type="button">按住：虛擬按鈕</button><span class="who">按住不放，放開就是沒按。</span></div>
+  <label class="sync" id="sndRow" hidden><input type="checkbox" id="snd"><span>蜂鳴器出聲</span></label>
   <div class="note bad" id="vErr" hidden></div>
 </section>
 
@@ -187,7 +191,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-varian
 .pill.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
 .pill.bad { border-color: var(--real); background: var(--real-bg); color: var(--real); }
 .chart { border: 1px solid var(--rule); background: var(--paper); }
-.chart canvas { display: block; width: 100%; height: 150px; }
+.chart canvas { display: block; width: 100%; height: 170px; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); padding: 4px 8px 6px; }
 .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
 .raw { margin: 0; font: 400 12px/1.5 var(--mono); color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); padding: 6px 8px; height: 66px; overflow: auto; white-space: pre-wrap; }
@@ -207,6 +211,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-varian
   <div class="simb" id="simBoard" hidden>
     <h4><span class="lamp" id="simLamp"></span><span>模擬實體板（示範用，不是真的板子）</span></h4>
     <div class="slider" id="simKnobRow"><label for="simKnob">實體旋鈕</label><input type="range" id="simKnob" min="0" max="1023" value="300"><output id="simKnobV">300</output></div>
+    <div class="row" id="simBtnRow"><button class="btn hold" id="simBtn" type="button">按住：實體按鈕</button></div>
     <div class="row"><button class="btn" id="bUp">把目前的程式上傳到模擬板</button><button class="btn" id="bOffSim">拔掉</button></div>
   </div>
   <div class="row" id="usbRow" hidden><button class="btn" id="bOffUsb">中斷 USB</button></div>
@@ -231,7 +236,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-varian
 .foot p { margin: 0 0 4px; max-width: 64ch; }
 </style>
 <footer class="foot">
-  <p>原型的範圍：只有 W1 和 W5 可以操作，其他週只列出標題。3D 零件、線路模擬和程式直譯器沿用 Arduino 電子實驗室的共用零件庫。</p>
+  <p>原型的範圍：W1 到 W5 可以操作，其他週只列出標題。3D 零件、線路模擬和程式直譯器沿用 Arduino 電子實驗室的共用零件庫。</p>
   <p>USB 連線要用電腦版 Chrome 或 Edge，而且要先關掉 Arduino IDE 的序列埠監控視窗。手機上只能用模擬實體板。</p>
 </footer>
 </main>
@@ -241,6 +246,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-varian
 <script src="../shared/arduino/interp.js?v=20261223a"></script>
 <script src="../shared/arduino/parts3d.js?v=20261212b"></script>
 <script src="../shared/arduino/circuit.js?v=20261212b"></script>
-<script src="js/app.js?v=20261223a"></script>
+<script src="js/app.js?v=20261223b"></script>
 </body>
 </html>

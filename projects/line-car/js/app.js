@@ -1,7 +1,8 @@
-/* Arduino 循線車：虛實孿生課程（原型） W1 + W5
+/* Arduino 循線車：虛實孿生課程（原型） W1–W5
    Uses the shared parts library (parts3d.js, circuit.js, interp.js).
    Two boards run the same sketch: the virtual one drives the 3D scene; the "real" one is either
-   a board on USB (Web Serial) or a simulated stand-in. Both talk in lines like "K=512,B=127". */
+   a board on USB (Web Serial) or a simulated stand-in. Both talk in lines like "K=512,B=127":
+   one capital letter, an equals sign, a whole number, joined by commas. */
 (function () {
 'use strict';
 const $ = s => document.querySelector(s);
@@ -9,7 +10,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 
 /* ---------- course map ---------- */
 const WEEKS = [
-  [1, 'UNO 與第一次連線', 'w1'], [2, '麵包板＋LED 閃爍'], [3, '紅綠燈＋蜂鳴器'], [4, '按鈕門鈴'], [5, '旋鈕調光', 'w5'], [6, '學檔一', 'port'],
+  [1, 'UNO 與第一次連線', 'w1'], [2, '麵包板＋LED 閃爍', 'w2'], [3, '紅綠燈＋蜂鳴器', 'w3'], [4, '按鈕門鈴', 'w4'], [5, '旋鈕調光', 'w5'], [6, '學檔一', 'port'],
   [7, '單顆循線感測器'], [8, '五顆感測器算偏差'], [9, '一顆馬達＋L298N'], [10, '兩顆馬達與函式'], [11, '組車、走直線'], [12, '學檔二', 'port'],
   [13, 'if-else 循線'], [14, '偏差＋P 控制'], [15, '調參：虛擬送實車'], [16, '賽道挑戰'], [17, '計時賽'], [18, '發表＋期末學檔', 'port'],
 ];
@@ -27,6 +28,74 @@ void loop() {
   digitalWrite(13, LOW);      // 滅
   Serial.println("L=0");
   delay(500);
+}` },
+  '2-1': { name: '2-1 LED 閃爍', code: `// 2-1 麵包板上的 LED：D7 → LED → 220Ω 電阻 → GND
+void setup() {
+  Serial.begin(9600);
+  pinMode(7, OUTPUT);         // 上週是 13（板上的燈），這週換成 7（自己接的燈）
+}
+void loop() {
+  digitalWrite(7, HIGH);
+  Serial.println("L=1");
+  delay(500);
+  digitalWrite(7, LOW);
+  Serial.println("L=0");
+  delay(500);
+}` },
+  '3-1': { name: '3-1 紅綠燈', code: `// 3-1 紅綠燈：紅 1 秒 → 綠 1 秒 → 黃燈閃 3 下，蜂鳴器跟著叫
+// show(紅, 黃, 綠, 蜂鳴器)：一次設定四個輸出，並回報給電腦
+void show(int r, int y, int g, int z) {
+  digitalWrite(7, r);
+  digitalWrite(6, y);
+  digitalWrite(5, g);
+  digitalWrite(8, z);
+  Serial.print("R=");
+  Serial.print(r);
+  Serial.print(",Y=");
+  Serial.print(y);
+  Serial.print(",G=");
+  Serial.print(g);
+  Serial.print(",Z=");
+  Serial.println(z);
+}
+void setup() {
+  Serial.begin(9600);
+  pinMode(7, OUTPUT);         // 紅
+  pinMode(6, OUTPUT);         // 黃
+  pinMode(5, OUTPUT);         // 綠
+  pinMode(8, OUTPUT);         // 蜂鳴器
+}
+void loop() {
+  show(1, 0, 0, 0);
+  delay(1000);
+  show(0, 0, 1, 0);
+  delay(1000);
+  for (int i = 0; i < 3; i++) {     // 重複 3 次
+    show(0, 1, 0, 1);
+    delay(200);
+    show(0, 0, 0, 0);
+    delay(200);
+  }
+}` },
+  '4-1': { name: '4-1 按鈕門鈴', code: `// 4-1 按鈕門鈴：按下去，蜂鳴器叫、紅燈亮
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);   // 按鈕：沒按讀到 HIGH，按下讀到 LOW
+  pinMode(8, OUTPUT);         // 蜂鳴器
+  pinMode(7, OUTPUT);         // 紅燈
+}
+void loop() {
+  int p = 0;
+  if (digitalRead(2) == LOW) {
+    p = 1;                    // 按下了
+  }
+  digitalWrite(8, p);
+  digitalWrite(7, p);
+  Serial.print("P=");
+  Serial.print(p);
+  Serial.print(",Z=");
+  Serial.println(p);
+  delay(50);
 }` },
   '5-1': { name: '5-1 旋鈕調光', code: `// 5-1 旋鈕調光：讀旋鈕（0～1023），換成亮度（0～255）
 void setup() {
@@ -66,6 +135,38 @@ void loop() {
 }` },
 };
 
+/* class positions; the red LED, its resistor and the buzzer stay in place from week to week */
+const PARTS = {
+  led: { type: 'led', a: 'c27', k: 'c26', color: 'red' }, r1: { type: 'res', a: 'e26', b: 'f26', ohm: 220 },
+  ly: { type: 'led', a: 'c23', k: 'c22', color: 'yellow' }, r2: { type: 'res', a: 'e22', b: 'f22', ohm: 220 },
+  lg: { type: 'led', a: 'c19', k: 'c18', color: 'green' }, r3: { type: 'res', a: 'e18', b: 'f18', ohm: 220 },
+  bz: { type: 'buzzer', p: 'e13', n: 'f13' },
+  btn: { type: 'btn', pa1: 'e8', pa2: 'f8', pb1: 'e6', pb2: 'f6' },
+  pot: { type: 'pot', a: 'f21', w: 'f19', b: 'f17' },
+};
+const WIRES = {
+  p5v: { from: 'U:5V', to: 'B+28', color: 'red' },
+  pg: { from: 'U:GND.2', to: 'B-29', color: 'blue' },
+  ledg: { from: 'j26', to: 'B-26', color: 'blue' },
+  wd7: { from: 'U:D7', to: 'b27', color: 'purple', lift: 6 },
+  d6l: { from: 'U:D6', to: 'b27', color: 'purple', lift: 6 },
+  lyg: { from: 'j22', to: 'B-22', color: 'blue' },
+  wd6: { from: 'U:D6', to: 'b23', color: 'yellow', lift: 10 },
+  lgg: { from: 'j18', to: 'B-19', color: 'blue' },
+  wd5: { from: 'U:D5', to: 'b19', color: 'green', lift: 14 },
+  bzg: { from: 'j13', to: 'B-13', color: 'blue' },
+  wd8: { from: 'U:D8', to: 'b13', color: 'pink', lift: 20 },
+  bg: { from: 'j8', to: 'B-8', color: 'blue' },
+  b2w: { from: 'j6', to: 'U:D2', color: 'green', lift: 12 },
+  pot5: { from: 'j17', to: 'B+17', color: 'red' },
+  potg: { from: 'j21', to: 'B-21', color: 'blue' },
+  wa1: { from: 'U:A1', to: 'j19', color: 'yellow', lift: 4 },
+};
+const BUILD = { led: 'led', res: 'res', pot: 'pot', buzzer: 'buzzer', btn: 'btn' };
+const CAM = [[0, 8, 6], 250, .12, .72];
+const RED = '#d62a1e', YEL = '#d9a400', GRN = '#1d9a3a';
+
+/* rows: [label, key, kind, off/on words]; lanes: [side, key, colour]; follow: how the 3D follows the real board when sync is on */
 const LESSON = {
   w1: {
     title: 'W1　第一次連線', sketches: ['1-1'],
@@ -73,51 +174,88 @@ const LESSON = {
     ipo: ['這一課沒有', '每 0.5 秒換一次', 'L 燈、序列埠'],
     q: { t: '程式裡有兩個 delay(500)。L 燈從亮起到下一次再亮起，總共多久？', o: ['0.5 秒', '1 秒', '2 秒'], a: 1, why: '亮 0.5 秒加上滅 0.5 秒，一個循環是 1 秒。第 4 步連線之後，網頁會幫你量實體板的週期，看是不是真的 1 秒。' },
     real: ['用 USB 線把 UNO R4 WiFi 接上電腦', '在 Arduino IDE 選好板子和連接埠，把 1-1 上傳', '看板子上的 L 燈有沒有一亮一滅', '關掉 IDE 的序列埠監控視窗，網頁才連得上'],
-    who: '兩人一台',
     ch: { t: '亮短一點', d: '把程式改成亮 0.1 秒、滅 0.9 秒。先在虛擬板執行，看 3D 的 L 燈；再上傳到實體板，回到第 4 步，看兩邊量到的週期是不是都還是 1 秒。' },
-    cam: [[-47, 6, 0], 190, .35, .7],
-    rows: [['L 燈', 'L'], ['週期（秒）', 'T']],
-    legend: [['real', '實體 L 燈'], ['virt', '虛擬 L 燈']],
+    cam: [[-47, 6, 0], 190, .35, .7], bench: false,
+    rows: [['L 燈', 'L', 'state', ['滅', '亮']], ['週期（秒）', 'L', 'period']],
+    lanes: [['real', 'L'], ['virt', 'L']], legend: '實＝實體板，虛＝虛擬板；L＝板上的 L 燈',
+    follow: { type: 'mirror', map: { board: 'L' } }, lamp: v => v.L ? 1 : 0, syncText: '同步：3D 的 L 燈跟著實體板',
+  },
+  w2: {
+    title: 'W2　麵包板與 LED 閃爍', sketches: ['2-1'],
+    goal: '在麵包板上接一顆 LED，讓它閃。程式和上週一樣，只把 13 換成 7。',
+    ipo: ['這一課沒有', '每 0.5 秒換一次', 'LED（D7）'],
+    q: { t: '如果少接電阻，LED 直接接在 D7 和 GND 之間，會怎樣？', o: ['不亮', '很亮，但可能燒掉', '和有電阻一樣'], a: 1, why: '電阻的工作是限制電流。少了它，電流太大，LED 會很亮，也可能壞掉，還可能傷到 Arduino 的腳位。所以每顆 LED 都配一顆 220Ω 電阻。' },
+    real: ['一人照 3D 的三個步驟接線，另一人對照檢查', '確認 LED 長腳在 c27、短腳在 c26，電阻跨過中間的溝', '在 Arduino IDE 把 2-1 上傳，看 LED 閃', '關掉 IDE 的序列埠監控視窗，網頁才連得上'],
+    ch: { t: '快閃', d: '把兩個 delay 都改成 100。先預測週期是幾秒，在虛擬板執行，再上傳到實體板，看第 4 步量到的是不是 0.2 秒。' },
+    cam: CAM, bench: true,
+    wiring: [
+      { t: '接地', h: '藍線：GND → －軌（近 29 欄）', add: ['pg'], cam: [[-8, 8, 16], 250, .1, .8] },
+      { t: 'LED 和電阻', h: 'LED：長腳 c27、短腳 c26\n220Ω 電阻：e26 ↔ f26\n藍線：j26 → －軌', add: ['led', 'r1', 'ledg'], cam: [[12, 10, 4], 150, .25, .7] },
+      { t: '訊號線', h: '紫線：D7 → b27', add: ['wd7'], cam: [[-10, 12, -12], 250, .05, .78] },
+    ],
+    rows: [['LED', 'L', 'state', ['滅', '亮']], ['週期（秒）', 'L', 'period']],
+    lanes: [['real', 'L'], ['virt', 'L']], legend: '實＝實體板，虛＝虛擬板；L＝麵包板上的 LED',
+    follow: { type: 'mirror', map: { led: 'L' } }, lamp: v => v.L ? 1 : 0, syncText: '同步：3D 的 LED 跟著實體板',
+  },
+  w3: {
+    title: 'W3　紅綠燈與蜂鳴器', sketches: ['3-1'],
+    goal: '三顆 LED 輪流亮，黃燈閃的時候蜂鳴器跟著叫。學兩個新東西：自己寫函式、用 for 重複。',
+    ipo: ['這一課沒有', '函式 show、for 迴圈', '紅黃綠燈、蜂鳴器'],
+    q: { t: '紅燈 1 秒、綠燈 1 秒，黃燈亮 0.2 秒滅 0.2 秒重複 3 次。整個循環多久？', o: ['2.6 秒', '3.2 秒', '5 秒'], a: 1, why: '1 + 1 + 3 ×（0.2 + 0.2）= 3.2 秒。第 4 步會量紅燈兩次亮起之間隔多久，要等兩個循環才有數字。' },
+    real: ['紅燈那一組上週已經接好，不用拆', '照 3D 加上黃燈、綠燈、蜂鳴器；蜂鳴器有 ＋ 的那支腳在 e13', '在 Arduino IDE 把 3-1 上傳，看燈號順序', '關掉 IDE 的序列埠監控視窗，網頁才連得上'],
+    ch: { t: '閃 5 下', d: '把 for 裡的 3 改成 5。先算新的週期，在虛擬板執行，再上傳到實體板，看第 4 步量到的和你算的一不一樣。' },
+    cam: CAM, bench: true,
+    wiring: [
+      { t: '上週的紅燈', h: '留著不動：GND 線、紅色 LED、220Ω、D7 紫線', add: ['pg', 'led', 'r1', 'ledg', 'wd7'], cam: [[6, 10, 4], 220, .15, .72] },
+      { t: '黃燈', h: 'LED：長腳 c23、短腳 c22\n220Ω 電阻：e22 ↔ f22\n藍線：j22 → －軌\n黃線：D6 → b23', add: ['ly', 'r2', 'lyg', 'wd6'], cam: [[16, 10, 4], 170, .2, .7] },
+      { t: '綠燈', h: 'LED：長腳 c19、短腳 c18\n220Ω 電阻：e18 ↔ f18\n藍線：j18 → －軌（近 19 欄）\n綠線：D5 → b19', add: ['lg', 'r3', 'lgg', 'wd5'], cam: [[24, 10, 4], 170, .1, .7] },
+      { t: '蜂鳴器', h: '蜂鳴器：＋ 在 e13、－ 在 f13\n藍線：j13 → －軌\n粉紅線：D8 → b13', add: ['bz', 'bzg', 'wd8'], cam: [[34, 10, 6], 180, -.1, .7] },
+    ],
+    rows: [['紅燈', 'R', 'state', ['滅', '亮']], ['黃燈', 'Y', 'state', ['滅', '亮']], ['綠燈', 'G', 'state', ['滅', '亮']], ['週期（秒）', 'R', 'period']],
+    lanes: [['real', 'R', RED], ['real', 'Y', YEL], ['real', 'G', GRN], ['virt', 'R', RED], ['virt', 'Y', YEL], ['virt', 'G', GRN]], legend: '實＝實體板，虛＝虛擬板；R 紅、Y 黃、G 綠',
+    follow: { type: 'mirror', map: { led: 'R', ly: 'Y', lg: 'G', bz: 'Z' } }, lamp: v => v.R || v.Y || v.G ? 1 : 0, syncText: '同步：3D 的燈號跟著實體板',
+  },
+  w4: {
+    title: 'W4　按鈕門鈴', sketches: ['4-1'],
+    goal: '第一個輸入：按下按鈕，蜂鳴器叫、紅燈亮；放開就停。學 if。',
+    ipo: ['按鈕（D2）', 'if 判斷', '蜂鳴器、紅燈'],
+    q: { t: '按鈕用 INPUT_PULLUP。沒有按的時候，digitalRead(2) 讀到什麼？', o: ['HIGH', 'LOW', '不一定'], a: 0, why: 'INPUT_PULLUP 會在 Arduino 裡面把這支腳輕輕拉到 5V，所以沒按是 HIGH。按下去，腳位被接到 GND，才變成 LOW。和直覺相反，要記一下。' },
+    real: ['紅燈和蜂鳴器上週已經接好；黃燈、綠燈可以先留著', '照 3D 加上按鈕：跨過中間的溝，四支腳在 e8、f8、e6、f6', '在 Arduino IDE 把 4-1 上傳，按按看', '關掉 IDE 的序列埠監控視窗，網頁才連得上'],
+    ch: { t: '按一下開、再按一下關', d: '現在要一直按著才會響。改成按一下開始響、再按一下停。提示：多一個變數記住現在是開還是關，而且只在「剛按下去」的那一刻切換。先在虛擬板試到成功，再上傳。' },
+    cam: CAM, bench: true,
+    wiring: [
+      { t: '上週的紅燈和蜂鳴器', h: '留著不動：GND 線、紅色 LED、220Ω、D7 紫線\n蜂鳴器、D8 粉紅線', add: ['pg', 'led', 'r1', 'ledg', 'wd7', 'bz', 'bzg', 'wd8'], cam: [[14, 10, 4], 240, .1, .72] },
+      { t: '按鈕', h: '按鈕：e8、f8、e6、f6（跨過溝）\n藍線：j8 → －軌', add: ['btn', 'bg'], cam: [[52, 10, 8], 150, -.15, .7] },
+      { t: '按鈕的訊號線', h: '綠線：j6 → D2', add: ['b2w'], cam: [[10, 10, 8], 280, -.05, .75] },
+    ],
+    rows: [['按鈕 P', 'P', 'cmp', ['放開', '按下']], ['蜂鳴器 Z', 'Z', 'cmp', ['停', '響']]],
+    lanes: [['real', 'P'], ['real', 'Z'], ['virt', 'P'], ['virt', 'Z']], legend: '實＝實體板，虛＝虛擬板；P＝按鈕，Z＝蜂鳴器',
+    follow: { type: 'btn', key: 'P' }, lamp: v => v.Z ? 1 : 0, syncText: '同步：虛擬按鈕跟著實體按鈕',
   },
   w5: {
     title: 'W5　旋鈕調光', sketches: ['5-1', '5-2'],
     goal: '轉可變電阻，LED 跟著變亮變暗。實體旋鈕一轉，3D 的旋鈕也跟著轉。',
-    ipo: ['可變電阻 A1', 'map 換算', 'LED 亮度 D6'],
+    ipo: ['可變電阻（A1）', 'map 換算', 'LED 亮度（D6）'],
     q: { t: '旋鈕轉到正中間，analogRead 大約讀到 512。這時送給 LED 的亮度 b 大約是多少？', o: ['64', '127', '512'], a: 1, why: 'map 把 0～1023 等比例換成 0～255。512 大約在一半，所以 b 是 127 左右。' },
-    real: ['一人照 3D 的五個步驟接線，另一人對照 3D 檢查，下週互換', '確認 LED 長腳在 c27、短腳在 c26，電阻跨過中間的溝', '在 Arduino IDE 把 5-1 上傳，轉旋鈕看 LED', '關掉 IDE 的序列埠監控視窗，網頁才連得上'],
-    who: '兩人一台',
+    real: ['先拆掉前幾週的黃燈、綠燈、蜂鳴器和按鈕，只留紅燈那一組', '照 3D 的五個步驟接線：紅燈的紫線從 D7 改插 D6，再加可變電阻', '在 Arduino IDE 把 5-1 上傳，轉旋鈕看 LED', '關掉 IDE 的序列埠監控視窗，網頁才連得上'],
     ch: { t: '5-2 網頁接手', d: '在第 2 步換成 5-2，上傳到實體板。回到第 4 步拖「網頁亮度」，LED 會改聽網頁的；按「交還旋鈕」又回去聽旋鈕。之後調循線車的速度和 Kp 也是用這個做法，不必每改一次就重新上傳。' },
-    cam: [[0, 8, 6], 250, .12, .72],
-    rows: [['旋鈕 K', 'K'], ['亮度 B', 'B']],
-    legend: [['knob', '實體旋鈕 K（虛線）'], ['real', '實體亮度 B'], ['virt', '虛擬亮度 B']],
+    cam: CAM, bench: true,
     wiring: [
       { t: '電源軌', h: '紅線：5V → ＋軌（近 28 欄）\n藍線：GND → －軌（近 29 欄）', add: ['p5v', 'pg'], cam: [[-8, 8, 16], 260, .1, .8] },
       { t: 'LED 和電阻', h: 'LED：長腳 c27、短腳 c26\n220Ω 電阻：e26 ↔ f26\n藍線：j26 → －軌', add: ['led', 'r1', 'ledg'], cam: [[12, 10, 4], 150, .25, .7] },
       { t: 'LED 的訊號線', h: '紫線：D6（~6）→ b27', add: ['d6l'], cam: [[-10, 12, -12], 250, .05, .78] },
       { t: '可變電阻', h: '三支腳：f21、f19、f17\n紅線：j17 → ＋軌\n藍線：j21 → －軌', add: ['pot', 'pot5', 'potg'], cam: [[30, 10, 14], 160, -.2, .7] },
-      { t: '旋鈕的讀值線', h: '黃線：A1 → j19', add: ['wa1'], cam: [[0, 8, 6], 250, .12, .72] },
+      { t: '旋鈕的讀值線', h: '黃線：A1 → j19', add: ['wa1'], cam: CAM },
     ],
+    rows: [['旋鈕 K', 'K', 'num', 12], ['亮度 B', 'B', 'num', 4]],
+    lines: true, legend: null,
+    follow: { type: 'knob', key: 'K' }, lamp: v => (v.B || 0) / 255, syncText: '同步：虛擬旋鈕跟著實體旋鈕',
   },
 };
-/* class positions, as in the Arduino lab */
-const PARTS = {
-  led: { type: 'led', a: 'c27', k: 'c26', color: 'red' },
-  r1: { type: 'res', a: 'e26', b: 'f26', ohm: 220 },
-  pot: { type: 'pot', a: 'f21', w: 'f19', b: 'f17' },
-};
-const WIRES = {
-  p5v: { from: 'U:5V', to: 'B+28', color: 'red' },
-  pg: { from: 'U:GND.2', to: 'B-29', color: 'blue' },
-  ledg: { from: 'j26', to: 'B-26', color: 'blue' },
-  d6l: { from: 'U:D6', to: 'b27', color: 'purple', lift: 6 },
-  pot5: { from: 'j17', to: 'B+17', color: 'red' },
-  potg: { from: 'j21', to: 'B-21', color: 'blue' },
-  wa1: { from: 'U:A1', to: 'j19', color: 'yellow', lift: 4 },
-};
-const BUILDER = { led: 'led', res: 'res', pot: 'pot' };
+for (const k in LESSON) { const L = LESSON[k]; L.ids = new Set(); (L.wiring || []).forEach(s => s.add.forEach(id => L.ids.add(id))); }
 
 /* ---------- state (kept across a republish) ---------- */
-const st = { lesson: 'w1', sk: { w1: '1-1', w5: '5-1' }, code: {}, quiz: {}, checks: {}, wstep: { w5: 0 } };
+const st = { lesson: 'w1', sk: { w1: '1-1', w2: '2-1', w3: '3-1', w4: '4-1', w5: '5-1' }, code: {}, quiz: {}, checks: {}, wstep: {} };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => st);
 
@@ -125,45 +263,47 @@ if (hot && hot.snapshot) hot.snapshot(() => st);
 const stage = $('#stage');
 const S3 = Scene3D.init($('#cv'), stage, { desk: true, uno: true, breadboard: true, lab: false });
 const built = {};
-for (const id in PARTS) { const o = S3.build[BUILDER[PARTS[id].type]](PARTS[id]); built[id] = o; S3.partsGroup.add(o.group); }
+for (const id in PARTS) { const o = S3.build[BUILD[PARTS[id].type]](PARTS[id]); built[id] = o; S3.partsGroup.add(o.group); }
 for (const id in WIRES) { const o = S3.build.wire(WIRES[id], built); built[id] = o; S3.partsGroup.add(o.group); }
 function focus(cam) {
   const r = stage.getBoundingClientRect(), asp = r.width / Math.max(1, r.height);
   S3.focus(new THREE.Vector3(...cam[0]), cam[1] * Math.max(1, 1.45 / asp), cam[2], cam[3]);
 }
-function showWiring(n) {          // n steps of the W5 wiring are on the bench; W1 has an empty bench
-  const on = new Set();
-  if (st.lesson === 'w5') LESSON.w5.wiring.slice(0, n).forEach(s => s.add.forEach(id => on.add(id)));
+function showWiring(n) {          // the first n wiring steps of this lesson are on the bench
+  const L = lessonNow(), on = new Set();
+  (L.wiring || []).slice(0, n).forEach(s => s.add.forEach(id => on.add(id)));
   for (const id in built) built[id].group.visible = on.has(id);
-  S3.bb.visible = st.lesson === 'w5';
+  S3.bb.visible = L.bench;
 }
 
 /* ---------- a board: one sketch running on the lesson's circuit ---------- */
-function circuitFor(lesson) {
-  const parts = [], wires = [];
-  if (lesson === 'w5') {
-    for (const id in PARTS) parts.push({ id, type: PARTS[id].type, pins: Object.assign({}, built[id].pins), color: PARTS[id].color, ohm: PARTS[id].ohm });
-    for (const id in WIRES) wires.push({ from: WIRES[id].from, to: WIRES[id].to });
+function circuitFor(lesson, pressed) {
+  const parts = [], wires = [], ids = LESSON[lesson].ids;
+  for (const id of ids) {
+    if (PARTS[id]) parts.push({ id, type: PARTS[id].type, pins: Object.assign({}, built[id].pins), color: PARTS[id].color, ohm: PARTS[id].ohm, pressed: id === 'btn' && !!pressed });
+    else wires.push({ from: WIRES[id].from, to: WIRES[id].to });
   }
   return Circuit.build(parts, wires, id => id.startsWith('P:') ? id : holePos(id).key);
 }
 class Board {
-  constructor(onText) { this.knob = .5; this.onText = onText; this.m = null; this.hw = null; this.error = null; }
+  constructor(onText) { this.knob = .5; this.pressed = false; this.onText = onText; this.m = null; this.hw = null; this.error = null; this.lesson = null; }
   load(code, lesson) {
     const prog = Interp.compile(code);                 // throws Interp.CErr
-    const hw = new Circuit.HW(circuitFor(lesson), { usb: true, knob: () => this.knob, onSerial: s => this.onText(s) });
+    const hw = new Circuit.HW(circuitFor(lesson, this.pressed), { usb: true, knob: () => this.knob, onSerial: s => this.onText(s) });
     hw.rx = '';
     hw.serialAvailable = () => hw.rx.length;
     hw.serialRead = () => { if (!hw.rx) return -1; const c = hw.rx.charCodeAt(0); hw.rx = hw.rx.slice(1); return c; };
     hw.serialParseInt = () => { const m = /^[^-\d]*(-?\d+)/.exec(hw.rx); if (!m) { hw.rx = ''; return 0; } hw.rx = hw.rx.slice(m[0].length); return parseInt(m[1], 10); };
-    this.hw = hw; this.m = new Interp.Machine(prog, hw); this.error = null;
+    this.hw = hw; this.m = new Interp.Machine(prog, hw); this.error = null; this.lesson = lesson;
   }
   step(dt) {
     if (!this.m || this.error) return;
     const r = this.m.run(this.m.t + dt * 1e6);
     if (r === 'error') this.error = this.m.error;
   }
+  press(on) { on = !!on; if (on === this.pressed) return; this.pressed = on; if (this.hw) this.hw.c = circuitFor(this.lesson, on); }
   send(s) { if (this.hw) this.hw.rx += s; }
+  get now() { return this.hw ? this.hw.t / 1e6 : 0; }                       // virtual seconds, at the last hardware call
   get L() { return this.hw && this.hw.mode[13] === 1 && this.hw.out[13] ? 1 : 0; }
   get tx() { return !!(this.hw && this.m && this.hw.txFlash && this.m.t - this.hw.txFlash < 40000); }
   stop() { this.m = null; this.hw = null; }
@@ -175,27 +315,28 @@ function lineReader(onLine) {
   return text => { buf += text; let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).replace(/\r/g, ''); buf = buf.slice(i + 1); if (line) onLine(line); } if (buf.length > 400) buf = ''; };
 }
 function parseVals(line, into) { const re = /([A-Z])=(-?\d+)/g; let m, got = false; while ((m = re.exec(line))) { into[m[1]] = +m[2]; got = true; } return got; }
-function periodOf(edges) { if (edges.length < 2) return null; const n = edges.length; return (edges[n - 1] - edges[Math.max(0, n - 4)]) / (n - 1 - Math.max(0, n - 4)); }
-
-/* virtual board */
-const V = { board: null, running: false, vals: {}, lines: [], edges: [], lastL: 0, fresh: 0 };
-V.read = lineReader(line => { parseVals(line, V.vals); V.lines.push(line); if (V.lines.length > 60) V.lines.shift(); V.dirty = true; });
+function periodOf(edges) { const n = edges.length; if (n < 2) return null; const a = Math.max(0, n - 4); return (edges[n - 1] - edges[a]) / (n - 1 - a); }
+/* one side of the comparison: latest values, last lines, and when each key last went from 0 to 1 */
+function side(clock, keep) {
+  const s = { vals: {}, lines: [], edges: {}, fresh: 0, dirty: true };
+  s.reset = () => { s.vals = {}; s.lines = []; s.edges = {}; s.fresh = 0; s.dirty = true; };
+  s.read = lineReader(line => {
+    const was = Object.assign({}, s.vals);
+    if (parseVals(line, s.vals)) s.fresh = performance.now();
+    for (const k in s.vals) if (s.vals[k] && !was[k]) { const e = s.edges[k] || (s.edges[k] = []); e.push(clock()); if (e.length > 8) e.shift(); }
+    s.lines.push(line); if (s.lines.length > keep) s.lines.shift(); s.dirty = true;
+  });
+  return s;
+}
+const V = side(() => V.board.now, 60); V.running = false;
 V.board = new Board(s => V.read(s));
-
-/* the real side: a board on USB, or the simulated stand-in */
-const T = { src: null, sim: null, port: null, reader: null, vals: {}, lines: [], edges: [], lastL: 0, fresh: 0, usbOk: 'serial' in navigator };
-T.read = lineReader(line => {
-  const now = performance.now(), was = T.vals.L;
-  if (parseVals(line, T.vals)) T.fresh = now;
-  if (T.vals.L && !was) { T.edges.push(now / 1000); if (T.edges.length > 8) T.edges.shift(); }
-  T.lines.push(line); if (T.lines.length > 5) T.lines.shift(); T.dirty = true;
-});
+const T = side(() => T.src === 'sim' ? T.sim.now : performance.now() / 1000, 5);   // the stand-in is timed by its own clock, a USB board by arrival time T.src = null; T.port = null; T.reader = null; T.usbOk = 'serial' in navigator;
 T.sim = new Board(s => { if (T.src === 'sim') T.read(s); });
 T.sim.knob = 300 / 1023;
 
-const lessonNow = () => LESSON[st.lesson];
+function lessonNow() { return LESSON[st.lesson]; }
 const codeNow = () => $('#code').value;
-const realLive = () => T.src && performance.now() - T.fresh < 1500;
+const realLive = () => !!T.src && performance.now() - T.fresh < 1500;
 const syncOn = () => $('#sync').checked && realLive();
 
 function say(id, text, kind) { const n = $(id); n.textContent = text; n.className = 'note' + (kind ? ' ' + kind : ''); n.hidden = !text; }
@@ -206,41 +347,40 @@ function runVirtual() {
   try { V.board.load(codeNow(), st.lesson); }
   catch (e) { say('#vErr', '程式有錯，虛擬板沒有執行。' + errText(e), 'bad'); stopVirtual(); return false; }
   say('#vErr', '');
-  V.running = true; V.vals = {}; V.lines = []; V.edges = []; V.lastL = 0; V.dirty = true;
+  V.running = true; V.reset();
   V.board.knob = +$('#vKnob').value / 1023;
-  if (st.lesson === 'w5') { st.wstep.w5 = LESSON.w5.wiring.length; renderWiring(); }
+  const L = lessonNow(); if (L.wiring && st.wstep[st.lesson] !== L.wiring.length) { st.wstep[st.lesson] = L.wiring.length; renderWiring(); focus(L.cam); }
   $('#bStop').disabled = false; $('#bRun').textContent = '▶ 重新執行';
   return true;
 }
 function stopVirtual() {
-  V.running = false; V.board.stop(); $('#bStop').disabled = true; $('#bRun').textContent = '▶ 在虛擬板執行';
+  V.running = false; V.board.stop(); $('#bStop').disabled = true; $('#bRun').textContent = '▶ 在虛擬板執行'; setBuzz(false);
 }
 
 /* ---------- real side ---------- */
-function resetReal() { T.vals = {}; T.lines = []; T.edges = []; T.fresh = 0; T.dirty = true; }
 function uploadSim() {
   try { T.sim.load(codeNow(), st.lesson); }
   catch (e) { say('#twMsg', '程式有錯，沒有上傳到模擬板。' + errText(e), 'bad'); return false; }
-  T.sim.knob = +$('#simKnob').value / 1023; resetReal();
+  T.sim.knob = +$('#simKnob').value / 1023; T.reset();
   say('#twMsg', `模擬實體板正在跑「${SK[st.sk[st.lesson]].name}」。這是示範用的替身，數值不是從真的板子來的。`, 'ok');
   return true;
 }
-async function disconnect() {
+async function disconnect(quiet) {
   if (T.src === 'usb') { try { if (T.reader) await T.reader.cancel(); } catch (e) {} try { if (T.port) await T.port.close(); } catch (e) {} T.port = null; T.reader = null; }
   if (T.src === 'sim') T.sim.stop();
-  T.src = null; resetReal(); renderTwin();
-  say('#twMsg', '已中斷。');
+  const had = T.src; T.src = null; T.reset(); renderTwin();
+  if (had && !quiet) say('#twMsg', '已中斷。');
 }
 async function connectSim() {
-  await disconnect();
+  await disconnect(true);
   T.src = 'sim';
-  if (!uploadSim()) { T.src = null; }
+  if (!uploadSim()) T.src = null;
   renderTwin();
   if (T.src && !V.running) runVirtual();
 }
 async function connectUsb() {
   if (!T.usbOk) { say('#twMsg', '這個瀏覽器不能用 USB 連線。請用電腦版 Chrome 或 Edge 開這一頁；手機上先用模擬實體板。', 'bad'); return; }
-  await disconnect();
+  await disconnect(true);
   try {
     const port = await navigator.serial.requestPort();
     await port.open({ baudRate: 9600 });
@@ -266,6 +406,21 @@ async function sendReal(text) {
   if ($('#sync').checked && V.running) V.board.send(text);     // the twin gets the same message
 }
 
+/* ---------- buzzer sound (off until the box is ticked) ---------- */
+let actx = null, gain = null, buzzing = false;
+function setBuzz(on) {
+  on = !!on && $('#snd').checked && !!gain;
+  if (on === buzzing) return; buzzing = on;
+  const t = actx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(on ? .04 : 0, t, .004);
+}
+$('#snd').addEventListener('change', e => {
+  if (!e.target.checked) { if (gain) { buzzing = false; gain.gain.setTargetAtTime(0, actx.currentTime, .004); } return; }
+  try {
+    if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(); gain = actx.createGain(); gain.gain.value = 0; o.type = 'square'; o.frequency.value = 2300; o.connect(gain); gain.connect(actx.destination); o.start(); }
+    if (actx.state === 'suspended') actx.resume();
+  } catch (err) { e.target.checked = false; }
+});
+
 /* ---------- rendering the lesson ---------- */
 function renderRoad() {
   const road = $('#road'); road.textContent = '';
@@ -280,10 +435,10 @@ function renderRoad() {
 function renderWiring() {
   const L = lessonNow(), box = $('#wireBox');
   box.hidden = !L.wiring; if (!L.wiring) { showWiring(0); return; }
-  const n = Math.max(0, Math.min(L.wiring.length, st.wstep.w5 | 0)); st.wstep.w5 = n;
+  const n = Math.max(0, Math.min(L.wiring.length, st.wstep[st.lesson] | 0)); st.wstep[st.lesson] = n;
   const stp = $('#wStep'); stp.textContent = '';
   if (n === 0) stp.append('桌上現在只有 UNO 和麵包板。共 ' + L.wiring.length + ' 步。');
-  else { const s = L.wiring[n - 1]; stp.append(el('b', '', n + '/' + L.wiring.length), s.t, el('span', 'holes', s.h)); stp.querySelector('.holes').style.whiteSpace = 'pre-line'; }
+  else { const s = L.wiring[n - 1], h = el('span', 'holes', s.h); h.style.whiteSpace = 'pre-line'; stp.append(el('b', '', n + '/' + L.wiring.length), s.t, h); }
   const dots = $('#wDots'); dots.textContent = ''; L.wiring.forEach((_, i) => dots.append(el('i', i < n ? 'd' : '')));
   $('#wPrev').disabled = n === 0; $('#wNext').disabled = n === L.wiring.length;
   showWiring(n);
@@ -317,73 +472,72 @@ function renderChecks() {
     cb.addEventListener('change', () => { st.checks[key] = cb.checked; });
     lab.append(cb, el('span', '', t)); box.append(lab);
   });
-  $('#s3who').textContent = L.who;
 }
 function renderTwin() {
-  const w5 = st.lesson === 'w5', L = lessonNow();
+  const L = lessonNow(), w5 = st.lesson === 'w5', ft = L.follow.type;
   $('#simBoard').hidden = T.src !== 'sim'; $('#usbRow').hidden = T.src !== 'usb';
-  $('#simKnobRow').hidden = !w5;
+  $('#simKnobRow').hidden = ft !== 'knob'; $('#simBtnRow').hidden = ft !== 'btn';
   $('#bSim').classList.toggle('pri', T.src === 'sim'); $('#bUsb').classList.toggle('pri', T.src === 'usb');
-  $('#syncT').textContent = w5 ? '同步：虛擬旋鈕跟著實體旋鈕' : '同步：3D 的 L 燈跟著實體板';
+  $('#syncT').textContent = L.syncText;
   $('#webCtl').hidden = !w5;
   const can52 = st.sk.w5 === '5-2';
   $('#webB').disabled = !T.src || !can52; $('#bKnob').disabled = !T.src || !can52;
   $('#webNote').textContent = !can52 ? '要先在第 2 步換成 5-2，並上傳到板子。' : !T.src ? '先接上一塊板子。' : '拖滑桿就會送出。';
   const tb = $('#cmp tbody'); tb.textContent = '';
-  for (const [name, key] of L.rows) { const tr = el('tr'); tr.dataset.k = key; tr.append(el('td', '', name), el('td', 'v', '—'), el('td', 'r', '—'), el('td')); tr.lastChild.append(el('span', 'pill', '等資料')); tb.append(tr); }
+  L.rows.forEach((r, i) => { const tr = el('tr'); tr.dataset.i = i; tr.append(el('td', '', r[0]), el('td', 'v', '—'), el('td', 'r', '—'), el('td')); tr.lastChild.append(el('span', 'pill', '等資料')); tb.append(tr); });
   const lg = $('#legend'); lg.textContent = '';
-  for (const [c, t] of L.legend) { const s = el('span'), i = el('i'); i.style.background = `var(--${c === 'knob' ? 'ink-2' : c})`; s.append(i, t); lg.append(s); }
+  if (L.lines) for (const [c, t] of [['ink-2', '實體旋鈕 K（虛線）'], ['real', '實體亮度 B'], ['virt', '虛擬亮度 B']]) { const s = el('span'), i = el('i'); i.style.background = `var(--${c})`; s.append(i, t); lg.append(s); }
+  else lg.append(el('span', '', L.legend));
   hist.length = 0;
 }
 function setLesson(key) {
   if (!LESSON[key]) return;
   keepCode(); stopVirtual(); if (T.src === 'sim') { T.sim.stop(); T.src = null; }
-  st.lesson = key; resetReal();
-  const L = LESSON[key];
+  st.lesson = key; T.reset(); V.reset(); V.board.press(false); T.sim.press(false);
+  const L = LESSON[key], ft = L.follow.type;
   $('#lTitle').textContent = L.title; $('#lGoal').textContent = L.goal;
   $('#ipoI').textContent = L.ipo[0]; $('#ipoP').textContent = L.ipo[1]; $('#ipoO').textContent = L.ipo[2];
   $('#chT').textContent = L.ch.t; $('#chD').textContent = L.ch.d;
-  $('#vKnobRow').hidden = key !== 'w5';
+  $('#vKnobRow').hidden = ft !== 'knob'; $('#vBtnRow').hidden = ft !== 'btn'; $('#sndRow').hidden = !L.ids.has('bz');
   $('#vMon').textContent = '按「執行」後，虛擬板印出的字會出現在這裡。'; say('#vErr', '');
   say('#twMsg', '還沒連線。手邊沒有板子時，先用「模擬實體板」看整個流程。');
   renderRoad(); renderSketchTabs(); loadCode(); renderQuiz(); renderWiring(); renderChecks(); renderTwin();
-  focus(L.cam);
+  focus(L.wiring && st.wstep[key] ? L.wiring[st.wstep[key] - 1].cam : L.cam);
 }
 
 /* ---------- comparison table and strip chart ---------- */
-const hist = [];                  // { t, rL, vL, rK, rB, vB }
+const hist = [];                  // { t, r: values or null, v: values or null }
 function fmt(v, d) { return v === null || v === undefined || isNaN(v) ? '—' : d ? v.toFixed(d) : String(Math.round(v)); }
 function updateTable() {
-  const live = realLive(), run = V.running;
+  const L = lessonNow(), live = realLive(), run = V.running;
   for (const tr of $('#cmp tbody').children) {
-    const k = tr.dataset.k; let v = null, r = null, tol = 0, d = 0;
-    if (k === 'L') { v = run ? V.board.L : null; r = live ? T.vals.L : null; }
-    if (k === 'T') { v = run ? periodOf(V.edges) : null; r = live ? periodOf(T.edges) : null; tol = .08; d = 2; }
-    if (k === 'K') { v = run ? V.vals.K : null; r = live ? T.vals.K : null; tol = 12; }
-    if (k === 'B') { v = run ? V.vals.B : null; r = live ? T.vals.B : null; tol = 4; }
-    tr.children[1].textContent = k === 'L' ? (v === null ? '—' : v ? '亮' : '滅') : fmt(v, d);
-    tr.children[2].textContent = k === 'L' ? (r === null || r === undefined ? '—' : r ? '亮' : '滅') : fmt(r, d);
-    const p = tr.children[3].firstChild;
+    const [, key, kind, extra] = L.rows[+tr.dataset.i]; let v, r, tol = 0, d = 0, words = null;
+    if (kind === 'period') { v = run ? periodOf(V.edges[key] || []) : null; r = live ? periodOf(T.edges[key] || []) : null; d = 2; }
+    else { v = run ? V.vals[key] : null; r = live ? T.vals[key] : null; if (kind === 'num') tol = extra; else words = extra; }
     const have = v !== null && v !== undefined && r !== null && r !== undefined;
+    if (kind === 'period' && have) tol = Math.max(.08, r * .04);
+    const show = x => x === null || x === undefined ? '—' : words ? words[x ? 1 : 0] : fmt(x, d);
+    tr.children[1].textContent = show(v); tr.children[2].textContent = show(r);
+    const p = tr.children[3].firstChild;
     if (!have) { p.textContent = !T.src ? '未連線' : '等資料'; p.className = 'pill'; }
-    else if (k === 'L') { p.textContent = '看週期'; p.className = 'pill'; }
-    else { const ok = Math.abs(v - r) <= tol; p.textContent = ok ? '一致' : '差 ' + fmt(Math.abs(v - r), d); p.className = 'pill ' + (ok ? 'ok' : 'bad'); }
+    else if (kind === 'state') { p.textContent = '看週期'; p.className = 'pill'; }
+    else { const ok = Math.abs(v - r) <= tol; p.textContent = ok ? '一致' : words ? '不同' : '差 ' + fmt(Math.abs(v - r), d); p.className = 'pill ' + (ok ? 'ok' : 'bad'); }
   }
   $('#rawReal').textContent = T.lines.length ? T.lines.join('\n') : '（實體板印出的字）';
 }
 const chart = $('#chart'), cg = chart.getContext('2d');
 function drawChart(now) {
-  const dpr = Math.min(2, window.devicePixelRatio || 1), w = chart.clientWidth, h = chart.clientHeight;
+  const L = lessonNow(), dpr = Math.min(2, window.devicePixelRatio || 1), w = chart.clientWidth, h = chart.clientHeight;
   if (chart.width !== Math.round(w * dpr)) { chart.width = Math.round(w * dpr); chart.height = Math.round(h * dpr); }
   cg.setTransform(dpr, 0, 0, dpr, 0, 0); cg.clearRect(0, 0, w, h);
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
   const SPAN = 8000, padL = 34, padR = 8, padT = 8, padB = 18, X = t => padL + (w - padL - padR) * (1 - (now - t) / SPAN);
-  cg.font = '11px "IBM Plex Mono", monospace'; cg.fillStyle = col('--ink-3'); cg.strokeStyle = col('--rule'); cg.lineWidth = 1;
+  cg.font = '11px "IBM Plex Mono", monospace'; cg.fillStyle = col('--ink-3'); cg.strokeStyle = col('--rule'); cg.lineWidth = 1; cg.setLineDash([]);
   for (let s = 0; s <= 8; s += 2) { const x = X(now - s * 1000); cg.beginPath(); cg.moveTo(x, padT); cg.lineTo(x, h - padB); cg.stroke(); cg.textAlign = s === 0 ? 'right' : 'center'; cg.fillText(s === 0 ? '現在' : '−' + s + ' 秒', x, h - 5); }
-  const line = (key, color, y0, y1, max, step, dash) => {
+  const line = (sd, key, color, y0, y1, max, step, dash) => {
     cg.strokeStyle = color; cg.lineWidth = dash ? 1.5 : 2; cg.setLineDash(dash ? [4, 4] : []); cg.beginPath(); let pen = false, py = 0;
     for (const p of hist) {
-      const v = p[key]; if (v === null || v === undefined) { pen = false; continue; }
+      const v = p[sd] ? p[sd][key] : undefined; if (v === null || v === undefined) { pen = false; continue; }
       const x = X(p.t), y = y1 - (y1 - y0) * Math.max(0, Math.min(1, v / max));
       if (!pen) { cg.moveTo(x, y); pen = true; } else { if (step) cg.lineTo(x, py); cg.lineTo(x, y); }
       py = y;
@@ -391,16 +545,19 @@ function drawChart(now) {
     cg.stroke(); cg.setLineDash([]);
   };
   cg.textAlign = 'left'; cg.fillStyle = col('--ink-3');
-  if (st.lesson === 'w1') {
-    const mid = (padT + h - padB) / 2;
-    cg.fillText('實體', 2, padT + 14); cg.fillText('虛擬', 2, mid + 16);
-    line('rL', col('--real'), padT + 6, mid - 8, 1, true);
-    line('vL', col('--virt'), mid + 8, h - padB - 6, 1, true);
-  } else {
+  if (L.lines) {
     cg.fillText('255', 2, padT + 9); cg.fillText('0', 2, h - padB);
-    line('rK', col('--ink-2'), padT, h - padB, 1023, false, true);
-    line('rB', col('--real'), padT, h - padB, 255, false);
-    line('vB', col('--virt'), padT, h - padB, 255, false);
+    line('r', 'K', col('--ink-2'), padT, h - padB, 1023, false, true);
+    line('r', 'B', col('--real'), padT, h - padB, 255, false);
+    line('v', 'B', col('--virt'), padT, h - padB, 255, false);
+  } else {
+    const n = L.lanes.length, lane = (h - padT - padB) / n;
+    L.lanes.forEach(([sd, key, c], i) => {
+      const top = padT + i * lane, real = sd === 'real';
+      if (i && real !== (L.lanes[i - 1][0] === 'real')) { cg.strokeStyle = col('--ink-3'); cg.lineWidth = 1; cg.beginPath(); cg.moveTo(0, top); cg.lineTo(w, top); cg.stroke(); }
+      cg.fillStyle = col('--ink-3'); cg.fillText((real ? '實' : '虛') + key, 2, top + lane / 2 + 4);
+      line(real ? 'r' : 'v', key, c || col(real ? '--real' : '--virt'), top + Math.min(6, lane * .22), top + lane - Math.min(5, lane * .18), 1, true);
+    });
   }
 }
 
@@ -408,55 +565,72 @@ function drawChart(now) {
 let last = performance.now(), uiT = 0;
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
-  const w5 = st.lesson === 'w5', sync = syncOn();
+  const L = lessonNow(), ft = L.follow.type, sync = syncOn();
   if (T.src === 'sim') { T.sim.knob = +$('#simKnob').value / 1023; T.sim.step(dt); if (T.sim.error) { say('#twMsg', '模擬板執行時出錯。' + errText(T.sim.error), 'bad'); T.sim.stop(); } }
   if (V.running) {
-    if (w5 && sync && T.vals.K !== undefined) { V.board.knob = T.vals.K / 1023; $('#vKnob').value = T.vals.K; $('#vKnobV').textContent = T.vals.K; }
+    if (sync && ft === 'knob' && T.vals.K !== undefined) { V.board.knob = T.vals.K / 1023; $('#vKnob').value = T.vals.K; $('#vKnobV').textContent = T.vals.K; }
+    if (sync && ft === 'btn' && T.vals.P !== undefined) V.board.press(T.vals.P);
     V.board.step(dt);
     if (V.board.error) { say('#vErr', '執行時出錯。' + errText(V.board.error), 'bad'); stopVirtual(); }
   }
-  /* outputs → 3D */
-  const vL = V.running && V.board.hw ? V.board.L : 0;
-  if (V.running && V.board.m) { if (vL && !V.lastL) { V.edges.push(V.board.m.t / 1e6); if (V.edges.length > 8) V.edges.shift(); } V.lastL = vL; }
-  const showReal = !w5 && sync;
-  S3.ledL.emissiveIntensity = (showReal ? T.vals.L : vL) ? 2.2 : 0;
+  /* outputs → 3D: from the virtual board, or straight from the real board's signal when this lesson mirrors it */
+  const mirror = sync && ft === 'mirror' ? L.follow.map : null;
+  const out = V.running && V.board.hw ? V.board.hw.outputs(dt * 1e6) : {};
+  S3.ledL.emissiveIntensity = (mirror && mirror.board ? T.vals[mirror.board] : V.running && V.board.L) ? 2.2 : 0;
   S3.ledTX.emissiveIntensity = V.running && V.board.tx ? 2.2 : 0;
   S3.ledON.emissiveIntensity = V.running || T.src ? 1.6 : 0;
   S3.usb.visible = V.running || !!T.src;
-  const tag = $('#tag'); tag.textContent = showReal ? '3D 顯示：實體板的訊號' : w5 && sync ? '3D 顯示：虛擬板（旋鈕跟著實體）' : '3D 顯示：虛擬板'; tag.classList.toggle('real', showReal);
-  if (w5) {
-    const out = V.running && V.board.hw ? V.board.hw.outputs(dt * 1e6) : {};
-    const o = out.led || {}, br = o.on ? (o.b !== undefined ? o.b : 1) : 0, led = built.led;
-    led.mat.emissiveIntensity = 6 * br; led.spr.material.opacity = br; led.light.intensity = 2.2 * br;
-    built.pot.knob.rotation.y = -(V.board.knob - .5) * 1.5 * Math.PI;
+  let ring = false;
+  for (const id of L.ids) {
+    const p = PARTS[id]; if (!p) continue; const o = built[id], u = out[id] || {};
+    if (p.type === 'led') { const br = mirror && mirror[id] ? (T.vals[mirror[id]] ? 1 : 0) : u.on ? (u.b !== undefined ? u.b : 1) : 0; o.mat.emissiveIntensity = 6 * br; o.spr.material.opacity = br; o.light.intensity = 2.2 * br; }
+    else if (p.type === 'buzzer') {
+      const on = mirror && mirror[id] ? !!T.vals[mirror[id]] : !!u.on; ring = ring || on;
+      o.waves.forEach((wv, i) => { if (!on) { wv.material.opacity = 0; return; } const ph = ((now / 600) + i / 3) % 1; wv.scale.setScalar(1 + ph * 1.4); wv.position.y = BB.h + 11.5 + ph * 6; wv.material.opacity = .7 * (1 - ph); });
+    }
+    else if (p.type === 'pot') o.knob.rotation.y = -(V.board.knob - .5) * 1.5 * Math.PI;
+    else if (p.type === 'btn') o.cap.position.y = o.capY - (V.board.pressed ? .9 : 0);
   }
+  setBuzz(ring);
+  const tag = $('#tag');
+  tag.textContent = mirror ? '3D 顯示：實體板的訊號' : sync && ft === 'knob' ? '3D 顯示：虛擬板（旋鈕跟著實體）' : sync && ft === 'btn' ? '3D 顯示：虛擬板（按鈕跟著實體）' : '3D 顯示：虛擬板';
+  tag.classList.toggle('real', !!mirror);
   /* history for the chart */
-  const live = realLive();
-  hist.push({ t: now, rL: live ? T.vals.L : null, vL: V.running ? vL : null, rK: live ? T.vals.K : null, rB: live ? T.vals.B : null, vB: V.running ? V.vals.B : null });
+  hist.push({ t: now, r: realLive() ? Object.assign({}, T.vals) : null, v: V.running ? Object.assign({}, V.vals) : null });
   while (hist.length && now - hist[0].t > 8500) hist.shift();
   S3.render(dt);
   if (now - uiT > 120) {
     uiT = now;
     if (V.dirty) { V.dirty = false; const mon = $('#vMon'); mon.textContent = V.lines.slice(-40).join('\n'); mon.scrollTop = mon.scrollHeight; }
     updateTable(); drawChart(now);
-    if (T.src === 'sim') { const lamp = $('#simLamp'), b = w5 ? (T.vals.B || 0) / 255 : (T.vals.L ? 1 : 0); lamp.style.background = `rgb(${Math.round(90 + 165 * b)}, ${Math.round(26 + 60 * b)}, ${Math.round(18 + 20 * b)})`; lamp.style.boxShadow = b > .05 ? `0 0 ${Math.round(10 * b)}px rgba(255,80,40,${.8 * b})` : 'none'; }
+    if (T.src === 'sim') { const lamp = $('#simLamp'), b = Math.max(0, Math.min(1, L.lamp(T.vals) || 0)); lamp.style.background = `rgb(${Math.round(90 + 165 * b)}, ${Math.round(26 + 60 * b)}, ${Math.round(18 + 20 * b)})`; lamp.style.boxShadow = b > .05 ? `0 0 ${Math.round(10 * b)}px rgba(255,80,40,${.8 * b})` : 'none'; }
   }
   requestAnimationFrame(frame);
 }
 
 /* ---------- wiring up the controls ---------- */
+function hold(btn, set) {         // a button that is "pressed" only while held
+  const dn = e => { e.preventDefault(); btn.classList.add('down'); set(true); }, up = () => { btn.classList.remove('down'); set(false); };
+  btn.addEventListener('pointerdown', e => { try { btn.setPointerCapture(e.pointerId); } catch (x) {} dn(e); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) btn.addEventListener(n, up);
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) dn(e); });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') up(); });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+hold($('#vBtn'), on => V.board.press(on));
+hold($('#simBtn'), on => T.sim.press(on));
 $('#bRun').addEventListener('click', runVirtual);
 $('#bStop').addEventListener('click', stopVirtual);
 $('#bReset').addEventListener('click', () => { const id = st.sk[st.lesson]; delete st.code[id]; loadCode(); if (V.running) runVirtual(); });
 $('#code').addEventListener('input', keepCode);
 $('#vKnob').addEventListener('input', e => { $('#vKnobV').textContent = e.target.value; V.board.knob = +e.target.value / 1023; });
 $('#simKnob').addEventListener('input', e => { $('#simKnobV').textContent = e.target.value; });
-$('#wPrev').addEventListener('click', () => { st.wstep.w5--; renderWiring(); const n = st.wstep.w5; focus(n ? LESSON.w5.wiring[n - 1].cam : LESSON.w5.cam); });
-$('#wNext').addEventListener('click', () => { st.wstep.w5++; renderWiring(); focus(LESSON.w5.wiring[st.wstep.w5 - 1].cam); });
+$('#wPrev').addEventListener('click', () => { const L = lessonNow(); st.wstep[st.lesson]--; renderWiring(); const n = st.wstep[st.lesson]; focus(n ? L.wiring[n - 1].cam : L.cam); });
+$('#wNext').addEventListener('click', () => { const L = lessonNow(); st.wstep[st.lesson] = (st.wstep[st.lesson] | 0) + 1; renderWiring(); focus(L.wiring[st.wstep[st.lesson] - 1].cam); });
 $('#bSim').addEventListener('click', connectSim);
 $('#bUsb').addEventListener('click', connectUsb);
-$('#bOffSim').addEventListener('click', disconnect);
-$('#bOffUsb').addEventListener('click', disconnect);
+$('#bOffSim').addEventListener('click', () => disconnect());
+$('#bOffUsb').addEventListener('click', () => disconnect());
 $('#bUp').addEventListener('click', uploadSim);
 let webT = 0;
 $('#webB').addEventListener('input', e => { $('#webBV').textContent = e.target.value; const now = performance.now(); if (now - webT > 60) { webT = now; sendReal(e.target.value + '\n'); } });
@@ -466,9 +640,10 @@ addEventListener('resize', () => S3.resize());
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (LESSON[k] && k !== st.lesson) setLesson(k); });
 
 function start(saved) {
-  if (saved && saved.lesson) Object.assign(st, saved);
+  if (saved && saved.lesson) { for (const k of ['lesson', 'code', 'quiz', 'checks']) if (saved[k]) st[k] = saved[k]; Object.assign(st.sk, saved.sk || {}); Object.assign(st.wstep, saved.wstep || {}); }
   const k = location.hash.slice(1);
   if (LESSON[k]) st.lesson = k;
+  if (!LESSON[st.lesson]) st.lesson = 'w1';
   loadCode();                       // so keepCode() inside setLesson stores the right text
   setLesson(st.lesson);
   if (!T.usbOk) $('#bUsb').title = '需要電腦版 Chrome 或 Edge';
