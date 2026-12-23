@@ -575,7 +575,7 @@ const LESSON = {
     goal: '五顆感測器排成一排，把五個讀值變成一個數字：黑線偏左多少、偏右多少。循線車就靠這一個數字轉彎。',
     ipo: ['五顆感測器（A0～A4）', '讀值 × 位置，加起來', '偏差 x'],
     q: { t: '黑線跑到最右邊那一顆感測器下面。算出來的偏差 x 是正的還是負的？', o: ['正的', '負的', '0'], a: 0, why: '右邊的位置是正的（+1、+2）。黑線在右邊，右邊的讀值大，乘上正的位置，加起來就是正的。黑線在左邊就是負的，在正中間左右抵銷，接近 0。' },
-    real: ['拆掉單顆感測器，換上五顆的感測器條；電源一樣接 ＋軌和 －軌', '五條輸出線照順序接 A0 到 A4：面對車頭，最左邊那顆接 A0', '上傳 8-1，把黑膠帶在感測器下面左右移動，看 x 從負變到正', '關掉 IDE 的序列埠監控視窗，網頁才連得上'],
+    real: ['拆掉單顆感測器，換上五顆的感測器條；電源一樣接 ＋軌和 －軌', '五條輸出線照順序接 A0 到 A4：從車尾往車頭看，最左邊那顆接 A0；接反了車子會往反方向轉', '上傳 8-1，把黑膠帶在感測器下面左右移動，看 x 從負變到正', '關掉 IDE 的序列埠監控視窗，網頁才連得上'],
     ch: { t: '左右對不對稱', d: '把黑線放在正中間，x 應該接近 0。實體的五顆感測器靈敏度不會一樣，x 可能偏一邊。記下五顆在白地上的讀值，想一想可以怎麼修正，讓正中間的時候 x 是 0。' },
     cam: [[20, 8, 44], 340, .1, .72], bench: true,
     wiring: [
@@ -702,6 +702,10 @@ for (const k of ['w11', 'w13', 'w14', 'w15', 'w16', 'w17']) LESSON[k].ids = new 
 const st = { lesson: 'w1', sk: { w1: '1-1', w2: '2-1', w3: '3-1', w4: '4-1', w5: '5-1', w7: '7-1', w8: '8-1', w9: '9-1', w10: '10-1', w11: '11-1', w13: '13-1', w14: '14-1', w15: '15-1', w16: '16-1', w17: '16-1' }, code: {}, quiz: {}, checks: {}, wstep: {} };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => st);
+/* each student's edits, answers and ticks stay in their own browser */
+const STORE = 'line-car-course-v1'; let savedJson = '';
+function saveLocal() { try { const j = JSON.stringify(st); if (j !== savedJson) { localStorage.setItem(STORE, j); savedJson = j; } } catch (e) {} }
+function loadLocal() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
 
 /* ---------- 3D ---------- */
 const stage = $('#stage');
@@ -900,6 +904,7 @@ function runVirtual() {
   V.board.knob = +$('#vKnob').value / 1023; V.board.floor = +$('#vFloor').value / 100;
   const L = lessonNow(); if (L.wiring && st.wstep[st.lesson] !== L.wiring.length) { st.wstep[st.lesson] = L.wiring.length; renderWiring(); focus(L.cam); }
   if (L.track) carToStart(TRACKS[L.track]);
+  if (L.tune) for (const [name, id] of [['kp', '#tKp'], ['base', '#tBase']]) { const m = new RegExp('int\\s+' + name + '\\s*=\\s*(-?\\d+)').exec(codeNow()); if (m) { $(id).value = m[1]; $(id + 'V').textContent = $(id).value; } }
   $('#bStop').disabled = false; $('#bRun').textContent = '▶ 重新執行';
   return true;
 }
@@ -948,12 +953,12 @@ async function connectUsb() {
     say('#twMsg', e && e.name === 'NotFoundError' ? '沒有選連接埠。' : blocked ? '瀏覽器不允許這一頁用 USB 連線。請直接開這一頁的網址（不要嵌在別的頁面裡），用電腦版 Chrome 或 Edge。' : '連不上：' + (e && e.message || e), 'bad');
   }
 }
-async function sendReal(text) {
+async function sendReal(text, toVirtual) {
   if (T.src === 'sim') T.sim.send(text);
   else if (T.src === 'usb' && T.port && T.port.writable) {
     try { const w = T.port.writable.getWriter(); await w.write(new TextEncoder().encode(text)); w.releaseLock(); } catch (e) { say('#twMsg', '送不出去：' + e.message, 'bad'); }
   }
-  if ($('#sync').checked && V.running) V.board.send(text);     // the twin gets the same message
+  if ((toVirtual || $('#sync').checked) && V.running) V.board.send(text);     // the twin gets the same message; tuning always reaches it
 }
 
 /* ---------- buzzer sound (off until the box is ticked) ---------- */
@@ -1001,7 +1006,7 @@ function renderSketchTabs() {
     bar.append(b);
   }
 }
-function keepCode() { st.code[st.sk[st.lesson]] = codeNow(); }
+function keepCode() { const id = st.sk[st.lesson]; if (codeNow() === SK[id].code) delete st.code[id]; else st.code[id] = codeNow(); }
 function loadCode() { const id = st.sk[st.lesson]; $('#code').value = st.code[id] !== undefined ? st.code[id] : SK[id].code; }
 function renderQuiz() {
   const q = lessonNow().q, box = $('#qOpts'), pick = st.quiz[st.lesson];
@@ -1043,6 +1048,7 @@ function renderTwin() {
 function setLesson(key) {
   if (!LESSON[key]) return;
   keepCode(); stopVirtual(); if (T.src === 'sim') { T.sim.stop(); T.src = null; }
+  const reBaud = T.src === 'usb' && (lessonNow().baud || 9600) !== (LESSON[key].baud || 9600);
   st.lesson = key; T.reset(); V.reset(); V.board.press(false); T.sim.press(false);
   const L = LESSON[key], ft = L.follow.type;
   $('#lTitle').textContent = L.title; $('#lGoal').textContent = L.goal;
@@ -1053,6 +1059,7 @@ function setLesson(key) {
   say('#twMsg', '還沒連線。手邊沒有板子時，先用「模擬實體板」看整個流程。');
   renderRoad(); renderSketchTabs(); loadCode(); renderQuiz(); renderWiring(); renderChecks(); renderTwin();
   focus(L.wiring && st.wstep[key] ? L.wiring[st.wstep[key] - 1].cam : L.cam);
+  if (reBaud) disconnect(true).then(() => say('#twMsg', '這一課的連線速度是 ' + (L.baud || 9600) + '，和剛才不同，所以先中斷了。請再按一次「接上 USB 實體板」。', 'bad'));
 }
 
 /* ---------- comparison table and strip chart ---------- */
@@ -1207,12 +1214,14 @@ $('#webB').addEventListener('input', e => { $('#webBV').textContent = e.target.v
 $('#webB').addEventListener('change', e => sendReal(e.target.value + '\n'));
 $('#bKnob').addEventListener('click', () => sendReal('-1\n'));
 let tuneT = 0;
-function sendTune(force) { const kp = $('#tKp').value, bs = $('#tBase').value; $('#tKpV').textContent = kp; $('#tBaseV').textContent = bs; const now = performance.now(); if (force || now - tuneT > 80) { tuneT = now; sendReal(kp + ' ' + bs + '\n'); } }
+function sendTune(force) { const kp = $('#tKp').value, bs = $('#tBase').value; $('#tKpV').textContent = kp; $('#tBaseV').textContent = bs; const now = performance.now(); if (force || now - tuneT > 80) { tuneT = now; sendReal(kp + ' ' + bs + '\n', true); } }
 for (const id of ['#tKp', '#tBase']) { $(id).addEventListener('input', () => sendTune(false)); $(id).addEventListener('change', () => sendTune(true)); }
+for (const a of document.querySelectorAll('.flow a')) a.addEventListener('click', e => { e.preventDefault(); const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 addEventListener('resize', () => S3.resize());
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (LESSON[k] && k !== st.lesson) setLesson(k); });
 
 function start(saved) {
+  if (!saved || !saved.lesson) saved = loadLocal();
   if (saved && saved.lesson) { for (const k of ['lesson', 'code', 'quiz', 'checks']) if (saved[k]) st[k] = saved[k]; Object.assign(st.sk, saved.sk || {}); Object.assign(st.wstep, saved.wstep || {}); }
   const k = location.hash.slice(1);
   if (LESSON[k]) st.lesson = k;
@@ -1220,6 +1229,7 @@ function start(saved) {
   loadCode();                       // so keepCode() inside setLesson stores the right text
   setLesson(st.lesson);
   if (!T.usbOk) $('#bUsb').title = '需要電腦版 Chrome 或 Edge';
+  setInterval(saveLocal, 1500); addEventListener('pagehide', saveLocal);
   requestAnimationFrame(frame);
 }
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || {});
