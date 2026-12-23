@@ -26,6 +26,7 @@
 zhongli-shrine/
   index.html            作品說明頁（封面線稿、#hunt 神社尋寶、六站介紹、#participate 參與區、繪馬牆預覽）
   hunt/                 神社尋寶（game.js 場景與操作、items.js 十件寶物）
+  develop/              顯影（初版，尚未連進說明頁）：拿老照片找攝影師的站位（game.js、shots.js 三張照片的答案）
   assets/               shrine-proc.js 的兩張字跡貼圖（複製自 app/assets，說明頁載入神社模型時要用）
   participate/          說明頁內的三份表單（御守、繪馬、燈籠）＋繪馬牆對話框
     participate.js        表單送出到 Apps Script doPost；燈籠照片縮圖並保留 EXIF GPS
@@ -108,6 +109,21 @@ gh api -X PUT repos/tosaint/portfolio/pulls/<編號>/merge
 - 改 `hunt/game.js`、`hunt/items.js` 後，遞增 `index.html` 的 `hunt/game.js?v=` 和 `game.js` 裡的 `items.js?v=`。
 - 測試：`window.__game` 可以直接改 `player.x / z / yaw`，`markers` 有十個標記的位置。
 - 考慮過、還沒做：遊戲裡的俯瞰小地圖（看自己在今天校園的哪裡）、藏起來靠線索找的寶物、主要建物擋牆。
+
+## 顯影（初版，2026-12-23，分支 `shrine-develop`，還沒併入 main、說明頁也還沒有入口）
+
+第二款小遊戲，獨立一頁 `develop/index.html`。玩法是「找視點」：畫面中央是半透明的老照片，後面是 3D 神社；走動、轉頭、調焦距，讓模型和照片疊合，疊得越準照片越清楚，對上就顯影。和尋寶的「找東西」不重複。
+
+- 三張照片、一張一個概念：第二鳥居（左右）、拜殿正面（遠近）、神門與狛犬（焦距）。資料都在 `develop/shots.js`。
+- 答案（相機位置、視角）：拜殿、神門兩張直接用 `app/main.js` 的 `HAIDEN_PHOTO`、`HIST_PHOTO`，改史料時兩邊要一致。**第二鳥居那張是估算的**（依鳥居寬與拜殿屋簷的比例，再對著模型微調），沒有做過正式反求；`align.js` 裡有作者點過的對應點，之後可以用它重算。
+- 計分：從答案的相機往前、後兩個深度各取五個參考點，看目前鏡頭把它們投到照片框的哪裡，平均偏差低於 `tol`（預設 0.09）連續 0.6 秒就過關。前後兩個深度都要對上，所以「站近用廣角」過不了。
+- 相機高度這一版幫玩家固定在答案的高度（神門那張離地約 5.8 公尺）。「高低」「殘片」「終章」三關還沒做。
+- 鎮座祭的兩張照片裡沒有神門：用一個「盒子裡不畫」的裁切把神門藏起來（`hideGate`），不改 `shrine-proc.js`。
+- 頁面用 `<base href="../">`，相對路徑從 `zhongli-shrine/` 起算，這樣 `shrine-proc.js` 的兩張字跡貼圖可以共用說明頁那份 `assets/`。
+- 場景、搖桿、黑松、輪廓線抄自 `hunt/game.js`，各改各的。進度存 `localStorage`（鍵 `clhs-develop.v1`）。
+- 改 `game.js`、`shots.js` 後遞增 `index.html` 的 `develop/game.js?v=` 和 `game.js` 裡的 `shots.js?v=`。
+- 測試：`window.__dev.goto({x, z, yaw, pitch, fov})` 會回傳偏差；`__dev.openIntro(2)` 跳到第三張。
+- 還沒做：真實手機實測（手感、判定鬆緊）、說明頁的入口、和御守／繪馬的銜接。
 
 ## 接下來：校園空間遊戲
 

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>顯影：找到當年攝影師站的位置 · 中壢神社</title>
+<meta name="description" content="拿著一張中壢神社的老照片，走進 3D 的 1939 年神社，找出當年攝影師站的位置。對上了，照片就會顯影。">
+<meta name="robots" content="noindex">
+<!-- 網址基準設在上一層（神社說明頁的資料夾）：shrine-proc.js 用 ./assets/ 讀兩張字跡貼圖，這樣就能共用說明頁那一份，不必再複製。
+     所以這一頁裡的相對路徑都從 zhongli-shrine/ 起算。 -->
+<base href="../">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<style>
+/* 紙、墨、字體與神社說明頁相同；遊戲畫面本身是深色的觀景窗。 */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --gold: #ffc23a;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --fh: 240px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #1c1b18; color: #fff; font: 400 15px/1.7 var(--sans); overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+#game { position: fixed; inset: 0; }
+#stage, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#pad { position: absolute; inset: 0; touch-action: none; }
+#gload { position: absolute; inset: 0; display: grid; place-items: center; font: 500 17px var(--serif); letter-spacing: .14em; color: #e8e5de; background: #1c1b18; z-index: 9; }
+
+/* 觀景窗：照片框置中，框外壓暗 */
+#frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 100%; aspect-ratio: 1.5; pointer-events: none; outline: 1px solid rgba(255,255,255,.75); box-shadow: 0 0 0 200vmax rgba(20,19,16,.42); transition: box-shadow .5s; }
+#frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: .55; transition: opacity .7s; }
+#frame.locked { outline-color: var(--gold); box-shadow: 0 0 0 200vmax rgba(20,19,16,.72); }
+#frame.locked img { opacity: 1; }
+#frame i { position: absolute; width: 14px; height: 14px; border: 2px solid #fff; }
+#frame i:nth-of-type(1) { left: -2px; top: -2px; border-right: 0; border-bottom: 0; }
+#frame i:nth-of-type(2) { right: -2px; top: -2px; border-left: 0; border-bottom: 0; }
+#frame i:nth-of-type(3) { left: -2px; bottom: -2px; border-right: 0; border-top: 0; }
+#frame i:nth-of-type(4) { right: -2px; bottom: -2px; border-left: 0; border-top: 0; }
+#frame.locked i { border-color: var(--gold); }
+body.flash #game::after { content: ""; position: absolute; inset: 0; background: #fff; animation: flash .42s ease-out forwards; pointer-events: none; z-index: 8; }
+@keyframes flash { from { opacity: .85; } to { opacity: 0; } }
+
+/* 抬頭顯示 */
+.hud { position: absolute; z-index: 3; }
+.chip, .hud button, .hud a { white-space: nowrap; font: 500 14px var(--sans); color: #fff; text-decoration: none; background: rgba(28,27,24,.66); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; min-height: 44px; padding: 0 15px; display: inline-flex; align-items: center; gap: 7px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#top { top: calc(10px + env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); display: flex; gap: 8px; pointer-events: none; }
+#top > * { pointer-events: auto; }
+#top .grow { flex: 1; }
+#lvBtn { font-family: var(--mono); letter-spacing: .06em; }
+#lvBtn::before { content: "顯影"; font: 500 15px var(--serif); letter-spacing: .14em; }
+
+#task { left: 12px; right: 12px; bottom: calc(50% + var(--fh) / 2 + 12px); text-align: center; pointer-events: none; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+#task b { display: block; font: 500 26px/1.25 var(--serif); letter-spacing: .3em; margin-right: -.3em; }
+#task span { font-size: 14.5px; }
+#task small { display: block; font: 400 12px var(--mono); letter-spacing: .04em; opacity: .8; min-height: 1.7em; }
+
+#under { left: 50%; transform: translateX(-50%); top: calc(50% + var(--fh) / 2 + 12px); width: min(calc(100% - 24px), 520px); display: grid; gap: 10px; pointer-events: none; }
+#under > * { pointer-events: auto; }
+#meter { display: flex; align-items: center; gap: 10px; font: 400 12px var(--mono); letter-spacing: .04em; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+#meter em { font: 500 13px var(--sans); font-style: normal; }
+#meter div { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
+#meterBar { display: block; height: 100%; width: 0; background: var(--gold); transition: width .12s linear; }
+#meterNum { min-width: 3.2em; text-align: right; }
+.row { display: flex; align-items: center; gap: 10px; background: rgba(28,27,24,.66); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; min-height: 48px; padding: 0 16px; font-size: 13px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.row input[type=range] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--gold); touch-action: none; }
+.row b { font: 400 12px var(--mono); min-width: 4.4em; text-align: right; }
+.row button { background: var(--gold); color: #2b2a27; border: 0; min-height: 36px; margin-right: -8px; }
+#hintChip { justify-self: center; background: var(--gold); color: #2b2a27; border-color: transparent; min-height: 40px; }
+
+#side { right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; justify-items: end; }
+#side button[aria-pressed=true] { background: var(--gold); color: #2b2a27; border-color: transparent; }
+#side button b { font-weight: 500; color: var(--gold); }
+#credit { left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); font-size: 11px; opacity: .7; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+
+/* 搖桿（同神社尋寶）*/
+#stick { position: absolute; left: 74px; bottom: 96px; width: 104px; height: 104px; margin: -52px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.4); background: rgba(28,27,24,.22); pointer-events: none; z-index: 2; top: auto; }
+#stick.live { bottom: auto; background: rgba(28,27,24,.34); border-color: rgba(255,255,255,.7); }
+#knob { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: rgba(255,255,255,.82); }
+@media (pointer: fine) { #stick { display: none; } }
+
+/* 說明卡（紙與墨）*/
+dialog { width: min(calc(100vw - 28px), 440px); max-height: calc(100dvh - 28px); padding: 0; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); font: 400 15px/1.75 var(--sans); overflow: auto; -webkit-user-select: text; user-select: text; }
+dialog::backdrop { background: rgba(20,20,18,.66); }
+.d-img { display: block; width: 100%; aspect-ratio: 1.5; object-fit: cover; background: #cfc8b8; }
+.d-in { padding: 16px 20px 20px; }
+.d-no { margin: 0 0 2px; font: 400 11px var(--mono); letter-spacing: .14em; color: var(--ink-3); }
+dialog h1, dialog h2 { margin: 0 0 8px; font: 500 24px/1.35 var(--serif); letter-spacing: .1em; }
+dialog p { margin: 0 0 .9em; }
+.keys { font-size: 13.5px; color: var(--ink-2); padding-left: 12px; border-left: 2px solid var(--gold); }
+.keys span { display: block; }
+@media (pointer: coarse) { .keys .pc { display: none; } }
+.fine { font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
+.btn { display: block; width: 100%; text-align: center; text-decoration: none; font: 500 16px var(--sans); color: #2b2a27; background: var(--gold); border: 0; border-radius: 999px; min-height: 48px; line-height: 48px; }
+.btn.quiet { background: none; color: var(--ink-2); min-height: 44px; line-height: 44px; font-size: 14px; margin-top: 4px; }
+dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 14px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+dl div { padding: 10px 0; } dl div + div { padding-left: 12px; border-left: 1px solid var(--rule); }
+dt { font: 400 11px var(--mono); letter-spacing: .08em; color: var(--ink-3); } dd { margin: 0; font: 500 16px/1.4 var(--serif); }
+#albumList { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+#albumList button { display: flex; gap: 12px; align-items: center; width: 100%; padding: 0; text-align: left; background: none; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; color: var(--ink); min-height: 72px; }
+#albumList img { width: 108px; height: 72px; object-fit: cover; flex: none; }
+#albumList b { display: block; font: 500 17px var(--serif); letter-spacing: .08em; } #albumList i { font-style: normal; font-size: 13px; color: var(--ink-3); }
+@media (max-height: 520px) { #task { display: none; } #under { top: auto; bottom: 8px; width: min(46%, 420px); } #credit { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="stage"></div>
+  <div id="frame"><img id="photo" alt="" draggable="false"><i></i><i></i><i></i><i></i></div>
+  <div id="pad"><div id="stick"><div id="knob"></div></div></div>
+
+  <div class="hud" id="top">
+    <a href="./" aria-label="回到中壢神社說明頁">← 神社</a>
+    <span class="grow"></span>
+    <button type="button" id="hintBtn">提示</button>
+    <button type="button" id="helpBtn" aria-label="這一張的說明">？</button>
+    <button type="button" id="lvBtn" aria-label="相簿：選擇照片">1/3</button>
+  </div>
+
+  <div class="hud" id="task"><b id="taskK"></b><span id="taskT"></span><small id="lensFix"></small></div>
+
+  <div class="hud" id="under">
+    <div id="meter"><em>顯影</em><div><span id="meterBar"></span></div><span id="meterNum">0%</span></div>
+    <label class="row" id="lensRow" hidden><span>廣角</span><input type="range" id="lens" min="0" max="1000" value="300" aria-label="鏡頭焦距"><span>望遠</span><b id="lensMm"></b></label>
+    <div class="row" id="fadeRow" hidden><span>照片</span><input type="range" id="fade" min="0" max="100" value="0" aria-label="照片與模型的比例"><span>模型</span><button type="button" class="chip" id="fadeNext">繼續 →</button></div>
+    <span class="chip" id="hintChip" role="status" hidden></span>
+  </div>
+
+  <div class="hud" id="side">
+    <button type="button" id="photoBtn" aria-label="老照片的濃淡">老照片 <b>濃</b></button>
+    <button type="button" id="runBtn" aria-pressed="false">跑</button>
+  </div>
+  <div class="hud" id="credit"><span id="creditTxt"></span></div>
+  <div id="gload">正在走進 1939 年…</div>
+</div>
+
+<dialog id="intro" aria-labelledby="introName">
+  <img class="d-img" id="introImg" alt="">
+  <div class="d-in">
+    <p class="d-no" id="introNo"></p>
+    <h1 id="introName"></h1>
+    <p id="introText"></p>
+    <p class="keys" id="introKeys"><span>左下角按住拖曳：走路</span><span>其他地方滑動：轉動鏡頭</span><span>模型和照片疊得越準，照片越清楚</span><span class="pc">電腦：WASD 走路、拖曳滑鼠轉頭、滾輪調焦距</span></p>
+    <button type="button" class="btn" id="introOk">開始找</button>
+  </div>
+</dialog>
+
+<dialog id="result" aria-labelledby="resName">
+  <img class="d-img" id="resImg" alt="">
+  <div class="d-in">
+    <p class="d-no" id="resNo"></p>
+    <h2 id="resName"></h2>
+    <dl id="resFacts"></dl>
+    <p id="resLearn"></p>
+    <p class="fine" id="resNote"></p>
+    <button type="button" class="btn" id="resNext">下一張 →</button>
+    <button type="button" class="btn quiet" id="resStay">留在這裡，比對照片和模型</button>
+  </div>
+</dialog>
+
+<dialog id="album" aria-labelledby="albumH">
+  <div class="d-in">
+    <p class="d-no">ALBUM</p>
+    <h2 id="albumH">相簿</h2>
+    <ul id="albumList"></ul>
+    <p class="fine">進度只存在這支手機的瀏覽器裡，不會送出任何資料。</p>
+    <button type="button" class="btn quiet" id="albumClose">關閉</button>
+  </div>
+</dialog>
+
+<dialog id="finale" aria-labelledby="finaleH">
+  <div class="d-in">
+    <p class="d-no">3/3</p>
+    <h2 id="finaleH">三張都顯影了</h2>
+    <p>你剛才做的事，和研究者考證老照片是同一件事：從照片裡東西的位置和大小，反推出攝影師站在哪裡、用什麼鏡頭。</p>
+    <p class="fine">站位是用老照片和 3D 模型推算的。模型裡的建築位置是相對配置（配置考證：羅偉源），不是精確測量，數字僅供參考。<br>老照片：三森久子捐贈，壢中校史館藏。</p>
+    <a class="btn" href="./">回到中壢神社</a>
+    <button type="button" class="btn quiet" id="finaleAgain">再玩一次</button>
+  </div>
+</dialog>
+
+<script type="module" src="develop/game.js?v=1"></script>
+</body>
+</html>
