@@ -50,7 +50,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 </style>
 <header class="top">
   <h1>Arduino 循線車：虛實孿生課程<span class="proto">原型</span></h1>
-  <p>18 週、實際上課 15 週，最後做出一台會循線的車。這一版做好了第 1 到第 5 週和第 7 到第 11 週；最後一段「循線」先列出標題。</p>
+  <p>18 週、實際上課 15 週，最後做出一台會循線的車。15 週的課都可以操作了。感測器條、車體和賽道是通用的示意模型，還沒有照實際的器材調整。</p>
 </header>
 <nav class="road" id="road" aria-label="18 週課程"></nav>
 <div class="stages"><span><i>W1–5</i> 基礎</span><span><i>W7–11</i> 感測與動力</span><span><i>W13–17</i> 循線</span><span><i>W6・12・18</i> 學檔</span></div>
@@ -162,6 +162,12 @@ button, input, textarea, select { font: inherit; color: inherit; }
   <div class="slider" id="vLineRow" hidden><label for="vLine">虛擬黑線位置</label><input type="range" id="vLine" min="-28" max="28" value="0"><output>左 ↔ 右</output></div>
   <div class="row" id="vBtnRow" hidden><button class="btn hold" id="vBtn" type="button">按住：虛擬按鈕</button><span class="who">按住不放，放開就是沒按。</span></div>
   <label class="sync" id="sndRow" hidden><input type="checkbox" id="snd"><span>蜂鳴器出聲</span></label>
+  <div id="tuneCtl" hidden>
+    <div class="slider"><label for="tKp">kp 轉彎力道</label><input type="range" id="tKp" min="0" max="40" value="10"><output id="tKpV">10</output></div>
+    <div class="slider"><label for="tBase">base 速度</label><input type="range" id="tBase" min="60" max="255" value="130"><output id="tBaseV">130</output></div>
+    <span class="who">拖了就送出，不用重新執行。程式裡要有收序列埠的那一段（15-1 之後都有）。</span>
+  </div>
+  <div class="note" id="lapBox" hidden></div>
   <div class="note bad" id="vErr" hidden></div>
 </section>
 
@@ -199,6 +205,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-varian
 .raw { margin: 0; font: 400 12px/1.5 var(--mono); color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); padding: 6px 8px; height: 66px; overflow: auto; white-space: pre-wrap; }
 .sync { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .sync input { width: 18px; height: 18px; accent-color: var(--virt); }
+#tuneCtl { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--rule); background: var(--paper); padding: 10px; }
 #webCtl { border-top: 1px solid var(--rule); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 #webCtl h4 { margin: 0; font: 700 14px var(--serif); }
 </style>
@@ -240,7 +247,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-varian
 .foot p { margin: 0 0 4px; max-width: 64ch; }
 </style>
 <footer class="foot">
-  <p>原型的範圍：W1 到 W5、W7 到 W11 可以操作，W13 到 W17 只列出標題。五顆感測器條和車體是通用的示意模型，還沒有照實際的型號畫。3D 零件、線路模擬和程式直譯器沿用 Arduino 電子實驗室的共用零件庫。</p>
+  <p>原型的範圍：15 週都可以操作。五顆感測器條、車體和兩條賽道是通用的示意模型，虛擬車的速度和尺寸是假設值，還沒有照實際的器材量過。3D 零件、線路模擬和程式直譯器沿用 Arduino 電子實驗室的共用零件庫。</p>
   <p>USB 連線要用電腦版 Chrome 或 Edge，而且要先關掉 Arduino IDE 的序列埠監控視窗。手機上只能用模擬實體板。</p>
 </footer>
 </main>
@@ -250,6 +257,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-varian
 <script src="../shared/arduino/interp.js?v=20261223a"></script>
 <script src="../shared/arduino/parts3d.js?v=20261212b"></script>
 <script src="../shared/arduino/circuit.js?v=20261223a"></script>
-<script src="js/app.js?v=20261223d"></script>
+<script src="js/app.js?v=20261223e"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Arduino 循線車：虛實孿生課程（原型） W1–W5、W7–W11
+/* Arduino 循線車：虛實孿生課程（原型） W1–W5、W7–W11、W13–W17
    Uses the shared parts library (parts3d.js, circuit.js, interp.js).
    Two boards run the same sketch: the virtual one drives the 3D scene; the "real" one is either
    a board on USB (Web Serial) or a simulated stand-in. Both talk in lines like "K=512,B=127":
@@ -12,9 +12,63 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const WEEKS = [
   [1, 'UNO 與第一次連線', 'w1'], [2, '麵包板＋LED 閃爍', 'w2'], [3, '紅綠燈＋蜂鳴器', 'w3'], [4, '按鈕門鈴', 'w4'], [5, '旋鈕調光', 'w5'], [6, '學檔一', 'port'],
   [7, '單顆循線感測器', 'w7'], [8, '五顆感測器算偏差', 'w8'], [9, '一顆馬達＋L298N', 'w9'], [10, '兩顆馬達與函式', 'w10'], [11, '組車、走直線', 'w11'], [12, '學檔二', 'port'],
-  [13, 'if-else 循線'], [14, '偏差＋P 控制'], [15, '調參：虛擬送實車'], [16, '賽道挑戰'], [17, '計時賽'], [18, '發表＋期末學檔', 'port'],
+  [13, 'if-else 循線', 'w13'], [14, '偏差＋P 控制', 'w14'], [15, '調參：虛擬送實車', 'w15'], [16, '賽道挑戰', 'w16'], [17, '計時賽', 'w17'], [18, '發表＋期末學檔', 'port'],
 ];
 
+/* shared by the track sketches: two wheels, no printing inside (the loop prints once per pass) */
+const WHEELS = `void wheels(int l, int r) {
+  if (l >= 0) {
+    digitalWrite(6, LOW);
+    digitalWrite(5, HIGH);
+  } else {
+    digitalWrite(6, HIGH);
+    digitalWrite(5, LOW);
+  }
+  analogWrite(11, abs(l));
+  if (r >= 0) {
+    digitalWrite(4, LOW);
+    digitalWrite(3, HIGH);
+  } else {
+    digitalWrite(4, HIGH);
+    digitalWrite(3, LOW);
+  }
+  analogWrite(10, abs(r));
+}
+void setup() {
+  Serial.begin(115200);       // 車子在跑，回報要快，所以用 115200
+  pinMode(6, OUTPUT);
+  pinMode(5, OUTPUT);
+  pinMode(11, OUTPUT);
+  pinMode(4, OUTPUT);
+  pinMode(3, OUTPUT);
+  pinMode(10, OUTPUT);
+}`;
+const READ5 = `  long sum = 0;
+  long total = 0;
+  for (int i = 0; i < 5; i++) {
+    a[i] = analogRead(A0 + i);
+    sum = sum + a[i] * w[i];
+    total = total + a[i];
+  }
+  int x = sum * 100 / total;  // 偏差：負的偏左，正的偏右`;
+const DRIVE = `  int turn = x * kp / 10;     // 偏越多，轉越多
+  int l = constrain(base + turn, -255, 255);
+  int r = constrain(base - turn, -255, 255);
+  wheels(l, r);
+  Serial.print("A=");  Serial.print(a[0]);
+  Serial.print(",B="); Serial.print(a[1]);
+  Serial.print(",C="); Serial.print(a[2]);
+  Serial.print(",D="); Serial.print(a[3]);
+  Serial.print(",E="); Serial.print(a[4]);
+  Serial.print(",X="); Serial.print(x);
+  Serial.print(",L="); Serial.print(l);
+  Serial.print(",R="); Serial.println(r);
+  delay(10);`;
+const TUNE = `  if (Serial.available() > 0) {     // 網頁送來兩個數字：kp 和 base
+    kp = Serial.parseInt();
+    base = Serial.parseInt();
+    while (Serial.available() > 0) Serial.read();
+  }`;
 const SK = {
   '1-1': { name: '1-1 板上的燈', code: `// 1-1 板上的 L 燈：亮 0.5 秒、滅 0.5 秒，同時把狀態說給電腦聽
 void setup() {
@@ -291,10 +345,65 @@ void setup() {
   pinMode(10, OUTPUT);
 }
 void loop() {
-  wheels(200, 200 + trim);    // 往前 2 秒
-  delay(2000);
+  wheels(200, 200 + trim);    // 往前 1 秒
+  delay(1000);
   wheels(0, 0);               // 停 2 秒，把車子拿回起點
   delay(2000);
+}` },
+  '13-1': { name: '13-1 if-else 循線', code: `// 13-1 if-else 循線：只看中間三顆感測器
+int line = 500;               // 黑和白的門檻
+int base = 130;               // 直走的速度
+${WHEELS}
+void loop() {
+  int b = analogRead(A1);     // 左
+  int c = analogRead(A2);     // 中
+  int d = analogRead(A3);     // 右
+  int l = base;
+  int r = base;
+  if (b > line) {             // 黑線跑到左邊：左輪慢下來，車頭往左
+    l = 30;
+  } else if (d > line) {      // 黑線跑到右邊：右輪慢下來，車頭往右
+    r = 30;
+  }
+  wheels(l, r);
+  Serial.print("B=");  Serial.print(b);
+  Serial.print(",C="); Serial.print(c);
+  Serial.print(",D="); Serial.print(d);
+  Serial.print(",L="); Serial.print(l);
+  Serial.print(",R="); Serial.println(r);
+  delay(10);
+}` },
+  '14-1': { name: '14-1 P 控制', code: `// 14-1 P 控制：偏多少，就轉多少
+int base = 130;               // 直走的速度
+int kp = 10;                  // 轉彎的力道：越大，修正越猛
+int w[5] = {-2, -1, 0, 1, 2};
+int a[5];
+${WHEELS}
+void loop() {
+${READ5}
+${DRIVE}
+}` },
+  '15-1': { name: '15-1 網頁調參', code: `// 15-1 網頁調參：kp 和 base 由網頁送進來，不用重新上傳
+int base = 130;
+int kp = 10;
+int w[5] = {-2, -1, 0, 1, 2};
+int a[5];
+${WHEELS}
+void loop() {
+${TUNE}
+${READ5}
+${DRIVE}
+}` },
+  '16-1': { name: '16-1 我的循線程式', code: `// 16-1 賽道挑戰：從上週的程式出發，改到能跑完這條賽道
+int base = 130;
+int kp = 10;
+int w[5] = {-2, -1, 0, 1, 2};
+int a[5];
+${WHEELS}
+void loop() {
+${TUNE}
+${READ5}
+${DRIVE}
 }` },
 };
 
@@ -490,6 +599,66 @@ const LESSON = {
     lines: [['r', 'L', '--real', -255, 255, '實體左輪', false, true], ['r', 'R', '--real', -255, 255, '實體右輪（虛線）', true, true], ['v', 'L', '--virt', -255, 255, '虛擬左輪', false, true], ['v', 'R', '--virt', -255, 255, '虛擬右輪（虛線）', true, true]], axis: ['−255', '255'],
     follow: { type: 'mirror', map: {} }, lamp: v => Math.max(Math.abs(v.L || 0), Math.abs(v.R || 0)) / 255, syncText: '同步：虛擬車照實體板送出的速度走',
   },
+  w13: {
+    title: 'W13　if-else 循線', sketches: ['13-1'], track: 'A', baud: 115200,
+    goal: '車子第一次自己沿著黑線走。規則只有兩條：線跑到左邊就往左轉，跑到右邊就往右轉。',
+    ipo: ['中間三顆感測器', 'if / else if', '左輪、右輪'],
+    q: { t: '黑線跑到車子的左邊。要讓車頭轉回去，哪一輪要慢下來？', o: ['左輪', '右輪', '兩輪都慢'], a: 0, why: '左輪慢、右輪快，車頭就往左甩，回到線上。這和 W10 的「一快一慢是轉彎」是同一件事。' },
+    real: ['在地上用黑膠帶貼一條有彎的封閉賽道，彎不要太急', '上傳 13-1。先把車架高，用手拿黑線在感測器下面左右移，看兩顆輪子的快慢對不對', '放到賽道上跑。車子會左右搖擺，這是正常的', '要連網頁比對時接 USB、把車架高，並在第 4 步用 115200 連線'],
+    ch: { t: '搖得太厲害', d: '現在轉彎時慢的那一輪是 30。改成 80 會怎樣？改成 0 呢？在虛擬賽道上各跑一圈，比圈速，也看車子搖得多厲害。再想一想：為什麼只有「轉」和「不轉」兩種，車子一定會搖？' },
+    cam: [[20, 0, -40], 860, 0, .3], bench: false, car: true,
+    rows: [['左輪 L', 'L', 'num', 12], ['右輪 R', 'R', 'num', 12], ['圈速（秒）', '', 'lap']],
+    lines: [['r', 'L', '--real', -255, 255, '實體左輪', false, true], ['r', 'R', '--real', -255, 255, '實體右輪（虛線）', true, true], ['v', 'L', '--virt', -255, 255, '虛擬左輪', false, true], ['v', 'R', '--virt', -255, 255, '虛擬右輪（虛線）', true, true]], axis: ['−255', '255'],
+    follow: { type: 'track' }, lamp: v => Math.max(Math.abs(v.L || 0), Math.abs(v.R || 0)) / 255, syncText: '同步：架高比對（虛擬車停下，讀值跟著實體）',
+  },
+  w14: {
+    title: 'W14　偏差與 P 控制', sketches: ['14-1'], track: 'A', baud: 115200,
+    goal: '把 W8 的偏差 x 用上：偏一點就轉一點，偏很多就轉很多。車子不再搖擺。',
+    ipo: ['五顆感測器 → 偏差 x', 'turn = x × kp ÷ 10', '左輪、右輪'],
+    q: { t: 'kp 從 10 改成 30，車子在直線上會怎樣？', o: ['修正更猛，可能左右抖', '走得更直更穩', '速度變三倍'], a: 0, why: 'kp 是「偏差乘上多少變成轉彎」。太小，彎道轉不過去；太大，一點點偏差就大力修正，修過頭又修回來，車子就抖。要找中間剛好的值。' },
+    real: ['上傳 14-1。先架高，用手移動黑線：線在正中間兩輪一樣快，越偏差越多', '放到賽道上跑，和上週的 if-else 比，哪個穩', '改 kp 再上傳，找出你們這台車最穩的 kp，記下來', '要連網頁比對時接 USB、把車架高，並在第 4 步用 115200 連線'],
+    ch: { t: '找出最好的 kp', d: '在虛擬賽道上試 kp = 4、10、20、40，各跑一圈，記下圈速和有沒有出軌。哪個最快？哪個最穩？這兩個不一定是同一個。' },
+    cam: [[20, 0, -40], 860, 0, .3], bench: false, car: true,
+    rows: [['偏差 X', 'X', 'num', 15], ['左輪 L', 'L', 'num', 12], ['右輪 R', 'R', 'num', 12], ['圈速（秒）', '', 'lap']],
+    lines: [['r', 'X', '--real', -150, 150, '實體偏差 X', false, false], ['v', 'X', '--virt', -150, 150, '虛擬偏差 X', false, false]], axis: ['−150', '150'],
+    follow: { type: 'track' }, lamp: v => Math.min(1, Math.abs(v.X || 0) / 130), syncText: '同步：架高比對（虛擬車停下，讀值跟著實體）',
+  },
+  w15: {
+    title: 'W15　調參：虛擬調好，送進實車', sketches: ['15-1'], track: 'A', baud: 115200, tune: true,
+    goal: '每改一次 kp 就重新上傳太慢了。讓車子從序列埠收數字，在網頁上拖滑桿就能改。先在虛擬賽道找到好的參數，再送給實車。',
+    ipo: ['偏差 x、網頁送來的 kp 和 base', 'P 控制', '左輪、右輪'],
+    q: { t: '在虛擬賽道上調出來的 kp，直接用在實車上，會剛好嗎？', o: ['大概可以當起點，還要再調', '一定完全一樣', '完全沒有參考價值'], a: 0, why: '虛擬車和實車的重量、馬達、輪子、感測器高度都不一樣，最好的數字不會相同。但方向是一樣的：太抖就調小、轉不過就調大。虛擬先試，可以少跑很多趟。' },
+    real: ['上傳 15-1（只要上傳這一次）', '在第 2 步的虛擬賽道上拖 kp 和速度，找到跑得穩的組合，記下來', '接 USB、把車架高，在第 4 步用 115200 連線，把同一組數字送進實車，看輪子的反應', '拔掉 USB 放到賽道上跑。拔線後板子會重新開機、回到程式裡寫的數字，所以最後要把調好的數字改進程式再上傳一次'],
+    ch: { t: '又快又穩', d: '把速度 base 往上加，車子會越來越容易衝出彎道。每加一次速度，kp 也要跟著調。在虛擬賽道上找出你能跑完一圈的最快組合，記下 base、kp 和圈速。' },
+    cam: [[20, 0, -40], 860, 0, .3], bench: false, car: true,
+    rows: [['偏差 X', 'X', 'num', 15], ['左輪 L', 'L', 'num', 12], ['右輪 R', 'R', 'num', 12], ['圈速（秒）', '', 'lap']],
+    lines: [['r', 'X', '--real', -150, 150, '實體偏差 X', false, false], ['v', 'X', '--virt', -150, 150, '虛擬偏差 X', false, false]], axis: ['−150', '150'],
+    follow: { type: 'track' }, lamp: v => Math.min(1, Math.abs(v.X || 0) / 130), syncText: '同步：架高比對（虛擬車停下，讀值跟著實體）',
+  },
+  w16: {
+    title: 'W16　賽道挑戰', sketches: ['16-1'], track: 'B', baud: 115200, tune: true,
+    goal: '換一條比較難的賽道：彎更急，還有連續的左右彎。上週的參數不一定跑得完，要改參數，也可以改程式。',
+    ipo: ['偏差 x', '你自己的規則', '左輪、右輪'],
+    q: { t: '車子在急彎衝出去，五顆感測器全部看到白地。這時偏差 x 大約是多少？', o: ['接近 0', '很大的正數', '很大的負數'], a: 0, why: '五顆讀值都差不多，左右抵銷，x 接近 0，程式以為自己在線的正中間，就直直開走了。這是 P 控制最常見的出軌原因。' },
+    real: ['在教室貼一條有急彎的賽道，或用老師準備的賽道', '先在虛擬賽道上跑完一圈，再把程式上傳到實車', '實車出軌時，看它是在哪一種彎出去的，回虛擬賽道找同一種彎來改', '記下每一次改了什麼、圈速多少'],
+    ch: { t: '記住最後的方向', d: '兩個常用的改法，選一個做。一：全部看到白地時（total 很小），不要直走，照「上一次的 x」的方向繼續轉。二：|x| 很大時把 base 降下來，過了彎再加速。先在虛擬賽道試到能穩定跑完。' },
+    cam: [[20, 0, -40], 860, 0, .3], bench: false, car: true,
+    rows: [['偏差 X', 'X', 'num', 15], ['左輪 L', 'L', 'num', 12], ['右輪 R', 'R', 'num', 12], ['圈速（秒）', '', 'lap']],
+    lines: [['r', 'X', '--real', -150, 150, '實體偏差 X', false, false], ['v', 'X', '--virt', -150, 150, '虛擬偏差 X', false, false]], axis: ['−150', '150'],
+    follow: { type: 'track' }, lamp: v => Math.min(1, Math.abs(v.X || 0) / 130), syncText: '同步：架高比對（虛擬車停下，讀值跟著實體）',
+  },
+  w17: {
+    title: 'W17　計時賽', sketches: ['16-1'], track: 'B', baud: 115200, tune: true,
+    goal: '用上週改好的程式比圈速。虛擬賽每個人跑自己的，實體賽兩人一台。跑完三圈，取最快的一圈。',
+    ipo: ['偏差 x', '你自己的規則', '左輪、右輪'],
+    q: { t: '比賽規則是「三圈取最快的一圈，出軌不算」。哪一種調法比較划算？', o: ['穩穩跑完三圈，再慢慢加速', '一開始就調到最快', '都一樣'], a: 0, why: '出軌的那一圈不算成績。先有一個穩定跑完的版本當保底，再一點一點加速，每次只改一個數字，才知道是哪個改動讓車子變快或出軌。' },
+    real: ['賽前：電池充飽，感測器離地高度和上週一樣，重新確認黑白門檻', '每組跑三圈，用碼錶計時，出軌的那一圈不算', '記下最快圈速，和你們的虛擬圈速放在一起', '賽後在學檔寫：虛擬和實體差多少，你覺得差在哪裡'],
+    ch: { t: '虛擬和實體差多少', d: '把虛擬最快圈速和實體最快圈速並排寫下來。兩條賽道不一樣長，所以比的是「同一份程式、同一組參數，在兩邊各自的表現」。哪些改動在兩邊都有效？哪些只在虛擬有效？' },
+    cam: [[20, 0, -40], 860, 0, .3], bench: false, car: true,
+    rows: [['偏差 X', 'X', 'num', 15], ['左輪 L', 'L', 'num', 12], ['右輪 R', 'R', 'num', 12], ['圈速（秒）', '', 'lap']],
+    lines: [['r', 'X', '--real', -150, 150, '實體偏差 X', false, false], ['v', 'X', '--virt', -150, 150, '虛擬偏差 X', false, false]], axis: ['−150', '150'],
+    follow: { type: 'track' }, lamp: v => Math.min(1, Math.abs(v.X || 0) / 130), syncText: '同步：架高比對（虛擬車停下，讀值跟著實體）',
+  },
   w9: {
     title: 'W9　一顆馬達與 L298N', sketches: ['9-1'],
     goal: 'Arduino 的腳位推不動馬達，要靠 L298N 和電池。用三條線控制一顆馬達：兩條決定方向，一條決定快慢。',
@@ -527,10 +696,10 @@ const LESSON = {
   },
 };
 for (const k in LESSON) { const L = LESSON[k]; L.ids = new Set(); (L.wiring || []).forEach(s => s.add.forEach(id => L.ids.add(id))); }
-LESSON.w11.ids = LESSON.w10.ids;      // the car is wired like W10; its parts are drawn on the chassis, not on the bench
+for (const k of ['w11', 'w13', 'w14', 'w15', 'w16', 'w17']) LESSON[k].ids = new Set([...LESSON.w10.ids, 'p5v', 'bar', 'barv', 'barg', 'ba0', 'ba1', 'ba2', 'ba3', 'ba4']);      // the car is wired like W10; its parts are drawn on the chassis, not on the bench
 
 /* ---------- state (kept across a republish) ---------- */
-const st = { lesson: 'w1', sk: { w1: '1-1', w2: '2-1', w3: '3-1', w4: '4-1', w5: '5-1', w7: '7-1', w8: '8-1', w9: '9-1', w10: '10-1', w11: '11-1' }, code: {}, quiz: {}, checks: {}, wstep: {} };
+const st = { lesson: 'w1', sk: { w1: '1-1', w2: '2-1', w3: '3-1', w4: '4-1', w5: '5-1', w7: '7-1', w8: '8-1', w9: '9-1', w10: '10-1', w11: '11-1', w13: '13-1', w14: '14-1', w15: '15-1', w16: '16-1', w17: '16-1' }, code: {}, quiz: {}, checks: {}, wstep: {} };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => st);
 
@@ -570,7 +739,7 @@ for (const id in PARTS) { const sp = PARTS[id], o = sp.type === 'bar' ? buildBar
 for (const id in WIRES) { const o = S3.build.wire(WIRES[id], built); built[id] = o; S3.partsGroup.add(o.group); }
 built.drv.jumperA.visible = built.drv.jumperB.visible = false;
 /* the car for W11: the same shared parts on a plate. Origin at the middle of the axle, on the floor; it drives toward +x. Wires are left out. */
-const CAR = { track: 131, vmax: 200, slowR: .92, x0: -190, z0: -40 };     // mm, mm/s at full speed; the virtual right wheel is 8% slow on purpose
+const CAR = { track: 131, vmax: 400, slowR: .92, x0: -190, z0: -40, bar: 96 };     // mm, mm/s at full speed; the virtual right wheel is 8% slow on purpose
 function buildCar() {
   const g = new THREE.Group(), std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .5 }, o || {}));
   S3.box(210, 3, 104, std(0xe9e4d4, { transparent: true, opacity: .82, roughness: .2 }), 22, 49.5, 0, g);
@@ -584,7 +753,7 @@ function buildCar() {
   const ball = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), std(0xd8dadc, { metalness: .9, roughness: .3 })); ball.position.set(112, 9, 0); ball.castShadow = true; g.add(ball);
   const bar = buildBar({ x: 0, z: 0 }); bar.group.rotation.y = Math.PI / 2; bar.group.position.set(96, 0, 0); g.add(bar.group);
   S3.linearize(g);
-  return { group: g, ml, mr, x: CAR.x0, z: CAR.z0, th: 0, moving: false };
+  return { group: g, ml, mr, bar, x: CAR.x0, z: CAR.z0, th: 0, moving: false };
 }
 const benchLeds = { ledL: S3.ledL, ledTX: S3.ledTX, ledRX: S3.ledRX, ledON: S3.ledON, matrix: S3.matrix };
 const car = buildCar(); S3.root.add(car.group);
@@ -593,10 +762,47 @@ const lane = new THREE.Group(); S3.root.add(lane);
 S3.box(560, .2, 6, new THREE.MeshStandardMaterial({ color: 0x121214, roughness: .8 }), 30, .12, CAR.z0, lane).castShadow = false;
 S3.box(4, .25, 60, new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: .8 }), CAR.x0, .14, CAR.z0, lane).castShadow = false;
 S3.linearize(lane);
+/* tracks: closed centre lines on the mat (mm), drawn as 18 mm black tape. A is gentle, B has tighter bends and a chicane. */
+function makeTrack(pts) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'catmullrom', .5);
+  const P = curve.getSpacedPoints(700); P.pop();
+  const n = P.length, pos = [], idx = [];
+  for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], tx = b.x - a.x, tz = b.z - a.z, L = Math.hypot(tx, tz) || 1, nx = -tz / L * 9, nz = tx / L * 9; pos.push(a.x + nx, .18, a.z + nz, a.x - nx, .18, a.z - nz); const j = (i + 1) % n; idx.push(2 * i, 2 * j, 2 * i + 1, 2 * i + 1, 2 * j, 2 * j + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const g = new THREE.Group(); g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x121214, roughness: .8, side: THREE.DoubleSide })));
+  const th0 = Math.atan2(-(P[1].z - P[0].z), P[1].x - P[0].x);
+  const gate = S3.box(3, .3, 56, new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: .8 }), P[0].x, .22, P[0].z, g); gate.rotation.y = th0; gate.castShadow = false;
+  S3.linearize(g); g.visible = false; S3.root.add(g);
+  return { P, n, group: g, th0, len: curve.getLength() };
+}
+const TRACKS = {
+  A: makeTrack([[-150, 105], [40, 125], [200, 100], [255, -20], [210, -150], [60, -195], [-40, -125], [-150, -195], [-225, -95], [-215, 30]]),
+  B: makeTrack([[-180, 110], [-40, 135], [60, 65], [150, 135], [250, 90], [262, -40], [185, -100], [240, -195], [100, -215], [40, -135], [-60, -205], [-200, -185], [-232, -60], [-140, -20], [-232, 45]]),
+};
+/* nearest track point to (x, z): [distance, index] */
+function nearest(tk, x, z) { let best = 1e9, bi = 0; const P = tk.P; for (let i = 0; i < tk.n; i++) { const dx = P[i].x - x, dz = P[i].z - z, d = dx * dx + dz * dz; if (d < best) { best = d; bi = i; } } return [Math.sqrt(best), bi]; }
+function carSense(tk) {                  // what the five sensors under the bar see, 0 white … 1 black
+  const c = Math.cos(car.th), sn = Math.sin(car.th), out = [];
+  for (let i = 0; i < 5; i++) { const lz = (i - 2) * PITCH, x = car.x + CAR.bar * c + lz * sn, z = car.z - CAR.bar * sn + lz * c; const [d, k] = nearest(tk, x, z); if (i === 2) car.idx = k; out.push(Math.max(0, Math.min(1, (14 - d) / 8))); }
+  return out;
+}
+function carToStart(tk) { const p = tk.P[0], c = Math.cos(tk.th0), sn = Math.sin(tk.th0); car.th = tk.th0; car.x = p.x - CAR.bar * c; car.z = p.z + CAR.bar * sn; car.laps = []; car.lapT = null; car.off = false; car.lost = 0; car.idx = 0; car.moving = false; car.group.position.set(car.x, 0, car.z); car.group.rotation.y = car.th; }
+function trackStep(tk, h) {              // one 5 ms step: sense, run the sketch, move
+  const b = V.board; b.sens = carSense(tk);
+  const was = car.idx; b.step(h);
+  const d = b.hw ? b.hw.outputs(h * 1e6).drv || {} : {};
+  if (!car.off) carStep(Math.round((d.v || 0) * 255), Math.round((d.vB || 0) * 255), h, true, true);
+  const t = b.m ? b.m.t / 1e6 : 0;
+  car.lost = Math.max(...b.sens) < .05 ? car.lost + h : 0; if (car.lost > 1.5) car.off = true;
+  const seen = carSense(tk), now = car.idx;
+  car.bar.leds.forEach((m, i) => { m.emissiveIntensity = 2.5 * seen[i]; });
+  if (was > tk.n * .9 && now < tk.n * .1) { if (car.lapT !== null) car.laps.push(t - car.lapT); car.lapT = t; }
+  if (car.lapT === null && now > tk.n * .02 && now < tk.n * .5) car.lapT = t;
+}
 function carReset() { car.x = CAR.x0; car.z = CAR.z0; car.th = 0; }
-function carStep(l, r, dt, virt) {       // l, r: commanded speed -255…255
+function carStep(l, r, dt, virt, onTrack) {       // l, r: commanded speed -255…255
   const go = !!(l || r);
-  if (go && !car.moving) carReset();     // each new run starts from the line again
+  if (go && !car.moving && !onTrack) carReset();     // on the straight lane each new run starts from the line again
   car.moving = go;
   const vl = l / 255 * CAR.vmax, vr = r / 255 * CAR.vmax * (virt ? CAR.slowR : 1), v = (vl + vr) / 2;
   car.th += (vr - vl) / CAR.track * dt;  // right wheel faster → turns left (toward −z)
@@ -612,7 +818,8 @@ function showWiring(n) {          // the first n wiring steps of this lesson are
   const L = lessonNow(), on = new Set();
   (L.wiring || []).slice(0, n).forEach(s => s.add.forEach(id => on.add(id)));
   for (const id in built) built[id].group.visible = on.has(id);
-  S3.bb.visible = L.bench; S3.uno.visible = !L.car; car.group.visible = lane.visible = !!L.car;
+  S3.bb.visible = L.bench; S3.uno.visible = !L.car; car.group.visible = !!L.car; lane.visible = !!L.car && !L.track;
+  for (const k in TRACKS) TRACKS[k].group.visible = L.track === k;
 }
 
 /* ---------- a board: one sketch running on the lesson's circuit ---------- */
@@ -692,6 +899,7 @@ function runVirtual() {
   V.running = true; V.reset();
   V.board.knob = +$('#vKnob').value / 1023; V.board.floor = +$('#vFloor').value / 100;
   const L = lessonNow(); if (L.wiring && st.wstep[st.lesson] !== L.wiring.length) { st.wstep[st.lesson] = L.wiring.length; renderWiring(); focus(L.cam); }
+  if (L.track) carToStart(TRACKS[L.track]);
   $('#bStop').disabled = false; $('#bRun').textContent = '▶ 重新執行';
   return true;
 }
@@ -725,7 +933,7 @@ async function connectUsb() {
   await disconnect(true);
   try {
     const port = await navigator.serial.requestPort();
-    await port.open({ baudRate: 9600 });
+    await port.open({ baudRate: lessonNow().baud || 9600 });
     T.port = port; T.src = 'usb'; renderTwin();
     say('#twMsg', '已連上 USB，等板子印出資料。沒有反應的話，檢查程式有沒有上傳、IDE 的序列埠監控視窗有沒有關。', 'ok');
     if (!V.running) runVirtual();
@@ -818,7 +1026,7 @@ function renderChecks() {
 function renderTwin() {
   const L = lessonNow(), w5 = st.lesson === 'w5', ft = L.follow.type;
   $('#simBoard').hidden = T.src !== 'sim'; $('#usbRow').hidden = T.src !== 'usb';
-  $('#simKnobRow').hidden = ft !== 'knob'; $('#simBtnRow').hidden = ft !== 'btn'; $('#simFloorRow').hidden = ft !== 'floor'; $('#simLineRow').hidden = ft !== 'line';
+  $('#simKnobRow').hidden = ft !== 'knob'; $('#simBtnRow').hidden = ft !== 'btn'; $('#simFloorRow').hidden = ft !== 'floor'; $('#simLineRow').hidden = ft !== 'line' && ft !== 'track';
   $('#bSim').classList.toggle('pri', T.src === 'sim'); $('#bUsb').classList.toggle('pri', T.src === 'usb');
   $('#syncT').textContent = L.syncText;
   $('#webCtl').hidden = !w5;
@@ -840,7 +1048,7 @@ function setLesson(key) {
   $('#lTitle').textContent = L.title; $('#lGoal').textContent = L.goal;
   $('#ipoI').textContent = L.ipo[0]; $('#ipoP').textContent = L.ipo[1]; $('#ipoO').textContent = L.ipo[2];
   $('#chT').textContent = L.ch.t; $('#chD').textContent = L.ch.d;
-  $('#vKnobRow').hidden = ft !== 'knob'; $('#vBtnRow').hidden = ft !== 'btn'; $('#vFloorRow').hidden = ft !== 'floor'; $('#vLineRow').hidden = ft !== 'line'; V.board.sens = null; carReset(); car.moving = false; car.group.position.set(car.x, 0, car.z); car.group.rotation.y = 0; $('#sndRow').hidden = !L.ids.has('bz');
+  $('#vKnobRow').hidden = ft !== 'knob'; $('#vBtnRow').hidden = ft !== 'btn'; $('#vFloorRow').hidden = ft !== 'floor'; $('#vLineRow').hidden = ft !== 'line'; V.board.sens = null; $('#tuneCtl').hidden = !L.tune; $('#lapBox').hidden = !L.track; if (L.track) carToStart(TRACKS[L.track]); else { carReset(); car.moving = false; car.group.position.set(car.x, 0, car.z); car.group.rotation.y = 0; } $('#sndRow').hidden = !L.ids.has('bz');
   $('#vMon').textContent = '按「執行」後，虛擬板印出的字會出現在這裡。'; say('#vErr', '');
   say('#twMsg', '還沒連線。手邊沒有板子時，先用「模擬實體板」看整個流程。');
   renderRoad(); renderSketchTabs(); loadCode(); renderQuiz(); renderWiring(); renderChecks(); renderTwin();
@@ -856,6 +1064,7 @@ function updateTable() {
     const [, key, kind, extra] = L.rows[+tr.dataset.i]; let v, r, tol = 0, d = 0, words = null;
     if (kind === 'period') { v = run ? periodOf(V.edges[key] || []) : null; r = live ? periodOf(T.edges[key] || []) : null; d = 2; }
     else { v = run ? V.vals[key] : null; r = live ? T.vals[key] : null; if (kind === 'num') tol = extra; else words = extra; }
+    if (kind === 'lap') { const lp = car.laps || [], bestL = lp.length ? Math.min(...lp) : null; tr.children[1].textContent = bestL ? bestL.toFixed(2) : '—'; tr.children[2].textContent = '用碼錶'; const p = tr.children[3].firstChild; p.textContent = !run ? '未執行' : car.off ? '出軌' : lp.length ? '最快 ' + lp.length + ' 圈中' : '第一圈'; p.className = 'pill' + (run && car.off ? ' bad' : lp.length ? ' ok' : ''); continue; }
     if (kind === 'vonly') { tr.children[1].textContent = run ? fmt(v, 0) : '—'; tr.children[2].textContent = '用尺量'; const p = tr.children[3].firstChild; const ok = run && Math.abs(v) <= 10; p.textContent = !run ? '未執行' : ok ? '夠直' : '歪了'; p.className = 'pill' + (run ? ok ? ' ok' : ' bad' : ''); continue; }
     const have = v !== null && v !== undefined && r !== null && r !== undefined;
     if (kind === 'period' && have) tol = Math.max(.08, r * .04);
@@ -911,10 +1120,11 @@ function frame(now) {
   if (V.running) {
     if (sync && ft === 'knob' && T.vals.K !== undefined) { V.board.knob = T.vals.K / 1023; $('#vKnob').value = T.vals.K; $('#vKnobV').textContent = T.vals.K; }
     if (sync && ft === 'btn' && T.vals.P !== undefined) V.board.press(T.vals.P);
-    V.board.sens = sync && ft === 'line' && T.vals.E !== undefined ? ['A', 'B', 'C', 'D', 'E'].map(k => Math.max(0, Math.min(1, ((T.vals[k] || 0) - 90) / 840))) : null;
-    if (!V.board.sens) V.board.linePos = +$('#vLine').value / 10;
+    if (!L.track) V.board.sens = sync && ft === 'line' && T.vals.E !== undefined ? ['A', 'B', 'C', 'D', 'E'].map(k => Math.max(0, Math.min(1, ((T.vals[k] || 0) - 90) / 840))) : null;
+    if (!L.track && !V.board.sens) V.board.linePos = +$('#vLine').value / 10;
     if (sync && ft === 'floor' && T.vals.A !== undefined) { V.board.floor = .42 + .22 * Math.max(0, Math.min(1, (T.vals.A - 90) / 840)); $('#vFloor').value = Math.round(V.board.floor * 100); }
-    V.board.step(dt);
+    if (L.track && !sync) { const n = Math.max(1, Math.round(dt / .005)); for (let k = 0; k < n && V.board.m; k++) trackStep(TRACKS[L.track], dt / n); }
+    else { if (L.track) V.board.sens = ['A', 'B', 'C', 'D', 'E'].map(k => Math.max(0, Math.min(1, ((T.vals[k] || 90) - 90) / 840))); V.board.step(dt); }
     if (V.board.error) { say('#vErr', '執行時出錯。' + errText(V.board.error), 'bad'); stopVirtual(); }
   }
   /* outputs → 3D: from the virtual board, or straight from the real board's signal when this lesson mirrors it */
@@ -944,13 +1154,13 @@ function frame(now) {
     else if (p.type === 'mot') { const v = mirror && mirror[id] ? (T.vals[mirror[id]] || 0) / 255 : u.v || 0; if (v) o.turn(-v * 200 / 60 * 2 * Math.PI * dt); }
   }
   setBuzz(ring);
-  if (L.car) {            // the car follows the virtual board, or the real board's commanded speeds when sync is on
+  if (L.car && !L.track) {            // the car follows the virtual board, or the real board's commanded speeds when sync is on
     const d = out.drv || {}, src = mirror ? T.vals : V.running ? { L: Math.round((d.v || 0) * 255), R: Math.round((d.vB || 0) * 255) } : { L: 0, R: 0 };
     carStep(src.L || 0, src.R || 0, dt, true);
     if (V.running) V.vals.Y = Math.round(car.z - CAR.z0);
   }
   const tag = $('#tag');
-  tag.textContent = mirror && !L.car ? '3D 顯示：實體板的訊號' : sync && ft === 'knob' ? '3D 顯示：虛擬板（旋鈕跟著實體）' : sync && ft === 'btn' ? '3D 顯示：虛擬板（按鈕跟著實體）' : sync && ft === 'floor' ? '3D 顯示：虛擬板（地面跟著實體）' : sync && ft === 'line' ? '3D 顯示：虛擬板（五顆讀值跟著實體）' : mirror && L.car ? '3D 顯示：虛擬車照實體板的速度走' : '3D 顯示：虛擬板';
+  tag.textContent = mirror && !L.car ? '3D 顯示：實體板的訊號' : sync && ft === 'knob' ? '3D 顯示：虛擬板（旋鈕跟著實體）' : sync && ft === 'btn' ? '3D 顯示：虛擬板（按鈕跟著實體）' : sync && ft === 'floor' ? '3D 顯示：虛擬板（地面跟著實體）' : sync && ft === 'line' ? '3D 顯示：虛擬板（五顆讀值跟著實體）' : sync && ft === 'track' ? '架高比對中：虛擬車停下' : ft === 'track' ? '3D 顯示：虛擬車在虛擬賽道上' : mirror && L.car ? '3D 顯示：虛擬車照實體板的速度走' : '3D 顯示：虛擬板';
   tag.classList.toggle('real', !!mirror);
   /* history for the chart */
   hist.push({ t: now, r: realLive() ? Object.assign({}, T.vals) : null, v: V.running ? Object.assign({}, V.vals) : null });
@@ -960,6 +1170,7 @@ function frame(now) {
     uiT = now;
     if (V.dirty) { V.dirty = false; const mon = $('#vMon'); mon.textContent = V.lines.slice(-40).join('\n'); mon.scrollTop = mon.scrollHeight; }
     updateTable(); drawChart(now);
+    if (L.track) { const lp = car.laps || []; $('#lapBox').textContent = !V.running ? '按「執行」，虛擬車從起跑線出發。賽道一圈約 ' + (TRACKS[L.track].len / 1000).toFixed(2) + ' 公尺。' : car.off ? '出軌了：五顆感測器超過 1.5 秒都看不到黑線。改程式或參數，再按重新執行。' : lp.length ? '圈速：' + lp.map(x => x.toFixed(2)).join('、') + ' 秒　最快 ' + Math.min(...lp).toFixed(2) + ' 秒' : '第一圈進行中…'; }
     if (T.src === 'sim') { const lamp = $('#simLamp'), b = Math.max(0, Math.min(1, L.lamp(T.vals) || 0)); lamp.style.background = `rgb(${Math.round(90 + 165 * b)}, ${Math.round(26 + 60 * b)}, ${Math.round(18 + 20 * b)})`; lamp.style.boxShadow = b > .05 ? `0 0 ${Math.round(10 * b)}px rgba(255,80,40,${.8 * b})` : 'none'; }
   }
   requestAnimationFrame(frame);
@@ -995,6 +1206,9 @@ let webT = 0;
 $('#webB').addEventListener('input', e => { $('#webBV').textContent = e.target.value; const now = performance.now(); if (now - webT > 60) { webT = now; sendReal(e.target.value + '\n'); } });
 $('#webB').addEventListener('change', e => sendReal(e.target.value + '\n'));
 $('#bKnob').addEventListener('click', () => sendReal('-1\n'));
+let tuneT = 0;
+function sendTune(force) { const kp = $('#tKp').value, bs = $('#tBase').value; $('#tKpV').textContent = kp; $('#tBaseV').textContent = bs; const now = performance.now(); if (force || now - tuneT > 80) { tuneT = now; sendReal(kp + ' ' + bs + '\n'); } }
+for (const id of ['#tKp', '#tBase']) { $(id).addEventListener('input', () => sendTune(false)); $(id).addEventListener('change', () => sendTune(true)); }
 addEventListener('resize', () => S3.resize());
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (LESSON[k] && k !== st.lesson) setLesson(k); });
 
@@ -1009,5 +1223,5 @@ function start(saved) {
   requestAnimationFrame(frame);
 }
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || {});
-window.__twin = { st, V, T, S3, runVirtual, connectSim, sendReal, setLesson };
+window.__twin = { st, V, T, S3, runVirtual, connectSim, sendReal, setLesson, trackStep, TRACKS, car };
 })();
