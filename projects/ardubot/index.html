@@ -80,6 +80,10 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
 .inst { display: block; width: 100%; background: var(--s-bg); border: 1px solid var(--s-rule); }
 #wave { height: 96px; }
 .legend { display: flex; align-items: center; gap: 8px; margin-top: 5px; font: 400 10.5px var(--mono); color: var(--s-dim); }
+.hud .gh { color: #b9a2ff; min-height: 1.5em; letter-spacing: .02em; }
+.seg button:disabled { opacity: .45; cursor: default; }
+.key { display: flex; align-items: center; gap: 7px; margin-top: 5px; font: 400 10.5px var(--mono); color: var(--s-dim); }
+.key i { width: 14px; height: 2px; background: #ff6b4f; } .key i.g { background: #b9a2ff; margin-left: 6px; }
 .legend i { flex: 1; height: 5px; background: linear-gradient(90deg, #4a7bd0, #d9d3c0, #e2543b); }
 .sens { display: grid; grid-template-columns: 1fr 10px repeat(5, 1fr) 10px 1fr; gap: 3px; margin-top: 6px; }
 .sens div { grid-column: span 1; text-align: center; font: 400 10px var(--mono); color: var(--s-dim); }
@@ -103,6 +107,8 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
 .laps td.t { color: var(--s-ink); font-variant-numeric: tabular-nums; }
 .laps td.t.bad { color: var(--s-hot); font-family: var(--sans); white-space: normal; }
 .laps tr.best td.t { color: #9fd3a6; }
+.laps td.d { color: var(--s-dim); font-variant-numeric: tabular-nums; }
+.laps tr.h td { color: var(--s-dim); font-size: 10.5px; padding-top: 0; }
 .laps td.c { text-align: right; }
 .laps button { border: 1px solid var(--s-rule); background: none; color: var(--s-dim); font: 400 11px var(--mono); padding: 3px 6px; cursor: pointer; }
 .laps button:hover { color: var(--s-ink); border-color: var(--s-dim); }
@@ -131,7 +137,8 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
   .app.full { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42fr) minmax(0, 58fr); }
   .app.full .stage { position: relative; top: 0; height: auto; min-height: 0; }
   .app.full .panel { overflow: auto; }
-  .seg button { padding: 5px 9px; }
+  .seg button { padding: 5px 9px; } .stage .seg button small { display: none; }
+  .hud { padding: 6px 10px 7px; } .hud b { font-size: 30px; } .hud span { margin-top: 2px; }
   .go { min-width: 92px; min-height: 48px; }
 }
 
@@ -193,9 +200,10 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
       <div class="ov tl">
         <div class="seg" id="viewSeg"><button data-v="chase" aria-pressed="true">追車<small>Chase</small></button><button data-v="top" aria-pressed="false">俯瞰<small>Top</small></button></div>
         <div class="seg" id="slowSeg"><button data-s="1" aria-pressed="true">1×</button><button data-s="0.25" aria-pressed="false">¼×</button></div>
+        <div class="seg"><button id="ghostBtn" aria-pressed="false" disabled>幽靈<small>Ghost</small></button></div>
       </div>
       <div class="ov tr"><div class="seg"><button id="fullBtn">展開<small>Expand</small></button></div></div>
-      <div class="ov hud"><b><span id="hT" style="display:inline;margin:0">0.000</span><small>s</small></b><span id="hV">0.00 m/s</span><span class="st" id="hS">準備 Ready</span></div>
+      <div class="ov hud"><b><span id="hT" style="display:inline;margin:0">0.000</span><small>s</small></b><span id="hV">0.00 m/s</span><span class="gh" id="hG"></span><span class="st" id="hS">準備 Ready</span></div>
       <button class="ov go" id="goBtn">起跑<small>START</small></button>
     </div>
     <div class="panel" id="panel">
@@ -205,6 +213,7 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
 
       <div class="blk b-err"><h3>偏差 Error<span id="eNow">0.0 mm</span></h3>
       <canvas class="inst" id="wave"></canvas>
+      <div class="key" id="waveKey" hidden><i></i><span>這一趟</span><i class="g"></i><span id="waveKeyN"></span></div>
       <div class="sens" id="sens" aria-label="感測器 Sensors"></div>
       <div class="pwm"><span>左輪 L</span><div class="bar"><i id="bL"></i></div><output id="oL">0</output><span>右輪 R</span><div class="bar"><i id="bR"></i></div><output id="oR">0</output></div></div>
 
@@ -286,6 +295,12 @@ lastE = e;</pre>
         <p class="e">Kp answers how far off the line is; Kd answers how fast it is drifting, and acts like a hand steadying the wheel. This version tunes the three numbers with sliders; the sketch itself opens up once the pin table is in.</p>
       </div>
     </div>
+    <div class="prose" style="margin-bottom:22px">
+      <p><b style="font-weight:500;color:var(--ink)">和上一趟比</b>　跑完一趟有效成績，下一趟就會有一台紫色的幽靈車照上一趟的樣子一起跑。偏差波形也會疊上紫線，畫的是上一趟在同一個位置的偏差。一次只改一個數字，就看得出它改變了什麼。</p>
+      <p class="e">Against the last run. After a run that counts, a violet ghost drives that run again beside the next one, and the error trace gains a violet line: the last run’s error at the same place on the course. Change one number at a time and you can see what it did.</p>
+      <p><b style="font-weight:500;color:var(--ink)">看兩個分數</b>　圈速越短越快；最大偏離是計時這段路裡，車身中心離線最遠的距離，越小越穩。Kd 的效果多半不在圈速：短道上 Kp 6、基礎速度 90，Kd 從 0 加到 60，圈速只差 0.03 秒，直線上的擺動卻少了八成，要看波形才看得到。</p>
+      <p class="e">Two scores. Lap time is speed; maximum offset is the farthest the car’s centre strays from the line while the clock runs, and smaller is steadier. Kd mostly does not show in the lap time: on the short track at Kp 6 and base speed 90, going from Kd 0 to 60 changes the lap by 0.03 s but removes four fifths of the swing on the straights, which only the trace shows.</p>
+    </div>
     <ol class="steps">
       <li><div><b>先求跑完</b>Kd 放 0、基礎速度放 80，Kp 從 2 往上加。太小會在彎道跟丟；夠大之後能跑完，但波形左右來回擺。<small>Finish first. With Kd at 0 and base speed at 80, raise Kp from 2. Too little and the car loses the line in bends; enough and it finishes, with the trace swinging from side to side.</small></div></li>
       <li><div><b>用 Kd 把擺動壓下來</b>一次加 20 到 30。波形從鋸齒變成貼著中線的細線，就是夠了；再往上加，雜訊會被放大，輪子開始抖。<small>Calm it with Kd, 20 to 30 at a time. When the saw-tooth turns into a thin line along the centre, that is enough; more only amplifies noise and the wheels start to chatter.</small></div></li>
@@ -348,7 +363,7 @@ lastE = e;</pre>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/tracks.js?v=20261208a"></script>
-<script src="js/core.js?v=20261208a"></script>
-<script src="js/app.js?v=20261208a"></script>
+<script src="js/core.js?v=20261224a"></script>
+<script src="js/app.js?v=20261224a"></script>
 </body>
 </html>

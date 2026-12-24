@@ -103,7 +103,8 @@ function Sim(T) {
       idx: Math.round(T.sCar / T.ds) % T.n, prog: T.closed ? -.2 : T.sCar, off: 0,
       e: 0, lastE: 0, dF: 0, turn: 0, turnF: 0, pwmL: 0, pwmR: 0,
       ir: [0, 0, 0, 0, 0], sl: 0, sr: 0, cross: false, lost: 0, crossD: 1, pendR: -1, pendL: -1, wR: -1, wL: -1, pR: false, pL: false, nR: 0, nL: 0, flashL: 0, flashR: 0,
-      tStart: -1, tGoal: -1, lapTime: 0, dist: 0, vmax: 0, why: '', slide: 0, slideT: 0, outT: 0, still: 0
+      tStart: -1, tGoal: -1, lapTime: 0, dist: 0, vmax: 0, why: '', slide: 0, slideT: 0, outT: 0, still: 0,
+      pos: T.closed ? -.2 : T.sCar, dev: 0, peak: 0      /* for display only: distance along the line, and sideways distance from it, both measured to the line itself */
     });
     S.sense();
   };
@@ -169,9 +170,16 @@ function Sim(T) {
       const d = (T.X[i] - S.x) * (T.X[i] - S.x) + (T.Z[i] - S.z) * (T.Z[i] - S.z); if (d < bd) { bd = d; bi = i; } }
     let step = bi - S.idx; if (T.closed) { if (step > n / 2) step -= n; if (step < -n / 2) step += n; }
     S.idx = bi; S.prog += step * T.ds; S.off = Math.sqrt(bd);
+    /* the points are 20 mm apart, so measure to the two stretches of line that meet here; driving and judging still use S.off */
+    let dd = bd, frac = 0;
+    for (let k = -1; k <= 1; k += 2) { let j = bi + k; if (T.closed) j = (j + n) % n; else if (j < 0 || j >= n) continue;
+      const ax = T.X[j] - T.X[bi], az = T.Z[j] - T.Z[bi], px = S.x - T.X[bi], pz = S.z - T.Z[bi], u = clamp((px * ax + pz * az) / (ax * ax + az * az || 1), 0, 1);
+      const q = (px - u * ax) * (px - u * ax) + (pz - u * az) * (pz - u * az); if (q < dd) { dd = q; frac = u * k; } }
+    S.dev = Math.sqrt(dd); S.pos = S.prog + frac * T.ds;
     const nose = S.prog + CAR.nose;
     if (S.tStart < 0 && nose >= (T.closed ? 0 : T.sStart)) { S.tStart = S.t; }
     if (S.tStart >= 0 && S.tGoal < 0 && nose >= (T.closed ? T.sGoal : T.sGoal)) { S.tGoal = S.t; S.lapTime = S.tGoal - S.tStart; }
+    if (S.tStart >= 0 && S.tGoal < 0 && S.state === 'run' && S.dev > S.peak) S.peak = S.dev;
     if (S.tStart >= 0 && S.tGoal < 0 && (S.state === 'run' || S.state === 'brake')) S.lapTime = S.t - S.tStart;
     if (S.state === 'run') {
       let da = S.th - T.at(S.idx * T.ds).th; da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -194,7 +202,7 @@ function Sim(T) {
   S.result = () => {
     const timed = S.tGoal >= 0;
     const stopOK = !T.closed || (S.why === 'goal' && S.prog < T.L - .05);
-    return { timed, valid: timed && stopOK && S.state === 'done', time: timed ? S.tGoal - S.tStart : 0, why: S.why, vmax: S.vmax, avg: timed ? T.lap / (S.tGoal - S.tStart) : 0 };
+    return { timed, valid: timed && stopOK && S.state === 'done', time: timed ? S.tGoal - S.tStart : 0, peak: S.peak, why: S.why, vmax: S.vmax, avg: timed ? T.lap / (S.tGoal - S.tStart) : 0 };
   };
   S.reset();
   return S;
