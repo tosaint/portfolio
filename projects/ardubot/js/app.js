@@ -90,6 +90,11 @@ function buildCar() {
   return { g, wheels, ledL, ledR };
 }
 const car = buildCar(); scene.add(car.g);
+/* the ghost: the last counted run on this course, driven again beside the new one */
+const GHOST = '#b9a2ff', gcar = buildCar(), ghostM = new Map();
+gcar.g.traverse(o => { if (!o.material) return; let m = ghostM.get(o.material);
+  if (!m) { m = o.material.clone(); m.transparent = true; m.opacity = .42; m.depthWrite = false; m.color.lerp(lin(GHOST), .65); ghostM.set(o.material, m); } o.material = m; });
+gcar.g.visible = false; scene.add(gcar.g);
 
 /* board and gates */
 const boardC = document.createElement('canvas'), boardTex = new THREE.CanvasTexture(boardC);
@@ -123,10 +128,33 @@ function paintBoard(T) {
 /* ================= state ================= */
 let ti = 0, T = TR[0], sim = R.Sim(T), view = 'chase', slow = 1, tuned = false, camTh = 0, prevState = 'ready';
 const P = { kp: 4, kd: 0, base: 80, vb: 4.0 };
+const ghosts = {}; let ghostOn = true, trace = [], ghostT = 0;   /* per course: the last counted run with its trace, one row every 10 ms: x, z, heading, distance along the line, error */
 const runs = {};                                       /* per course: list of finished runs */
 const best = {};
 try { const b = JSON.parse(localStorage.getItem('ardubot.best') || '{}'); if (b && typeof b === 'object') Object.assign(best, b); } catch (e) {}
 const saveBest = () => { try { localStorage.setItem('ardubot.best', JSON.stringify(best)); } catch (e) {} };
+
+/* ================= ghost ================= */
+const ghost = () => ghostOn ? ghosts[T.id] : null;
+function record() { trace.push([sim.x, sim.z, sim.th, sim.pos, sim.e]); }
+function ghostAt(g, t) {
+  const f = clamp(t * 100, 0, g.trace.length - 1), i = Math.floor(f), a = g.trace[i], b = g.trace[Math.min(i + 1, g.trace.length - 1)], u = f - i;
+  return { x: a[0] + (b[0] - a[0]) * u, z: a[1] + (b[1] - a[1]) * u, th: a[2] + (b[2] - a[2]) * u };
+}
+/* row (with fraction) at which the ghost was this far along the line */
+function ghostRow(g, pos) {
+  const q = g.trace; let a = 0, b = q.length - 1; if (pos <= q[0][3] || pos >= q[b][3]) return -1;
+  while (b - a > 1) { const m = (a + b) >> 1; if (q[m][3] <= pos) a = m; else b = m; }
+  return a + (pos - q[a][3]) / Math.max(1e-6, q[b][3] - q[a][3]);
+}
+const signed = (v, n) => { const a = Math.abs(v).toFixed(n); return (+a === 0 ? '±' : v < 0 ? '−' : '+') + a; };
+function ghostLine(rec, g) {                                  /* one line for the display over the 3D view */
+  if (!g) return '';
+  if (rec) return rec.valid ? `比 #${g.n}　${signed(rec.t - g.t, 3)} s<br>偏離 ${signed(rec.dev - g.dev, 1)} mm` : '';
+  if (sim.state === 'ready') return `幽靈 #${g.n}　${g.t.toFixed(3)} s`;
+  if (sim.state !== 'run' || sim.tStart < 0 || sim.tGoal >= 0) return null;
+  const k = ghostRow(g, sim.pos); return k < 0 ? null : `比 #${g.n}　${signed(sim.t - k / 100, 2)} s`;
+}
 
 /* ================= instruments ================= */
 const mapC = $('#map'), mapX = mapC.getContext('2d'), baseL = document.createElement('canvas'), spdL = document.createElement('canvas');
@@ -167,14 +195,16 @@ function paintSpeed() {
 function drawMap() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   mapX.clearRect(0, 0, mapW, mapH); mapX.drawImage(baseL, 0, 0); mapX.drawImage(spdL, 0, 0);
+  const g = ghost();
+  if (g) { const a = ghostAt(g, ghostT), b = mp(a.x, a.z); mapX.fillStyle = GHOST; mapX.beginPath(); mapX.arc(b[0], b[1], 3.4 * dpr, 0, 7); mapX.fill(); }
   const q = mp(sim.x, sim.z); mapX.fillStyle = '#fff'; mapX.beginPath(); mapX.arc(q[0], q[1], 3.4 * dpr, 0, 7); mapX.fill();
   mapX.strokeStyle = '#0d0d0c'; mapX.lineWidth = 1 * dpr; mapX.stroke();
 }
 
 /* error trace: the last three seconds */
-const wvC = $('#wave'), wvX = wvC.getContext('2d'), WN = 750, wv = new Float32Array(WN), wf = new Uint8Array(WN); let wh = 0, wcount = 0;
+const wvC = $('#wave'), wvX = wvC.getContext('2d'), WN = 750, wv = new Float32Array(WN), wf = new Uint8Array(WN), wp = new Float32Array(WN); let wh = 0, wcount = 0;
 function layoutWave() { const dpr = Math.min(window.devicePixelRatio || 1, 2); wvC.width = Math.round((wvC.clientWidth || 300) * dpr); wvC.height = Math.round((wvC.clientHeight || 96) * dpr); }
-function pushWave() { wv[wh] = sim.e; wf[wh] = sim.cross ? 1 : sim.lost > 0 ? 2 : 0; wh = (wh + 1) % WN; if (wcount < WN) wcount++; }
+function pushWave() { wv[wh] = sim.e; wp[wh] = sim.pos; wf[wh] = sim.cross ? 1 : sim.lost > 0 ? 2 : 0; wh = (wh + 1) % WN; if (wcount < WN) wcount++; }
 function drawWave() {
   const w = wvC.width, h = wvC.height, dpr = Math.min(window.devicePixelRatio || 1, 2), x = wvX, y = e => h / 2 - e / 26 * (h / 2 - 4 * dpr);
   x.clearRect(0, 0, w, h);
@@ -183,6 +213,13 @@ function drawWave() {
   x.fillStyle = '#6d6a63'; x.font = `${9.5 * dpr}px "IBM Plex Mono", monospace`; x.textAlign = 'left';
   x.fillText('右 +19', 4 * dpr, y(19) + 3 * dpr); x.fillText('左 −19', 4 * dpr, y(-19) + 3 * dpr);
   if (!wcount) return;
+  const g = ghost();
+  if (g) {                                                                                  /* the ghost's error at the same places on the course */
+    x.lineWidth = 1.2 * dpr; x.lineJoin = 'round'; x.strokeStyle = GHOST; x.beginPath(); let on = false;
+    for (let k = 0; k < wcount; k++) { const r = ghostRow(g, wp[(wh - wcount + k + WN) % WN]); if (r < 0) { on = false; continue; }
+      const i = Math.floor(r), e0 = g.trace[i][4], e = e0 + (g.trace[i + 1][4] - e0) * (r - i), px = w - (wcount - 1 - k) * (w / (WN - 1)); on ? x.lineTo(px, y(e)) : x.moveTo(px, y(e)); on = true; }
+    x.stroke();
+  }
   x.lineWidth = 1.5 * dpr; x.lineJoin = 'round'; x.strokeStyle = '#ff6b4f'; x.beginPath();
   for (let k = 0; k < wcount; k++) { const i = (wh - wcount + k + WN) % WN, px = w - (wcount - 1 - k) * (w / (WN - 1)); k ? x.lineTo(px, y(wv[i])) : x.moveTo(px, y(wv[i])); }
   x.stroke();
@@ -222,17 +259,19 @@ function fmtP(p) { return `Kp ${p.kp} · Kd ${p.kd} · ${p.base} · ${p.vb.toFix
 function renderLaps() {
   const L = runs[T.id] || [], b = best[T.id];
   $('#bestO').textContent = b ? `最佳 best ${b.t.toFixed(3)} s` : '';
-  $('#laps').innerHTML = L.length ? L.slice(-6).reverse().map(r => {
+  $('#laps').innerHTML = L.length ? '<tr class="h"><td></td><td>圈速 Lap</td><td>最大偏離 Max off</td><td></td></tr>' + L.slice(-6).reverse().map(r => {
     const isBest = r.valid && b && Math.abs(b.t - r.t) < 1e-6 && b.code === r.code;
-    return `<tr class="${isBest ? 'best' : ''}"><td class="n">#${r.n}</td><td class="t${r.valid ? '' : ' bad'}">${r.valid ? r.t.toFixed(3) + ' s' : esc(WHY[r.why][0])}${r.valid ? '' : (r.timed ? ` (${r.t.toFixed(3)} s)` : '')}</td><td class="c">${r.code ? `<button data-code="${esc(r.code)}" title="${esc(fmtP(r.p))}">${esc(r.code.replace(/^AB-[A-Z0-9]+-/, ''))}</button>` : ''}</td></tr>`;
+    return `<tr class="${isBest ? 'best' : ''}"><td class="n">#${r.n}</td><td class="t${r.valid ? '' : ' bad'}">${r.valid ? r.t.toFixed(3) + ' s' : esc(WHY[r.why][0])}${r.valid ? '' : (r.timed ? ` (${r.t.toFixed(3)} s)` : '')}</td><td class="d">${r.valid ? r.dev.toFixed(1) + ' mm' : ''}</td><td class="c">${r.code ? `<button data-code="${esc(r.code)}" title="${esc(fmtP(r.p))}">${esc(r.code.replace(/^AB-[A-Z0-9]+-/, ''))}</button>` : ''}</td></tr>`;
   }).join('') : '<tr class="none"><td>還沒有成績。每一趟的結果和參數代碼會列在這裡，點代碼可以叫回那組參數。</td></tr>';
 }
+let nextGhost = null;                                   /* becomes the ghost when the next run is set up, so the finished picture stays put */
 function finish() {
   const r = sim.result(); let why = r.valid ? 'ok' : (sim.why === 'goal' ? 'overrun' : sim.why || 'stop');
   if (!WHY[why]) why = 'stop';
-  const L = runs[T.id] || (runs[T.id] = []), rec = { n: (L.length ? L[L.length - 1].n : 0) + 1, valid: r.valid && !tuned, timed: r.timed, t: r.time, why: tuned && r.valid ? 'ok' : why, p: Object.assign({}, P), code: tuned ? '' : code() };
+  const L = runs[T.id] || (runs[T.id] = []), rec = { n: (L.length ? L[L.length - 1].n : 0) + 1, valid: r.valid && !tuned, timed: r.timed, t: r.time, dev: r.peak * 1000, why: tuned && r.valid ? 'ok' : why, p: Object.assign({}, P), code: tuned ? '' : code() };
   if (tuned && r.valid) { rec.valid = false; rec.why = 'stop'; }
   L.push(rec);
+  const g = ghost(), said = ghostLine(rec, g); $('#hG').innerHTML = said || ''; if (rec.valid) nextGhost = Object.assign({ trace }, rec);
   if (rec.valid && (!best[T.id] || rec.t < best[T.id].t)) { best[T.id] = { t: rec.t, code: rec.code }; saveBest(); }
   const st = $('#hS'); st.className = 'st ' + (rec.valid ? 'good' : 'bad');
   st.textContent = tuned ? '途中調整，不列入 Tuned mid-run' : `${WHY[why][0]} ${WHY[why][1]}`;
@@ -245,9 +284,16 @@ function syncGo() {
   b.innerHTML = running ? '停止<small>STOP</small>' : sim.state === 'ready' ? '起跑<small>START</small>' : '再跑<small>AGAIN</small>';
 }
 function resetRun() {
-  sim.reset(P); tuned = false; prevState = 'ready'; camTh = sim.th; wcount = 0; wh = 0; clearSpeed();
+  if (nextGhost) { ghosts[T.id] = nextGhost; nextGhost = null; }
+  sim.reset(P); trace = []; record(); ghostT = 0; syncGhost(); tuned = false; prevState = 'ready'; camTh = sim.th; wcount = 0; wh = 0; clearSpeed();
   const st = $('#hS'); st.className = 'st'; st.textContent = '準備 Ready'; syncGo();
 }
+function syncGhost() {
+  const g = ghosts[T.id], b = $('#ghostBtn'); b.disabled = !g; b.setAttribute('aria-pressed', String(!!g && ghostOn));
+  $('#hG').textContent = sim.state === 'ready' ? ghostLine(null, ghost()) || '' : '';
+  $('#waveKey').hidden = !ghost(); if (g) $('#waveKeyN').textContent = `上一趟 #${g.n}　Kp ${g.p.kp} · Kd ${g.p.kd} · ${g.p.base}`;
+}
+$('#ghostBtn').addEventListener('click', () => { ghostOn = !ghostOn; syncGhost(); });
 function press() {
   if (sim.state === 'ready') { sim.go(); prevState = 'run'; const st = $('#hS'); st.className = 'st'; st.textContent = '計時中 Running'; syncGo(); }
   else if (sim.state === 'run' || sim.state === 'brake') { resetRun(); }
@@ -261,7 +307,7 @@ const SL = [['kp', v => v.toFixed(1)], ['kd', v => String(Math.round(v))], ['bas
 function syncSliders() { for (const [k, f] of SL) { $('#' + k).value = P[k]; $('#' + k + 'O').textContent = f(P[k]); } $('#codeIn').value = code(); syncURL(); }
 for (const [k, f] of SL) $('#' + k).addEventListener('input', e => {
   P[k] = +e.target.value; $('#' + k + 'O').textContent = f(P[k]); $('#codeIn').value = code(); syncURL();
-  if (sim.state === 'run') { tuned = true; Object.assign(sim.p, P); } else if (sim.state === 'ready') sim.reset(P);
+  if (sim.state === 'run') { tuned = true; Object.assign(sim.p, P); } else if (sim.state === 'ready') { sim.reset(P); trace = []; record(); }
 });
 function syncURL() { try { const u = new URL(location.href); u.searchParams.set('c', code()); history.replaceState(null, '', u); } catch (e) {} }
 function applyCode(str) {
@@ -284,6 +330,7 @@ $('#trackSel').innerHTML = TR.map((t, i) => `<button data-tr="${i}" aria-pressed
 $('#trackTable tbody').innerHTML = TR.map(t => { const ks = Array.from(t.K, Math.abs).sort((p, q) => p - q), k = ks[Math.floor(ks.length * .985)];   /* ignore the odd kink left by tracing */
   return `<tr><td>${esc(t.zh)}<small>${esc(t.en)} · ${t.white ? '白線黑底' : '黑線白底'}</small></td><td class="p">${t.L.toFixed(1)} m</td><td class="p">R ≈ ${Math.round(100 / k)} cm</td><td class="p">${t.cross.length / 2}</td></tr>`; }).join('');
 function setTrack(i, quiet) {
+  if (nextGhost) { ghosts[T.id] = nextGhost; nextGhost = null; }
   ti = i; T = TR[i]; sim = R.Sim(T); paintBoard(T); layoutMap();
   $$('#trackSel button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.tr === i)));
   const n = T.src.split('|'); $('#trackNote').innerHTML = `${esc(n[0])}<br>${esc(n[1] || '')}`;
@@ -332,12 +379,16 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; acc += dt * slow;
   let n = Math.floor(acc / R.DT); acc -= n * R.DT; if (n > 90) n = 90;
   for (let i = 0; i < n; i++) {
-    sim.step();
+    sim.step(); if (sim.state !== 'ready') ghostT += R.DT;
+    if ((sim.state === 'run' || sim.state === 'brake') && Math.round(sim.t * 1000) % 10 === 0) record();
     if (sim.state === 'run' || sim.state === 'brake') { if ((i & 3) === 0) pushWave(); if ((i & 7) === 0) paintSpeed(); }
   }
   if (sim.state !== prevState) { if (sim.state === 'done' || sim.state === 'out') finish(); prevState = sim.state; }
   /* 3D */
   car.g.position.set(sim.x, 0, sim.z); car.g.rotation.y = -sim.th;
+  const g = ghost(), ga = g && ghostAt(g, ghostT);
+  gcar.g.visible = !!g && Math.hypot(ga.x - sim.x, ga.z - sim.z) > .012;                    /* hidden while the two coincide */
+  if (g) { gcar.g.position.set(ga.x, .001, ga.z); gcar.g.rotation.y = -ga.th; const s = ghostLine(null, g); if (s !== null && sim.state === 'run') $('#hG').textContent = s; }
   const half = CAR.track / 2;
   for (const w of car.wheels) w.g.rotation.z -= (sim.vx + (w.s < 0 ? 1 : -1) * sim.w * half) / CAR.wheelR * dt * slow;
   const fl = sim.flashL > 0, fr = sim.flashR > 0;
