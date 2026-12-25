@@ -108,7 +108,8 @@ function Sim(T) {
     });
     S.sense();
   };
-  S.go = () => { if (S.state === 'ready') S.state = 'run'; };
+  /* start from a clean state: while the car waits, the idle sensor readings use up random numbers, and a run must not depend on how long it waited */
+  S.go = () => { if (S.state === 'ready') { S.reset(); S.state = 'run'; } };
   S.sense = () => {
     const c = Math.cos(S.th), s = Math.sin(S.th);
     for (let i = 0; i < 5; i++) S.ir[i] = clamp(T.tape(S.x + c * IRF[i] - s * IRX[i], S.z + s * IRF[i] + c * IRX[i]) + rnd() * .03, 0, 1);
