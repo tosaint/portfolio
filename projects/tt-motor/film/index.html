@@ -281,14 +281,14 @@ function cradleS(s,win){var f=8.4,RR=10.2,fl=7.4*1.02,p1=Math.asin(fl/RR);
  return [new THREE.Shape(V2([[0,HW]].concat(arc(0,p1,1),[[s*fl,2],[s*f,2],[s*f,HW]]))),new THREE.Shape(V2([[0,-HW]].concat(arc(0,p1,-1),[[s*fl,-2],[s*f,-2],[s*f,-HW]])))];}
 function shellG(top){var g=new THREE.Group(),DD=HT-WALL,s=outline(0,L),z0=top?0:-DD;
  function put(sh,d,x,y,z){g.add(me(ext(sh,d),x,y,z));}
- hol(s,XB,0,2.75);hol(s,XA,0,1);hol(s,35.2,7.65,1.5);hol(s,35.2,-7.65,1.5);if(top){hol(s,33.33,9.65,1);hol(s,33.33,-9.65,1);}
+ hol(s,XB,0,2.75);hol(s,XA,0,1);hol(s,31.5,9.1,1.5);hol(s,31.5,-9.1,1.5);hol(s,34,6.3,1);hol(s,34,-6.3,1);
  put(s,WALL,0,0,top?DD:-HT);
  function open(p){var a=p[0],b=p[p.length-1];if(Math.hypot(a.x-b.x,a.y-b.y)<.001)p.pop();return p;}   /* 馬達那一端不封口，隔板另外做，軸孔才是通的 */
  put(new THREE.Shape(open(outline(0,L).getPoints(10)).concat(open(outline(WALL,L).getPoints(10)).reverse())),DD,0,0,z0);
  g.add(alongX(ext(partitionS(top?-1:1),WALL),L-WALL));
  put(ringS(3.2,2.75),.8,XB,0,top?HT:-HT-.8);
- [1,-1].forEach(function(q){put(ringS(2,1.5),DD,35.2,q*7.65,z0);put(top?ringS(1.45,1):disc(1.45),DD,33.33,q*9.65,z0);
-  if(top)put(ringS(1.4,1),DD,2.74,q*8.41,0);else{put(disc(1),2.5,33.33,q*9.65,0);put(disc(1.4),DD,2.74,q*8.41,z0);put(disc(.9),2.5,2.74,q*8.41,0);}});
+ [1,-1].forEach(function(q){put(ringS(2,1.5),DD,31.5,q*9.1,z0);put(ringS(1.7,1),DD,34,q*6.3,z0);put(top?ringS(1.4,1):disc(1.35),DD,34.8,q*9.45,z0);
+  if(top)put(ringS(1.4,1),DD,2.2,q*8.4,0);else{put(disc(1),2.5,34.8,q*9.45,0);put(disc(1.4),DD,2.2,q*8.4,z0);put(disc(.9),2.5,2.2,q*8.4,0);}});
  var tab=new THREE.Shape(V2([[-5,-2.5],[0,-2.5],[0,2.5],[-5,2.5]]));hol(tab,-2.5,0,1.25);put(tab,1.25,0,0,top?0:-1.25);
  var k=top?-1:1;[[false,L,WX0],[true,WX0,WX1],[false,WX1,L+CRL]].forEach(function(a){cradleS(k,a[0]).forEach(function(sh){g.add(alongX(ext(sh,a[2]-a[1]),a[1]));});});
  if(!top){var a=Math.asin(.6/3.8),b=Math.asin(.6/2.75),c=new THREE.Shape();c.absarc(0,0,3.8,-PI/2+a,1.5*PI-a,false);c.absarc(0,0,2.75,1.5*PI-b,-PI/2+b,true);put(c,2.4,XB,0,z0);put(ringS(1.9,1),1.5,XA,0,z0);}
