@@ -321,6 +321,25 @@ html.lab-max { overflow: hidden; }
 .yt { font: 400 11px var(--mono); letter-spacing: .06em; color: var(--ink-3); text-decoration: none; }
 .yt:hover { color: var(--ink); text-decoration: underline; }
 
+/* Film: poster first; the film runs in place, and 展開 fills the window */
+.film { padding-block: clamp(24px, 5vw, 56px); border-top: 1px solid var(--rule); scroll-margin-top: 56px; }
+.film-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: clamp(14px, 2vw, 20px); }
+.film-head h2 { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.film-head p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.film-head p span { display: block; color: var(--ink-3); font-size: 13px; }
+#film-expand, #film-back { flex: none; font: 400 12px var(--mono); letter-spacing: .06em; color: var(--ink); background: var(--paper); border: 1px solid var(--ink-3); padding: 9px 12px; min-height: 40px; cursor: pointer; border-radius: 0; }
+#film-expand:hover, #film-back:hover { border-color: var(--ink); }
+#film-back { position: absolute; z-index: 1; right: max(12px, env(safe-area-inset-right, 0px)); top: max(12px, env(safe-area-inset-top, 0px)); display: none; }
+.film-box { position: relative; aspect-ratio: 16 / 9; background: #ecebe6; overflow: hidden; }
+.film-box img, .film-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; object-fit: cover; }
+.film-box .go { position: absolute; left: 27%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: #ff4d1f; display: grid; place-items: center; }
+.film-box .go svg { width: 30px; height: 30px; fill: #fff; }
+.film-box a:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.film-box a { position: absolute; inset: 0; }
+.film-box.open { position: fixed; inset: 0; z-index: 1000; aspect-ratio: auto; }
+.film-box.open #film-back { display: block; background: #ecebe6; color: #121212; border-color: #121212; }
+@media (max-width: 600px) { .film-box { aspect-ratio: 9 / 14; } .film-box .go { left: 50%; top: 84%; width: 64px; height: 64px; margin: -32px 0 0 -32px; } }
+
 /* Optics block: one 3D viewer on a timeline (assembled, taken apart, light path
    top/bottom, light path left/right), with what the eye sees beside it. */
 :root { --ray-a: #c2452d; --ray-b: #2a6aa8; --ray-c: #35805a; --ray-d: #a8780a; --glass: #6f9aa6; }
@@ -559,6 +578,17 @@ html.lab-max { overflow: hidden; }
     <p class="lab-note">桌上型杜布森反射望遠鏡放在校園走廊，對面大樓掛著「中壢高中」的招牌。六個步驟：取下鏡筒蓋、裝目鏡、找招牌、調焦、觀察倒像、校正尋星鏡。做完一步會自動檢核，再帶到下一步。<span lang="en">A tabletop Dobsonian in the school corridor, with a sign on the building opposite. Each of the six steps is checked as you finish it.</span></p>
   </section>
 <!-- lab:end -->
+
+  <section class="film" id="film" aria-labelledby="film-h">
+    <div class="film-head">
+      <div><h2 id="film-h">動畫 · Film · 30 s</h2><p>24 個零件怎麼變成一台望遠鏡，光又怎麼走到眼睛。<span lang="en">How 24 parts become a telescope, and how light travels through it to the eye.</span></p></div>
+      <button type="button" id="film-expand">展開 ⤢</button>
+    </div>
+    <div class="film-box" id="film-box">
+      <a href="film/" id="film-play" aria-label="播放 30 秒動畫 Play the 30-second film"><picture><source media="(max-width: 600px)" srcset="img/film_poster_tall.jpg"><img src="img/film_poster.jpg" width="1600" height="900" loading="lazy" alt="動畫的一格：組裝完成的杜布森望遠鏡，白色鏡筒架在木製底座上"></picture><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></a>
+      <button type="button" id="film-back" aria-label="縮回說明頁">縮回 ⤡</button>
+    </div>
+  </section>
 
 
   <section class="text">
@@ -2356,6 +2386,30 @@ try{
     st.t += dt * 2.2; frame();
   }
   frame(); requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// Film: play in place; 展開 fills the window and 縮回 or Esc returns, without restarting it.
+(function () {
+  var box = document.getElementById("film-box"), play = document.getElementById("film-play"),
+      ex = document.getElementById("film-expand"), back = document.getElementById("film-back"), fr = null;
+  function start() {
+    if (fr) return;
+    // the tap is on this page, so the sound has to be unlocked here (iPhone)
+    try { var C = window.AudioContext || window.webkitAudioContext; window.__filmCtx = new C(); window.__filmCtx.resume(); } catch (e) {}
+    fr = document.createElement("iframe");
+    fr.title = "杜布森望遠鏡動畫 Film"; fr.allow = "autoplay; fullscreen"; fr.src = "film/#go";
+    play.replaceWith(fr); fr.addEventListener("load", function () { fr.focus({ preventScroll: true }); });
+  }
+  function open(on) {
+    box.classList.toggle("open", on); document.documentElement.style.overflow = on ? "hidden" : "";
+    (on ? back : ex).focus({ preventScroll: true });
+  }
+  play.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); start(); });
+  ex.addEventListener("click", function () { start(); open(true); });
+  back.addEventListener("click", function () { open(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box.classList.contains("open")) open(false); });
+  addEventListener("message", function (e) { if (fr && e.source === fr.contentWindow && e.data && e.data.type === "telescope-film" && box.classList.contains("open")) open(false); });
 })();
 </script>
 <script>
