@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arduino 循線避障車　30 秒動畫</title>
+<meta name="description" content="一台 Arduino 循線避障車從線稿長出、拆開、一件件裝回去，再沿著黑線跑。30 秒，在瀏覽器裡即時運算的 3D 動畫。">
+<meta name="theme-color" content="#ecebe6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Plays the film in film.js at any window shape. Opened with #once inside the work page, it plays once and tells the page when it ends. */
+:root { --ink: #121212; --acc: #ff4d1f; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #d6d3ca; }
+body { position: fixed; inset: 0; color: var(--ink); font: 500 14px/1.4 "Archivo", "Noto Sans TC", system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#stage { position: absolute; inset: 0; background: linear-gradient(#ecebe6, #d6d3ca); }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+button { appearance: none; border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+button:focus-visible, #bar:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+#ui { position: fixed; inset: auto 0 0; display: flex; align-items: center; gap: 4px; padding: 6px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: rgba(236,235,230,.9); border-top: 1px solid rgba(18,18,18,.14); transition: opacity .3s; }
+#ui button { min-width: 44px; height: 44px; display: grid; place-items: center; }
+#bar { flex: 1; height: 44px; position: relative; cursor: pointer; touch-action: none; min-width: 0; }
+#bar i { position: absolute; left: 0; top: 21px; height: 3px; width: 100%; background: rgba(18,18,18,.18); }
+#bar i + i { background: var(--acc); width: 0; }
+#tm { min-width: 76px; text-align: center; font-variant-numeric: tabular-nums; font-size: 12px; }
+body.idle { cursor: none; } body.idle #ui { opacity: 0; pointer-events: none; }
+#hint { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 16px; background: var(--ink); color: #f4f3ef; font-weight: 700; font-size: 13px; }
+#load { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 10px; background: #ecebe6; transition: opacity .4s; }
+#load b { font-weight: 800; font-size: 16px; } #load b::before { content: ""; display: inline-block; width: .7em; height: .7em; background: var(--acc); margin-right: .4em; }
+#load.off { opacity: 0; pointer-events: none; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style></head>
+<body>
+<div id="stage"><canvas id="cv" role="img" aria-label="Arduino 循線避障車的 3D 動畫"></canvas><canvas id="hud" aria-hidden="true"></canvas></div>
+<button id="hint" type="button" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>開啟聲音 Sound on</button>
+<div id="ui">
+  <button id="bPlay" type="button" aria-label="暫停 Pause"></button>
+  <div id="bar" role="slider" tabindex="0" aria-label="時間 Time" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i></i><i id="fill"></i></div>
+  <span id="tm">0:00 / 0:30</span>
+  <button id="bSnd" type="button" aria-label="開啟聲音 Sound on"></button>
+  <button id="bRep" type="button" aria-label="從頭播放 Replay"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+  <button id="bFs" type="button" aria-label="全螢幕 Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3H4zm10-5h6v5h-2V6h-4V4zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z"/></svg></button>
+</div>
+<div id="load" role="status"><b>TOSAINT</b><span id="lmsg">組裝模型中 Building the model</span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../shared/arduino/parts3d.js?v=20261212b"></script>
+<script src="car.js?v=20261225a"></script>
+<script src="film.js?v=20261225a"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id), REC = /rec/.test(location.hash), EMB = /once/.test(location.hash) && parent !== window;
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+const ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>', OFF = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm11.4.2-1.2 1.2 1.6 1.6-1.6 1.6 1.2 1.2 1.6-1.6 1.6 1.6 1.2-1.2-1.6-1.6 1.6-1.6-1.2-1.2-1.6 1.6z"/></svg>';
+let film, T = 0, playing = false, last = 0, dirty = true, dprK = 1, slow = 0, idleT = 0;
+const tell = ev => { try { parent.postMessage({ type: 'rover-film', ev }, '*'); } catch (e) {} };
+
+/* sound: one 30-second track, started at the film's own time */
+let AC = null, buf = null, src = null, snd = false, loading = null;
+const loadSnd = () => loading || (loading = fetch('sound.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(b => { buf = b; syncSnd(); }).catch(() => { loading = null; snd = false; icons(); }));
+let at0 = 0, t0 = 0;
+function stopSnd() { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } }
+function syncSnd() { stopSnd(); if (!snd || !playing || !buf || !AC || T >= film.DUR) return; src = AC.createBufferSource(); src.buffer = buf; src.connect(AC.destination); at0 = AC.currentTime + .02; t0 = T; src.start(at0, T); }
+function setSnd(on, ctx) { snd = on; $('hint').hidden = true; if (on) { if (!AC) AC = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume().then(syncSnd).catch(() => {}); buf ? syncSnd() : loadSnd(); } else stopSnd(); icons(); }
+
+function icons() { $('bPlay').innerHTML = playing ? PAUSE : PLAY; $('bPlay').setAttribute('aria-label', playing ? '暫停 Pause' : '播放 Play'); $('bSnd').innerHTML = snd ? ON : OFF; $('bSnd').setAttribute('aria-label', snd ? '關閉聲音 Sound off' : '開啟聲音 Sound on'); }
+function play() { if (T >= film.DUR - .01) T = 0; playing = true; last = 0; syncSnd(); icons(); poke(); }
+function pause() { playing = false; stopSnd(); icons(); poke(); }
+function seek(t) { T = Math.max(0, Math.min(film.DUR, t)); dirty = true; syncSnd(); poke(); }
+function poke() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (playing) document.body.classList.add('idle'); }, 2200); }
+function fit() { film.size(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2) * dprK); dirty = true; }
+let shown = -1;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = last ? (now - last) / 1000 : 0; last = now;
+  if (playing) {
+    T = src && AC.state === 'running' && AC.currentTime >= at0 ? t0 + AC.currentTime - at0 : T + Math.min(dt, .1);
+    if (dt > .034) slow++; else if (slow > 0) slow -= .5;
+    if (slow > 24 && dprK > .5) { dprK *= .8; slow = 0; fit(); }          // a slower device draws fewer pixels
+    if (T >= film.DUR) { T = film.DUR; pause(); if (EMB) tell('end'); }
+    dirty = true;
+  }
+  if (!dirty) return; dirty = false; film.draw(T);
+  $('fill').style.width = T / film.DUR * 100 + '%'; const s = Math.floor(T); if (s !== shown) { shown = s; $('tm').textContent = '0:' + String(s).padStart(2, '0') + ' / 0:30'; $('bar').setAttribute('aria-valuenow', s); }
+}
+function fail(m) { $('lmsg').textContent = m; }
+async function start() {
+  if (!window.THREE || !window.Film) return fail('3D 無法載入，請重新整理 3D could not load');
+  const say = 'Arduino循線避障車超音波底板減速馬達型支架電池盒銅柱上層伺服舵角蜂鳴器迷你麵包感測輪子接後前軸探頭側面正俯視實色｜稿';
+  const fonts = Promise.all([['500', 26], ['700', 32], ['900', 54]].map(([w, s]) => document.fonts.load(`${w} ${s}px "Noto Sans TC"`, say)).concat(['500', '600', '700', '800', '900'].map(w => document.fonts.load(w + ' 40px Archivo', 'TOSAINT 0123456789')))).catch(() => {});
+  await Promise.race([fonts, new Promise(r => setTimeout(r, 3500))]);
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+  try { film = window.Film($('cv'), $('hud'), window.buildRover || buildRover, { rec: REC }); } catch (e) { console.error(e); return fail('這個瀏覽器無法顯示 3D 畫面 WebGL unavailable'); }
+  window.__film = film; if (REC) { $('ui').hidden = true; $('load').hidden = true; window.__ready = true; return; }
+  fit(); film.draw(2.4); film.draw(0); addEventListener('resize', fit); $('load').classList.add('off'); requestAnimationFrame(frame);
+  let ctx = null; if (EMB) try { ctx = parent.__roverFilmCtx || null; } catch (e) {}
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches && !EMB) { T = 29; icons(); poke(); } else play();
+  if (ctx) setSnd(true, ctx); else $('hint').hidden = false;
+}
+$('bPlay').onclick = () => playing ? pause() : play(); $('bSnd').onclick = $('hint').onclick = () => setSnd(!snd); $('bRep').onclick = () => { T = 0; play(); };
+$('stage').onclick = () => film && (playing ? pause() : play());
+if (!document.documentElement.requestFullscreen) $('bFs').hidden = true;
+$('bFs').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); };
+{ const b = $('bar'), to = e => { const r = b.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * film.DUR); }; let d = false;
+  b.addEventListener('pointerdown', e => { d = true; b.setPointerCapture(e.pointerId); to(e); }); b.addEventListener('pointermove', e => { if (d) to(e); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { d = false; }); }
+addEventListener('pointermove', poke);
+addEventListener('keydown', e => { if (!film) return; if (e.key === 'Escape' && EMB) tell('close'); else if (e.key === 'ArrowRight') seek(T + 1); else if (e.key === 'ArrowLeft') seek(T - 1); else if ((e.key === ' ' || e.key === 'k') && e.target.tagName !== 'BUTTON') { playing ? pause() : play(); e.preventDefault(); } else if (e.key === 'm') setSnd(!snd); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
+icons(); start();
+})();
+</script>
+</body></html>
