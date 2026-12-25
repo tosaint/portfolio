@@ -69,12 +69,16 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
     <button class="btn" id="tM" aria-pressed="true">節拍器</button>
     <button class="btn" id="tT" aria-pressed="false">調音器</button>
   </div>
+  <button class="skip" id="skip" type="button">跳過介紹，直接用節拍器 ↓</button>
 </div>
 
 <style>
 /* 捲動導覽：線稿黏在畫面上，右側（手機在下方）的說明往上捲過時自動換步 */
 .tour { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 clamp(18px, 3vw, 44px); padding-bottom: 8px; }
 .plate { --pi: var(--ink); --pa: #b5532e; position: sticky; top: 64px; align-self: start; z-index: 2; background: var(--mat); border: 1px solid var(--rule); color: var(--pi); }
+.skip { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .1em; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rule); }
+.skip:hover { color: var(--ink); text-decoration-color: var(--ink-2); }
+.plate .skip { position: absolute; right: 12px; bottom: 6px; color: var(--ink-3); }
 .pgs { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .pgs button { width: 34px; height: 34px; border: 1px solid var(--rule); background: var(--mat); cursor: pointer; font: 400 12px var(--mono); color: var(--ink-3); }
 .pgs button[aria-current="step"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -108,7 +112,7 @@ h1 { margin: 0; font: 300 clamp(28px, 3.6vw, 44px)/1.25 var(--serif); letter-spa
 @media (prefers-reduced-motion: reduce) { .st { opacity: 1; } }
 </style>
 <section class="wrap tour" id="tour" aria-label="機構導覽">
-  <div class="plate" id="plate"><svg id="pv" viewBox="0 40 1260 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="節拍器機構線稿：正視、側視與擒縱放大，跟著節拍器一起動"></svg><ol class="pgs" id="stepList" aria-label="跳到某一段"></ol></div>
+  <div class="plate" id="plate"><svg id="pv" viewBox="0 40 1260 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="節拍器機構線稿：正視、側視與擒縱放大，跟著節拍器一起動"></svg><ol class="pgs" id="stepList" aria-label="跳到某一段"></ol><button class="skip" id="skip2" type="button">跳過介紹 ↓</button></div>
   <div class="steps" id="steps">
     <p class="cue">往下捲動 · 線稿會跟著說明移動、標出重點</p>
   </div>
@@ -685,6 +689,9 @@ addEventListener('scroll',()=>{if(!picking){picking=true;requestAnimationFrame(p
 $('#stepList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=ARTS[+b.dataset.i],off=stacked.matches?$('#plate').getBoundingClientRect().bottom+16:innerHeight*.3;
   scrollTo({top:scrollY+a.getBoundingClientRect().top-off,behavior:'smooth'});});
 $('#goBoom').onclick=()=>{$('#bar3').scrollIntoView({behavior:'smooth'});setBoom(true);};
+// 跳過介紹：直接捲到節拍器的操作區（扣掉上方的固定標題列）
+const toPanel=()=>{const p=$('#pM');scrollTo({top:scrollY+p.getBoundingClientRect().top-$('.top').offsetHeight-8,behavior:'smooth'});};
+$('#skip').onclick=toPanel;$('#skip2').onclick=toPanel;
 new ResizeObserver(()=>{vb=(narrow()?STEPS[step].m:STEPS[step].d).slice();pv.setAttribute('viewBox',vb.join(' '));}).observe($('#plate'));
 function tourView(now){if(!vbT)return;const k=Math.min(1,(now-vbT.t0)/600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;vb=vbT.from.map((v,i)=>v+(vbT.to[i]-v)*e);pv.setAttribute('viewBox',vb.map(f2).join(' '));if(k>=1)vbT=null;}
 setStep(0);pick();
@@ -693,7 +700,7 @@ setStep(0);pick();
 let mode='M';
 function view(){const asp=stage.clientWidth/stage.clientHeight,k=asp<1?1.55:asp<1.4?1.2:1;
   if(mode==='M'&&boom){controls.target.set(-.7,1.15,0);camera.position.set(2.6*k,2.4,4.6*k);}else if(mode==='M'&&cut){controls.target.set(.1,1.3,.15);camera.position.set(-4.2*k,1.6,.8*k);}else if(mode==='M'){controls.target.set(0,2.2,0);camera.position.set(-3.6*k,3.5,7.6*k);}else{controls.target.set(.9,1.0,0);camera.position.set(1.6*k,2.4,6.6*k);}controls.update();}
-function setMode(m){mode=m;met.visible=m==='M';tun.visible=m==='T';$('#pM').hidden=m!=='M';$('#pT').hidden=m!=='T';$('#mtools').hidden=m!=='M';$('#tour').hidden=m!=='M';$('#nM').hidden=m!=='M';$('#nT').hidden=m!=='T';$('#pM').hidden=m!=='M';$('#h3').textContent=m==='M'?'3D 模型・拖曳旋轉':'指針調音器・拖曳旋轉';
+function setMode(m){mode=m;met.visible=m==='M';tun.visible=m==='T';$('#pM').hidden=m!=='M';$('#pT').hidden=m!=='T';$('#mtools').hidden=m!=='M';$('#tour').hidden=m!=='M';$('#skip').hidden=m!=='M';$('#nM').hidden=m!=='M';$('#nT').hidden=m!=='T';$('#pM').hidden=m!=='M';$('#h3').textContent=m==='M'?'3D 模型・拖曳旋轉':'指針調音器・拖曳旋轉';
   $('#tM').setAttribute('aria-pressed',m==='M');$('#tT').setAttribute('aria-pressed',m==='T');$('#cap').textContent=m==='M'?'After Maelzel’s metronome, London patent 1815':'Needle tuner · tuning forks D and A';view();}
 $('#tM').onclick=()=>setMode('M');$('#tT').onclick=()=>setMode('T');
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,drag=false;const plane=new THREE.Plane();
