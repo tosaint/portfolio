@@ -143,7 +143,7 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 #tuneHead span{font-size:14px;color:var(--ink-2)}
 #cents{font:400 15px var(--serif);padding:2px 12px;border:1px solid var(--rule)}
 #cents.off{border-color:var(--bad);color:var(--bad)}
-#ttab{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
+#ttab{scroll-margin-top:70px;width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
 #ttab th,#ttab td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--rule)}
 #ttab th:first-child,#ttab td:first-child{text-align:left}
 #ttab th{font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
@@ -172,6 +172,27 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 .qa summary::after{content:"+";font:400 16px var(--mono);color:var(--ink-3);text-align:right}
 .qa details[open] summary::after{content:"–"}
 .qa details p{margin:6px 0 0;color:var(--ink-2);font-size:14.5px}
+/* 動畫：六段各對到頁面的一處，兩邊可以互相跳 */
+.filmcard{position:relative;display:block;overflow:hidden;border:1px solid var(--rule);background:#dedbd3;color:#fff;text-decoration:none}
+.filmcard img{display:block;width:100%;height:auto}
+.filmcard .play{position:absolute;left:5%;bottom:9%;width:64px;height:64px;background:#ff4d1f;display:grid;place-items:center}
+.filmcard:hover .play{background:#121212}
+.filmcard .play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
+.chap{list-style:none;margin:0;padding:0}
+.chap li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--rule);align-items:start}
+.chap .n{font:400 12px/2.1 var(--mono);color:var(--ink-3)}
+.chap b{display:block;font:500 17px/1.5 var(--serif)}
+.chap p{margin:2px 0 0;font-size:14.5px;line-height:1.8;color:var(--ink-2);max-width:46ch}
+.chap .go{display:flex;gap:8px;flex-wrap:wrap}
+.go a,.see{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--mat);text-decoration:none;font-size:14px;white-space:nowrap}
+.go a:hover,.see:hover{border-color:var(--ink-2)}
+.see{margin:0 0 12px}
+.see::before,.go [data-film]::before{content:"";border:5px solid transparent;border-left:8px solid #ff4d1f;border-right:0;margin-right:9px}
+#film{position:fixed;inset:0;z-index:90;background:#ecebe6;opacity:0;transition:opacity .35s}
+#film.on{opacity:1}
+#film iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#filmX{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:max(8px,env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid rgba(43,42,39,.45);border-radius:50%;background:rgba(250,249,245,.88);color:#2b2a27;font:400 20px/1 system-ui,sans-serif;cursor:pointer}
+@media (max-width:600px){.filmcard .play{width:48px;height:48px;left:5%;bottom:8%}.chap li{grid-template-columns:3em minmax(0,1fr)}.chap .go{grid-column:2}}
 #vids{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
 #vids li{border-bottom:1px solid var(--rule)}
 #vids a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;text-decoration:none;font-size:15px}
@@ -217,6 +238,20 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
     <span class="small">電腦可按數字鍵 1 到 8</span>
   </div>
   <p class="small" style="margin:0">中間最低音，左右交替往外變高，兩手拇指輪流撥。音色是程式合成，之後換成真琴錄音。</p>
+</section>
+
+<section class="wrap sec" id="filmSec">
+  <div class="sec-h"><h2>從一根髮夾到一把琴</h2><span>Film · 30 s</span></div>
+  <a class="filmcard" data-film href="film/" aria-label="播放 30 秒動畫"><img src="img/film_poster.jpg" width="1600" height="900" alt="動畫的一格：橘線左邊是 2016 年的拇指琴照片，右邊是同一角度的 3D 模型"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></a>
+  <ol class="chap">
+    <li><span class="n">0:00</span><div><b>頻率</b><p>髮夾每秒振動 262 次，聽起來就是 Do。快一倍還是 Do，只是高了八度。</p></div><div class="go"><a data-film="0,4.75" href="film/">看這段</a><a href="#tuneSec">自己調音</a></div></li>
+    <li><span class="n">0:05</span><div><b>音階</b><p>一倍之間走八步，每升一個半音，頻率乘 1.0595。所以琴鍵一根比一根短。</p></div><div class="go"><a data-film="4.8,9.7" href="film/">看這段</a><a href="#ttab">長度與頻率表</a></div></li>
+    <li><span class="n">0:10</span><div><b>五聲</b><p>拿掉 4 和 7，剩下宮、商、角、徵、羽，就是五聲音階。</p></div><div class="go"><a data-film="10,12.7" href="film/">看這段</a><a data-song="五聲音階" href="#practice">彈五聲音階</a></div></li>
+    <li><span class="n">0:13</span><div><b>來歷</b><p>拇指琴來自非洲，又叫 mbira。約 1,300 年前，尚比西河一帶開始用金屬做琴鍵；髮夾也是金屬片。</p></div><div class="go"><a data-film="12.9,15.05" href="film/">看這段</a><a href="https://australian.museum/learn/cultures/international-collection/african/mbira-thumb-piano-of-africa/">資料來源 ↗</a></div></li>
+    <li><span class="n">0:15</span><div><b>自製</b><p>罐頭、抽屜板、髮夾、鐵絲，18 個零件散開，再一件一件裝回去。</p></div><div class="go"><a data-film="15.3,19.2" href="film/">看這段</a><a href="#partSec">認識構件</a></div></li>
+    <li><span class="n">0:19</span><div><b>同一把琴</b><p>橘線左邊是 2016 年的實作，右邊是照片重建的 3D，一起彈〈茉莉花〉的開頭。</p></div><div class="go"><a data-film="19.375,25" href="film/">看這段</a><a data-film="hand" href="film/">自己推推看</a><a data-song="茉莉花（開頭）" href="#practice">彈茉莉花</a></div></li>
+  </ol>
+  <p class="small" style="margin-top:10px">動畫裡是照片上那把六鍵的琴，音高暫定為 1 2 3 5 6 和高音 1；這頁上面彈的是八鍵的課程版。</p>
 </section>
 
 <section class="wrap sec" id="practice" aria-label="彈奏練習">
@@ -265,6 +300,7 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 
 <section class="wrap sec" id="tuneSec">
   <div class="sec-h"><h2>調音：琴鍵越短，聲音越高</h2><span>Tuning</span></div>
+  <a class="see" data-film="0,9.7" href="film/">動畫：頻率與音階</a>
   <p class="txt">先點一根琴鍵，再拉下面的長度。實作時就是把髮夾往前推或往後拉，再用調音 app 對音。</p>
   <div id="tune">
     <div id="tuneHead"><b id="tKey">1</b><span id="tLen"></span><span id="tHz"></span><span id="cents"></span></div>
@@ -275,8 +311,9 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
   <p class="small" style="margin-top:10px">示意模型：頻率與長度平方成反比，長度少三成，音高大約高一個八度。實際音高還會受髮夾粗細和壓緊程度影響。表格可以點列選鍵，也能當學習單的記錄表。</p>
 </section>
 
-<section class="wrap sec">
+<section class="wrap sec" id="partSec">
   <div class="sec-h"><h2>構件</h2><span>Parts · 點一下，模型上對應的部位會亮起來</span></div>
+  <a class="see" data-film="15.3,19.2" href="film/">動畫：18 個零件怎麼組起來</a>
   <div id="parts">
     <button data-part="can"><b>音箱</b>罐頭。空腔讓聲音變大。</button>
     <button data-part="board"><b>面板</b>抽屜板。背面挖薄，振動才傳得下去。</button>
@@ -345,7 +382,7 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 <footer class="wrap src">
   <div>
     <h2>Note · 說明</h2>
-    <p>原為 2016 年的生活科技實作課程「Make 壢壢拇指琴」，2016-11-05 於板中教師研習、2016 年於壢中授課。3D 模型依當年實作照片重建，尺寸為示意。音色目前以程式合成，之後換成實體拇指琴錄音。調音區「頻率與長度平方成反比」為示意模型，實際音高還受髮夾粗細與壓緊程度影響。</p>
+    <p>原為 2016 年的生活科技實作課程「Make 壢壢拇指琴」，2016-11-05 於板中教師研習、2016 年於壢中授課。3D 模型依當年實作照片重建，尺寸為示意。動畫的聲音為程式合成，打擊與風聲取自 SFX Kit by Wyzowl（CC0）；金屬琴鍵的年代依 Australian Museum。音色目前以程式合成，之後換成實體拇指琴錄音。調音區「頻率與長度平方成反比」為示意模型，實際音高還受髮夾粗細與壓緊程度影響。</p>
     <p>Rebuilt from a 2016 maker course. The 3D model follows photos of the original, with approximate sizes. The sound is synthesized for now and will be replaced by recordings of the real instrument. The tuning model is a simplification.</p>
   </div>
   <div>
@@ -714,7 +751,9 @@ var SONGS=[
  {n:'歡樂頌',s:'3 3 4 5 5 4 3 2 1 1 2 3 3. 2_ 2 - 3 3 4 5 5 4 3 2 1 1 2 3 2. 1_ 1 -'},
  {n:'小蜜蜂',s:'5 3 3 - 4 2 2 - 1 2 3 4 5 5 5 - 5 3 3 - 4 2 2 - 1 3 5 5 3 - - - 2 2 2 2 2 3 4 - 3 3 3 3 3 4 5 - 5 3 3 - 4 2 2 - 1 3 5 5 1 - - -'},
  {n:'倫敦鐵橋',s:'5. 6_ 5 4 3 4 5 - 2 3 4 - 3 4 5 - 5. 6_ 5 4 3 4 5 - 2 - 5 - 3 1 - -'},
- {n:'音階',s:'1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1'}
+ {n:'音階',s:'1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1'},
+ {n:'五聲音階',s:'1 2 3 5 6 8 - - 8 6 5 3 2 1 - -'},
+ {n:'茉莉花（開頭）',s:'3 3_ 5_ 6_ 8_ 8_ 6_ 5 5_ 6_ 5 -'}
 ];
 function parse(str){
   var ev=[],re=/([0-8iI])([._]?)|(-)/g,m;
@@ -1115,6 +1154,40 @@ try{
   document.getElementById('hint').textContent='這個裝置無法顯示 3D，請用下面的按鍵彈奏';
   canvas.style.height='60px';
 }
+})();
+</script>
+<div id="film" hidden><iframe title="拇指琴動畫 Film" allow="fullscreen; autoplay"></iframe><button id="filmX" type="button" aria-label="關閉動畫 Close">×</button></div>
+<script>
+/* 動畫蓋在頁面上播放；播完、按 × 或 Esc 會關閉。data-film="開始,結束" 只播一段。 */
+(function(){
+var box=document.getElementById('film'),fr=box.querySelector('iframe'),on=false,from=null;
+var WHERE={'頻率':'tuneSec','音階':'ttab','五聲':'practice','來歷':'filmSec','自製':'partSec','同一把琴':'filmSec'};
+function close(){
+  if(!on)return;on=false;box.classList.remove('on');document.documentElement.style.overflow='';
+  if(window.__kalimbaAudio)window.__kalimbaAudio.pause();
+  setTimeout(function(){if(!on){box.hidden=true;fr.src='about:blank';}},380);
+  if(from)from.focus({preventScroll:true});
+}
+function open(e){
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(on)return;
+  var a=e.currentTarget,v=a.getAttribute('data-film'),h='#once';
+  if(v==='hand')h='#once&hand';else if(v){v=v.split(',');h='#once&from='+v[0]+'&to='+v[1];}
+  /* 聲音要在點按的當下打開，手機才放得出來 */
+  try{var au=window.__kalimbaAudio;if(!au){au=window.__kalimbaAudio=new Audio('film/track.mp3');}au.muted=true;var p=au.play();var un=function(){au.muted=false;};if(p)p.then(function(){if(!fr.__up)au.pause();un();},un);}catch(err){}
+  on=true;from=a;fr.__up=false;box.hidden=false;fr.src='film/index.html'+h;fr.onload=function(){fr.__up=true;};
+  document.documentElement.style.overflow='hidden';requestAnimationFrame(function(){box.classList.add('on');});
+}
+[].forEach.call(document.querySelectorAll('[data-film]'),function(a){a.addEventListener('click',open);});
+[].forEach.call(document.querySelectorAll('[data-song]'),function(a){a.addEventListener('click',function(e){
+  e.preventDefault();[].forEach.call(document.querySelectorAll('#songs button'),function(b){if(b.textContent===a.getAttribute('data-song'))b.click();});
+});});
+document.getElementById('filmX').onclick=close;
+addEventListener('keydown',function(e){if(on&&e.key==='Escape')close();});
+addEventListener('message',function(e){
+  if(!on||e.source!==fr.contentWindow||!e.data)return;
+  if(e.data.type==='kalimba-film-done')close();
+  if(e.data.type==='kalimba-film-goto'){var el=document.getElementById(WHERE[e.data.part]);from=null;close();if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
+});
 })();
 </script>
 </body>
