@@ -45,12 +45,65 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .wk.on { background: var(--ink); }
 .wk.on b, .wk.on span { color: var(--paper); }
 .wk.port { border-style: dashed; }
+.about { border: 1px solid var(--rule); background: var(--mat); font-size: 14px; line-height: 1.7; max-width: 1080px; }
+.about summary { cursor: pointer; padding: 8px 12px; font-weight: 500; }
+.about > :not(summary) { margin: 0 12px 10px; }
+.about h3 { font: 700 15px/1.4 var(--serif); padding-top: 6px; }
+.about h4 { margin: 0; font: 500 13px var(--sans); color: var(--ink-2); }
+.about ol, .about ul { padding-left: 1.4em; max-width: 68ch; }
+.about ol b { margin-right: 8px; }
+.phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 24px; }
+.phase ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.phase li { display: grid; grid-template-columns: 40px 1fr; }
+.phase a { font: 500 12px/24px var(--mono); color: var(--accent); }
 .stages { display: flex; gap: 10px; padding: 0 16px 10px; font-size: 12px; color: var(--ink-3); flex-wrap: wrap; }
 .stages i { font-style: normal; font-family: var(--mono); color: var(--ink-2); }
 </style>
 <header class="top">
   <h1>Arduino 循線車：虛實孿生課程<span class="proto">原型</span></h1>
-  <p>18 週、實際上課 15 週，最後做出一台會循線的車。15 週的課都可以操作了。感測器條、車體和賽道是通用的示意模型，還沒有照實際的器材調整。</p>
+  <p>從第一次接上 UNO，做到一台會循線的車。18 週裡上課 15 週，每一課先在網頁的虛擬板試，再動手接實體，最後把兩邊連起來比對。</p>
+  <details class="about" id="about">
+    <summary>課程說明</summary>
+    <h3>每一課的五步</h3>
+    <ol>
+      <li><b>預測</b>先猜結果，每個人自己答。</li>
+      <li><b>虛擬</b>在 3D 板上看接線、改程式、執行，一人一台。</li>
+      <li><b>實體</b>照清單接真的板子，做完一項勾一項，兩人一台。</li>
+      <li><b>連線</b>實體板從 USB 把數值傳回網頁，和虛擬板並排比對。沒有板子時用「模擬實體板」看流程。</li>
+      <li><b>挑戰</b>用這一課學到的東西多做一點。</li>
+    </ol>
+    <h3>15 週做什麼</h3>
+    <div class="phases">
+    <div class="phase">
+      <h4>基礎</h4>
+      <ul><li><a href="#w1">W1</a>第一次連線：板上的 L 燈一亮一滅</li><li><a href="#w2">W2</a>在麵包板上接一顆 LED</li><li><a href="#w3">W3</a>紅綠燈與蜂鳴器，學函式和 for</li><li><a href="#w4">W4</a>按鈕門鈴，學 if</li><li><a href="#w5">W5</a>旋鈕調光，讀類比、輸出 PWM</li></ul>
+    </div>
+    <div class="phase">
+      <h4>感測與動力</h4>
+      <ul><li><a href="#w7">W7</a>單顆循線感測器，用門檻分黑白</li><li><a href="#w8">W8</a>五顆感測器，算出黑線偏多少</li><li><a href="#w9">W9</a>用 L298N 推動一顆馬達</li><li><a href="#w10">W10</a>兩顆馬達：前進、轉彎、原地轉</li><li><a href="#w11">W11</a>組車，走直線</li></ul>
+    </div>
+    <div class="phase">
+      <h4>循線</h4>
+      <ul><li><a href="#w13">W13</a>if-else 循線</li><li><a href="#w14">W14</a>用偏差做 P 控制</li><li><a href="#w15">W15</a>在網頁調參數，再送進實車</li><li><a href="#w16">W16</a>換一條比較難的賽道</li><li><a href="#w17">W17</a>計時賽</li></ul>
+    </div>
+    </div>
+    <p>W6 和 W12 整理學檔，W18 是發表和期末學檔，這三週網頁上沒有操作課。</p>
+    <h3>上課前準備</h3>
+    <ul>
+      <li>USB 連線要用電腦版 Chrome 或 Edge，並先關掉 Arduino IDE 的序列埠監控視窗。</li>
+      <li>改過的程式、答案和勾選會存在自己這台電腦的瀏覽器，換電腦或清除瀏覽資料就沒有了，也不會傳給老師。</li>
+    </ul>
+    <h3>目前的限制</h3>
+    <ul>
+      <li>感測器條、車體和兩條賽道是通用的示意模型。虛擬車的速度和尺寸是假設值，所以虛擬調好的參數，到實車上還要再調。</li>
+      <li>USB 連線還沒有接真的板子測過。</li>
+      <li>實車在賽道上跑的時候沒有回傳數值，圈速要用碼錶計。</li>
+    </ul>
+  </details>
+  <script>
+  /* picking a week in the description folds it away, so the lesson comes into view */
+  document.querySelectorAll('#about .phase a').forEach(a => a.addEventListener('click', () => { document.getElementById('about').open = false; }));
+  </script>
 </header>
 <nav class="road" id="road" aria-label="18 週課程"></nav>
 <div class="stages"><span><i>W1–5</i> 基礎</span><span><i>W7–11</i> 感測與動力</span><span><i>W13–17</i> 循線</span><span><i>W6・12・18</i> 學檔</span></div>
@@ -247,7 +300,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-varian
 .foot p { margin: 0 0 4px; max-width: 64ch; }
 </style>
 <footer class="foot">
-  <p>原型的範圍：15 週都可以操作。五顆感測器條、車體和兩條賽道是通用的示意模型，虛擬車的速度和尺寸是假設值，還沒有照實際的器材量過。3D 零件、線路模擬和程式直譯器沿用 Arduino 電子實驗室的共用零件庫。</p>
+  <p>模型和模擬的限制寫在最上面的「課程說明」。3D 零件、線路模擬和程式直譯器沿用 Arduino 電子實驗室的共用零件庫。</p>
   <p>USB 連線要用電腦版 Chrome 或 Edge，而且要先關掉 Arduino IDE 的序列埠監控視窗。手機上只能用模擬實體板。</p>
 </footer>
 </main>
