@@ -73,12 +73,15 @@ projects/metronome/     work page: 節拍器與調音器 Metronome and Tuner (Wo
                        English patent of 5 Dec 1815 (Repertory of Arts, 2nd ser. vol. 33, 1818, pp. 7-13, Plate I; scan on
                        archive.org, id bub_gb_-b8-AAAAcAAJ): pendulum axis I front to back, two sector pallets a/b over the
                        escapement wheel K, great wheel L on spring box M, arbor m with ratchet n, click o and stop-wheel R,
-                       vertical scale board 50-160; the tick falls as the rod passes the middle. 看內部機構 opens the right
+                       vertical scale board 50-160; the tick falls as the rod passes the middle. 看內部機構 opens the left
                        side. At the top of the page an SVG plate in the patent's engraving style shows Fig. 1 front, Fig. 2 side section
-                       and Fig. 6 (escapement seen from above), all driven by the same clock, with a seven-step tour that zooms
+                       and Fig. 6 (escapement enlarged, seen from the side), all driven by the same clock, with a seven-step tour that zooms
                        and highlights parts; the 3D model below can be turned, opened (看內部機構) or exploded along the arbors
                        (拆開零件). The movement follows the French patent drawing of 14 Sep 1815 (Meinel 2023, Abb. 3): top plate P with two
-                       hanging cocks, great wheel L 130 teeth above, escapement wheel K 30 square teeth below, pinion ~8 leaves. Case after an early surviving
+                       hanging cocks, great wheel L 130 teeth above, escapement wheel K 30 square teeth below, pinion ~8 leaves
+                       (estimate); K has four curved spokes; the drawing's left half is a rear view, so spring box and winding arbor
+                       sit on the metronome's left; pallet a in front, b behind, teeth move front to back. The tour asks one
+                       question per step; notes below: whose invention, what the model follows, timing, sources (per tab). Case after an early surviving
                        example (tortoiseshell base, paw feet). Ticks are scheduled ahead on the Web Audio clock. A needle
                        tuner with D and A tuning forks, a detune mode and microphone pitch detection (no upload)
 projects/slide-adder/    work page: 不插電十進位計算機（滑條加法器）Slide Adder (Work 024), an Addiator-type pocket adder (Addimax face) as one flat SVG
