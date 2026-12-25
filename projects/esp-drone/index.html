@@ -203,6 +203,18 @@ footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding-block:
 footer.src h2 { margin: 0 0 8px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 footer.src p { margin: 0 0 8px; font-size: 13px; line-height: 1.75; color: var(--ink-2); }
 footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
+.filmgo { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font: 400 14px var(--sans); text-decoration: none; }
+.filmgo small { font: 400 11px var(--mono); letter-spacing: .06em; opacity: .75; }
+.filmgo:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.filmcard { position: relative; display: block; border: 1px solid var(--rule); }
+.filmcard img { display: block; width: 100%; height: auto; }
+.filmcard .play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: #ff4d1f; display: grid; place-items: center; }
+.filmcard .play svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
+#film { position: fixed; inset: 0; z-index: 90; background: #ecebe6; opacity: 0; transition: opacity .35s; }
+#film.on { opacity: 1; }
+#film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#filmX { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: max(10px, env(safe-area-inset-top, 0px)); width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid rgba(43,42,39,.45); border-radius: 50%; background: rgba(250,249,245,.88); color: #2b2a27; font: 400 22px/1 system-ui, sans-serif; cursor: pointer; }
+@media (max-width: 600px) { .filmcard .play { width: 52px; height: 52px; margin: -26px 0 0 -26px; } .filmcard .play svg { width: 22px; height: 22px; } }
 </style>
 </head>
 <body>
@@ -229,6 +241,7 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
     <div>
       <p class="eyebrow">Work 033 · 實作 Making · 2026</p>
       <h1>ESP-Drone 組裝<small>Assembly</small></h1>
+      <a class="filmgo" data-film href="film/">動畫 ▶ <small>Film · 30 s</small></a>
     </div>
     <p class="lede">樂鑫 Espressif 開源的小四軸 ESP32-S2-Drone V1.2，官方組裝說明只有一張流程圖。這裡把它拆成十一步，在 3D 裡一步一步裝起來：先認識零件，再折板、裝腳架、焊馬達，然後自己判斷每顆馬達該裝 A 槳還是 B 槳，裝錯會在試飛時翻給你看。接著看重心怎麼影響四顆馬達、用一個單軸模型練習調 PID，最後做電池、感測器和硬體檢測。<span>Espressif’s open-source micro quad, the ESP32-S2-Drone V1.2, comes with a single picture as its assembly guide. Here the build is split into eleven steps in 3D: meet the parts, snap the board apart, fit the legs, solder the motors, then decide for yourself whether each motor takes an A or a B propeller. Get one wrong and the test hover shows you what happens. The last two steps show how the centre of gravity loads the four motors, let you practise PID tuning on a one-axis model, and end with battery, sensor and hardware checks.</span></p>
   </section>
@@ -248,6 +261,17 @@ footer.src p + p { color: var(--ink-3); font-size: 12.5px; }
       <div class="tool" id="tool"></div>
       <div class="nav"><button class="sbtn" id="prevBtn">← 上一步<small>Back</small></button><button class="sbtn pri" id="nextBtn">下一步<small>Next</small> →</button></div>
     </div>
+  </section>
+
+  <section class="sec" id="filmsec">
+    <div class="sechead">
+      <h2><small>Film</small>30 秒動畫</h2>
+      <div class="prose">
+        <p>整台無人機從線稿長出、拆開，再一件件裝回去，最後起飛懸停。畫面在瀏覽器裡即時運算，有聲音。起飛那一段是編排好的動作，不是飛控模擬。</p>
+        <p class="e">The drone grows out of a line drawing, comes apart, goes back together piece by piece, then lifts off and hovers. Drawn live in the browser, with sound. The flight is choreographed, not a flight-controller simulation.</p>
+      </div>
+    </div>
+    <a class="filmcard" data-film href="film/" aria-label="播放 30 秒動畫 Play the 30-second film"><img src="img/film_poster.jpg" width="1600" height="900" loading="lazy" alt="動畫的一格：無人機的側面，左半是實色、右半是線稿"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></a>
   </section>
 
   <section class="sec" id="drone">
@@ -543,9 +567,29 @@ motorPower.m4 =  limitThrust(control->thrust + r + p - control->yaw);</pre><a hr
     </div>
   </footer>
 </main>
+<div id="film" role="dialog" aria-modal="true" aria-label="動畫 Film" hidden><iframe title="ESP-Drone 組裝動畫 Film" allow="fullscreen; autoplay"></iframe><button id="filmX" type="button" aria-label="關閉動畫 Close">×</button></div>
+<script>
+/* Film: plays over this page and closes itself at the end, with the button or Esc. The bench stops drawing meanwhile. */
+(function () {
+  const box = document.getElementById('film'), fr = box.querySelector('iframe'), x = document.getElementById('filmX'); let from = null;
+  function close() {
+    if (!window.__filmOn) return; window.__filmOn = false; box.classList.remove('on'); document.documentElement.style.overflow = '';
+    try { if (window.__droneFilmCtx) window.__droneFilmCtx.close(); } catch (e) {} window.__droneFilmCtx = null;
+    setTimeout(() => { if (!window.__filmOn) { box.hidden = true; fr.src = 'about:blank'; } }, 380); if (from) from.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('[data-film]').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (window.__filmOn) return;
+    try { window.__droneFilmCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__droneFilmCtx.resume(); } catch (err) { window.__droneFilmCtx = null; }
+    window.__filmOn = true; from = a; box.hidden = false; fr.src = 'film/#once'; document.documentElement.style.overflow = 'hidden'; requestAnimationFrame(() => box.classList.add('on')); x.focus();
+  }));
+  x.addEventListener('click', close);
+  addEventListener('message', e => { if (e.source === fr.contentWindow && e.data && e.data.type === 'drone-film') close(); });
+  addEventListener('keydown', e => { if (window.__filmOn && e.key === 'Escape') close(); });
+})();
+</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="js/app.js?v=20261213b"></script>
+<script src="js/app.js?v=20261225a"></script>
 </body>
 </html>
