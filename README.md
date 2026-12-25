@@ -64,6 +64,8 @@ projects/compose/       work page: 一音一課 One Note at a Time, learning to 
                        recording); YIN pitch tracking, note splitting, best-fit major key and tuning, half-beat rhythm,
                        written in 1 = C. All in the browser, no upload.
                        [text] in the notation writes a label above that bar. Scores stay in the viewer's browser; share links carry the notation in the URL hash
+projects/cubesat/film/  Work 018 壢方衛星 AiCubeSat: a 30-second real-time film, landscape and portrait. sat.js the 3D satellite (same code as
+                       ../index.html), film.js the shots as a function of time, sound.mp3; #once plays it once inside the page
 projects/ardubot/       work page: ArduBot 競速循線車 Line Racer, a simulator of Prof. 蘇景暉's teaching line racer on
                        Robotrace and other competition courses. index.html is the page, js/core.js the physics and the
                        on-board PD controller (no DOM, also runs in Node for testing), js/tracks.js the four courses

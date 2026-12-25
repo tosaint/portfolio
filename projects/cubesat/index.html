@@ -75,11 +75,12 @@ h1 small { display: inline-block; margin-left: .7em; font: 300 clamp(16px, 1.7vw
       <p class="eyebrow">Work 018 · 實作 Making · 2026</p>
       <h1>壢方衛星<small>AiCubeSat</small></h1>
       <p class="subt">a first-year’s low-cost CubeSat</p>
+      <a class="filmgo" data-film href="film/">動畫 ▶ <small>Film · 30 s</small></a>
     </div>
     <p class="lede">壢，是中壢的壢，也是壢中的壢，音同立方的立。用買得到的模組組一顆 1U 立方衛星，任務代號 FS-1：ESP32-S3、LoRa、18650 電池、捲尺天線。照實際組裝的順序分成 10 步，每一步附檢查點、常見狀況，以及真衛星怎麼做。組好後按「發射」，趁飛過中壢地面站的幾分鐘把照片傳下來；切到「天空」，看此刻真正在軌道上的立方衛星，和它們下一次經過中壢的時間。<span>Lì as in Zhongli and the school, sounding like lì in lìfāng, the Chinese for cube. A 1U CubeSat, mission FS-1, built from parts you can buy — ESP32-S3, LoRa, an 18650 cell, a tape-measure antenna — in ten steps in the order a real build needs, each with a check, the usual pitfalls and how a flight satellite does it. Then launch it and get a picture down in the few minutes it spends over the Zhongli ground station — or switch to Sky to see the CubeSats really in orbit now, and when each next passes over Zhongli.</span></p>
   </section>
 
-  <nav class="toc" aria-label="目錄 Contents"><a href="#app" id="tocIntro">怎麼用</a><a href="#app">模擬器</a><a href="#s-why">為什麼做</a><a href="#parts">零件圖鑑</a><a href="#s-order">安裝順序</a><a href="#s-wire">接線表</a><a href="#s-vs">真衛星對照</a><a href="#labs">實驗卡</a><a href="#s-next">接下來</a></nav>
+  <nav class="toc" aria-label="目錄 Contents"><a href="#app" id="tocIntro">怎麼用</a><a href="#app">模擬器</a><a href="#filmsec">動畫</a><a href="#s-why">為什麼做</a><a href="#parts">零件圖鑑</a><a href="#s-order">安裝順序</a><a href="#s-wire">接線表</a><a href="#s-vs">真衛星對照</a><a href="#labs">實驗卡</a><a href="#s-next">接下來</a></nav>
 <style>
 .app { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: min(calc(100svh - 64px), 860px); min-height: 540px; border: 1px solid var(--rule); background: var(--mat); }
 .stage { position: relative; background: #ebe4d6; overflow: hidden; transition: background .4s; }
@@ -347,6 +348,19 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
 .fx button { border: 1px solid var(--rule); background: none; color: var(--ink); padding: 5px 10px; font: 400 12.5px var(--sans); cursor: pointer; }
 .fx button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .fx button[data-fx=""][aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+/* 動畫 */
+.filmgo { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font: 400 14px var(--sans); text-decoration: none; }
+.filmgo small { font: 400 11px var(--mono); letter-spacing: .06em; opacity: .75; }
+.filmgo:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.filmcard { position: relative; display: block; border: 1px solid var(--rule); }
+.filmcard img { display: block; width: 100%; height: auto; }
+.filmcard .play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: #ff4d1f; display: grid; place-items: center; }
+.filmcard .play svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
+#film { position: fixed; inset: 0; z-index: 90; background: #ecebe6; opacity: 0; transition: opacity .35s; }
+#film.on { opacity: 1; }
+#film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#filmX { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: max(10px, env(safe-area-inset-top, 0px)); width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 1px solid rgba(43,42,39,.45); border-radius: 50%; background: rgba(250,249,245,.88); color: #2b2a27; font: 400 22px/1 system-ui, sans-serif; cursor: pointer; }
+@media (max-width: 600px) { .filmcard .play { width: 52px; height: 52px; margin: -26px 0 0 -26px; } .filmcard .play svg { width: 22px; height: 22px; } }
 </style>
   <section class="app" id="app" aria-label="模擬器 Simulator">
     <div class="stage" id="stage">
@@ -453,6 +467,57 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
         <button type="button" class="btn pri" id="next">下一步 Next →</button>
       </div>
     </div>
+  </section>
+
+<style>
+.sec { border-top: 1px solid var(--rule); padding-block: 56px 20px; margin-top: 56px; }
+.sec + .sec { margin-top: 0; }
+.sechead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-bottom: 22px; }
+.sec h2 { margin: 0; font: 300 26px/1.4 var(--serif); letter-spacing: .1em; }
+.sec h2 small { display: block; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.prose p { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.prose p.e { font-size: 13px; color: var(--ink-3); line-height: 1.75; margin-bottom: 20px; }
+.order { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.order li { border-bottom: 1px solid var(--rule); }
+.order button { width: 100%; display: grid; grid-template-columns: 3.2em minmax(0, 13em) minmax(0, 1fr); gap: 4px 18px; text-align: left; background: none; border: 0; padding: 14px 0; cursor: pointer; color: var(--ink); }
+.order button:hover .t { color: var(--accent); }
+.order .n { font: 400 12px var(--mono); color: var(--ink-3); padding-top: 3px; }
+.order .t { font: 500 16px/1.5 var(--serif); letter-spacing: .04em; }
+.order .t small { display: block; font: 400 11.5px var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+.order .r { font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+.order .r small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+td.p { font: 400 13px var(--mono); white-space: nowrap; color: var(--accent); }
+td small { display: block; color: var(--ink-3); font-size: 12px; }
+details.code { border: 1px solid var(--rule); background: var(--mat); }
+details.code summary { padding: 12px 16px; cursor: pointer; font: 400 12px var(--mono); letter-spacing: .08em; display: flex; justify-content: space-between; align-items: center; list-style: none; }
+details.code summary::-webkit-details-marker { display: none; }
+details.code summary::after { content: "+"; font-size: 16px; color: var(--ink-3); }
+details.code[open] summary::after { content: "−"; }
+details.code .bar { display: flex; justify-content: flex-end; padding: 0 12px 8px; }
+details.code pre { margin: 0; padding: 16px; border-top: 1px solid var(--rule); overflow-x: auto; font: 400 12.5px/1.6 var(--mono); max-height: 560px; }
+footer.src { border-top: 1px solid var(--rule); margin-top: 56px; padding: 40px 0 70px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); font-size: 13px; color: var(--ink-2); }
+footer.src h2 { margin: 0 0 10px; font: 400 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+footer.src p { margin: 0 0 1em; }
+@media (max-width: 860px) {
+  .sechead { grid-template-columns: 1fr; }
+  .order button { grid-template-columns: 2.6em minmax(0, 1fr); }
+  .order .r { grid-column: 2; }
+  footer.src { grid-template-columns: 1fr; }
+  table { font-size: 13px; }
+}
+</style>
+  <section class="sec" id="filmsec">
+    <div class="sechead">
+      <h2><small>Film</small>30 秒動畫</h2>
+      <div class="prose">
+        <p>FS-1 從線稿長出來，一層一層裝好，捲尺天線彈開；最後各層拉開、太陽能板攤平，六個子系統裡面有什麼一次看清楚。畫面在瀏覽器裡即時運算，有聲音。</p>
+        <p class="e">FS-1 grows out of a line drawing, goes together layer by layer and springs its tape antenna open. Then the layers lift apart and the solar panels fold down, so every subsystem shows. Drawn live in the browser, with sound.</p>
+      </div>
+    </div>
+    <a class="filmcard" data-film href="film/" aria-label="播放 30 秒動畫 Play the 30-second film"><img src="img/film_poster.jpg" width="1600" height="900" loading="lazy" alt="動畫的一格：立方衛星各層拉開，看得到電池、主控和感測器"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></a>
   </section>
 
   <section class="sec" id="s-why">
@@ -578,6 +643,26 @@ details.costd > .e { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
   </footer>
 </main>
 <div id="printSheet" aria-hidden="true"></div>
+<div id="film" role="dialog" aria-modal="true" aria-label="動畫 Film" hidden><iframe title="壢方衛星動畫 Film" allow="fullscreen; autoplay"></iframe><button id="filmX" type="button" aria-label="關閉動畫 Close">×</button></div>
+<script>
+/* Film: plays over this page and closes itself at the end, with the button or Esc. The simulator stops drawing meanwhile. */
+(function () {
+  const box = document.getElementById('film'), fr = box.querySelector('iframe'), x = document.getElementById('filmX'); let from = null;
+  function close() {
+    if (!window.__filmOn) return; window.__filmOn = false; box.classList.remove('on'); document.documentElement.style.overflow = '';
+    try { if (window.__cubesatFilmCtx) window.__cubesatFilmCtx.close(); } catch (e) {} window.__cubesatFilmCtx = null;
+    setTimeout(() => { if (!window.__filmOn) { box.hidden = true; fr.src = 'about:blank'; } }, 380); if (from) from.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('[data-film]').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (window.__filmOn) return;
+    try { window.__cubesatFilmCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__cubesatFilmCtx.resume(); } catch (err) { window.__cubesatFilmCtx = null; }
+    window.__filmOn = true; from = a; box.hidden = false; fr.src = 'film/#once'; document.documentElement.style.overflow = 'hidden'; requestAnimationFrame(() => box.classList.add('on')); x.focus();
+  }));
+  x.addEventListener('click', close);
+  addEventListener('message', e => { if (e.source === fr.contentWindow && e.data && e.data.type === 'cubesat-film') close(); });
+  addEventListener('keydown', e => { if (window.__filmOn && e.key === 'Escape') close(); });
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -1972,6 +2057,7 @@ $('#full').onclick = () => setFull(!app.classList.contains('full'));
 $('#fullX').onclick = () => setFull(false);
 addEventListener('popstate', () => { if (app.classList.contains('full')) setFull(false, true); });
 addEventListener('keydown', e => {
+  if (window.__filmOn) return;
   if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code === 'Escape' && app.classList.contains('full')) return setFull(false);
   if (view === 'asm' && (e.code === 'ArrowRight' || e.code === 'ArrowLeft')) { const r = app.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; e.preventDefault(); e.code === 'ArrowRight' ? $('#next').click() : $('#prev').click(); }
@@ -1987,6 +2073,7 @@ function occluded(v) { const o = cam.position, d = v.clone().sub(o), L = d.lengt
 let last = performance.now(), ui = 0, visible = true;
 new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
 function loop(now) {
+  if (window.__filmOn) { last = now; requestAnimationFrame(loop); return; }
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (view === 'asm' && satA) {
     const ref = satA.userData.ref; for (const w of ref.wheels) w.rotation.y += dt * 5;
