@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>壢壢拇指琴 · Tin-Can Kalimba</title>
-<meta name="claude:search" content="tosaint portfolio Work 036. 壢壢拇指琴教學頁：一把用罐頭、抽屜板和髮夾做成的八鍵拇指琴 3D 模型，版面照 tosaint 作品集的紙色、細線與襯線標題。可點琴鍵彈奏、拖曳旋轉；開始練習時樂譜像譜架一樣出現在琴的上方，可切換簡譜、五線譜或兩者對照。有示範、跟彈（亮起下一個琴鍵）、挑戰（跟著節拍彈並計分）三種練習，加上視譜小測、調音長度表與教學指引。又稱卡林巴、kalimba、thumb piano、罐頭拇指琴。">
+<title>拇指琴 · Tin-Can Kalimba</title>
+<meta name="claude:search" content="tosaint portfolio Work 036. 拇指琴教學頁：一把用罐頭、抽屜板和髮夾做成的八鍵拇指琴 3D 模型，版面照 tosaint 作品集的紙色、細線與襯線標題。可點琴鍵彈奏、拖曳旋轉；開始練習時樂譜像譜架一樣出現在琴的上方，可切換簡譜、五線譜或兩者對照。有示範、跟彈（亮起下一個琴鍵）、挑戰（跟著節拍彈並計分）三種練習，加上視譜小測、調音長度表與教學指引。又稱卡林巴、kalimba、thumb piano、罐頭拇指琴。">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +143,7 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 #tuneHead span{font-size:14px;color:var(--ink-2)}
 #cents{font:400 15px var(--serif);padding:2px 12px;border:1px solid var(--rule)}
 #cents.off{border-color:var(--bad);color:var(--bad)}
-#ttab{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
+#ttab{scroll-margin-top:70px;width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
 #ttab th,#ttab td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--rule)}
 #ttab th:first-child,#ttab td:first-child{text-align:left}
 #ttab th{font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
@@ -172,6 +172,27 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 .qa summary::after{content:"+";font:400 16px var(--mono);color:var(--ink-3);text-align:right}
 .qa details[open] summary::after{content:"–"}
 .qa details p{margin:6px 0 0;color:var(--ink-2);font-size:14.5px}
+/* 動畫：六段各對到頁面的一處，兩邊可以互相跳 */
+.filmcard{position:relative;display:block;overflow:hidden;border:1px solid var(--rule);background:#dedbd3;color:#fff;text-decoration:none}
+.filmcard img{display:block;width:100%;height:auto}
+.filmcard .play{position:absolute;left:5%;bottom:9%;width:64px;height:64px;background:#ff4d1f;display:grid;place-items:center}
+.filmcard:hover .play{background:#121212}
+.filmcard .play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
+.chap{list-style:none;margin:0;padding:0}
+.chap li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--rule);align-items:start}
+.chap .n{font:400 12px/2.1 var(--mono);color:var(--ink-3)}
+.chap b{display:block;font:500 17px/1.5 var(--serif)}
+.chap p{margin:2px 0 0;font-size:14.5px;line-height:1.8;color:var(--ink-2);max-width:46ch}
+.chap .go{display:flex;gap:8px;flex-wrap:wrap}
+.go a,.see{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--mat);text-decoration:none;font-size:14px;white-space:nowrap}
+.go a:hover,.see:hover{border-color:var(--ink-2)}
+.see{margin:0 0 12px}
+.see::before,.go [data-film]::before{content:"";border:5px solid transparent;border-left:8px solid #ff4d1f;border-right:0;margin-right:9px}
+#film{position:fixed;inset:0;z-index:90;background:#ecebe6;opacity:0;transition:opacity .35s}
+#film.on{opacity:1}
+#film iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#filmX{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:max(8px,env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid rgba(43,42,39,.45);border-radius:50%;background:rgba(250,249,245,.88);color:#2b2a27;font:400 20px/1 system-ui,sans-serif;cursor:pointer}
+@media (max-width:600px){.filmcard .play{width:48px;height:48px;left:5%;bottom:8%}.chap li{grid-template-columns:3em minmax(0,1fr)}.chap .go{grid-column:2}}
 #vids{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
 #vids li{border-bottom:1px solid var(--rule)}
 #vids a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;text-decoration:none;font-size:15px}
@@ -189,7 +210,7 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 <section class="wrap head">
   <div>
     <p class="eyebrow">Work 036 · Tin-Can Kalimba · 2016 / 2026</p>
-    <h1>壢壢拇指琴</h1>
+    <h1>拇指琴</h1>
     <p class="en">Tin-Can Kalimba</p>
   </div>
   <p class="lede">用罐頭當音箱、抽屜板當面板、髮夾當琴鍵做成的八鍵拇指琴。點琴鍵就能彈，拖曳空白處可以轉著看；在下面挑一首曲子開始練習，樂譜會像譜架一樣出現在琴的上方。</p>
@@ -217,6 +238,20 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
     <span class="small">電腦可按數字鍵 1 到 8</span>
   </div>
   <p class="small" style="margin:0">中間最低音，左右交替往外變高，兩手拇指輪流撥。音色是程式合成，之後換成真琴錄音。</p>
+</section>
+
+<section class="wrap sec" id="filmSec">
+  <div class="sec-h"><h2>從一根髮夾到一把琴</h2><span>Film · 30 s</span></div>
+  <a class="filmcard" data-film href="film/" aria-label="播放 30 秒動畫"><img src="img/film_poster.jpg" width="1600" height="900" alt="動畫的一格：橘線左邊是 2016 年的拇指琴照片，右邊是同一角度的 3D 模型"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></a>
+  <ol class="chap">
+    <li><span class="n">0:00</span><div><b>頻率</b><p>髮夾每秒振動 262 次，聽起來就是 Do。快一倍還是 Do，只是高了八度。</p></div><div class="go"><a data-film="0,4.75" href="film/">看這段</a><a href="#tuneSec">自己調音</a></div></li>
+    <li><span class="n">0:05</span><div><b>音階</b><p>一倍之間走八步，每升一個半音，頻率乘 1.0595。所以琴鍵一根比一根短。</p></div><div class="go"><a data-film="4.8,9.7" href="film/">看這段</a><a href="#ttab">長度與頻率表</a></div></li>
+    <li><span class="n">0:10</span><div><b>五聲</b><p>拿掉 4 和 7，剩下宮、商、角、徵、羽，就是五聲音階。</p></div><div class="go"><a data-film="10,12.7" href="film/">看這段</a><a data-song="五聲音階" href="#practice">彈五聲音階</a></div></li>
+    <li><span class="n">0:13</span><div><b>來歷</b><p>拇指琴來自非洲，又叫 mbira。約 1,300 年前，尚比西河一帶開始用金屬做琴鍵；髮夾也是金屬片。</p></div><div class="go"><a data-film="12.9,15.05" href="film/">看這段</a><a href="https://australian.museum/learn/cultures/international-collection/african/mbira-thumb-piano-of-africa/">資料來源 ↗</a></div></li>
+    <li><span class="n">0:15</span><div><b>自製</b><p>罐頭、抽屜板、髮夾、鐵絲，18 個零件散開，再一件一件裝回去。</p></div><div class="go"><a data-film="15.3,19.2" href="film/">看這段</a><a href="#partSec">認識構件</a></div></li>
+    <li><span class="n">0:19</span><div><b>同一把琴</b><p>橘線左邊是 2016 年的實作，右邊是照片重建的 3D，一起彈〈茉莉花〉的開頭。</p></div><div class="go"><a data-film="19.375,25" href="film/">看這段</a><a data-film="hand" href="film/">自己推推看</a><a data-song="茉莉花（開頭）" href="#practice">彈茉莉花</a></div></li>
+  </ol>
+  <p class="small" style="margin-top:10px">動畫裡是照片上那把六鍵的琴，音高暫定為 1 2 3 5 6 和高音 1；頁面最上方是同一個造型，琴鍵排成八根，才彈得出完整音階。</p>
 </section>
 
 <section class="wrap sec" id="practice" aria-label="彈奏練習">
@@ -265,6 +300,7 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 
 <section class="wrap sec" id="tuneSec">
   <div class="sec-h"><h2>調音：琴鍵越短，聲音越高</h2><span>Tuning</span></div>
+  <a class="see" data-film="0,9.7" href="film/">動畫：頻率與音階</a>
   <p class="txt">先點一根琴鍵，再拉下面的長度。實作時就是把髮夾往前推或往後拉，再用調音 app 對音。</p>
   <div id="tune">
     <div id="tuneHead"><b id="tKey">1</b><span id="tLen"></span><span id="tHz"></span><span id="cents"></span></div>
@@ -275,8 +311,9 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
   <p class="small" style="margin-top:10px">示意模型：頻率與長度平方成反比，長度少三成，音高大約高一個八度。實際音高還會受髮夾粗細和壓緊程度影響。表格可以點列選鍵，也能當學習單的記錄表。</p>
 </section>
 
-<section class="wrap sec">
+<section class="wrap sec" id="partSec">
   <div class="sec-h"><h2>構件</h2><span>Parts · 點一下，模型上對應的部位會亮起來</span></div>
+  <a class="see" data-film="15.3,19.2" href="film/">動畫：18 個零件怎麼組起來</a>
   <div id="parts">
     <button data-part="can"><b>音箱</b>罐頭。空腔讓聲音變大。</button>
     <button data-part="board"><b>面板</b>抽屜板。背面挖薄，振動才傳得下去。</button>
@@ -345,7 +382,7 @@ details.mine summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
 <footer class="wrap src">
   <div>
     <h2>Note · 說明</h2>
-    <p>原為 2016 年的生活科技實作課程「Make 壢壢拇指琴」，2016-11-05 於板中教師研習、2016 年於壢中授課。3D 模型依當年實作照片重建，尺寸為示意。音色目前以程式合成，之後換成實體拇指琴錄音。調音區「頻率與長度平方成反比」為示意模型，實際音高還受髮夾粗細與壓緊程度影響。</p>
+    <p>原為 2016 年的生活科技實作課程「罐頭拇指琴」，2016-11-05 於板中教師研習、2016 年於壢中授課。3D 模型依當年實作照片重建，尺寸為示意。動畫的聲音為程式合成，打擊與風聲取自 SFX Kit by Wyzowl（CC0）；金屬琴鍵的年代依 Australian Museum。音色目前以程式合成，之後換成實體拇指琴錄音。調音區「頻率與長度平方成反比」為示意模型，實際音高還受髮夾粗細與壓緊程度影響。</p>
     <p>Rebuilt from a 2016 maker course. The 3D model follows photos of the original, with approximate sizes. The sound is synthesized for now and will be replaced by recordings of the real instrument. The tuning model is a simplification.</p>
   </div>
   <div>
@@ -419,33 +456,19 @@ function ding(){
 var canvas=document.getElementById('stage');
 var renderer=null,scene,camera,ray,hits=[],glowMats={},reduce=false,labels=[];
 try{reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
-var az=0.35,pol=0.92,rad=19,target;
-var GLOW,HINTC;
+var az=0.3,pol=0.92,rad=20,target;
+var GLOW,HINTC,VIS=0.72;         // VIS：露出長度換算成畫面長度，讓最長的琴鍵和照片一樣停在音窗前
+var HOLE=[[-1.385,0.531],[-1.23,0.335],[-0.647,0.397],[-0.086,0.457],[0.447,0.157],[1.151,0.1],[1.729,0.137],[2.179,0.34],[2.379,0.676],[2.118,0.881],[1.687,1.038],[1.153,1.045],[0.649,0.919],[0.121,0.681],[-0.412,0.604],[-1.038,0.614]];
 
 function mat(color,metal,rough){
-  return new THREE.MeshStandardMaterial({color:color,metalness:metal,roughness:rough,emissive:0x000000});
+  return new THREE.MeshStandardMaterial({color:color,metalness:metal,roughness:rough,envMapIntensity:0.55,emissive:0x000000});
 }
 function reg(part,m){(glowMats[part]=glowMats[part]||[]).push(m);m.userData.g=0;return m;}
 
-function labelTex(){
-  var c=document.createElement('canvas');c.width=1024;c.height=256;
-  var g=c.getContext('2d');
-  g.fillStyle='#1b1a18';g.fillRect(0,0,1024,256);
-  g.fillStyle='#a5802e';g.fillRect(0,26,1024,3);g.fillRect(0,227,1024,3);
-  g.fillStyle='#e8e5de';g.textAlign='center';g.textBaseline='middle';
-  for(var i=0;i<3;i++){
-    var x=1024/6+i*1024/3;
-    g.font='300 80px "Noto Serif TC","Songti TC",serif';
-    g.fillText('壢 壢',x,110);
-    g.fillStyle='#b3aea4';g.font='400 22px "IBM Plex Mono",monospace';
-    g.fillText('T H U M B   P I A N O',x,178);g.fillStyle='#e8e5de';
-  }
-  return new THREE.CanvasTexture(c);
-}
 function woodTex(){
   var c=document.createElement('canvas');c.width=256;c.height=256;
   var g=c.getContext('2d');
-  g.fillStyle='#d8b684';g.fillRect(0,0,256,256);
+  g.fillStyle='#d9b98a';g.fillRect(0,0,256,256);
   for(var i=0;i<70;i++){
     var y=(i*37)%256;
     g.strokeStyle='rgba(120,80,40,'+(0.05+((i*13)%10)/90)+')';
@@ -459,7 +482,7 @@ function numTex(d){            // 琴鍵上的刻字
   var c=document.createElement('canvas');c.width=64;c.height=64;
   var g=c.getContext('2d');
   g.fillStyle='rgba(20,20,18,.82)';g.beginPath();g.arc(32,32,27,0,Math.PI*2);g.fill();
-  g.strokeStyle='#d4ad55';g.lineWidth=2;g.stroke();
+  
   g.fillStyle='#f1e6cc';g.textAlign='center';g.textBaseline='middle';
   g.font='400 34px "IBM Plex Mono",monospace';
   g.fillText(d===8?'1':String(d),32,36);
@@ -472,76 +495,95 @@ function build(){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(34,1,0.1,200);
-  target=new THREE.Vector3(0,-0.9,0.5);
+  target=new THREE.Vector3(0,-1.75,0);
   ray=new THREE.Raycaster();
-  GLOW=new THREE.Color(0xd4ad55);
+  GLOW=new THREE.Color(0xff4d1f);
   HINTC=new THREE.Color(0xf1e6cc);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8370,0.7));
-  var d=new THREE.DirectionalLight(0xffffff,0.6);d.position.set(6,12,8);scene.add(d);
-  var d2=new THREE.DirectionalLight(0xffffff,0.25);d2.position.set(-8,4,-6);scene.add(d2);
-
-  // 音箱：罐頭
-  var tin=reg('can',mat(0xc9ccd0,0.35,0.45));
-  var side=reg('can',new THREE.MeshStandardMaterial({map:labelTex(),metalness:0.25,roughness:0.55,emissive:0x000000}));
-  var can=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.3,4.6,56),[side,tin,tin]);
-  can.position.y=-0.8-2.3;scene.add(can);
-  [-0.82,-5.38].forEach(function(y){
-    var rim=new THREE.Mesh(new THREE.TorusGeometry(3.32,0.07,8,56),tin);
-    rim.rotation.x=Math.PI/2;rim.position.y=y;scene.add(rim);
-  });
-
-  // 面板：抽屜板
-  var wtop=reg('board',new THREE.MeshStandardMaterial({map:woodTex(),roughness:0.8,metalness:0,emissive:0x000000}));
-  var wside=reg('board',mat(0xc29f6c,0,0.85));
-  var board=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,0.8,56),[wside,wtop,wside]);
-  board.position.y=-0.4;scene.add(board);
-
-  // 音窗：魚形
-  var s=new THREE.Shape();
-  s.moveTo(-1.15,0);
-  s.bezierCurveTo(-0.3,0.08,0.45,0.5,0.85,0.28);
-  s.bezierCurveTo(1.12,0.1,1.12,-0.1,0.85,-0.28);
-  s.bezierCurveTo(0.45,-0.5,-0.3,-0.08,-1.15,0);
-  var hm=reg('hole',mat(0x1a1410,0,1));
-  var hole=new THREE.Mesh(new THREE.ShapeGeometry(s,24),hm);
-  hole.rotation.x=-Math.PI/2;hole.position.set(0.1,0.006,1.75);scene.add(hole);
-  var dot=new THREE.Mesh(new THREE.CircleGeometry(0.1,16),hm);
-  dot.rotation.x=-Math.PI/2;dot.position.set(-1.05,0.006,1.75);scene.add(dot);
-
-  // 琴橋：竹筷、壓桿、前橋、鐵絲
-  var alu=reg('bridge',mat(0xc4c9ce,0.35,0.45));
-  var bam=reg('bridge',mat(0xe2c98f,0,0.8));
-  var wire=reg('bridge',mat(0x9aa0a6,0.35,0.5));
-  function bar(r,len,m,y,z){
-    var b=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),m);
-    b.rotation.z=Math.PI/2;b.position.set(0,y,z);scene.add(b);return b;
+  /* 造型和動畫裡那把同一個來源：尺寸由 2016 年的實作照片反推（film/） */
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  var ec=document.createElement('canvas');ec.width=512;ec.height=256;
+  var eg=ec.getContext('2d'),eq=eg.createLinearGradient(0,0,0,256);
+  eq.addColorStop(0,'#fff');eq.addColorStop(.45,'#e6e0d4');eq.addColorStop(.55,'#8d8375');eq.addColorStop(1,'#4c443b');
+  eg.fillStyle=eq;eg.fillRect(0,0,512,256);eg.fillStyle='#fff';eg.fillRect(60,30,70,60);eg.fillRect(300,20,120,34);
+  var et=new THREE.CanvasTexture(ec);et.mapping=THREE.EquirectangularReflectionMapping;
+  scene.environment=new THREE.PMREMGenerator(renderer).fromEquirectangular(et).texture;
+  scene.add(new THREE.HemisphereLight(0xffffff,0xb9a58c,0.28));
+  var sun=new THREE.DirectionalLight(0xfff4e2,1);sun.position.set(3,24,10);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;
+  sun.shadow.camera.left=sun.shadow.camera.bottom=-6;sun.shadow.camera.right=sun.shadow.camera.top=6;sun.shadow.camera.far=60;scene.add(sun);
+  var d2=new THREE.DirectionalLight(0xffffff,0.38);d2.position.set(8,9,20);scene.add(d2);
+  function put(geo,m,x,y,z){
+    var o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.castShadow=o.receiveShadow=true;scene.add(o);return o;
   }
-  bar(0.2,4.4,bam,0.2,-2.45);      // 竹筷
-  bar(0.27,5.6,alu,0.93,-1.6);     // 壓桿
-  bar(0.27,5.2,alu,0.27,-0.8);     // 前橋
-  [-2.2,-1.1,0,1.1,2.2].forEach(function(x){
-    var l=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.035,8,24),wire);
-    l.rotation.y=Math.PI/2;l.scale.y=1.55;l.position.set(x,0.62,-1.6);scene.add(l);
-  });
+  var BT=0.58,RC=3.46;             // 面板厚、罐身半徑
+
+  // 音箱：罐頭，上半米白、下半咖啡、底圈金色
+  var cream=reg('can',mat(0xc4c3be,0.05,0.6)),brown=reg('can',mat(0x5b3827,0.1,0.55)),gold=reg('can',mat(0xc39b52,0.7,0.35)),tin=reg('can',mat(0xd3d6d8,0.75,0.36));
+  put(new THREE.CylinderGeometry(RC,RC,2.13,96,1,true),cream,0,-BT-1.065,0);
+  put(new THREE.CylinderGeometry(RC,RC,3.33,96,1,true),brown,0,-BT-2.13-1.665,0);
+  put(new THREE.CylinderGeometry(RC+0.02,RC+0.02,0.14,96),gold,0,-BT-5.53,0);
+  tin.side=THREE.DoubleSide;
+  put(new THREE.CylinderGeometry(RC-0.08,RC-0.08,5.4,64,1,true),tin,0,-BT-2.75,0);
+
+  // 面板：抽屜板，魚形音窗真的挖穿
+  var wt=woodTex();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(0.14,0.14);wt.offset.set(0.5,0.5);
+  var wood=reg('board',new THREE.MeshStandardMaterial({map:wt,color:0xa39d92,roughness:0.78,metalness:0,envMapIntensity:0.55,emissive:0x000000}));
+  var s=new THREE.Shape();s.absarc(0,0,3.5,0,Math.PI*2,false);
+  var fish=new THREE.CatmullRomCurve3(HOLE.map(function(p){return new THREE.Vector3(p[0],-p[1],0);}),true,'centripetal').getPoints(90)
+    .map(function(p){return new THREE.Vector2(p.x,p.y);});
+  s.holes.push(new THREE.Path(fish));
+  var bg=new THREE.ExtrudeGeometry(s,{depth:BT,bevelEnabled:false,curveSegments:96});bg.rotateX(-Math.PI/2);
+  var bp=bg.attributes.position,bn=bg.attributes.normal;     // 外圈法線改成圓滑，側面才不會有直條
+  for(var i=0;i<bp.count;i++){
+    var bx=bp.getX(i),bz=bp.getZ(i),bl=Math.sqrt(bx*bx+bz*bz);
+    if(Math.abs(bn.getY(i))<0.5&&bl>3.4)bn.setXYZ(i,bx/bl,0,bz/bl);
+  }
+  put(bg,wood,0,-BT,0);
+  var hm=reg('hole',mat(0x2a1c12,0,1));
+  put(new THREE.ShapeGeometry(new THREE.Shape(fish),24).rotateX(-Math.PI/2),hm,0,-BT+0.02,0);
+
+  // 琴橋：竹筷、兩根鋁管、鐵絲圈
+  var alu=reg('bridge',mat(0xd0d4d8,0.8,0.3)),bam=reg('bridge',mat(0xdcbf83,0,0.7)),wire=reg('bridge',mat(0xaeb4ba,0.8,0.3));
+  alu.side=THREE.DoubleSide;
+  function pipe(len,x,y,z,ry){
+    var sh=new THREE.Shape();sh.absarc(0,0,0.29,0,Math.PI*2,false);
+    var h=new THREE.Path();h.absarc(0,0,0.2,0,Math.PI*2,true);sh.holes.push(h);
+    var g=new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false,curveSegments:32});g.translate(0,0,-len/2);
+    var p=g.attributes.position,n=g.attributes.normal;
+    for(var j=0;j<p.count;j++)if(Math.abs(n.getZ(j))<0.5){
+      var px=p.getX(j),py=p.getY(j),q=Math.sqrt(px*px+py*py),sg=q>0.25?1:-1;n.setXYZ(j,sg*px/q,sg*py/q,0);
+    }
+    g.rotateY(Math.PI/2);put(g,alu,x,y,z).rotation.y=ry;
+  }
+  pipe(5.2,-0.13,0.95,-1.75,0.025);   // 壓桿
+  pipe(5.23,-0.16,0.28,-0.82,0);      // 前橋
+  put(new THREE.CylinderGeometry(0.15,0.15,4.3,24).rotateZ(Math.PI/2),bam,-0.2,0.15,-2.5).rotation.y=0.08;
+  function ring(x,y,z,sy){
+    var l=put(new THREE.TorusGeometry(0.35,0.036,10,40),wire,x,y,z);l.rotation.y=Math.PI/2;l.scale.y=sy;
+  }
+  [-2.2,-1.17,-0.13,0.91,1.95].forEach(function(x){ring(x,0.68,-1.75,1.75);});
+  [-2.35,2.05].forEach(function(x){ring(x,0.24,-0.82,1.12);});
 
   // 琴鍵：髮夾
-  var gFront=new THREE.CylinderGeometry(0.055,0.055,1,10);gFront.rotateX(Math.PI/2);gFront.translate(0,0,0.5);
-  var gBack=new THREE.CylinderGeometry(0.055,0.055,1,10);gBack.rotateX(Math.PI/2);gBack.translate(0,0,-0.5);
-  var gTip=new THREE.SphereGeometry(0.1,12,10);
-  var gHit=new THREE.BoxGeometry(0.54,1.1,1);
+  var gFront=new THREE.CylinderGeometry(0.085,0.085,1,16);gFront.rotateX(Math.PI/2);gFront.translate(0,0,0.5);
+  var gBack=new THREE.CylinderGeometry(0.085,0.085,1,16);gBack.rotateX(Math.PI/2);gBack.translate(0,0,-0.5);
+  var gTip=new THREE.SphereGeometry(0.087,16,12);
+  var gHit=new THREE.BoxGeometry(0.5,1.1,1);
   var hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
   tines.forEach(function(t){
-    var m=mat(0x2a2c30,0.3,0.45);m.userData.g=0;t.mat=m;
+    var m=mat(0x3a3b3d,0.6,0.35);m.userData.g=0;t.mat=m;
     reg('tines',m);
     var grp=new THREE.Group();
-    grp.position.set((t.pos-3.5)*0.55,0.6,-0.8);
-    var back=new THREE.Mesh(gBack,m);back.scale.z=1.7;back.rotation.x=-0.06;grp.add(back);
+    grp.position.set(-0.16+(t.pos-3.5)*0.52,0.645,-0.82);
+    grp.rotation.y=-0.24+t.pos*0.043;                  // 扇形張開，和照片一樣左邊斜得多
+    var back=new THREE.Mesh(gBack,m);back.scale.z=2.5;back.rotation.x=-0.06;grp.add(back);
     var front=new THREE.Group();front.rotation.x=-0.07;grp.add(front);
     var rod=new THREE.Mesh(gFront,m);front.add(rod);
     var tip=new THREE.Mesh(gTip,m);front.add(tip);
     var hit=new THREE.Mesh(gHit,hitMat);hit.userData.t=t;front.add(hit);hits.push(hit);
     var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:numTex(t.deg),transparent:true,depthWrite:false}));
     sp.scale.set(0.42,0.42,1);front.add(sp);labels.push(sp);
+    [back,rod,tip].forEach(function(o){o.castShadow=o.receiveShadow=true;});
     t.front=front;t.rod=rod;t.tip=tip;t.hit=hit;t.sp=sp;
     scene.add(grp);
     applyLen(t);
@@ -550,7 +592,7 @@ function build(){
 }
 function applyLen(t){
   if(!t.rod)return;
-  var L=t.len/10;
+  var L=t.len/10*VIS;
   t.rod.scale.z=L;t.tip.position.z=L;
   t.hit.scale.z=L+0.9;t.hit.position.z=L/2+0.35;
   t.sp.position.set(0,0.3,L+0.42);
@@ -562,8 +604,8 @@ function resize(){
   camera.aspect=w/h;camera.updateProjectionMatrix();
 }
 var VIEWS={
-  whole:{az:0.35,pol:0.92,rad:19,t:[0,-0.9,0.5]},
-  play:{az:0,pol:0.36,rad:9.2,t:[0,0.5,1.35]}     // 從琴鍵尖端這一側往下看，琴鍵佔滿畫面
+  whole:{az:0.3,pol:0.92,rad:20,t:[0,-1.75,0]},
+  play:{az:0,pol:0.36,rad:10.6,t:[-0.3,0.5,0.55]}     // 從琴鍵尖端這一側往下看，琴鍵佔滿畫面
 };
 var anim=null;
 function setView(name){
@@ -714,7 +756,9 @@ var SONGS=[
  {n:'歡樂頌',s:'3 3 4 5 5 4 3 2 1 1 2 3 3. 2_ 2 - 3 3 4 5 5 4 3 2 1 1 2 3 2. 1_ 1 -'},
  {n:'小蜜蜂',s:'5 3 3 - 4 2 2 - 1 2 3 4 5 5 5 - 5 3 3 - 4 2 2 - 1 3 5 5 3 - - - 2 2 2 2 2 3 4 - 3 3 3 3 3 4 5 - 5 3 3 - 4 2 2 - 1 3 5 5 1 - - -'},
  {n:'倫敦鐵橋',s:'5. 6_ 5 4 3 4 5 - 2 3 4 - 3 4 5 - 5. 6_ 5 4 3 4 5 - 2 - 5 - 3 1 - -'},
- {n:'音階',s:'1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1'}
+ {n:'音階',s:'1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1'},
+ {n:'五聲音階',s:'1 2 3 5 6 8 - - 8 6 5 3 2 1 - -'},
+ {n:'茉莉花（開頭）',s:'3 3_ 5_ 6_ 8_ 8_ 6_ 5 5_ 6_ 5 -'}
 ];
 function parse(str){
   var ev=[],re=/([0-8iI])([._]?)|(-)/g,m;
@@ -1115,6 +1159,40 @@ try{
   document.getElementById('hint').textContent='這個裝置無法顯示 3D，請用下面的按鍵彈奏';
   canvas.style.height='60px';
 }
+})();
+</script>
+<div id="film" hidden><iframe title="拇指琴動畫 Film" allow="fullscreen; autoplay"></iframe><button id="filmX" type="button" aria-label="關閉動畫 Close">×</button></div>
+<script>
+/* 動畫蓋在頁面上播放；播完、按 × 或 Esc 會關閉。data-film="開始,結束" 只播一段。 */
+(function(){
+var box=document.getElementById('film'),fr=box.querySelector('iframe'),on=false,from=null;
+var WHERE={'頻率':'tuneSec','音階':'ttab','五聲':'practice','來歷':'filmSec','自製':'partSec','同一把琴':'filmSec'};
+function close(){
+  if(!on)return;on=false;box.classList.remove('on');document.documentElement.style.overflow='';
+  if(window.__kalimbaAudio)window.__kalimbaAudio.pause();
+  setTimeout(function(){if(!on){box.hidden=true;fr.src='about:blank';}},380);
+  if(from)from.focus({preventScroll:true});
+}
+function open(e){
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(on)return;
+  var a=e.currentTarget,v=a.getAttribute('data-film'),h='#once';
+  if(v==='hand')h='#once&hand';else if(v){v=v.split(',');h='#once&from='+v[0]+'&to='+v[1];}
+  /* 聲音要在點按的當下打開，手機才放得出來 */
+  try{var au=window.__kalimbaAudio;if(!au){au=window.__kalimbaAudio=new Audio('film/track.mp3');}au.muted=true;var p=au.play();var un=function(){au.muted=false;};if(p)p.then(function(){if(!fr.__up)au.pause();un();},un);}catch(err){}
+  on=true;from=a;fr.__up=false;box.hidden=false;fr.src='film/index.html'+h;fr.onload=function(){fr.__up=true;};
+  document.documentElement.style.overflow='hidden';requestAnimationFrame(function(){box.classList.add('on');});
+}
+[].forEach.call(document.querySelectorAll('[data-film]'),function(a){a.addEventListener('click',open);});
+[].forEach.call(document.querySelectorAll('[data-song]'),function(a){a.addEventListener('click',function(e){
+  e.preventDefault();[].forEach.call(document.querySelectorAll('#songs button'),function(b){if(b.textContent===a.getAttribute('data-song'))b.click();});
+});});
+document.getElementById('filmX').onclick=close;
+addEventListener('keydown',function(e){if(on&&e.key==='Escape')close();});
+addEventListener('message',function(e){
+  if(!on||e.source!==fr.contentWindow||!e.data)return;
+  if(e.data.type==='kalimba-film-done')close();
+  if(e.data.type==='kalimba-film-goto'){var el=document.getElementById(WHERE[e.data.part]);from=null;close();if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
+});
 })();
 </script>
 </body>

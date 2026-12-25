@@ -67,6 +67,8 @@ projects/compose/       work page: 一音一課 One Note at a Time, learning to 
 projects/uno-rover/     work page: Arduino 循線避障車 Line and Obstacle Rover, index.html (assembly steps, simulator, wiring, code) and
                        film/ (a 30-second real-time film, landscape and portrait: car.js the 3D car copied from index.html,
                        film.js the shots as a function of time, sound.mp3; #once plays it once inside the page)
+projects/cubesat/film/  Work 018 壢方衛星 AiCubeSat: a 30-second real-time film, landscape and portrait. sat.js the 3D satellite (same code as
+                       ../index.html), film.js the shots as a function of time, sound.mp3; #once plays it once inside the page
 projects/ardubot/       work page: ArduBot 競速循線車 Line Racer, a simulator of Prof. 蘇景暉's teaching line racer on
                        Robotrace and other competition courses. index.html is the page, js/core.js the physics and the
                        on-board PD controller (no DOM, also runs in Node for testing), js/tracks.js the four courses
@@ -147,6 +149,9 @@ projects/sg90/          work page: SG90 伺服馬達 SG90 Micro Servo (Work 035)
                        an eight-step Onshape guide to the case (shellParts() also feeds the model and drawing 2),
                        film/ (a 30-second real-time three.js film with synthesised sound; #once plays it once inside
                        the page) and sg90-drawings.pdf. Interior parts and tooth counts are estimates.
+projects/kalimba/       work page: 拇指琴 Tin-Can Kalimba (Work 036), a playable 3D kalimba with practice, quiz and tuning;
+                       film/ (a 30-second real-time three.js film, portrait and landscape; #once plays it inside the
+                       page, #once&from=4.8&to=10 plays one part, and part names link back to the page).
 projects/esp-drone/     work page: ESP-Drone 組裝 ESP-Drone Assembly (Work 033). A three.js (r128) bench for Espressif's
                        ESP32-S2-Drone V1.2 in eleven steps: parts, snapping the panel, legs, motors, A/B props with a
                        test hover, battery, flashing and lights, pre-flight check, balance (motor shares from a moment
