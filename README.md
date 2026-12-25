@@ -33,7 +33,7 @@ projects/seen-through/ research page: Seen Through, with the 3D study in model/
 projects/architecture-app/ work page: how the site and the final project were made with AI;
                        handout.html is the one-page A4 handout with QR codes
 projects/zhongli-shrine/ work page: 中壢神社 古今對照; the 3D view on today's aerial photo is in app/
-projects/telescope/     work page: 望遠鏡實境操作室 Telescope Lab; the simulator is built into the page itself (3D view, then steps and tools as page content; 展開 makes it full screen). sim.html is its source and still runs alone; app/ only redirects to #sim
+projects/telescope/     work page: 望遠鏡實境操作室 Telescope Lab; the simulator is built into the page itself (3D view, then steps and tools as page content; 展開 makes it full screen). sim.html is its source and still runs alone; app/ only redirects to #sim; film/ is the 30-second real-time film, played in place on the page
 projects/horse-linkage/ work page: 壢馬連桿 Horse Linkage, a four-bar linkage horse; explanation, simulator
                        and three questions on one page, worksheet.pdf is the A4 folded worksheet
 projects/reciprocal/    work page: 互承 Reciprocal, six simulators (arch, grid, pavilion, interlocking panel and vault,
