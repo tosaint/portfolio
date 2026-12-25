@@ -1013,6 +1013,7 @@ function setFull(on) {
 }
 $('#fullBtn').addEventListener('click', () => setFull(true));
 document.addEventListener('keydown', e => {
+  if (window.__filmOn) return;
   if (e.key === 'Escape' && app.classList.contains('full')) setFull(false);
   if (e.target.closest && e.target.closest('input')) return;
   if (e.key === 'ArrowRight') goStep(step + 1); if (e.key === 'ArrowLeft') goStep(step - 1);
@@ -1029,6 +1030,7 @@ new ResizeObserver(resize).observe(stage); window.addEventListener('resize', res
 const TP = new THREE.Vector3(), TQ = new THREE.Quaternion();
 let last = performance.now();
 function frame(now) {
+  if (window.__filmOn) { last = now; requestAnimationFrame(frame); return; }      /* the film is playing over the page */
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   /* the board */
   if (!test.on) {
