@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arduino 循線車孿生課程原型</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* layout idea: the 3D bench stays pinned on top (left on wide screens); one lesson = five numbered cards below it.
+   palette and type follow tosaint.com's Arduino lab; teal = the virtual board, vermilion = the real board. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --virt: #17727f; --virt-bg: #e1eef0; --real: #c8452e; --real-bg: #f6e8e1; --ok: #2f7d4f; --ok-bg: #e6efe6;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --virt: #5cc0cf; --virt-bg: #14292d; --real: #ff6b4f; --real-bg: #2a1d18; --ok: #6fc590; --ok-bg: #1a251d; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --virt: #5cc0cf; --virt-bg: #14292d; --real: #ff6b4f; --real-bg: #2a1d18; --ok: #6fc590; --ok-bg: #1a251d; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 15px/1.75 var(--sans); overflow-x: clip; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top { padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 8px; }
+.top h1 { margin: 0; font: 700 20px/1.3 var(--serif); letter-spacing: .04em; text-wrap: balance; }
+.top p { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.6; max-width: 62ch; }
+.proto { display: inline-block; font: 500 11px var(--mono); border: 1px solid var(--accent); color: var(--accent); padding: 1px 7px; margin-left: 8px; vertical-align: 3px; letter-spacing: .06em; }
+.road { display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px 12px; scrollbar-width: thin; }
+.wk { flex: 0 0 auto; width: 104px; border: 1px solid var(--rule); background: var(--mat); padding: 6px 8px; text-align: left; line-height: 1.35; cursor: default; }
+.wk b { display: block; font: 600 11px var(--mono); color: var(--ink-3); }
+.wk span { font-size: 12px; color: var(--ink-3); }
+.wk.live { cursor: pointer; border-color: var(--ink); }
+.wk.live b, .wk.live span { color: var(--ink); }
+.wk.on { background: var(--ink); }
+.wk.on b, .wk.on span { color: var(--paper); }
+.wk.port { border-style: dashed; }
+.about { border: 1px solid var(--rule); background: var(--mat); font-size: 14px; line-height: 1.7; max-width: 1080px; }
+.about summary { cursor: pointer; padding: 8px 12px; font-weight: 500; }
+.about > :not(summary) { margin: 0 12px 10px; }
+.about h3 { font: 700 15px/1.4 var(--serif); padding-top: 6px; }
+.about h4 { margin: 0; font: 500 13px var(--sans); color: var(--ink-2); }
+.about ol, .about ul { padding-left: 1.4em; max-width: 68ch; }
+.about ol b { margin-right: 8px; }
+.phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 24px; }
+.phase ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.phase li { display: grid; grid-template-columns: 40px 1fr; }
+.phase a { font: 500 12px/24px var(--mono); color: var(--accent); }
+.stages { display: flex; gap: 10px; padding: 0 16px 10px; font-size: 12px; color: var(--ink-3); flex-wrap: wrap; }
+.stages i { font-style: normal; font-family: var(--mono); color: var(--ink-2); }
+</style>
+<header class="top">
+  <h1>Arduino 循線車：虛實孿生課程<span class="proto">原型</span></h1>
+  <p>從第一次接上 UNO，做到一台會循線的車。18 週裡上課 15 週，每一課先在網頁的虛擬板試，再動手接實體，最後把兩邊連起來比對。</p>
+  <details class="about" id="about">
+    <summary>課程說明</summary>
+    <h3>每一課的五步</h3>
+    <ol>
+      <li><b>預測</b>先猜結果，每個人自己答。</li>
+      <li><b>虛擬</b>在 3D 板上看接線、改程式、執行，一人一台。</li>
+      <li><b>實體</b>照清單接真的板子，做完一項勾一項，兩人一台。</li>
+      <li><b>連線</b>實體板從 USB 把數值傳回網頁，和虛擬板並排比對。沒有板子時用「模擬實體板」看流程。</li>
+      <li><b>挑戰</b>用這一課學到的東西多做一點。</li>
+    </ol>
+    <h3>15 週做什麼</h3>
+    <div class="phases">
+    <div class="phase">
+      <h4>基礎</h4>
+      <ul><li><a href="#w1">W1</a>第一次連線：板上的 L 燈一亮一滅</li><li><a href="#w2">W2</a>在麵包板上接一顆 LED</li><li><a href="#w3">W3</a>紅綠燈與蜂鳴器，學函式和 for</li><li><a href="#w4">W4</a>按鈕門鈴，學 if</li><li><a href="#w5">W5</a>旋鈕調光，讀類比、輸出 PWM</li></ul>
+    </div>
+    <div class="phase">
+      <h4>感測與動力</h4>
+      <ul><li><a href="#w7">W7</a>單顆循線感測器，用門檻分黑白</li><li><a href="#w8">W8</a>五顆感測器，算出黑線偏多少</li><li><a href="#w9">W9</a>用 L298N 推動一顆馬達</li><li><a href="#w10">W10</a>兩顆馬達：前進、轉彎、原地轉</li><li><a href="#w11">W11</a>組車，走直線</li></ul>
+    </div>
+    <div class="phase">
+      <h4>循線</h4>
+      <ul><li><a href="#w13">W13</a>if-else 循線</li><li><a href="#w14">W14</a>用偏差做 P 控制</li><li><a href="#w15">W15</a>在網頁調參數，再送進實車</li><li><a href="#w16">W16</a>換一條比較難的賽道</li><li><a href="#w17">W17</a>計時賽</li></ul>
+    </div>
+    </div>
+    <p>W6 和 W12 整理學檔，W18 是發表和期末學檔，這三週網頁上沒有操作課。</p>
+    <h3>上課前準備</h3>
+    <ul>
+      <li>USB 連線要用電腦版 Chrome 或 Edge，並先關掉 Arduino IDE 的序列埠監控視窗。</li>
+      <li>改過的程式、答案和勾選會存在自己這台電腦的瀏覽器，換電腦或清除瀏覽資料就沒有了，也不會傳給老師。</li>
+    </ul>
+    <h3>目前的限制</h3>
+    <ul>
+      <li>感測器條、車體和兩條賽道是通用的示意模型。虛擬車的速度和尺寸是假設值，所以虛擬調好的參數，到實車上還要再調。</li>
+      <li>USB 連線還沒有接真的板子測過。</li>
+      <li>實車在賽道上跑的時候沒有回傳數值，圈速要用碼錶計。</li>
+    </ul>
+  </details>
+  <script>
+  /* picking a week in the description folds it away, so the lesson comes into view */
+  document.querySelectorAll('#about .phase a').forEach(a => a.addEventListener('click', () => { document.getElementById('about').open = false; }));
+  </script>
+</header>
+<nav class="road" id="road" aria-label="18 週課程"></nav>
+<div class="stages"><span><i>W1–5</i> 基礎</span><span><i>W7–11</i> 感測與動力</span><span><i>W13–17</i> 循線</span><span><i>W6・12・18</i> 學檔</span></div>
+
+<style>
+.wrap { display: block; }
+.stage { position: sticky; top: 0; z-index: 5; height: 42vh; min-height: 240px; max-height: 380px; background: #ebe4d6; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.stage canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.tag { position: absolute; left: 10px; top: 10px; font: 500 12px var(--sans); padding: 3px 9px; background: rgba(250,249,245,.94); color: #2b2a27; border: 1px solid #c9c5ba; display: flex; align-items: center; gap: 6px; }
+.tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #17727f; }
+.tag.real::before { background: #c8452e; }
+.hint3d { position: absolute; right: 10px; bottom: 8px; font: 400 11px var(--sans); color: #5f5b54; background: rgba(250,249,245,.8); padding: 1px 7px; }
+.lesson { padding: 16px 16px 48px; display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; }
+@media (min-width: 980px) {
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 520px; align-items: start; }
+  .stage { height: 100vh; max-height: none; border-top: 0; border-right: 1px solid var(--rule); }
+  .lesson { margin: 0; }
+}
+</style>
+<div class="wrap">
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="UNO R4 WiFi 與麵包板的 3D 場景"></canvas>
+  <div class="tag" id="tag">3D 顯示：虛擬板</div>
+  <div class="hint3d">拖曳旋轉・兩指縮放</div>
+</div>
+
+<main class="lesson">
+<style>
+.lhead h2 { margin: 0 0 4px; font: 700 22px/1.3 var(--serif); letter-spacing: .03em; }
+.lhead p { margin: 0; color: var(--ink-2); max-width: 60ch; }
+.ipo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.ipo div { border: 1px solid var(--rule); background: var(--mat); padding: 6px 8px; font-size: 13px; line-height: 1.45; }
+.ipo b { display: block; font: 600 11px var(--mono); color: var(--ink-3); letter-spacing: .08em; }
+.flow { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; }
+.flow a { flex: 1 0 auto; text-align: center; font-size: 12px; padding: 5px 8px; border: 1px solid var(--rule); color: var(--ink-2); text-decoration: none; background: var(--mat); white-space: nowrap; }
+.flow a b { font-family: var(--mono); margin-right: 4px; color: var(--ink); }
+</style>
+<section class="lhead">
+  <h2 id="lTitle"></h2>
+  <p id="lGoal"></p>
+  <div class="ipo"><div><b>輸入</b><span id="ipoI"></span></div><div><b>處理</b><span id="ipoP"></span></div><div><b>輸出</b><span id="ipoO"></span></div></div>
+  <div class="flow"><a href="#s1"><b>1</b>預測</a><a href="#s2"><b>2</b>虛擬</a><a href="#s3"><b>3</b>實體</a><a href="#s4"><b>4</b>連線</a><a href="#s5"><b>5</b>挑戰</a></div>
+</section>
+
+<style>
+.card { border: 1px solid var(--rule); background: var(--mat); padding: 14px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: calc(42vh + 8px); }
+@media (min-width: 980px) { .card { scroll-margin-top: 12px; } }
+.card > h3 { margin: 0; font: 700 16px/1.4 var(--serif); display: flex; align-items: baseline; gap: 8px; }
+.card > h3 .n { font: 600 13px var(--mono); color: var(--paper); background: var(--ink); width: 22px; height: 22px; display: inline-grid; place-items: center; flex: 0 0 auto; }
+.card > h3 small { font: 400 12px var(--sans); color: var(--ink-3); margin-left: auto; }
+.card p { margin: 0; max-width: 60ch; }
+.who { font-size: 12px; color: var(--ink-3); }
+.btn { border: 1px solid var(--ink); background: var(--mat); padding: 6px 12px; cursor: pointer; line-height: 1.4; min-height: 36px; }
+.btn:hover { background: var(--paper); }
+.btn.pri { background: var(--ink); color: var(--paper); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.hold { touch-action: none; user-select: none; -webkit-user-select: none; }
+.btn.hold.down { background: var(--ink); color: var(--paper); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.opts .btn.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); }
+.opts .btn.wrong { background: var(--real-bg); border-color: var(--real); color: var(--ink); }
+.note { font-size: 13px; padding: 8px 10px; background: var(--paper); border-left: 3px solid var(--ink-3); color: var(--ink-2); }
+.note.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ink); }
+.note.bad { border-color: var(--real); background: var(--real-bg); color: var(--ink); }
+</style>
+<section class="card" id="s1">
+  <h3><span class="n">1</span>預測<small>每個人自己答</small></h3>
+  <p id="qText"></p>
+  <div class="opts" id="qOpts"></div>
+  <div class="note" id="qWhy" hidden></div>
+</section>
+
+<style>
+.wire { display: flex; flex-direction: column; gap: 8px; }
+.wstep { font-size: 14px; padding: 8px 10px; border: 1px solid var(--rule); background: var(--paper); }
+.wstep b { font-family: var(--mono); margin-right: 6px; }
+.wstep .holes { display: block; font: 500 13px/1.6 var(--mono); color: var(--ink-2); }
+.dots { display: flex; gap: 5px; align-items: center; }
+.dots i { width: 9px; height: 9px; border: 1px solid var(--ink); border-radius: 50%; }
+.dots i.d { background: var(--ink); }
+.ide { border: 1px solid #c5cfd0; background: #fff; color: #4e5b61; color-scheme: light; }
+.ide .bar { background: #008184; color: #fff; display: flex; gap: 2px; align-items: stretch; padding: 0 4px; overflow-x: auto; }
+.ide .bar button { background: none; border: 0; color: #d6eeee; padding: 7px 10px; font: 500 13px var(--sans); cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
+.ide .bar button.on { color: #fff; border-bottom-color: #fff; }
+.ide textarea { display: block; width: 100%; border: 0; resize: vertical; min-height: 250px; padding: 10px 12px; font: 400 13px/1.6 var(--mono); color: #434f54; background: #fff; white-space: pre; overflow: auto; tab-size: 2; }
+.ide .mon { border-top: 1px solid #c5cfd0; background: #f7f9f9; }
+.ide .mon b { display: block; font: 500 12px var(--sans); color: #4e5b61; padding: 4px 12px; border-bottom: 1px solid #dae3e3; }
+.ide .mon pre { margin: 0; padding: 6px 12px; height: 92px; overflow: auto; font: 400 13px/1.5 var(--mono); color: #434f54; white-space: pre-wrap; }
+.slider { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+.slider input { width: 100%; accent-color: var(--virt); }
+.slider output { font: 500 13px var(--mono); min-width: 4ch; text-align: right; white-space: nowrap; }
+</style>
+<section class="card" id="s2">
+  <h3><span class="n">2</span>虛擬<small>一人一台</small></h3>
+  <div class="wire" id="wireBox" hidden>
+    <p>先在 3D 裡看接線怎麼接。按「下一步」，零件會一個一個出現。</p>
+    <div class="wstep" id="wStep"></div>
+    <div class="row"><button class="btn" id="wPrev">上一步</button><button class="btn pri" id="wNext">下一步</button><span class="dots" id="wDots"></span></div>
+  </div>
+  <div class="ide">
+    <div class="bar" id="skTabs"></div>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Arduino 程式"></textarea>
+    <div class="mon"><b>Serial Monitor（虛擬板）</b><pre id="vMon">按「執行」後，虛擬板印出的字會出現在這裡。</pre></div>
+  </div>
+  <div class="row"><button class="btn pri" id="bRun">▶ 在虛擬板執行</button><button class="btn" id="bStop" disabled>■ 停止</button><button class="btn" id="bReset">還原程式</button></div>
+  <div class="slider" id="vKnobRow" hidden><label for="vKnob">虛擬旋鈕</label><input type="range" id="vKnob" min="0" max="1023" value="512"><output id="vKnobV">512</output></div>
+  <div class="slider" id="vFloorRow" hidden><label for="vFloor">虛擬地面</label><input type="range" id="vFloor" min="0" max="100" value="0"><output>白 ↔ 黑</output></div>
+  <div class="slider" id="vLineRow" hidden><label for="vLine">虛擬黑線位置</label><input type="range" id="vLine" min="-28" max="28" value="0"><output>左 ↔ 右</output></div>
+  <div class="row" id="vBtnRow" hidden><button class="btn hold" id="vBtn" type="button">按住：虛擬按鈕</button><span class="who">按住不放，放開就是沒按。</span></div>
+  <label class="sync" id="sndRow" hidden><input type="checkbox" id="snd"><span>蜂鳴器出聲</span></label>
+  <div id="tuneCtl" hidden>
+    <div class="slider"><label for="tKp">kp 轉彎力道</label><input type="range" id="tKp" min="0" max="40" value="10"><output id="tKpV">10</output></div>
+    <div class="slider"><label for="tBase">base 速度</label><input type="range" id="tBase" min="60" max="255" value="130"><output id="tBaseV">130</output></div>
+    <span class="who">拖了就送出，不用重新執行。程式裡要有收序列埠的那一段（15-1 之後都有）。</span>
+  </div>
+  <div class="note" id="lapBox" hidden></div>
+  <div class="note bad" id="vErr" hidden></div>
+</section>
+
+<style>
+.chk { display: flex; flex-direction: column; gap: 6px; }
+.chk label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 6px 8px; border: 1px solid var(--rule); background: var(--paper); cursor: pointer; }
+.chk input { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--ok); }
+</style>
+<section class="card" id="s3">
+  <h3><span class="n">3</span>實體<small id="s3who">兩人一台</small></h3>
+  <p>照著做，做完一項勾一項。</p>
+  <div class="chk" id="realList"></div>
+</section>
+
+<style>
+.src { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.simb { border: 1px dashed var(--real); background: var(--real-bg); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.simb h4 { margin: 0; font: 500 13px var(--sans); display: flex; align-items: center; gap: 8px; }
+.lamp { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--ink-3); background: #5a1a12; flex: 0 0 auto; }
+.simb .slider input, #webCtl .slider input { accent-color: var(--real); }
+table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cmp th, .cmp td { padding: 6px 8px; border-bottom: 1px solid var(--rule); text-align: right; }
+.cmp th:first-child, .cmp td:first-child { text-align: left; }
+.cmp thead th { font: 500 12px var(--sans); color: var(--ink-3); }
+.cmp td { font-family: var(--mono); }
+.cmp td:first-child { font-family: var(--sans); }
+.cmp .v { color: var(--virt); } .cmp .r { color: var(--real); }
+.pill { display: inline-block; font: 500 12px var(--sans); padding: 1px 9px; border: 1px solid var(--ink-3); color: var(--ink-2); }
+.pill.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.pill.bad { border-color: var(--real); background: var(--real-bg); color: var(--real); }
+.chart { border: 1px solid var(--rule); background: var(--paper); }
+.chart canvas { display: block; width: 100%; height: 170px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); padding: 4px 8px 6px; }
+.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
+.raw { margin: 0; font: 400 12px/1.5 var(--mono); color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); padding: 6px 8px; height: 66px; overflow: auto; white-space: pre-wrap; }
+.sync { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.sync input { width: 18px; height: 18px; accent-color: var(--virt); }
+#tuneCtl { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--rule); background: var(--paper); padding: 10px; }
+#webCtl { border-top: 1px solid var(--rule); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+#webCtl h4 { margin: 0; font: 700 14px var(--serif); }
+</style>
+<section class="card" id="s4">
+  <h3><span class="n">4</span>連線<small>虛實對照</small></h3>
+  <p>實體板每隔一下會從 USB 印一行數值。網頁讀到之後，拿來和虛擬板比。</p>
+  <div class="src">
+    <button class="btn" id="bSim">接上模擬實體板</button>
+    <button class="btn" id="bUsb">接上 USB 實體板</button>
+  </div>
+  <div class="note" id="twMsg">還沒連線。手邊沒有板子時，先用「模擬實體板」看整個流程。</div>
+  <div class="simb" id="simBoard" hidden>
+    <h4><span class="lamp" id="simLamp"></span><span>模擬實體板（示範用，不是真的板子）</span></h4>
+    <div class="slider" id="simKnobRow"><label for="simKnob">實體旋鈕</label><input type="range" id="simKnob" min="0" max="1023" value="300"><output id="simKnobV">300</output></div>
+    <div class="slider" id="simFloorRow"><label for="simFloor">實體地面</label><input type="range" id="simFloor" min="0" max="100" value="0"><output>白 ↔ 黑</output></div>
+    <div class="slider" id="simLineRow"><label for="simLine">實體黑線位置</label><input type="range" id="simLine" min="-28" max="28" value="-12"><output>左 ↔ 右</output></div>
+    <div class="row" id="simBtnRow"><button class="btn hold" id="simBtn" type="button">按住：實體按鈕</button></div>
+    <div class="row"><button class="btn" id="bUp">把目前的程式上傳到模擬板</button><button class="btn" id="bOffSim">拔掉</button></div>
+  </div>
+  <div class="row" id="usbRow" hidden><button class="btn" id="bOffUsb">中斷 USB</button></div>
+  <label class="sync"><input type="checkbox" id="sync" checked><span id="syncT">同步：3D 跟著實體板</span></label>
+  <table class="cmp" id="cmp"><thead><tr><th></th><th>虛擬</th><th>實體</th><th>結果</th></tr></thead><tbody></tbody></table>
+  <div class="chart"><canvas id="chart" aria-label="最近 8 秒的虛擬與實體數值"></canvas><div class="legend" id="legend"></div></div>
+  <div id="webCtl" hidden>
+    <h4>網頁 → 實體板</h4>
+    <div class="slider"><label for="webB">網頁亮度</label><input type="range" id="webB" min="0" max="255" value="128"><output id="webBV">128</output></div>
+    <div class="row"><button class="btn" id="bKnob">交還旋鈕</button><span class="who" id="webNote"></span></div>
+  </div>
+  <pre class="raw" id="rawReal" aria-label="實體板印出的最後幾行">（實體板印出的字）</pre>
+</section>
+
+<section class="card" id="s5">
+  <h3><span class="n">5</span>挑戰<small id="chT"></small></h3>
+  <p id="chD"></p>
+</section>
+
+<style>
+.foot { font-size: 12px; color: var(--ink-3); line-height: 1.7; border-top: 1px solid var(--rule); padding-top: 10px; }
+.foot p { margin: 0 0 4px; max-width: 64ch; }
+</style>
+<footer class="foot">
+  <p>模型和模擬的限制寫在最上面的「課程說明」。3D 零件、線路模擬和程式直譯器沿用 Arduino 電子實驗室的共用零件庫。</p>
+  <p>USB 連線要用電腦版 Chrome 或 Edge，而且要先關掉 Arduino IDE 的序列埠監控視窗。手機上只能用模擬實體板。</p>
+</footer>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../shared/arduino/interp.js?v=20261223a"></script>
+<script src="../shared/arduino/parts3d.js?v=20261212b"></script>
+<script src="../shared/arduino/circuit.js?v=20261223a"></script>
+<script src="js/app.js?v=20261223f"></script>
+</body>
+</html>

@@ -51,13 +51,13 @@ class HW {
       return this.echo && this.echo.id === p.id && t >= this.echo.s && t < this.echo.e ? 1 : 0;
     }
     // line sensor DO: HIGH over the black line, LOW over the white floor
-    for (const p of this.c.parts) if (p.type === 'ir' && this.c.net(this.c.pk[p.id].DO) === n && this.irPowered(p)) return this.irBlack() > .5 ? 1 : 0;
+    for (const p of this.c.parts) if (p.type === 'ir' && this.c.net(this.c.pk[p.id].DO) === n && this.irPowered(p)) return this.irBlack(p) > .5 ? 1 : 0;
     return null;
   }
   isGnd(n) { return (this.c.members.get(n) || []).includes('U:GND'); }
   isSink(n) { const l = this.level(n); return l === 0; }
   irPowered(p) { const k = this.c.pk[p.id]; return this.powered() && this.c.has(k.VCC, 'U:5V') && this.c.has(k.GND, 'U:GND'); }
-  irBlack() { return Math.max(0, Math.min(1, this.o.floor ? this.o.floor() : 0)); }      // 0 white floor … 1 black line
+  irBlack(p) { return Math.max(0, Math.min(1, this.o.floor ? this.o.floor(p) : 0)); }      // 0 white floor … 1 black line; the sensor is passed so a page can give each one its own floor
   hcPowered(p) { const k = this.c.pk[p.id]; return this.powered() && this.c.has(k.VCC, 'U:5V') && this.c.has(k.GND, 'U:GND'); }
   /* --- sketch API --- */
   serialBegin(b) { this.serialOn = true; this.baud = b; }
@@ -86,7 +86,7 @@ class HW {
     const volt = net => { const mm = this.c.members.get(net) || []; return mm.includes('U:5V') ? 5 : mm.includes('U:GND') ? 0 : null; };
     const noise = () => Math.round((Math.random() - .5) * 4);
     // line sensor AO: little light comes back from black, so the reading is high (about 930); white reads low (about 90)
-    for (const q of this.c.parts) if (q.type === 'ir' && this.c.net(this.c.pk[q.id].AO) === n && this.irPowered(q)) return Math.max(0, Math.min(1023, Math.round(90 + 840 * this.irBlack()) + noise() * 3));
+    for (const q of this.c.parts) if (q.type === 'ir' && this.c.net(this.c.pk[q.id].AO) === n && this.irPowered(q)) return Math.max(0, Math.min(1023, Math.round(90 + 840 * this.irBlack(q)) + noise() * 3));
     for (const q of this.c.parts) if (q.type === 'pot') {
       const k = this.c.pk[q.id];
       if (this.c.net(k.W) === n) {
@@ -182,7 +182,7 @@ class HW {
         if (Math.abs(s.target - s.angle) <= step) s.angle = s.target; else s.angle += Math.sign(s.target - s.angle) * step;
         r[p.id] = { angle: s.angle, target: s.target };
       } else if (p.type === 'hc') r[p.id] = { powered: this.hcPowered(p) };
-      else if (p.type === 'ir') r[p.id] = { powered: this.irPowered(p), black: this.irBlack() > .5 };
+      else if (p.type === 'ir') r[p.id] = { powered: this.irPowered(p), black: this.irBlack(p) > .5 };
       else if (p.type === 'l293') {
         // L293D on the breadboard: pin 16 powers the logic (5V), pin 8 the motor; pins 4, 5, 12, 13 are joined inside
         const bat = this.c.parts.find(q => q.type === 'bat'), batOn = !!(bat && (!this.o.battery || this.o.battery())), bk = bat ? this.c.pk[bat.id] : null;
