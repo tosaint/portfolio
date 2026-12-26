@@ -19,6 +19,7 @@ const TYPES = {
   led:    { name: 'LED', two: true, min: 2, max: 8, legs: ['長腳（＋）', '短腳（－）'], far: 'LED 的兩隻腳最多分開 3 格。' },
   res:    { name: '電阻', two: true, min: 5, max: 26, legs: ['第一隻腳', '第二隻腳'], far: '電阻的兩隻腳要分開 2 到 10 格。' },
   buzzer: { name: '有源蜂鳴器', two: true, min: 7, max: 8.2, legs: ['長腳（＋）', '短腳（－）'], far: '蜂鳴器兩腳相距 7.6 mm：同一欄跨過中間的溝（e 和 f），或同一排隔 3 格。' },
+  pbuz:   { name: '無源蜂鳴器', two: true, min: 7, max: 8.2, legs: ['第一隻腳', '第二隻腳'], far: '蜂鳴器兩腳相距 7.6 mm：同一欄跨過中間的溝（e 和 f），或同一排隔 3 格。' },
   ldr:    { name: '光敏電阻', two: true, min: 2, max: 8, legs: ['第一隻腳', '第二隻腳'], far: '光敏電阻的兩隻腳最多分開 3 格。' },
   btn:    { name: '按鈕', tip: '點溝旁邊的孔，按鈕會跨在溝上（e、f 兩排）。' },
   pot:    { name: '可變電阻', tip: '點中間腳（訊號）要插的孔；左右兩腳各隔一格。' },
@@ -28,13 +29,14 @@ const TYPES = {
   drv:    { name: 'L298N 驅動板', desk: true, max: 1, socks: ['OUT1', 'OUT2', 'OUT3', 'OUT4', 'V12', 'GND', 'V5', 'ENA', 'IN1', 'IN2', 'IN3', 'IN4', 'ENB'] },
   mot:    { name: 'TT 馬達', desk: true, max: 2, socks: ['A', 'B'] },
   bat:    { name: '電池盒', desk: true, max: 1, socks: ['P', 'N'] },
+  ir:     { name: '循線感測器', desk: true, max: 1, socks: ['VCC', 'GND', 'DO', 'AO'], norot: true },
 };
 const SOCK_ZH = { servo: { SIG: '訊號（橘）', VCC: '5V（紅）', GND: 'GND（咖啡）' }, drv: { V12: '+12V', V5: '5V' }, mot: { A: '接點 A', B: '接點 B' }, bat: { P: '＋（紅）', N: '－（黑）' } };
-const SOCK_TAG = { servo: { SIG: '訊號', VCC: '5V', GND: 'G' }, drv: { V12: '12V', V5: '5V', GND: 'G' }, bat: { P: '＋', N: '－' } };
+const SOCK_TAG = { servo: { SIG: '訊號', VCC: '5V', GND: 'G' }, drv: { V12: '12V', V5: '5V', GND: 'G' }, bat: { P: '＋', N: '－' }, ir: { GND: 'G' } };
 /* screw terminals and solder tabs take stripped wire, and a screw terminal can hold two wires */
-const isBare = h => /^P:\w+\.(OUT\d|V12|GND|V5|A|B|P|N)$/.test(h) && !/^servo$/.test(sockType(h));
+const isBare = h => /^P:\w+\.(OUT\d|V12|GND|V5|A|B|P|N)$/.test(h) && ['drv', 'mot', 'bat'].includes(sockType(h));
 const sockCap = h => /\.(OUT\d|V12|GND|V5)$/.test(h) && sockType(h) === 'drv' ? 2 : 1;
-const TOOL_ORDER = ['hand', 'wire', '|', 'led', 'res', 'buzzer', 'btn', 'pot', 'ldr', 'hc', '|', 'servo', 'drv', 'mot', 'bat'];
+const TOOL_ORDER = ['hand', 'wire', '|', 'led', 'res', 'buzzer', 'pbuz', 'btn', 'pot', 'ldr', 'hc', '|', 'servo', 'drv', 'mot', 'bat', 'ir'];
 const TOOL_NAME = { hand: '✋ 選取', wire: '╱ 導線' };
 
 /* ---------- boards ----------
@@ -82,7 +84,7 @@ function pinsOf(p) {
   switch (p.type) {
     case 'led': return { A: p.a, K: p.k };
     case 'res': case 'ldr': return { 1: p.a, 2: p.b };
-    case 'buzzer': return { '+': p.a, '-': p.b };
+    case 'buzzer': case 'pbuz': return { '+': p.a, '-': p.b };
     case 'btn': return { A1: 'e' + p.col, A2: 'f' + p.col, B1: 'e' + (p.col - 2), B2: 'f' + (p.col - 2) };
     case 'pot': return { A: p.row + (p.col + 2), W: p.row + p.col, B: p.row + (p.col - 2) };
     case 'hc': { const n = p.face < 0 ? ['GND', 'Echo', 'Trig', 'VCC'] : ['VCC', 'Trig', 'Echo', 'GND']; const o = {}; n.forEach((k, i) => o[k] = p.row + (p.col - i)); return o; }
@@ -327,7 +329,7 @@ function buildPart(p) {
   switch (p.type) {
     case 'led': return B.led({ a: p.a, k: p.k, color: p.color });
     case 'res': return B.res({ a: p.a, b: p.b, ohm: p.ohm });
-    case 'buzzer': return B.buzzer({ p: p.a, n: p.b });
+    case 'buzzer': case 'pbuz': return B.buzzer({ p: p.a, n: p.b });
     case 'ldr': return B.ldr({ a: p.a, b: p.b });
     case 'btn': return B.btn({ pa1: q.A1, pa2: q.A2, pb1: q.B1, pb2: q.B2 });
     case 'pot': return B.pot({ a: q.A, w: q.W, b: q.B });
@@ -337,6 +339,7 @@ function buildPart(p) {
   if (p.type === 'servo') { const c = V(2, 0, 52).applyAxisAngle(V(0, 1, 0), rot); return B.servo({ x: p.x, z: p.z, rot, cx: p.x + c.x, cz: p.z + c.z }); }
   if (p.type === 'drv') { const o = B.drv({ x: p.x, z: p.z, rot }); o.jumperA.visible = p.ja !== false; o.jumperB.visible = p.jb !== false; return o; }
   if (p.type === 'mot') return B.mot({ x: p.x, z: p.z, rot });
+  if (p.type === 'ir') return B.ir({ x: p.x, z: p.z, card: true });
   if (p.type === 'bat') { const o = B.bat({ x: p.x, z: p.z, rot }); o.knob.position.x = p.on === false ? -31.5 : -34.5; return o; }
 }
 function dispose(o) { o.traverse(m => { if (m.geometry && m.geometry !== ringGeo) m.geometry.dispose(); }); }
@@ -361,7 +364,7 @@ function sync() {
 }
 
 /* ---------- circuit and running ---------- */
-const R = { hw: null, m: null, running: false, knob: .5, light: .8, dist: 20, ser: '', serDirty: false, noRes: false, last: performance.now() };
+const R = { hw: null, m: null, running: false, knob: .5, light: .8, dist: 20, floor: 0, ser: '', serDirty: false, noRes: false, last: performance.now() };
 const pressed = new Set();
 const keyOf = id => /^[PX]:/.test(id) ? id : id.startsWith('U:') ? (isEsp() ? espKey(id.slice(2)) : id.replace(/\.\d$/, '')) : holePos(id).key;
 function makeCircuit() {
@@ -384,6 +387,10 @@ function makeCircuit() {
 class FreeHW extends Circuit.HW {
   /* the shared model only looks at pins 0–19 when it asks which pins sit on a net; GPIO numbers go up to 39 */
   pinsOnNet(n) { const out = []; for (let p = 0; p < 40; p++) if (this.c.net(Circuit.pinKey(p)) === n) out.push(p); return out; }
+  /* tone(): a square wave on the pin, heard only through a passive buzzer */
+  tone(p, f, d) { this.tones = this.tones || {}; const now = R.m ? R.m.t : this.t; this.mode[p] = 1; this.out[p] = 0; delete this.pwm[p]; this.tones[p] = { f: Math.max(31, Math.min(8000, +f || 0)), until: d > 0 ? now + d * 1000 : Infinity }; }
+  noTone(p) { if (this.tones) delete this.tones[p]; }
+  toneOn(n) { if (!this.tones) return 0; const now = R.m ? R.m.t : this.t; for (const p of this.pinsOnNet(n)) { const t = this.tones[p]; if (t && now < t.until) return t.f; } return 0; }
   analogRead(p) {
     const c = this.c; if (!c.analog) return super.analogRead(p);
     this.c = c.analog; let v; try { v = super.analogRead(p); } finally { this.c = c; }
@@ -393,7 +400,7 @@ class FreeHW extends Circuit.HW {
 /* on the Pico the analog inputs are GP26–28 and the on-board LED is GP25; names in strings and comments are left alone */
 const picoSource = src => src.replace(/"(?:\\.|[^"\\\n])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\/|\b(A0|A1|A2|LED_BUILTIN)\b/g, (m, w) => w ? { A0: '26', A1: '27', A2: '28', LED_BUILTIN: '25' }[w] : m);
 const first = t => ST.parts.find(p => p.type === t);
-const hwOpts = () => ({ usb: true, onSerial: s => { R.ser += s; if (R.ser.length > 12000) R.ser = R.ser.slice(-9000); R.serDirty = true; }, distance: () => R.dist, light: () => R.light, knob: () => R.knob,
+const hwOpts = () => ({ usb: true, onSerial: s => { R.ser += s; if (R.ser.length > 12000) R.ser = R.ser.slice(-9000); R.serDirty = true; }, distance: () => R.dist, light: () => R.light, knob: () => R.knob, floor: () => R.floor,
   battery: () => { const b = first('bat'); return !!b && b.on !== false; }, enaJumper: () => { const d = first('drv'); return !d || d.ja !== false; }, enbJumper: () => { const d = first('drv'); return !d || d.jb !== false; } });
 function rewire() {
   if (R.hw) R.hw.c = makeCircuit(); else R.hw = new FreeHW(makeCircuit(), hwOpts());
@@ -419,17 +426,17 @@ function upload() {
   }
   R.hw = null; rewire();
   R.m = new Interp.Machine(prog, R.hw);
-  R.running = true; R.ser = ''; R.serDirty = true; R.noRes = false;
+  R.running = true; R.ser = ''; R.serDirty = true; R.noRes = false; R.pbuzDC = false;
   setState('執行中');
   initAudio();
   return true;
 }
 function stop() {
-  R.m = null; R.running = false; R.hw = null; rewire(); setState('已停止'); setBuzz(false);
+  R.m = null; R.running = false; R.hw = null; rewire(); setState('已停止'); setBuzz(false); setTone(0);
 }
 
 /* sound: the active buzzer's fixed tone */
-let actx = null, gain = null, buzzing = false;
+let actx = null, gain = null, buzzing = false, osc2 = null, gain2 = null, toneF = 0;
 function initAudio() {
   if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
   try {
@@ -438,12 +445,20 @@ function initAudio() {
     const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 3800;
     gain = actx.createGain(); gain.gain.value = 0;
     osc.connect(f); f.connect(gain); gain.connect(actx.destination); osc.start();
+    osc2 = actx.createOscillator(); osc2.type = 'square'; gain2 = actx.createGain(); gain2.gain.value = 0; osc2.connect(gain2); gain2.connect(actx.destination); osc2.start();
   } catch (e) { actx = null; }
 }
 function setBuzz(on) {
   if (!gain) { buzzing = false; return; }
   if (on === buzzing) return; buzzing = on;
   const t = actx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(on ? .04 : 0, t, .004);
+}
+
+function setTone(f) {
+  if (!gain2 || f === toneF) { if (!gain2) toneF = 0; return; }
+  toneF = f; const t = actx.currentTime;
+  if (f) osc2.frequency.setValueAtTime(f, t);
+  gain2.gain.cancelScheduledValues(t); gain2.gain.setTargetAtTime(f ? .035 : 0, t, .004);
 }
 
 /* ---------- checks: what a teacher would point at ---------- */
@@ -472,11 +487,13 @@ function runtimeChecks(out) {
     const o = out[p.id] || {};
     if (p.type === 'led' && o.noRes) R.noRes = true;
     if (p.type === 'hc' && !o.powered && R.m) msgs.push('超音波沒有電：VCC 要接 5V、GND 要接 GND。');
+    if (p.type === 'ir' && !o.powered && R.m) msgs.push('循線感測器沒有電：VCC 要接 5V、GND 要接 GND。');
     if (p.type === 'drv' && R.m) {
       if (!o.power) msgs.push('L298N 沒有電：電池 ＋ 接 +12V、－ 接 GND，電池盒開關要打開。');
       else if (!o.ref) msgs.push('L298N 的 GND 還要和 UNO 的 GND 接在一起（共地），腳位的訊號才看得懂。');
     }
   }
+  if (R.pbuzDC) msgs.push('無源蜂鳴器接到一直是 HIGH 的腳位只會「答」一聲：要用 tone(腳位, 頻率) 才會響。');
   if (R.noRes) msgs.push('有 LED 沒有串電阻就亮了：實體上 LED 或腳位會燒壞，請串一顆 220Ω。');
   if (R.hw.warn.has('short')) msgs.push('有兩支輸出腳接在一起，而且一高一低：這是短路。');
   for (const w of R.hw.warn) if (w.startsWith('nomode:')) msgs.push(`${PRE()}${w.slice(7)} 沒有先 pinMode(${w.slice(7)}, OUTPUT) 就 digitalWrite 了。`);
@@ -491,7 +508,7 @@ function frame(now) {
   if (R.m && R.running && !R.m.done) R.m.run(R.m.t + dt * 1e6, { maxSteps: 250000 });
   if (R.m && R.m.done && R.running) { R.running = false; setState(R.m.error ? '執行錯誤' : '程式結束'); }
   const out = R.hw.outputs(dt * 1e6);
-  let buzz = false;
+  let buzz = false, toneNow = 0;
   for (const p of ST.parts) {
     const b = built.get(p.id); if (!b) continue; const o = out[p.id] || {}, ob = b.obj;
     if (p.type === 'led') { const br = o.on ? (o.b !== undefined ? o.b : 1) : 0; ob.mat.emissiveIntensity = 6 * br; ob.spr.material.opacity = br; ob.light.intensity = 2.2 * br; }
@@ -499,6 +516,15 @@ function frame(now) {
       if (o.on) buzz = true;
       ob.waves.forEach((w, i) => { if (!o.on) { w.material.opacity = 0; return; } const ph = ((now / 600) + i / 3) % 1; w.scale.setScalar(1 + ph * 1.4); w.position.y = BB.h + 11.5 + ph * 6; w.material.opacity = .7 * (1 - ph); });
     }
+    else if (p.type === 'pbuz') {
+      // either way round: one leg on a pin that is playing a tone, the other leg held low
+      const hw = R.hw, c = hw.c, a = c.net(keyOf(p.a)), z = c.net(keyOf(p.b));
+      const f = R.m ? (hw.sideLow(z) && hw.toneOn(a)) || (hw.sideLow(a) && hw.toneOn(z)) || 0 : 0;
+      if (f) toneNow = f;
+      if (!f && R.m && ((hw.sideLow(z) && hw.level(a) === 1) || (hw.sideLow(a) && hw.level(z) === 1))) R.pbuzDC = true;
+      ob.waves.forEach((w, i) => { if (!f) { w.material.opacity = 0; return; } const ph = ((now / 400) + i / 3) % 1; w.scale.setScalar(1 + ph * 1.4); w.position.y = BB.h + 11.5 + ph * 6; w.material.opacity = .7 * (1 - ph); });
+    }
+    else if (p.type === 'ir') { if (ob.card) ob.card.position.z = -22 * R.floor; }
     else if (p.type === 'ldr') ob.shade.material.opacity = (1 - R.light) * .75;
     else if (p.type === 'pot') ob.knob.rotation.y = -(R.knob - .5) * 1.5 * Math.PI;
     else if (p.type === 'servo') ob.horn.rotation.y = Math.PI / 2 - (o.angle || 0) * Math.PI / 180;
@@ -509,7 +535,7 @@ function frame(now) {
       ob.turn(-b.motV * 200 / 60 * 2 * Math.PI * dt);
     }
   }
-  setBuzz(buzz && !!R.m);
+  setBuzz(buzz && !!R.m); setTone(toneNow);
   S.ledON.emissiveIntensity = 2.2;
   pico.led.emissiveIntensity = isPico() && R.hw.mode[25] === 1 && R.hw.out[25] ? 3 : 0;
   if (S.ledL) S.ledL.emissiveIntensity = R.hw.mode[13] === 1 && R.hw.out[13] ? 2.2 : 0;
@@ -710,7 +736,7 @@ function renderSel() {
   } else if (TYPES[it.type].desk) {
     const other = n => { const id = 'P:' + it.id + '.' + n; return ST.wires.filter(w => w.from === id || w.to === id).map(w => fullName(w.from === id ? w.to : w.from)); };
     h = `<b>${TYPES[it.type].name}</b><div class="pins">${TYPES[it.type].socks.map(n => { const o = other(n); return `${esc(sockName(it.type, n))} ${o.length ? '→ ' + esc(o.join('、')) : '<span style="opacity:.55">未接</span>'}`; }).join('<br>')}</div><div class="row">`;
-    h += '<button type="button" class="btn" data-act="rot">轉 90°</button><button type="button" class="btn" data-zoom="' + it.id + '">放大這裡</button>';
+    h += (TYPES[it.type].norot ? '' : '<button type="button" class="btn" data-act="rot">轉 90°</button>') + '<button type="button" class="btn" data-zoom="' + it.id + '">放大這裡</button>';
     if (it.type === 'bat') h += `<button type="button" class="btn" data-act="pw" aria-pressed="${it.on !== false}">開關：${it.on !== false ? '開' : '關'}</button>`;
     if (it.type === 'drv') h += `<button type="button" class="btn" data-act="ja" aria-pressed="${it.ja !== false}">ENA 跳帽：${it.ja !== false ? '插著' : '拔掉'}</button><button type="button" class="btn" data-act="jb" aria-pressed="${it.jb !== false}">ENB 跳帽：${it.jb !== false ? '插著' : '拔掉'}</button>`;
     h += '</div>';
@@ -761,7 +787,7 @@ let ctlSig = '';
 function renderCtl() {
   const has = t => ST.parts.some(p => p.type === t), btns = ST.parts.filter(p => p.type === 'btn');
   const bat = first('bat');
-  const sig = [has('pot'), has('ldr'), has('hc'), btns.map(b => b.id), bat ? bat.on !== false : 'x'].join();
+  const sig = [has('pot'), has('ldr'), has('hc'), has('ir'), btns.map(b => b.id), bat ? bat.on !== false : 'x'].join();
   if (sig === ctlSig) return; ctlSig = sig;
   let h = '';
   if (btns.length) h += `<div class="row">${btns.map((b, i) => `<button type="button" class="btn hold" data-hold="${b.id}" aria-pressed="false">按住 按鈕${btns.length > 1 ? ' ' + (i + 1) + '（' + (b.col - 2) + '～' + b.col + ' 欄）' : ''}</button>`).join('')}</div><div class="pins" style="font:400 12px var(--mono);color:var(--ink-3)">沒選取它的時候，也可以直接按 3D 裡的按鈕。</div>`;
@@ -770,19 +796,21 @@ function renderCtl() {
   if (has('pot')) h += `<label for="cK">旋鈕</label><input id="cK" type="range" min="0" max="100" value="${Math.round(R.knob * 100)}"><output id="oK"></output>`;
   if (has('ldr')) h += `<label for="cL">光線</label><input id="cL" type="range" min="0" max="100" value="${Math.round(R.light * 100)}"><output id="oL"></output>`;
   if (has('hc')) h += `<label for="cD">障礙物距離</label><input id="cD" type="range" min="2" max="120" value="${R.dist}"><output id="oD"></output>`;
+  if (has('ir')) h += `<label for="cF">地面（白 → 黑線）</label><input id="cF" type="range" min="0" max="100" value="${Math.round(R.floor * 100)}"><output id="oF"></output>`;
   h += '</div>';
-  $('#ctl').innerHTML = h; $('#ctlBox').hidden = !(btns.length || bat || has('pot') || has('ldr') || has('hc'));
+  $('#ctl').innerHTML = h; $('#ctlBox').hidden = !(btns.length || bat || has('pot') || has('ldr') || has('hc') || has('ir'));
   ctlOut();
 }
 function ctlOut() {
   const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
-  set('#oK', Math.round(R.knob * 100) + '%'); set('#oL', R.light < .2 ? '暗' : R.light > .7 ? '亮' : '中'); set('#oD', R.dist + ' cm');
+  set('#oK', Math.round(R.knob * 100) + '%'); set('#oL', R.light < .2 ? '暗' : R.light > .7 ? '亮' : '中'); set('#oD', R.dist + ' cm'); set('#oF', R.floor > .5 ? '黑線' : '白地');
 }
 $('#ctl').addEventListener('click', e => { if (e.target.id !== 'cBat') return; const b = first('bat'); if (!b) return; pushUndo(); b.on = b.on === false; sync(); });
 $('#ctl').addEventListener('input', e => {
   if (e.target.id === 'cK') R.knob = e.target.value / 100;
   if (e.target.id === 'cL') R.light = e.target.value / 100;
   if (e.target.id === 'cD') R.dist = +e.target.value;
+  if (e.target.id === 'cF') R.floor = e.target.value / 100;
   ctlOut();
 });
 $('#ctl').addEventListener('pointerdown', e => { const b = e.target.closest('[data-hold]'); if (!b) return; e.preventDefault(); pressBtn(b.dataset.hold, true); try { b.setPointerCapture(e.pointerId); } catch (err) {} });
@@ -956,6 +984,39 @@ void loop() {
   Serial.print(" B=");
   Serial.println(b);
   delay(100);
+}
+` },
+  melody: { t: '無源蜂鳴器：Do Re Mi（D8）', parts: [{ type: 'pbuz', a: 'e22', b: 'f22' }], wires: [W('U:D8', 'a22', 'green'), W('U:GND.1', 'j22', 'black')],
+    code: `int notes[] = {262, 294, 330, 349, 392, 440, 494, 523};
+
+void setup() {
+}
+
+void loop() {
+  for (int i = 0; i < 8; i++) {
+    tone(8, notes[i]);
+    delay(300);
+    noTone(8);
+    delay(50);
+  }
+  delay(1000);
+}
+` },
+  line: { t: '循線感測器讀值（AO → A0、DO → D2）', parts: [{ id: 'ir', type: 'ir', x: 140, z: -75, rot: 0 }],
+    wires: [W('U:5V', 'P:ir.VCC', 'red'), W('U:GND.2', 'P:ir.GND', 'black'), W('U:D2', 'P:ir.DO', 'yellow'), W('U:A0', 'P:ir.AO', 'blue')],
+    code: `void setup() {
+  pinMode(2, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int a = analogRead(A0);    // 白地數字小，黑線數字大
+  int d = digitalRead(2);    // 黑線是 1
+  Serial.print("A=");
+  Serial.print(a);
+  Serial.print(" D=");
+  Serial.println(d);
+  delay(200);
 }
 ` },
   servo: { t: '伺服來回掃（D3）', parts: [{ id: 'sv', type: 'servo', x: 128, z: -70, rot: 0 }],
