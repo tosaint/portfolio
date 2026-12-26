@@ -129,7 +129,7 @@ select { border: 1px solid var(--rule); background: var(--mat); min-height: 36px
         <button type="button" class="btn" id="share">複製連結</button>
         <select id="ex" aria-label="範例"><option value="">載入範例…</option></select>
       </div>
-      <div class="row" style="margin-top:8px"><label for="board" style="font-size:13px">板子</label><select id="board"><option value="uno">Arduino UNO R4 WiFi</option><option value="pico">Raspberry Pi Pico</option></select></div>
+      <div class="row" style="margin-top:8px"><label for="board" style="font-size:13px">板子</label><select id="board"><option value="uno">Arduino UNO R4 WiFi</option><option value="pico">Raspberry Pi Pico</option><option value="esp32">ESP32-DevKitC</option></select></div>
       <ul class="msgs" id="msgs"></ul>
 
       <h2>程式 <small>SKETCH</small></h2>
@@ -163,19 +163,20 @@ select { border: 1px solid var(--rule); background: var(--mat); min-height: 36px
       <li>單指拖曳旋轉、兩指縮放和平移。右上角可以切到「麵包板」或「UNO」放大來對孔；手機上拉線時，先切到 UNO 點腳位，再切到麵包板點孔。</li>
       <li>執行中也可以改接線，就像實體上直接拔插。</li>
     </ul>
-    <h2>兩種板子</h2>
+    <h2>三種板子</h2>
     <ul>
       <li>「板子」可以換成 Raspberry Pi Pico：它直接插在麵包板 1～20 欄，USB 朝第 1 欄。每隻腳和同一欄的 a、b（上排）或 i、j（下排）相通，放大到「麵包板」會標出每一欄是哪隻腳。</li>
       <li>Pico 上程式一樣用 Arduino 的寫法，腳位寫 GP 的號碼：<code>pinMode(15, OUTPUT)</code> 就是 GP15；<code>A0</code>～<code>A2</code> 是 GP26～28，<code>LED_BUILTIN</code> 是板上的 GP25。</li>
+      <li>ESP32 用的是 ESP32-DevKitC（母座排針的版本），和 UNO 一樣放在麵包板旁邊，從上面插線。腳位寫 IO 的號碼：IO23 寫 <code>23</code>。<code>analogRead</code> 的範圍是 0～4095；IO34～39 只能當輸入。</li>
       <li>換板子時，接在原本板子上的線和被 Pico 蓋住的零件會拿掉，按「復原」可以拿回來。</li>
     </ul>
     <h2>目前有的零件</h2>
-    <p>UNO R4 WiFi、Raspberry Pi Pico、400 孔麵包板、LED（五色）、電阻、有源蜂鳴器、按鈕、可變電阻、光敏電阻、HC-SR04 超音波、SG90 伺服、L298N 驅動板、TT 馬達、18650 電池盒、杜邦線。和 Arduino 電子實驗室（Work 020）用同一套 3D 零件。</p>
+    <p>UNO R4 WiFi、Raspberry Pi Pico、ESP32-DevKitC、400 孔麵包板、LED（五色）、電阻、有源蜂鳴器、按鈕、可變電阻、光敏電阻、HC-SR04 超音波、SG90 伺服、L298N 驅動板、TT 馬達、18650 電池盒、杜邦線。和 Arduino 電子實驗室（Work 020）用同一套 3D 零件。</p>
     <h2>目前的限制</h2>
     <ul>
       <li>程式是在瀏覽器裡逐行解讀，不是真的編譯：課堂用到的語法都可以，還不支援外部函式庫。</li>
       <li>電路只判斷「通不通、高或低」，不算真實的電壓電流；LED 不串電阻會提醒，但不會真的燒掉。</li>
-      <li>Pico 是照公開尺寸畫的示意模型；GP20～22 和 3V3_EN、RUN、ADC_VREF 還沒有作用。這裡的 Pico 不是真的模擬 RP2040，只是同一套解讀器換了腳位。</li>
+      <li>Pico 和 ESP32 是示意模型，沒有對照實物；它們不是真的模擬那顆晶片，只是同一套解讀器換了腳位，所以沒有 Wi-Fi、藍牙，也不能跑 MicroPython。Pico 的 3V3_EN、RUN、ADC_VREF 和 ESP32 的 EN、D0～D3、CMD、CLK 沒有作用。</li>
       <li>L298N 和電池盒各只能放一個，馬達和伺服各兩個。移動零件時，原本接在上面的線不會跟著走（麵包板上的零件）。</li>
       <li>作品只存在這台裝置的瀏覽器裡；「複製連結」可以把整個接線和程式帶到別台。</li>
     </ul>
@@ -183,9 +184,9 @@ select { border: 1px solid var(--rule); background: var(--mat); min-height: 36px
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="../shared/arduino/interp.js?v=20261226c"></script>
-<script src="../shared/arduino/parts3d.js?v=20261226c"></script>
-<script src="../shared/arduino/circuit.js?v=20261226c"></script>
-<script src="js/app.js?v=20261226c"></script>
+<script src="../shared/arduino/interp.js?v=20261226d"></script>
+<script src="../shared/arduino/parts3d.js?v=20261226d"></script>
+<script src="../shared/arduino/circuit.js?v=20261226d"></script>
+<script src="js/app.js?v=20261226d"></script>
 </body>
 </html>
