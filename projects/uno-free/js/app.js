@@ -7,6 +7,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = 'uno-free-v1';
+const MAX_PARTS = 60, MAX_WIRES = 80;
 
 /* ---------- what can be placed ---------- */
 const COLORS = ['red', 'black', 'yellow', 'green', 'blue', 'orange', 'purple', 'white'];
@@ -112,29 +113,38 @@ let ST = { board: 'uno', n: 1, parts: [], wires: [], code: BLINK };
 const T = { tool: 'hand', pend: null, sel: null, wireColor: null, ledColor: 'red', ohm: 220 };
 const undoStack = [];
 const snap = () => JSON.stringify(ST);
-function pushUndo() { undoStack.push(snap()); if (undoStack.length > 60) undoStack.shift(); }
+/* withCode: the step being undone also replaced the sketch (an example, a link). Ordinary wiring steps leave the sketch
+   alone when undone, so undoing a wire never throws away code typed since. */
+function pushUndo(withCode) { undoStack.push({ s: snap(), code: !!withCode }); if (undoStack.length > 60) undoStack.shift(); }
 function save() { try { localStorage.setItem(KEY, snap()); } catch (e) {} }
 function valid(o) { return o && Array.isArray(o.parts) && Array.isArray(o.wires) && typeof o.code === 'string'; }
 function clean(o) {
   // keep only items whose holes exist, so a hand-edited link cannot break the page
   const ok = h => typeof h === 'string' && (/^U:[\w.]+$/.test(h) ? UNO_HOLES.concat(ESP.J2, ESP.J3).includes(h.slice(2)) : !!holePos(h));
   const num = v => typeof v === 'number' && isFinite(v);
+  const board = BOARDS[o.board] ? o.board : 'uno';
   const seen = {};
+  const ids = new Set(), fresh = id => typeof id === 'string' && /^\w+$/.test(id) && !ids.has(id) && !!ids.add(id);
   const parts = o.parts.filter(p => {
-    if (!p || !TYPES[p.type] || typeof p.id !== 'string' || !/^\w+$/.test(p.id)) return false;
+    if (!p || !TYPES[p.type] || !fresh(p.id)) return false;
     const ty = TYPES[p.type];
-    if (ty.desk) { seen[p.type] = (seen[p.type] || 0) + 1; return num(p.x) && num(p.z) && Math.abs(p.x) < 400 && Math.abs(p.z) < 400 && seen[p.type] <= ty.max; }
-    return Object.values(pinsOf(p)).every(ok);
-  }).slice(0, 60);
+    if (ty.desk) { if (!num(p.x) || !num(p.z) || !deskFree(p.x, p.z, board)) return false; seen[p.type] = (seen[p.type] || 0) + 1; return seen[p.type] <= ty.max; }
+    const hs = Object.values(pinsOf(p)); if (!hs.every(ok) || hs.some(h => h.startsWith('U:'))) return false;
+    if (ty.two) { const d = dist(hs[0], hs[1]); if (d < ty.min || d > ty.max) return false; }
+    return true;
+  }).slice(0, MAX_PARTS);
   const okEnd = h => { if (ok(h)) return true; const m = /^P:(\w+)\.(\w+)$/.exec(String(h)); const q = m && parts.find(x => x.id === m[1]); return !!(q && (TYPES[q.type].socks || []).includes(m[2])); };
-  const wires = o.wires.filter(w => w && typeof w.id === 'string' && okEnd(w.from) && okEnd(w.to)).slice(0, 80)
+  const wires = o.wires.filter(w => w && fresh(w.id) && okEnd(w.from) && okEnd(w.to) && w.from !== w.to).slice(0, MAX_WIRES)
     .map(w => ({ id: w.id, from: w.from, to: w.to, color: COLORS.includes(w.color) ? w.color : 'green' }));
   parts.forEach(p => { if (p.type === 'led' && !LED_COLORS.includes(p.color)) p.color = 'red'; if (p.type === 'res') p.ohm = OHMS.includes(p.ohm) ? p.ohm : 220; if (p.type === 'hc') p.face = p.face < 0 ? -1 : 1; if (TYPES[p.type].desk) p.rot = ((p.rot | 0) % 4 + 4) % 4; });
-  const board = BOARDS[o.board] ? o.board : 'uno';
   const bad = h => coveredBy(board, h) || h.startsWith('U:') && !boardHoles(board).includes(h.slice(2));
-  const parts2 = parts.filter(p => TYPES[p.type].desk || !Object.values(pinsOf(p)).some(bad));
-  const wires2 = wires.filter(w => !bad(w.from) && !bad(w.to));
-  return { board, n: Math.max(1, o.n | 0, parts.length + wires.length + 1), parts: parts2, wires: wires2, code: o.code.slice(0, 20000) };
+  // one leg per hole, as when building by hand; whatever comes second is dropped
+  const used = new Set(), take = hs => { const h2 = hs.filter(h => !h.startsWith('P:')); if (h2.some(h => bad(h) || used.has(h))) return false; h2.forEach(h => used.add(h)); return true; };
+  const parts2 = parts.filter(p => TYPES[p.type].desk || take(Object.values(pinsOf(p))));
+  const wires2 = wires.filter(w => take([w.from, w.to]));
+  // new ids must never repeat one already in use, whatever n the data claims
+  let n = Math.max(1, o.n | 0); for (const id of ids) { const m = /(\d+)$/.exec(id); if (m) n = Math.max(n, +m[1] + 1); }
+  return { board, n, parts: parts2, wires: wires2, code: o.code.slice(0, 20000) };
 }
 const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
@@ -287,6 +297,8 @@ function occupant(hole, skip) {
   for (const w of ST.wires) if (w.from === hole || w.to === hole) return w.id;
   return null;
 }
+/* a hole a new leg cannot go into: under the Pico, or already holding a leg */
+const blocked = (h, skip) => coveredBy(ST.board, h) || !!occupant(h, skip);
 /* can one more wire end go in here? */
 function isFull(hole) {
   if (!hole.startsWith('P:')) return !!occupant(hole);
@@ -364,7 +376,7 @@ function sync() {
 }
 
 /* ---------- circuit and running ---------- */
-const R = { hw: null, m: null, running: false, knob: .5, light: .8, dist: 20, floor: 0, ser: '', serDirty: false, noRes: false, last: performance.now() };
+const R = { hw: null, m: null, running: false, knob: .5, light: .8, dist: 20, floor: 0, ser: '', serDirty: false, last: performance.now() };
 const pressed = new Set();
 const keyOf = id => /^[PX]:/.test(id) ? id : id.startsWith('U:') ? (isEsp() ? espKey(id.slice(2)) : id.replace(/\.\d$/, '')) : holePos(id).key;
 function makeCircuit() {
@@ -374,14 +386,18 @@ function makeCircuit() {
     return { id: p.id, type: p.type, pins: pinsOf(p), color: p.color, ohm: p.ohm, pressed: pressed.has(p.id), lastFall: o && o.lastFall !== undefined ? o.lastFall : -1 };
   });
   const wires = ST.wires.map(w => ({ from: w.from, to: w.to }));
-  // the Pico's legs: each joins its breadboard strip to the pin's net
   if (ST.board === 'uno') return Circuit.build(parts, wires, keyOf);
   // the Pico's legs: each joins its breadboard strip to the pin's net
   if (isPico()) for (let i = 0; i < 20; i++) for (const [r, names] of [['c', PICO.top], ['h', PICO.bot]]) { const k = picoKey(names[i]); if (k) wires.push({ from: r + (i + 1), to: k }); }
-  const c = Circuit.build(parts, wires, keyOf);
+  let c = Circuit.build(parts, wires, keyOf);
+  // the shared model only calls a line sensor powered from its 5 V net; on these boards the module runs from 3V3
+  const asWired = parts.map(p => Object.assign({}, p));      // the analog copy below reads the pins as they are wired
+  let again = false;
+  for (const p of parts) if (p.type === 'ir' && c.net(keyOf(p.pins.VCC)) === c.net('U:3V3')) { p.pins = Object.assign({}, p.pins, { VCC: 'U:5V' }); again = true; }
+  if (again) c = Circuit.build(parts, wires, keyOf);
   // the shared model measures analog inputs against its 5 V net; these boards' ADCs are referenced to 3.3 V,
   // so analog readings use a second copy of the nets in which 3V3 stands on that net and the 5 V pin does not
-  c.analog = Circuit.build(parts, wires, id => { const k = keyOf(id); return k === 'U:3V3' ? 'U:5V' : k === 'U:5V' ? 'X:VBUS' : k; });
+  c.analog = Circuit.build(asWired, wires, id => { const k = keyOf(id); return k === 'U:3V3' ? 'U:5V' : k === 'U:5V' ? 'X:VBUS' : k; });
   return c;
 }
 class FreeHW extends Circuit.HW {
@@ -426,7 +442,7 @@ function upload() {
   }
   R.hw = null; rewire();
   R.m = new Interp.Machine(prog, R.hw);
-  R.running = true; R.ser = ''; R.serDirty = true; R.noRes = false; R.pbuzDC = false;
+  R.running = true; R.ser = ''; R.serDirty = true; SEEN.noRes = SEEN.pbuz = SEEN.short = -1e9;
   setState('執行中');
   initAudio();
   return true;
@@ -469,7 +485,13 @@ function staticChecks() {
   for (const p of ST.parts) {
     const q = pinsOf(p), n = TYPES[p.type].name;
     if (TYPES[p.type].two) { const [a, b] = Object.values(q); if (c.net(keyOf(a)) === c.net(keyOf(b))) out.push(`${n}（${holeName(a)}、${holeName(b)}）的兩隻腳插在相通的孔裡，等於沒有接。`); }
-    if (p.type === 'hc' && ST.board !== 'uno' && c.net(keyOf(q.VCC)) === c.net('U:5V') && (c.members.get(c.net(keyOf(q.Echo))) || []).some(k => /^U:[DA]\d+$/.test(k))) out.push(`超音波用 5V 供電時，Echo 也是 5V，但 ${isEsp() ? 'ESP32' : 'Pico'} 的腳位只能接 3.3V：實體要用兩顆電阻分壓，不能直接接。`);
+    if (ST.board !== 'uno') {
+      // a part fed from 5 V answers with 5 V; these boards' pins take 3.3 V at most
+      const bn = isEsp() ? 'ESP32' : 'Pico', on5 = h => c.net(keyOf(h)) === c.net('U:5V'), toPin = h => (c.members.get(c.net(keyOf(h))) || []).some(k => /^U:[DA]\d+$/.test(k));
+      if (p.type === 'hc' && on5(q.VCC) && toPin(q.Echo)) out.push(`超音波用 5V 供電時，Echo 也是 5V，但 ${bn} 的腳位只能接 3.3V：實體要用兩顆電阻分壓，不能直接接。`);
+      if (p.type === 'ir' && on5(q.VCC) && (toPin(q.DO) || toPin(q.AO))) out.push(`循線感測器接 5V 時輸出也是 5V，${bn} 的腳位只能接 3.3V：VCC 請改接 3V3。`);
+      if (p.type === 'pot' && (on5(q.A) || on5(q.B)) && toPin(q.W)) out.push(`可變電阻接了 5V，中間腳會超過 3.3V：${bn} 上請改接 3V3。`);
+    }
     if (p.type === 'pot' && new Set(Object.values(q).map(h => c.net(keyOf(h)))).size < 3) out.push('可變電阻的三隻腳要插在三個不相通的地方。');
   }
   return out;
@@ -481,21 +503,26 @@ function renderChecks(extra) {
   if (html === lastMsgs) return; lastMsgs = html;
   $('#msgs').innerHTML = html;
 }
+/* some faults only show for part of a cycle (a blinking LED, a toggling pin): keep the warning up for a moment after
+   the fault was last seen, so it neither flickers nor stays after the wiring has been fixed */
+const SEEN = { noRes: -1e9, pbuz: -1e9, short: -1e9 };
+const lately = k => performance.now() - SEEN[k] < 1500;
 function runtimeChecks(out) {
-  const msgs = [];
+  const msgs = [], now = performance.now();
+  if (R.hw.warn.has('short')) { SEEN.short = now; R.hw.warn.delete('short'); }
   for (const p of ST.parts) {
     const o = out[p.id] || {};
-    if (p.type === 'led' && o.noRes) R.noRes = true;
+    if (p.type === 'led' && o.noRes) SEEN.noRes = now;
     if (p.type === 'hc' && !o.powered && R.m) msgs.push('超音波沒有電：VCC 要接 5V、GND 要接 GND。');
     if (p.type === 'ir' && !o.powered && R.m) msgs.push('循線感測器沒有電：VCC 要接 5V、GND 要接 GND。');
     if (p.type === 'drv' && R.m) {
       if (!o.power) msgs.push('L298N 沒有電：電池 ＋ 接 +12V、－ 接 GND，電池盒開關要打開。');
-      else if (!o.ref) msgs.push('L298N 的 GND 還要和 UNO 的 GND 接在一起（共地），腳位的訊號才看得懂。');
+      else if (!o.ref) msgs.push('L298N 的 GND 還要和板子的 GND 接在一起（共地），腳位的訊號才看得懂。');
     }
   }
-  if (R.pbuzDC) msgs.push('無源蜂鳴器接到一直是 HIGH 的腳位只會「答」一聲：要用 tone(腳位, 頻率) 才會響。');
-  if (R.noRes) msgs.push('有 LED 沒有串電阻就亮了：實體上 LED 或腳位會燒壞，請串一顆 220Ω。');
-  if (R.hw.warn.has('short')) msgs.push('有兩支輸出腳接在一起，而且一高一低：這是短路。');
+  if (lately('pbuz')) msgs.push('無源蜂鳴器接到一直是 HIGH 的腳位只會「答」一聲：要用 tone(腳位, 頻率) 才會響。');
+  if (lately('noRes')) msgs.push('有 LED 沒有串電阻就亮了：實體上 LED 或腳位會燒壞，請串一顆 220Ω。');
+  if (lately('short')) msgs.push('有兩支輸出腳接在一起，而且一高一低：這是短路。');
   for (const w of R.hw.warn) if (w.startsWith('nomode:')) msgs.push(`${PRE()}${w.slice(7)} 沒有先 pinMode(${w.slice(7)}, OUTPUT) 就 digitalWrite 了。`);
   if (isEsp()) for (let p = 34; p <= 39; p++) if (R.hw.mode[p] === 1) msgs.push(`IO${p} 只能當輸入（IO34～39 沒有輸出功能）。`);
   if (R.m && R.m.error) msgs.push(`第 ${R.m.error.line || '?'} 行執行錯誤：${R.m.error.zh}`);
@@ -513,15 +540,16 @@ function frame(now) {
     const b = built.get(p.id); if (!b) continue; const o = out[p.id] || {}, ob = b.obj;
     if (p.type === 'led') { const br = o.on ? (o.b !== undefined ? o.b : 1) : 0; ob.mat.emissiveIntensity = 6 * br; ob.spr.material.opacity = br; ob.light.intensity = 2.2 * br; }
     else if (p.type === 'buzzer') {
-      if (o.on) buzz = true;
-      ob.waves.forEach((w, i) => { if (!o.on) { w.material.opacity = 0; return; } const ph = ((now / 600) + i / 3) % 1; w.scale.setScalar(1 + ph * 1.4); w.position.y = BB.h + 11.5 + ph * 6; w.material.opacity = .7 * (1 - ph); });
+      const hw = R.hw, c = hw.c, on = o.on || (!!R.m && hw.sideLow(c.net(keyOf(p.b))) && !!hw.toneOn(c.net(keyOf(p.a))));   // tone() on its pin drives it too
+      if (on) buzz = true;
+      ob.waves.forEach((w, i) => { if (!on) { w.material.opacity = 0; return; } const ph = ((now / 600) + i / 3) % 1; w.scale.setScalar(1 + ph * 1.4); w.position.y = BB.h + 11.5 + ph * 6; w.material.opacity = .7 * (1 - ph); });
     }
     else if (p.type === 'pbuz') {
       // either way round: one leg on a pin that is playing a tone, the other leg held low
       const hw = R.hw, c = hw.c, a = c.net(keyOf(p.a)), z = c.net(keyOf(p.b));
       const f = R.m ? (hw.sideLow(z) && hw.toneOn(a)) || (hw.sideLow(a) && hw.toneOn(z)) || 0 : 0;
       if (f) toneNow = f;
-      if (!f && R.m && ((hw.sideLow(z) && hw.level(a) === 1) || (hw.sideLow(a) && hw.level(z) === 1))) R.pbuzDC = true;
+      if (!f && R.m && ((hw.sideLow(z) && hw.level(a) === 1) || (hw.sideLow(a) && hw.level(z) === 1))) SEEN.pbuz = performance.now();
       ob.waves.forEach((w, i) => { if (!f) { w.material.opacity = 0; return; } const ph = ((now / 400) + i / 3) % 1; w.scale.setScalar(1 + ph * 1.4); w.position.y = BB.h + 11.5 + ph * 6; w.material.opacity = .7 * (1 - ph); });
     }
     else if (p.type === 'ir') { if (ob.card) ob.card.position.z = -22 * R.floor; }
@@ -554,10 +582,10 @@ let pinsHtml = '';
 function renderPins() {
   const hw = R.hw; let h = '';
   const un = ST.board === 'uno';
-  for (let p = un ? 2 : 0; p <= (un ? 13 : 39); p++) {
+  for (let p = 0; p <= (un ? 19 : 39); p++) {
     const m = hw.mode[p]; if (m === undefined) continue;
     const v = m === 1 ? (hw.pwm[p] !== undefined ? '~' + hw.pwm[p] : hw.out[p] ? 'HIGH' : 'LOW') : m === 3 ? 'servo' : (hw.level(hw.netOfPin(p)) === 0 ? 'LOW' : m === 2 || hw.level(hw.netOfPin(p)) === 1 ? 'HIGH' : '?');
-    h += `<span class="${m === 1 && hw.out[p] ? 'hi' : ''}"><b>${PRE()}${p}</b>${v}</span>`;
+    h += `<span class="${m === 1 && hw.out[p] ? 'hi' : ''}"><b>${un && p >= 14 ? 'A' + (p - 14) : PRE() + p}</b>${v}</span>`;
   }
   if (!h) h = '<span style="grid-column:1/-1;border:0;color:var(--ink-3)">程式用到的腳位會列在這裡。</span>';
   if (h !== pinsHtml) { pinsHtml = h; $('#pinsv').innerHTML = h; }
@@ -579,7 +607,7 @@ function setTool(t) {
   if (t !== 'hand') T.sel = null;
   // on a phone the whole desk is too small to hit one hole: go to the breadboard, seen from above
   if (TYPES[t] && TYPES[t].desk) { if (VIEW.area !== 'desk') setView('desk'); }
-  else if (t !== 'hand' && t !== 'wire' && narrow() && (VIEW.area === 'all' || VIEW.area === 'desk')) setView('bb', true);
+  else if (t !== 'hand' && t !== 'wire' && narrow() && VIEW.area !== 'bb') setView('bb', true);
   if (t === 'wire' && narrow() && VIEW.area === 'all') setView(isPico() ? 'bb' : 'uno', true);
   document.querySelectorAll('#tools [data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
   toolHint(); refreshRings(); renderSel();
@@ -587,7 +615,7 @@ function setTool(t) {
 $('#tools').innerHTML = TOOL_ORDER.map(t => t === '|' ? '<i></i>' : `<button type="button" data-tool="${t}" aria-pressed="false">${TOOL_NAME[t] || TYPES[t].name}</button>`).join('');
 $('#tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
 
-const dist = (a, b) => { const p = holePos(a), q = holePos(b); return Math.hypot(p.x - q.x, p.z - q.z); };
+function dist(a, b) { const p = holePos(a), q = holePos(b); return Math.hypot(p.x - q.x, p.z - q.z); }
 const newId = pre => pre + (ST.n++);
 function autoColor(a, b) {
   if (T.wireColor) return T.wireColor;
@@ -604,21 +632,23 @@ function place(t, h) {
   if (t === 'btn') p = { type: 'btn', col: Math.max(3, col) };
   else if (t === 'pot') p = { type: 'pot', row, col: Math.min(28, Math.max(3, col)) };
   else p = { type: 'hc', row, col: Math.min(30, Math.max(4, col + 1)), face: 'abcde'.includes(row) ? -1 : 1 };
-  const busy = Object.values(pinsOf(p)).find(x => occupant(x));
-  if (busy) return hint(`放不下：${holeName(busy)} 已經插了東西。`, true);
+  const busy = Object.values(pinsOf(p)).find(x => blocked(x));
+  if (busy) return hint(coveredBy(ST.board, busy) ? `放不下：${holeName(busy)} 被 Pico 蓋住了，往右邊（21 欄以後）放。` : `放不下：${holeName(busy)} 已經插了東西。`, true);
+  if (ST.parts.length >= MAX_PARTS) return hint(`零件最多 ${MAX_PARTS} 個。`, true);
   pushUndo(); p.id = newId('p'); ST.parts.push(p); T.sel = null; sync(); toolHint();
 }
 /* where a tap meets the desk */
 function deskPoint(e) { const r = S.ray(e).ray; if (r.direction.y > -1e-4) return null; const k = -r.origin.y / r.direction.y; return V(r.origin.x + r.direction.x * k, 0, r.origin.z + r.direction.z * k); }
-const DESK = { x0: -250, x1: 290, z0: -240, z1: 160 };
-function deskFree(x, z) {      // keep clear of the UNO, its USB cable and the breadboard
-  if (x < DESK.x0 || x > DESK.x1 || z < DESK.z0 || z > DESK.z1) return false;
+function deskFree(x, z, board) {      // on the mat, clear of the board, its USB cable and the breadboard
+  if (x < -250 || x > 290 || z < -240 || z > 160) return false;
+  if ((board || ST.board) === 'pico' && x > 100 && x < 225 && z > -20 && z < 135) return false;      // the Pico's cable runs off to the right
   return !(x > -150 && x < 110 && z > -55 && z < 55);
 }
 function placeDesk(t, e) {
   const ty = TYPES[t], pt = deskPoint(e);
   if (ST.parts.filter(p => p.type === t).length >= ty.max) return hint(`${ty.name}最多放 ${ty.max} 個。`, true);
-  if (!pt || !deskFree(pt.x, pt.z)) return hint('這裡放不下：請點 UNO 和麵包板旁邊空的桌面。', true);
+  if (!pt || !deskFree(pt.x, pt.z)) return hint('這裡放不下：請點板子和麵包板旁邊空的桌面。', true);
+  if (ST.parts.length >= MAX_PARTS) return hint(`零件最多 ${MAX_PARTS} 個。`, true);
   pushUndo(); const p = { id: newId('p'), type: t, x: Math.round(pt.x), z: Math.round(pt.z), rot: 0 };
   if (t === 'bat') p.on = true;
   ST.parts.push(p); sync(); T.tool = 'hand'; setTool('hand'); T.sel = p.id; refreshRings(); renderSel();
@@ -642,6 +672,7 @@ function onTap(e) {
     if (isFull(h)) return hint(h.startsWith('P:') ? `${fullName(h)} 已經接滿了。` : `${fullName(h)} 已經插了東西，一個孔只能插一隻腳。`, true);
     if (!T.pend) { T.pend = h; refreshRings(); return toolHint(); }
     const a = T.pend;
+    if (t === 'wire' ? ST.wires.length >= MAX_WIRES : ST.parts.length >= MAX_PARTS) return hint(t === 'wire' ? `導線最多 ${MAX_WIRES} 條。` : `零件最多 ${MAX_PARTS} 個。`, true);
     if (t === 'wire') { pushUndo(); ST.wires.push({ id: newId('w'), from: a, to: h, color: autoColor(a, h) }); }
     else {
       const d = dist(a, h);
@@ -707,7 +738,7 @@ function dragMove(e) {
   const dc = +h.slice(1) - +m.grab.slice(1), dr = ROWS10.indexOf(h[0]) - ROWS10.indexOf(m.grab[0]);
   const q = shifted(m.p, dc, dr);
   m.q = q; m.holes = q ? Object.values(pinsOf(q)) : null;
-  m.ok = !!q && m.holes.every(x => !occupant(x, m.p.id));
+  m.ok = !!q && m.holes.every(x => !blocked(x, m.p.id));
   if (q) { const a = holeV(Object.values(pinsOf(m.p))[0]), c = holeV(m.holes[0]); m.b.obj.group.position.set(m.base.x + c.x - a.x, m.base.y, m.base.z + c.z - a.z); }
   refreshRings();
   hint(m.ok ? `放開就移到 ${m.holes.map(holeName).join('、')}。` : '這裡放不下。', !m.ok);
@@ -743,7 +774,7 @@ function renderSel() {
     if (it.type === 'drv') h += '<div class="pins" style="margin-top:6px">跳帽插著＝全速；要用 analogWrite 調速，先把那一邊的跳帽拔掉，再把 ENA／ENB 接到有 ~ 的腳位。</div>';
   } else {
     const q = pinsOf(it);
-    h = `<b>${TYPES[it.type].name}${it.type === 'res' ? ' ' + ohmName(it.ohm) : ''}</b><div class="pins">${Object.keys(q).map(n => `${pinLabel(it, n)} ${holeName(q[n])}`).join(' · ')}</div><div class="row">`;
+    h = `<b>${TYPES[it.type].name}${it.type === 'res' ? ' ' + ohmName(it.ohm) : ''}</b><div class="pins">${Object.keys(q).map(n => `${pinLabel(it, n)} ${esc(fullName(q[n]))}`).join(' · ')}</div><div class="row">`;
     if (it.type === 'led') h += LED_COLORS.map(c => `<button type="button" class="sw" data-set="color" data-v="${c}" aria-pressed="${it.color === c}" aria-label="${c}" style="background:${CSS_COL[c]}"></button>`).join('') + '<button type="button" class="btn" data-act="flip">長短腳對調</button>';
     if (it.type === 'res') h += OHMS.map(o => `<button type="button" class="btn" data-set="ohm" data-v="${o}" aria-pressed="${it.ohm === o}">${ohmName(o)}</button>`).join('');
     if (it.type === 'buzzer') h += '<button type="button" class="btn" data-act="flip">正負對調</button>';
@@ -765,7 +796,7 @@ $('#sel').addEventListener('click', e => {
   if (b.dataset.zoom) return setView('p:' + b.dataset.zoom, true);
   const it = T.sel && item(T.sel); if (!it) return;
   if (b.dataset.act === 'del') return removeSel();
-  pushUndo();
+  const before = snap();
   if (b.dataset.set) it[b.dataset.set] = b.dataset.set === 'ohm' ? +b.dataset.v : b.dataset.v;
   if (b.dataset.act === 'flip') { if (it.type === 'led') [it.a, it.k] = [it.k, it.a]; else [it.a, it.b] = [it.b, it.a]; }
   if (b.dataset.act === 'face') it.face = -it.face;
@@ -773,6 +804,8 @@ $('#sel').addEventListener('click', e => {
   if (b.dataset.act === 'pw') it.on = it.on === false;
   if (b.dataset.act === 'ja') it.ja = it.ja === false;
   if (b.dataset.act === 'jb') it.jb = it.jb === false;
+  if (snap() === before) return;
+  undoStack.push({ s: before, code: false }); if (undoStack.length > 60) undoStack.shift();
   sync();
 });
 addEventListener('keydown', e => {
@@ -814,7 +847,9 @@ $('#ctl').addEventListener('input', e => {
   ctlOut();
 });
 $('#ctl').addEventListener('pointerdown', e => { const b = e.target.closest('[data-hold]'); if (!b) return; e.preventDefault(); pressBtn(b.dataset.hold, true); try { b.setPointerCapture(e.pointerId); } catch (err) {} });
-for (const ev of ['pointerup', 'pointercancel']) $('#ctl').addEventListener(ev, e => { const b = e.target.closest('[data-hold]'); if (b) pressBtn(b.dataset.hold, false); });
+// released anywhere, or the window loses focus: let go (a 3D press is released by the scene's own handler)
+const letGo = () => { for (const id of [...pressed]) if (id !== held3d) pressBtn(id, false); };
+for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, letGo);
 $('#ctl').addEventListener('keydown', e => { const b = e.target.closest('[data-hold]'); if (b && (e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); pressBtn(b.dataset.hold, true); } });
 $('#ctl').addEventListener('keyup', e => { const b = e.target.closest('[data-hold]'); if (b && (e.key === ' ' || e.key === 'Enter')) pressBtn(b.dataset.hold, false); });
 
@@ -1072,7 +1107,7 @@ void loop() {
 };
 $('#ex').insertAdjacentHTML('beforeend', Object.keys(EX).map(k => `<option value="${k}">${esc(EX[k].t)}</option>`).join(''));
 function load(o, keepUndo) {
-  if (!keepUndo) pushUndo();
+  if (!keepUndo) pushUndo(o.code !== ST.code);
   stop(); pressed.clear();
   ST = clean(o); T.sel = null; T.pend = null; applyBoard();
   code.value = ST.code; gutter(); $('#cerr').hidden = true;
@@ -1083,9 +1118,13 @@ $('#ex').addEventListener('change', e => {
   let n = 1;
   load({ board: x.board || 'uno', n: 99, parts: x.parts.map(p => Object.assign({ id: 'p' + (n++) }, p)), wires: x.wires.map(w => Object.assign({ id: 'w' + (n++) }, w)), code: x.code });
   setView(x.parts.some(p => TYPES[p.type].desk) ? 'desk' : 'all');
-  setState('未執行');
+  setState('未執行'); hint('已載入範例。原本的接線和程式按「復原」拿得回來。');
 });
-function undo() { const s = undoStack.pop(); if (!s) return hint('沒有可以復原的步驟。'); load(JSON.parse(s), true); }
+function undo() {
+  const u = undoStack.pop(); if (!u) return hint('沒有可以復原的步驟。');
+  const o = JSON.parse(u.s); if (!u.code) o.code = ST.code;
+  load(o, true); hint(u.code ? '已復原，程式也回到那時候的版本。' : '已復原。');
+}
 $('#undo').addEventListener('click', undo);
 $('#clear').addEventListener('click', () => { if (!ST.parts.length && !ST.wires.length) return; load({ board: ST.board, n: 1, parts: [], wires: [], code: ST.code }); hint('已清空。按「復原」可以拿回來。'); });
 $('#share').addEventListener('click', async () => {
@@ -1123,7 +1162,7 @@ function areaOf(a) {
 const VIEW = { area: 'all', top: false };
 function setView(area, top) {
   if (area) VIEW.area = area; if (top !== undefined) VIEW.top = top;
-  let A = areaOf(VIEW.area); if (!A) { VIEW.area = 'all'; A = AREA.all; }
+  let A = areaOf(VIEW.area); if (!A) { VIEW.area = 'all'; A = areaOf('all'); }
   makeTags();
   S.focus(A.c, fitR(A.w, A.d), 0, VIEW.top ? .13 : .72);
   document.querySelectorAll('#views [data-area]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.area === VIEW.area)));
@@ -1166,16 +1205,23 @@ addEventListener('resize', layout);
 
 /* ---------- start ---------- */
 (function start() {
-  let o = null;
+  let o = null, mine = null, fromLink = false;
+  try { mine = JSON.parse(localStorage.getItem(KEY)); } catch (e) { mine = null; }
   const m = /[#&]c=([\w-]+)/.exec(location.hash);
-  if (m) { try { o = JSON.parse(b64d(m[1])); } catch (e) { o = null; } }
-  if (!valid(o)) { try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { o = null; } }
+  if (m) { try { o = JSON.parse(b64d(m[1])); } catch (e) { o = null; } fromLink = valid(o); }
+  if (fromLink) {
+    // the link is opened once: without this, every reload would bring the link back over whatever was built since
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    // and what this browser had saved goes on the undo stack instead of being overwritten without a trace
+    if (valid(mine)) { const keep = JSON.stringify(clean(mine)); if (keep !== JSON.stringify(clean(JSON.parse(JSON.stringify(o))))) undoStack.push({ s: keep, code: true }); }
+  } else o = mine;
   if (valid(o)) ST = clean(o);
   code.value = ST.code; gutter(); applyBoard();
   layout();
   setView('all', false);
   sync(); setTool('hand');
-  if (!ST.parts.length && !ST.wires.length) hint('空的板子。選下面的零件開始，或從「載入範例」看一個接好的。');
+  if (fromLink) hint(undoStack.length ? '已打開連結裡的作品。你原本存在這台的作品，按「復原」拿得回來。' : '已打開連結裡的作品。');
+  else if (!ST.parts.length && !ST.wires.length) hint('空的板子。選下面的零件開始，或從「載入範例」看一個接好的。');
   window.__free = { S, R, get ST() { return ST; }, T, HOLES, holeV, built, pico, esp };     // for testing from the console
   requestAnimationFrame(frame);
 })();
