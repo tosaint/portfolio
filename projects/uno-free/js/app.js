@@ -37,6 +37,28 @@ const sockCap = h => /\.(OUT\d|V12|GND|V5)$/.test(h) && sockType(h) === 'drv' ? 
 const TOOL_ORDER = ['hand', 'wire', '|', 'led', 'res', 'buzzer', 'btn', 'pot', 'ldr', 'hc', '|', 'servo', 'drv', 'mot', 'bat'];
 const TOOL_NAME = { hand: '✋ 選取', wire: '╱ 導線' };
 
+/* ---------- boards ----------
+   uno: the UNO R4 WiFi beside the breadboard, wired through its headers.
+   pico: a Raspberry Pi Pico pushed into the breadboard, USB toward column 1; its legs sit in rows c and h of columns 1–20,
+   so each pin is reached through the same column's a, b (or i, j). Row c carries pins 1–20, row h pins 40–21. */
+const BOARDS = { uno: 'Arduino UNO R4 WiFi', pico: 'Raspberry Pi Pico' };
+const PICO = {
+  top: ['GP0', 'GP1', 'GND', 'GP2', 'GP3', 'GP4', 'GP5', 'GND', 'GP6', 'GP7', 'GP8', 'GP9', 'GND', 'GP10', 'GP11', 'GP12', 'GP13', 'GND', 'GP14', 'GP15'],
+  bot: ['VBUS', 'VSYS', 'GND', '3V3_EN', '3V3', 'ADC_VREF', 'GP28', 'GND', 'GP27', 'GP26', 'RUN', 'GP22', 'GND', 'GP21', 'GP20', 'GP19', 'GP18', 'GND', 'GP17', 'GP16'],
+};
+const isPico = () => ST.board === 'pico';
+const bbHole = h => /^([a-j])(\d+)$/.exec(h);
+/* the Pico pin a breadboard hole is joined to, or null */
+function picoPinAt(h) { const m = bbHole(h); if (!m || +m[2] > 20) return null; return ('abcde'.includes(m[1]) ? PICO.top : PICO.bot)[+m[2] - 1]; }
+/* holes the Pico's legs fill or its board covers */
+const coveredBy = (board, h) => { if (board !== 'pico') return false; const m = bbHole(h); return !!m && +m[2] <= 20 && 'cdefgh'.includes(m[1]); };
+/* the net a Pico pin belongs to in the circuit model; null for pins the model does not drive (RUN, 3V3_EN, ADC_VREF, GP20–22) */
+function picoKey(name) {
+  if (name === 'GND') return 'U:GND'; if (name === 'VBUS' || name === 'VSYS') return 'U:5V'; if (name === '3V3') return 'U:3V3';
+  const m = /^GP(\d+)$/.exec(name); if (!m) return null; const n = +m[1];
+  return n <= 19 ? Circuit.pinKey(n) : n >= 26 ? 'U:D' + n : null;
+}
+
 /* holes each part occupies: { pinName: holeId } (pin names are the ones circuit.js expects) */
 function pinsOf(p) {
   switch (p.type) {
@@ -66,7 +88,7 @@ void loop() {
   delay(500);
 }
 `;
-let ST = { n: 1, parts: [], wires: [], code: BLINK };
+let ST = { board: 'uno', n: 1, parts: [], wires: [], code: BLINK };
 const T = { tool: 'hand', pend: null, sel: null, wireColor: null, ledColor: 'red', ohm: 220 };
 const undoStack = [];
 const snap = () => JSON.stringify(ST);
@@ -88,7 +110,11 @@ function clean(o) {
   const wires = o.wires.filter(w => w && typeof w.id === 'string' && okEnd(w.from) && okEnd(w.to)).slice(0, 80)
     .map(w => ({ id: w.id, from: w.from, to: w.to, color: COLORS.includes(w.color) ? w.color : 'green' }));
   parts.forEach(p => { if (p.type === 'led' && !LED_COLORS.includes(p.color)) p.color = 'red'; if (p.type === 'res') p.ohm = OHMS.includes(p.ohm) ? p.ohm : 220; if (p.type === 'hc') p.face = p.face < 0 ? -1 : 1; if (TYPES[p.type].desk) p.rot = ((p.rot | 0) % 4 + 4) % 4; });
-  return { n: Math.max(1, o.n | 0, parts.length + wires.length + 1), parts, wires, code: o.code.slice(0, 20000) };
+  const board = o.board === 'pico' ? 'pico' : 'uno';
+  const bad = h => coveredBy(board, h) || board === 'pico' && h.startsWith('U:');
+  const parts2 = parts.filter(p => TYPES[p.type].desk || !Object.values(pinsOf(p)).some(bad));
+  const wires2 = wires.filter(w => !bad(w.from) && !bad(w.to));
+  return { board, n: Math.max(1, o.n | 0, parts.length + wires.length + 1), parts: parts2, wires: wires2, code: o.code.slice(0, 20000) };
 }
 const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
@@ -114,6 +140,51 @@ const V = S.V;
 S.usb.visible = true;
 const built = new Map();     // id → { sig, obj, kind }
 
+/* Raspberry Pi Pico on the breadboard. A plain model from the published dimensions (51 × 21 mm, 40 pins at 2.54 mm,
+   rows 17.78 mm apart), not yet checked against a real board. */
+function buildPico() {
+  const g = new THREE.Group(), M = S.M, L = 51, Wd = 21, cx = (colX(1) + colX(20)) / 2, y = BB.h + 2.5;
+  for (const r of ['c', 'h']) { S.box(50.8, 2.5, 2.54, M.header, cx, BB.h + 1.25, rowZ(r), g); }
+  const k = 20, tex = S.canvasTex(L * k, Wd * k, c => {
+    c.fillStyle = '#0d7a3e'; c.fillRect(0, 0, L * k, Wd * k);
+    const X = x => (x - (cx - L / 2)) * k;
+    for (let i = 1; i <= 20; i++) for (const top of [true, false]) {
+      const px = X(colX(i)), py = top ? 0 : Wd * k;
+      c.fillStyle = '#d7b35a'; c.fillRect(px - .85 * k, top ? 0 : py - 2.1 * k, 1.7 * k, 2.1 * k);
+      c.fillStyle = '#17120a'; c.beginPath(); c.arc(px, top ? 1.3 * k : py - 1.3 * k, .5 * k, 0, 7); c.fill();
+    }
+    c.fillStyle = '#0a0a0a'; for (const [mx, mz] of [[2, 4.8], [2, 16.2], [49, 4.8], [49, 16.2]]) { c.beginPath(); c.arc(mx * k, mz * k, 1.05 * k, 0, 7); c.fill(); }
+    c.fillStyle = '#eef3ea'; c.font = `600 ${1.5 * k}px "IBM Plex Mono", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('Raspberry Pi Pico', 17 * k, 15.6 * k);
+    c.font = `500 ${1.05 * k}px "IBM Plex Mono", monospace`; c.fillText('BOOTSEL', 37.6 * k, 4.2 * k); c.fillText('LED', 45.6 * k, 6.4 * k); c.fillText('1', X(colX(1)) - 0 * k, 3.4 * k); c.fillText('USB', 47 * k, 15.4 * k);
+  }, 8);
+  const side = new THREE.MeshStandardMaterial({ color: 0x0b5c30, roughness: .6 });
+  const pcb = new THREE.Mesh(new THREE.BoxGeometry(L, 1, Wd), [side, side, new THREE.MeshStandardMaterial({ map: tex, roughness: .55 }), side, side, side]);
+  pcb.position.set(cx, y + .5, 0); pcb.castShadow = true; pcb.receiveShadow = true; g.add(pcb);
+  const x0 = cx - L / 2;                                      // the far end; USB is at x0 + L, toward column 1
+  S.box(7, .9, 7, M.chip, x0 + 24, y + 1.45, 0, g);           // RP2040
+  S.box(5, .8, 4, M.chip, x0 + 34.5, y + 1.4, 3.2, g);        // flash
+  S.box(3, .7, 3, M.chip, x0 + 13, y + 1.35, -2.5, g);        // regulator
+  S.box(4.4, 1.6, 3.4, M.white, x0 + 37.6, y + 1.8, -1.4, g); S.cyl(.9, .5, M.chip, 14, g).position.set(x0 + 37.6, y + 2.8, -1.4);     // BOOTSEL
+  for (const [x, z] of [[18, 5], [30, -5.5], [20, -5], [29, 6]]) S.box(1.6, .6, .8, M.smdCap, x0 + x, y + 1.3, z, g).castShadow = false;
+  const led = new THREE.MeshStandardMaterial({ color: 0x1d9a3a, emissive: 0x37ff6a, emissiveIntensity: 0 });
+  S.box(1.6, .7, .9, led, x0 + 45.6, y + 1.35, -4.6, g).castShadow = false;
+  S.box(5.6, 2.6, 7.6, M.metal, x0 + L - 1.6, y + 2.3, 0, g);                                        // micro-USB socket
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3a3b3f, roughness: .6 });
+  S.box(6, 1.9, 6.8, M.metal, x0 + L + 2.2, y + 2.3, 0, g); S.box(14, 6, 10.5, dark, x0 + L + 12, y + 2.3, 0, g);     // plug
+  const cv3 = new THREE.CatmullRomCurve3([V(x0 + L + 19, y + 2.3, 0), V(x0 + L + 45, 4, 6), V(x0 + L + 85, 1.8, 40), V(x0 + L + 110, 1.8, 120)]);
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(cv3, 60, 1.8, 10, false), dark); cable.castShadow = true; g.add(cable);
+  S.linearize(g);
+  return { group: g, led };
+}
+const pico = buildPico(); pico.group.visible = false; S.root.add(pico.group);
+function applyBoard() {
+  const pc = isPico();
+  S.uno.visible = !pc; S.usb.visible = !pc; pico.group.visible = pc;
+  const sel = $('#board'); if (sel) sel.value = ST.board;
+  const ub = document.querySelector('#views [data-area="uno"]'); if (ub) ub.hidden = pc;
+}
+
 /* every hole a leg or a wire end can go into */
 const HOLES = [];
 (function () {
@@ -127,7 +198,8 @@ const holeV = id => { if (id.startsWith('P:')) { const k = sockOf(id); return k 
 const sockName = (type, n) => (SOCK_ZH[type] && SOCK_ZH[type][n]) || n;
 const fullName = id => {
   if (id.startsWith('P:')) { const t = sockType(id); return t ? TYPES[t].name + ' ' + sockName(t, id.split('.')[1]) : id; }
-  const h = holePos(id); return h.kind === 'uno' ? 'UNO ' + holeName(id) : holeName(id);
+  const h = holePos(id); if (h.kind === 'uno') return 'UNO ' + holeName(id);
+  const pin = isPico() && picoPinAt(id); return pin ? `${holeName(id)}（Pico ${pin}）` : holeName(id);
 };
 function sockHoles() {
   const out = [];
@@ -141,6 +213,7 @@ function nearestHole(e, sets, usedOnly) {
   let best = null, bd = e.pointerType === 'touch' ? 30 : 20;
   for (const h of sets.includes('sock') ? HOLES.concat(sockHoles()) : HOLES) {
     if (!sets.includes(h.set) || usedOnly && !occupant(h.id)) continue;
+    if (isPico() && (h.set === 'uno' || coveredBy('pico', h.id))) continue;
     const p = S.project(h.v); if (!p.vis) continue;
     const d = Math.hypot(p.x - x, p.y - y);
     if (d < bd) { bd = d; best = h; }
@@ -230,20 +303,33 @@ function sync() {
 /* ---------- circuit and running ---------- */
 const R = { hw: null, m: null, running: false, knob: .5, light: .8, dist: 20, ser: '', serDirty: false, noRes: false, last: performance.now() };
 const pressed = new Set();
-const keyOf = id => id.startsWith('P:') ? id : holePos(id).key;
+const keyOf = id => /^[PX]:/.test(id) ? id : id.startsWith('U:') ? id.replace(/\.\d$/, '') : holePos(id).key;
 function makeCircuit() {
   const old = R.hw ? R.hw.c.parts : [];
   const parts = ST.parts.map(p => {
     const o = old.find(x => x.id === p.id);
     return { id: p.id, type: p.type, pins: pinsOf(p), color: p.color, ohm: p.ohm, pressed: pressed.has(p.id), lastFall: o && o.lastFall !== undefined ? o.lastFall : -1 };
   });
-  return Circuit.build(parts, ST.wires.map(w => ({ from: w.from, to: w.to })), keyOf);
+  const wires = ST.wires.map(w => ({ from: w.from, to: w.to }));
+  // the Pico's legs: each joins its breadboard strip to the pin's net
+  if (!isPico()) return Circuit.build(parts, wires, keyOf);
+  const legs = map => { const out = []; for (let i = 0; i < 20; i++) for (const [r, names] of [['c', PICO.top], ['h', PICO.bot]]) { const k = map(names[i]); if (k) out.push({ from: r + (i + 1), to: k }); } return out; };
+  const c = Circuit.build(parts, wires.concat(legs(picoKey)), keyOf);
+  // the shared model measures analog inputs against its 5 V net; the Pico's ADC is referenced to 3V3,
+  // so analog readings use a second copy of the nets in which 3V3 stands on that net and VBUS does not
+  c.analog = Circuit.build(parts, wires.concat(legs(n => n === '3V3' ? 'U:5V' : n === 'VBUS' || n === 'VSYS' ? 'X:VBUS' : picoKey(n))), keyOf);
+  return c;
 }
+class FreeHW extends Circuit.HW {
+  analogRead(p) { const c = this.c; if (!c.analog) return super.analogRead(p); this.c = c.analog; try { return super.analogRead(p); } finally { this.c = c; } }
+}
+/* on the Pico the analog inputs are GP26–28 and the on-board LED is GP25; names in strings and comments are left alone */
+const picoSource = src => src.replace(/"(?:\\.|[^"\\\n])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\/|\b(A0|A1|A2|LED_BUILTIN)\b/g, (m, w) => w ? { A0: '26', A1: '27', A2: '28', LED_BUILTIN: '25' }[w] : m);
 const first = t => ST.parts.find(p => p.type === t);
 const hwOpts = () => ({ usb: true, onSerial: s => { R.ser += s; if (R.ser.length > 12000) R.ser = R.ser.slice(-9000); R.serDirty = true; }, distance: () => R.dist, light: () => R.light, knob: () => R.knob,
   battery: () => { const b = first('bat'); return !!b && b.on !== false; }, enaJumper: () => { const d = first('drv'); return !d || d.ja !== false; }, enbJumper: () => { const d = first('drv'); return !d || d.jb !== false; } });
 function rewire() {
-  if (R.hw) R.hw.c = makeCircuit(); else R.hw = new Circuit.HW(makeCircuit(), hwOpts());
+  if (R.hw) R.hw.c = makeCircuit(); else R.hw = new FreeHW(makeCircuit(), hwOpts());
   // a servo added while the sketch runs: follow whatever its signal pin was last told
   for (const p of ST.parts) if (p.type === 'servo' && !R.hw.servo[p.id]) R.hw.servo[p.id] = { angle: 0, target: 0, pin: -1 };
 }
@@ -258,7 +344,7 @@ function upload() {
   ST.code = $('#code').value; save();
   $('#cerr').hidden = true;
   let prog;
-  try { prog = Interp.compile(ST.code); }
+  try { prog = Interp.compile(isPico() ? picoSource(ST.code) : ST.code); }
   catch (e) {
     $('#cerr').hidden = false;
     $('#cerr').innerHTML = `第 ${e.line || '?'} 行：${esc(e.zh || e.message)}<br><small>Compilation error, line ${e.line || '?'}: ${esc(e.en || e.message)}${R.running ? '<br>上傳失敗，板子上還在跑上一支程式。' : ''}</small>`;
@@ -301,6 +387,7 @@ function staticChecks() {
   for (const p of ST.parts) {
     const q = pinsOf(p), n = TYPES[p.type].name;
     if (TYPES[p.type].two) { const [a, b] = Object.values(q); if (c.net(keyOf(a)) === c.net(keyOf(b))) out.push(`${n}（${holeName(a)}、${holeName(b)}）的兩隻腳插在相通的孔裡，等於沒有接。`); }
+    if (p.type === 'hc' && isPico() && c.net(keyOf(q.VCC)) === c.net('U:5V') && (c.members.get(c.net(keyOf(q.Echo))) || []).some(k => /^U:[DA]\d+$/.test(k))) out.push('超音波用 5V 供電時，Echo 也是 5V，但 Pico 的腳位只能接 3.3V：實體要用兩顆電阻分壓，不能直接接。');
     if (p.type === 'pot' && new Set(Object.values(q).map(h => c.net(keyOf(h)))).size < 3) out.push('可變電阻的三隻腳要插在三個不相通的地方。');
   }
   return out;
@@ -325,7 +412,7 @@ function runtimeChecks(out) {
   }
   if (R.noRes) msgs.push('有 LED 沒有串電阻就亮了：實體上 LED 或腳位會燒壞，請串一顆 220Ω。');
   if (R.hw.warn.has('short')) msgs.push('有兩支輸出腳接在一起，而且一高一低：這是短路。');
-  for (const w of R.hw.warn) if (w.startsWith('nomode:')) msgs.push(`D${w.slice(7)} 沒有先 pinMode(${w.slice(7)}, OUTPUT) 就 digitalWrite 了。`);
+  for (const w of R.hw.warn) if (w.startsWith('nomode:')) msgs.push(`${isPico() ? 'GP' : 'D'}${w.slice(7)} 沒有先 pinMode(${w.slice(7)}, OUTPUT) 就 digitalWrite 了。`);
   if (R.m && R.m.error) msgs.push(`第 ${R.m.error.line || '?'} 行執行錯誤：${R.m.error.zh}`);
   return msgs;
 }
@@ -356,6 +443,7 @@ function frame(now) {
   }
   setBuzz(buzz && !!R.m);
   S.ledON.emissiveIntensity = 2.2;
+  pico.led.emissiveIntensity = isPico() && R.hw.mode[25] === 1 && R.hw.out[25] ? 3 : 0;
   if (S.ledL) S.ledL.emissiveIntensity = R.hw.mode[13] === 1 && R.hw.out[13] ? 2.2 : 0;
   if (S.ledTX) S.ledTX.emissiveIntensity = R.m && R.hw.t - R.hw.txFlash < 60000 && R.hw.txFlash ? 2.2 : 0;
   if (R.m) R.hw.t = R.m.t;
@@ -370,10 +458,11 @@ function frame(now) {
 let pinsHtml = '';
 function renderPins() {
   const hw = R.hw; let h = '';
-  for (let p = 2; p <= 13; p++) {
+  const pc = isPico();
+  for (let p = pc ? 0 : 2; p <= (pc ? 28 : 13); p++) {
     const m = hw.mode[p]; if (m === undefined) continue;
     const v = m === 1 ? (hw.pwm[p] !== undefined ? '~' + hw.pwm[p] : hw.out[p] ? 'HIGH' : 'LOW') : m === 3 ? 'servo' : (hw.level(hw.netOfPin(p)) === 0 ? 'LOW' : m === 2 || hw.level(hw.netOfPin(p)) === 1 ? 'HIGH' : '?');
-    h += `<span class="${m === 1 && hw.out[p] ? 'hi' : ''}"><b>D${p}</b>${v}</span>`;
+    h += `<span class="${m === 1 && hw.out[p] ? 'hi' : ''}"><b>${pc ? 'GP' : 'D'}${p}</b>${v}</span>`;
   }
   if (!h) h = '<span style="grid-column:1/-1;border:0;color:var(--ink-3)">程式用到的腳位會列在這裡。</span>';
   if (h !== pinsHtml) { pinsHtml = h; $('#pinsv').innerHTML = h; }
@@ -384,10 +473,10 @@ function hint(t, bad) { const el = $('#hint'); el.textContent = t; el.classList.
 function toolHint() {
   const t = T.tool;
   if (t === 'hand') return hint('點零件或線來選取。選下面的零件開始組裝。');
-  if (t === 'wire') return hint(T.pend ? `導線：從 ${fullName(T.pend)} 出發，點另一端的孔。${narrow() ? '（右上角可切到麵包板）' : ''}` : '導線：點第一個孔（麵包板或 UNO 腳位）。');
+  if (t === 'wire') return hint(T.pend ? `導線：從 ${fullName(T.pend)} 出發，點另一端的孔。${narrow() && !isPico() ? '（右上角可切到麵包板）' : ''}` : isPico() ? '導線：點第一個孔。Pico 的每隻腳和同一欄的 a、b（或 i、j）相通。' : '導線：點第一個孔（麵包板或 UNO 腳位）。');
   const ty = TYPES[t];
   if (ty.desk) return hint(`${ty.name}：點桌面上空的地方放下。放好後用「導線」接它的接點。`);
-  if (ty.two) return hint(T.pend ? `${ty.name}：${ty.legs[0]}在 ${holeName(T.pend)}，再點${ty.legs[1]}的孔。` : `${ty.name}：點${ty.legs[0]}要插的孔。`);
+  if (ty.two) return hint(T.pend ? `${ty.name}：${ty.legs[0]}在 ${fullName(T.pend)}，再點${ty.legs[1]}的孔。` : `${ty.name}：點${ty.legs[0]}要插的孔。`);
   hint(`${ty.name}：${ty.tip}`);
 }
 function setTool(t) {
@@ -396,7 +485,7 @@ function setTool(t) {
   // on a phone the whole desk is too small to hit one hole: go to the breadboard, seen from above
   if (TYPES[t] && TYPES[t].desk) { if (VIEW.area !== 'desk') setView('desk'); }
   else if (t !== 'hand' && t !== 'wire' && narrow() && (VIEW.area === 'all' || VIEW.area === 'desk')) setView('bb', true);
-  if (t === 'wire' && narrow() && VIEW.area === 'all') setView('uno', true);
+  if (t === 'wire' && narrow() && VIEW.area === 'all') setView(isPico() ? 'bb' : 'uno', true);
   document.querySelectorAll('#tools [data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
   toolHint(); refreshRings(); renderSel();
 }
@@ -452,7 +541,7 @@ function onTap(e) {
   const ty = TYPES[t];
   if (ty && ty.desk) return placeDesk(t, e);
   const h = nearestHole(e, t === 'wire' ? ALLSETS : ty.two ? ['bb', 'rail'] : ['bb']);
-  if (!h) return hint('沒有點到孔。放大一點，或按「俯視」再點。', true);
+  if (!h) return hint(isPico() ? '沒有點到可以插的孔。被 Pico 蓋住的孔不能插；放大一點再點。' : '沒有點到孔。放大一點，或按「俯視」再點。', true);
   if (!ty || ty.two) {
     if (T.pend === h) { T.pend = null; refreshRings(); return toolHint(); }
     if (isFull(h)) return hint(h.startsWith('P:') ? `${fullName(h)} 已經接滿了。` : `${fullName(h)} 已經插了東西，一個孔只能插一隻腳。`, true);
@@ -709,6 +798,53 @@ void loop() {
   delay(300);
 }
 ` },
+  pblink: { board: 'pico', t: 'Pico：LED 閃爍（GP15）', parts: [{ type: 'led', a: 'b20', k: 'b21', color: 'green' }, { type: 'res', a: 'e21', b: 'f21', ohm: 220 }], wires: [W('j21', 'j18', 'black')],
+    code: `void setup() {
+  pinMode(15, OUTPUT);
+  pinMode(LED_BUILTIN, OUTPUT);   // 板子上的小綠燈（GP25）
+}
+
+void loop() {
+  digitalWrite(15, HIGH);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(500);
+  digitalWrite(15, LOW);
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(500);
+}
+` },
+  pbutton: { board: 'pico', t: 'Pico：按鈕控制 LED（GP14 → GP15）', parts: [{ type: 'led', a: 'b20', k: 'b21', color: 'green' }, { type: 'res', a: 'e21', b: 'f21', ohm: 220 }, { type: 'btn', col: 26 }],
+    wires: [W('j21', 'j18', 'black'), W('a26', 'a19', 'yellow'), W('j24', 'i18', 'black')],
+    code: `void setup() {
+  pinMode(14, INPUT_PULLUP);
+  pinMode(15, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int b = digitalRead(14);   // 沒按是 1，按下是 0
+  Serial.println(b);
+  digitalWrite(15, b == LOW ? HIGH : LOW);
+  delay(100);
+}
+` },
+  pknob: { board: 'pico', t: 'Pico：旋鈕調光（GP26 → GP15）', parts: [{ type: 'led', a: 'b20', k: 'b21', color: 'green' }, { type: 'res', a: 'e21', b: 'f21', ohm: 220 }, { type: 'pot', row: 'i', col: 27 }],
+    wires: [W('j21', 'j18', 'black'), W('j5', 'j25', 'red'), W('j10', 'j27', 'blue'), W('j8', 'j29', 'black')],
+    code: `void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int k = analogRead(A0);            // Pico 的 A0 就是 GP26
+  int b = map(k, 0, 1023, 0, 255);
+  analogWrite(15, b);
+  Serial.print("K=");
+  Serial.print(k);
+  Serial.print(" B=");
+  Serial.println(b);
+  delay(100);
+}
+` },
   servo: { t: '伺服來回掃（D3）', parts: [{ id: 'sv', type: 'servo', x: 128, z: -70, rot: 0 }],
     wires: [W('U:D3', 'P:sv.SIG', 'orange'), W('U:5V', 'P:sv.VCC', 'red'), W('U:GND.2', 'P:sv.GND', 'black')],
     code: `#include <Servo.h>
@@ -764,31 +900,44 @@ $('#ex').insertAdjacentHTML('beforeend', Object.keys(EX).map(k => `<option value
 function load(o, keepUndo) {
   if (!keepUndo) pushUndo();
   stop(); pressed.clear();
-  ST = clean(o); T.sel = null; T.pend = null;
+  ST = clean(o); T.sel = null; T.pend = null; applyBoard();
   code.value = ST.code; gutter(); $('#cerr').hidden = true;
   sync(); setTool('hand');
 }
 $('#ex').addEventListener('change', e => {
   const x = EX[e.target.value]; e.target.value = ''; if (!x) return;
   let n = 1;
-  load({ n: 99, parts: x.parts.map(p => Object.assign({ id: 'p' + (n++) }, p)), wires: x.wires.map(w => Object.assign({ id: 'w' + (n++) }, w)), code: x.code });
+  load({ board: x.board || 'uno', n: 99, parts: x.parts.map(p => Object.assign({ id: 'p' + (n++) }, p)), wires: x.wires.map(w => Object.assign({ id: 'w' + (n++) }, w)), code: x.code });
   setView(x.parts.some(p => TYPES[p.type].desk) ? 'desk' : 'all');
   setState('未執行');
 });
 function undo() { const s = undoStack.pop(); if (!s) return hint('沒有可以復原的步驟。'); load(JSON.parse(s), true); }
 $('#undo').addEventListener('click', undo);
-$('#clear').addEventListener('click', () => { if (!ST.parts.length && !ST.wires.length) return; load({ n: 1, parts: [], wires: [], code: ST.code }); hint('已清空。按「復原」可以拿回來。'); });
+$('#clear').addEventListener('click', () => { if (!ST.parts.length && !ST.wires.length) return; load({ board: ST.board, n: 1, parts: [], wires: [], code: ST.code }); hint('已清空。按「復原」可以拿回來。'); });
 $('#share').addEventListener('click', async () => {
   const url = location.href.split('#')[0] + '#c=' + b64e(snap());
   try { await navigator.clipboard.writeText(url); hint('連結已複製：貼給別人，打開就是這份接線和程式。'); }
   catch (e) { location.hash = 'c=' + b64e(snap()); hint('已把這份作品放進網址列，請複製網址。'); }
 });
 
+/* ---------- switching boards ---------- */
+function setBoard(b) {
+  if (b === ST.board || !BOARDS[b]) return;
+  pushUndo(); stop();
+  const before = ST.parts.length + ST.wires.length;
+  ST = clean(Object.assign({}, ST, { board: b }));
+  const gone = before - ST.parts.length - ST.wires.length;
+  applyBoard(); T.sel = null; T.pend = null; sync(); setTool('hand'); setView('all');
+  hint(`換成 ${BOARDS[b]}。${gone ? `有 ${gone} 個零件或線接在換掉的板子上，已拿掉（可以復原）。` : ''}${b === 'pico' ? 'Pico 插在麵包板 1～20 欄，每隻腳和同一欄的 a、b 或 i、j 相通。' : ''}`);
+}
+$('#board').addEventListener('change', e => setBoard(e.target.value));
+
 /* ---------- camera ---------- */
 /* camera distance that fits a half-width w and half-depth d (mm) in the stage */
 function fitR(w, d) { const r = stage.getBoundingClientRect(), a = r.width / Math.max(1, r.height), t = Math.tan(15 * Math.PI / 180); return Math.min(880, Math.max(70, w / (t * a), d / t * 1.25)); }
 const AREA = { all: { c: V(-2, 6, 4), w: 100, d: 36 }, bb: { c: V(40, 8, 0), w: 46, d: 30 }, uno: { c: V(-47.5, 10, 0), w: 42, d: 30 }, desk: { c: V(45, 6, -5), w: 215, d: 125 } };
 function areaOf(a) {
+  if (isPico()) { if (a === 'uno') return null; if (a === 'all') return { c: V(52, 6, 2), w: 72, d: 36 }; }
   if (AREA[a]) return AREA[a];
   const p = ST.parts.find(x => 'p:' + x.id === a); if (!p) return null;
   const b = built.get(p.id), ks = b && b.obj.sockets ? Object.values(b.obj.sockets) : [];
@@ -816,6 +965,10 @@ function makeTags() {
     const n = holeName(h.id), back = holePos(h.id).z < 0;      // the digital header is at the back: its names go above, the power header's below
     tag(n === 'GND' ? 'G' : n === '3.3V' ? '3V' : n === 'VIN' ? 'Vin' : n.replace(/^D/, ''), h.id, (back ? -1 : 1) * (i % 2 ? 24 : 11));
   });
+  if (isPico() && (VIEW.area === 'bb' || VIEW.area === 'all')) for (let i = 0; i < 20; i++) for (const [r, names, sg] of [['c', PICO.top, 1], ['h', PICO.bot, -1]]) {      // names sit on the Pico itself, so the holes beside it stay in view
+    const n = names[i], t = n === 'GND' ? 'G' : n === 'VBUS' ? '5V' : n === 'VSYS' ? 'Vs' : n === '3V3' ? '3V' : n === '3V3_EN' ? 'EN' : n === 'ADC_VREF' ? 'Rf' : n === 'RUN' ? 'Rn' : n.replace('GP', '');
+    tag(t, r + (i + 1), sg * (i % 2 ? 22 : 10));
+  }
   const p = ST.parts.find(x => 'p:' + x.id === VIEW.area);
   if (p) TYPES[p.type].socks.forEach((n, i) => tag((SOCK_TAG[p.type] && SOCK_TAG[p.type][n]) || n, 'P:' + p.id + '.' + n, i % 2 ? -26 : -13));
 }
@@ -843,12 +996,12 @@ addEventListener('resize', layout);
   if (m) { try { o = JSON.parse(b64d(m[1])); } catch (e) { o = null; } }
   if (!valid(o)) { try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { o = null; } }
   if (valid(o)) ST = clean(o);
-  code.value = ST.code; gutter();
+  code.value = ST.code; gutter(); applyBoard();
   layout();
   setView('all', false);
   sync(); setTool('hand');
   if (!ST.parts.length && !ST.wires.length) hint('空的板子。選下面的零件開始，或從「載入範例」看一個接好的。');
-  window.__free = { S, R, get ST() { return ST; }, T, HOLES, holeV, built };     // for testing from the console
+  window.__free = { S, R, get ST() { return ST; }, T, HOLES, holeV, built, pico };     // for testing from the console
   requestAnimationFrame(frame);
 })();
 })();
