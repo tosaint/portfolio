@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UNO 自由組裝 · UNO Free Build</title>
+<meta name="description" content="UNO 自由組裝：在 3D 的 UNO R4 WiFi 和麵包板上自己插零件、拉杜邦線、寫程式，按下上傳就執行。原型。">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* The page scrolls; the 3D view stays pinned beside (desktop) or above (phone) the tools, as in Work 020.
+   The 3D stage is a print and keeps its paper in dark mode. */
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc; --mat: #faf9f5; --accent: #c8452e;
+  --warn-bg: #f6e8e1; --ok-bg: #e8ece6; --ide: #008184;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2c2b28; --mat: #1a1a17; --accent: #ff6b4f; --warn-bg: #2a1d18; --ok-bg: #1c211c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.8 var(--sans); overflow-x: clip; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus-visible, select:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 10px; }
+.top a { font: 400 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); white-space: nowrap; }
+h1 { margin: 0; font: 500 16px/1.3 var(--serif); letter-spacing: .12em; white-space: nowrap; }
+h1 small { font: 400 11px var(--mono); letter-spacing: .08em; color: var(--ink-3); margin-left: 10px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.app { --st: calc(env(safe-area-inset-top, 0px) + var(--hh, 44px)); display: grid; grid-template-columns: minmax(0, 1fr) 430px; align-items: start; border: 1px solid var(--rule); background: var(--mat); }
+.stage { position: sticky; top: var(--st); height: calc(100svh - var(--st)); min-height: 420px; background: #faf9f5; color: #2b2a27; overflow: hidden; z-index: 5; display: flex; flex-direction: column; }
+.view3d { position: relative; flex: 1; min-height: 0; background: #ebe4d6; overflow: hidden; }
+.view3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.sbar { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid #c9c5ba; }
+.hint { flex: 1; font-size: 13px; line-height: 1.45; min-height: 2.9em; display: flex; align-items: center; }
+.hint.bad { color: #a5321f; }
+.views { flex: none; display: inline-flex; gap: 1px; background: #c9c5ba; border: 1px solid #c9c5ba; }
+.views button { border: 0; background: rgba(250,249,245,.94); color: #2b2a27; padding: 4px 10px; min-height: 34px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.views button[aria-pressed="true"] { background: #2b2a27; color: #f3f1ec; }
+.hl { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; font: 500 11px/1 var(--mono); padding: 4px 7px; background: #2b2a27; color: #fff; white-space: nowrap; }
+.pt { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; font: 400 9.5px/1 var(--mono); padding: 2px 2px; background: rgba(43,42,39,.86); color: #fff; white-space: nowrap; }
+.tools { display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid #c9c5ba; }
+.tools::-webkit-scrollbar { display: none; }
+.tools button { flex: none; border: 1px solid #c9c5ba; background: rgba(250,249,245,.96); color: #2b2a27; min-height: 40px; padding: 4px 12px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.tools button[aria-pressed="true"] { background: #2b2a27; color: #f3f1ec; border-color: #2b2a27; }
+.tools i { flex: none; width: 1px; background: #c9c5ba; margin: 4px 2px; }
+
+.panel { border-left: 1px solid var(--rule); background: var(--mat); padding: 14px 18px 28px; }
+.panel h2 { margin: 18px 0 6px; font: 500 13.5px var(--sans); letter-spacing: .06em; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.panel > h2:first-child { margin-top: 0; }
+.panel h2 small { font: 400 10.5px var(--mono); letter-spacing: .08em; color: var(--ink-3); }
+.card { border: 1px solid var(--rule); background: var(--paper); padding: 10px 12px; font-size: 13.5px; }
+.card b { font-weight: 500; }
+.card .pins { font: 400 12px/1.7 var(--mono); color: var(--ink-2); margin: 2px 0 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.btn { border: 1px solid var(--rule); background: var(--mat); min-height: 36px; padding: 3px 12px; font-size: 13px; cursor: pointer; }
+.btn.pri { background: var(--ide); border-color: var(--ide); color: #fff; }
+.btn.del { color: var(--accent); border-color: var(--accent); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.sw { width: 30px; height: 30px; border: 1px solid var(--rule); padding: 0; cursor: pointer; }
+.sw[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.msgs { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.msgs li { padding: 6px 10px; margin-top: 4px; background: var(--warn-bg); border-left: 3px solid var(--accent); line-height: 1.6; }
+.msgs li.ok { background: var(--ok-bg); border-left-color: #5a8a5a; }
+select { border: 1px solid var(--rule); background: var(--mat); min-height: 36px; padding: 2px 8px; font-size: 13px; }
+
+.ide { border: 1px solid var(--rule); }
+.idebar { background: var(--ide); color: #fff; display: flex; gap: 8px; align-items: center; padding: 6px 8px; }
+.idebar button { border: 0; background: #fff; color: var(--ide); min-height: 34px; padding: 2px 12px; font-size: 13px; cursor: pointer; }
+.idebar button.stop { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.7); }
+.idebar span { font: 400 12px var(--mono); margin-left: auto; opacity: .9; }
+.ed { display: grid; grid-template-columns: auto 1fr; background: #fff; color: #1f2328; height: 300px; overflow: hidden; }
+.ed pre { margin: 0; padding: 8px 8px 8px 10px; font: 400 13px/1.6 var(--mono); color: #9aa0a6; text-align: right; overflow: hidden; user-select: none; background: #f7f8f9; }
+.ed textarea { border: 0; outline: 0; resize: none; padding: 8px 10px; font: 400 13px/1.6 var(--mono); background: #fff; color: #1f2328; white-space: pre; overflow: auto; tab-size: 2; }
+.cerr { background: #fbe9e7; color: #a5321f; padding: 8px 10px; font: 400 12.5px/1.6 var(--mono); border-top: 1px solid var(--rule); }
+.ser { background: #1b1f20; color: #dfe6e6; font: 400 12.5px/1.55 var(--mono); padding: 8px 10px; height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+.ser:empty::before { content: "序列埠監控視窗：Serial.println() 的字會出現在這裡。"; color: #7f8a8a; }
+.ctl { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; font-size: 13px; margin-top: 6px; }
+.ctl output { font: 400 12px var(--mono); color: var(--ink-2); min-width: 4.5em; text-align: right; }
+.ctl input[type=range] { width: 100%; }
+.hold { touch-action: none; user-select: none; -webkit-user-select: none; }
+.pinsv { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 4px; font: 400 11.5px var(--mono); margin-top: 6px; }
+.pinsv span { border: 1px solid var(--rule); padding: 2px 6px; display: flex; justify-content: space-between; }
+.pinsv span.hi { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.about { padding-block: 28px 60px; max-width: 760px; font-size: 14px; color: var(--ink-2); }
+.about h2 { font: 500 16px var(--serif); letter-spacing: .08em; color: var(--ink); margin: 22px 0 6px; }
+.about ul { margin: 0; padding-left: 1.2em; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .stage { height: 56svh; min-height: 340px; }
+  .sbar { flex-direction: column-reverse; align-items: stretch; gap: 4px; } .views { align-self: flex-end; }
+  .panel { border-left: 0; border-top: 1px solid var(--rule); padding: 12px 14px 28px; }
+  .ed textarea, select { font-size: 16px; } .ed pre { font-size: 16px; }
+  .ed { height: 260px; }
+  h1 small span { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top" id="topbar"><div class="wrap"><a href="../../">← Portfolio</a><h1>UNO 自由組裝<small>原型<span> · Free Build</span></small></h1></div></header>
+<main class="wrap">
+
+  <div class="app" id="app">
+    <div class="stage">
+      <div class="sbar">
+      <div class="hint" id="hint" role="status"></div>
+      <div class="views" id="views"><button type="button" data-area="all" aria-pressed="true">全部</button><button type="button" data-area="bb" aria-pressed="false">麵包板</button><button type="button" data-area="uno" aria-pressed="false">UNO</button><button type="button" id="vTop" aria-pressed="false">俯視</button></div>
+      </div>
+      <div class="view3d" id="stage"><canvas id="cv"></canvas><div class="hl" id="hl" hidden></div></div>
+      <div class="tools" id="tools" role="toolbar" aria-label="工具"></div>
+    </div>
+
+    <div class="panel">
+      <h2>選取的東西 <small>SELECTED</small></h2>
+      <div class="card" id="sel"></div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn" id="undo">↶ 復原</button>
+        <button type="button" class="btn" id="clear">清空</button>
+        <button type="button" class="btn" id="share">複製連結</button>
+        <select id="ex" aria-label="範例"><option value="">載入範例…</option></select>
+      </div>
+      <ul class="msgs" id="msgs"></ul>
+
+      <h2>程式 <small>SKETCH</small></h2>
+      <div class="ide">
+        <div class="idebar"><button type="button" id="run">→ 上傳 Upload</button><button type="button" class="stop" id="stop">■ 停止</button><span id="runState">未執行</span></div>
+        <div class="ed"><pre id="gut">1</pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Arduino 程式"></textarea></div>
+        <div class="cerr" id="cerr" hidden></div>
+      </div>
+
+      <div id="ctlBox" hidden>
+        <h2>動手操作 <small>INPUTS</small></h2>
+        <div id="ctl"></div>
+      </div>
+
+      <h2>序列埠 <small>SERIAL MONITOR</small> <button type="button" class="btn" id="serClr" style="min-height:28px;font-size:12px">清除</button></h2>
+      <div class="ser" id="ser"></div>
+
+      <h2>腳位 <small>PINS</small></h2>
+      <div class="pinsv" id="pinsv"></div>
+    </div>
+  </div>
+
+  <section class="about">
+    <p>自己插零件、拉線、寫程式，按上傳就執行。接錯了，也會照接錯的樣子跑。</p>
+    <h2>怎麼用</h2>
+    <ul>
+      <li>下方工具列選一個零件，再點麵包板上的孔。LED、電阻、蜂鳴器、光敏電阻要點兩個孔（兩隻腳各一個）；按鈕、可變電阻、超音波點一個孔就放好。</li>
+      <li>選「導線」，點兩個孔（麵包板、電源軌或 UNO 的腳位）就拉一條杜邦線。</li>
+      <li>選「選取」，點零件或線可以改顏色、阻值，或刪除。電腦上按 Delete 也可以刪。</li>
+      <li>單指拖曳旋轉、兩指縮放和平移。右上角可以切到「麵包板」或「UNO」放大來對孔；手機上拉線時，先切到 UNO 點腳位，再切到麵包板點孔。</li>
+      <li>執行中也可以改接線，就像實體上直接拔插。</li>
+    </ul>
+    <h2>目前有的零件</h2>
+    <p>UNO R4 WiFi、400 孔麵包板、LED（五色）、電阻、有源蜂鳴器、按鈕、可變電阻、光敏電阻、HC-SR04 超音波、杜邦線。和 Arduino 電子實驗室（Work 020）用同一套 3D 零件。</p>
+    <h2>目前的限制</h2>
+    <ul>
+      <li>程式是在瀏覽器裡逐行解讀，不是真的編譯：課堂用到的語法都可以，還不支援外部函式庫。</li>
+      <li>電路只判斷「通不通、高或低」，不算真實的電壓電流；LED 不串電阻會提醒，但不會真的燒掉。</li>
+      <li>伺服馬達、L298N、TT 馬達、電池盒還沒放進來。零件放好後不能拖著移動，要刪掉重放。</li>
+      <li>作品只存在這台裝置的瀏覽器裡；「複製連結」可以把整個接線和程式帶到別台。</li>
+    </ul>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../shared/arduino/interp.js?v=20261226a"></script>
+<script src="../shared/arduino/parts3d.js?v=20261226a"></script>
+<script src="../shared/arduino/circuit.js?v=20261226a"></script>
+<script src="js/app.js?v=20261226a"></script>
+</body>
+</html>
